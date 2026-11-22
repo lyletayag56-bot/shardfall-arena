@@ -40,6 +40,7 @@ function newGame(opts) {
     units: [], heroes: [], turrets: [], crystals: [], projs: [], areas: [], camps: [], cx: null,
     fx: [], sfx: [], events: [], pending: [],
     kills: [0, 0], over: false, winner: -1, firstBlood: false,
+    night: [0, 0], tied: [],       // night[T]: until when side T is in the dark (Senka's Snuff the Lamps); tied: the heroes on a tether of hers
     waveT: 10, waveN: 0, visT: 0, frontT: 0,
     player: null, diff: opts.diff == null ? 1 : opts.diff,
     input: newInput(),
@@ -73,7 +74,7 @@ function newGame(opts) {
      nobody asked for. Two players of one side may ask for the same place; the side then has more places open than bots to fill
      them, and goes without the ones it can best do without (POS_SPARE, first to last). */
   const keys = opts.roster ? HERO_KEYS.slice(0, opts.roster) : HERO_KEYS;
-  const roleAt = (k, pos) => { const rs = HEROES[k].roles; if (rs) for (let i = 0; i < rs.length; i++) if (rs[i].pos === pos) return i; return -1; };
+  const roleAt = (k, pos) => { const rs = HEROES[k].roles; if (rs) for (let i = 0; i < rs.length; i++) if (rs[i].pos === pos && !rs[i].player) return i; return -1; };       // (player: a role only a player takes)
   const roleOf = (def, i) => def.roles ? Math.max(0, Math.min(def.roles.length - 1, i | 0)) : 0, posOf = (def, i) => def.roles ? def.roles[i].pos : def.pos;
   const humans = opts.humans || null; if (humans) G.humans = humans.map(() => null);
   for (const team of [BLUE, RED]) {
@@ -141,7 +142,7 @@ function makeHero(key, team, x, y, skin) {
     respawnT: 0, recallT: 0, dash: null, leap: null, disp: null, castLock: 0, castAnim: 0, z: 0,
     mvx: 0, mvy: 0, atkTarget: null, chase: false, aggroT: -99, lastCombatT: -99, isPlayer: false, ai: null, inp: null, seat: -1,       // inp: what its player is holding (a hero with a player); seat: which player, in a networked match
     pos: 'top', role: 0, cls: def.cls, bld: null, retri: false, melee: def.melee, pv: {}, has: {}, reviveT: 0, reviveCd: 0, wardCd: 0,       // role, cls, bld: the role it is played in, that role's class and build (heroes with more than one)
-    healCd: 0, mend: null, flurry: null, actCd: 0, actN: 0, dlog: [], recap: null, re: [null, null, null], castT: [-9, -9, -9],       // re[i]: what skill i left behind for its second cast { until, ready, ... }
+    healCd: 0, mend: null, flurry: null, tie: null, actCd: 0, actN: 0, dlog: [], recap: null, re: [null, null, null], castT: [-9, -9, -9],       // re[i]: what skill i left behind for its second cast { until, ready, ... }
   });
   recalc(h); h.hp = h.maxHp; h.mp = h.maxMp;
   G.heroes.push(h); return h;
@@ -273,7 +274,7 @@ function alliesIn(team, x, y, r) { return G.heroes.filter(h => h.team === team &
 function nearestEnemyHero(h, tx, ty, searchR, maxFromHero) {
   let best = null, bd = 1e9;
   for (const e of G.heroes) {
-    if (e.team === h.team || e.dead || !e.vis[h.team]) continue;
+    if (e.team === h.team || e.dead || !e.vis[h.team] || (G.night[h.team] > G.t && nightFar(h, e))) continue;
     if (hyp(e.x - h.x, e.y - h.y) > maxFromHero) continue;
     const d = hyp(e.x - tx, e.y - ty); if (d <= searchR && d < bd) { bd = d; best = e; }
   }
@@ -283,6 +284,7 @@ function canTarget(src, t) {
   if (!t || t.dead || t.locked) return false;
   if (t.team === src.team) return false;
   if (t.team !== NEUTRAL && src.team !== NEUTRAL && !t.vis[src.team]) return false;
+  if (G.night[src.team] > G.t && nightFar(src, t)) return false;       // in the dark: nothing further off than he can see himself
   return true;
 }
 /* how far a hero's basic attack reaches at this target. A Long Shot's extra reach (Sorrel) is in h.range while one is ready, and is
@@ -448,7 +450,7 @@ function dmg(src, tgt, amt, type, f) {
     else for (const s of tgt.shields) { const use = Math.min(s.v, left); s.v -= use; left -= use; if (left <= 0) break; }
   }
   if (tgt.kind === 'hero' && left >= tgt.hp && tgt.has.bastion && tgt.reviveCd <= G.t) {
-    tgt.hp = 1; tgt.reviveT = 2; tgt.reviveCd = G.t + 150; tgt.locked = true; tgt.buffs = tgt.buffs.filter(b => b.k === 'azure' || b.k === 'crimson'); tgt.stunT = tgt.rootT = 0; tgt.tauntT = 0; tgt.tauntBy = null; tgt.dash = tgt.leap = tgt.disp = tgt.air = null; tgt.z = 0; tgt.windT = 0; tgt.atkTarget = null; tgt.recallT = 0; tgt.mvx = tgt.mvy = 0;
+    tgt.hp = 1; tgt.reviveT = 2; tgt.reviveCd = G.t + 150; tgt.locked = true; tgt.buffs = tgt.buffs.filter(b => b.k === 'azure' || b.k === 'crimson'); tgt.stunT = tgt.rootT = 0; tgt.tauntT = 0; tgt.tauntBy = null; tgt.tie = null; tgt.dash = tgt.leap = tgt.disp = tgt.air = null; tgt.z = 0; tgt.windT = 0; tgt.atkTarget = null; tgt.recallT = 0; tgt.mvx = tgt.mvy = 0;
     fx('revive', tgt.x, tgt.y, { id: tgt.id }); sfx('ult', tgt.x, tgt.y); ev({ t: 'revive', id: tgt.id });
     return a;
   }
@@ -543,7 +545,7 @@ function heroDeath(u, kh, src) {
   if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
   u.buffs = []; u.shields = []; u.stunT = u.rootT = 0; u.tauntT = 0; u.tauntBy = null; u.dash = u.leap = u.disp = u.air = null; u.recallT = 0; u.windT = 0; u.atkTarget = null; u.mvx = u.mvy = 0; u.z = 0;
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
-  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; endFlurry(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
+  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; endFlurry(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
   const E = 1 - u.team; G.kills[E]++;
   const assists = [];
   for (const h of G.heroes) if (h.team === E && h !== kh && G.t - (u.dmgLog[h.id] || -99) < 10) assists.push(h);
@@ -676,12 +678,13 @@ function moveToward(u, tx, ty, dt) {
   u.face = fatan2(dy, dx); u.moving = true;
   return moveUnit(u, dx / d, dy / d, Math.min(d, u.ms * dt));
 }
-function blink(h, x, y) { if (h.leap) { h.leap = null; h.z = 0; } h.dash = null; const p = clampWalk(h.x, h.y, x, y); h.x = p.x; h.y = p.y; h.atkTarget = null; if (h.ai) h.ai.path = null; }
-function startDash(h, ang, d, speed, o) { h.dash = { ang, left: d, speed, hit: {}, o: o || {}, cx: G.cx }; h.windT = 0; h.face = ang; }
-function leapTo(h, x, y, dur, onLand) { const p = clampWalk(h.x, h.y, x, y); h.leap = { x0: h.x, y0: h.y, x1: p.x, y1: p.y, t: 0, dur, onLand, cx: G.cx }; h.windT = 0; if (h.ai) h.ai.path = null; }
+function blink(h, x, y) { if (h.tie) { const q = tiePt(h, x, y); if (q) { x = q.x; y = q.y; } } if (h.leap) { h.leap = null; h.z = 0; } h.dash = null; const p = clampWalk(h.x, h.y, x, y); h.x = p.x; h.y = p.y; h.atkTarget = null; if (h.ai) h.ai.path = null; }
+function startDash(h, ang, d, speed, o) { if (h.tie) d = tieRun(h, ang, d); h.dash = { ang, left: d, speed, hit: {}, o: o || {}, cx: G.cx }; h.windT = 0; h.face = ang; }
+function leapTo(h, x, y, dur, onLand) { if (h.tie) { const q = tiePt(h, x, y); if (q) { x = q.x; y = q.y; } } const p = clampWalk(h.x, h.y, x, y); h.leap = { x0: h.x, y0: h.y, x1: p.x, y1: p.y, t: 0, dur, onLand, cx: G.cx }; h.windT = 0; if (h.ai) h.ai.path = null; }
 function pullTo(u, x, y, dur) {
   if (u.dead || u.leap || u.kind === 'turret' || u.kind === 'crystal' || u.away === true) return;
   const sb = steadyOf(u); if (sb) { blocked(u, sb); return; }
+  if (u.tie) { const q = tiePt(u, x, y); if (q) { x = q.x; y = q.y; } }
   const p = clampWalk(u.x, u.y, x, y); u.disp = { x0: u.x, y0: u.y, x1: p.x, y1: p.y, t: 0, dur }; u.dash = null; u.windT = 0; u.recallT = 0; logHold(u, 'pull', dur);
   if (u.ai) u.ai.path = null;
 }
@@ -739,6 +742,7 @@ function tickProjs(dt) {
   const P = G.projs;
   for (let i = P.length - 1; i >= 0; i--) {
     const p = P[i]; let done = !!p.kill;       // kill: taken out of the air by whoever threw it
+    if (p.wait > 0 && !done) { p.wait -= dt; continue; }       // (not thrown yet: Senka's needles leave her hand one after another)
     G.cx = p.cx || null;
     if (done) { /* gone */ } else if (p.homing) {
       const t = p.tgt;
@@ -969,6 +973,119 @@ function twinStrike(h) {
   G.cx = pc; fx('twin', t.x, t.y, { id: h.id, tid: t.id, ax: h.x, ay: h.y, c: h.look.glow }); sfx('hit', t.x, t.y);
 }
 
+/* ---------------- Senka: her needles, the tether, and the lamps put out ----------------
+   Needles: h.pv.nd of them, NEEDLE_MAX at most, once Needlework is learned: one for every basic attack that lands, and one every
+   NEEDLE_REST seconds while she is unseen (h.pv.dusk: nobody of theirs sees her and nothing has hurt her for DUSK_AFTER seconds;
+   then she also mends and is quicker on her feet: senkaTick). Needlework throws all she has down one line, each a shot of its own
+   that goes through everything, each leaving her hand a moment after the one before (p.wait) so that they land one after another.
+   The tether: u.tie = { x, y, r, until, by, dur } on a hero, and G.tied the heroes that have one. He cannot be further than r
+   from (x, y): a step that would take him out is brought back onto the ring at the end of every step of the match (tieStep), and
+   a leap, a flicker, a pull or a dash that would is cut short where it starts (tiePt, tieRun). Carried further than TETHER_SNAP
+   beyond the ring in one go (a Teleport), the thread is left behind.
+   The lamps: G.night[T] is the time until which side T is in the dark. While it is, its heroes are its only eyes, each seeing
+   NIGHT_R around itself and no further (tickVision: what the side as a whole knows; nightFar: what each of its heroes can make
+   out himself, which is all he can aim at). Its minions and turrets fight on as ever (e.visW: what the side would see by day). */
+function needleVolley(h, lv, ang) {
+  const n = h.pv.nd | 0; if (n < 1) return false;
+  h.pv.nd = 0; h.pv.ndT = G.t + NEEDLE_REST; const a = needleDmg(h, lv);
+  for (let i = 0; i < n; i++) {
+    const p = lineProj(h, ang, { speed: NEEDLE_SPEED, range: NEEDLE_RANGE, w: NEEDLE_W, pierce: true, look: 'needle', c: '#d9c8ff', ci: 0, quiet: i > 1,
+      hit(e) { dmg(h, e, e.kind === 'hero' ? a : a * NEEDLE_PVE, 'phys', { skill: true }); } });
+    p.wait = i * NEEDLE_GAP; p.nk = i; p.nn = n;       // (nk of nn: which needle of how many, for the eye)
+  }
+  skfx(h, 'senka0', h.x, h.y, { ang, cnt: n });
+}
+function sapHit(h, t) {       // a basic attack of hers on a hero: a little of his quickness is hers for a while
+  if (h.dead || t.dead || t.kind !== 'hero' || t.team === h.team) return;
+  const im = immuneOf(t); if (im) { blocked(t, im); return; }
+  const tb = hasBuff(t, 'sapped'), tn = Math.min(SAP_MAX, (tb ? tb.n : 0) + 1), hb = hasBuff(h, 'sap'), hn = Math.min(SAP_MAX, (hb ? hb.n : 0) + 1);
+  addBuff(t, { k: 'sapped', t: SAP_T, n: tn, as: -SAP_AS * tn }); addBuff(h, { k: 'sap', t: SAP_T, n: hn, as: SAP_AS * hn });
+  fx('sap', t.x, t.y, { id: h.id, tid: t.id, n: hn });
+}
+function senkaTick(h, dt) {
+  const pv = h.pv;
+  if (pv.jump) { if (h.leap !== pv.jump.l) pv.jump = null; else tetherSeek(h); }
+  const hid = !h.vis[1 - h.team] && G.t - h.lastDmgT > DUSK_AFTER;
+  if (hid !== !!pv.dusk) { pv.dusk = hid; pv.ndT = G.t + NEEDLE_REST; }
+  if (hid) {
+    h.hp = Math.min(h.maxHp, h.hp + h.maxHp * DUSK_REGEN * dt * (hasBuff(h, 'wither') ? WITHER_K : 1));
+    const b = hasBuff(h, 'dusk'); if (b) b.t = 0.3; else addBuff(h, { k: 'dusk', t: 0.3, msMul: DUSK_MS });
+    if (h.sk[0] > 0 && (pv.nd | 0) < NEEDLE_MAX) { if (G.t >= pv.ndT) { pv.nd = (pv.nd | 0) + 1; pv.ndT = G.t + NEEDLE_REST; } } else pv.ndT = G.t + NEEDLE_REST;
+  }
+  if (pv.kept) { const b = hasBuff(h, 'kept'); if (b && b.n === pv.kept) b.t = 9; else addBuff(h, { k: 'kept', t: 9, n: pv.kept, as: SAP_KEEP * pv.kept }); }
+}
+function tetherLeap(h, lv, ang) {
+  const x0 = h.x, y0 = h.y;
+  leapTo(h, x0 + fcos(ang) * TETHER_RANGE, y0 + fsin(ang) * TETHER_RANGE, 0.2, () => { h.pv.jump = null; skfx(h, 'senka1l', h.x, h.y, {}); });
+  const l = h.leap, d = hyp(l.x1 - x0, l.y1 - y0); l.dur = 0.12 + d / TETHER_SPEED; l.h = 70 + d * 0.14; h.pv.jump = { l, lv };
+  skfx(h, 'senka1', x0, y0, { x1: l.x1, y1: l.y1, dur: l.dur });
+}
+function tetherSeek(h) {       // in the air: has she come down on somebody? (asked every step of the leap, before she is moved)
+  const J = h.pv.jump; let e = null, bd = 1e9;
+  for (const q of G.heroes) { if (q.team === h.team || q.dead || q.locked || q.away === true) continue; const d = hyp(q.x - h.x, q.y - h.y) - q.r; if (d <= TETHER_CATCH && d < bd) { bd = d; e = q; } }
+  if (!e) return;
+  h.pv.jump = null; h.leap = null; h.z = 0;
+  if (!walkable(h.x, h.y)) { const p = clampWalk(e.x, e.y, h.x, h.y); h.x = p.x; h.y = p.y; }       // (over a wall when she met him: she comes down on his side of it)
+  h.face = fatan2(e.y - h.y, e.x - h.x);
+  const pc = G.cx; G.cx = J.l.cx || null;
+  skfx(h, 'senka1h', h.x, h.y, { tid: e.id });
+  dmg(h, e, tetherDmg(h, J.lv), 'phys', { skill: true }); if (!e.dead) tether(h, e, tetherT(J.lv));
+  G.cx = pc;
+}
+function tieOf(u) { const l = u.tie; return l && l.until > G.t ? l : null; }
+function tiePt(u, x, y) {       // a place he means to get to in one go, brought back inside the thread's reach (null: it is inside already)
+  const l = tieOf(u); if (!l) return null; const dx = x - l.x, dy = y - l.y, d = hyp(dx, dy); if (d <= l.r) return null;
+  return clampWalk(l.x, l.y, l.x + dx / d * l.r, l.y + dy / d * l.r);
+}
+function tieRun(u, ang, d) {       // how far a dash that way can go before the thread is taut
+  const l = tieOf(u); if (!l) return d; const px = u.x - l.x, py = u.y - l.y, c = fcos(ang), s = fsin(ang), b = px * c + py * s, q = b * b - (px * px + py * py - l.r * l.r);
+  return q <= 0 ? 0 : Math.max(0, Math.min(d, Math.sqrt(q) - b));
+}
+function tether(h, u, dur) {       // returns whether it took hold
+  if (u.dead || u.locked || u.kind !== 'hero' || u.away === true) return false;
+  const sb = steadyOf(u); if (sb) { blocked(u, sb); return false; }
+  if (u.has.wardboots) dur *= 0.75;
+  logHold(u, 'tether', dur);
+  u.tie = { x: h.x, y: h.y, r: TETHER_R, until: G.t + dur, dur, by: h.id }; if (!G.tied.includes(u)) G.tied.push(u);
+  u.recallT = 0; if (u.tp) tpStop(u, true);
+  if (u.leap) { const l = u.leap, p = tiePt(u, l.x1, l.y1); if (p) { l.x0 = u.x; l.y0 = u.y; l.x1 = p.x; l.y1 = p.y; l.dur = Math.max(0.05, l.dur - l.t); l.t = 0; } }       // (in the air when it caught him: he comes down inside the ring)
+  if (u.disp) { const d = u.disp, p = tiePt(u, d.x1, d.y1); if (p) { d.x0 = u.x; d.y0 = u.y; d.x1 = p.x; d.y1 = p.y; d.dur = Math.max(0.05, d.dur - d.t); d.t = 0; } }
+  if (u.dash) u.dash.left = tieRun(u, u.dash.ang, u.dash.left);
+  fx('tether', u.x, u.y, { id: u.id, by: h.id, px: h.x, py: h.y, r: TETHER_R, dur }); sfx('chain', u.x, u.y);
+  return true;
+}
+function tieStep() {       // at the end of every step: whoever is tied is inside his ring, wherever the step took him
+  const T = G.tied;
+  for (let i = T.length - 1; i >= 0; i--) {
+    const u = T[i], l = u.tie;
+    if (!l || u.dead || G.t >= l.until) { if (l) { u.tie = null; if (!u.dead) fx('tetherEnd', u.x, u.y, { id: u.id }); } T.splice(i, 1); continue; }
+    if (u.away === true) continue;
+    const dx = u.x - l.x, dy = u.y - l.y, d = hyp(dx, dy); if (d <= l.r) continue;
+    if (d > l.r + TETHER_SNAP) { u.tie = null; T.splice(i, 1); fx('tetherEnd', u.x, u.y, { id: u.id, snap: 1 }); continue; }
+    const p = clampWalk(l.x, l.y, l.x + dx / d * l.r, l.y + dy / d * l.r); u.x = p.x; u.y = p.y;
+  }
+}
+function nightFall(h, lv) {
+  const T = 1 - h.team;
+  G.night[T] = Math.max(G.night[T], G.t + NIGHT_T); G.visT = 0;       // (what each side sees is worked out afresh at the next step)
+  addBuff(h, { k: 'lampless', t: NIGHT_T, dur: NIGHT_T, msMul: 1 + nightMs(lv), as: nightAs(lv) });
+  if (h.sk[0] > 0) { h.pv.nd = NEEDLE_MAX; h.pv.ndT = G.t + NEEDLE_REST; }
+  for (const e of G.heroes) if (e.team === T && !e.dead) logHold(e, 'dark', NIGHT_T);
+  skfx(h, 'senka2', h.x, h.y, { dur: NIGHT_T, team: T }); ev({ t: 'night', team: T, by: h.id, dur: NIGHT_T });
+}
+function nightSeen(T, e) {       // by night: is one of side T's heroes near enough to e to make it out?
+  for (const v of G.heroes) {
+    if (v.team !== T || v.dead) continue;
+    const dx = v.x - e.x, dy = v.y - e.y, d2 = dx * dx + dy * dy; if (d2 > NIGHT_R * NIGHT_R) continue;
+    if (e.camo ? d2 < CAMO_SEE * CAMO_SEE || e.revealT > G.t : e.bush < 0 || v.bush === e.bush || d2 < 190 * 190 || e.revealT > G.t) return true;
+  }
+  return false;
+}
+function nightFar(src, t) {       // (asked only while src's side is in the dark) too far from src himself for him to make out
+  if ((src.kind !== 'hero' && src.kind !== 'clone') || t.kind === 'turret' || t.kind === 'crystal') return false;
+  const dx = t.x - src.x, dy = t.y - src.y; return dx * dx + dy * dy > NIGHT_R * NIGHT_R;
+}
+
 /* ---------------- Halvar: his echoes, and the Stormhorn ----------------
    An echo is a unit of its own (kind 'clone'): it has health, can be hit and killed, and is seen or not as a hero would be. It
    carries enough of what a hero carries (key, skin, look, def, castN, castI, ...) for the view to draw it as him. It hits what he
@@ -1106,7 +1223,7 @@ function tickMinion(m, dt) {
     const ar = m.mtype === 'lord' ? 620 : 540;
     for (const u of G.units) {
       if (u.dead || u.team === m.team || u.team === NEUTRAL || u.locked) continue;
-      if (u.kind === 'hero' && !u.vis[m.team]) continue;
+      if (u.kind === 'hero' && !u.vis[m.team] && !(G.night[m.team] > G.t && u.visW && u.visW[m.team])) continue;       // (by night a minion sees as by day: visW)
       let d = hyp(u.x - m.x, u.y - m.y) - u.r; if (d > ar) continue;
       if (u.kind === 'hero') d += 260; else if (u.kind === 'turret' || u.kind === 'crystal') d += (m.mtype === 'siege' || m.mtype === 'lord') ? -200 : 120;
       if (d < bd) { bd = d; best = u; }
@@ -1443,7 +1560,7 @@ function tickSpawns(dt) {
 function tickVision() {
   for (const u of G.units) if (!u.dead && (u.kind === 'hero' || u.kind === 'minion' || u.kind === 'clone')) u.bush = bushAt(u.x, u.y);
   for (const T of [BLUE, RED]) {
-    const viewers = G.units.filter(u => u.team === T && !u.dead && u.kind !== 'monster');
+    const viewers = G.units.filter(u => u.team === T && !u.dead && u.kind !== 'monster'), night = G.night[T] > G.t;       // (night: Senka has put this side's lamps out)
     for (const e of G.units) {
       if (e.team !== 1 - T || e.dead) continue;
       if (e.kind !== 'hero' && e.kind !== 'minion' && e.kind !== 'clone') { e.vis[T] = true; continue; }
@@ -1455,6 +1572,7 @@ function tickVision() {
         if (e.camo ? d2 < CAMO_SEE * CAMO_SEE || e.revealT > G.t : e.bush < 0 || v.bush === e.bush || d2 < 190 * 190 || e.revealT > G.t) { seen = true; break; }
       }
       e.vis[T] = seen && e.away !== true;
+      if (night) { (e.visW || (e.visW = [false, false]))[T] = e.vis[T]; if (e.vis[T]) e.vis[T] = nightSeen(T, e); }       // by night: only what one of its heroes is near enough to make out (visW: what it would see by day, which its minions still go by)
     }
   }
 }
@@ -1521,6 +1639,7 @@ function step(dt) {
   }
   tickProjs(dt); tickAreas(dt);
   separate();
+  if (G.tied.length) tieStep();
   // cleanup
   let w = 0;
   for (let i = 0; i < U.length; i++) { const u = U[i]; if (!u.dead || u.kind === 'hero') U[w++] = u; }
@@ -1546,11 +1665,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 27, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 28, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and the two after it, whose recordings say which state of the skills they were played by
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and the two after it, whose recordings say which state of the skills they were played by
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }

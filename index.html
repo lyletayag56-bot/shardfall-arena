@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Shardfall Arena 3D</title><meta name="description" content="A 5v5 arena battle that runs in your browser: seventeen heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:type" content="website"><meta property="og:title" content="Shardfall Arena 3D"><meta property="og:description" content="A 5v5 arena battle that runs in your browser: seventeen heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:url" content="https://lyletayag56-bot.github.io/shardfall-arena/"><meta property="og:image" content="https://lyletayag56-bot.github.io/shardfall-arena/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#081216"><link rel="canonical" href="https://lyletayag56-bot.github.io/shardfall-arena/"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shardfall"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#081216;color:#e8f0ee}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Shardfall Arena 3D</title><meta name="description" content="A 5v5 arena battle that runs in your browser: eighteen heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:type" content="website"><meta property="og:title" content="Shardfall Arena 3D"><meta property="og:description" content="A 5v5 arena battle that runs in your browser: eighteen heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:url" content="https://lyletayag56-bot.github.io/shardfall-arena/"><meta property="og:image" content="https://lyletayag56-bot.github.io/shardfall-arena/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#081216"><link rel="canonical" href="https://lyletayag56-bot.github.io/shardfall-arena/"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shardfall"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#081216;color:#e8f0ee}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
 <style>
@@ -161,6 +161,8 @@ body:not(.touch) #joy { display: none; }
 #bMd { width: calc(var(--u) * 48); height: calc(var(--u) * 48); right: calc(var(--u) * 52); bottom: calc(var(--u) * 212); border-color: var(--c, var(--brass)); color: var(--c, var(--gold)); box-shadow: 0 0 10px var(--c, transparent), 0 4px 10px rgba(0,0,0,.55); }       /* the temper of a passive that has two: press to change it */
 #bSp.live { box-shadow: 0 0 0 3px #ff8a4a, 0 0 20px #ff8a4a, 0 4px 10px rgba(0,0,0,.55); }
 .rb.on { box-shadow: 0 0 0 3px var(--c), 0 0 20px var(--c), 0 4px 10px rgba(0,0,0,.55); } .rb.on .cdn { color: var(--c); }       /* a skill that is at work right now: Sorrel under her cape, or counting out her rounds */       /* Inspire running: how many of its attacks are left */
+.rb.nd::before { content: attr(data-n); position: absolute; right: -7px; top: -7px; min-width: 21px; height: 21px; padding: 0 5px; box-sizing: border-box; border-radius: 11px; background: #cfc1ff; color: #17102e; font: 700 15px/21px var(--f-display); text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.6); z-index: 2; }       /* Senka's needles: how many she holds, on the corner of the button that throws them */
+.rb.nd.full::before { background: #fff; box-shadow: 0 0 9px #cfc1ff, 0 1px 4px rgba(0,0,0,.6); } .rb.nd.nond::before { background: #4a4660; color: #c9c4dc; } .rb.nond svg { opacity: .35; }
 #bSp.live::before { content: attr(data-n); position: absolute; right: -7px; top: -7px; min-width: 21px; height: 21px; padding: 0 5px; box-sizing: border-box; border-radius: 11px; background: #ff8a4a; color: #1a0a04; font: 700 15px/21px var(--f-display); text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.6); z-index: 2; }       /* (on the corner, clear of the cooldown number in the middle) */
 #bHl { width: calc(var(--u) * 54); height: calc(var(--u) * 54); right: calc(var(--u) * 192); bottom: calc(var(--u) * 148); border-color: #4fbf74; }
 #bHl.idle { filter: saturate(.45) brightness(.8); }
@@ -692,6 +694,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Halvar</dt><dd>Halvar, the Stormhorn Drover, is a fighter with two shapes. As a man he has <b>Echoes</b>: two echoes of himself for 8 seconds, who hit whatever he is fighting, can be hit and killed themselves, and look just like him to the other side (as they appear the three change places, so nobody can be sure which is him; to his own side they are paler and named Echo). <b>Stormknuckle</b> is a lunge that knocks back the first enemy it meets, and every echo near enough follows with a blow of its own. His ultimate, <b>Stormhorn</b>, makes him a great ram for 12 seconds: more health, armour and speed, blows that strike everyone in front of him, and three skills of the ram's own. <b>Headlong</b> is a charge that throws whoever is in the way into the air, <b>Thunderbleat</b> a bellow that hurts and slows everyone in front of him, and <b>Skybreaker</b>, once each time, a leap that stuns where it lands. The bar under his health shows how long he is the ram yet; his own two skills go on cooling meanwhile, and the ultimate's cooldown starts when he is a man again. His blood mends a little of the health he is missing all the time.</dd>
             <dt>Teleport</dt><dd>A battle spell for getting across the map. Press it and a map opens with every place you can arrive at marked: your side's turrets, your crystal and your minions. Choose one, stand still for 3 seconds, and you are beside it, running 60% faster for a moment. What you are coming to cannot be hurt until you are there, and both sides can see the light where you will arrive. Moving, or being stunned, taunted or thrown, breaks it off and gives back 30 seconds of its 75-second cooldown.</dd>
             <dt>Four more items</dt><dd><b>Squallsong</b> (Attack): attack speed, speed and crit; every few seconds a basic attack lets a squall loose that strikes its target and two more enemies near it with magic damage. <b>Dawnshard Blade</b> (Attack): Attack, attack speed and lifesteal; when a blow leaves you under 30% of your health you get a shield, armour, magic resist and speed for 3 seconds, once a minute. <b>Blade of Ruin</b> (Attack): the most Attack of any item, and a quarter more of it for 2 seconds whenever you hurt somebody who is under half their health. <b>Wellspring Charm</b> (Magic): Magic Power, health and 20% cooldown reduction; it gives back 15% of your mana every 10 seconds and lets cooldown reduction reach 45%.</dd>
+            <dt>Needles, a tether and the dark</dt><dd><b>Senka</b> is an assassin for the jungle, or for the bottom lane as a roamer (choose under <b>Play as</b>). She is easy to kill and kills quickly. While no enemy sees her and nothing has hurt her for 2 seconds she mends, moves faster and gathers needles, one every second and a half (a moth on her portrait says so); every basic attack that lands gives her one too, up to five. The number on the skill's button is how many she holds, and they stand in her hair for all to see. <b>Needlework</b> throws all of them down a line, each straight through everything in its way. Each of her basic attacks on a hero also takes 5% of his attack speed for her own for 7 seconds, up to 40%; two chevrons at the end of his bar mark it. <b>Silk Tether</b> is a leap that clears walls. The first enemy hero she comes down on is tied to that spot: he can fight and move, but no step, dash, leap, Flicker or pull takes him out of the ring round it until the thread lets go, and a tied hero cannot begin a Teleport. The ring is drawn on the ground, the time left is under his bar, and the Ironwill Totem undoes it. <b>Snuff the Lamps</b> puts out the other side's lamps for 4 seconds, wherever they are: each of their heroes sees only what is close to him, his own side included; the rest of his screen and his map go dark, and what he cannot see he cannot aim at. Their turrets and minions fight on. Everybody else sees a ring round each of those heroes: outside it he does not see you. She is faster on her feet and with her hands for as long, and her needles are filled.</dd>
             <dt>Against healing and quick hands</dt><dd>Four items answer a side that heals, shields or attacks fast. Three of them <b>wither</b> a hero: for as long as it lasts, what heals it heals 40% less (skills, lifesteal, spell vamp, the Heal spell, and what it mends by itself) and its shields are 40% weaker. A withered hero has a crossed heart at the end of its bar, the bar itself is hatched, and its shield is drawn as what it is worth. <b>Hollowheart Bulwark</b> (Defense): Armor, Magic Resist and speed; enemy heroes inside the ring round you are withered, and you gain 8 Armor and Magic Resist for each of them, up to 40. <b>Sawtooth Glaive</b> (Attack): Attack and attack speed; a hero you damage is withered for 3 seconds, and you deal 8% more to heroes who carry more health from items than you. <b>Cinderbrand</b> (Magic): Magic Power, health and speed; the magic damage of your skills sets what it hurts alight for 3 seconds (1% of its max health a second), and a hero you damage is withered for 3 seconds. <b>Leaden Hauberk</b> (Defense): health and Armor; an enemy hero who damages you attacks 20% slower for 2 seconds and cannot attack as fast as he could, and when a blow leaves you under 30% of your health you regain 20% of it over 2 seconds, once a minute. You find the ones that suit your hero at the foot of the Armory's <b>For you</b>.</dd>
             <dt>Charge and Heave</dt><dd>Bram's Shield Rush no longer stops at the first hero. He runs the whole way, and every enemy in his path is hurt and pushed along in front of the shield to where the charge ends. For 4 seconds after it the skill button is lit: cast again to heave the shield up, and enemies in front of him are hurt and thrown into the air for 1 second. The second cast costs nothing. What cannot be moved (a steady hero, the Shardlord) is hurt but stays where it is.</dd>
             <dt>Chat</dt><dd>In a match with other players the speech bubble under the minimap opens the chat: pick <b>Team</b> or <b>All</b>, then tap a ready-made line or <b>Type…</b> your own (on a keyboard: Enter for the team, Shift+Enter for everyone). <b>Mute</b> hides what the others say.</dd>
@@ -764,7 +767,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = 'd72e5d54';
+const SIM_ID = '566df6ea';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -959,10 +962,10 @@ for (const k in ITEM_PASSIVE) ITEMS[k].p = ITEM_PASSIVE[k];
    shortens. dur: how long each use lasts, the first, the second, ... (the last entry from then on). */
 const ITEM_ACTIVE = {
   totem: { name: 'Unshaken', cd: 90, dur: [6, 5, 4], mres: 0.6, c: '#c4b5ff',
-    desc: "Clears every slow, root and mark on you. For 6s nothing can stun, root, slow, pull, taunt or mark you, and magic damage you take is cut by 60%. Two things go through it all the same: the stun of Zephyr's Tempest Beam and the taunt of Hesta's Brazen Call. Each use lasts 1s less than the one before, down to 4s. It cannot be pressed while you are stunned or taunted.",
+    desc: "Clears every slow, root, tether and mark on you. For 6s nothing can stun, root, slow, pull, taunt, tether or mark you, and magic damage you take is cut by 60%. Two things go through it all the same: the stun of Zephyr's Tempest Beam and the taunt of Hesta's Brazen Call. Each use lasts 1s less than the one before, down to 4s. It cannot be pressed while you are stunned or taunted.",
     fn(h, A, dur) {
       let n = 0; const keep = []; for (const b of h.buffs) { if (b.msMul && b.msMul < 1) n++; else keep.push(b); } h.buffs = keep;
-      if (h.rootT > 0) { h.rootT = 0; n++; } if (h.km && h.km.until > G.t) { h.km.until = 0; n++; } if (h.om && h.om.until > G.t) { h.om.until = 0; n++; }
+      if (h.rootT > 0) { h.rootT = 0; n++; } if (h.tie && h.tie.until > G.t) { h.tie = null; n++; } if (h.km && h.km.until > G.t) { h.km.until = 0; n++; } if (h.om && h.om.until > G.t) { h.om.until = 0; n++; }
       addBuff(h, { k: 'unshaken', t: dur, dur, immune: true, mres: A.mres, shell: A.c });
       fx('totem', h.x, h.y, { id: h.id, c: A.c, n, dur }); sfx('guard', h.x, h.y); sfx('ult', h.x, h.y);
     } },
@@ -1193,7 +1196,7 @@ const SPELLS = {
   teleport: {
     name: 'Teleport', ic: 'gate', c: '#b9a8ff', cd: TP_CD, cast: 'map', ind: { t: 'self', r: 0 },
     desc: `Choose one of your side's turrets, your crystal or one of your minions on the map. Stand still for ${TP_T}s and you arrive beside it, running 60% faster for a moment (it fades over 3s). What you are coming to cannot be hurt until you are there. Moving, or being stunned, taunted or thrown, breaks it off and gives back ${TP_BACK}s of the cooldown.`,
-    fn(h, lv, tx, ty) { const a = tpAnchor(h, tx, ty); if (!a) return false; tpStart(h, a); },
+    fn(h, lv, tx, ty) { if (h.tie && h.tie.until > G.t) return false; const a = tpAnchor(h, tx, ty); if (!a) return false; tpStart(h, a); },       // (not on a tether: Senka's)
   },
 };
 /* the heal every hero carries beside Recall, whatever battle spell was picked */
@@ -1222,6 +1225,18 @@ const anHeal = lv => L(lv, 62, 24);       // a second, before what her wounds ad
 const KEEN_AD = 0.22, keenBase = lv => L(lv, 22, 9);
 const keenDmg = (h, lv) => keenBase(lv) + KEEN_AD * Math.max(0, h.ad - (h.def.base.ad + h.def.base.adG * (h.level - 1)));       // (+22% of the Attack she has beyond her own)
 const qsMs = lv => L(lv, 0.3, 0.08), qsAs = lv => L(lv, 35, 20);
+/* ---- Senka (KIT_V 28) ----
+   NEEDLE: Needlework, and the needles she gathers for it (NEEDLE_GAP: how long after the one before it each needle of a throw
+   leaves her hand). DUSK: what being unseen does for her. SAP: what her blows take from a hero.
+   TETHER: Silk Tether, the leap (RANGE, SPEED, CATCH: how near a hero she has to pass to come down on him) and the thread (R: its
+   length; SNAP: carried further than this beyond it in one go, it is left behind). NIGHT: Snuff the Lamps. */
+const NEEDLE_MAX = 5, NEEDLE_REST = 1.5, NEEDLE_RANGE = 780, NEEDLE_W = 70, NEEDLE_SPEED = 2100, NEEDLE_GAP = 0.045, NEEDLE_PVE = 0.7, NEEDLE_AD = 0.3,
+  DUSK_AFTER = 2, DUSK_REGEN = 0.02, DUSK_MS = 1.12, SAP_AS = 5, SAP_MAX = 8, SAP_T = 7, SAP_KEEP = 2, SAP_KEEP_MAX = 10,
+  TETHER_RANGE = 620, TETHER_SPEED = 1500, TETHER_CATCH = 58, TETHER_R = 380, TETHER_SNAP = 700, TETHER_AD = 0.65,
+  NIGHT_T = 4, NIGHT_R = 340;
+const needleBase = lv => L(lv, 76, 16), needleDmg = (h, lv) => needleBase(lv) + NEEDLE_AD * h.ad;       // each needle
+const tetherBase = lv => L(lv, 120, 36), tetherDmg = (h, lv) => tetherBase(lv) + TETHER_AD * h.ad, tetherT = lv => L(lv, 2.25, 0.2);
+const nightMs = lv => L(lv, 0.3, 0.05), nightAs = lv => L(lv, 30, 15);
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -1915,6 +1930,34 @@ const HEROES = {
         fn(h, lv) { qsStart(h, lv); } },
     ],
   },
+  senka: {
+    /* a seamstress of the unlit hours, moth-winged, with a bodkin as long as her forearm and a cuff of needles. Needlework
+       throws the needles she has gathered (h.pv.nd: needleVolley). Silk Tether is a leap that ties the first hero she comes down
+       on to the spot (h.pv.jump while she is in the air: tetherSeek; the thread: u.tie, tether, tieStep). Snuff the Lamps is night
+       for the other side (G.night: nightFall, tickVision, nightFar) and speed for her. Her passive is two things: unseen she
+       mends, is quick and gathers needles (h.pv.dusk: senkaTick), and her blows take a hero's quickness for her own (sapHit).
+       Two roles, both an assassin's: the jungle, or the bottom lane beside the carry (player: the second is a player's to choose;
+       a side of bots does not put her there, having no tank or support to spare for it). */
+    name: 'Senka', title: 'Nightsilk Moth', cls: 'Assassin', spell: 'execute', melee: true, rate: [2, 9, 6, 7], needle: true,
+    roles: [{ cls: 'Assassin', pos: 'jungle', as: 'Jungler', does: 'Clears the camps unseen, then comes out of the dark at whoever is alone.' }, { cls: 'Assassin', pos: 'roam', as: 'Roamer', player: true, does: 'Goes down the bottom lane with the carry, ties down whoever steps forward and follows the fights.' }],
+    base: Object.assign({}, CLASS_BASE.Assassin, { hp: 2300, hpG: 158, armor: 17, armorG: 2.8, ms: 272 }),
+    look: { body: '#3b3350', trim: '#cfc3a0', skin: '#dcbba2', hair: '#ebe5d6', hat: 'none', weapon: 'bodkin', cape: null, glow: '#c9b6ff', wing: '#6a5a86', wing2: '#d6c79a', spot: '#ffb347', thread: '#f4ecd6', needle: '#e6e9f2', pants: '#2a2438', boot: '#1c1826', acc: '#ffb347', sash: '#8f7fe0' },
+    skills: [
+      { name: 'Needlework', ic: 'needles', c: '#d9c8ff', max: 6, cd: [5, 3.5], cost: [35, 55], range: NEEDLE_RANGE, cast: 'dir',
+        ind: { t: 'line', w: NEEDLE_W }, ai: { t: 'line', speed: NEEDLE_SPEED, wave: true, ok: (h, t) => needleOk(h, t) },
+        desc: lv => `She carries up to ${NEEDLE_MAX} needles: one for every basic attack that lands, and one every ${NEEDLE_REST}s while she is unseen. Throw all she has down a line, each straight through everything in its way: ${needleBase(lv)} (+${Math.round(NEEDLE_AD * 100)}% Attack) damage a needle, ${Math.round(NEEDLE_PVE * 100)}% of that to minions and monsters. It cannot be cast with none: the number on its button is how many she has.`,
+        needs(h) { return (h.pv.nd | 0) > 0; }, needsHint: 'No needles yet',
+        fn(h, lv, tx, ty, ang) { return needleVolley(h, lv, ang); } },
+      { name: 'Silk Tether', ic: 'tether', c: '#f4ecd6', max: 6, cd: [14, 10], cost: [60, 85], range: TETHER_RANGE, cast: 'dir', noRoot: true,
+        ind: { t: 'line', w: 110 }, ai: { t: 'gap', esc: true, pin: true },
+        desc: lv => `Leap up to ${TETHER_RANGE} that way, walls or no walls. The first enemy hero she comes down on takes ${tetherBase(lv)} (+${Math.round(TETHER_AD * 100)}% Attack) damage and is stitched to the spot for ${tetherT(lv).toFixed(2)}s: he can still fight and move, but no step, dash, leap, flicker or pull takes him further than ${TETHER_R} from it.`,
+        fn(h, lv, tx, ty, ang) { tetherLeap(h, lv, ang); } },
+      { name: 'Snuff the Lamps', ic: 'snuff', c: '#8f7fe0', max: 3, cd: [60, 48], cost: [100, 140], range: 0, cast: 'self', ult: true,
+        ind: { t: 'self', r: 0 }, ai: { t: 'buff', ult: true },
+        desc: lv => `Night falls on the other side for ${NIGHT_T}s, wherever they are. Each enemy hero sees only what is within ${NIGHT_R} of himself, his own side included, and what he cannot see he cannot aim at. Their minions and turrets fight on. For as long she moves ${Math.round(nightMs(lv) * 100)}% faster and attacks ${nightAs(lv)}% faster, and her needles are filled at once.`,
+        fn(h, lv) { nightFall(h, lv); } },
+    ],
+  },
 };
 /* passives: small hooks the sim calls (basic, cast, hit, hurt, dmgMul, takedown, healMul, healed; tick: every step he is alive) */
 const PASSIVES = {
@@ -1991,6 +2034,11 @@ const PASSIVES = {
       for (let i = 0; i < 2; i++) h.cds[i] *= 1 - QS_CUT;
       const b = hasBuff(h, 'quick'); if (b) { b.t += QS_MORE; fx('quickMore', h.x, h.y, { id: h.id, v: QS_MORE }); }
     } },
+  senka: { name: 'Dusk Thief', ic: 'moth', c: '#c9b6ff', dusk: true,       // (dusk: h.pv.dusk is shown, as a badge on her portrait)
+    desc: `Unseen: while no enemy sees her and nothing has hurt her for ${DUSK_AFTER}s, she mends ${DUSK_REGEN * 100}% of her max health a second and moves ${Math.round((DUSK_MS - 1) * 100)}% faster. Thief: each of her basic attacks on an enemy hero takes ${SAP_AS}% attack speed from him for ${SAP_T}s and gives it to her, up to ${SAP_AS * SAP_MAX}%. A kill or an assist while she holds any: ${SAP_KEEP}% is hers for the rest of the match, up to ${SAP_KEEP * SAP_KEEP_MAX}%.`,
+    basic(h, t, ctx) { if (h.sk[0] > 0 && (h.pv.nd | 0) < NEEDLE_MAX) h.pv.nd = (h.pv.nd | 0) + 1; if (t.kind === 'hero') ctx.after = tgt => sapHit(h, tgt); },
+    tick(h, dt) { senkaTick(h, dt); },
+    takedown(h) { if (hasBuff(h, 'sap') && (h.pv.kept | 0) < SAP_KEEP_MAX) { h.pv.kept = (h.pv.kept | 0) + 1; fx('sapKeep', h.x, h.y, { id: h.id, n: h.pv.kept }); } } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -2159,13 +2207,20 @@ const SKINS = {
     { name: 'Seaglass Duelist', look: { body: '#2a6068', trim: '#e6f4ef', hair: '#f0f4f2', glow: '#7ff0d0', blade: '#d9fff2', mirror: '#bfe8de', pants: '#1c4046', boot: '#102528', acc: '#7ff0d0', sash: '#3fb89c' },
       sk: ['#7ff0d0', '#effff9', '#b8ffe8'], parts: ['gem'], aura: '#7ff0d0' },
   ],
+  senka: [
+    { name: 'Nightsilk Moth' },
+    { name: 'Emberwing Moth', look: { body: '#4a2a26', trim: '#f0c27a', hair: '#2b1a16', glow: '#ff9a5a', wing: '#8a3a26', wing2: '#f2c078', spot: '#ffe9a0', thread: '#ffe0b0', needle: '#ffd9a0', pants: '#2e1c1a', boot: '#1c1110', acc: '#ffe9a0', sash: '#d9602e' },
+      sk: ['#ffb070', '#ffe6c0', '#ff7a4a'], aura: '#ff9a5a' },
+    { name: 'Lunar Moth', look: { body: '#2f4a46', trim: '#e8f4d8', hair: '#f4f8ee', glow: '#b6f0a8', wing: '#8fcf9a', wing2: '#e9f7c9', spot: '#f5c6e0', thread: '#f0ffe8', needle: '#e9fff2', pants: '#1f3331', boot: '#13201f', acc: '#f5c6e0', sash: '#5fb08a' },
+      sk: ['#b6f0a8', '#f0fff0', '#8fe0c0'], parts: ['gem'], aura: '#b6f0a8' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
 function skinColor(key, skin, i) { const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'] };
+  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k of HERO_KEYS) {
   const d = HEROES[k]; d.key = k; d.base = d.base || CLASS_BASE[d.cls]; d.build = d.build || BUILDS[d.cls]; d.pos = POS_OF[d.cls];       // (build: a hero's own, where the class's would not suit: Odile's is all speed of hand)
@@ -2555,6 +2610,7 @@ function newGame(opts) {
     units: [], heroes: [], turrets: [], crystals: [], projs: [], areas: [], camps: [], cx: null,
     fx: [], sfx: [], events: [], pending: [],
     kills: [0, 0], over: false, winner: -1, firstBlood: false,
+    night: [0, 0], tied: [],       // night[T]: until when side T is in the dark (Senka's Snuff the Lamps); tied: the heroes on a tether of hers
     waveT: 10, waveN: 0, visT: 0, frontT: 0,
     player: null, diff: opts.diff == null ? 1 : opts.diff,
     input: newInput(),
@@ -2588,7 +2644,7 @@ function newGame(opts) {
      nobody asked for. Two players of one side may ask for the same place; the side then has more places open than bots to fill
      them, and goes without the ones it can best do without (POS_SPARE, first to last). */
   const keys = opts.roster ? HERO_KEYS.slice(0, opts.roster) : HERO_KEYS;
-  const roleAt = (k, pos) => { const rs = HEROES[k].roles; if (rs) for (let i = 0; i < rs.length; i++) if (rs[i].pos === pos) return i; return -1; };
+  const roleAt = (k, pos) => { const rs = HEROES[k].roles; if (rs) for (let i = 0; i < rs.length; i++) if (rs[i].pos === pos && !rs[i].player) return i; return -1; };       // (player: a role only a player takes)
   const roleOf = (def, i) => def.roles ? Math.max(0, Math.min(def.roles.length - 1, i | 0)) : 0, posOf = (def, i) => def.roles ? def.roles[i].pos : def.pos;
   const humans = opts.humans || null; if (humans) G.humans = humans.map(() => null);
   for (const team of [BLUE, RED]) {
@@ -2656,7 +2712,7 @@ function makeHero(key, team, x, y, skin) {
     respawnT: 0, recallT: 0, dash: null, leap: null, disp: null, castLock: 0, castAnim: 0, z: 0,
     mvx: 0, mvy: 0, atkTarget: null, chase: false, aggroT: -99, lastCombatT: -99, isPlayer: false, ai: null, inp: null, seat: -1,       // inp: what its player is holding (a hero with a player); seat: which player, in a networked match
     pos: 'top', role: 0, cls: def.cls, bld: null, retri: false, melee: def.melee, pv: {}, has: {}, reviveT: 0, reviveCd: 0, wardCd: 0,       // role, cls, bld: the role it is played in, that role's class and build (heroes with more than one)
-    healCd: 0, mend: null, flurry: null, actCd: 0, actN: 0, dlog: [], recap: null, re: [null, null, null], castT: [-9, -9, -9],       // re[i]: what skill i left behind for its second cast { until, ready, ... }
+    healCd: 0, mend: null, flurry: null, tie: null, actCd: 0, actN: 0, dlog: [], recap: null, re: [null, null, null], castT: [-9, -9, -9],       // re[i]: what skill i left behind for its second cast { until, ready, ... }
   });
   recalc(h); h.hp = h.maxHp; h.mp = h.maxMp;
   G.heroes.push(h); return h;
@@ -2788,7 +2844,7 @@ function alliesIn(team, x, y, r) { return G.heroes.filter(h => h.team === team &
 function nearestEnemyHero(h, tx, ty, searchR, maxFromHero) {
   let best = null, bd = 1e9;
   for (const e of G.heroes) {
-    if (e.team === h.team || e.dead || !e.vis[h.team]) continue;
+    if (e.team === h.team || e.dead || !e.vis[h.team] || (G.night[h.team] > G.t && nightFar(h, e))) continue;
     if (hyp(e.x - h.x, e.y - h.y) > maxFromHero) continue;
     const d = hyp(e.x - tx, e.y - ty); if (d <= searchR && d < bd) { bd = d; best = e; }
   }
@@ -2798,6 +2854,7 @@ function canTarget(src, t) {
   if (!t || t.dead || t.locked) return false;
   if (t.team === src.team) return false;
   if (t.team !== NEUTRAL && src.team !== NEUTRAL && !t.vis[src.team]) return false;
+  if (G.night[src.team] > G.t && nightFar(src, t)) return false;       // in the dark: nothing further off than he can see himself
   return true;
 }
 /* how far a hero's basic attack reaches at this target. A Long Shot's extra reach (Sorrel) is in h.range while one is ready, and is
@@ -2963,7 +3020,7 @@ function dmg(src, tgt, amt, type, f) {
     else for (const s of tgt.shields) { const use = Math.min(s.v, left); s.v -= use; left -= use; if (left <= 0) break; }
   }
   if (tgt.kind === 'hero' && left >= tgt.hp && tgt.has.bastion && tgt.reviveCd <= G.t) {
-    tgt.hp = 1; tgt.reviveT = 2; tgt.reviveCd = G.t + 150; tgt.locked = true; tgt.buffs = tgt.buffs.filter(b => b.k === 'azure' || b.k === 'crimson'); tgt.stunT = tgt.rootT = 0; tgt.tauntT = 0; tgt.tauntBy = null; tgt.dash = tgt.leap = tgt.disp = tgt.air = null; tgt.z = 0; tgt.windT = 0; tgt.atkTarget = null; tgt.recallT = 0; tgt.mvx = tgt.mvy = 0;
+    tgt.hp = 1; tgt.reviveT = 2; tgt.reviveCd = G.t + 150; tgt.locked = true; tgt.buffs = tgt.buffs.filter(b => b.k === 'azure' || b.k === 'crimson'); tgt.stunT = tgt.rootT = 0; tgt.tauntT = 0; tgt.tauntBy = null; tgt.tie = null; tgt.dash = tgt.leap = tgt.disp = tgt.air = null; tgt.z = 0; tgt.windT = 0; tgt.atkTarget = null; tgt.recallT = 0; tgt.mvx = tgt.mvy = 0;
     fx('revive', tgt.x, tgt.y, { id: tgt.id }); sfx('ult', tgt.x, tgt.y); ev({ t: 'revive', id: tgt.id });
     return a;
   }
@@ -3058,7 +3115,7 @@ function heroDeath(u, kh, src) {
   if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
   u.buffs = []; u.shields = []; u.stunT = u.rootT = 0; u.tauntT = 0; u.tauntBy = null; u.dash = u.leap = u.disp = u.air = null; u.recallT = 0; u.windT = 0; u.atkTarget = null; u.mvx = u.mvy = 0; u.z = 0;
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
-  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; endFlurry(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
+  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; endFlurry(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
   const E = 1 - u.team; G.kills[E]++;
   const assists = [];
   for (const h of G.heroes) if (h.team === E && h !== kh && G.t - (u.dmgLog[h.id] || -99) < 10) assists.push(h);
@@ -3191,12 +3248,13 @@ function moveToward(u, tx, ty, dt) {
   u.face = fatan2(dy, dx); u.moving = true;
   return moveUnit(u, dx / d, dy / d, Math.min(d, u.ms * dt));
 }
-function blink(h, x, y) { if (h.leap) { h.leap = null; h.z = 0; } h.dash = null; const p = clampWalk(h.x, h.y, x, y); h.x = p.x; h.y = p.y; h.atkTarget = null; if (h.ai) h.ai.path = null; }
-function startDash(h, ang, d, speed, o) { h.dash = { ang, left: d, speed, hit: {}, o: o || {}, cx: G.cx }; h.windT = 0; h.face = ang; }
-function leapTo(h, x, y, dur, onLand) { const p = clampWalk(h.x, h.y, x, y); h.leap = { x0: h.x, y0: h.y, x1: p.x, y1: p.y, t: 0, dur, onLand, cx: G.cx }; h.windT = 0; if (h.ai) h.ai.path = null; }
+function blink(h, x, y) { if (h.tie) { const q = tiePt(h, x, y); if (q) { x = q.x; y = q.y; } } if (h.leap) { h.leap = null; h.z = 0; } h.dash = null; const p = clampWalk(h.x, h.y, x, y); h.x = p.x; h.y = p.y; h.atkTarget = null; if (h.ai) h.ai.path = null; }
+function startDash(h, ang, d, speed, o) { if (h.tie) d = tieRun(h, ang, d); h.dash = { ang, left: d, speed, hit: {}, o: o || {}, cx: G.cx }; h.windT = 0; h.face = ang; }
+function leapTo(h, x, y, dur, onLand) { if (h.tie) { const q = tiePt(h, x, y); if (q) { x = q.x; y = q.y; } } const p = clampWalk(h.x, h.y, x, y); h.leap = { x0: h.x, y0: h.y, x1: p.x, y1: p.y, t: 0, dur, onLand, cx: G.cx }; h.windT = 0; if (h.ai) h.ai.path = null; }
 function pullTo(u, x, y, dur) {
   if (u.dead || u.leap || u.kind === 'turret' || u.kind === 'crystal' || u.away === true) return;
   const sb = steadyOf(u); if (sb) { blocked(u, sb); return; }
+  if (u.tie) { const q = tiePt(u, x, y); if (q) { x = q.x; y = q.y; } }
   const p = clampWalk(u.x, u.y, x, y); u.disp = { x0: u.x, y0: u.y, x1: p.x, y1: p.y, t: 0, dur }; u.dash = null; u.windT = 0; u.recallT = 0; logHold(u, 'pull', dur);
   if (u.ai) u.ai.path = null;
 }
@@ -3254,6 +3312,7 @@ function tickProjs(dt) {
   const P = G.projs;
   for (let i = P.length - 1; i >= 0; i--) {
     const p = P[i]; let done = !!p.kill;       // kill: taken out of the air by whoever threw it
+    if (p.wait > 0 && !done) { p.wait -= dt; continue; }       // (not thrown yet: Senka's needles leave her hand one after another)
     G.cx = p.cx || null;
     if (done) { /* gone */ } else if (p.homing) {
       const t = p.tgt;
@@ -3484,6 +3543,119 @@ function twinStrike(h) {
   G.cx = pc; fx('twin', t.x, t.y, { id: h.id, tid: t.id, ax: h.x, ay: h.y, c: h.look.glow }); sfx('hit', t.x, t.y);
 }
 
+/* ---------------- Senka: her needles, the tether, and the lamps put out ----------------
+   Needles: h.pv.nd of them, NEEDLE_MAX at most, once Needlework is learned: one for every basic attack that lands, and one every
+   NEEDLE_REST seconds while she is unseen (h.pv.dusk: nobody of theirs sees her and nothing has hurt her for DUSK_AFTER seconds;
+   then she also mends and is quicker on her feet: senkaTick). Needlework throws all she has down one line, each a shot of its own
+   that goes through everything, each leaving her hand a moment after the one before (p.wait) so that they land one after another.
+   The tether: u.tie = { x, y, r, until, by, dur } on a hero, and G.tied the heroes that have one. He cannot be further than r
+   from (x, y): a step that would take him out is brought back onto the ring at the end of every step of the match (tieStep), and
+   a leap, a flicker, a pull or a dash that would is cut short where it starts (tiePt, tieRun). Carried further than TETHER_SNAP
+   beyond the ring in one go (a Teleport), the thread is left behind.
+   The lamps: G.night[T] is the time until which side T is in the dark. While it is, its heroes are its only eyes, each seeing
+   NIGHT_R around itself and no further (tickVision: what the side as a whole knows; nightFar: what each of its heroes can make
+   out himself, which is all he can aim at). Its minions and turrets fight on as ever (e.visW: what the side would see by day). */
+function needleVolley(h, lv, ang) {
+  const n = h.pv.nd | 0; if (n < 1) return false;
+  h.pv.nd = 0; h.pv.ndT = G.t + NEEDLE_REST; const a = needleDmg(h, lv);
+  for (let i = 0; i < n; i++) {
+    const p = lineProj(h, ang, { speed: NEEDLE_SPEED, range: NEEDLE_RANGE, w: NEEDLE_W, pierce: true, look: 'needle', c: '#d9c8ff', ci: 0, quiet: i > 1,
+      hit(e) { dmg(h, e, e.kind === 'hero' ? a : a * NEEDLE_PVE, 'phys', { skill: true }); } });
+    p.wait = i * NEEDLE_GAP; p.nk = i; p.nn = n;       // (nk of nn: which needle of how many, for the eye)
+  }
+  skfx(h, 'senka0', h.x, h.y, { ang, cnt: n });
+}
+function sapHit(h, t) {       // a basic attack of hers on a hero: a little of his quickness is hers for a while
+  if (h.dead || t.dead || t.kind !== 'hero' || t.team === h.team) return;
+  const im = immuneOf(t); if (im) { blocked(t, im); return; }
+  const tb = hasBuff(t, 'sapped'), tn = Math.min(SAP_MAX, (tb ? tb.n : 0) + 1), hb = hasBuff(h, 'sap'), hn = Math.min(SAP_MAX, (hb ? hb.n : 0) + 1);
+  addBuff(t, { k: 'sapped', t: SAP_T, n: tn, as: -SAP_AS * tn }); addBuff(h, { k: 'sap', t: SAP_T, n: hn, as: SAP_AS * hn });
+  fx('sap', t.x, t.y, { id: h.id, tid: t.id, n: hn });
+}
+function senkaTick(h, dt) {
+  const pv = h.pv;
+  if (pv.jump) { if (h.leap !== pv.jump.l) pv.jump = null; else tetherSeek(h); }
+  const hid = !h.vis[1 - h.team] && G.t - h.lastDmgT > DUSK_AFTER;
+  if (hid !== !!pv.dusk) { pv.dusk = hid; pv.ndT = G.t + NEEDLE_REST; }
+  if (hid) {
+    h.hp = Math.min(h.maxHp, h.hp + h.maxHp * DUSK_REGEN * dt * (hasBuff(h, 'wither') ? WITHER_K : 1));
+    const b = hasBuff(h, 'dusk'); if (b) b.t = 0.3; else addBuff(h, { k: 'dusk', t: 0.3, msMul: DUSK_MS });
+    if (h.sk[0] > 0 && (pv.nd | 0) < NEEDLE_MAX) { if (G.t >= pv.ndT) { pv.nd = (pv.nd | 0) + 1; pv.ndT = G.t + NEEDLE_REST; } } else pv.ndT = G.t + NEEDLE_REST;
+  }
+  if (pv.kept) { const b = hasBuff(h, 'kept'); if (b && b.n === pv.kept) b.t = 9; else addBuff(h, { k: 'kept', t: 9, n: pv.kept, as: SAP_KEEP * pv.kept }); }
+}
+function tetherLeap(h, lv, ang) {
+  const x0 = h.x, y0 = h.y;
+  leapTo(h, x0 + fcos(ang) * TETHER_RANGE, y0 + fsin(ang) * TETHER_RANGE, 0.2, () => { h.pv.jump = null; skfx(h, 'senka1l', h.x, h.y, {}); });
+  const l = h.leap, d = hyp(l.x1 - x0, l.y1 - y0); l.dur = 0.12 + d / TETHER_SPEED; l.h = 70 + d * 0.14; h.pv.jump = { l, lv };
+  skfx(h, 'senka1', x0, y0, { x1: l.x1, y1: l.y1, dur: l.dur });
+}
+function tetherSeek(h) {       // in the air: has she come down on somebody? (asked every step of the leap, before she is moved)
+  const J = h.pv.jump; let e = null, bd = 1e9;
+  for (const q of G.heroes) { if (q.team === h.team || q.dead || q.locked || q.away === true) continue; const d = hyp(q.x - h.x, q.y - h.y) - q.r; if (d <= TETHER_CATCH && d < bd) { bd = d; e = q; } }
+  if (!e) return;
+  h.pv.jump = null; h.leap = null; h.z = 0;
+  if (!walkable(h.x, h.y)) { const p = clampWalk(e.x, e.y, h.x, h.y); h.x = p.x; h.y = p.y; }       // (over a wall when she met him: she comes down on his side of it)
+  h.face = fatan2(e.y - h.y, e.x - h.x);
+  const pc = G.cx; G.cx = J.l.cx || null;
+  skfx(h, 'senka1h', h.x, h.y, { tid: e.id });
+  dmg(h, e, tetherDmg(h, J.lv), 'phys', { skill: true }); if (!e.dead) tether(h, e, tetherT(J.lv));
+  G.cx = pc;
+}
+function tieOf(u) { const l = u.tie; return l && l.until > G.t ? l : null; }
+function tiePt(u, x, y) {       // a place he means to get to in one go, brought back inside the thread's reach (null: it is inside already)
+  const l = tieOf(u); if (!l) return null; const dx = x - l.x, dy = y - l.y, d = hyp(dx, dy); if (d <= l.r) return null;
+  return clampWalk(l.x, l.y, l.x + dx / d * l.r, l.y + dy / d * l.r);
+}
+function tieRun(u, ang, d) {       // how far a dash that way can go before the thread is taut
+  const l = tieOf(u); if (!l) return d; const px = u.x - l.x, py = u.y - l.y, c = fcos(ang), s = fsin(ang), b = px * c + py * s, q = b * b - (px * px + py * py - l.r * l.r);
+  return q <= 0 ? 0 : Math.max(0, Math.min(d, Math.sqrt(q) - b));
+}
+function tether(h, u, dur) {       // returns whether it took hold
+  if (u.dead || u.locked || u.kind !== 'hero' || u.away === true) return false;
+  const sb = steadyOf(u); if (sb) { blocked(u, sb); return false; }
+  if (u.has.wardboots) dur *= 0.75;
+  logHold(u, 'tether', dur);
+  u.tie = { x: h.x, y: h.y, r: TETHER_R, until: G.t + dur, dur, by: h.id }; if (!G.tied.includes(u)) G.tied.push(u);
+  u.recallT = 0; if (u.tp) tpStop(u, true);
+  if (u.leap) { const l = u.leap, p = tiePt(u, l.x1, l.y1); if (p) { l.x0 = u.x; l.y0 = u.y; l.x1 = p.x; l.y1 = p.y; l.dur = Math.max(0.05, l.dur - l.t); l.t = 0; } }       // (in the air when it caught him: he comes down inside the ring)
+  if (u.disp) { const d = u.disp, p = tiePt(u, d.x1, d.y1); if (p) { d.x0 = u.x; d.y0 = u.y; d.x1 = p.x; d.y1 = p.y; d.dur = Math.max(0.05, d.dur - d.t); d.t = 0; } }
+  if (u.dash) u.dash.left = tieRun(u, u.dash.ang, u.dash.left);
+  fx('tether', u.x, u.y, { id: u.id, by: h.id, px: h.x, py: h.y, r: TETHER_R, dur }); sfx('chain', u.x, u.y);
+  return true;
+}
+function tieStep() {       // at the end of every step: whoever is tied is inside his ring, wherever the step took him
+  const T = G.tied;
+  for (let i = T.length - 1; i >= 0; i--) {
+    const u = T[i], l = u.tie;
+    if (!l || u.dead || G.t >= l.until) { if (l) { u.tie = null; if (!u.dead) fx('tetherEnd', u.x, u.y, { id: u.id }); } T.splice(i, 1); continue; }
+    if (u.away === true) continue;
+    const dx = u.x - l.x, dy = u.y - l.y, d = hyp(dx, dy); if (d <= l.r) continue;
+    if (d > l.r + TETHER_SNAP) { u.tie = null; T.splice(i, 1); fx('tetherEnd', u.x, u.y, { id: u.id, snap: 1 }); continue; }
+    const p = clampWalk(l.x, l.y, l.x + dx / d * l.r, l.y + dy / d * l.r); u.x = p.x; u.y = p.y;
+  }
+}
+function nightFall(h, lv) {
+  const T = 1 - h.team;
+  G.night[T] = Math.max(G.night[T], G.t + NIGHT_T); G.visT = 0;       // (what each side sees is worked out afresh at the next step)
+  addBuff(h, { k: 'lampless', t: NIGHT_T, dur: NIGHT_T, msMul: 1 + nightMs(lv), as: nightAs(lv) });
+  if (h.sk[0] > 0) { h.pv.nd = NEEDLE_MAX; h.pv.ndT = G.t + NEEDLE_REST; }
+  for (const e of G.heroes) if (e.team === T && !e.dead) logHold(e, 'dark', NIGHT_T);
+  skfx(h, 'senka2', h.x, h.y, { dur: NIGHT_T, team: T }); ev({ t: 'night', team: T, by: h.id, dur: NIGHT_T });
+}
+function nightSeen(T, e) {       // by night: is one of side T's heroes near enough to e to make it out?
+  for (const v of G.heroes) {
+    if (v.team !== T || v.dead) continue;
+    const dx = v.x - e.x, dy = v.y - e.y, d2 = dx * dx + dy * dy; if (d2 > NIGHT_R * NIGHT_R) continue;
+    if (e.camo ? d2 < CAMO_SEE * CAMO_SEE || e.revealT > G.t : e.bush < 0 || v.bush === e.bush || d2 < 190 * 190 || e.revealT > G.t) return true;
+  }
+  return false;
+}
+function nightFar(src, t) {       // (asked only while src's side is in the dark) too far from src himself for him to make out
+  if ((src.kind !== 'hero' && src.kind !== 'clone') || t.kind === 'turret' || t.kind === 'crystal') return false;
+  const dx = t.x - src.x, dy = t.y - src.y; return dx * dx + dy * dy > NIGHT_R * NIGHT_R;
+}
+
 /* ---------------- Halvar: his echoes, and the Stormhorn ----------------
    An echo is a unit of its own (kind 'clone'): it has health, can be hit and killed, and is seen or not as a hero would be. It
    carries enough of what a hero carries (key, skin, look, def, castN, castI, ...) for the view to draw it as him. It hits what he
@@ -3621,7 +3793,7 @@ function tickMinion(m, dt) {
     const ar = m.mtype === 'lord' ? 620 : 540;
     for (const u of G.units) {
       if (u.dead || u.team === m.team || u.team === NEUTRAL || u.locked) continue;
-      if (u.kind === 'hero' && !u.vis[m.team]) continue;
+      if (u.kind === 'hero' && !u.vis[m.team] && !(G.night[m.team] > G.t && u.visW && u.visW[m.team])) continue;       // (by night a minion sees as by day: visW)
       let d = hyp(u.x - m.x, u.y - m.y) - u.r; if (d > ar) continue;
       if (u.kind === 'hero') d += 260; else if (u.kind === 'turret' || u.kind === 'crystal') d += (m.mtype === 'siege' || m.mtype === 'lord') ? -200 : 120;
       if (d < bd) { bd = d; best = u; }
@@ -3958,7 +4130,7 @@ function tickSpawns(dt) {
 function tickVision() {
   for (const u of G.units) if (!u.dead && (u.kind === 'hero' || u.kind === 'minion' || u.kind === 'clone')) u.bush = bushAt(u.x, u.y);
   for (const T of [BLUE, RED]) {
-    const viewers = G.units.filter(u => u.team === T && !u.dead && u.kind !== 'monster');
+    const viewers = G.units.filter(u => u.team === T && !u.dead && u.kind !== 'monster'), night = G.night[T] > G.t;       // (night: Senka has put this side's lamps out)
     for (const e of G.units) {
       if (e.team !== 1 - T || e.dead) continue;
       if (e.kind !== 'hero' && e.kind !== 'minion' && e.kind !== 'clone') { e.vis[T] = true; continue; }
@@ -3970,6 +4142,7 @@ function tickVision() {
         if (e.camo ? d2 < CAMO_SEE * CAMO_SEE || e.revealT > G.t : e.bush < 0 || v.bush === e.bush || d2 < 190 * 190 || e.revealT > G.t) { seen = true; break; }
       }
       e.vis[T] = seen && e.away !== true;
+      if (night) { (e.visW || (e.visW = [false, false]))[T] = e.vis[T]; if (e.vis[T]) e.vis[T] = nightSeen(T, e); }       // by night: only what one of its heroes is near enough to make out (visW: what it would see by day, which its minions still go by)
     }
   }
 }
@@ -4036,6 +4209,7 @@ function step(dt) {
   }
   tickProjs(dt); tickAreas(dt);
   separate();
+  if (G.tied.length) tieStep();
   // cleanup
   let w = 0;
   for (let i = 0; i < U.length; i++) { const u = U[i]; if (!u.dead || u.kind === 'hero') U[w++] = u; }
@@ -4061,11 +4235,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 27, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 28, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and the two after it, whose recordings say which state of the skills they were played by
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and the two after it, whose recordings say which state of the skills they were played by
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -4227,7 +4401,8 @@ function aiLevel(h) {
 function aiPower(u) { return (0.35 + u.hp / u.maxHp) * (1 + u.level * 0.18 + u.items.length * 0.28); }
 function aiFoes(h, r) {
   const out = [];
-  for (const e of G.heroes) if (e.team !== h.team && !e.dead && e.vis[h.team]) { const d = hyp(e.x - h.x, e.y - h.y); if (d < r) { e._d = d; out.push(e); } }
+  const dark = G.night[h.team] > G.t;       // (its side's lamps are out: it knows of nobody further off than it can see itself)
+  for (const e of G.heroes) if (e.team !== h.team && !e.dead && e.vis[h.team] && !(dark && nightFar(h, e))) { const d = hyp(e.x - h.x, e.y - h.y); if (d < r) { e._d = d; out.push(e); } }
   return out.sort((p, q) => p._d - q._d);
 }
 // enemy structure that would shoot a hero of `team` standing at (x,y)
@@ -4850,6 +5025,7 @@ function aiCombat(h, t, foes) {
   for (const i of [2, 0, 1]) {
     const s = skDef(h, i), lv = h.sk[i]; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
     const A = s.ai; let c = null;
+    if (A.ok && !A.ok(h, t)) continue;       // (ok: a skill with a say of its own in whether it is worth casting: Senka's needles)
     if (A.ult && !(tF < 0.8 || foes.length >= 2 || hpF < 0.5)) continue;
     switch (A.t) {
       case 'line': if (d <= (A.r || s.range) * (A.far ? 0.72 : 0.9)) { c = aiAim(h, t, A.speed, 0); if (A.far && (!shotClear(h, c) || (d > 640 && t.moving && !(t.stunT > 0 || t.rootT > 0 || t.ms < t.msBase * 0.7)))) c = null; } break;       // a very long shot is only worth it at something standing still or slowed
@@ -4861,6 +5037,7 @@ function aiCombat(h, t, foes) {
           c = fr ? { x: (fr.x + t.x) / 2, y: (fr.y + t.y) / 2 } : aiAim(h, t, 0, 0.25); }
         break;
       case 'gap': if (A.thru || (A.thru22 && G.kit >= 22)) { if (d > h.range + 40 && d <= s.range + 70 && h.rootT <= 0 && !turretThreat(h.team, t.x, t.y, 40, h) && !turretThreat(h.team, h.x + (t.x - h.x) / d * s.range, h.y + (t.y - h.y) / d * s.range, 40, h)) c = { x: t.x, y: t.y }; break; }       // (thru: a run that goes through its target and on: from where it still reaches him, and not if it ends under a turret)
+        if (A.pin) { if (t.kind === 'hero' && d <= s.range * 0.92 && h.rootT <= 0 && !(t.tie && t.tie.until > G.t) && (d > h.range + 40 || tF < 0.55) && !turretThreat(h.team, t.x, t.y, 40, h)) c = aiAim(h, t, TETHER_SPEED, 0); break; }       // (pin: a leap that ties whoever it lands on: at a hero out of her reach, or at one hurt enough to be worth keeping where he is; never at one tied already)
         if (d > h.range + 70 && d <= s.range + h.range + 60 && h.rootT <= 0 && !turretThreat(h.team, t.x, t.y, 40, h)) c = { x: t.x, y: t.y }; break;
       case 'kite': if (d <= h.range + 120 && h.rootT <= 0) { const an = fatan2(h.y - t.y, h.x - t.x) + (rnd() < .5 ? 1 : -1) * (d < 300 ? 0.4 : 1.2); const x = h.x + fcos(an) * 280, y = h.y + fsin(an) * 280; if (walkable(x, y)) c = { x, y }; } break;
       case 'buff': if (d <= h.range + 260) c = { x: h.x, y: h.y }; break;
@@ -4921,12 +5098,14 @@ function aiLongShot(h, t, foes) {
   if (lv && h.cds[0] <= 0 && !h.camo && h.mp >= skillCost(s, lv) + 45 && d <= h.range + LETHAL_RANGE + 40 && rnd() < P.skill) castSkill(h, 0, h.x, h.y);
   return false;
 }
+/* Needlework: a bot throws its needles once it has three, or as many as would finish the hero they are for */
+function needleOk(h, t) { const n = h.pv.nd | 0; return n >= 3 || (n > 0 && !!t && t.kind === 'hero' && t.hp <= n * needleDmg(h, h.sk[0]) * 0.8); }
 function aiCloak(h) { const s = skDef(h, 0), lv = h.sk[0]; if (lv && s.ai.t === 'camo' && h.cds[0] <= 0 && !h.camo && h.mp >= skillCost(s, lv)) castSkill(h, 0, h.x, h.y); }
 function aiPoke(h, t, foes) {
   const a = h.ai; if (rnd() > a.P.skill * 0.6 || h.mp / h.maxMp < 0.35) return;
   const d = hyp(t.x - h.x, t.y - h.y);
   for (const i of [0, 1]) {
-    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
+    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, t))) continue;
     if (A.t === 'line' && s.range >= 700 && d <= s.range * (A.far ? 0.72 : 0.9)) { const c = aiAim(h, t, A.speed, 0); if (A.far && !shotClear(h, c)) continue; if (castSkill(h, i, c.x, c.y)) return; }
     if (A.t === 'point' && s.range >= 600 && d <= s.range + A.r * 0.3) { const c = aiAim(h, t, 0, A.delay * 0.6); if (castSkill(h, i, c.x, c.y)) return; }
   }
@@ -4958,7 +5137,7 @@ function aiWave(h, m, mpF) {
   if (n < 3) return;
   if (h.def.forms && !h.def.forms.beast && !h.form && h.cds[2] <= 0 && d < 520 && !G.heroes.some(e => e.team !== h.team && !e.dead && hyp(e.x - h.x, e.y - h.y) < 760) && !turretThreat(h.team, m.x, m.y, 40, h)) { castSkill(h, 2, h.x, h.y); return; }       // nobody about: clear the wave with the claws
   for (const i of [0, 1]) {
-    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || !A.wave || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
+    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || !A.wave || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;
     if ((A.t === 'self' || A.t === 'near') ? d <= A.r : d <= (s.range || 300) * 0.9) { if (castSkill(h, i, m.x, m.y)) return; }
   }
 }
@@ -4968,7 +5147,7 @@ function aiPve(h, m) {
   if (aiRecast(h, m, [])) return;
   if (mpF < 0.3 || rnd() > h.ai.P.skill) return;
   for (const i of m.epic ? [2, 0, 1] : [0, 1]) {
-    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || A.hero || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;       // hero: a skill that does nothing to a creep
+    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || A.hero || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;       // hero: a skill that does nothing to a creep
     let ok = false;
     if (A.t === 'line' || A.t === 'point') ok = d <= (s.range || 300) * 0.85;
     else if (A.t === 'near' || A.t === 'self') ok = d <= A.r * 0.8;
@@ -6431,6 +6610,43 @@ const HERO_BUILD = {
     glowPart(R, 'wpnR', new THREE.OctahedronGeometry(0.03, 0), glow, 0, -0.31, 0, 0.2);                       // and a bead of it in the pommel
     return { style: 'long' };
   },
+  senka(R, L) {       // a seamstress of the unlit hours: a short close coat with a ruff of pale fur at the neck, her forearms wound with thread, two feathered combs in her pale hair like a moth's feelers and her needles standing in the knot at the back of it, a spool at her hip, a moth's wings folded down her back, and a bodkin as long as her forearm
+    const b = R.b, thr = L.thread || '#f4ecd6', w1 = L.wing || '#6a5a86', w2 = L.wing2 || '#d6c79a', spot = L.spot || '#ffb347', steel = L.needle || '#e6e9f2', glow = L.glow, dark = '#241f30';
+    baseBody(R, { body: L.body, trim: L.sash || L.trim, skin: L.skin, sleeve: L.body, fore: thr, glove: dark, pants: L.pants, boot: L.boot });
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips'), zf = 0.158 * b, zb = -0.165 * b;
+    Hp.cyl(0.19 * b, 0.285 * b, 0.25, shade(L.body, -0.12), { y: -0.1, sz: 0.84, c2: L.body }, 10).cyl(0.288 * b, 0.292 * b, 0.034, L.trim, { y: -0.222, sz: 0.84 }, 10);       // the skirt of her coat, pale at the hem
+    T.tor(0.145, 0.062, w2, { y: 0.525, rx: HP2, sz: 0.92, c2: '#ffffff', sh: 0.82 }, 6, 12);       // the ruff
+    for (let i = 0; i < 3; i++) T.sph(0.021, L.trim, { y: 0.4 - i * 0.105, z: zf + 0.006 }, 6, 5);       // three bone buttons
+    Hp.cyl(0.05, 0.05, 0.1, thr, { x: -0.2 * b, y: -0.03, z: 0.07, rz: HP2, c2: shade(thr, 0.2) }, 8).cyl(0.064, 0.064, 0.014, L.trim, { x: -0.2 * b - 0.055, y: -0.03, z: 0.07, rz: HP2 }, 8).cyl(0.064, 0.064, 0.014, L.trim, { x: -0.2 * b + 0.055, y: -0.03, z: 0.07, rz: HP2 }, 8);       // a spool of thread at her right hip
+    for (const s of ['L', 'R']) { R.P('fore' + s).cyl(0.071 * b, 0.068 * b, 0.026, shade(thr, -0.28), { y: -0.07 }, 8).cyl(0.069 * b, 0.065 * b, 0.026, shade(thr, -0.28), { y: -0.16 }, 8); R.P('shin' + s).cyl(0.106 * b, 0.1 * b, 0.05, L.trim, { y: -0.02 }, 8); R.P('arm' + s).cyl(0.086 * b, 0.086 * b, 0.03, L.trim, { y: -0.23 }, 8); }       // the turns of the thread on her forearms; a pale cuff at knee and elbow
+    hairCap(H, L.hair, Math.PI * 0.6, -0.34);
+    H.sph(0.12, L.hair, { x: 0.06, y: 0.47, z: 0.17, sx: 1.75, sy: 0.5, sz: 0.6, rz: 0.16 });       // her fringe
+    for (const k of [-1, 1]) H.sph(0.07, L.hair, { x: k * 0.25, y: 0.2, z: 0.03, sy: 1.7, sz: 0.9 });       // cut to the jaw at either side
+    H.sph(0.105, L.hair, { y: 0.4, z: -0.25, sz: 0.85 }).tor(0.078, 0.02, L.sash || L.trim, { y: 0.4, z: -0.2, rx: 0.2 }, 4, 10);       // the knot at the back of her head, bound; her needles stand in it
+    for (const k of [-1, 1]) {       // the two combs: a quill each, feathered along one side
+      H.cyl(0.011, 0.007, 0.3, w2, { x: k * 0.14, y: 0.68, z: 0.13, rz: -k * 0.42, rx: 0.3 }, 5);
+      for (let i = 0; i < 5; i++) H.box(0.075 - i * 0.011, 0.011, 0.011, w2, { x: k * (0.118 + i * 0.024 + (0.075 - i * 0.011) / 2 * 0.9), y: 0.585 + i * 0.05, z: 0.105 + i * 0.016, rz: k * 0.5 });
+    }
+    for (let i = 0; i < 5; i++) {       // the needles she has gathered: nd0..nd4, standing in the knot like a fan (heroExtras shows as many as she has)
+      const a = (i - 2) * 0.46, m = glowPart(R, 'head', new THREE.CylinderGeometry(0.006, 0.019, 0.34, 5), L.ndl || glow, Math.sin(a) * 0.25, 0.42 + Math.cos(a) * 0.25, -0.27, 0);
+      m.rotation.z = -a; m.rotation.x = -0.22; m.name = 'nd' + i;
+    }
+    for (const [s, k] of [['L', 1], ['R', -1]]) {       // her wings: a forewing with an eye on it over a pale hindwing, hung from the shoulder blade; animHero folds and opens them
+      R.nb('mw' + s, k * 0.085 * b, 0.445, zb - 0.03, R.B.spine);
+      const Wg = R.P('mw' + s);
+      Wg.sph(0.19, w2, { x: k * 0.03, y: -0.3, z: 0.016, sx: 1.0, sy: 1.5, sz: 0.07, c2: shade(w2, -0.25), sh: 0.9 }, 10, 8);       // hindwing
+      Wg.sph(0.2, shade(w1, 0.22), { x: k * 0.075, y: -0.4, z: -0.012, sx: 0.98, sy: 2.15, sz: 0.075, c2: shade(w1, -0.2), sh: 0.95 }, 12, 8);       // forewing, paler toward its tip
+      Wg.sph(0.2, w2, { x: k * 0.08, y: -0.7, z: -0.02, sx: 0.72, sy: 0.5, sz: 0.07, c2: shade(w2, -0.1), sh: 0.95 }, 10, 6);       // the pale band at its tip
+      Wg.cyl(0.082, 0.082, 0.014, '#1b1524', { x: k * 0.085, y: -0.39, z: -0.03, rx: HP2 }, 12);       // the eye: dark,
+      glowPart(R, 'mw' + s, new THREE.CylinderGeometry(0.05, 0.05, 0.012, 12).rotateX(HP2), spot, k * 0.085, -0.39, -0.038, 0);       // and lit at its middle
+      Wg.box(0.016, 0.74, 0.014, shade(w1, -0.35), { x: k * 0.005, y: -0.37, z: -0.022, rz: k * 0.045 });       // the vein along its leading edge
+    }
+    const W = R.P('wpnR');
+    W.cyl(0.024, 0.024, 0.15, dark, {}, 6).tor(0.04, 0.012, L.trim, { y: -0.11 }, 5, 10).cyl(0.03, 0.03, 0.022, L.trim, { y: 0.085 }, 8)       // grip; the eye at its end, for the thread; a collar
+      .cyl(0.005, 0.021, 0.7, steel, { y: 0.44, c2: '#ffffff', sh: 0.9 }, 6);       // the bodkin, to its point
+    glowPart(R, 'wpnR', new THREE.CylinderGeometry(0.003, 0.009, 0.66, 4), glow, 0, 0.45, 0.014, 0);
+    return { style: 'stitch', wr: Math.PI - 0.5 };
+  },
   halvar(R, L) {       // a drover of the high passes: a sheepskin over a wool tunic belted with copper, a roll of fleece at the neck, bare arms, forearms wrapped to the knuckles in hide with a band of horn across each fist, a kilt of hide over his breeches, fleece at the tops of his boots; russet hair cropped at the sides with a ridge of it over the top; and in his breastbone the shard the ram sleeps in
     const b = R.b, zf = 0.158 * b, wool = L.body, fur = L.fur || '#e9e2d0', hide = L.hide || '#3a4256', cop = L.trim, horn = L.horn || '#d8cfe8', glow = L.wglow || L.glow || '#b9a8ff', leather = '#4a3528';
     baseBody(R, { body: wool, body2: shade(wool, 0.16), trim: cop, skin: L.skin, sleeve: L.skin, fore: leather, glove: leather, pants: L.pants, boot: L.boot });
@@ -6628,7 +6844,7 @@ function wglow(R, key, c) {      // a glowing edge on the hero's weapon
   else if (key === 'mira') { const hf = 0.6; glowPart(R, 'wpnL', new THREE.BoxGeometry(0.016, hf * 2.04, 0.016), c, 0, 0, -0.21, 0); for (const k of [-1, 1]) aura('wpnL', k * hf * 1.02, 0.45, -0.21); }
 }
 function buildHeroTemplate(key, skin) {
-  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88 }[key] || 1;
+  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88, senka: 0.86 }[key] || 1;
   const R = mkRig(bulk); R.look = L; const info = HERO_BUILD[key](R, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
@@ -6817,6 +7033,7 @@ const STANCE = {   // idle arm pose: [armL.x, foreL.x, armL.z, armR.x, foreR.x, 
   hurl: [0.1, -0.5, 0.18, -0.3, -0.85, -0.16],
   brawl: [-0.5, -1.55, 0.2, -0.5, -1.55, -0.2],       // fists up before his chin
   long: [0.08, -0.35, 0.14, -0.45, -0.95, -0.12],       // (what Odile's arms do with only one hand on her sword: thrown, stunned, fallen. Otherwise the sword leads them: longStep)
+  stitch: [-0.5, -1.45, -0.18, -0.42, -0.95, -0.06],       // Senka: the bodkin held out low before her, her other hand up by her breast as if it had the thread
   rifle: [-1.02, -0.36, -0.6, -0.5, -0.83, -0.05],       // the long gun at the low ready: in the right hand, the left under its fore-end
 };
 function tri(u, a, b, c) {       // stance -> wind-up -> strike (lands at 0.6) -> recover
@@ -6874,6 +7091,11 @@ const CLIPS = {
      behind the upright blade; and up off her knee with the turn of a rising cut */
   lthrust: { d: 0.4, hipRx: [0, 0.14, 0.3, 0.2, 0.52, 0.5, 1, 0.3], spRy: [0, -0.25, 0.3, -0.3, 0.52, 0.22, 1, 0.1], lLx: [0, 0.1, 0.3, 0.16, 0.52, -0.85, 1, -0.6], sLx: [0, 0, 0.3, 0.1, 0.52, 0.6], lRx: [0, 0, 0.52, 0.5], hipY: [0, -0.03, 0.52, -0.12, 1, -0.06], headRx: [0, -0.1] },
   lsalute: { d: 0.9, hop: 0.07, headRx: [0, -0.18, 0.5, -0.26, 0.8, 0.05, 1, 0], hipRx: [0, -0.06, 0.5, -0.1, 0.78, 0.12, 1, 0], hipY: [0, 0.02, 0.5, 0.04, 0.78, -0.05, 1, 0], spRy: [0, 0, 0.55, 0, 0.76, -0.4, 1, 0] },
+  /* Senka's: her needles flung out underhand from her free hand as she turns into it; her leap, arms swept back and her legs
+     trailing, as a moth goes (her wings: animHero); and a lamp pinched out: a hand lifted high and closed, and brought down to her breast */
+  nfling:  { d: 0.4, aLx: [0, 0.45, 0.2, 0.55, 0.4, -1.5, 1, -1.15], fLx: [0, -1.5, 0.2, -1.6, 0.4, -0.08, 1, -0.4], aLz: [0, -0.5, 0.4, 0.3], aRx: [0, -0.7, 0.4, 0.25], fRx: [0, -1.2], spRy: [0, 0.5, 0.2, 0.6, 0.4, -0.5, 1, -0.05], hipRx: [0, 0.05, 0.4, 0.24, 1, 0.05], hipY: [0, -0.04, 0.4, -0.02, 1, 0], headRy: [0, -0.2, 0.4, 0.15, 1, 0] },
+  mothleap: { d: 0.5, aLx: [0, 0.95], aRx: [0, 0.95], aLz: [0, 0.75], aRz: [0, -0.75], fLx: [0, -0.25], fRx: [0, -0.25], hipRx: [0, 0.7], lLx: [0, 0.55], lRx: [0, 0.2], sLx: [0, 0.5], sRx: [0, 1.0], headRx: [0, -0.55] },
+  snuff:   { d: 0.9, hop: 0.07, aLx: [0, -2.85, 0.46, -2.95, 0.68, -1.25, 1, -1.1], fLx: [0, -0.2, 0.46, -0.1, 0.68, -1.95, 1, -1.6], aLz: [0, 0.22, 0.68, -0.32], aRx: [0, -0.25, 0.46, -0.2, 0.68, 0.45], aRz: [0, -0.55, 0.68, -0.85], fRx: [0, -0.6], headRx: [0, -0.45, 0.46, -0.52, 0.68, 0.26, 1, 0.1], hipRx: [0, -0.12, 0.46, -0.15, 0.68, 0.12, 1, 0], hipY: [0, 0.03, 0.46, 0.05, 0.68, -0.08, 1, 0] },
   lrise: { d: 0.44, hipRx: [0, 0.26, 0.46, 0.02, 1, 0], hipY: [0, -0.06, 0.46, 0.04, 1, 0], spRy: [0, 0.5, 0.2, 0.55, 0.46, -0.45, 1, 0], headRx: [0, 0.15, 0.46, -0.12, 1, 0] },
 };
 const CLIP_CH = ['aLx', 'fLx', 'aLz', 'aRx', 'fRx', 'aRz', 'lLx', 'lRx', 'sLx', 'sRx', 'hipRx', 'spRy', 'headRx', 'headRy'];
@@ -6884,7 +7106,8 @@ const HERO_CLIPS = { bram: ['rush', 'guard', 'leap', null, 'heave'], thorn: ['th
   kiri: ['toss', 'bolt', 'roar', null, null, null, 'vault', 'lunge', 'roar'],       // 6..8: the Tiger's leap, rush and the turn back
   lyra: ['bolt', 'channel', 'invoke'], zephyr: ['bolt', 'channel', 'beam'], orin: ['ward', 'throw', 'lobL'], mira: ['shot', 'toss', 'focus'], sera: ['channel', 'bolt', 'invoke'], miel: ['send', 'ward', 'queen'], hesta: ['rush', 'gong', 'raise'], sorrel: ['fade', 'lobL', 'aim', null, null, 'recoil'],
   halvar: ['raise', 'lunge', 'roar', null, null, null, null, null, null],
-  odile: ['lthrust', null, 'lsalute', null, 'lrise'] };       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (6..8 are the ram's: it has motions of its own, see animRam)       // (sorrel 5: each round of the four)
+  odile: ['lthrust', null, 'lsalute', null, 'lrise'],
+  senka: ['nfling', 'mothleap', 'snuff'] };       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (6..8 are the ram's: it has motions of its own, see animRam)       // (sorrel 5: each round of the four)
 function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i += 2) if (u <= a[i]) return lerp(a[i - 1], a[i + 1], smooth((u - a[i - 2]) / (a[i] - a[i - 2]))); return a[a.length - 1]; }
 /* which mask is over the face: the worn one sits on the face, the other is slung behind the head */
 function kiriMasks(B, f) {
@@ -6988,6 +7211,9 @@ const RECALL = {
     const u = smooth(seg01(k, 0.8, 0.92)), d = 1 - u; kneel(p, d);
     p.aRx = lerp(-2.7, -0.95, d); p.fRx = lerp(-0.15, -0.75, d); p.aRz = lerp(-0.2, -0.3, d); p.aLx = lerp(-0.4, -1.05, d); p.fLx = lerp(-0.3, -0.75 + Math.sin(T * 2.2) * 0.07, d); p.aLz = lerp(0.3, 0.42, d);
     p.headRy = Math.sin(T * 1.5) * 0.55 * d; p.headRx = lerp(-0.42, -0.12 + Math.sin(T * 3) * 0.1, d); p.hipRx = lerp(-0.06, 0.1, d); },
+  senka(p, R, T, k) {      // winding up her thread: the bodkin held upright before her, her other hand going round and round it; at the last both go up, and her wings open
+    const u = smooth(seg01(k, 0.82, 0.94)), f = T * 5.5; p.aRx = lerp(-0.55, -2.6, u); p.fRx = lerp(-1.05, -0.3, u); p.aRz = lerp(0.3, -0.2, u);
+    p.aLx = lerp(-0.85 + Math.sin(f) * 0.2, -2.6, u); p.fLx = lerp(-1.55 + Math.cos(f) * 0.16, -0.3, u); p.aLz = lerp(-0.42 + Math.cos(f) * 0.14, 0.2, u); p.headRx = lerp(0.2, -0.4, u); p.headRy = lerp(-0.12, 0, u); p.hipRx = lerp(0.05, -0.08, u); R.wp = lerp(-1.1, 0, u); R.y = u * 0.05; },
   odile(p, R, T, k) {      // the blade upright before her in both hands, turned slowly so that the light runs along it (longStep); at the last her face lifts to it
     p.headRx = lerp(0.12, -0.3, smooth(seg01(k, 0.8, 0.95))); p.hipRx = -0.03; R.y = 0.015 + Math.sin(T * 1.5) * 0.01; },
   sorrel(p, R, T, k) {     // the long watch: on one knee with the gun across it, her head turning along the skyline; then up, and the gun raised to the sky
@@ -7189,6 +7415,13 @@ const IDLE = {
     const u = (T % 6.2) / 6.2, pd = I * win(u, 0.1, 0.46, 0.05), pn = Math.max(0, Math.sin(seg01(u, 0.14, 0.44) * TAU)), paw = I * win(u, 0.58, 0.94, 0.05), sc = Math.sin(seg01(u, 0.6, 0.92) * Math.PI * 3);
     p.aRx = lerp(p.aRx, -0.95, pd); p.fRx = lerp(p.fRx, -1.25 - 0.35 * pn, pd); p.aRz = lerp(p.aRz, 0.25 + 0.3 * pn, pd); p.aLx = lerp(p.aLx, -0.95, pd); p.fLx = lerp(p.fLx, -1.3, pd); p.aLz = lerp(p.aLz, -0.45, pd);
     p.lRx = lerp(p.lRx, -0.35 + 0.45 * sc, paw); p.sRx = lerp(p.sRx, 0.5 + 0.35 * sc, paw); p.hipRx += paw * 0.22; p.headRx = paw * 0.3; p.aLx = lerp(p.aLx, 0.1, paw); p.aRx = lerp(p.aRx, 0.1, paw); p.fLx = lerp(p.fLx, -0.5, paw); p.fRx = lerp(p.fRx, -0.5, paw); },
+  senka(p, Q, T, I, v) {       // she threads her bodkin: holds it upright before her eye, and draws the thread out long to the side with her other hand, twice; then lets it down, and a shiver goes through her wings, as through a moth's at rest
+    const u = (T % 7.6) / 7.6, up = I * win(u, 0.06, 0.62, 0.07), out = up * Math.abs(Math.sin(seg01(u, 0.14, 0.6) * TAU)), sh = win(u, 0.72, 0.9, 0.04);       // (out: 0, 1, 0, 1, 0 over the threading: the two pulls)
+    p.aRx = lerp(p.aRx, -0.62, up); p.fRx = lerp(p.fRx, -1.25, up); p.aRz = lerp(p.aRz, 0.32, up); Q.wp = -0.85 * up;
+    p.aLx = lerp(p.aLx, -1.0, up); p.fLx = lerp(p.fLx, -1.75, up); p.aLz = lerp(p.aLz, -0.42, up);       // her left hand at the eye of it,
+    p.aLx = lerp(p.aLx, -1.25, out); p.fLx = lerp(p.fLx, -0.2, out); p.aLz = lerp(p.aLz, 1.05, out);       // and drawn away with the thread
+    p.headRx = I * (0.02 - 0.16 * up); p.headRy = -0.28 * up + 0.4 * out; Q.hz = 0.14 * up; p.spRy += 0.14 * out; p.hipY += 0.012 * I;
+    v.mwI = I * sh * (0.34 + 0.16 * Math.sin(T * 34)); Q.y = 0.012 * I * sh; },
   odile(p, Q, T, I) {       // her blade laid back on her shoulder; and now and then held level before her eyes, to look at herself in the flat of it (her sword, and so her arms: longStep). Here, the rest of her
     const lk = win((T % 7.4) / 7.4, 0.5, 0.92, 0.07); p.headRx = I * (0.02 + 0.2 * lk); p.headRy = I * (0.25 - 0.4 * lk); p.spRy -= 0.1 * I * (1 - lk); p.hipY += 0.02 * I; },
 };
@@ -7244,6 +7477,11 @@ function animHero(v, s, t, dt) {
         if (av === 2) { p.spRy = tri(A, p.spRy, -0.3, 0.22); p.hipRx += tri(A, 0, 0.12, 0.45); p.hipY += tri(A, 0, -0.03, -0.1); p.lLx = tri(A, p.lLx, 0.15, -0.85); p.sLx = tri(A, p.sLx, 0.1, 0.55); p.lRx = tri(A, p.lRx, 0, 0.5); }
         else if (av === 1) { p.spRy = tri(A, p.spRy, 0.6, -0.5); p.hipRx += tri(A, 0, 0.26, -0.04); p.hipY += tri(A, 0, -0.09, 0.03); p.lRx = tri(A, p.lRx, 0.12, -0.55); p.sRx = tri(A, p.sRx, 0.1, 0.35); p.lLx = tri(A, p.lLx, 0, 0.4); }
         else { p.spRy = tri(A, p.spRy, -0.55, 0.6); p.hipRx += tri(A, 0, -0.1, 0.34); p.hipY += tri(A, 0, 0.03, -0.08); p.lLx = tri(A, p.lLx, 0.12, -0.6); p.sLx = tri(A, p.sLx, 0.1, 0.4); p.lRx = tri(A, p.lRx, 0, 0.42); }
+        break;
+      case 'stitch':       // Senka: a stitch put in, her bodkin sent straight out as her other hand draws back; a quick cut up across with it from low on her left; and a hop, with the bodkin brought down in both hands
+        if (av === 1) { p.aRx = tri(A, p.aRx, -0.35, -2.15); p.fRx = tri(A, p.fRx, -1.35, -0.2); p.aRz = tri(A, p.aRz, 1.0, -0.6); p.spRy = tri(A, p.spRy, 0.65, -0.55); p.aLx = tri(A, p.aLx, -0.7, 0.35); p.hipRx += tri(A, 0, 0.22, -0.06); p.hipY += tri(A, 0, -0.07, 0.03); }
+        else if (av === 2) { p.aRx = tri(A, p.aRx, -2.85, -0.95); p.aLx = tri(A, p.aLx, -2.65, -1.05); p.fRx = tri(A, p.fRx, -0.9, -0.25); p.fLx = tri(A, p.fLx, -1.25, -0.65); p.aRz = tri(A, p.aRz, 0.2, 0.25); p.aLz = tri(A, p.aLz, -0.35, -0.4); bodyY += Math.sin(Math.min(1, A / 0.72) * Math.PI) * 0.17; p.hipRx += tri(A, 0, -0.2, 0.42); p.lLx = tri(A, p.lLx, -0.5, -0.2); p.lRx = tri(A, p.lRx, -0.3, 0.3); p.sLx = tri(A, p.sLx, 0.9, 0.3); p.sRx = tri(A, p.sRx, 0.7, 0.2); }
+        else { p.aRx = tri(A, p.aRx, 0.45, -1.42); p.fRx = tri(A, p.fRx, -1.75, -0.04); p.aRz = tri(A, p.aRz, -0.25, 0.08); p.aLx = tri(A, p.aLx, -1.2, 0.55); p.fLx = tri(A, p.fLx, -1.3, -0.7); p.aLz = tri(A, p.aLz, -0.2, 0.3); p.spRy = tri(A, p.spRy, -0.55, 0.5); p.hipRx += tri(A, 0, -0.02, 0.26); p.lLx = tri(A, p.lLx, 0.05, -0.55); p.lRx = tri(A, p.lRx, 0, 0.35); }
         break;
       case 'claw':       // the Tiger: one set of claws, the other, and both brought down together from over its head
         if (av === 2) { p.aRx = tri(A, p.aRx, -2.7, -0.7); p.aLx = tri(A, p.aLx, -2.7, -0.7); p.fRx = tri(A, p.fRx, -0.9, -0.2); p.fLx = tri(A, p.fLx, -0.9, -0.2); p.aRz = tri(A, p.aRz, -0.35, 0.2); p.aLz = tri(A, p.aLz, 0.35, -0.2); p.hipRx += tri(A, 0, -0.25, 0.42); p.hipY += tri(A, 0, 0.06, -0.12); break; }
@@ -7354,6 +7592,11 @@ function animHero(v, s, t, dt) {
   { const sy = 1 + lift * 0.55, sx = 1 - Math.min(0.8, lift * 0.7), bs = B.body.scale; bs.x += (sx - bs.x) * k; bs.z = bs.x; bs.y += (sy - bs.y) * k; }       // drawn thin as the light takes them
   if (B.crest) set(B.crest, 'x', -0.12 - rk * 0.42 + Math.sin(t * 3.1 + v.seed) * 0.05 - (C ? 0.2 : 0));
   if (B.corona) { B.rays.rotation.z = t * 0.5; const q = 1 + Math.sin(t * 2.3 + v.seed) * 0.04 + (C || A >= 0 ? 0.14 : 0), c0 = B.corona.scale.x; B.corona.scale.setScalar(c0 + (q - c0) * Math.min(1, dt * 8)); }
+  if (B.mwL) {       // Senka's wings: folded down her back; wide open in a leap, half open when she strikes, casts or runs; a slow breath of them while she is unseen (v.dusk), a shiver when she idles (v.mwI)
+    const dk = v.dusk ? 0.16 + 0.08 * Math.sin(t * 2.1 + v.seed) : 0, want = s.dead > 0 ? 0.5 : s.leap || s.air > 0 ? 1 : s.dash ? 0.85 : C ? 0.62 : A >= 0 ? 0.3 + 0.25 * Math.sin(Math.min(1, A) * Math.PI) : Math.max(rk * 0.2, dk), o0 = v.wOpen || 0;
+    const o = v.wOpen = o0 + (want - o0) * Math.min(1, dt * (want > o0 ? 16 : 5)), fl = Math.sin(t * (s.leap ? 40 : 7) + v.seed) * (s.leap ? 0.2 : 0.02 + rk * 0.03) + (I > 0 ? (v.mwI || 0) : 0);
+    for (const [w, kk] of [[B.mwL, 1], [B.mwR, -1]]) { w.rotation.z = kk * (0.1 + o * 1.5 + fl); w.rotation.x = 0.16 - o * 0.52; w.rotation.y = -kk * o * 0.4; }
+  }
   if (B.wings) {       // the hanging blades spread when it strikes or casts and fold when it idles
     const o = v.wOpen = (v.wOpen || 0) + (Math.min(1, (A >= 0 ? 1 : 0) + (C ? 1 : 0) + rk * 0.45) - (v.wOpen || 0)) * Math.min(1, dt * 9);
     B.wings.position.y = 1.36 + (v.hover || 0) + Math.sin(t * 1.9 + v.seed) * 0.05;
@@ -8241,6 +8484,21 @@ const SKFX = {
     smoke(mx, 0.3, mz, 10, '#8a8f96', 0.9, 0.9, 0.9); sparks(mx, 0.6, mz, 18, c, 5, 0.18, 0.5, 1.2, 5); debris(mx, 0.3, mz, 10, '#7a5c3a', 3.2, 0.2, 0.7); streak3(x, z, mx, mz, 0.12, 0.14, '#ffe9b0', 0.9, 0.9); FX.shake = Math.max(FX.shake, 0.16); },
   sorrel1h(e, x, z, c) { flash3(x, 1.0, z, 1.6, 0.18, c); sparks(x, 1.0, z, 7, '#ffe2b0', 3.4, 0.13, 0.35, 1); smoke(x, 0.2, z, 3, '#d8cfb4', 0.4, 0.4, 0.3); },
   /* ---- Odile ---- */
+  senka0(e, x, z, c) {       // her needles leave her hand: a glint there, and a thin stroke of light the way they go
+    const hx = x + Math.cos(e.ang) * 0.45, hz = z + Math.sin(e.ang) * 0.45;
+    glint3(hx, 1.05, hz, 0.7 + 0.12 * (e.cnt || 1), 0.16, '#ffffff'); flash3(hx, 1.05, hz, 0.7, 0.1, c); slash3(x, z, e.ang, 0.2, 1.15, 0.14, c, 1.05, { thin: 1, op: 0.5, edge: 0.6 });
+  },
+  senka1(e, x, z, c) {       // she leaves the ground: dust where she stood, and a thread of silk paid out the way she goes
+    ring3(x, z, 0.2, 0.9, 0.3, c, 0.5, true); smoke(x, 0.1, z, 4, '#d8cfb4', 0.3, 0.5, 0.3); beam3(x, 0.9, z, e.x1 * S3, 0.9, e.y1 * S3, 0.022, (e.dur || 0.4) + 0.35, c, 0.5);
+  },
+  senka1l(e, x, z, c) { ring3(x, z, 0.25, 0.8, 0.25, c, 0.45, true); smoke(x, 0.1, z, 3, '#d8cfb4', 0.28, 0.45, 0.3); },       // she comes down on nobody
+  senka1h(e, x, z, c) {       // she comes down on a hero: the stitch goes in
+    const q = heroById(e.tid), tx = q ? q.x * S3 : x, tz = q ? q.y * S3 : z; flash3(tx, 1.0, tz, 1.5, 0.14, '#ffffff'); glint3(tx, 1.1, tz, 1.3, 0.24, c); sparks(tx, 1.0, tz, 8, c, 2.6, 0.1, 0.35, 1); ring3(x, z, 0.3, 1.2, 0.3, c, 0.7, true);
+  },
+  senka2(e, x, z, c) {       // the lamps go out: a ring of dark closes on her raised hand, a last light is pinched out over it, and its smoke goes up
+    ring3(x, z, 3.4, 0.25, 0.5, c, 0.7); ring3(x, z, 2.2, 0.2, 0.42, '#ffffff', 0.35, true); pillar3(x, z, 0.5, 3.2, 0.5, c, 0.25); flash3(x, 2.3, z, 1.6, 0.16, '#fff3c4');
+    later(0.42, () => { flash3(x, 2.3, z, 0.5, 0.1, c); smoke(x, 2.3, z, 5, '#3a3350', 0.34, 0.9, 0.25); sparks(x, 2.3, z, 6, '#ffb347', 1.2, 0.07, 0.5, 0.3, 3); });
+  },
   odile0(e, x, z, c) {       // into the glass: she breaks up where she stood, and a line of light runs to the one she goes for
     const tx = e.tx * S3, tz = e.ty * S3; flash3(x, 1.0, z, 2.4, 0.16, '#ffffff'); shards3(x, 1.0, z, 12, c, 4.2, 0.5); ring3(x, z, 0.9, 0.15, 0.22, c, 0.8, true); glint3(x, 1.25, z, 1.7, 0.25, '#ffffff'); trail3(x, z, tx, tz, 0.5, 0.24, c, 0.9, 0.7); trail3(x, z, tx, tz, 0.16, 0.3, '#ffffff', 0.92, 0.8); glassDoor(e.id, x, z, c); },
   odile0b(e, x, z, c) {       // Glasswalk pressed again in the glass: where she went in answers, for her own side (the other is not told which way she will come)
@@ -8487,6 +8745,13 @@ function ingestFx() {
         for (const id of e.ids) { const q = V.views.get(id), u = q && q.u; if (!u) continue; const ux = u.x * S3, uz = u.y * S3; if (Math.hypot(ux - x, uz - z) > 0.05) bolt3(x, 1.1, z, ux, 1.0, uz, sc, 0.05, 0.2, 0.18, 5); flash3(ux, 1.0, uz, e.crit ? 1.9 : 1.2, 0.16, sc); sparks(ux, 1.0, uz, 5, '#e8fff8', 3, 0.12, 0.3, 1); } break; }
       case 'laststand': { const lc = ITEMS.dawnshard.c, h = heroById(e.id); ring3(x, z, 0.4, 1.8, 0.4, lc, 0.9); pillar3(x, z, 0.9, 2.6, 0.5, lc, 0.5); flash3(x, 1.1, z, 2.6, 0.24, '#ffd0dc'); if (h && h === V.me) text3(x, 3.0, z, 'LAST STAND', '#ffc2d0', false, 1.1); break; }
       case 'ruin': ring3(x, z, 1.3, 0.3, 0.3, ITEMS.ruinblade.c, 0.8, true, 0.1); flash3(x, 1.2, z, 1.6, 0.2, '#ff5d7a'); break;
+      case 'tether': { const h = heroById(e.id); if (!h || !seen(h)) break; const by = heroById(e.by), tc = by ? skinColor(by.key, by.skin, 1) : '#f4ecd6', px = e.px * S3, pz = e.py * S3;       // Senka's thread takes hold of a hero: the pin goes in, the ring is drawn (tieSync shows it from then on)
+        ring3(px, pz, 0.2, e.r * S3, 0.3, tc, 0.75, true); flash3(px, 0.3, pz, 0.9, 0.14, '#ffffff'); if (e.id === mid) text3(x, 3.0, z, 'TETHERED', tc, false, 1.1); break; }
+      case 'tetherEnd': { const h = heroById(e.id); if (!h || !seen(h)) break; sparks(x, 0.9, z, e.snap ? 9 : 5, '#f4ecd6', 2.2, 0.08, 0.35, 1); if (e.snap) glint3(x, 1.0, z, 1.0, 0.2, '#ffffff'); break; }       // the thread lets go (snap: he was carried off, and it broke)
+      case 'sap': { const h = heroById(e.id), q = heroById(e.tid); if (!h || !q || !seen(q) || !seen(h)) break; const sc = h.look.glow || '#c9b6ff';       // Dusk Thief: a wisp of his quickness goes to her
+        beam3(q.x * S3, 1.1, q.y * S3, h.x * S3, 1.1, h.y * S3, 0.03, 0.22, sc, 0.45); sparks(h.x * S3, 1.2, h.y * S3, 3, sc, 1.4, 0.08, 0.3, 1);
+        if (e.tid === mid && e.n === 1) text3(x, 2.9, z, 'SPEED TAKEN', '#d9c8ff', false, 1.0); break; }
+      case 'sapKeep': { const h = heroById(e.id); if (!h || !seen(h)) break; const sc = h.look.glow || '#c9b6ff'; ring3(x, z, 0.3, 1.5, 0.4, sc, 0.7, true); if (h === V.me) text3(x, 3.0, z, '+' + SAP_KEEP + '% SPEED KEPT', sc, false, 1.2); break; }
       case 'wither': { const wh = heroById(e.id); if (!wh || !seen(wh) || !nearCam(e.x, e.y, 0)) break; ring3(x, z, 0.95, 0.35, 0.32, WITHER_C, 0.6, true, 0.08);       // a hero is withered (the items of KIT_V 27): its life drawn down out of it
         for (let i = 0; i < 7; i++) FX.add.emit(x + (Math.random() - .5) * 0.8, 1.4 + Math.random() * 0.7, z + (Math.random() - .5) * 0.8, 0, -1.2, 0, 0.6, 0.16, 0.03, WITHER_C, 0.85, 0, 0);
         if (e.id === mid) text3(x, 2.9, z, 'WITHERED', WITHER_C, false, 1.0); break; }
@@ -8541,6 +8806,7 @@ function projView(p) {
       const cor = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.corona, color: lin(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })), moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.moon, color: 0x000000, depthWrite: false, transparent: true, toneMapped: false }));
       cor.scale.set(1.5, 1.5, 1); moon.scale.set(0.75, 0.75, 1); cor.renderOrder = 5; moon.renderOrder = 6; cor.userData.own = moon.userData.own = 1; g.add(cor); g.add(moon); v.cor = cor;
       tail(2.3, 0.36, c, 0.85); tail(1.2, 0.12, '#ffffff', 0.7); v.rings = 0.09; v.ts = 0.2; break; }
+    case 'needle': add(FG.shaft, '#ffffff', 0.62, 0.9, 0.9); add(FG.tip, c, 0.62, 0.55, 0.55); g.add(halo(c, 0.4, 0.5)); tail(1.5, 0.045, '#ffffff', 0.5); tail(0.8, 0.1, c, 0.5); v.ts = 0.05; break;       // one of Senka's needles, and the thread behind it
     case 'arrow': if (p.big) { add(FG.shaft, '#fffbe8', 1.7, 1.6, 1.6); add(FG.tip, c, 1.7, 2, 2); g.add(halo(c, 1.2, 0.8)); tail(2.2, 0.3, c, 0.8); v.rings = 0.07; v.ts = 0.14; }
       else { add(FG.shaft, '#f4efe0', 1, 1, 1); add(FG.tip, c, 1, 1, 1); g.add(halo(c, 0.5, 0.5)); tail(0.9, 0.12, c, 0.5); v.ts = 0.09; } break;
     case 'leaf': { const big = p.big ? 1.5 : 1, lb = leafBlade(c, big); g.add(lb[0]); v.spinY = lb[1]; g.add(halo(c, big > 1 ? 1.4 : 0.8, 0.75)); tail(big > 1 ? 2.2 : 1.2, big > 1 ? 0.36 : 0.2, c, 0.75); tail(big > 1 ? 1.2 : 0.7, 0.08, '#ffffff', 0.9); v.ts = big > 1 ? 0.15 : 0.1; v.leaf = p.src && p.src.skin ? 2 : 1; if (big > 1) v.rings = 0.08; break; }       // a leaf of iron, whirling (what it sheds is green, or the skin's own colour)
@@ -8579,7 +8845,8 @@ function syncProjs(dt) {
       y = lerp(p.tgt.kind === 'minion' ? 0.6 : 0.95, v.y0, clamp(d / v.d0, 0, 1));
       if (v.arc) y += Math.sin(clamp(1 - d / v.d0, 0, 1) * Math.PI) * v.arc;       // a hop, not a straight line
     }
-    const vis = V.team < 0 || p.team === V.team || nearCam(p.x, p.y, 0), px = p.x * S3, pz = p.y * S3;
+    const vis = (V.team < 0 || p.team === V.team || nearCam(p.x, p.y, 0)) && !(p.wait > 0); let px = p.x * S3, pz = p.y * S3;       // (wait: a needle of Senka's that has not left her hand yet)
+    if (p.nn) { const o = (p.nk - (p.nn - 1) / 2) * 0.1; px -= Math.sin(p.ang) * o; pz += Math.cos(p.ang) * o; y += p.nk & 1 ? 0.07 : -0.03; }       // her needles fly side by side
     v.m.visible = vis; v.m.position.set(px, y, pz); v.m.rotation.y = -p.ang;
     if (v.grow) v.m.scale.setScalar(1 + (p.k || 0) * 1.1);
     if (v.tails) { v.trav = (v.trav || 0) + p.speed * dt * S3; for (const [m, len] of v.tails) { const l = Math.max(0.05, Math.min(len, v.trav)); m.scale.x = l; m.position.x = -l / 2; m._tw.scale.x = l; m._tw.position.x = -l / 2; } }       // a long line of light is paid out from the muzzle: it never reaches back behind whoever fired it
@@ -8744,7 +9011,10 @@ function pickTarget(px, py, maxPx) {
   }
   return best;
 }
-function seen(u) { return V.team < 0 || u.team === V.team || u.team === NEUTRAL || u.vis[V.team]; }
+/* Whether the side the screen belongs to sees a unit. With that side's lamps out (V.dark: Senka's Snuff the Lamps), nothing further
+   from its player's own hero than he can make out is seen, friend or foe; turrets and crystals stand where they stand. */
+function seen(u) { if (V.team < 0) return true; if (V.dark && u !== V.me && nightHid(u)) return false; return u.team === V.team || u.team === NEUTRAL || u.vis[V.team]; }
+function nightHid(u) { const me = V.me; if (u.kind === 'turret' || u.kind === 'crystal') return false; const dx = u.x - me.x, dy = u.y - me.y; return dx * dx + dy * dy > NIGHT_R * NIGHT_R; }
 
 /* ---------- unit views ---------- */
 /* A hero in tall grass is drawn see-through and the grass is left as it is. A body made of many parts, simply blended, shows its parts
@@ -8809,7 +9079,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8' };
+const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -8940,6 +9210,12 @@ function heroExtras(v, u, t, dt) {
   if (skn.fx === 'E') eclipseExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'C') cometExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'S') starherdExtras(v, u, t, dt, ux, uz, skn.sk[0]);
   { const rg = hasBuff(u, 'rage'); if (rg || v.wg) rageWings(v, u, rg, t, dt, ux, uz); }
   if (u.def.kneel) { const a2 = odileExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
+  if (u.def.needle && u.kind === 'hero') { const a2 = senkaExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
+  if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
+  { const nk = !V.dark && u.kind === 'hero' && G.night[u.team] > G.t;       // his side's lamps are out: for everybody else, a ring round him as far as he sees, and the dark about his head
+    if (nk || v.nightM) { const m = lazyFx(v, 'nightM', () => { const q = new THREE.Mesh(FG.ringThin, fxMat('#8f7fe0', 0.3)); q.position.y = 0.06; return q; }); m.visible = nk; if (nk) { const r = NIGHT_R * S3; m.scale.set(r, 1, r); m.position.y = 0.06 - v.root.position.y; m.material.opacity = 0.2 + 0.07 * Math.sin(t * 3);
+      if (Math.random() < dt * 12) FX.alpha.emit(ux + (Math.random() - .5) * 0.5, (v.top || 1.7) - 0.25 + Math.random() * 0.3, uz + (Math.random() - .5) * 0.5, 0, 0.25, 0, 0.7, 0.2, 0.45, '#15102a', 0.6, -0.1, 1); } } }
+  if (hasBuff(u, 'sapped') && Math.random() < dt * 7) FX.add.emit(ux + (Math.random() - .5) * 0.6, 1.1 + Math.random() * 0.5, uz + (Math.random() - .5) * 0.6, 0, 0.9, 0, 0.5, 0.08, 0.02, '#c9b6ff', 0.7, 0, 0);       // his quickness leaving him
   for (const b of u.buffs) if (b.aura) { aura = b.ci != null ? skinColor(u.key, u.skin, b.ci) : b.aura; if (Math.random() < dt * 14) { const a = Math.random() * TAU; FX.add.emit(ux + Math.cos(a) * 0.5, 0.1, uz + Math.sin(a) * 0.5, 0, 1.7, 0, 0.7, 0.15, 0.03, aura, 0.9, 0, 0); } }
   const sa = SKINS[u.key][u.skin].aura; if (sa && Math.random() < dt * (u.moving ? 7 : 3)) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.2 + Math.random() * 1.3, uz + (Math.random() - .5) * 0.5, 0, 0.5, 0, 0.8, 0.12, 0.02, sa, 0.75, -0.1, 0);
   if (hasBuff(u, 'sprint') && u.moving && Math.random() < dt * 30) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.1 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, '#c8fff0', 0.8, 0, 0);
@@ -8969,6 +9245,35 @@ function heroExtras(v, u, t, dt) {
   }
   const rt = u.rootT > 0;
   if (rt || v.rt) { const m = lazyFx(v, 'rt', () => { const q = new THREE.Mesh(FG.ring, fxMat('#a0ebff', 0.85)); q.position.y = 0.06; q.scale.set(0.5, 1, 0.5); return q; }); m.visible = rt; if (rt) m.rotation.y = -t * 3; }
+}
+/* Senka. The needles she has stand in the knot of her hair (nd0..nd4 of her figure: the middle one first, then outward). Unseen
+   (the dusk), her wings breathe (v.dusk: animHero) and a dust falls from them. With the lamps out, the swirl under her feet is in
+   the colour of it (returned) and the dark trails off her. */
+const ND_RANK = [3, 1, 0, 2, 4];
+function senkaExtras(v, u, t, dt, ux, uz) {
+  const n = u.sk[0] > 0 ? Math.min(NEEDLE_MAX, u.pv.nd | 0) : 0, B = v.b, c0 = skinColor(u.key, u.skin, 0);
+  if (v.ndN !== n) { for (let i = 0; i < NEEDLE_MAX; i++) if (B['nd' + i]) B['nd' + i].visible = ND_RANK[i] < n; if (v.ndN != null && n > v.ndN && nearCam(u.x, u.y, 0)) glint3(ux, (v.top || 1.6) + 0.15, uz, 0.45, 0.2, c0); v.ndN = n; }
+  v.dusk = !!u.pv.dusk;
+  if (v.dusk && Math.random() < dt * (u.moving ? 9 : 5)) FX.add.emit(ux + (Math.random() - .5) * 0.9, 0.9 + Math.random() * 0.7, uz + (Math.random() - .5) * 0.9, 0, -0.35, 0, 1.1, 0.07, 0.02, Math.random() < 0.5 ? u.look.wing2 || '#d6c79a' : u.look.glow, 0.7, 0, 0.6);
+  const lb = hasBuff(u, 'lampless'); if (!lb) return null;
+  const c2 = skinColor(u.key, u.skin, 2);
+  if (Math.random() < dt * 22) FX.alpha.emit(ux + (Math.random() - .5) * 0.6, 0.3 + Math.random() * 1.3, uz + (Math.random() - .5) * 0.6, -u.vx * S3 * 0.3, 0.5, -u.vy * S3 * 0.3, 0.6, 0.2, 0.5, '#1c1630', 0.5, -0.2, 1);
+  if (u.moving) { v.lqT = (v.lqT || 0) - dt; if (v.lqT <= 0) { v.lqT = 0.11; ghost3(v, c2, 0.3, 0.22); } }
+  return c2;
+}
+/* A hero on her tether: the ring he cannot leave, the pin at its middle, and the thread from the pin to him, which shows taut as he
+   nears the ring. Part of his own figure's furniture: it is seen by whoever sees him. */
+const _tv = new THREE.Vector3();
+function tieSync(v, u, t) {
+  const l = u.tie && u.tie.until > G.t && !u.dead ? u.tie : null;
+  const g = lazyFx(v, 'tieG', () => { const q = new THREE.Group(), c = '#f4ecd6', ring = new THREE.Mesh(FG.ringThin, fxMat(c, 0.5)), pin = new THREE.Mesh(FG.spike, fxMat('#ffffff', 0.9)), eye = new THREE.Mesh(FG.ring, fxMat(c, 0.8)), line = new THREE.Mesh(FG.beam, fxMat(c, 0.7)); pin.rotation.x = Math.PI; pin.scale.set(0.035, 0.62, 0.035); eye.scale.set(0.14, 1, 0.14); for (const m of [ring, pin, eye, line]) { m.renderOrder = 4; q.add(m); } return q; });
+  g.visible = !!l; if (!l) return;
+  const [ring, pin, eye, line] = g.children, rp = v.root.position, px = l.x * S3, pz = l.y * S3, dx = px - rp.x, dz = pz - rp.z, r = l.r * S3, d = Math.hypot(dx, dz), taut = smooth(clamp((d / r - 0.55) / 0.45, 0, 1));
+  if (v.tieBy !== l.by) { v.tieBy = l.by; const by = heroById(l.by), c = lin(by ? skinColor(by.key, by.skin, 1) : '#f4ecd6'); ring.material.color.copy(c); eye.material.color.copy(c); line.material.color.copy(c); }
+  ring.position.set(dx, 0.07 - rp.y, dz); ring.scale.set(r, 1, r); ring.material.opacity = 0.2 + 0.22 * taut + 0.05 * Math.sin(t * 5);
+  pin.position.set(dx, 0.62 - rp.y, dz); eye.position.set(dx, 0.08 - rp.y, dz); eye.rotation.y = t * 2;
+  const hy = 0.95, len = Math.hypot(d, hy - 0.5 + rp.y) || 0.01, w = 0.012 + 0.012 * taut;
+  line.position.set(dx / 2, (hy + 0.5 - rp.y) / 2, dz / 2); line.lookAt(_tv.set(rp.x, rp.y + hy, rp.z)); line.scale.set(w, w, len); line.material.opacity = 0.35 + 0.55 * taut;
 }
 /* Odile. On her knees (Anneal): slow rings close on her and light rises round her. A keen edge: her blade is alight, and sheds sparks.
    Quicksilver: an afterimage behind her every few paces, bright flecks off her, and the swirl under her feet in its colour (returned). */
@@ -9048,7 +9353,7 @@ function syncViews(t, dt) {
         if (fading && quick && v.deadT > f0 + fd) v.o.visible = false; else if (!v.o.visible) v.o.visible = true; }       // the Eclipse skin is gone by the time its eclipse bursts
       v.ring.visible = !u.dead;
       if (st.moving && !v.hover && !u.leap && Math.random() < dt * 7) FX.alpha.emit(u.x * S3 + (Math.random() - .5) * 0.3, 0.06, u.y * S3 + (Math.random() - .5) * 0.3, 0, 0.35, 0, 0.45, 0.14, 0.4, '#d8cfb4', 0.3, -0.2, 1);
-      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; }
+      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; }
     } else {
       animUnit(v, u, st, t, dt);
       const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
@@ -9159,16 +9464,27 @@ function drawBar(ctx, x, y, w, h, f, col, sh, ticksPer, maxHp) {
   if (sh > 0) { const swd = Math.min(w, w * sh); ctx.fillStyle = 'rgba(235,245,255,0.9)'; ctx.fillRect(x + Math.min(fw, w - swd), y, swd, h); }
   if (ticksPer) { ctx.fillStyle = 'rgba(8,14,18,0.7)'; const n = Math.floor(maxHp / ticksPer); if (n < 40) for (let i = 1; i <= n; i++) ctx.fillRect(x + w * (i * ticksPer / maxHp) - 0.5, y, 1, h * (i % 2 ? 0.55 : 1)); }
 }
-/* A mark at the end of a hero's bar. 0: withered (a heart with a stroke through it), 1: alight (a flame), 2: leaden (a weight). */
+/* A mark at the end of a hero's bar. 0: withered (a heart with a stroke through it), 1: alight (a flame), 2: leaden (a weight),
+   3: attack speed taken from him by Senka (two chevrons, pointing down). */
 function barMark(g, k, x, y, us) {
   const s = us; g.lineWidth = 1.5; g.strokeStyle = 'rgba(10,8,20,0.9)';
   if (k === 0) { g.fillStyle = WITHER_C; g.beginPath(); g.moveTo(x, y + 5 * s); g.bezierCurveTo(x - 7.5 * s, y - 0.5 * s, x - 4.5 * s, y - 6.5 * s, x, y - 2.6 * s); g.bezierCurveTo(x + 4.5 * s, y - 6.5 * s, x + 7.5 * s, y - 0.5 * s, x, y + 5 * s); g.closePath(); g.stroke(); g.fill(); g.strokeStyle = '#1a1030'; g.lineWidth = 1.7 * s; g.beginPath(); g.moveTo(x - 4.6 * s, y + 4.2 * s); g.lineTo(x + 4.6 * s, y - 4.6 * s); g.stroke(); }
   else if (k === 1) { g.fillStyle = ITEMS.cinderbrand.c; g.beginPath(); g.moveTo(x, y - 6 * s); g.bezierCurveTo(x + 5.5 * s, y - 1.5 * s, x + 4.8 * s, y + 5.2 * s, x, y + 5.2 * s); g.bezierCurveTo(x - 4.8 * s, y + 5.2 * s, x - 5.5 * s, y - 1.5 * s, x, y - 6 * s); g.closePath(); g.stroke(); g.fill(); g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(x, y + 2.2 * s, 1.9 * s, 0, TAU); g.fill(); }
+  else if (k === 3) { g.strokeStyle = 'rgba(10,8,20,0.9)'; g.lineWidth = 3.4 * s; for (const c of ['rgba(10,8,20,0.9)', '#c9b6ff']) { g.strokeStyle = c; g.beginPath(); g.moveTo(x - 3.6 * s, y - 4.4 * s); g.lineTo(x, y - 0.8 * s); g.lineTo(x + 3.6 * s, y - 4.4 * s); g.moveTo(x - 3.6 * s, y + 0.6 * s); g.lineTo(x, y + 4.2 * s); g.lineTo(x + 3.6 * s, y + 4.2 * s - 3.6 * s); g.stroke(); g.lineWidth = 1.7 * s; } }
   else { g.fillStyle = ITEMS.hauberk.c; g.beginPath(); g.moveTo(x - 2.6 * s, y - 2.2 * s); g.lineTo(x + 2.6 * s, y - 2.2 * s); g.lineTo(x + 4.8 * s, y + 5 * s); g.lineTo(x - 4.8 * s, y + 5 * s); g.closePath(); g.stroke(); g.fill(); g.beginPath(); g.arc(x, y - 3.8 * s, 2 * s, 0, TAU); g.stroke(); }
+}
+/* The dark, for a player whose side's lamps are out (Senka's Snuff the Lamps): everything further from his own hero than he can
+   see is under it. The edge of his sight is a ring on the ground round him; what is beyond it is darkened in three steps. */
+function nightVeil(g, me, k, t) {
+  const N = 44, cx = me.x * S3, cz = me.y * S3, R0 = NIGHT_R * S3;
+  const path = R => { for (let i = 0; i < N; i++) { const q = i / N * TAU; w2s(cx + Math.cos(q) * R, 0, cz + Math.sin(q) * R, _sp); if (i) g.lineTo(_sp.x, _sp.y); else g.moveTo(_sp.x, _sp.y); } g.closePath(); };
+  for (const [m, a] of [[1.0, 0.44], [1.1, 0.42], [1.22, 0.42]]) { g.beginPath(); g.rect(0, 0, V.vw, V.vh); path(R0 * m); g.fillStyle = 'rgba(5,3,14,' + (a * k).toFixed(3) + ')'; g.fill('evenodd'); }
+  g.beginPath(); path(R0); g.strokeStyle = 'rgba(160,145,235,' + ((0.4 + 0.12 * Math.sin(t * 3)) * k).toFixed(3) + ')'; g.lineWidth = 1.6; g.stroke();
 }
 function drawOverlay(dt) {
   const g = V.og, d = V.odpr, me = V.me, t = V.t, us = clamp(Math.min(V.vh / 760, V.vw / 1000), 0.72, 1.25), p = _sp;
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, V.vw, V.vh);
+  if (V.nightK > 0.01 && me && V.team >= 0) nightVeil(g, me, V.nightK, t);       // (first: the bars and names of what he still sees are drawn over it)
   const F1 = "Teko, 'Arial Narrow', sans-serif", F2 = "'Barlow Semi Condensed', 'Arial Narrow', sans-serif";
   const label = (txt, x, y, size, fill) => { g.font = `600 ${size}px ${F2}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(txt, x, y); g.fillStyle = fill; g.fillText(txt, x, y); };
   for (const v of V.views.values()) {
@@ -9191,10 +9507,12 @@ function drawOverlay(dt) {
       if (u.sg) for (let j = 0; j < u.sg.n; j++) { const sx = x + w + (8 + j * 9.5) * us, sy = y + h / 2; g.fillStyle = '#ffb21e'; g.strokeStyle = 'rgba(24,14,0,0.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, sy - 5.5 * us); g.lineTo(sx + 3.8 * us, sy); g.lineTo(sx, sy + 5.5 * us); g.lineTo(sx - 3.8 * us, sy); g.closePath(); g.stroke(); g.fill(); }       // Miel's stings in this hero: a pip for each, at the end of the bar
       if (wd) { g.save(); g.beginPath(); g.rect(x, y, w * clamp(u.hp / u.maxHp, 0, 1), h); g.clip(); g.strokeStyle = 'rgba(54,30,110,0.6)'; g.lineWidth = 1.6 * us; g.beginPath(); for (let q = x - h; q < x + w; q += 5 * us) { g.moveTo(q, y + h); g.lineTo(q + h, y); } g.stroke(); g.restore(); }
       { let sx = x + w + (8 + (u.sg ? u.sg.n : 0) * 9.5) * us; const sy = y + h / 2;       // marks at the end of the bar, after the stings: withered, alight, leaden
-        if (wd) { barMark(g, 0, sx, sy, us); sx += 12.5 * us; } if (u.sear) { barMark(g, 1, sx, sy, us); sx += 11.5 * us; } if (hasBuff(u, 'leaden')) barMark(g, 2, sx, sy, us); }
+        if (wd) { barMark(g, 0, sx, sy, us); sx += 12.5 * us; } if (u.sear) { barMark(g, 1, sx, sy, us); sx += 11.5 * us; } if (hasBuff(u, 'leaden')) { barMark(g, 2, sx, sy, us); sx += 12 * us; } if (u.kind === 'hero' && hasBuff(u, 'sapped')) barMark(g, 3, sx, sy, us); }
       if (u === V.focus) { const ty = y - 17 * us, s = 5.5 * us; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(px + 3 * us - s, ty - s); g.lineTo(px + 3 * us + s, ty - s); g.lineTo(px + 3 * us, ty); g.closePath(); g.stroke(); g.fill(); }       // watching: the one the view is on
       if (V.replay && u.id === V.slayer && w2s(u.x * S3, 0, u.y * S3, _sp2)) { const gx = _sp2.x, gy = _sp2.y + 15 * us; g.fillStyle = '#ff5d5d'; g.beginPath(); g.moveTo(gx - 5 * us, gy + 6 * us); g.lineTo(gx + 5 * us, gy + 6 * us); g.lineTo(gx, gy); g.closePath(); g.fill(); label('SLAYER', gx, gy + 19 * us, 12 * us, '#ffb3b3'); }       // under his feet, where neither the bars nor the dark bands hide it
-      if (u.tp) { const k = 1 - u.tp.t / TP_T; g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = SPELLS.teleport.c; g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }       // on his way by Teleport
+      if (u.tie && u.tie.until > G.t) { const k = clamp((u.tie.until - G.t) / u.tie.dur, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = '#f4ecd6'; g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }       // on Senka's tether: how much longer
+      else if (u.def.needle && hasBuff(u, 'lampless')) { const k = clamp(hasBuff(u, 'lampless').t / NIGHT_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 3.5 * us); g.fillStyle = skinColor(u.key, u.skin, 2); g.fillRect(x, y + h + 7 * us, w * k, 3.5 * us); }       // how much longer the lamps are out
+      else if (u.tp) { const k = 1 - u.tp.t / TP_T; g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = SPELLS.teleport.c; g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }       // on his way by Teleport
       else if (u.med) { const k = clamp(1 - u.med.t / AN_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = skinColor(u.key, u.skin, 1); g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }       // Odile on her knees: how much of it is done
       else if (u.def.kneel && hasBuff(u, 'quick')) { const k = clamp(hasBuff(u, 'quick').t / QS_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 3.5 * us); g.fillStyle = skinColor(u.key, u.skin, 2); g.fillRect(x, y + h + 7 * us, w * k, 3.5 * us); }       // how much longer Quicksilver lasts
       else if (u.form && u.def.forms && u.def.forms.beast && u.pv.bt) { const k = clamp((u.pv.bt - G.t) / BEAST_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 3.5 * us); g.fillStyle = skinColor(u.key, u.skin, 2); g.fillRect(x, y + h + 7 * us, w * k, 3.5 * us); }       // how much longer he is the Stormhorn
@@ -9207,6 +9525,7 @@ function drawOverlay(dt) {
   }
   for (const v of V.structs.values()) {
     const u = v.u; if (u.dead || !nearCam(u.x, u.y, 500) || !w2s(u.x * S3, v.top, u.y * S3, p)) continue;
+    if (V.dark && me && hyp(u.x - me.x, u.y - me.y) > NIGHT_R + 160) continue;       // (in the dark, a turret out there stands unlabelled)
     const px = p.x, by = p.y, col = tcol(u.team, V.team);
     if (u.kind === 'turret' && u.plate > 0) {       // gold plating: a plate to a segment, and how long it will still be there
       const w = 92 * us, x0 = px - 46 * us, h = 5 * us, y0 = by - h - 3, gap = 2, sw = (w - gap * (PLATES - 1)) / PLATES;
@@ -9241,7 +9560,7 @@ function recUnit(u) {       // a copy the view can be shown later: what changes 
   return c;
 }
 function recFrame(me, t) {
-  const f = { t, units: [], projs: [], areas: [], ix: null, px: null, ax: null }, rx = REC.rx, ry = REC.ry, near = o => Math.abs(o.x - me.x) <= rx && Math.abs(o.y - me.y) <= ry;
+  const f = { t, units: [], projs: [], areas: [], ix: null, px: null, ax: null, night: [G.night[0], G.night[1]] }, rx = REC.rx, ry = REC.ry, near = o => Math.abs(o.x - me.x) <= rx && Math.abs(o.y - me.y) <= ry;
   for (const u of G.units) if (u.kind === 'hero' || u.kind === 'turret' || u.kind === 'crystal' || near(u)) f.units.push(recUnit(u));
   for (const p of G.projs) { if (!near(p)) continue; const c = Object.assign({}, p); c._v = null; c._rid = p._rid || (p._rid = ++REC.rid); c.srcId = p.src ? p.src.id : 0; c.tgtId = p.tgt ? p.tgt.id : 0; if (p.tgt) { c.tx = p.tgt.x; c.ty = p.tgt.y; c.tk = p.tgt.kind; } f.projs.push(c); }
   for (const a of G.areas) { if (!near(a)) continue; const c = Object.assign({}, a); c._v = null; c._rid = a._rid || (a._rid = ++REC.rid); c.srcId = a.src ? a.src.id : 0; c.folId = a.follow ? a.follow.id : 0; f.areas.push(c); }
@@ -9291,7 +9610,7 @@ function replayFrame(dt) {       // draws one frame of the recording; false once
   const F = c.frames; while (RP.i < F.length - 2 && F[RP.i + 1].t <= RP.t) RP.i++;
   const A = F[RP.i], B = F[Math.min(RP.i + 1, F.length - 1)], k = B.t > A.t ? clamp((RP.t - A.t) / (B.t - A.t), 0, 1) : 0;
   if (!B.ix) { B.ix = new Map(); for (const u of B.units) B.ix.set(u.id, u); B.px = new Map(); for (const p of B.projs) B.px.set(p._rid, p); B.ax = new Map(); for (const a of B.areas) B.ax.set(a._rid, a); }
-  const RW = Object.create(live); RW.replayOf = live; RW.t = A.t + (B.t - A.t) * k; RW.units = []; RW.heroes = []; RW.turrets = []; RW.crystals = []; RW.projs = []; RW.areas = []; RW.fx = []; RW.sfx = [];
+  const RW = Object.create(live); RW.replayOf = live; RW.t = A.t + (B.t - A.t) * k; RW.units = []; RW.heroes = []; RW.turrets = []; RW.crystals = []; RW.projs = []; RW.areas = []; RW.fx = []; RW.sfx = []; RW.night = A.night || [0, 0];
   for (const a of A.units) {
     let p = RP.px.get(a.id); if (!p) { p = {}; RP.px.set(a.id, p); }
     Object.assign(p, a);
@@ -9330,6 +9649,7 @@ function renderFrame(dt) {
   if (!GX.ok) return;
   const t = (V.t += dt); TIME.value = t;
   if (V.G !== G && !V.replay) { viewsClear(); V.G = G; }
+  V.dark = V.team >= 0 && !!V.me && G.night[V.team] > G.t; V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
   camPlace(dt); ingestFx(); syncViews(t, dt); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   GX.r.render(GX.scene, GX.cam);
@@ -9356,6 +9676,7 @@ function mmInit(cv) {
 function drawMinimap() {
   const cv = V.mm; if (!cv || !V.mmBg) return; const g = cv.getContext('2d'), n = cv.width, k = n / W, me = V.me, T = V.team, t = V.t, q = n / 160;
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(V.mmBg, 0, 0);
+  if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + (0.62 * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * k, y * k, r * q, 0, TAU); g.fill(); };
   for (const c of G.camps) if (c.units.length) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : '#e9c46a');
   for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); }
@@ -9531,6 +9852,10 @@ const ICONS = {
   brand: `<path d="M3.500 20.500l7.300-7.300"/><path d="M5.400 16.400l2.200 2.200"/><circle ${F} cx="14.500" cy="9.500" r="5"/><path stroke="#0d1b21" stroke-width="1.4" d="M14.500 12.300c-1.500-.700-1.800-2.200-.600-3.400.200.900.700 1.200 1.100 1 .500-.500.200-1.600-.300-2.600 1.900.900 2.800 2.600 1.900 4-.400.700-1.200 1.100-2.100 1z"/><path d="M20.500 2.500v1.800M22 5.500h-1.800M19 1.800l.500.500"/>`,
   hauberk: `<path ${F} d="M8.500 3l3.500 2 3.500-2 5.500 3.200-2 4.300-2.500-1V20.500h-9V9.500L5 10.500 3 6.200z"/><path stroke="#0d1b21" stroke-width="1.2" d="M9.500 12.500h5M9.500 15.200h5M9.500 17.900h5"/>`,
   charm: `<circle cx="12" cy="12.500" r="8.500"/><path ${F} d="M12 6.500c2.600 3.100 4.100 5.100 4.100 7.100a4.100 4.100 0 0 1-8.200 0c0-2 1.500-4 4.100-7.100z"/><path d="M12 2v2"/>`,
+  needles: `<path d="M4.5 19.5L16.5 4M10 20.5L20.5 7.5M3.5 13L11 3"/><circle ${F} cx="4.3" cy="19.8" r="1.3"/><circle ${F} cx="9.8" cy="20.8" r="1.3"/><circle ${F} cx="3.3" cy="13.3" r="1.3"/>`,
+  tether: `<circle cx="11" cy="13" r="8.6" stroke-dasharray="2.6 2.8"/><path d="M11 2.5v10"/><circle ${F} cx="11" cy="13" r="1.7"/><path d="M11 13c2.8 3.2 4.6.2 6.4 2.6"/><circle ${F} cx="18.4" cy="16.6" r="2.1"/>`,
+  snuff: `<path d="M9 21.5h6M10 21.5v-8.5h4v8.5"/><path d="M12 13v-2"/><path d="M12 8.6c-2.4-1.6 2.2-3 .2-4.6-1-.8-.2-1.800.6-2.200"/><path d="M4 10.5l2.600 1M20 10.5l-2.600 1M5.500 5.500l2 1.800M18.500 5.500l-2 1.800"/>`,
+  moth: `<path ${F} d="M12 9.200C10 5.600 5.400 4.300 2.500 6c-.2 4 1.800 6.300 5 6.800-2 1.200-2.900 3.200-2.300 5.400 3 .4 5.600-1.200 6.800-4.300 1.200 3.100 3.800 4.700 6.800 4.300.6-2.200-.3-4.200-2.300-5.400 3.200-.5 5.200-2.800 5-6.800-2.900-1.700-7.500-.4-9.500 3.200z"/><path d="M10.800 6L9 3M13.200 6L15 3"/>`,
   facets: `<path d="M12 2.5l7 6.5-7 12.5L5 9z"/><path d="M5 9h14M9.5 9L12 21.5M14.5 9L12 21.5M9.5 9L12 2.5l2.5 6.5"/>`,
   kneel: `<path ${F} d="M11 2.5h2v11l-1 2.6-1-2.6z"/><path d="M8.2 5.2h7.6"/><path d="M5.5 21c1.4-3.2 3.500-4.800 6.500-4.800s5.100 1.600 6.500 4.800"/><path d="M3.6 14.2c.5-1.700 1.300-3 2.400-3.900M20.4 14.2c-.5-1.700-1.300-3-2.400-3.900"/>`,
   rise: `<path ${F} d="M12 3l5.2 6.6h-3.400V16h-3.600V9.600H6.800z"/><path d="M6 20.500h12"/>`,
@@ -9706,7 +10031,7 @@ function syncMenu() {
   showcaseSet(UI.hero, sk);
   $('skins').innerHTML = SKINS[UI.hero].map((s, i) => { const L = heroLook(UI.hero, i); return `<button class="chip${s.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="${i === sk}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span>${esc(s.name)}${s.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
   const ri = roleIx(UI.hero), ro = d.roles && d.roles[ri];       // a hero with two roles: which to play is chosen here, and decides the lane and the build
-  $('dhead').innerHTML = `<h3>${d.name}</h3><p>${esc(d.title)}</p>` + (ro ? `<div class="roles" role="group" aria-label="Role to play ${d.name} in"><span>Play as</span>${d.roles.map((r, i) => `<button class="chip plain" data-r="${i}" aria-pressed="${i === ri}">${r.cls}</button>`).join('')}</div><p><b>${ro.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p><p class="does">${esc(ro.does)}</p>`
+  $('dhead').innerHTML = `<h3>${d.name}</h3><p>${esc(d.title)}</p>` + (ro ? `<div class="roles" role="group" aria-label="Role to play ${d.name} in"><span>Play as</span>${d.roles.map((r, i) => `<button class="chip plain" data-r="${i}" aria-pressed="${i === ri}">${r.as || r.cls}</button>`).join('')}</div><p><b>${ro.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p><p class="does">${esc(ro.does)}</p>`
     : `<p><b>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p>`);
   $('detail').innerHTML = `<div class="rates">${R4.map((n, i) => `<div class="rate"><span>${n}</span><i style="--v:${d.rate[i]}"></i></div>`).join('')}</div>
     <div class="skl">${skillsHtml(d)}</div>`;
@@ -9846,7 +10171,7 @@ function skillButtons() {
   for (let i = 0; i < 3; i++) {
     const s = skDef(me, i), c = me.def.forms ? (i === 2 ? (me.form ? look.heron : look.tiger) : me.form ? look.tiger : look.heron) || s.c : skinColor(me.key, me.skin, i), b = $('bS' + i);
     b.innerHTML = icon(s.ic) + `<span class="cd"></span><span class="cdn"></span><span class="pips">${'<i></i>'.repeat(s.max)}</span>` + `<span class="key">${SK_KEYS[i]}</span>`; b.style.setProperty('--c', c); b.setAttribute('aria-label', s.name);
-    b.classList.remove('armed', 'st3'); if (s.two) b.insertAdjacentHTML('beforeend', icon(s.two.ic).replace('<svg', '<svg class="alt"'));       // what the button shows while its second cast waits
+    b.classList.remove('armed', 'st3', 'nd', 'full', 'nond'); delete b.dataset.n; delete UI.last.nd; if (s.two) b.insertAdjacentHTML('beforeend', icon(s.two.ic).replace('<svg', '<svg class="alt"'));       // what the button shows while its second cast waits
     if (s.three) b.insertAdjacentHTML('beforeend', icon(s.three.ic).replace('<svg', '<svg class="alt alt3"'));       // and its third
     if (s.chain) b.insertAdjacentHTML('beforeend', `<span class="chn">${'<i></i>'.repeat(s.chain)}</span>`);       // a chain: one pip a press
   }
@@ -9854,8 +10179,9 @@ function skillButtons() {
 }
 /* A passive with two tempers (Miel's hive: tending or stinging): which it is in is a badge on the portrait of the status plate. */
 function moodTag(h) {
-  const ps = h && !h.dead ? h.def.passive : null, md = ps && ps.moods, k = md ? h.id * 4 + ps.mood(h) : -1; if (UI.last.mood === k) return; UI.last.mood = k;
-  const el = $('stMood'), bt = $('bMd'), tg = k >= 0 && !!ps.toggle && G.kit >= 22 && h === G.player; el.hidden = k < 0; bt.hidden = !tg; if (k < 0) return;
+  const ps = h && !h.dead ? h.def.passive : null, md = ps && ps.moods, k = md ? h.id * 4 + ps.mood(h) : ps && ps.dusk && h.pv.dusk ? -2 : -1; if (UI.last.mood === k) return; UI.last.mood = k;       // (-2: Senka, unseen)
+  const el = $('stMood'), bt = $('bMd'), tg = k >= 0 && !!ps.toggle && G.kit >= 22 && h === G.player; el.hidden = k === -1; bt.hidden = !tg; if (k === -1) return;
+  if (k === -2) { el.style.setProperty('--c', ps.c); el.innerHTML = icon(ps.ic); el.title = 'Unseen'; el.setAttribute('aria-label', ps.name + ': unseen. You are mending, quicker, and gathering needles'); return; }
   const m = md[k & 3], c = heroLook(h.key, h.skin)[m.look] || ps.c; el.style.setProperty('--c', c); el.innerHTML = icon(m.ic); el.title = m.name; el.setAttribute('aria-label', ps.name + ': ' + m.name);
   if (tg) { const o = md[1 - (k & 3)]; bt.style.setProperty('--c', c); bt.innerHTML = icon(m.ic) + '<span class="key">X</span>'; bt.setAttribute('aria-label', `${m.name}. Press to change to ${o.name}`); bt.title = `${m.name} (press for ${o.name})`; }
 }
@@ -9915,9 +10241,12 @@ function updateHud(dt) {
     const re = sp || me.dead ? null : recastOf(me, i) || (chainHold(me, i) ? me.re[i] : null);       // its next cast is waiting (or, in a chain, about to be): the button is lit, shows what it will do and how long is left
     const ram = !sp && i === 2 && me.form && me.def.forms.beast && me.pv.sky ? { t: Math.max(0, me.pv.bt - G.t) } : null;       // the Stormhorn with its leap spent: the button shows how long he is the ram yet
     const qs = !sp && i === 2 && me.def.kneel ? hasBuff(me, 'quick') : null;       // Quicksilver running: the button shows how long of it is left, and only then its cooldown
-    const hold = ram || qs || (!sp && i === 0 && me.camo ? hasBuff(me, 'camo') : null);       // under her cape: the button shows how long of that is left, and only then its cooldown
-    const cd = hold ? hold.t : re ? 0 : sp ? me.spellCd : me.cds[i], full = ram ? BEAST_T : qs ? Math.max(QS_T, qs.t) : hold ? CAMO_T : sp ? s.cd : skillCd(s, Math.max(1, lv)) * (1 - me.cdr);
+    const lp = !sp && i === 2 && me.def.needle ? hasBuff(me, 'lampless') : null;       // the lamps are out: the button shows how long of it is left, and only then its cooldown
+    const hold = ram || qs || lp || (!sp && i === 0 && me.camo ? hasBuff(me, 'camo') : null);       // under her cape: the button shows how long of that is left, and only then its cooldown
+    const cd = hold ? hold.t : re ? 0 : sp ? me.spellCd : me.cds[i], full = ram ? BEAST_T : qs ? Math.max(QS_T, qs.t) : lp ? NIGHT_T : hold ? CAMO_T : sp ? s.cd : skillCd(s, Math.max(1, lv)) * (1 - me.cdr);
     if (!sp && i === 2 && me.def.kneel) setCls(b, 'on', !!qs, 'on' + i);
+    if (!sp && i === 2 && me.def.needle) setCls(b, 'on', !!lp, 'on' + i);
+    if (!sp && i === 0 && me.def.needle) { const n = me.dead || lv < 1 ? -1 : Math.min(NEEDLE_MAX, me.pv.nd | 0); if (UI.last.nd !== n) { UI.last.nd = n; b.classList.toggle('nd', n >= 0); b.classList.toggle('full', n >= NEEDLE_MAX); b.classList.toggle('nond', n === 0); if (n >= 0) b.dataset.n = n; else delete b.dataset.n; } }       // Senka's needles: how many she holds, on the button that throws them
     if (!sp && i === 0 && me.def.kneel) setCls(b, 'on', !!(me.gw && me.gw.back), 'on' + i);       // in the glass, meaning to step out where she went in
     if (!sp && me.def.lethal) setCls(b, 'on', i === 0 ? !!hold : i === 2 && !!me.snipe, 'on' + i);
     if (!sp && i === 2 && me.def.forms && me.def.forms.beast) setCls(b, 'on', !!ram, 'on' + i);
@@ -10012,7 +10341,7 @@ function segBar(by, total, thin, widthPct) {
   const parts = DTY_ORDER.filter(k => by[k] > 0.5), say = parts.map(k => `${DTY[k][0]} ${fmtN(by[k])} (${pct(by[k], total)})`).join(', ');
   return `<div class="seg${thin ? ' thin' : ''}" role="img" aria-label="${esc(say)}"${widthPct != null ? ` style="width:${Math.max(3, widthPct).toFixed(1)}%"` : ''}>` + parts.map(k => `<i style="flex:${Math.max(1, Math.round(by[k]))} 1 0;background:${DTY[k][1]}" title="${DTY[k][0]}: ${fmtN(by[k])} (${pct(by[k], total)})"></i>`).join('') + '</div>';
 }
-function holdText(e) { return e.cc === 'taunt' ? `Taunted for ${e.d.toFixed(1)}s` : e.cc === 'air' ? `Thrown into the air for ${e.d.toFixed(1)}s` : e.cc === 'stun' ? `Stunned for ${e.d.toFixed(1)}s` : e.cc === 'root' ? `Rooted for ${e.d.toFixed(1)}s` : e.cc === 'pull' ? 'Pulled off your feet' : `Slowed by ${Math.round(e.p * 100)}% for ${e.d.toFixed(1)}s`; }
+function holdText(e) { return e.cc === 'tether' ? `Tethered for ${e.d.toFixed(1)}s` : e.cc === 'dark' ? `In the dark for ${e.d.toFixed(1)}s` : e.cc === 'taunt' ? `Taunted for ${e.d.toFixed(1)}s` : e.cc === 'air' ? `Thrown into the air for ${e.d.toFixed(1)}s` : e.cc === 'stun' ? `Stunned for ${e.d.toFixed(1)}s` : e.cc === 'root' ? `Rooted for ${e.d.toFixed(1)}s` : e.cc === 'pull' ? 'Pulled off your feet' : `Slowed by ${Math.round(e.p * 100)}% for ${e.d.toFixed(1)}s`; }
 function recapHtml(rc) {
   const d = recapData(rc), k = rc.killer, cr = rc.credit, as = rc.assists, top = d.src.length ? d.src[0].a : 1;
   const helpers = as.map(a => a.who), who = k.wk === 'hero' ? k.who : k.wk === 'minion' && k.who === 'Minions' ? 'A minion' : k.who;
@@ -10070,6 +10399,7 @@ function drainEvents() {
       if (k === me || e.assists.includes(me.id)) snd('kill');
     } else if (e.t === 'turret') banner(e.team === T0 ? 'Turret lost' : 'Turret destroyed', (e.lane === 'mid' ? 'Mid' : e.lane === 'top' ? 'Top' : 'Bottom') + ' lane' + (e.tier === 3 ? ' · base exposed' : ''), e.team === T0 ? '#ff5d5d' : '#46b4ff');
     else if (e.t === 'rush') banner('The walls weaken', 'Turrets and crystals take more damage from here on', '#f2c14e');
+    else if (e.t === 'night') { const h = byId(e.by); snd('dark'); banner(e.team === T0 ? 'The lamps are out' : 'Night falls on them', e.team === T0 ? 'You see only what is near you' : (h && h !== me ? h.name + ': t' : 'T') + 'hey see only what is near them', '#a99bf0'); }
     else if (e.t === 'left') { const h = byId(e.id); if (h && h !== me) banner(h.name + ' has left', 'A bot plays on in ' + (h.team === T0 ? 'your' : 'their') + ' place', '#f2c14e'); }
     else if (e.t === 'spawn') banner(e.which === 'lord' ? 'The Shardlord wakes' : 'Riverback has surfaced', e.which === 'lord' ? 'Slay it in the lower river to make it march for you' : 'Upper river · gold and experience for the whole team', '#c070ff');
     else if (e.t === 'epic') banner(e.which === 'lord' ? 'Shardlord slain' : 'Riverback slain', (e.team === T0 ? 'Your team' : 'The enemy') + ' claims the reward', e.team === T0 ? '#46b4ff' : '#ff5d5d');
@@ -10329,7 +10659,7 @@ function doCast(i, x, y) {
   if (UI.paused || UI.ended) return; const me = G.player;
   if (act(A_CAST, i, x, y)) { $('tip').hidden = true; UI.q = null; if (i === 0 && me.gw && recastOf(me, 0)) snd('ui'); }       // (a press in the glass is her choice of where to step out: a click for it)
   else if (!me.dead && (me.dash || me.leap || me.gw || me.castLock > 0) && skillReady(i)) UI.q = { i, x, y, until: G.t + (me.gw ? 1 : 0.45) };       // busy for a moment (or in the glass): it goes off as soon as he can
-  else { snd('deny'); if (i < 3 && !me.dead && skillReady(i)) { const s = skillOf(i); if (s.needs && !s.needs(me, x, y) && $('hint').hidden) hint('No enemy in reach', 1.2); } }
+  else { snd('deny'); if (i < 3 && !me.dead && skillReady(i)) { const s = skillOf(i); if (s.needs && !s.needs(me, x, y) && $('hint').hidden) hint(s.needsHint || 'No enemy in reach', 1.2); } }
 }
 /* A press that comes a moment early is kept and cast the instant it can be, so a combo never drops an input: the second cast of a
    skill pressed while its first is still on the way (the mark has not landed yet), or anything pressed in the middle of a dash.
@@ -10741,6 +11071,7 @@ function drainWatch() {
     else if (e.t === 'lordSummon') banner('The Shardlord marches for ' + TEAM_SAY[e.team], ln(e.lane), TEAM_HEX[e.team]);
     else if (e.t === 'plateOff') { if (e.n) banner('The gold plating is gone', 'Outer turrets stand bare from here on', '#f2c14e'); }
     else if (e.t === 'ace') banner(TEAM_SAY[1 - e.team] + ' team wiped out', '', TEAM_HEX[e.team]);
+    else if (e.t === 'night') banner('Night falls on ' + TEAM_SAY[e.team], 'Its heroes see only what is near them', '#a99bf0');
     else if (e.t === 'call') { const tx = callText(e); if (tx) feedLine(`<span class="${e.team === BLUE ? 'a' : 'e'}" style="display:flex;align-items:center;gap:5px">${icon('flag')}${TEAM_SAY[e.team]}</span><span>${esc(tx)}</span>`, 5000); }
   }
   G.events.length = 0;
@@ -10805,7 +11136,7 @@ function repsShow() {
   if ($('reps').hidden) return;
   $('repList').innerHTML = REPS.list.length ? REPS.list.map(e => {
     const d = HEROES[e.hero], can = simPlays(e.sim), ro = d.roles && d.roles[e.role | 0], res = e.win == null ? 'Left at ' + fmtTime(e.t) : e.win ? 'Victory' : 'Defeat';
-    return `<div class="rep${can ? '' : ' old'}" data-id="${e.id}"><img src="${portrait(e.hero, e.skin)}" alt=""><div class="rt"><b class="${e.win == null ? '' : e.win ? 'w' : 'l'}">${res}</b><span>${e.duel ? '1v1 · ' : ''}${esc(d.name)}${ro ? ' (' + ro.cls + ')' : ''} · ${e.k} / ${e.d} / ${e.a} · ${fmtTime(e.t)} · ${DIFFS[e.diff] ? DIFFS[e.diff].name : ''}</span><small>${esc(repWhen(e.when))}${can ? '' : ' · from an older version of the game: it cannot be played any more'}</small></div><button class="btn sm" data-w="${e.id}"${can ? '' : ' disabled'}>Watch</button><button class="del" data-x="${e.id}" aria-label="Delete this recording">${icon('x')}</button></div>`;
+    return `<div class="rep${can ? '' : ' old'}" data-id="${e.id}"><img src="${portrait(e.hero, e.skin)}" alt=""><div class="rt"><b class="${e.win == null ? '' : e.win ? 'w' : 'l'}">${res}</b><span>${e.duel ? '1v1 · ' : ''}${esc(d.name)}${ro ? ' (' + (ro.as || ro.cls) + ')' : ''} · ${e.k} / ${e.d} / ${e.a} · ${fmtTime(e.t)} · ${DIFFS[e.diff] ? DIFFS[e.diff].name : ''}</span><small>${esc(repWhen(e.when))}${can ? '' : ' · from an older version of the game: it cannot be played any more'}</small></div><button class="btn sm" data-w="${e.id}"${can ? '' : ' disabled'}>Watch</button><button class="del" data-x="${e.id}" aria-label="Delete this recording">${icon('x')}</button></div>`;
   }).join('') : '<div class="repempty">No matches yet. Play one and it is kept here to watch again: where you went, what the enemy was doing where you could not see, how each fight went.</div>';
   $('repNote').textContent = REPS.list.length ? `The last ${REPS.max} matches are kept${REPS.state === 1 ? ', on this device only' : REPS.state === 2 ? ' until this page is closed (this browser is not letting the page keep anything)' : ''}.` : '';
   $('repBots').textContent = 'Five against five, each side at the level given it here. A director follows the action.'; wdShow();
@@ -11387,7 +11718,7 @@ function linkAsk(name) { const R = LK.rooms.get(name); if (R && !R.left) lkAsk(R
    NET.ok: 0 not asked yet, 1 connected, -1 this view cannot connect. chan: the table (null: not at one). P: the pages at the table,
    as read. hs: this page hosts. go: what the host started. M: the match in progress, as the turn exchange holds it (ncNew).
    ============================================================ */
-const NETV = 12;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
+const NETV = 13;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
 const NET_AWAY = 6000;        // ms the page of a seat may be missing from the table during a match before the seat counts as gone (connections are refreshed now and then, and that is no leaving)
 const NET_GO_MS = 15000;      // ms the host keeps saying how a match started
 const NET_BYTES = 3900;       // the most a page may keep in a room is 4 KiB
@@ -11593,9 +11924,10 @@ function netAhead() {
   const w0 = _wx, w1 = _wy, g0 = _sgx, g1 = _sgy, U = AH.u, sp = me.ms * NC_STEP;       // the sim's own scratch values are put back as they were
   U.x = me.x; U.y = me.y; U.r = me.r; U.id = me.id;
   let lock = me.castLock > 0 ? me.castLock : 0, stun = me.stunT > 0 ? me.stunT : 0, root = me.rootT > 0 ? me.rootT : 0, mx = me.inp.mx, my = me.inp.my, hx = mx, hy = my, cast = false;
+  const tie = me.tie && me.tie.until > G.t ? me.tie : null;       // (on Senka's tether: the forecast stays inside the ring, as the hero will)
   const walk = k => {       // k of a step, on the heading held
     if (stun > 0) { stun -= NC_STEP * k; return; } if (lock > 0) { lock -= NC_STEP * k; return; }
-    if ((mx || my) && root <= 0 && wallSlide(U.x, U.y, mx * sp * k, my * sp * k, 0.4)) { roundPosts(U, mx, my, sp * k); U.x = _wx; U.y = _wy; }
+    if ((mx || my) && root <= 0 && wallSlide(U.x, U.y, mx * sp * k, my * sp * k, 0.4)) { roundPosts(U, mx, my, sp * k); U.x = _wx; U.y = _wy; if (tie) { const dx = U.x - tie.x, dy = U.y - tie.y, d = hyp(dx, dy); if (d > tie.r) { U.x = tie.x + dx / d * tie.r; U.y = tie.y + dy / d * tie.r; } } }
     if (root > 0) root -= NC_STEP * k;
   };
   let t = M.T; if (M.stepIn > 0) { for (let k = M.stepIn; k < M.steps; k++) walk(1); t++; }       // what is left of the turn being played
@@ -11685,7 +12017,7 @@ function netRender(force) {
     const { S, out } = netSeats(), host = NET.P.find(p => p.peer === NET.host), duel = NET.cfg.md === 'duel', why = netCanStart(), hs = !!NET.hs;
     const lv = t => hs ? `<div class="mplv" role="group" aria-label="${t ? 'Red' : 'Blue'} bots">${DIFFS.map((d, i) => `<button class="chip plain" data-df="${t}" data-d="${i}" aria-pressed="${NET.cfg.df[t] === i}">${d.name}</button>`).join('')}</div>` : `<small>${DIFFS[NET.cfg.df[t]].name}</small>`;
     const via = p => { if (!NET.web || p.me) return ''; const v = linkInfo(p.peer), ms = v.ms > 0 ? ' ' + Math.max(10, Math.round(v.ms / 10) * 10) + ' ms' : ''; return v.direct ? ' · direct' + ms : ' · relay' + (ms ? ' ~' + ms.trim() : ''); };
-    const seat = p => `<div class="mps${p.me ? ' me' : ''}${p.rd ? ' rd' : ''}${p.clash ? ' bad' : ''}"><img src="${portrait(p.h, Math.min(Math.max(p.k, 0), SKINS[p.h].length - 1))}" alt=""><div><b>${esc(netName(p))}${p.peer === NET.host ? '<em>Host</em>' : ''}</b><span>${esc(HEROES[p.h].name)}${HEROES[p.h].roles ? ' · ' + HEROES[p.h].roles[Math.min(Math.max(p.r, 0), HEROES[p.h].roles.length - 1)].cls : ''}${!duel && POS_KEYS[p.ps] ? ' · ' + LANES[POS_KEYS[p.ps]].name : ''}${p.clash ? ' · taken on this side' : ''}${via(p)}</span></div><i>${p.st ? 'Playing' : p.rd && p.peer !== NET.host ? 'Ready' : ''}</i></div>`;
+    const seat = p => `<div class="mps${p.me ? ' me' : ''}${p.rd ? ' rd' : ''}${p.clash ? ' bad' : ''}"><img src="${portrait(p.h, Math.min(Math.max(p.k, 0), SKINS[p.h].length - 1))}" alt=""><div><b>${esc(netName(p))}${p.peer === NET.host ? '<em>Host</em>' : ''}</b><span>${esc(HEROES[p.h].name)}${HEROES[p.h].roles ? ' · ' + (q => q.as || q.cls)(HEROES[p.h].roles[Math.min(Math.max(p.r, 0), HEROES[p.h].roles.length - 1)]) : ''}${!duel && POS_KEYS[p.ps] ? ' · ' + LANES[POS_KEYS[p.ps]].name : ''}${p.clash ? ' · taken on this side' : ''}${via(p)}</span></div><i>${p.st ? 'Playing' : p.rd && p.peer !== NET.host ? 'Ready' : ''}</i></div>`;
     const bots = t => duel ? (S[t].length ? '' : S[1 - t].length ? `<div class="mps bot"><div><b>A bot</b><span>plays this side</span></div>${lv(t)}</div>` : `<div class="mps bot"><div><b>Empty</b></div></div>`) : `<div class="mps bot"><div><b>${5 - S[t].length} ${5 - S[t].length === 1 ? 'bot' : 'bots'}</b></div>${S[t].length < 5 ? lv(t) : ''}</div>`;
     const twice = t => {       // two of a side in one lane: which lanes nobody takes then (as the match will have it)
       if (duel) return ''; const got = S[t].map(p => POS_KEYS[p.ps]).filter(Boolean), left = POS_KEYS.filter(k => !got.includes(k)), dup = POS_KEYS.filter(k => got.filter(g => g === k).length > 1); if (!dup.length) return '';
@@ -11699,7 +12031,7 @@ function netRender(force) {
       + (NET.web && NET.P.some(p => !p.ok) ? `<p class="mpnote">Not everyone here has the same copy of the page, and only the same copies can play together. Whoever has the older one should get the newest. <button class="btn sm" data-fresh>Get the newest page</button></p>` : '')
       + `<div class="row mpgo"><div class="chips" role="group" aria-label="Your side">${[0, 1].map(t => `<button class="chip plain ${t ? 'e' : 'a'}" data-tm="${t}" aria-pressed="${NET.team === t}">${t ? 'Red' : 'Blue'}</button>`).join('')}</div>${hs ? `<button class="btn go" data-start${why ? ' disabled' : ''}>Start the match</button>` : `<button class="btn${NET.ready ? ' on' : ' go'}" data-ready aria-pressed="${NET.ready}">${NET.ready ? 'Ready ✓' : 'I am ready'}</button>`}<span class="meta" role="status">${esc(hs ? (why || (NET.P.length > 1 ? 'Everyone is ready.' : 'Start alone against bots, or wait for your friends.')) : why ? (host ? host.nm : 'The host') + ' starts the match when everyone is ready. ' + why : 'Everyone is ready: ' + (host ? host.nm : 'the host') + ' can start the match.')}</span></div>`
       + `<div class="mpmine"><p class="eyebrow">Your hero</p><div class="pheroes mph">${HERO_KEYS.map(k => `<button data-hero="${k}" aria-pressed="${k === UI.hero}"${S[NET.team].some(p => !p.me && p.h === k) ? ' class="tk"' : ''}><img src="${portrait(k, UI.skins[k] | 0)}" alt="">${esc(HEROES[k].name)}</button>`).join('')}</div>`
-      + (HEROES[UI.hero].roles ? `<div class="roles" role="group" aria-label="Role to play ${HEROES[UI.hero].name} in"><span>Play as</span>${HEROES[UI.hero].roles.map((r, i) => `<button class="chip plain" data-role="${i}" aria-pressed="${i === roleIx(UI.hero)}">${r.cls}</button>`).join('')}</div>` : '')
+      + (HEROES[UI.hero].roles ? `<div class="roles" role="group" aria-label="Role to play ${HEROES[UI.hero].name} in"><span>Play as</span>${HEROES[UI.hero].roles.map((r, i) => `<button class="chip plain" data-role="${i}" aria-pressed="${i === roleIx(UI.hero)}">${r.as || r.cls}</button>`).join('')}</div>` : '')
       + (duel ? '' : `<div class="chips lanes mpln" role="group" aria-label="The lane you take">${POS_KEYS.map(k => `<button class="chip${k === laneOwn(UI.hero) ? ' own' : ''}" data-lane="${k}" aria-pressed="${k === laneOf(UI.hero)}"><span class="ii">${icon(LANES[k].ic, LANES[k].c)}</span>${LANES[k].name}</button>`).join('')}</div>`)
       + `<div class="mpopt"><div class="chips" role="group" aria-label="Skin">${SKINS[UI.hero].map((k, i) => `<button class="chip plain" data-skin="${i}" aria-pressed="${i === (UI.skins[UI.hero] | 0)}">${esc(k.name)}</button>`).join('')}</div><div class="chips" role="group" aria-label="Battle spell">${Object.keys(SPELLS).map(k => `<button class="chip plain" data-spell="${k}" aria-pressed="${k === UI.spell}">${esc(SPELLS[k].name)}</button>`).join('')}</div></div></div>`
       + `<div class="row"><button class="btn" data-leave>Leave the table</button><span class="meta">Closing this sheet leaves the table too.</span></div>`;
@@ -11758,7 +12090,7 @@ function bindNet() {
 }
 function duelRender() {
   const d = HEROES[UI.hero];
-  $('duelYou').innerHTML = `<img src="${portrait(UI.hero, UI.skins[UI.hero] | 0)}" alt=""><div><b>${esc(d.name)}</b><span>${esc(d.roles ? d.roles[roleIx(UI.hero)].cls : d.cls)} · ${esc(SPELLS[UI.spell].name)} · chosen on the menu</span></div>`;
+  $('duelYou').innerHTML = `<img src="${portrait(UI.hero, UI.skins[UI.hero] | 0)}" alt=""><div><b>${esc(d.name)}</b><span>${esc(d.roles ? d.roles[roleIx(UI.hero)].as || d.roles[roleIx(UI.hero)].cls : d.cls)} · ${esc(SPELLS[UI.spell].name)} · chosen on the menu</span></div>`;
   $('duelFoe').innerHTML = `<button data-foe="" aria-pressed="${!UI.duelFoe}"><span class="any">?</span>Any</button>` + HERO_KEYS.map(k => `<button data-foe="${k}" aria-pressed="${k === UI.duelFoe}"><img src="${portrait(k, 0)}" alt="">${esc(HEROES[k].name)}</button>`).join('');
   $('duelLv').innerHTML = DIFFS.map((q, i) => `<button class="chip plain" data-d="${i}" aria-pressed="${i === UI.diff}">${q.name}</button>`).join('');
 }

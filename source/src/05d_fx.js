@@ -791,6 +791,21 @@ const SKFX = {
     smoke(mx, 0.3, mz, 10, '#8a8f96', 0.9, 0.9, 0.9); sparks(mx, 0.6, mz, 18, c, 5, 0.18, 0.5, 1.2, 5); debris(mx, 0.3, mz, 10, '#7a5c3a', 3.2, 0.2, 0.7); streak3(x, z, mx, mz, 0.12, 0.14, '#ffe9b0', 0.9, 0.9); FX.shake = Math.max(FX.shake, 0.16); },
   sorrel1h(e, x, z, c) { flash3(x, 1.0, z, 1.6, 0.18, c); sparks(x, 1.0, z, 7, '#ffe2b0', 3.4, 0.13, 0.35, 1); smoke(x, 0.2, z, 3, '#d8cfb4', 0.4, 0.4, 0.3); },
   /* ---- Odile ---- */
+  senka0(e, x, z, c) {       // her needles leave her hand: a glint there, and a thin stroke of light the way they go
+    const hx = x + Math.cos(e.ang) * 0.45, hz = z + Math.sin(e.ang) * 0.45;
+    glint3(hx, 1.05, hz, 0.7 + 0.12 * (e.cnt || 1), 0.16, '#ffffff'); flash3(hx, 1.05, hz, 0.7, 0.1, c); slash3(x, z, e.ang, 0.2, 1.15, 0.14, c, 1.05, { thin: 1, op: 0.5, edge: 0.6 });
+  },
+  senka1(e, x, z, c) {       // she leaves the ground: dust where she stood, and a thread of silk paid out the way she goes
+    ring3(x, z, 0.2, 0.9, 0.3, c, 0.5, true); smoke(x, 0.1, z, 4, '#d8cfb4', 0.3, 0.5, 0.3); beam3(x, 0.9, z, e.x1 * S3, 0.9, e.y1 * S3, 0.022, (e.dur || 0.4) + 0.35, c, 0.5);
+  },
+  senka1l(e, x, z, c) { ring3(x, z, 0.25, 0.8, 0.25, c, 0.45, true); smoke(x, 0.1, z, 3, '#d8cfb4', 0.28, 0.45, 0.3); },       // she comes down on nobody
+  senka1h(e, x, z, c) {       // she comes down on a hero: the stitch goes in
+    const q = heroById(e.tid), tx = q ? q.x * S3 : x, tz = q ? q.y * S3 : z; flash3(tx, 1.0, tz, 1.5, 0.14, '#ffffff'); glint3(tx, 1.1, tz, 1.3, 0.24, c); sparks(tx, 1.0, tz, 8, c, 2.6, 0.1, 0.35, 1); ring3(x, z, 0.3, 1.2, 0.3, c, 0.7, true);
+  },
+  senka2(e, x, z, c) {       // the lamps go out: a ring of dark closes on her raised hand, a last light is pinched out over it, and its smoke goes up
+    ring3(x, z, 3.4, 0.25, 0.5, c, 0.7); ring3(x, z, 2.2, 0.2, 0.42, '#ffffff', 0.35, true); pillar3(x, z, 0.5, 3.2, 0.5, c, 0.25); flash3(x, 2.3, z, 1.6, 0.16, '#fff3c4');
+    later(0.42, () => { flash3(x, 2.3, z, 0.5, 0.1, c); smoke(x, 2.3, z, 5, '#3a3350', 0.34, 0.9, 0.25); sparks(x, 2.3, z, 6, '#ffb347', 1.2, 0.07, 0.5, 0.3, 3); });
+  },
   odile0(e, x, z, c) {       // into the glass: she breaks up where she stood, and a line of light runs to the one she goes for
     const tx = e.tx * S3, tz = e.ty * S3; flash3(x, 1.0, z, 2.4, 0.16, '#ffffff'); shards3(x, 1.0, z, 12, c, 4.2, 0.5); ring3(x, z, 0.9, 0.15, 0.22, c, 0.8, true); glint3(x, 1.25, z, 1.7, 0.25, '#ffffff'); trail3(x, z, tx, tz, 0.5, 0.24, c, 0.9, 0.7); trail3(x, z, tx, tz, 0.16, 0.3, '#ffffff', 0.92, 0.8); glassDoor(e.id, x, z, c); },
   odile0b(e, x, z, c) {       // Glasswalk pressed again in the glass: where she went in answers, for her own side (the other is not told which way she will come)
@@ -1037,6 +1052,13 @@ function ingestFx() {
         for (const id of e.ids) { const q = V.views.get(id), u = q && q.u; if (!u) continue; const ux = u.x * S3, uz = u.y * S3; if (Math.hypot(ux - x, uz - z) > 0.05) bolt3(x, 1.1, z, ux, 1.0, uz, sc, 0.05, 0.2, 0.18, 5); flash3(ux, 1.0, uz, e.crit ? 1.9 : 1.2, 0.16, sc); sparks(ux, 1.0, uz, 5, '#e8fff8', 3, 0.12, 0.3, 1); } break; }
       case 'laststand': { const lc = ITEMS.dawnshard.c, h = heroById(e.id); ring3(x, z, 0.4, 1.8, 0.4, lc, 0.9); pillar3(x, z, 0.9, 2.6, 0.5, lc, 0.5); flash3(x, 1.1, z, 2.6, 0.24, '#ffd0dc'); if (h && h === V.me) text3(x, 3.0, z, 'LAST STAND', '#ffc2d0', false, 1.1); break; }
       case 'ruin': ring3(x, z, 1.3, 0.3, 0.3, ITEMS.ruinblade.c, 0.8, true, 0.1); flash3(x, 1.2, z, 1.6, 0.2, '#ff5d7a'); break;
+      case 'tether': { const h = heroById(e.id); if (!h || !seen(h)) break; const by = heroById(e.by), tc = by ? skinColor(by.key, by.skin, 1) : '#f4ecd6', px = e.px * S3, pz = e.py * S3;       // Senka's thread takes hold of a hero: the pin goes in, the ring is drawn (tieSync shows it from then on)
+        ring3(px, pz, 0.2, e.r * S3, 0.3, tc, 0.75, true); flash3(px, 0.3, pz, 0.9, 0.14, '#ffffff'); if (e.id === mid) text3(x, 3.0, z, 'TETHERED', tc, false, 1.1); break; }
+      case 'tetherEnd': { const h = heroById(e.id); if (!h || !seen(h)) break; sparks(x, 0.9, z, e.snap ? 9 : 5, '#f4ecd6', 2.2, 0.08, 0.35, 1); if (e.snap) glint3(x, 1.0, z, 1.0, 0.2, '#ffffff'); break; }       // the thread lets go (snap: he was carried off, and it broke)
+      case 'sap': { const h = heroById(e.id), q = heroById(e.tid); if (!h || !q || !seen(q) || !seen(h)) break; const sc = h.look.glow || '#c9b6ff';       // Dusk Thief: a wisp of his quickness goes to her
+        beam3(q.x * S3, 1.1, q.y * S3, h.x * S3, 1.1, h.y * S3, 0.03, 0.22, sc, 0.45); sparks(h.x * S3, 1.2, h.y * S3, 3, sc, 1.4, 0.08, 0.3, 1);
+        if (e.tid === mid && e.n === 1) text3(x, 2.9, z, 'SPEED TAKEN', '#d9c8ff', false, 1.0); break; }
+      case 'sapKeep': { const h = heroById(e.id); if (!h || !seen(h)) break; const sc = h.look.glow || '#c9b6ff'; ring3(x, z, 0.3, 1.5, 0.4, sc, 0.7, true); if (h === V.me) text3(x, 3.0, z, '+' + SAP_KEEP + '% SPEED KEPT', sc, false, 1.2); break; }
       case 'wither': { const wh = heroById(e.id); if (!wh || !seen(wh) || !nearCam(e.x, e.y, 0)) break; ring3(x, z, 0.95, 0.35, 0.32, WITHER_C, 0.6, true, 0.08);       // a hero is withered (the items of KIT_V 27): its life drawn down out of it
         for (let i = 0; i < 7; i++) FX.add.emit(x + (Math.random() - .5) * 0.8, 1.4 + Math.random() * 0.7, z + (Math.random() - .5) * 0.8, 0, -1.2, 0, 0.6, 0.16, 0.03, WITHER_C, 0.85, 0, 0);
         if (e.id === mid) text3(x, 2.9, z, 'WITHERED', WITHER_C, false, 1.0); break; }
@@ -1091,6 +1113,7 @@ function projView(p) {
       const cor = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.corona, color: lin(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })), moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.moon, color: 0x000000, depthWrite: false, transparent: true, toneMapped: false }));
       cor.scale.set(1.5, 1.5, 1); moon.scale.set(0.75, 0.75, 1); cor.renderOrder = 5; moon.renderOrder = 6; cor.userData.own = moon.userData.own = 1; g.add(cor); g.add(moon); v.cor = cor;
       tail(2.3, 0.36, c, 0.85); tail(1.2, 0.12, '#ffffff', 0.7); v.rings = 0.09; v.ts = 0.2; break; }
+    case 'needle': add(FG.shaft, '#ffffff', 0.62, 0.9, 0.9); add(FG.tip, c, 0.62, 0.55, 0.55); g.add(halo(c, 0.4, 0.5)); tail(1.5, 0.045, '#ffffff', 0.5); tail(0.8, 0.1, c, 0.5); v.ts = 0.05; break;       // one of Senka's needles, and the thread behind it
     case 'arrow': if (p.big) { add(FG.shaft, '#fffbe8', 1.7, 1.6, 1.6); add(FG.tip, c, 1.7, 2, 2); g.add(halo(c, 1.2, 0.8)); tail(2.2, 0.3, c, 0.8); v.rings = 0.07; v.ts = 0.14; }
       else { add(FG.shaft, '#f4efe0', 1, 1, 1); add(FG.tip, c, 1, 1, 1); g.add(halo(c, 0.5, 0.5)); tail(0.9, 0.12, c, 0.5); v.ts = 0.09; } break;
     case 'leaf': { const big = p.big ? 1.5 : 1, lb = leafBlade(c, big); g.add(lb[0]); v.spinY = lb[1]; g.add(halo(c, big > 1 ? 1.4 : 0.8, 0.75)); tail(big > 1 ? 2.2 : 1.2, big > 1 ? 0.36 : 0.2, c, 0.75); tail(big > 1 ? 1.2 : 0.7, 0.08, '#ffffff', 0.9); v.ts = big > 1 ? 0.15 : 0.1; v.leaf = p.src && p.src.skin ? 2 : 1; if (big > 1) v.rings = 0.08; break; }       // a leaf of iron, whirling (what it sheds is green, or the skin's own colour)
@@ -1129,7 +1152,8 @@ function syncProjs(dt) {
       y = lerp(p.tgt.kind === 'minion' ? 0.6 : 0.95, v.y0, clamp(d / v.d0, 0, 1));
       if (v.arc) y += Math.sin(clamp(1 - d / v.d0, 0, 1) * Math.PI) * v.arc;       // a hop, not a straight line
     }
-    const vis = V.team < 0 || p.team === V.team || nearCam(p.x, p.y, 0), px = p.x * S3, pz = p.y * S3;
+    const vis = (V.team < 0 || p.team === V.team || nearCam(p.x, p.y, 0)) && !(p.wait > 0); let px = p.x * S3, pz = p.y * S3;       // (wait: a needle of Senka's that has not left her hand yet)
+    if (p.nn) { const o = (p.nk - (p.nn - 1) / 2) * 0.1; px -= Math.sin(p.ang) * o; pz += Math.cos(p.ang) * o; y += p.nk & 1 ? 0.07 : -0.03; }       // her needles fly side by side
     v.m.visible = vis; v.m.position.set(px, y, pz); v.m.rotation.y = -p.ang;
     if (v.grow) v.m.scale.setScalar(1 + (p.k || 0) * 1.1);
     if (v.tails) { v.trav = (v.trav || 0) + p.speed * dt * S3; for (const [m, len] of v.tails) { const l = Math.max(0.05, Math.min(len, v.trav)); m.scale.x = l; m.position.x = -l / 2; m._tw.scale.x = l; m._tw.position.x = -l / 2; } }       // a long line of light is paid out from the muzzle: it never reaches back behind whoever fired it

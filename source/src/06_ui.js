@@ -96,6 +96,10 @@ const ICONS = {
   brand: `<path d="M3.500 20.500l7.300-7.300"/><path d="M5.400 16.400l2.200 2.200"/><circle ${F} cx="14.500" cy="9.500" r="5"/><path stroke="#0d1b21" stroke-width="1.4" d="M14.500 12.300c-1.500-.700-1.800-2.200-.600-3.400.200.900.700 1.200 1.100 1 .500-.500.200-1.600-.300-2.600 1.900.900 2.800 2.600 1.900 4-.400.700-1.200 1.100-2.100 1z"/><path d="M20.500 2.500v1.800M22 5.500h-1.800M19 1.800l.500.500"/>`,
   hauberk: `<path ${F} d="M8.500 3l3.500 2 3.500-2 5.500 3.200-2 4.300-2.500-1V20.500h-9V9.500L5 10.500 3 6.200z"/><path stroke="#0d1b21" stroke-width="1.2" d="M9.500 12.500h5M9.500 15.200h5M9.500 17.900h5"/>`,
   charm: `<circle cx="12" cy="12.500" r="8.500"/><path ${F} d="M12 6.500c2.600 3.100 4.100 5.100 4.100 7.100a4.100 4.100 0 0 1-8.200 0c0-2 1.500-4 4.100-7.100z"/><path d="M12 2v2"/>`,
+  needles: `<path d="M4.5 19.5L16.5 4M10 20.5L20.5 7.5M3.5 13L11 3"/><circle ${F} cx="4.3" cy="19.8" r="1.3"/><circle ${F} cx="9.8" cy="20.8" r="1.3"/><circle ${F} cx="3.3" cy="13.3" r="1.3"/>`,
+  tether: `<circle cx="11" cy="13" r="8.6" stroke-dasharray="2.6 2.8"/><path d="M11 2.5v10"/><circle ${F} cx="11" cy="13" r="1.7"/><path d="M11 13c2.8 3.2 4.6.2 6.4 2.6"/><circle ${F} cx="18.4" cy="16.6" r="2.1"/>`,
+  snuff: `<path d="M9 21.5h6M10 21.5v-8.5h4v8.5"/><path d="M12 13v-2"/><path d="M12 8.6c-2.4-1.6 2.2-3 .2-4.6-1-.8-.2-1.800.6-2.200"/><path d="M4 10.5l2.600 1M20 10.5l-2.600 1M5.500 5.500l2 1.800M18.500 5.500l-2 1.800"/>`,
+  moth: `<path ${F} d="M12 9.200C10 5.600 5.400 4.300 2.500 6c-.2 4 1.800 6.300 5 6.800-2 1.200-2.900 3.200-2.300 5.400 3 .4 5.600-1.200 6.800-4.300 1.200 3.100 3.800 4.700 6.800 4.300.6-2.200-.3-4.200-2.300-5.400 3.200-.5 5.200-2.800 5-6.800-2.900-1.700-7.500-.4-9.500 3.200z"/><path d="M10.800 6L9 3M13.200 6L15 3"/>`,
   facets: `<path d="M12 2.5l7 6.5-7 12.5L5 9z"/><path d="M5 9h14M9.5 9L12 21.5M14.5 9L12 21.5M9.5 9L12 2.5l2.5 6.5"/>`,
   kneel: `<path ${F} d="M11 2.5h2v11l-1 2.6-1-2.6z"/><path d="M8.2 5.2h7.6"/><path d="M5.5 21c1.4-3.2 3.500-4.800 6.500-4.800s5.100 1.600 6.500 4.800"/><path d="M3.6 14.2c.5-1.700 1.300-3 2.400-3.900M20.4 14.2c-.5-1.700-1.300-3-2.400-3.900"/>`,
   rise: `<path ${F} d="M12 3l5.2 6.6h-3.400V16h-3.600V9.600H6.800z"/><path d="M6 20.500h12"/>`,
@@ -271,7 +275,7 @@ function syncMenu() {
   showcaseSet(UI.hero, sk);
   $('skins').innerHTML = SKINS[UI.hero].map((s, i) => { const L = heroLook(UI.hero, i); return `<button class="chip${s.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="${i === sk}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span>${esc(s.name)}${s.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
   const ri = roleIx(UI.hero), ro = d.roles && d.roles[ri];       // a hero with two roles: which to play is chosen here, and decides the lane and the build
-  $('dhead').innerHTML = `<h3>${d.name}</h3><p>${esc(d.title)}</p>` + (ro ? `<div class="roles" role="group" aria-label="Role to play ${d.name} in"><span>Play as</span>${d.roles.map((r, i) => `<button class="chip plain" data-r="${i}" aria-pressed="${i === ri}">${r.cls}</button>`).join('')}</div><p><b>${ro.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p><p class="does">${esc(ro.does)}</p>`
+  $('dhead').innerHTML = `<h3>${d.name}</h3><p>${esc(d.title)}</p>` + (ro ? `<div class="roles" role="group" aria-label="Role to play ${d.name} in"><span>Play as</span>${d.roles.map((r, i) => `<button class="chip plain" data-r="${i}" aria-pressed="${i === ri}">${r.as || r.cls}</button>`).join('')}</div><p><b>${ro.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p><p class="does">${esc(ro.does)}</p>`
     : `<p><b>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p>`);
   $('detail').innerHTML = `<div class="rates">${R4.map((n, i) => `<div class="rate"><span>${n}</span><i style="--v:${d.rate[i]}"></i></div>`).join('')}</div>
     <div class="skl">${skillsHtml(d)}</div>`;
@@ -411,7 +415,7 @@ function skillButtons() {
   for (let i = 0; i < 3; i++) {
     const s = skDef(me, i), c = me.def.forms ? (i === 2 ? (me.form ? look.heron : look.tiger) : me.form ? look.tiger : look.heron) || s.c : skinColor(me.key, me.skin, i), b = $('bS' + i);
     b.innerHTML = icon(s.ic) + `<span class="cd"></span><span class="cdn"></span><span class="pips">${'<i></i>'.repeat(s.max)}</span>` + `<span class="key">${SK_KEYS[i]}</span>`; b.style.setProperty('--c', c); b.setAttribute('aria-label', s.name);
-    b.classList.remove('armed', 'st3'); if (s.two) b.insertAdjacentHTML('beforeend', icon(s.two.ic).replace('<svg', '<svg class="alt"'));       // what the button shows while its second cast waits
+    b.classList.remove('armed', 'st3', 'nd', 'full', 'nond'); delete b.dataset.n; delete UI.last.nd; if (s.two) b.insertAdjacentHTML('beforeend', icon(s.two.ic).replace('<svg', '<svg class="alt"'));       // what the button shows while its second cast waits
     if (s.three) b.insertAdjacentHTML('beforeend', icon(s.three.ic).replace('<svg', '<svg class="alt alt3"'));       // and its third
     if (s.chain) b.insertAdjacentHTML('beforeend', `<span class="chn">${'<i></i>'.repeat(s.chain)}</span>`);       // a chain: one pip a press
   }
@@ -419,8 +423,9 @@ function skillButtons() {
 }
 /* A passive with two tempers (Miel's hive: tending or stinging): which it is in is a badge on the portrait of the status plate. */
 function moodTag(h) {
-  const ps = h && !h.dead ? h.def.passive : null, md = ps && ps.moods, k = md ? h.id * 4 + ps.mood(h) : -1; if (UI.last.mood === k) return; UI.last.mood = k;
-  const el = $('stMood'), bt = $('bMd'), tg = k >= 0 && !!ps.toggle && G.kit >= 22 && h === G.player; el.hidden = k < 0; bt.hidden = !tg; if (k < 0) return;
+  const ps = h && !h.dead ? h.def.passive : null, md = ps && ps.moods, k = md ? h.id * 4 + ps.mood(h) : ps && ps.dusk && h.pv.dusk ? -2 : -1; if (UI.last.mood === k) return; UI.last.mood = k;       // (-2: Senka, unseen)
+  const el = $('stMood'), bt = $('bMd'), tg = k >= 0 && !!ps.toggle && G.kit >= 22 && h === G.player; el.hidden = k === -1; bt.hidden = !tg; if (k === -1) return;
+  if (k === -2) { el.style.setProperty('--c', ps.c); el.innerHTML = icon(ps.ic); el.title = 'Unseen'; el.setAttribute('aria-label', ps.name + ': unseen. You are mending, quicker, and gathering needles'); return; }
   const m = md[k & 3], c = heroLook(h.key, h.skin)[m.look] || ps.c; el.style.setProperty('--c', c); el.innerHTML = icon(m.ic); el.title = m.name; el.setAttribute('aria-label', ps.name + ': ' + m.name);
   if (tg) { const o = md[1 - (k & 3)]; bt.style.setProperty('--c', c); bt.innerHTML = icon(m.ic) + '<span class="key">X</span>'; bt.setAttribute('aria-label', `${m.name}. Press to change to ${o.name}`); bt.title = `${m.name} (press for ${o.name})`; }
 }
@@ -480,9 +485,12 @@ function updateHud(dt) {
     const re = sp || me.dead ? null : recastOf(me, i) || (chainHold(me, i) ? me.re[i] : null);       // its next cast is waiting (or, in a chain, about to be): the button is lit, shows what it will do and how long is left
     const ram = !sp && i === 2 && me.form && me.def.forms.beast && me.pv.sky ? { t: Math.max(0, me.pv.bt - G.t) } : null;       // the Stormhorn with its leap spent: the button shows how long he is the ram yet
     const qs = !sp && i === 2 && me.def.kneel ? hasBuff(me, 'quick') : null;       // Quicksilver running: the button shows how long of it is left, and only then its cooldown
-    const hold = ram || qs || (!sp && i === 0 && me.camo ? hasBuff(me, 'camo') : null);       // under her cape: the button shows how long of that is left, and only then its cooldown
-    const cd = hold ? hold.t : re ? 0 : sp ? me.spellCd : me.cds[i], full = ram ? BEAST_T : qs ? Math.max(QS_T, qs.t) : hold ? CAMO_T : sp ? s.cd : skillCd(s, Math.max(1, lv)) * (1 - me.cdr);
+    const lp = !sp && i === 2 && me.def.needle ? hasBuff(me, 'lampless') : null;       // the lamps are out: the button shows how long of it is left, and only then its cooldown
+    const hold = ram || qs || lp || (!sp && i === 0 && me.camo ? hasBuff(me, 'camo') : null);       // under her cape: the button shows how long of that is left, and only then its cooldown
+    const cd = hold ? hold.t : re ? 0 : sp ? me.spellCd : me.cds[i], full = ram ? BEAST_T : qs ? Math.max(QS_T, qs.t) : lp ? NIGHT_T : hold ? CAMO_T : sp ? s.cd : skillCd(s, Math.max(1, lv)) * (1 - me.cdr);
     if (!sp && i === 2 && me.def.kneel) setCls(b, 'on', !!qs, 'on' + i);
+    if (!sp && i === 2 && me.def.needle) setCls(b, 'on', !!lp, 'on' + i);
+    if (!sp && i === 0 && me.def.needle) { const n = me.dead || lv < 1 ? -1 : Math.min(NEEDLE_MAX, me.pv.nd | 0); if (UI.last.nd !== n) { UI.last.nd = n; b.classList.toggle('nd', n >= 0); b.classList.toggle('full', n >= NEEDLE_MAX); b.classList.toggle('nond', n === 0); if (n >= 0) b.dataset.n = n; else delete b.dataset.n; } }       // Senka's needles: how many she holds, on the button that throws them
     if (!sp && i === 0 && me.def.kneel) setCls(b, 'on', !!(me.gw && me.gw.back), 'on' + i);       // in the glass, meaning to step out where she went in
     if (!sp && me.def.lethal) setCls(b, 'on', i === 0 ? !!hold : i === 2 && !!me.snipe, 'on' + i);
     if (!sp && i === 2 && me.def.forms && me.def.forms.beast) setCls(b, 'on', !!ram, 'on' + i);
@@ -577,7 +585,7 @@ function segBar(by, total, thin, widthPct) {
   const parts = DTY_ORDER.filter(k => by[k] > 0.5), say = parts.map(k => `${DTY[k][0]} ${fmtN(by[k])} (${pct(by[k], total)})`).join(', ');
   return `<div class="seg${thin ? ' thin' : ''}" role="img" aria-label="${esc(say)}"${widthPct != null ? ` style="width:${Math.max(3, widthPct).toFixed(1)}%"` : ''}>` + parts.map(k => `<i style="flex:${Math.max(1, Math.round(by[k]))} 1 0;background:${DTY[k][1]}" title="${DTY[k][0]}: ${fmtN(by[k])} (${pct(by[k], total)})"></i>`).join('') + '</div>';
 }
-function holdText(e) { return e.cc === 'taunt' ? `Taunted for ${e.d.toFixed(1)}s` : e.cc === 'air' ? `Thrown into the air for ${e.d.toFixed(1)}s` : e.cc === 'stun' ? `Stunned for ${e.d.toFixed(1)}s` : e.cc === 'root' ? `Rooted for ${e.d.toFixed(1)}s` : e.cc === 'pull' ? 'Pulled off your feet' : `Slowed by ${Math.round(e.p * 100)}% for ${e.d.toFixed(1)}s`; }
+function holdText(e) { return e.cc === 'tether' ? `Tethered for ${e.d.toFixed(1)}s` : e.cc === 'dark' ? `In the dark for ${e.d.toFixed(1)}s` : e.cc === 'taunt' ? `Taunted for ${e.d.toFixed(1)}s` : e.cc === 'air' ? `Thrown into the air for ${e.d.toFixed(1)}s` : e.cc === 'stun' ? `Stunned for ${e.d.toFixed(1)}s` : e.cc === 'root' ? `Rooted for ${e.d.toFixed(1)}s` : e.cc === 'pull' ? 'Pulled off your feet' : `Slowed by ${Math.round(e.p * 100)}% for ${e.d.toFixed(1)}s`; }
 function recapHtml(rc) {
   const d = recapData(rc), k = rc.killer, cr = rc.credit, as = rc.assists, top = d.src.length ? d.src[0].a : 1;
   const helpers = as.map(a => a.who), who = k.wk === 'hero' ? k.who : k.wk === 'minion' && k.who === 'Minions' ? 'A minion' : k.who;
@@ -635,6 +643,7 @@ function drainEvents() {
       if (k === me || e.assists.includes(me.id)) snd('kill');
     } else if (e.t === 'turret') banner(e.team === T0 ? 'Turret lost' : 'Turret destroyed', (e.lane === 'mid' ? 'Mid' : e.lane === 'top' ? 'Top' : 'Bottom') + ' lane' + (e.tier === 3 ? ' · base exposed' : ''), e.team === T0 ? '#ff5d5d' : '#46b4ff');
     else if (e.t === 'rush') banner('The walls weaken', 'Turrets and crystals take more damage from here on', '#f2c14e');
+    else if (e.t === 'night') { const h = byId(e.by); snd('dark'); banner(e.team === T0 ? 'The lamps are out' : 'Night falls on them', e.team === T0 ? 'You see only what is near you' : (h && h !== me ? h.name + ': t' : 'T') + 'hey see only what is near them', '#a99bf0'); }
     else if (e.t === 'left') { const h = byId(e.id); if (h && h !== me) banner(h.name + ' has left', 'A bot plays on in ' + (h.team === T0 ? 'your' : 'their') + ' place', '#f2c14e'); }
     else if (e.t === 'spawn') banner(e.which === 'lord' ? 'The Shardlord wakes' : 'Riverback has surfaced', e.which === 'lord' ? 'Slay it in the lower river to make it march for you' : 'Upper river · gold and experience for the whole team', '#c070ff');
     else if (e.t === 'epic') banner(e.which === 'lord' ? 'Shardlord slain' : 'Riverback slain', (e.team === T0 ? 'Your team' : 'The enemy') + ' claims the reward', e.team === T0 ? '#46b4ff' : '#ff5d5d');
@@ -894,7 +903,7 @@ function doCast(i, x, y) {
   if (UI.paused || UI.ended) return; const me = G.player;
   if (act(A_CAST, i, x, y)) { $('tip').hidden = true; UI.q = null; if (i === 0 && me.gw && recastOf(me, 0)) snd('ui'); }       // (a press in the glass is her choice of where to step out: a click for it)
   else if (!me.dead && (me.dash || me.leap || me.gw || me.castLock > 0) && skillReady(i)) UI.q = { i, x, y, until: G.t + (me.gw ? 1 : 0.45) };       // busy for a moment (or in the glass): it goes off as soon as he can
-  else { snd('deny'); if (i < 3 && !me.dead && skillReady(i)) { const s = skillOf(i); if (s.needs && !s.needs(me, x, y) && $('hint').hidden) hint('No enemy in reach', 1.2); } }
+  else { snd('deny'); if (i < 3 && !me.dead && skillReady(i)) { const s = skillOf(i); if (s.needs && !s.needs(me, x, y) && $('hint').hidden) hint(s.needsHint || 'No enemy in reach', 1.2); } }
 }
 /* A press that comes a moment early is kept and cast the instant it can be, so a combo never drops an input: the second cast of a
    skill pressed while its first is still on the way (the mark has not landed yet), or anything pressed in the middle of a dash.
@@ -1306,6 +1315,7 @@ function drainWatch() {
     else if (e.t === 'lordSummon') banner('The Shardlord marches for ' + TEAM_SAY[e.team], ln(e.lane), TEAM_HEX[e.team]);
     else if (e.t === 'plateOff') { if (e.n) banner('The gold plating is gone', 'Outer turrets stand bare from here on', '#f2c14e'); }
     else if (e.t === 'ace') banner(TEAM_SAY[1 - e.team] + ' team wiped out', '', TEAM_HEX[e.team]);
+    else if (e.t === 'night') banner('Night falls on ' + TEAM_SAY[e.team], 'Its heroes see only what is near them', '#a99bf0');
     else if (e.t === 'call') { const tx = callText(e); if (tx) feedLine(`<span class="${e.team === BLUE ? 'a' : 'e'}" style="display:flex;align-items:center;gap:5px">${icon('flag')}${TEAM_SAY[e.team]}</span><span>${esc(tx)}</span>`, 5000); }
   }
   G.events.length = 0;
@@ -1370,7 +1380,7 @@ function repsShow() {
   if ($('reps').hidden) return;
   $('repList').innerHTML = REPS.list.length ? REPS.list.map(e => {
     const d = HEROES[e.hero], can = simPlays(e.sim), ro = d.roles && d.roles[e.role | 0], res = e.win == null ? 'Left at ' + fmtTime(e.t) : e.win ? 'Victory' : 'Defeat';
-    return `<div class="rep${can ? '' : ' old'}" data-id="${e.id}"><img src="${portrait(e.hero, e.skin)}" alt=""><div class="rt"><b class="${e.win == null ? '' : e.win ? 'w' : 'l'}">${res}</b><span>${e.duel ? '1v1 · ' : ''}${esc(d.name)}${ro ? ' (' + ro.cls + ')' : ''} · ${e.k} / ${e.d} / ${e.a} · ${fmtTime(e.t)} · ${DIFFS[e.diff] ? DIFFS[e.diff].name : ''}</span><small>${esc(repWhen(e.when))}${can ? '' : ' · from an older version of the game: it cannot be played any more'}</small></div><button class="btn sm" data-w="${e.id}"${can ? '' : ' disabled'}>Watch</button><button class="del" data-x="${e.id}" aria-label="Delete this recording">${icon('x')}</button></div>`;
+    return `<div class="rep${can ? '' : ' old'}" data-id="${e.id}"><img src="${portrait(e.hero, e.skin)}" alt=""><div class="rt"><b class="${e.win == null ? '' : e.win ? 'w' : 'l'}">${res}</b><span>${e.duel ? '1v1 · ' : ''}${esc(d.name)}${ro ? ' (' + (ro.as || ro.cls) + ')' : ''} · ${e.k} / ${e.d} / ${e.a} · ${fmtTime(e.t)} · ${DIFFS[e.diff] ? DIFFS[e.diff].name : ''}</span><small>${esc(repWhen(e.when))}${can ? '' : ' · from an older version of the game: it cannot be played any more'}</small></div><button class="btn sm" data-w="${e.id}"${can ? '' : ' disabled'}>Watch</button><button class="del" data-x="${e.id}" aria-label="Delete this recording">${icon('x')}</button></div>`;
   }).join('') : '<div class="repempty">No matches yet. Play one and it is kept here to watch again: where you went, what the enemy was doing where you could not see, how each fight went.</div>';
   $('repNote').textContent = REPS.list.length ? `The last ${REPS.max} matches are kept${REPS.state === 1 ? ', on this device only' : REPS.state === 2 ? ' until this page is closed (this browser is not letting the page keep anything)' : ''}.` : '';
   $('repBots').textContent = 'Five against five, each side at the level given it here. A director follows the action.'; wdShow();

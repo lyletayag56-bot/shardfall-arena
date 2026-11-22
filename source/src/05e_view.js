@@ -64,7 +64,10 @@ function pickTarget(px, py, maxPx) {
   }
   return best;
 }
-function seen(u) { return V.team < 0 || u.team === V.team || u.team === NEUTRAL || u.vis[V.team]; }
+/* Whether the side the screen belongs to sees a unit. With that side's lamps out (V.dark: Senka's Snuff the Lamps), nothing further
+   from its player's own hero than he can make out is seen, friend or foe; turrets and crystals stand where they stand. */
+function seen(u) { if (V.team < 0) return true; if (V.dark && u !== V.me && nightHid(u)) return false; return u.team === V.team || u.team === NEUTRAL || u.vis[V.team]; }
+function nightHid(u) { const me = V.me; if (u.kind === 'turret' || u.kind === 'crystal') return false; const dx = u.x - me.x, dy = u.y - me.y; return dx * dx + dy * dy > NIGHT_R * NIGHT_R; }
 
 /* ---------- unit views ---------- */
 /* A hero in tall grass is drawn see-through and the grass is left as it is. A body made of many parts, simply blended, shows its parts
@@ -129,7 +132,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8' };
+const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -260,6 +263,12 @@ function heroExtras(v, u, t, dt) {
   if (skn.fx === 'E') eclipseExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'C') cometExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'S') starherdExtras(v, u, t, dt, ux, uz, skn.sk[0]);
   { const rg = hasBuff(u, 'rage'); if (rg || v.wg) rageWings(v, u, rg, t, dt, ux, uz); }
   if (u.def.kneel) { const a2 = odileExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
+  if (u.def.needle && u.kind === 'hero') { const a2 = senkaExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
+  if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
+  { const nk = !V.dark && u.kind === 'hero' && G.night[u.team] > G.t;       // his side's lamps are out: for everybody else, a ring round him as far as he sees, and the dark about his head
+    if (nk || v.nightM) { const m = lazyFx(v, 'nightM', () => { const q = new THREE.Mesh(FG.ringThin, fxMat('#8f7fe0', 0.3)); q.position.y = 0.06; return q; }); m.visible = nk; if (nk) { const r = NIGHT_R * S3; m.scale.set(r, 1, r); m.position.y = 0.06 - v.root.position.y; m.material.opacity = 0.2 + 0.07 * Math.sin(t * 3);
+      if (Math.random() < dt * 12) FX.alpha.emit(ux + (Math.random() - .5) * 0.5, (v.top || 1.7) - 0.25 + Math.random() * 0.3, uz + (Math.random() - .5) * 0.5, 0, 0.25, 0, 0.7, 0.2, 0.45, '#15102a', 0.6, -0.1, 1); } } }
+  if (hasBuff(u, 'sapped') && Math.random() < dt * 7) FX.add.emit(ux + (Math.random() - .5) * 0.6, 1.1 + Math.random() * 0.5, uz + (Math.random() - .5) * 0.6, 0, 0.9, 0, 0.5, 0.08, 0.02, '#c9b6ff', 0.7, 0, 0);       // his quickness leaving him
   for (const b of u.buffs) if (b.aura) { aura = b.ci != null ? skinColor(u.key, u.skin, b.ci) : b.aura; if (Math.random() < dt * 14) { const a = Math.random() * TAU; FX.add.emit(ux + Math.cos(a) * 0.5, 0.1, uz + Math.sin(a) * 0.5, 0, 1.7, 0, 0.7, 0.15, 0.03, aura, 0.9, 0, 0); } }
   const sa = SKINS[u.key][u.skin].aura; if (sa && Math.random() < dt * (u.moving ? 7 : 3)) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.2 + Math.random() * 1.3, uz + (Math.random() - .5) * 0.5, 0, 0.5, 0, 0.8, 0.12, 0.02, sa, 0.75, -0.1, 0);
   if (hasBuff(u, 'sprint') && u.moving && Math.random() < dt * 30) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.1 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, '#c8fff0', 0.8, 0, 0);
@@ -289,6 +298,35 @@ function heroExtras(v, u, t, dt) {
   }
   const rt = u.rootT > 0;
   if (rt || v.rt) { const m = lazyFx(v, 'rt', () => { const q = new THREE.Mesh(FG.ring, fxMat('#a0ebff', 0.85)); q.position.y = 0.06; q.scale.set(0.5, 1, 0.5); return q; }); m.visible = rt; if (rt) m.rotation.y = -t * 3; }
+}
+/* Senka. The needles she has stand in the knot of her hair (nd0..nd4 of her figure: the middle one first, then outward). Unseen
+   (the dusk), her wings breathe (v.dusk: animHero) and a dust falls from them. With the lamps out, the swirl under her feet is in
+   the colour of it (returned) and the dark trails off her. */
+const ND_RANK = [3, 1, 0, 2, 4];
+function senkaExtras(v, u, t, dt, ux, uz) {
+  const n = u.sk[0] > 0 ? Math.min(NEEDLE_MAX, u.pv.nd | 0) : 0, B = v.b, c0 = skinColor(u.key, u.skin, 0);
+  if (v.ndN !== n) { for (let i = 0; i < NEEDLE_MAX; i++) if (B['nd' + i]) B['nd' + i].visible = ND_RANK[i] < n; if (v.ndN != null && n > v.ndN && nearCam(u.x, u.y, 0)) glint3(ux, (v.top || 1.6) + 0.15, uz, 0.45, 0.2, c0); v.ndN = n; }
+  v.dusk = !!u.pv.dusk;
+  if (v.dusk && Math.random() < dt * (u.moving ? 9 : 5)) FX.add.emit(ux + (Math.random() - .5) * 0.9, 0.9 + Math.random() * 0.7, uz + (Math.random() - .5) * 0.9, 0, -0.35, 0, 1.1, 0.07, 0.02, Math.random() < 0.5 ? u.look.wing2 || '#d6c79a' : u.look.glow, 0.7, 0, 0.6);
+  const lb = hasBuff(u, 'lampless'); if (!lb) return null;
+  const c2 = skinColor(u.key, u.skin, 2);
+  if (Math.random() < dt * 22) FX.alpha.emit(ux + (Math.random() - .5) * 0.6, 0.3 + Math.random() * 1.3, uz + (Math.random() - .5) * 0.6, -u.vx * S3 * 0.3, 0.5, -u.vy * S3 * 0.3, 0.6, 0.2, 0.5, '#1c1630', 0.5, -0.2, 1);
+  if (u.moving) { v.lqT = (v.lqT || 0) - dt; if (v.lqT <= 0) { v.lqT = 0.11; ghost3(v, c2, 0.3, 0.22); } }
+  return c2;
+}
+/* A hero on her tether: the ring he cannot leave, the pin at its middle, and the thread from the pin to him, which shows taut as he
+   nears the ring. Part of his own figure's furniture: it is seen by whoever sees him. */
+const _tv = new THREE.Vector3();
+function tieSync(v, u, t) {
+  const l = u.tie && u.tie.until > G.t && !u.dead ? u.tie : null;
+  const g = lazyFx(v, 'tieG', () => { const q = new THREE.Group(), c = '#f4ecd6', ring = new THREE.Mesh(FG.ringThin, fxMat(c, 0.5)), pin = new THREE.Mesh(FG.spike, fxMat('#ffffff', 0.9)), eye = new THREE.Mesh(FG.ring, fxMat(c, 0.8)), line = new THREE.Mesh(FG.beam, fxMat(c, 0.7)); pin.rotation.x = Math.PI; pin.scale.set(0.035, 0.62, 0.035); eye.scale.set(0.14, 1, 0.14); for (const m of [ring, pin, eye, line]) { m.renderOrder = 4; q.add(m); } return q; });
+  g.visible = !!l; if (!l) return;
+  const [ring, pin, eye, line] = g.children, rp = v.root.position, px = l.x * S3, pz = l.y * S3, dx = px - rp.x, dz = pz - rp.z, r = l.r * S3, d = Math.hypot(dx, dz), taut = smooth(clamp((d / r - 0.55) / 0.45, 0, 1));
+  if (v.tieBy !== l.by) { v.tieBy = l.by; const by = heroById(l.by), c = lin(by ? skinColor(by.key, by.skin, 1) : '#f4ecd6'); ring.material.color.copy(c); eye.material.color.copy(c); line.material.color.copy(c); }
+  ring.position.set(dx, 0.07 - rp.y, dz); ring.scale.set(r, 1, r); ring.material.opacity = 0.2 + 0.22 * taut + 0.05 * Math.sin(t * 5);
+  pin.position.set(dx, 0.62 - rp.y, dz); eye.position.set(dx, 0.08 - rp.y, dz); eye.rotation.y = t * 2;
+  const hy = 0.95, len = Math.hypot(d, hy - 0.5 + rp.y) || 0.01, w = 0.012 + 0.012 * taut;
+  line.position.set(dx / 2, (hy + 0.5 - rp.y) / 2, dz / 2); line.lookAt(_tv.set(rp.x, rp.y + hy, rp.z)); line.scale.set(w, w, len); line.material.opacity = 0.35 + 0.55 * taut;
 }
 /* Odile. On her knees (Anneal): slow rings close on her and light rises round her. A keen edge: her blade is alight, and sheds sparks.
    Quicksilver: an afterimage behind her every few paces, bright flecks off her, and the swirl under her feet in its colour (returned). */
@@ -368,7 +406,7 @@ function syncViews(t, dt) {
         if (fading && quick && v.deadT > f0 + fd) v.o.visible = false; else if (!v.o.visible) v.o.visible = true; }       // the Eclipse skin is gone by the time its eclipse bursts
       v.ring.visible = !u.dead;
       if (st.moving && !v.hover && !u.leap && Math.random() < dt * 7) FX.alpha.emit(u.x * S3 + (Math.random() - .5) * 0.3, 0.06, u.y * S3 + (Math.random() - .5) * 0.3, 0, 0.35, 0, 0.45, 0.14, 0.4, '#d8cfb4', 0.3, -0.2, 1);
-      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; }
+      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; }
     } else {
       animUnit(v, u, st, t, dt);
       const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
@@ -479,16 +517,27 @@ function drawBar(ctx, x, y, w, h, f, col, sh, ticksPer, maxHp) {
   if (sh > 0) { const swd = Math.min(w, w * sh); ctx.fillStyle = 'rgba(235,245,255,0.9)'; ctx.fillRect(x + Math.min(fw, w - swd), y, swd, h); }
   if (ticksPer) { ctx.fillStyle = 'rgba(8,14,18,0.7)'; const n = Math.floor(maxHp / ticksPer); if (n < 40) for (let i = 1; i <= n; i++) ctx.fillRect(x + w * (i * ticksPer / maxHp) - 0.5, y, 1, h * (i % 2 ? 0.55 : 1)); }
 }
-/* A mark at the end of a hero's bar. 0: withered (a heart with a stroke through it), 1: alight (a flame), 2: leaden (a weight). */
+/* A mark at the end of a hero's bar. 0: withered (a heart with a stroke through it), 1: alight (a flame), 2: leaden (a weight),
+   3: attack speed taken from him by Senka (two chevrons, pointing down). */
 function barMark(g, k, x, y, us) {
   const s = us; g.lineWidth = 1.5; g.strokeStyle = 'rgba(10,8,20,0.9)';
   if (k === 0) { g.fillStyle = WITHER_C; g.beginPath(); g.moveTo(x, y + 5 * s); g.bezierCurveTo(x - 7.5 * s, y - 0.5 * s, x - 4.5 * s, y - 6.5 * s, x, y - 2.6 * s); g.bezierCurveTo(x + 4.5 * s, y - 6.5 * s, x + 7.5 * s, y - 0.5 * s, x, y + 5 * s); g.closePath(); g.stroke(); g.fill(); g.strokeStyle = '#1a1030'; g.lineWidth = 1.7 * s; g.beginPath(); g.moveTo(x - 4.6 * s, y + 4.2 * s); g.lineTo(x + 4.6 * s, y - 4.6 * s); g.stroke(); }
   else if (k === 1) { g.fillStyle = ITEMS.cinderbrand.c; g.beginPath(); g.moveTo(x, y - 6 * s); g.bezierCurveTo(x + 5.5 * s, y - 1.5 * s, x + 4.8 * s, y + 5.2 * s, x, y + 5.2 * s); g.bezierCurveTo(x - 4.8 * s, y + 5.2 * s, x - 5.5 * s, y - 1.5 * s, x, y - 6 * s); g.closePath(); g.stroke(); g.fill(); g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(x, y + 2.2 * s, 1.9 * s, 0, TAU); g.fill(); }
+  else if (k === 3) { g.strokeStyle = 'rgba(10,8,20,0.9)'; g.lineWidth = 3.4 * s; for (const c of ['rgba(10,8,20,0.9)', '#c9b6ff']) { g.strokeStyle = c; g.beginPath(); g.moveTo(x - 3.6 * s, y - 4.4 * s); g.lineTo(x, y - 0.8 * s); g.lineTo(x + 3.6 * s, y - 4.4 * s); g.moveTo(x - 3.6 * s, y + 0.6 * s); g.lineTo(x, y + 4.2 * s); g.lineTo(x + 3.6 * s, y + 4.2 * s - 3.6 * s); g.stroke(); g.lineWidth = 1.7 * s; } }
   else { g.fillStyle = ITEMS.hauberk.c; g.beginPath(); g.moveTo(x - 2.6 * s, y - 2.2 * s); g.lineTo(x + 2.6 * s, y - 2.2 * s); g.lineTo(x + 4.8 * s, y + 5 * s); g.lineTo(x - 4.8 * s, y + 5 * s); g.closePath(); g.stroke(); g.fill(); g.beginPath(); g.arc(x, y - 3.8 * s, 2 * s, 0, TAU); g.stroke(); }
+}
+/* The dark, for a player whose side's lamps are out (Senka's Snuff the Lamps): everything further from his own hero than he can
+   see is under it. The edge of his sight is a ring on the ground round him; what is beyond it is darkened in three steps. */
+function nightVeil(g, me, k, t) {
+  const N = 44, cx = me.x * S3, cz = me.y * S3, R0 = NIGHT_R * S3;
+  const path = R => { for (let i = 0; i < N; i++) { const q = i / N * TAU; w2s(cx + Math.cos(q) * R, 0, cz + Math.sin(q) * R, _sp); if (i) g.lineTo(_sp.x, _sp.y); else g.moveTo(_sp.x, _sp.y); } g.closePath(); };
+  for (const [m, a] of [[1.0, 0.44], [1.1, 0.42], [1.22, 0.42]]) { g.beginPath(); g.rect(0, 0, V.vw, V.vh); path(R0 * m); g.fillStyle = 'rgba(5,3,14,' + (a * k).toFixed(3) + ')'; g.fill('evenodd'); }
+  g.beginPath(); path(R0); g.strokeStyle = 'rgba(160,145,235,' + ((0.4 + 0.12 * Math.sin(t * 3)) * k).toFixed(3) + ')'; g.lineWidth = 1.6; g.stroke();
 }
 function drawOverlay(dt) {
   const g = V.og, d = V.odpr, me = V.me, t = V.t, us = clamp(Math.min(V.vh / 760, V.vw / 1000), 0.72, 1.25), p = _sp;
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, V.vw, V.vh);
+  if (V.nightK > 0.01 && me && V.team >= 0) nightVeil(g, me, V.nightK, t);       // (first: the bars and names of what he still sees are drawn over it)
   const F1 = "Teko, 'Arial Narrow', sans-serif", F2 = "'Barlow Semi Condensed', 'Arial Narrow', sans-serif";
   const label = (txt, x, y, size, fill) => { g.font = `600 ${size}px ${F2}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(txt, x, y); g.fillStyle = fill; g.fillText(txt, x, y); };
   for (const v of V.views.values()) {
@@ -511,10 +560,12 @@ function drawOverlay(dt) {
       if (u.sg) for (let j = 0; j < u.sg.n; j++) { const sx = x + w + (8 + j * 9.5) * us, sy = y + h / 2; g.fillStyle = '#ffb21e'; g.strokeStyle = 'rgba(24,14,0,0.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, sy - 5.5 * us); g.lineTo(sx + 3.8 * us, sy); g.lineTo(sx, sy + 5.5 * us); g.lineTo(sx - 3.8 * us, sy); g.closePath(); g.stroke(); g.fill(); }       // Miel's stings in this hero: a pip for each, at the end of the bar
       if (wd) { g.save(); g.beginPath(); g.rect(x, y, w * clamp(u.hp / u.maxHp, 0, 1), h); g.clip(); g.strokeStyle = 'rgba(54,30,110,0.6)'; g.lineWidth = 1.6 * us; g.beginPath(); for (let q = x - h; q < x + w; q += 5 * us) { g.moveTo(q, y + h); g.lineTo(q + h, y); } g.stroke(); g.restore(); }
       { let sx = x + w + (8 + (u.sg ? u.sg.n : 0) * 9.5) * us; const sy = y + h / 2;       // marks at the end of the bar, after the stings: withered, alight, leaden
-        if (wd) { barMark(g, 0, sx, sy, us); sx += 12.5 * us; } if (u.sear) { barMark(g, 1, sx, sy, us); sx += 11.5 * us; } if (hasBuff(u, 'leaden')) barMark(g, 2, sx, sy, us); }
+        if (wd) { barMark(g, 0, sx, sy, us); sx += 12.5 * us; } if (u.sear) { barMark(g, 1, sx, sy, us); sx += 11.5 * us; } if (hasBuff(u, 'leaden')) { barMark(g, 2, sx, sy, us); sx += 12 * us; } if (u.kind === 'hero' && hasBuff(u, 'sapped')) barMark(g, 3, sx, sy, us); }
       if (u === V.focus) { const ty = y - 17 * us, s = 5.5 * us; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(px + 3 * us - s, ty - s); g.lineTo(px + 3 * us + s, ty - s); g.lineTo(px + 3 * us, ty); g.closePath(); g.stroke(); g.fill(); }       // watching: the one the view is on
       if (V.replay && u.id === V.slayer && w2s(u.x * S3, 0, u.y * S3, _sp2)) { const gx = _sp2.x, gy = _sp2.y + 15 * us; g.fillStyle = '#ff5d5d'; g.beginPath(); g.moveTo(gx - 5 * us, gy + 6 * us); g.lineTo(gx + 5 * us, gy + 6 * us); g.lineTo(gx, gy); g.closePath(); g.fill(); label('SLAYER', gx, gy + 19 * us, 12 * us, '#ffb3b3'); }       // under his feet, where neither the bars nor the dark bands hide it
-      if (u.tp) { const k = 1 - u.tp.t / TP_T; g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = SPELLS.teleport.c; g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }       // on his way by Teleport
+      if (u.tie && u.tie.until > G.t) { const k = clamp((u.tie.until - G.t) / u.tie.dur, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = '#f4ecd6'; g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }       // on Senka's tether: how much longer
+      else if (u.def.needle && hasBuff(u, 'lampless')) { const k = clamp(hasBuff(u, 'lampless').t / NIGHT_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 3.5 * us); g.fillStyle = skinColor(u.key, u.skin, 2); g.fillRect(x, y + h + 7 * us, w * k, 3.5 * us); }       // how much longer the lamps are out
+      else if (u.tp) { const k = 1 - u.tp.t / TP_T; g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = SPELLS.teleport.c; g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }       // on his way by Teleport
       else if (u.med) { const k = clamp(1 - u.med.t / AN_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = skinColor(u.key, u.skin, 1); g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }       // Odile on her knees: how much of it is done
       else if (u.def.kneel && hasBuff(u, 'quick')) { const k = clamp(hasBuff(u, 'quick').t / QS_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 3.5 * us); g.fillStyle = skinColor(u.key, u.skin, 2); g.fillRect(x, y + h + 7 * us, w * k, 3.5 * us); }       // how much longer Quicksilver lasts
       else if (u.form && u.def.forms && u.def.forms.beast && u.pv.bt) { const k = clamp((u.pv.bt - G.t) / BEAST_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 3.5 * us); g.fillStyle = skinColor(u.key, u.skin, 2); g.fillRect(x, y + h + 7 * us, w * k, 3.5 * us); }       // how much longer he is the Stormhorn
@@ -527,6 +578,7 @@ function drawOverlay(dt) {
   }
   for (const v of V.structs.values()) {
     const u = v.u; if (u.dead || !nearCam(u.x, u.y, 500) || !w2s(u.x * S3, v.top, u.y * S3, p)) continue;
+    if (V.dark && me && hyp(u.x - me.x, u.y - me.y) > NIGHT_R + 160) continue;       // (in the dark, a turret out there stands unlabelled)
     const px = p.x, by = p.y, col = tcol(u.team, V.team);
     if (u.kind === 'turret' && u.plate > 0) {       // gold plating: a plate to a segment, and how long it will still be there
       const w = 92 * us, x0 = px - 46 * us, h = 5 * us, y0 = by - h - 3, gap = 2, sw = (w - gap * (PLATES - 1)) / PLATES;
@@ -561,7 +613,7 @@ function recUnit(u) {       // a copy the view can be shown later: what changes 
   return c;
 }
 function recFrame(me, t) {
-  const f = { t, units: [], projs: [], areas: [], ix: null, px: null, ax: null }, rx = REC.rx, ry = REC.ry, near = o => Math.abs(o.x - me.x) <= rx && Math.abs(o.y - me.y) <= ry;
+  const f = { t, units: [], projs: [], areas: [], ix: null, px: null, ax: null, night: [G.night[0], G.night[1]] }, rx = REC.rx, ry = REC.ry, near = o => Math.abs(o.x - me.x) <= rx && Math.abs(o.y - me.y) <= ry;
   for (const u of G.units) if (u.kind === 'hero' || u.kind === 'turret' || u.kind === 'crystal' || near(u)) f.units.push(recUnit(u));
   for (const p of G.projs) { if (!near(p)) continue; const c = Object.assign({}, p); c._v = null; c._rid = p._rid || (p._rid = ++REC.rid); c.srcId = p.src ? p.src.id : 0; c.tgtId = p.tgt ? p.tgt.id : 0; if (p.tgt) { c.tx = p.tgt.x; c.ty = p.tgt.y; c.tk = p.tgt.kind; } f.projs.push(c); }
   for (const a of G.areas) { if (!near(a)) continue; const c = Object.assign({}, a); c._v = null; c._rid = a._rid || (a._rid = ++REC.rid); c.srcId = a.src ? a.src.id : 0; c.folId = a.follow ? a.follow.id : 0; f.areas.push(c); }
@@ -611,7 +663,7 @@ function replayFrame(dt) {       // draws one frame of the recording; false once
   const F = c.frames; while (RP.i < F.length - 2 && F[RP.i + 1].t <= RP.t) RP.i++;
   const A = F[RP.i], B = F[Math.min(RP.i + 1, F.length - 1)], k = B.t > A.t ? clamp((RP.t - A.t) / (B.t - A.t), 0, 1) : 0;
   if (!B.ix) { B.ix = new Map(); for (const u of B.units) B.ix.set(u.id, u); B.px = new Map(); for (const p of B.projs) B.px.set(p._rid, p); B.ax = new Map(); for (const a of B.areas) B.ax.set(a._rid, a); }
-  const RW = Object.create(live); RW.replayOf = live; RW.t = A.t + (B.t - A.t) * k; RW.units = []; RW.heroes = []; RW.turrets = []; RW.crystals = []; RW.projs = []; RW.areas = []; RW.fx = []; RW.sfx = [];
+  const RW = Object.create(live); RW.replayOf = live; RW.t = A.t + (B.t - A.t) * k; RW.units = []; RW.heroes = []; RW.turrets = []; RW.crystals = []; RW.projs = []; RW.areas = []; RW.fx = []; RW.sfx = []; RW.night = A.night || [0, 0];
   for (const a of A.units) {
     let p = RP.px.get(a.id); if (!p) { p = {}; RP.px.set(a.id, p); }
     Object.assign(p, a);
@@ -650,6 +702,7 @@ function renderFrame(dt) {
   if (!GX.ok) return;
   const t = (V.t += dt); TIME.value = t;
   if (V.G !== G && !V.replay) { viewsClear(); V.G = G; }
+  V.dark = V.team >= 0 && !!V.me && G.night[V.team] > G.t; V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
   camPlace(dt); ingestFx(); syncViews(t, dt); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   GX.r.render(GX.scene, GX.cam);
@@ -676,6 +729,7 @@ function mmInit(cv) {
 function drawMinimap() {
   const cv = V.mm; if (!cv || !V.mmBg) return; const g = cv.getContext('2d'), n = cv.width, k = n / W, me = V.me, T = V.team, t = V.t, q = n / 160;
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(V.mmBg, 0, 0);
+  if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + (0.62 * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * k, y * k, r * q, 0, TAU); g.fill(); };
   for (const c of G.camps) if (c.units.length) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : '#e9c46a');
   for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); }

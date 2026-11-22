@@ -190,10 +190,10 @@ for (const k in ITEM_PASSIVE) ITEMS[k].p = ITEM_PASSIVE[k];
    shortens. dur: how long each use lasts, the first, the second, ... (the last entry from then on). */
 const ITEM_ACTIVE = {
   totem: { name: 'Unshaken', cd: 90, dur: [6, 5, 4], mres: 0.6, c: '#c4b5ff',
-    desc: "Clears every slow, root and mark on you. For 6s nothing can stun, root, slow, pull, taunt or mark you, and magic damage you take is cut by 60%. Two things go through it all the same: the stun of Zephyr's Tempest Beam and the taunt of Hesta's Brazen Call. Each use lasts 1s less than the one before, down to 4s. It cannot be pressed while you are stunned or taunted.",
+    desc: "Clears every slow, root, tether and mark on you. For 6s nothing can stun, root, slow, pull, taunt, tether or mark you, and magic damage you take is cut by 60%. Two things go through it all the same: the stun of Zephyr's Tempest Beam and the taunt of Hesta's Brazen Call. Each use lasts 1s less than the one before, down to 4s. It cannot be pressed while you are stunned or taunted.",
     fn(h, A, dur) {
       let n = 0; const keep = []; for (const b of h.buffs) { if (b.msMul && b.msMul < 1) n++; else keep.push(b); } h.buffs = keep;
-      if (h.rootT > 0) { h.rootT = 0; n++; } if (h.km && h.km.until > G.t) { h.km.until = 0; n++; } if (h.om && h.om.until > G.t) { h.om.until = 0; n++; }
+      if (h.rootT > 0) { h.rootT = 0; n++; } if (h.tie && h.tie.until > G.t) { h.tie = null; n++; } if (h.km && h.km.until > G.t) { h.km.until = 0; n++; } if (h.om && h.om.until > G.t) { h.om.until = 0; n++; }
       addBuff(h, { k: 'unshaken', t: dur, dur, immune: true, mres: A.mres, shell: A.c });
       fx('totem', h.x, h.y, { id: h.id, c: A.c, n, dur }); sfx('guard', h.x, h.y); sfx('ult', h.x, h.y);
     } },
@@ -424,7 +424,7 @@ const SPELLS = {
   teleport: {
     name: 'Teleport', ic: 'gate', c: '#b9a8ff', cd: TP_CD, cast: 'map', ind: { t: 'self', r: 0 },
     desc: `Choose one of your side's turrets, your crystal or one of your minions on the map. Stand still for ${TP_T}s and you arrive beside it, running 60% faster for a moment (it fades over 3s). What you are coming to cannot be hurt until you are there. Moving, or being stunned, taunted or thrown, breaks it off and gives back ${TP_BACK}s of the cooldown.`,
-    fn(h, lv, tx, ty) { const a = tpAnchor(h, tx, ty); if (!a) return false; tpStart(h, a); },
+    fn(h, lv, tx, ty) { if (h.tie && h.tie.until > G.t) return false; const a = tpAnchor(h, tx, ty); if (!a) return false; tpStart(h, a); },       // (not on a tether: Senka's)
   },
 };
 /* the heal every hero carries beside Recall, whatever battle spell was picked */
@@ -453,6 +453,18 @@ const anHeal = lv => L(lv, 62, 24);       // a second, before what her wounds ad
 const KEEN_AD = 0.22, keenBase = lv => L(lv, 22, 9);
 const keenDmg = (h, lv) => keenBase(lv) + KEEN_AD * Math.max(0, h.ad - (h.def.base.ad + h.def.base.adG * (h.level - 1)));       // (+22% of the Attack she has beyond her own)
 const qsMs = lv => L(lv, 0.3, 0.08), qsAs = lv => L(lv, 35, 20);
+/* ---- Senka (KIT_V 28) ----
+   NEEDLE: Needlework, and the needles she gathers for it (NEEDLE_GAP: how long after the one before it each needle of a throw
+   leaves her hand). DUSK: what being unseen does for her. SAP: what her blows take from a hero.
+   TETHER: Silk Tether, the leap (RANGE, SPEED, CATCH: how near a hero she has to pass to come down on him) and the thread (R: its
+   length; SNAP: carried further than this beyond it in one go, it is left behind). NIGHT: Snuff the Lamps. */
+const NEEDLE_MAX = 5, NEEDLE_REST = 1.5, NEEDLE_RANGE = 780, NEEDLE_W = 70, NEEDLE_SPEED = 2100, NEEDLE_GAP = 0.045, NEEDLE_PVE = 0.7, NEEDLE_AD = 0.3,
+  DUSK_AFTER = 2, DUSK_REGEN = 0.02, DUSK_MS = 1.12, SAP_AS = 5, SAP_MAX = 8, SAP_T = 7, SAP_KEEP = 2, SAP_KEEP_MAX = 10,
+  TETHER_RANGE = 620, TETHER_SPEED = 1500, TETHER_CATCH = 58, TETHER_R = 380, TETHER_SNAP = 700, TETHER_AD = 0.65,
+  NIGHT_T = 4, NIGHT_R = 340;
+const needleBase = lv => L(lv, 76, 16), needleDmg = (h, lv) => needleBase(lv) + NEEDLE_AD * h.ad;       // each needle
+const tetherBase = lv => L(lv, 120, 36), tetherDmg = (h, lv) => tetherBase(lv) + TETHER_AD * h.ad, tetherT = lv => L(lv, 2.25, 0.2);
+const nightMs = lv => L(lv, 0.3, 0.05), nightAs = lv => L(lv, 30, 15);
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -1146,6 +1158,34 @@ const HEROES = {
         fn(h, lv) { qsStart(h, lv); } },
     ],
   },
+  senka: {
+    /* a seamstress of the unlit hours, moth-winged, with a bodkin as long as her forearm and a cuff of needles. Needlework
+       throws the needles she has gathered (h.pv.nd: needleVolley). Silk Tether is a leap that ties the first hero she comes down
+       on to the spot (h.pv.jump while she is in the air: tetherSeek; the thread: u.tie, tether, tieStep). Snuff the Lamps is night
+       for the other side (G.night: nightFall, tickVision, nightFar) and speed for her. Her passive is two things: unseen she
+       mends, is quick and gathers needles (h.pv.dusk: senkaTick), and her blows take a hero's quickness for her own (sapHit).
+       Two roles, both an assassin's: the jungle, or the bottom lane beside the carry (player: the second is a player's to choose;
+       a side of bots does not put her there, having no tank or support to spare for it). */
+    name: 'Senka', title: 'Nightsilk Moth', cls: 'Assassin', spell: 'execute', melee: true, rate: [2, 9, 6, 7], needle: true,
+    roles: [{ cls: 'Assassin', pos: 'jungle', as: 'Jungler', does: 'Clears the camps unseen, then comes out of the dark at whoever is alone.' }, { cls: 'Assassin', pos: 'roam', as: 'Roamer', player: true, does: 'Goes down the bottom lane with the carry, ties down whoever steps forward and follows the fights.' }],
+    base: Object.assign({}, CLASS_BASE.Assassin, { hp: 2300, hpG: 158, armor: 17, armorG: 2.8, ms: 272 }),
+    look: { body: '#3b3350', trim: '#cfc3a0', skin: '#dcbba2', hair: '#ebe5d6', hat: 'none', weapon: 'bodkin', cape: null, glow: '#c9b6ff', wing: '#6a5a86', wing2: '#d6c79a', spot: '#ffb347', thread: '#f4ecd6', needle: '#e6e9f2', pants: '#2a2438', boot: '#1c1826', acc: '#ffb347', sash: '#8f7fe0' },
+    skills: [
+      { name: 'Needlework', ic: 'needles', c: '#d9c8ff', max: 6, cd: [5, 3.5], cost: [35, 55], range: NEEDLE_RANGE, cast: 'dir',
+        ind: { t: 'line', w: NEEDLE_W }, ai: { t: 'line', speed: NEEDLE_SPEED, wave: true, ok: (h, t) => needleOk(h, t) },
+        desc: lv => `She carries up to ${NEEDLE_MAX} needles: one for every basic attack that lands, and one every ${NEEDLE_REST}s while she is unseen. Throw all she has down a line, each straight through everything in its way: ${needleBase(lv)} (+${Math.round(NEEDLE_AD * 100)}% Attack) damage a needle, ${Math.round(NEEDLE_PVE * 100)}% of that to minions and monsters. It cannot be cast with none: the number on its button is how many she has.`,
+        needs(h) { return (h.pv.nd | 0) > 0; }, needsHint: 'No needles yet',
+        fn(h, lv, tx, ty, ang) { return needleVolley(h, lv, ang); } },
+      { name: 'Silk Tether', ic: 'tether', c: '#f4ecd6', max: 6, cd: [14, 10], cost: [60, 85], range: TETHER_RANGE, cast: 'dir', noRoot: true,
+        ind: { t: 'line', w: 110 }, ai: { t: 'gap', esc: true, pin: true },
+        desc: lv => `Leap up to ${TETHER_RANGE} that way, walls or no walls. The first enemy hero she comes down on takes ${tetherBase(lv)} (+${Math.round(TETHER_AD * 100)}% Attack) damage and is stitched to the spot for ${tetherT(lv).toFixed(2)}s: he can still fight and move, but no step, dash, leap, flicker or pull takes him further than ${TETHER_R} from it.`,
+        fn(h, lv, tx, ty, ang) { tetherLeap(h, lv, ang); } },
+      { name: 'Snuff the Lamps', ic: 'snuff', c: '#8f7fe0', max: 3, cd: [60, 48], cost: [100, 140], range: 0, cast: 'self', ult: true,
+        ind: { t: 'self', r: 0 }, ai: { t: 'buff', ult: true },
+        desc: lv => `Night falls on the other side for ${NIGHT_T}s, wherever they are. Each enemy hero sees only what is within ${NIGHT_R} of himself, his own side included, and what he cannot see he cannot aim at. Their minions and turrets fight on. For as long she moves ${Math.round(nightMs(lv) * 100)}% faster and attacks ${nightAs(lv)}% faster, and her needles are filled at once.`,
+        fn(h, lv) { nightFall(h, lv); } },
+    ],
+  },
 };
 /* passives: small hooks the sim calls (basic, cast, hit, hurt, dmgMul, takedown, healMul, healed; tick: every step he is alive) */
 const PASSIVES = {
@@ -1222,6 +1262,11 @@ const PASSIVES = {
       for (let i = 0; i < 2; i++) h.cds[i] *= 1 - QS_CUT;
       const b = hasBuff(h, 'quick'); if (b) { b.t += QS_MORE; fx('quickMore', h.x, h.y, { id: h.id, v: QS_MORE }); }
     } },
+  senka: { name: 'Dusk Thief', ic: 'moth', c: '#c9b6ff', dusk: true,       // (dusk: h.pv.dusk is shown, as a badge on her portrait)
+    desc: `Unseen: while no enemy sees her and nothing has hurt her for ${DUSK_AFTER}s, she mends ${DUSK_REGEN * 100}% of her max health a second and moves ${Math.round((DUSK_MS - 1) * 100)}% faster. Thief: each of her basic attacks on an enemy hero takes ${SAP_AS}% attack speed from him for ${SAP_T}s and gives it to her, up to ${SAP_AS * SAP_MAX}%. A kill or an assist while she holds any: ${SAP_KEEP}% is hers for the rest of the match, up to ${SAP_KEEP * SAP_KEEP_MAX}%.`,
+    basic(h, t, ctx) { if (h.sk[0] > 0 && (h.pv.nd | 0) < NEEDLE_MAX) h.pv.nd = (h.pv.nd | 0) + 1; if (t.kind === 'hero') ctx.after = tgt => sapHit(h, tgt); },
+    tick(h, dt) { senkaTick(h, dt); },
+    takedown(h) { if (hasBuff(h, 'sap') && (h.pv.kept | 0) < SAP_KEEP_MAX) { h.pv.kept = (h.pv.kept | 0) + 1; fx('sapKeep', h.x, h.y, { id: h.id, n: h.pv.kept }); } } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -1390,13 +1435,20 @@ const SKINS = {
     { name: 'Seaglass Duelist', look: { body: '#2a6068', trim: '#e6f4ef', hair: '#f0f4f2', glow: '#7ff0d0', blade: '#d9fff2', mirror: '#bfe8de', pants: '#1c4046', boot: '#102528', acc: '#7ff0d0', sash: '#3fb89c' },
       sk: ['#7ff0d0', '#effff9', '#b8ffe8'], parts: ['gem'], aura: '#7ff0d0' },
   ],
+  senka: [
+    { name: 'Nightsilk Moth' },
+    { name: 'Emberwing Moth', look: { body: '#4a2a26', trim: '#f0c27a', hair: '#2b1a16', glow: '#ff9a5a', wing: '#8a3a26', wing2: '#f2c078', spot: '#ffe9a0', thread: '#ffe0b0', needle: '#ffd9a0', pants: '#2e1c1a', boot: '#1c1110', acc: '#ffe9a0', sash: '#d9602e' },
+      sk: ['#ffb070', '#ffe6c0', '#ff7a4a'], aura: '#ff9a5a' },
+    { name: 'Lunar Moth', look: { body: '#2f4a46', trim: '#e8f4d8', hair: '#f4f8ee', glow: '#b6f0a8', wing: '#8fcf9a', wing2: '#e9f7c9', spot: '#f5c6e0', thread: '#f0ffe8', needle: '#e9fff2', pants: '#1f3331', boot: '#13201f', acc: '#f5c6e0', sash: '#5fb08a' },
+      sk: ['#b6f0a8', '#f0fff0', '#8fe0c0'], parts: ['gem'], aura: '#b6f0a8' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
 function skinColor(key, skin, i) { const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'] };
+  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k of HERO_KEYS) {
   const d = HEROES[k]; d.key = k; d.base = d.base || CLASS_BASE[d.cls]; d.build = d.build || BUILDS[d.cls]; d.pos = POS_OF[d.cls];       // (build: a hero's own, where the class's would not suit: Odile's is all speed of hand)
