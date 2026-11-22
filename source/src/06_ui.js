@@ -494,6 +494,7 @@ function updateHud(dt) {
     if (!sp && i === 0 && me.def.kneel) setCls(b, 'on', !!(me.gw && me.gw.back), 'on' + i);       // in the glass, meaning to step out where she went in
     if (!sp && me.def.lethal) setCls(b, 'on', i === 0 ? !!hold : i === 2 && !!me.snipe, 'on' + i);
     if (!sp && i === 2 && me.def.forms && me.def.forms.beast) setCls(b, 'on', !!ram, 'on' + i);
+    setCls(b, 'sent', netPending(i), 'sn' + i);       // pressed in a networked match, and not done yet
     const p = cd > 0 ? clamp(cd / full, 0, 1) : 0, pk = Math.round(p * 100);
     if (!sp && s.chain) { const st = re ? re.n - 1 : 0, key = st * 2 + (re ? 1 : 0); if (UI.last['ch' + i] !== key) { UI.last['ch' + i] = key; b.classList.toggle('st3', !!re && re.n === 3); const pp = b.lastElementChild.children; for (let j = 0; j < pp.length; j++) pp[j].className = j < st ? 'f' : j === st && re ? 'n' : ''; } }       // how many cuts are made, and which is next
     if (!sp) { setCls(b, 'armed', !!re, 'ar' + i); if (re) { const w = Math.round(clamp((re.until - G.t) / (re.span || (re.span = re.until - G.t)), 0, 1) * 50) / 50; if (UI.last['w' + i] !== w) { UI.last['w' + i] = w; b.style.setProperty('--w', w); } } }
@@ -747,7 +748,7 @@ function syncShop() {
     if (it.from) { const have = me.items.slice(); w.querySelectorAll('.pt').forEach(c => { const ck = c.dataset.k, i = have.indexOf(ck), has = i >= 0 || done; if (i >= 0) have.splice(i, 1); c.classList.toggle('have', has); c.classList.toggle('can', !has && canBuy(me, ck)); c.classList.toggle('next', !has && ck === ns && k === nb); c.disabled = has; const t = has ? '✓' : String(ITEMS[ck].cost), e = c.lastChild; if (e.textContent !== t) e.textContent = t; }); }
   });
 }
-function openModal(id) { for (const m of ['shop', 'board', 'pause', 'prac', 'recap']) if (m !== id) $(m).hidden = true; $(id).hidden = false; if (id === 'prac') renderPrac(); if (id === 'shop') { UI.again = null; renderShop(); } if (id === 'board') $('boardT').innerHTML = boardHtml(false); if (id === 'pause') { const me = UI.state === 'play' ? G.player : null, net = !!NET.M; UI.paused = true; $('pauseH').textContent = net ? 'Menu' : 'Paused'; $('btnResume').textContent = net ? 'Back to the match' : 'Resume'; $('pauseNet').hidden = !net; $('btnLastRecap').hidden = !(me && me.recap); $('pauseSkWrap').hidden = !me; $('rowAimCam').hidden = !me; $('btnQuit').textContent = me ? 'Leave match' : 'Stop watching'; $('pauseWd').hidden = !(UI.state === 'watch' && !UI.pb); wdShow(); $('panNote').textContent = me ? 'How far the view travels when you drag the battlefield. Drag towards what you want to see; let go to return.' : 'How far the view travels when you drag the battlefield. Drag towards what you want to see.'; if (me) $('pauseSk').innerHTML = skillsHtml(me.def, i => Math.max(1, me.sk[i])); $('btnSound').textContent = UI.mute ? 'Sound off' : 'Sound on'; $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; $('btnCam').textContent = 'Camera: ' + camName(); showCamPrefs(); } clearInput(id !== 'pause'); }
+function openModal(id) { for (const m of ['shop', 'board', 'pause', 'prac', 'recap']) if (m !== id) $(m).hidden = true; $(id).hidden = false; if (id === 'prac') renderPrac(); if (id === 'shop') { UI.again = null; renderShop(); } if (id === 'board') $('boardT').innerHTML = boardHtml(false); if (id === 'pause') { const me = UI.state === 'play' ? G.player : null, net = !!NET.M; UI.paused = true; $('pauseH').textContent = net ? 'Menu' : 'Paused'; $('btnResume').textContent = net ? 'Back to the match' : 'Resume'; $('pauseNet').hidden = !net; if (net) $('pauseNet').innerHTML = netPauseNote(); $('btnLastRecap').hidden = !(me && me.recap); $('pauseSkWrap').hidden = !me; $('rowAimCam').hidden = !me; $('btnQuit').textContent = me ? 'Leave match' : 'Stop watching'; $('pauseWd').hidden = !(UI.state === 'watch' && !UI.pb); wdShow(); $('panNote').textContent = me ? 'How far the view travels when you drag the battlefield. Drag towards what you want to see; let go to return.' : 'How far the view travels when you drag the battlefield. Drag towards what you want to see.'; if (me) $('pauseSk').innerHTML = skillsHtml(me.def, i => Math.max(1, me.sk[i])); $('btnSound').textContent = UI.mute ? 'Sound off' : 'Sound on'; $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; $('btnCam').textContent = 'Camera: ' + camName(); showCamPrefs(); } clearInput(id !== 'pause'); }
 function setPan(v, save) { UI.panK = clamp(Math.round(v / PAN_STEP) * PAN_STEP, PAN_MIN, PAN_MAX); showCamPrefs(); if (save) prefs(true); }
 function showCamPrefs() { const s = $('slPan'), v = +UI.panK.toFixed(2); s.style.setProperty('--f', ((UI.panK - PAN_MIN) / (PAN_MAX - PAN_MIN)).toFixed(4)); s.setAttribute('aria-valuenow', v); s.setAttribute('aria-valuetext', v + ' times'); $('outPan').textContent = v + '×'; $('btnPanDn').disabled = UI.panK <= PAN_MIN; $('btnPanUp').disabled = UI.panK >= PAN_MAX; const b = $('btnAimCam'); b.textContent = 'Aim camera: ' + (UI.aimCam ? 'On' : 'Off'); b.setAttribute('aria-pressed', String(UI.aimCam)); }
 function closeModal(id) { $(id).hidden = true; if (id === 'pause') UI.paused = false; }
@@ -901,7 +902,7 @@ function autoTarget(i) {
 }
 function doCast(i, x, y) {
   if (UI.paused || UI.ended) return; const me = G.player;
-  if (act(A_CAST, i, x, y)) { $('tip').hidden = true; UI.q = null; if (i === 0 && me.gw && recastOf(me, 0)) snd('ui'); }       // (a press in the glass is her choice of where to step out: a click for it)
+  if (act(A_CAST, i, x, y)) { $('tip').hidden = true; UI.q = null; netPressed(i); if (i === 0 && me.gw && recastOf(me, 0)) snd('ui'); }       // (a press in the glass is her choice of where to step out: a click for it)
   else if (!me.dead && (me.dash || me.leap || me.gw || me.castLock > 0) && skillReady(i)) UI.q = { i, x, y, until: G.t + (me.gw ? 1 : 0.45) };       // busy for a moment (or in the glass): it goes off as soon as he can
   else { snd('deny'); if (i < 3 && !me.dead && skillReady(i)) { const s = skillOf(i); if (s.needs && !s.needs(me, x, y) && $('hint').hidden) hint(s.needsHint || 'No enemy in reach', 1.2); } }
 }
@@ -916,7 +917,7 @@ function runQueue() {
   if (!skillReady(q.i)) return;
   let x = q.x, y = q.y;
   if (x == null) { const s = skillOf(q.i); if (s.cast === 'self') { x = me.x; y = me.y; } else if (q.mouse) { const w = s2w(UI.mouse.x, UI.mouse.y); x = w.x; y = w.y; } else { const t = autoTarget(q.i); x = t.x; y = t.y; } }
-  if (act(A_CAST, q.i, x, y)) { UI.q = null; $('tip').hidden = true; }
+  if (act(A_CAST, q.i, x, y)) { UI.q = null; $('tip').hidden = true; netPressed(q.i); }
 }
 function aimFromDrag(p) {
   const me = G.player, s = p.s, rng = s.range || 300; let wx = p.ux, wy = p.uy / TILT; const l = hyp(wx, wy) || 1; wx /= l; wy /= l;

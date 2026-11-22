@@ -17,13 +17,13 @@
    NET.ok: 0 not asked yet, 1 connected, -1 this view cannot connect. chan: the table (null: not at one). P: the pages at the table,
    as read. hs: this page hosts. go: what the host started. M: the match in progress, as the turn exchange holds it (ncNew).
    ============================================================ */
-const NETV = 13;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
+const NETV = 14;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
 const NET_AWAY = 6000;        // ms the page of a seat may be missing from the table during a match before the seat counts as gone (connections are refreshed now and then, and that is no leaving)
 const NET_GO_MS = 15000;      // ms the host keeps saying how a match started
 const NET_BYTES = 3900;       // the most a page may keep in a room is 4 KiB
 const NET = { ok: 0, busy: false, room: null, chan: null, named: false, code: null, me: null, nick: '', team: 0, ready: false, pt: 0, hs: 0, ht: 0, cfg: { md: 'team', df: [1, 1] },
   go: null, goT: 0, lastN: 0, quitN: 0, P: [], host: null, hostT: 0, tables: [], here: 0, since: 0, M: null, seats: null, abs: [], prev: new Map(), pubT: 0, note: '', off: [], sig: '', lsig: '',
-  waitShown: false, offT: 0, warned: false, timer: 0, say: null, look: true, web: false, want: null, down: false, dnT: 0, pingT: 0 };
+  waitShown: false, offT: 0, warned: false, timer: 0, say: null, look: true, web: false, want: null, down: false, dnT: 0, pingT: 0, via: null, last: null, fdSum: 0, fdN: 0, fdRelay: 0, mch: null, moff: null, mprev: null, min: null, mT: 0, mSayT: 0, tsig: '', tT: 0 };
 const NET_SITE = typeof SITE_URL === 'string' && /^https:\/\//.test(SITE_URL) ? SITE_URL : '';       // where the page lives on the open web, if it does (said to those whom Claude's room does not take)
 const netNick = s => (typeof s === 'string' ? s : '').replace(/[^\p{L}\p{N} _.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 const netCode = () => { const A = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 5; i++) s += A[(Math.random() * A.length) | 0]; return s; };
@@ -125,10 +125,45 @@ function netSay() {       // this page's place at the table, and during a match 
   const T = { v: NETV, sim: SIM_NAME, c: NET.code, nm: NET.nick, tm: NET.team, h, k: UI.skins[h] | 0, sp: UI.spell, r: roleIx(h), ps: POS_KEYS.indexOf(laneOf(h)), rd: NET.ready ? 1 : 0, pt: NET.pt, st: M ? 1 : 0, ln: NET.lastN };
   if (NET.web) T.dl = NET.dlSaid = netLines();
   if (NET.hs) { T.hs = 1; T.ht = NET.ht; T.cfg = NET.cfg; if (NET.go && now - NET.goT < NET_GO_MS) T.go = NET.go; }
-  if (M) { T.m = ncOut(M); const ch = chatOut(now); if (ch) T.ch = ch; } else if (NET.quitN) T.m = { n: NET.quitN, q: 1 };
+  if (M) {
+    const m = ncOut(M); let apart = !!NET.mch;       // apart: the turn exchange is said in the match's own room, and need not be said at the table
+    if (apart) for (let s = 0; s < M.seats && apart; s++) if (s !== M.me && !M.gone[s] && M.here[s] && !NET.min.has(NET.seats[s])) apart = false;       // (until every other player has been seen there, it is said at the table too)
+    if (NET.mch && (apart || now - NET.mSayT > 500)) { NET.mSayT = now; netPut(NET.mch, { m }); }       // (and meanwhile in that room only twice a second, to be seen in it: a page may not say more than some forty things a second in all)
+    if (apart) NET.mT = now; else if (NET.mch && now - NET.mT > 12000) netMatchLeave();       // (someone has not been in that room for all this time: it is given up, and everything is said at the table as before)
+    if (!apart) T.m = m; const ch = chatOut(now); if (ch) T.ch = ch;
+  } else if (NET.quitN) T.m = { n: NET.quitN, q: 1 };
   if (T.go && T.m && netBytes(JSON.stringify(T)) > NET_BYTES) delete T.go;       // (cannot be while a match starts: what a match says only grows with trouble, later)
   if (T.ch && netBytes(JSON.stringify(T)) > NET_BYTES) delete T.ch;       // (the turns come first)
-  NET.pubT = now; netPut(NET.chan, { T });
+  NET.pubT = now;
+  if (NET.mch) { const sig = JSON.stringify(T); if (sig === NET.tsig && now - NET.tT < 2000) return; NET.tsig = sig; NET.tT = now; }       // (nothing new to say at the table: it is said again only now and then)
+  netPut(NET.chan, { T });
+}
+/* The match's own room (inside Claude, at a table that has a room of its own): see the note at the head of the patch that made it.
+   NET.mch: that room, once joined · NET.min: the other players seen in it · NET.mprev: what each last said there */
+function netMatchRoom(n) {
+  if (NET.web || !NET.named || !NET.room || typeof NET.room.join !== 'function' || NET.mch) return;
+  const code = NET.code; let pr; try { pr = NET.room.join('m' + n + '-' + code); } catch (e) { return; }
+  Promise.resolve(pr).then(ch => {
+    if (!ch || typeof ch.presence !== 'function' || typeof ch.onPeers !== 'function' || typeof ch.leave !== 'function') return;
+    const M = NET.M; if (!M || M.n !== n || NET.code !== code || NET.mch) { try { const p = ch.leave(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* gone already */ } return; }       // (the match is over, or another, by the time the room was had)
+    NET.mch = ch; NET.mprev = new Map(); NET.min = new Set(); NET.mT = performance.now(); NET.tsig = '';
+    try { NET.moff = ch.onPeers(c => netMatchPeers(ch, c && c.peers || []), () => { if (NET.mch === ch) netMatchLeave(true); }); } catch (e) { netMatchLeave(true); return; }
+    netSay();
+  }, () => { /* no such room to be had: the table carries everything */ });
+}
+function netMatchLeave(dead) {
+  const ch = NET.mch; if (!ch) return; NET.mch = null; NET.min = null; NET.mprev = null; NET.tsig = '';
+  if (NET.moff) { try { NET.moff(); } catch (e) { /* gone already */ } NET.moff = null; }
+  if (!dead) try { netPut(ch, { m: null }); const p = ch.leave(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* gone already */ }
+}
+function netMatchPeers(ch, peers) {
+  const M = NET.M; if (!M || NET.mch !== ch) return; const now = performance.now(), here = new Set();
+  for (const p of peers) {
+    if (!p || p.kind === 'agent' || p.sameTab || typeof p.peer !== 'string') continue; const m = p.presence && p.presence.m; if (!m || typeof m !== 'object') continue;
+    const s = NET.seats.indexOf(p.peer); if (s < 0 || s === M.me) continue; here.add(p.peer);
+    if (NET.mprev.get(p.peer) !== m) { NET.mprev.set(p.peer, m); ncIn(M, s, m, now); }
+  }
+  NET.min = here;
 }
 function netTablePeers(peers) {
   if (!NET.chan) return; const now = performance.now(), P = [];
@@ -164,9 +199,14 @@ function netCanStart() {
   return '';
 }
 const netLines = () => { let n = 0; for (const p of NET.P) if (!p.me && linkInfo(p.peer).open) n++; return n; };       // how many of the others at the table this page has a direct line to that is worth the name
-/* quick turns (see part one) are for a table where everyone seated reaches everyone else by a short direct line: the host knows its own lines, and every page says how many it has */
+/* quick turns (see part one): a press is scheduled in thirtieths of a second and lands sooner, for twice the talk. Inside Claude,
+   where the room is made for thirty messages a second from each page, every match has them. On the open web they are for a table
+   where everyone seated reaches everyone else by a short direct line, which carries them for next to nothing (through the relays
+   every message is paid for twice over, on what may be a phone's data): the host knows its own lines, and every page says how
+   many it has. */
 function netQuick(all) {
-  if (!NET.web || all.length < 2 || NET.P.length !== all.length) return false;       // (with someone at the table who is not seated, the count of lines says too little)
+  if (!NET.web) return true;
+  if (all.length < 2 || NET.P.length !== all.length) return false;       // (with someone at the table who is not seated, the count of lines says too little)
   for (const p of all) { if (p.me) { if (netLines() < all.length - 1) return false; continue; } const v = linkInfo(p.peer); if (!v.open || !(v.rtt > 0 && v.rtt <= 110) || (p.T.dl | 0) < all.length - 1) return false; }
   return true;
 }
@@ -196,9 +236,9 @@ function netGo(go) {
   newGame({ seed: (go.seed >>> 0) || 1, fx: true, det: true, mode: duel ? 'duel' : undefined, diff: df[1], diffs: df, humans, me });
   if (!G.player) { NET.note = 'This page could not be seated in the match.'; startDemo(); netSay(); netRender(true); return; }
   const mine = humans.filter(h => h.team === humans[me].team).length, foes = humans.length - mine;
-  NET.seats = peers; NET.M = ncNew(n, humans.length, me, performance.now(), go.ts === 1 ? 1 : 2);       // (ts 1: a match of quick turns, the host having found everyone joined by direct lines)
+  netMatchLeave(); NET.seats = peers; NET.M = ncNew(n, humans.length, me, performance.now(), go.ts === 1 ? 1 : 2); netMatchRoom(n);       // (ts 1: a match of quick turns, the host having found everyone joined by direct lines)
   if (NET.web) { const M = NET.M; let ms = 0, all = peers.length > 1; for (const q of peers) if (q !== NET.me) { const v = linkInfo(q); if (!v.direct) all = false; if (v.ms > ms) ms = v.ms; } if (all && ms > 0) M.D = Math.min(NC_D0 * M.k, Math.max(NC_DMIN, Math.ceil((ms / 2 + 25) / M.turn) + 1)); }       // (with a direct line to everyone, how short the road is, is known already: no need to begin a turn further ahead than it takes)
-  NET.abs = humans.map(() => 0); NET.prev = new Map(); NET.ready = false; NET.quitN = 0; NET.note = ''; NET.waitShown = false; NET.offT = 0; NET.say = { duel, df, n: humans.length, foes };
+  NET.abs = humans.map(() => 0); NET.prev = new Map(); NET.ready = false; NET.quitN = 0; NET.note = ''; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; NET.via = null; NP.fill(null); NET.waitShown = false; NET.offT = 0; NET.say = { duel, df, n: humans.length, foes };
   UI.mode = 'net'; $('mp').hidden = true; enterPlay();
   banner(duel ? '1v1 · Mid lane' : foes ? 'Friends against friends' : 'Playing together', duel ? (foes ? 'Against ' + humans[1 - me].name : 'Break their turrets, then the crystal') : `${LANES[G.player.pos].name} · ${humans.length} ${humans.length === 1 ? 'player' : 'players'} · bots fill the other places`, '#f2c14e');
   hint((G.player.team === RED ? 'Your side starts at the top right this time: your own team is still the blue one on your screen. ' : '') + (duel ? 'One lane, two turrets and the crystal. ' : mine > 1 ? 'Your friends are on your side. ' : '') + 'Your hero answers the stick at once. Skills and attacks land a moment after the press, on every screen at the same time: that is what keeps everyone in the same match.', 11);
@@ -215,14 +255,14 @@ function netEndSay() { const s = NET.M && NET.say; return !s ? '' : s.duel ? (s.
    someone's making) the figure is drawn back to the truth over a few frames.
    It stops at a frame that carries a cast: the hero will stand there to cast, and what the cast does to it is not guessed at.
    AH.on: there is a forecast this frame (x, y: the place; face: the heading held; moving: it differs from where the hero stands). */
-const AH = { on: false, x: 0, y: 0, face: 0, moving: false, u: { x: 0, y: 0, r: 0, id: 0 }, sampT: 0, hi: -1 };
+const AH = { on: false, x: 0, y: 0, face: 0, moving: false, aim: null, u: { x: 0, y: 0, r: 0, id: 0 }, sampT: 0, hi: -1 };       // (aim: the heading of a cast of its own that is waiting its turn: the hero is drawn turned to it at once)
 function netAhead() {
-  const M = NET.M, me = G.player; AH.on = false; AH.moving = false;
+  const M = NET.M, me = G.player; AH.on = false; AH.moving = false; AH.aim = null;
   if (!M || !me || !me.isPlayer || M.out || G.over || me.dead || me.leap || me.disp || me.dash || me.air || me.gw || me.reviveT > 0 || me.tauntT > 0) return AH;       // (taunted: the stick does nothing, so there is nothing to forecast; nor in the glass, where she is taken from cut to cut)
   const now = performance.now(); if (M.hi !== AH.hi) { AH.hi = M.hi; AH.sampT = now; }       // (when this machine last put a frame of its own on the way)
   const w0 = _wx, w1 = _wy, g0 = _sgx, g1 = _sgy, U = AH.u, sp = me.ms * NC_STEP;       // the sim's own scratch values are put back as they were
   U.x = me.x; U.y = me.y; U.r = me.r; U.id = me.id;
-  let lock = me.castLock > 0 ? me.castLock : 0, stun = me.stunT > 0 ? me.stunT : 0, root = me.rootT > 0 ? me.rootT : 0, mx = me.inp.mx, my = me.inp.my, hx = mx, hy = my, cast = false;
+  let lock = me.castLock > 0 ? me.castLock : 0, stun = me.stunT > 0 ? me.stunT : 0, root = me.rootT > 0 ? me.rootT : 0, mx = me.inp.mx, my = me.inp.my, hx = mx, hy = my, cast = false, aim = null;
   const tie = me.tie && me.tie.until > G.t ? me.tie : null;       // (on Senka's tether: the forecast stays inside the ring, as the hero will)
   const walk = k => {       // k of a step, on the heading held
     if (stun > 0) { stun -= NC_STEP * k; return; } if (lock > 0) { lock -= NC_STEP * k; return; }
@@ -232,13 +272,15 @@ function netAhead() {
   let t = M.T; if (M.stepIn > 0) { for (let k = M.stepIn; k < M.steps; k++) walk(1); t++; }       // what is left of the turn being played
   for (; t <= M.hi && !cast; t++) {       // the frames of its own that wait their turn
     const f = t >= M.init ? ncGet(M, M.me, t) : null;
-    if (f) { for (const a of f.acts) if (a[0] === A_CAST || a[0] === A_RECALL) cast = true; if (cast) break; if (f.mc === MOVE_NONE) mx = my = 0; else { const a = f.mc * (TAU / 65536); mx = fcos(a); my = fsin(a); } if (mx || my) { hx = mx; hy = my; } }
+    if (f) { for (const a of f.acts) if (a[0] === A_CAST || a[0] === A_RECALL) { cast = true; if (!aim && a[0] === A_CAST) aim = a; } if (cast) break; if (f.mc === MOVE_NONE) mx = my = 0; else { const a = f.mc * (TAU / 65536); mx = fcos(a); my = fsin(a); } if (mx || my) { hx = mx; hy = my; } }
     for (let k = 0; k < M.steps; k++) walk(1);
   }
   if (!cast && !G.net.out.some(a => a[0] === A_CAST || a[0] === A_RECALL) && !UI.paused && !UI.ended) {       // and the stick as it is held now, for the part of a turn since the last frame went
     const I = G.input, l = hyp(I.mx, I.my);
     if (l > 0) { mx = I.mx / l; my = I.my / l; hx = mx; hy = my; walk(Math.min(M.steps, (now - AH.sampT) / 1000 / NC_STEP)); } else if (mx || my) { /* the stick was let go: nothing further */ }
   }
+  if (!aim && !cast) aim = G.net.out.find(a => a[0] === A_CAST) || null;       // (pressed this instant: not in a frame yet)
+  if (aim) { const ax = aim[2] - U.x, ay = aim[3] - U.y; if (ax * ax + ay * ay > 900) AH.aim = fatan2(ay, ax); }       // (a cast on the spot aims nowhere)
   _wx = w0; _wy = w1; _sgx = g0; _sgy = g1;
   AH.x = U.x; AH.y = U.y; AH.moving = Math.abs(U.x - me.x) + Math.abs(U.y - me.y) > 2; AH.face = hx || hy ? fatan2(hy, hx) : me.face; AH.on = true;
   return AH;
@@ -258,29 +300,62 @@ function netFrame(dt) {
   if (M.bad) netStop(`The match went out of step between the players at ${fmtTime(M.bad.turn * M.turn / 1000)} and could not go on. That should not happen: if it does again, everyone reloading the page is the first thing to try.`);
   else if (M.out) netStop(M.cut ? 'This device was without a connection for too long, and a bot has taken your hero.' : M.lost ? 'This device fell too far behind the match, and a bot has taken your hero.' : 'The others lost touch with this device for too long, and a bot has taken your hero.');
 }
-/* how the other players of the match are heard, said small on the HUD: the slowest of them, there and back (as the turn exchange
-   itself has measured it, or until it has, as the link reckons), and on the open web whether that is by a direct line */
+/* How long a press takes, said small on the HUD: the ms from this player's doing something to its being done in the match, as the
+   turn exchange has it on this device (the frames of its own that wait their turn). That is the delay a player feels, and it is
+   made of this device's own connection there and back. On the open web the plate also says when that goes through the relay.
+   NET.via: the same, and the slowest road to another player there and back (ms), for the sheet and for whoever looks into it. */
 function netPing(now) {
-  const M = NET.M, el = $('netPing'); NET.pingT = now; let ms = 0, n = 0, direct = NET.web, sure = true;
+  const M = NET.M, el = $('netPing'); NET.pingT = now; let ms = 0, n = 0, direct = NET.web;
   if (M) for (let s = 0; s < M.seats; s++) {
     if (s === M.me || M.gone[s] || !M.here[s]) continue; n++; let v = M.lat[s] > 0 ? M.lat[s] * 2 + 10 : 0;
-    if (NET.web) { const q = linkInfo(NET.seats[s]); if (!q.direct) direct = false; if (!v) { v = q.ms; if (!q.direct) sure = false; } }
+    if (NET.web) { const q = linkInfo(NET.seats[s]); if (!q.direct) direct = false; if (!v) v = q.ms; }
     if (v > ms) ms = v;
   }
-  const show = n > 0 && ms > 0, key = show ? (direct ? 'd' : 'r') + (sure ? '' : '~') + Math.round(ms / 5) : ''; if (key === UI.last.np) return; UI.last.np = key; el.hidden = !show; if (!show) return;
-  el.className = 'plate ' + (ms <= 110 ? 'g' : ms <= 240 ? 'y' : 'r'); el.innerHTML = `<i></i>${sure ? '' : '~'}${Math.round(ms)}<small>ms${NET.web && !direct ? ' · relay' : ''}</small>`;
-  el.setAttribute('aria-label', (NET.web ? (direct ? 'Direct lines to the other players' : 'Through the relay') + ', about ' : 'About ') + Math.round(ms) + ' milliseconds there and back'); NET.via = { direct, ms };
+  const fd = M ? Math.round((M.fd > 0 ? M.fd : (M.D + M.lead) * M.turn) / 10) * 10 : 0, show = n > 0 && fd > 0;
+  if (show) { NET.via = { direct, ms: Math.round(ms), fd }; if (M.fd > 0) { NET.fdSum += M.fd; NET.fdN++; if (!direct) NET.fdRelay++; } }
+  const key = show ? (direct ? 'd' : 'r') + fd : ''; if (key === UI.last.np) return; UI.last.np = key; el.hidden = !show; if (!show) return;
+  el.className = 'plate ' + (fd <= 170 ? 'g' : fd <= 320 ? 'y' : 'r'); el.innerHTML = `<i></i>${fd}<small>ms${NET.web && !direct ? ' · relay' : ''}</small>`;
+  el.setAttribute('aria-label', 'A press is done about ' + fd + ' milliseconds after you make it' + (NET.web ? (direct ? ', by direct lines to the other players' : ', through the relay') : ''));
+}
+/* what the match that has just ended was like on this device: kept for the sheet, where the next one is set up */
+function netFdKeep() { if (NET.fdN >= 5) NET.last = { fd: Math.round(NET.fdSum / NET.fdN / 10) * 10, direct: NET.web && NET.fdRelay * 4 < NET.fdN }; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; }
+function netFdNote(site) {
+  const q = NET.last; if (!q || !(q.fd > 0)) return '';
+  return `<p class="meta mpfd">Last match: a press took about <b>${(q.fd / 1000).toFixed(2)} s</b> to be done on this device${q.fd <= 200 ? ', which is quick.' : '. '
+    + (!NET.web ? 'Inside Claude everything the players do travels by way of Claude’s servers.' + (site ? ' On the open page (' + site + ') their devices connect straight to each other where the networks allow, which is usually a good deal quicker.' : '')
+      : q.direct ? 'The devices were connected straight to each other, so what is left is the distance between them and the connections themselves.'
+      : 'It went through the relay: the devices could not all connect straight to each other. Some mobile and office networks do not allow it; the same Wi-Fi for everyone, or another network for one of you, often does.')}</p>`;
+}
+/* what the menu says during a match with friends: that it does not stop for it, and how long a press takes on each player's device
+   (each machine says its own in the turn exchange): at a table where one connection is slow, everyone can see whose */
+function netPauseNote() {
+  const M = NET.M; let s = 'The match does not stop while this is open: the others are still playing, and your hero stands still.'; if (!M) return s;
+  const q = []; for (let i = 0; i < M.seats; i++) { const h = G.humans[i], fd = i === M.me ? M.fd : M.fdOf[i]; if (!h || !h.isPlayer || (i !== M.me && M.gone[i]) || !(fd > 0)) continue; q.push((i === M.me ? 'you' : esc(h.name)) + ' <b>' + (fd / 1000).toFixed(2) + ' s</b>'); }
+  if (q.length > 1) s += ' From a press to its being done: ' + q.join(' · ') + '. Each player’s is made of that player’s own connection.';
+  return s;
+}
+/* A press in a networked match is done a moment later. Until it is, the pressed skill's button is ringed, so that the press is seen
+   to have been taken, and is not made a second time for want of an answer; and it is heard at once. NP[i]: skill i has been
+   pressed and not done yet (w: the turn of the frame it went into, once it has). */
+const NP = [null, null, null, null];
+function netPressed(i) { if (!NET.M || !G.net || !(i >= 0 && i < 4)) return; NP[i] = { w: -1, t: performance.now() }; snd('tick', 0.9); }
+function netPending(i) {
+  const q = NP[i], M = NET.M; if (!q) return false;
+  if (!M || M.out || !G.net || G.over || performance.now() - q.t > 2500) { NP[i] = null; return false; }
+  if (q.w < 0 && !G.net.out.some(a => a[0] === A_CAST && a[1] === i)) q.w = M.hi;       // (it has left for a frame: the one made last)
+  if (q.w >= 0 && (M.T > q.w || (M.T === q.w && M.stepIn > 0))) { NP[i] = null; return false; }
+  return true;
 }
 /* the match is over for this page (it ended, was left, or cannot go on): back to the menu, with the table open if it is still held */
 function netStop(msg, gone) {
-  const M = NET.M; NET.M = null; $('netWait').hidden = true; NET.waitShown = false; $('netPing').hidden = true; UI.last.np = ''; chatReset(); if (M && !G.over) NET.quitN = M.n; NET.ready = false; NET.note = msg || '';
+  const M = NET.M; NET.M = null; netFdKeep(); netMatchLeave(gone === 2); $('netWait').hidden = true; NET.waitShown = false; $('netPing').hidden = true; UI.last.np = ''; chatReset(); if (M && !G.over) NET.quitN = M.n; NET.ready = false; NET.note = msg || '';
   if (gone) netOff(gone === 2); else netSay();       // (2: the table's room has ended by itself, there is nothing left to say in it)
   netLobbySay(); if (UI.state === 'play') toMenu();
   if (msg || (NET.ok === 1 && NET.chan)) { $('mp').hidden = false; document.querySelectorAll('#mp .x').forEach(b => b.innerHTML = icon('x')); netRender(true); netLobbySay(); }
 }
-function netLeaveMatch() { const M = NET.M; if (!M) return; if (!G.over) NET.quitN = M.n; NET.M = null; $('netWait').hidden = true; NET.waitShown = false; $('netPing').hidden = true; UI.last.np = ''; chatReset(); NET.ready = false; netSay(); netLobbySay(); }       // (what it says from here on: that it has left that match)
+function netLeaveMatch() { const M = NET.M; if (!M) return; if (!G.over) NET.quitN = M.n; NET.M = null; netFdKeep(); netMatchLeave(); $('netWait').hidden = true; NET.waitShown = false; $('netPing').hidden = true; UI.last.np = ''; chatReset(); NET.ready = false; netSay(); netLobbySay(); }       // (what it says from here on: that it has left that match)
 function netOff(dead) {
-  for (const f of NET.off.splice(0)) try { f(); } catch (e) { /* gone already */ }
+  netMatchLeave(dead); for (const f of NET.off.splice(0)) try { f(); } catch (e) { /* gone already */ }
   const ch = NET.chan; NET.chan = null; NET.code = null; NET.P = []; NET.hs = 0; NET.go = null; NET.ready = false; NET.host = null; NET.M = null; NET.quitN = 0; netHashSet('');
   if (ch && !(dead && !ch.shared)) try { netPut(ch, { T: null }); if (!ch.shared) { const p = ch.leave(); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* gone already */ }
 }
@@ -306,11 +381,11 @@ function netRender(force) {
   else if (!NET.chan) {
     const T = NET.tables, oth = NET.here - 1;
     const down = NET.down ? `<p class="mpnote">The connection has dropped. Trying to get it back…</p>` : '';
-    h = `<div class="mpme"><label for="mpNick">Your name</label><input id="mpNick" maxlength="14" value="${esc(NET.nick)}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>` + note + down
+    h = `<div class="mpme"><label for="mpNick">Your name</label><input id="mpNick" maxlength="14" value="${esc(NET.nick)}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>` + note + netFdNote(site) + down
       + `<div><p class="eyebrow">Tables open now</p><div class="mptables">${T.length ? T.map(t => `<div class="mpt"><div><b>${esc(t.host)}’s table</b><span>${NET_MD[t.md]} · ${t.n} ${t.n === 1 ? 'player' : 'players'}${t.st ? ' · playing now' : ''}${t.ok ? '' : ' · another version of the page'}</span></div><button class="btn sm go" data-join="${t.code}"${t.ok ? '' : ' disabled'}>Join</button></div>`).join('') : `<p class="meta">${NET.look ? 'Looking for open tables…' : `None yet. Host one, and it shows here for everyone who has this page open and has pressed Friends (${oth <= 0 ? 'nobody else has the page open right now' : oth === 1 ? 'one other person has the page open right now' : oth + ' other people have the page open right now'}).`}</p>`}</div></div>`
       + (NET.web && T.some(t => !t.ok) ? `<p class="mpnote">A table here is on another copy of the page than yours: one of the two is older. <button class="btn sm" data-fresh>Get the newest page</button></p>` : '')
       + `<div class="row"><button class="btn go" data-host="team">Host a 5v5</button><button class="btn" data-host="duel">Host a 1v1</button></div>`
-      + `<p class="meta">In a 5v5 each player picks a side: all on one side is your team against bots, on both sides is friends against friends, and bots fill whatever places are left. A 1v1 is two players on the middle lane. ${NET.web ? 'Anyone who opens this page and presses Friends sees the open tables. To bring your friends straight to yours, send them the invite link you get at the table.' : 'Your friends need this page shared with them by name and to be signed in; a public link is not enough.' + (site ? ' On the open page nobody needs to sign in: ' + site + '.' : '')}</p>`
+      + `<p class="meta">In a 5v5 each player picks a side: all on one side is your team against bots, on both sides is friends against friends, and bots fill whatever places are left. A 1v1 is two players on the middle lane. ${NET.web ? 'Anyone who opens this page and presses Friends sees the open tables. To bring your friends straight to yours, send them the invite link you get at the table.' : 'Your friends need this page shared with them by name and to be signed in; a public link is not enough.' + (site ? ' On the open page nobody needs to sign in, and the players’ devices connect straight to each other where their networks allow, which makes for the least delay: ' + site + '.' : '')}</p>`
       + (NET.web ? `<div class="mpdir"><button class="chip plain" data-direct aria-pressed="${UI.direct !== false}">Direct lines: ${UI.direct !== false ? 'on' : 'off'}</button><span class="meta">Players at one table connect their devices straight to each other where they can, which is what makes a match quick. It lets those devices see each other’s network address. Off: everything goes through the relay, slower.</span></div>` : '');
   } else {
     const { S, out } = netSeats(), host = NET.P.find(p => p.peer === NET.host), duel = NET.cfg.md === 'duel', why = netCanStart(), hs = !!NET.hs;
@@ -323,7 +398,7 @@ function netRender(force) {
       const none = []; while (left.length > 5 - S[t].length) none.push(left.splice(left.indexOf(POS_SPARE.find(q => left.includes(q))), 1)[0]);
       return `<p class="meta mpdup">${dup.map(k => LANES[k].name).join(' and ')} taken more than once${none.length ? ': nobody takes the ' + none.map(k => LANES[k].name).join(' or the ') : ''}.</p>`; };
     const side = (t, nm) => `<div class="mptm ${t ? 'e' : 'a'}"><h3>${nm}</h3>${S[t].map(seat).join('')}${bots(t)}${twice(t)}</div>`;
-    h = `<div class="mphead"><div><b>${host ? esc(host.me ? 'Your table' : host.nm + '’s table') : 'Table'}</b><span>${NET_MD[NET.cfg.md]} · ${NET.web ? 'send your friends the link below' : 'your friends find it under Friends'}</span></div>${hs ? `<div class="chips" role="group" aria-label="Kind of match">${['team', 'duel'].map(k => `<button class="chip plain" data-md="${k}" aria-pressed="${NET.cfg.md === k}">${k === 'team' ? '5v5' : '1v1'}</button>`).join('')}</div>` : ''}</div>` + note + (NET.down ? `<p class="mpnote">The connection has dropped. Trying to get it back…</p>` : '')
+    h = `<div class="mphead"><div><b>${host ? esc(host.me ? 'Your table' : host.nm + '’s table') : 'Table'}</b><span>${NET_MD[NET.cfg.md]} · ${NET.web ? 'send your friends the link below' : 'your friends find it under Friends'}</span></div>${hs ? `<div class="chips" role="group" aria-label="Kind of match">${['team', 'duel'].map(k => `<button class="chip plain" data-md="${k}" aria-pressed="${NET.cfg.md === k}">${k === 'team' ? '5v5' : '1v1'}</button>`).join('')}</div>` : ''}</div>` + note + netFdNote(site) + (NET.down ? `<p class="mpnote">The connection has dropped. Trying to get it back…</p>` : '')
       + (NET.web ? `<div class="mplink"><span>Invite link</span><code id="mpLink">${esc(netLink(NET.code))}</code><button class="btn sm" data-copy>${NET.copied ? 'Copied' : 'Copy'}</button>${typeof navigator.share === 'function' ? '<button class="btn sm" data-share>Share</button>' : ''}</div>` : '')
       + `<div class="mpteams">${side(0, 'Blue')}${side(1, 'Red')}</div>`
       + (out.length ? `<p class="meta">Not seated: ${out.map(p => esc(netName(p)) + (p.ok ? '' : ' (another version of the page)')).join(', ')}. ${duel ? 'A 1v1 has one seat a side.' : 'A side has five seats.'}</p>` : '')
