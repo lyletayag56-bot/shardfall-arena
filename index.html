@@ -692,6 +692,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Halvar</dt><dd>Halvar, the Stormhorn Drover, is a fighter with two shapes. As a man he has <b>Echoes</b>: two echoes of himself for 8 seconds, who hit whatever he is fighting, can be hit and killed themselves, and look just like him to the other side (as they appear the three change places, so nobody can be sure which is him; to his own side they are paler and named Echo). <b>Stormknuckle</b> is a lunge that knocks back the first enemy it meets, and every echo near enough follows with a blow of its own. His ultimate, <b>Stormhorn</b>, makes him a great ram for 12 seconds: more health, armour and speed, blows that strike everyone in front of him, and three skills of the ram's own. <b>Headlong</b> is a charge that throws whoever is in the way into the air, <b>Thunderbleat</b> a bellow that hurts and slows everyone in front of him, and <b>Skybreaker</b>, once each time, a leap that stuns where it lands. The bar under his health shows how long he is the ram yet; his own two skills go on cooling meanwhile, and the ultimate's cooldown starts when he is a man again. His blood mends a little of the health he is missing all the time.</dd>
             <dt>Teleport</dt><dd>A battle spell for getting across the map. Press it and a map opens with every place you can arrive at marked: your side's turrets, your crystal and your minions. Choose one, stand still for 3 seconds, and you are beside it, running 60% faster for a moment. What you are coming to cannot be hurt until you are there, and both sides can see the light where you will arrive. Moving, or being stunned, taunted or thrown, breaks it off and gives back 30 seconds of its 75-second cooldown.</dd>
             <dt>Four more items</dt><dd><b>Squallsong</b> (Attack): attack speed, speed and crit; every few seconds a basic attack lets a squall loose that strikes its target and two more enemies near it with magic damage. <b>Dawnshard Blade</b> (Attack): Attack, attack speed and lifesteal; when a blow leaves you under 30% of your health you get a shield, armour, magic resist and speed for 3 seconds, once a minute. <b>Blade of Ruin</b> (Attack): the most Attack of any item, and a quarter more of it for 2 seconds whenever you hurt somebody who is under half their health. <b>Wellspring Charm</b> (Magic): Magic Power, health and 20% cooldown reduction; it gives back 15% of your mana every 10 seconds and lets cooldown reduction reach 45%.</dd>
+            <dt>Against healing and quick hands</dt><dd>Four items answer a side that heals, shields or attacks fast. Three of them <b>wither</b> a hero: for as long as it lasts, what heals it heals 40% less (skills, lifesteal, spell vamp, the Heal spell, and what it mends by itself) and its shields are 40% weaker. A withered hero has a crossed heart at the end of its bar, the bar itself is hatched, and its shield is drawn as what it is worth. <b>Hollowheart Bulwark</b> (Defense): Armor, Magic Resist and speed; enemy heroes inside the ring round you are withered, and you gain 8 Armor and Magic Resist for each of them, up to 40. <b>Sawtooth Glaive</b> (Attack): Attack and attack speed; a hero you damage is withered for 3 seconds, and you deal 8% more to heroes who carry more health from items than you. <b>Cinderbrand</b> (Magic): Magic Power, health and speed; the magic damage of your skills sets what it hurts alight for 3 seconds (1% of its max health a second), and a hero you damage is withered for 3 seconds. <b>Leaden Hauberk</b> (Defense): health and Armor; an enemy hero who damages you attacks 20% slower for 2 seconds and cannot attack as fast as he could, and when a blow leaves you under 30% of your health you regain 20% of it over 2 seconds, once a minute. You find the ones that suit your hero at the foot of the Armory's <b>For you</b>.</dd>
             <dt>Charge and Heave</dt><dd>Bram's Shield Rush no longer stops at the first hero. He runs the whole way, and every enemy in his path is hurt and pushed along in front of the shield to where the charge ends. For 4 seconds after it the skill button is lit: cast again to heave the shield up, and enemies in front of him are hurt and thrown into the air for 1 second. The second cast costs nothing. What cannot be moved (a steady hero, the Shardlord) is hurt but stays where it is.</dd>
             <dt>Chat</dt><dd>In a match with other players the speech bubble under the minimap opens the chat: pick <b>Team</b> or <b>All</b>, then tap a ready-made line or <b>Type…</b> your own (on a keyboard: Enter for the team, Shift+Enter for everyone). <b>Mute</b> hides what the others say.</dd>
             <dt>Friends</dt><dd><b>Friends</b> opens a table that everyone who has this page open can join from their own Friends list. Each player picks a side, a hero and says they are ready; the host starts. All on one side is your team against bots; on both sides is friends against friends; bots fill the empty places. Inside Claude everyone must be signed in and have the page shared with them by name; on the open web anyone with the page can join, and a table has an invite link to send. Your own hero answers the stick at once; skills and attacks land a moment after the press, on every screen at the same time. The match cannot be paused, and if someone looks away for more than a few seconds a bot plays on for them.</dd>
@@ -763,7 +764,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = 'f7a6c2fb';
+const SIM_ID = 'd72e5d54';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -899,6 +900,10 @@ const ITEMS = {
   dawnshard:   { name: 'Dawnshard Blade',  cat: 'Attack', cost: 1950, ad: 40, as: 20, ls: 10, ic: 'comet', c: '#ff9ab0', from: ['greatblade', 'bloodvial', 'lightdagger'] },
   ruinblade:   { name: 'Blade of Ruin',    cat: 'Attack', cost: 2950, ad: 120, ms: 12, ic: 'ruin', c: '#d0425a', from: ['greatblade', 'greatblade', 'edge'] },
   wellspring:  { name: 'Wellspring Charm', cat: 'Magic',  cost: 1850, ap: 50, hp: 250, cdr: 20, ic: 'charm', c: '#7fe0d0', from: ['wand', 'vitalstone', 'hourglass'] },
+  bulwark:     { name: 'Hollowheart Bulwark', cat: 'Defense', cost: 2000, armor: 40, mr: 40, ms: 12, ic: 'bulwark', c: '#b7a0e8', from: ['chainmail', 'runemantle'] },
+  glaive:      { name: 'Sawtooth Glaive',  cat: 'Attack', cost: 2000, ad: 55, as: 20, ic: 'glaive', c: '#e8848f', from: ['greatblade', 'lightdagger', 'edge'] },
+  cinderbrand: { name: 'Cinderbrand',      cat: 'Magic',  cost: 2050, ap: 65, hp: 300, ms: 12, ic: 'brand', c: '#ff9a4a', from: ['wand', 'vitalstone', 'tome'] },
+  hauberk:     { name: 'Leaden Hauberk',   cat: 'Defense', cost: 2100, hp: 900, armor: 40, ic: 'hauberk', c: '#a9b6c6', from: ['giantbelt', 'chainmail', 'vitalstone'] },
 };
 /* The four items of KIT_V 24. Squallsong: between SQUALL_CD0 and SQUALL_CD1 seconds from one squall to the next (STEP sooner for
    each basic attack), what a squall deals, how far from its target it reaches and how many it strikes. Dawnshard Blade (Last Stand):
@@ -912,6 +917,18 @@ function lastShield(h) { return 380 + 60 * h.level; }
 const RUIN_AT = 0.5, RUIN_K = 0.25, RUIN_T = 2;
 const WELL_T = 10, WELL_MP = 0.15, WELL_CAP = 0.45, CDR_CAP = 0.4;
 const GLASS_K = 0.3;       // Victor's Hourglass: the share of what is left of the ultimate's cooldown that a kill or an assist takes off
+/* The four items of KIT_V 27, which a side takes against healing, shields and quick hands. Withered: what mends a hero mends WITHER_K
+   as much and a shield on it is worth WITHER_K as much, for WITHER_T after a blow from the Sawtooth Glaive's or the Cinderbrand's
+   bearer, and for as long as it stands within WITHER_R of the Hollowheart Bulwark's (and WITHER_STAY after). Close Ranks: RANKS_DEF
+   armour and resist for each enemy hero that near, RANKS_MAX of them at the most. Topple: TOPPLE_K more damage to an enemy hero who
+   carries more health from items. Sear: SEAR_PCT of its max health a second for SEAR_T, every SEAR_TICK (SEAR_CAP a second at the
+   most to anything but a hero). Leaden Blows: LEAD_K of his attack speed, and of the fastest he may attack, for LEAD_T. Rally: left
+   under RALLY_AT of his health, RALLY_PCT of it back in RALLY_N parts over RALLY_T, once every RALLY_CD. */
+const WITHER_K = 0.6, WITHER_T = 3, WITHER_R = 500, WITHER_STAY = 1;
+const RANKS_DEF = 8, RANKS_MAX = 5, TOPPLE_K = 0.08;
+const SEAR_PCT = 0.01, SEAR_T = 3, SEAR_TICK = 0.5, SEAR_CAP = 60;
+const LEAD_K = 0.8, LEAD_T = 2, RALLY_AT = 0.3, RALLY_PCT = 0.2, RALLY_T = 2, RALLY_N = 4, RALLY_CD = 60;
+const WITHER_TXT = `what heals it heals ${Math.round((1 - WITHER_K) * 100)}% less and its shields are ${Math.round((1 - WITHER_K) * 100)}% weaker`;
 for (const k in ITEMS) { const it = ITEMS[k]; if (it.from) { it.fee = it.cost - it.from.reduce((s, c) => s + ITEMS[c].cost, 0); for (const c of it.from) (ITEMS[c].into || (ITEMS[c].into = [])).includes(k) || ITEMS[c].into.push(k); } }
 const ITEM_PASSIVE = {
   reaver: 'Critical hits deal 220% damage instead of 185%.',
@@ -932,6 +949,10 @@ const ITEM_PASSIVE = {
   dawnshard: `Last Stand: when a blow leaves you under ${Math.round(LAST_AT * 100)}% of your health you gain a shield of 380 (+60 per level), ${LAST_DEF} Armor and Magic Resist and ${Math.round((LAST_MS - 1) * 100)}% Move Speed for ${LAST_T}s. ${LAST_CD}s cooldown.`,
   ruinblade: `Ruin: damaging an enemy who is under ${Math.round(RUIN_AT * 100)}% of their health gives you ${Math.round(RUIN_K * 100)}% more Attack for ${RUIN_T}s. A basic attack that sets it off already strikes with it.`,
   wellspring: `Wellspring: every ${WELL_T}s you regain ${Math.round(WELL_MP * 100)}% of your max mana, and your Cooldown Reduction can reach ${Math.round(WELL_CAP * 100)}% instead of ${Math.round(CDR_CAP * 100)}%.`,
+  bulwark: `Hollow: an enemy hero inside the ring round you is withered: ${WITHER_TXT}, until ${WITHER_STAY}s after it has left the ring. Close Ranks: +${RANKS_DEF} Armor and Magic Resist for each enemy hero in the ring, up to +${RANKS_DEF * RANKS_MAX}.`,
+  glaive: `Sawtooth: a hero you damage is withered for ${WITHER_T}s: ${WITHER_TXT}. Topple: ${Math.round(TOPPLE_K * 100)}% more damage to enemy heroes who carry more health from items than you do.`,
+  cinderbrand: `Sear: the magic damage of your skills sets what it hurts alight for ${SEAR_T}s: ${SEAR_PCT * 100}% of its max health as magic damage every second (${SEAR_CAP} a second at the most to anything but a hero). A hero you damage is withered for ${WITHER_T}s: ${WITHER_TXT}.`,
+  hauberk: `Leaden Blows: an enemy hero who damages you attacks ${Math.round((1 - LEAD_K) * 100)}% slower for ${LEAD_T}s, and the fastest he can attack is ${Math.round((1 - LEAD_K) * 100)}% lower. Rally: when a blow leaves you under ${Math.round(RALLY_AT * 100)}% of your health you regain ${Math.round(RALLY_PCT * 100)}% of your max health over ${RALLY_T}s. ${RALLY_CD}s cooldown.`,
 };
 for (const k in ITEM_PASSIVE) ITEMS[k].p = ITEM_PASSIVE[k];
 /* An item with `act` is pressed, not just carried: it gets a button of its own beside the skills, and a cooldown that no stat
@@ -1954,7 +1975,7 @@ const PASSIVES = {
     basic(h, t, ctx) { if (h.camo) camoOff(h); if (ctx.ls) { h.pv.arm = false; h.pv.shot = G.t; ctx.type = 'true'; ctx.amt *= LETHAL_K; if (t.kind !== 'hero') ctx.amt *= LETHAL_PVE; ctx.big = true; ctx.focus = ENERGY_HIT * 2; } else ctx.focus = ENERGY_HIT; } },
   halvar: { name: 'Ramsblood', ic: 'ram', c: '#b9a8ff',
     desc: `Every second he mends ${RAM_REGEN * 100}% of the health he is missing, twice that as the Stormhorn. As the Stormhorn his basic attacks also strike everyone else in front of him, for ${Math.round(BEAST_CLEAVE * 100)}% of the blow.`,
-    tick(h, dt) { if (h.form && G.t >= h.pv.bt) beastOff(h); h.hp = Math.min(h.maxHp, h.hp + (h.maxHp - h.hp) * RAM_REGEN * (h.form ? 2 : 1) * dt); },
+    tick(h, dt) { if (h.form && G.t >= h.pv.bt) beastOff(h); h.hp = Math.min(h.maxHp, h.hp + (h.maxHp - h.hp) * RAM_REGEN * (h.form ? 2 : 1) * dt * (hasBuff(h, 'wither') ? WITHER_K : 1)); },       // (withered: it mends him the less, as everything does)
     basic(h, t, ctx) { if (h.form) ctx.after = (tgt, amt) => { for (const e of enemiesInCone(h.team, h.x, h.y, h.range + 110, h.face, BEAST_ARC)) if (e !== tgt) dmg(h, e, amt * BEAST_CLEAVE, 'phys', { n: 'Stormhorn', ic: 'ram' }); fx('cleave', h.x, h.y, { id: h.id, ang: h.face }); }; } },
   odile: { name: 'Second Image', ic: 'twin', c: '#ff8fc0', stacks: 3,
     desc: `Every fourth basic attack her reflection strikes with her: a second blow a moment later for ${Math.round(TWIN_K * 100)}% of the damage, with whatever rides on her blows. The count is lost ${TWIN_HOLD}s after her last attack. Each basic attack also takes 1s off Glasswalk's cooldown.`,
@@ -2653,9 +2674,9 @@ function recalcItems(h) {
 }
 function recalc(h) {
   const b = h.def.base, l = h.level - 1, it = h.itemStats;
-  let ad = 0, adP = 0, ap = 0, as = 0, armor = 0, mr = 0, ls = 0, range = 0, cdr = 0, slowMul = 1, haste = 0, noSlow = false, mpR = 0, asK = 1, asCap = 2.5;       // (asK, asCap: Inspire's)
+  let ad = 0, adP = 0, ap = 0, as = 0, armor = 0, mr = 0, ls = 0, range = 0, cdr = 0, slowMul = 1, haste = 0, noSlow = false, mpR = 0, asK = 1, asCap = 2.5, asCapK = 1;       // (asK, asCap: Inspire's; asCapK: the Leaden Hauberk's)
   for (const f of h.buffs) {
-    if (f.asMul) { asK *= f.asMul; if (f.asCap > asCap) asCap = f.asCap; }
+    if (f.asMul) { asK *= f.asMul; if (f.asCap > asCap) asCap = f.asCap; if (f.asCapK) asCapK *= f.asCapK; }
     if (f.ad) ad += f.ad; if (f.adP) adP += f.adP; if (f.ap) ap += f.ap; if (f.as) as += f.as; if (f.armor) armor += f.armor; if (f.mr) mr += f.mr;
     if (f.ls) ls += f.ls; if (f.range) range += f.range; if (f.cdr) cdr += f.cdr; if (f.mpR) mpR += f.mpR;
     if (f.msMul) { if (f.msMul < 1) slowMul = Math.min(slowMul, f.msMul); else haste += f.msMul - 1; }
@@ -2670,7 +2691,7 @@ function recalc(h) {
   h.armor = b.armor + b.armorG * l + (it.armor || 0) + armor + (fm0 ? fm0.tough : 0);
   h.mr = b.mr + b.mrG * l + (it.mr || 0) + mr + (fm0 ? fm0.tough : 0);
   const fm = h.form && h.def.forms ? h.def.forms : null;       // the second form fights hand to hand
-  h.asp = Math.min(asCap, b.as * (1 + (b.asG * l + (it.as || 0) + as + (fm ? fm.as : 0)) / 100) * asK);
+  h.asp = Math.min(asCap * asCapK, b.as * (1 + (b.asG * l + (it.as || 0) + as + (fm ? fm.as : 0)) / 100) * asK);
   h.range = (fm ? fm.range : b.range) + range + (h.def.lethal && lethalReady(h) ? LETHAL_RANGE : 0); h.melee = fm ? true : !!h.def.melee;
   h.crit = (it.crit || 0) / 100 + (h.def.lethal && h.sk ? SNIPE_CRIT * h.sk[2] : 0); h.critDmg = h.has.reaver ? 2.2 : 1.85; h.ls = ((it.ls || 0) + ls) / 100; h.sv = (it.sv || 0) / 100;
   h.cdr = Math.min(h.has.wellspring ? WELL_CAP : CDR_CAP, ((it.cdr || 0) + cdr) / 100);
@@ -2874,15 +2895,38 @@ function taunt(u, by, dur, pierce) {
   fx('taunt', u.x, u.y, { id: u.id, by: by.id, dur: u.tauntT }); return true;
 }
 function shield(u, amt, dur) { u.shields.push({ v: amt, t: dur }); }
+/* Withered (KIT_V 27): for t seconds what mends this hero mends WITHER_K as much (heal, and what he mends by himself), and a shield
+   on him is worth WITHER_K as much (dmg). One state whatever brought it on: the longest of them holds. */
+function wither(u, t) {
+  if (u.kind !== 'hero' || u.dead || u.locked) return;
+  const b = hasBuff(u, 'wither'); if (b) { if (b.t < t) b.t = t; return; }
+  addBuff(u, { k: 'wither', t }); fx('wither', u.x, u.y, { id: u.id });
+}
+/* Alight (the Cinderbrand's Sear): SEAR_PCT of its max health a second, a part of it every SEAR_TICK, for SEAR_T from the last time
+   it was set alight. Like a sting it is the hurt of something left in the target: it makes no fight of it (dmg, f.dot). */
+function sear(h, e) {
+  if (e.dead || e.kind === 'turret' || e.kind === 'crystal') return;
+  const s = e.sear && e.sear.until > G.t ? e.sear : null;
+  e.sear = { until: G.t + SEAR_T, next: s ? s.next : G.t + SEAR_TICK, by: h.id };
+}
+function searTick(u) {       // (called for every unit that is alight, every step)
+  const s = u.sear; if (u.dead) { u.sear = null; return; }
+  if (G.t >= s.next) {
+    s.next += SEAR_TICK; const h = unitById(s.by);
+    if (h) { let a = u.maxHp * SEAR_PCT; if (u.kind !== 'hero' && a > SEAR_CAP) a = SEAR_CAP; dmg(h, u, a * SEAR_TICK, 'magic', { dot: true, noVamp: true, n: ITEMS.cinderbrand.name, ic: ITEMS.cinderbrand.ic }); }
+  }
+  if (u.sear === s && (u.dead || G.t >= s.until)) u.sear = null;
+}
 function shieldOf(u) { let s = 0; for (const x of u.shields) s += x.v; return s; }
 function heal(src, u, amt) {
   if (u.dead) return 0;
   const hp = src && src.kind === 'hero' ? src.def.passive : null;
   if (hp && hp.healMul) amt *= hp.healMul(src, u);
+  const wk = u.kind === 'hero' && hasBuff(u, 'wither') ? 1 : 0; if (wk) amt *= WITHER_K;       // withered
   const a = Math.min(amt, u.maxHp - u.hp); u.hp += a;
   if (hp && hp.healed && a > 0) hp.healed(src, u);
   if (src && src.kind === 'hero' && src !== u) src.stats.heal += a; else if (src && src.kind === 'hero') src.stats.heal += a * 0.5;
-  if (a > 8) fx('heal', u.x, u.y, { v: a, tgt: u.id, src: src ? src.id : 0 });
+  if (a > 8) fx('heal', u.x, u.y, wk ? { v: a, tgt: u.id, src: src ? src.id : 0, w: 1 } : { v: a, tgt: u.id, src: src ? src.id : 0 });
   return a;
 }
 
@@ -2906,6 +2950,7 @@ function dmg(src, tgt, amt, type, f) {
     if (src.kind === 'hero') {
       const pv = src.def.passive; if (pv && pv.dmgMul) a *= pv.dmgMul(src, tgt, f);
       if (src.has.giantslayer && tgt.maxHp > src.maxHp) a *= 1.1;
+      if (tgt.kind === 'hero' && src.team !== tgt.team && (src.has.glaive || src.has.cinderbrand)) { if (src.has.glaive && (tgt.itemStats.hp || 0) > (src.itemStats.hp || 0)) a *= 1 + TOPPLE_K; if (a > 0) wither(tgt, WITHER_T); }       // Sawtooth Glaive, Cinderbrand
       if (f.skill && src.has.stormorb && tgt.hp > tgt.maxHp * 0.7) a *= 1.1;
       if (src.has.ruinblade && !structure && tgt.hp < tgt.maxHp * RUIN_AT) { const rb = hasBuff(src, 'ruin'); if (!rb) { if (f.basic && type === 'phys') a *= 1 + RUIN_K; fx('ruin', src.x, src.y, { id: src.id }); } addBuff(src, { k: 'ruin', t: RUIN_T, adP: RUIN_K }); }       // Blade of Ruin (the blow that wakes it is already the stronger for it, if it is a basic attack)
     }
@@ -2913,7 +2958,10 @@ function dmg(src, tgt, amt, type, f) {
   if (G.duel && structure) a *= duelRush();
   if (tgt.med && type !== 'true') a *= 1 - (src && (src.kind === 'turret' || src.kind === 'crystal') ? AN_DR_T : AN_DR);       // Odile on her knees (Anneal)
   let left = a;
-  if (tgt.shields.length) { for (const s of tgt.shields) { const use = Math.min(s.v, left); s.v -= use; left -= use; if (left <= 0) break; } }
+  if (tgt.shields.length) {
+    if (tgt.kind === 'hero' && hasBuff(tgt, 'wither')) { for (const s of tgt.shields) { const use = Math.min(s.v * WITHER_K, left); s.v -= use / WITHER_K; left -= use; if (left <= 0) break; } }       // withered: a shield is worth WITHER_K as much
+    else for (const s of tgt.shields) { const use = Math.min(s.v, left); s.v -= use; left -= use; if (left <= 0) break; }
+  }
   if (tgt.kind === 'hero' && left >= tgt.hp && tgt.has.bastion && tgt.reviveCd <= G.t) {
     tgt.hp = 1; tgt.reviveT = 2; tgt.reviveCd = G.t + 150; tgt.locked = true; tgt.buffs = tgt.buffs.filter(b => b.k === 'azure' || b.k === 'crimson'); tgt.stunT = tgt.rootT = 0; tgt.tauntT = 0; tgt.tauntBy = null; tgt.dash = tgt.leap = tgt.disp = tgt.air = null; tgt.z = 0; tgt.windT = 0; tgt.atkTarget = null; tgt.recallT = 0; tgt.mvx = tgt.mvy = 0;
     fx('revive', tgt.x, tgt.y, { id: tgt.id }); sfx('ult', tgt.x, tgt.y); ev({ t: 'revive', id: tgt.id });
@@ -2925,6 +2973,7 @@ function dmg(src, tgt, amt, type, f) {
   tgt.hp -= left; if (!f.dot || tgt.dummy) tgt.lastDmgT = G.t; tgt.flash = 0.12; if (tgt.camo && a > 0) camoOff(tgt);       // (f.dot: the hurt of something left in the target a while ago, a sting. It does not make a fight of it: it holds up no recall, shows nobody, draws no turret)
   if (tgt.kind === 'hero' && a > 0) logHit(src, tgt, a, a - left, type, f);
   if (tgt.kind === 'hero' && tgt.has.dawnshard && tgt.hp > 0 && tgt.hp < tgt.maxHp * LAST_AT && !(tgt.lastCd > G.t)) { tgt.lastCd = G.t + LAST_CD; shield(tgt, lastShield(tgt), LAST_T); addBuff(tgt, { k: 'laststand', t: LAST_T, armor: LAST_DEF, mr: LAST_DEF, msMul: LAST_MS }); fx('laststand', tgt.x, tgt.y, { id: tgt.id, dur: LAST_T }); sfx('guard', tgt.x, tgt.y); }       // Dawnshard Blade
+  if (tgt.kind === 'hero' && tgt.has.hauberk && tgt.hp > 0 && tgt.hp < tgt.maxHp * RALLY_AT && !(tgt.rallyCd > G.t)) { tgt.rallyCd = G.t + RALLY_CD; tgt.rally = { n: RALLY_N, acc: RALLY_T / RALLY_N }; fx('rally', tgt.x, tgt.y, { id: tgt.id, dur: RALLY_T }); sfx('guard', tgt.x, tgt.y); }       // Leaden Hauberk (Rally: tickHero)
   if (src && src.kind === 'clone' && !src.owner.dead) { const o = src.owner; o.lastCombatT = G.t; tgt.lastHeroHit = o; tgt.lastHeroHitT = G.t; if (tgt.kind === 'hero') { tgt.dmgLog[o.id] = G.t; o.stats.dmgHero += a; } else if (structure) o.stats.dmgTurret += a; }       // (what an echo does is put down to whoever it is an echo of)
   if (src && src.kind === 'hero') {
     if (!f.dot) { src.lastCombatT = G.t; src.revealT = G.t + 1.2; tgt.lastHeroHit = src; tgt.lastHeroHitT = G.t; }       // (nor does it count as the last blow of a hero's for whoever finishes the target off: only its own kill is its own)
@@ -2939,11 +2988,12 @@ function dmg(src, tgt, amt, type, f) {
   if (src && src.kind === 'hero' && !f.reflect) {
     const pv = src.def.passive;
     if (pv && pv.dealt) pv.dealt(src, tgt, a, f);
-    if (f.skill) { if (pv && pv.hit) pv.hit(src, tgt, a); if (src.has.frostdiadem && tgt.hp > 0) slow(tgt, 0.2, 1.5); }
+    if (f.skill) { if (pv && pv.hit) pv.hit(src, tgt, a); if (src.has.frostdiadem && tgt.hp > 0) slow(tgt, 0.2, 1.5); if (src.has.cinderbrand && type === 'magic' && a > 0 && tgt.hp > 0 && src.team !== tgt.team) sear(src, tgt); }
     if (tgt.kind === 'hero') {
       const tp = tgt.def.passive; if (tp && tp.hurt) tp.hurt(tgt, src, a, f);
       if (f.skill && tgt.has.spellward && tgt.wardCd <= G.t && tgt.hp > 0) { tgt.wardCd = G.t + 18; shield(tgt, 250 + 0.1 * tgt.maxHp, 3); fx('ring', tgt.x, tgt.y, { c: '#7ad0c4', r: 110 }); }
       if (f.basic && tgt.has.ironbark && tgt.hp > 0 && !src.dead) dmg(tgt, src, amt * 0.2, 'magic', { reflect: true, noVamp: true });
+      if (tgt.has.hauberk && a > 0 && src.team !== tgt.team && !src.dead) { if (!hasBuff(src, 'leaden')) fx('leaden', src.x, src.y, { id: src.id }); addBuff(src, { k: 'leaden', t: LEAD_T, asMul: LEAD_K, asCapK: LEAD_K }); }       // Leaden Hauberk
     }
   }
   if (tgt.kind === 'monster' && src && src.team !== NEUTRAL) { if (!tgt.aggro || tgt.aggro.dead || src.kind === 'hero') tgt.aggro = src; tgt.calmT = 0; }
@@ -3008,7 +3058,7 @@ function heroDeath(u, kh, src) {
   if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
   u.buffs = []; u.shields = []; u.stunT = u.rootT = 0; u.tauntT = 0; u.tauntBy = null; u.dash = u.leap = u.disp = u.air = null; u.recallT = 0; u.windT = 0; u.atkTarget = null; u.mvx = u.mvy = 0; u.z = 0;
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
-  u.re = [null, null, null]; u.mend = null; u.om = null; endFlurry(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
+  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; endFlurry(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
   const E = 1 - u.team; G.kills[E]++;
   const assists = [];
   for (const h of G.heroes) if (h.team === E && h !== kh && G.t - (u.dmgLog[h.id] || -99) < 10) assists.push(h);
@@ -3517,6 +3567,7 @@ function tickCommon(u, dt) {
   if (u.flash > 0) u.flash -= dt; if (u.atkAnim > 0) u.atkAnim -= dt * 3 * Math.max(1, u.asp);
   if (u.shields.length) { for (const s of u.shields) { if (s.pool) s.t = s.by.dead ? 0 : s.until - G.t; else s.t -= dt; } u.shields = u.shields.filter(s => s.t > 0 && s.v > 0.5); }       // (pool: a shield shared by several, in each one's list: it keeps its own time, and goes with whoever raised it)
   if (u.sg) stingTick(u);
+  if (u.sear) searTick(u);
   if (u.buffs.length) { let ch = false; for (const b of u.buffs) { b.t -= dt; if (b.sh && !(b.sh.v > 0.5 && b.sh.t > 0)) b.t = 0; if (b.t <= 0) ch = true; } if (ch) u.buffs = u.buffs.filter(b => b.t > 0); }       // sh: gone with the shield it came with
   if (u.kind !== 'hero' && u.msBase) { let m = 1; for (const b of u.buffs) if (b.msMul && b.msMul < m) m = b.msMul; u.ms = u.msBase * m; }
   if (u.disp) {
@@ -3787,10 +3838,16 @@ function tickHero(h, dt) {
   }
   if (h.castAnim > 0) h.castAnim -= dt; if (h.castLock > 0) h.castLock -= dt;
   if (h.mend) { const m = h.mend; m.acc -= dt; if (m.acc <= 0) { m.acc += MEND.dur / MEND.n; heal(h, h, h.maxHp * MEND.pct / MEND.n); const mp = Math.min(h.maxMp - h.mp, h.maxMp * MEND.mp / MEND.n); if (mp > 0.5) { h.mp += mp; fx('mana', h.x, h.y, { v: mp, tgt: h.id }); } if (--m.n <= 0) h.mend = null; } }
+  if (h.rally) { const r = h.rally; r.acc -= dt; if (r.acc <= 0) { r.acc += RALLY_T / RALLY_N; heal(h, h, h.maxHp * RALLY_PCT / RALLY_N); if (--r.n <= 0) h.rally = null; } }       // Leaden Hauberk
+  if (h.has.bulwark && !h.away) {       // Hollowheart Bulwark: enemy heroes near him are withered, and he is the harder to hurt for each of them
+    let n = 0; for (const e of G.heroes) { if (e.team === h.team || e.dead || e.locked || e.away === true) continue; if (hyp(e.x - h.x, e.y - h.y) <= WITHER_R + e.r * 0.6) { n++; wither(e, WITHER_STAY); } }
+    if (n > 0) { const d = RANKS_DEF * Math.min(n, RANKS_MAX); addBuff(h, { k: 'ranks', t: 0.25, armor: d, mr: d, n }); }
+  }
   // regen & fountain
   const sp = MAP.spawn[h.team], dsp = hyp(h.x - sp.x, h.y - sp.y);
   const ooc = G.t - h.lastCombatT > 5 ? 2.2 : 1;
-  h.hp = Math.min(h.maxHp, h.hp + (h.hpRegen * ooc + (h.has.titan && ooc > 1 ? h.maxHp * 0.015 : 0)) * dt); h.mp = Math.min(h.maxMp, h.mp + h.mpRegen * ooc * dt);
+  { let rg = h.hpRegen * ooc + (h.has.titan && ooc > 1 ? h.maxHp * 0.015 : 0); if (hasBuff(h, 'wither')) rg *= WITHER_K; h.hp = Math.min(h.maxHp, h.hp + rg * dt); }       // (withered: what he mends by himself too)
+  h.mp = Math.min(h.maxMp, h.mp + h.mpRegen * ooc * dt);
   if (dsp < 430) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.16 * dt); h.mp = Math.min(h.maxMp, h.mp + h.maxMp * 0.16 * dt); }
   const es = MAP.spawn[1 - h.team];
   if (hyp(h.x - es.x, h.y - es.y) < 520) { h.fountT = (h.fountT || 0) + dt; if (h.fountT > 0.25) { h.fountT = 0; dmg(G.crystals[1 - h.team], h, h.maxHp * 0.06, 'true', {}); if (h.dead) return; } }
@@ -4004,11 +4061,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 26, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 27, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and the two after it, whose recordings say which state of the skills they were played by
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and the two after it, whose recordings say which state of the skills they were played by
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -8385,7 +8442,7 @@ function ingestFx() {
       if (mid < 0 || (e.src !== mid && e.tgt !== mid) || e.v < 1) continue;
       text3(x, 1.9, z, String(Math.round(e.v)), e.tgt === mid ? '#ff7a6a' : e.crit ? '#ffd76a' : e.type === 'magic' ? '#c9a4ff' : e.type === 'true' ? '#ffffff' : '#ffe9d6', e.crit); continue;
     }
-    if (e.k === 'heal') { if (nearCam(e.x, e.y, 0)) for (let i = 0; i < 5; i++) FX.add.emit(x + (Math.random() - .5) * 0.7, 0.3 + Math.random() * 0.8, z + (Math.random() - .5) * 0.7, 0, 1.3, 0, 0.7, 0.16, 0.04, '#7dff9a', 0.9, -0.5, 0); if (e.tgt === mid && e.v > 15) text3(x, 2.1, z, '+' + Math.round(e.v), '#7dff9a', false, 0.9); continue; }
+    if (e.k === 'heal') { if (nearCam(e.x, e.y, 0)) for (let i = 0; i < 5; i++) FX.add.emit(x + (Math.random() - .5) * 0.7, 0.3 + Math.random() * 0.8, z + (Math.random() - .5) * 0.7, 0, 1.3, 0, 0.7, 0.16, 0.04, '#7dff9a', 0.9, -0.5, 0); if (e.tgt === mid && e.v > 15) text3(x, 2.1, z, '+' + Math.round(e.v), e.w ? WITHER_C : '#7dff9a', false, 0.9); continue; }       // (w: a heal that was cut, on a withered hero)
     if (e.k === 'mana') { if (nearCam(e.x, e.y, 0)) for (let i = 0; i < 4; i++) FX.add.emit(x + (Math.random() - .5) * 0.7, 0.3 + Math.random() * 0.8, z + (Math.random() - .5) * 0.7, 0, 1.3, 0, 0.7, 0.15, 0.04, '#6fb7ff', 0.9, -0.5, 0); if (e.tgt === mid && e.v > 8) text3(x + 0.55, 1.75, z, '+' + Math.round(e.v), '#6fb7ff', false, 0.85); continue; }
     if (e.k === 'gold') { if (e.id === mid) { text3(x, e.plate ? 3.5 : 1.3, z, '+' + e.v + 'g', '#f2c14e', false, 1.0); sparks(x, e.plate ? 2.0 : 0.6, z + (e.plate ? 0.55 : 0), 6, '#ffd76a', 1.6, 0.14, 0.6, 1.6, 7); } continue; }
     if (e.k === 'glass') { if (nearCam(e.x, e.y, 300)) { ring3(x, z, 0.3, 1.7, 0.45, '#ffd76a', 0.9, true); sparks(x, 1.5, z, 9, '#ffe9a8', 1.8, 0.12, 0.6, 1.3, 5); } if (e.id === mid) text3(x, 3.2, z, 'ULTIMATE −' + (e.v >= 9.5 ? Math.round(e.v) : +e.v.toFixed(1)) + 's', '#ffd76a', false, 1.3); continue; }       // Victor's Hourglass turns: for its bearer, how many seconds it took off
@@ -8430,6 +8487,11 @@ function ingestFx() {
         for (const id of e.ids) { const q = V.views.get(id), u = q && q.u; if (!u) continue; const ux = u.x * S3, uz = u.y * S3; if (Math.hypot(ux - x, uz - z) > 0.05) bolt3(x, 1.1, z, ux, 1.0, uz, sc, 0.05, 0.2, 0.18, 5); flash3(ux, 1.0, uz, e.crit ? 1.9 : 1.2, 0.16, sc); sparks(ux, 1.0, uz, 5, '#e8fff8', 3, 0.12, 0.3, 1); } break; }
       case 'laststand': { const lc = ITEMS.dawnshard.c, h = heroById(e.id); ring3(x, z, 0.4, 1.8, 0.4, lc, 0.9); pillar3(x, z, 0.9, 2.6, 0.5, lc, 0.5); flash3(x, 1.1, z, 2.6, 0.24, '#ffd0dc'); if (h && h === V.me) text3(x, 3.0, z, 'LAST STAND', '#ffc2d0', false, 1.1); break; }
       case 'ruin': ring3(x, z, 1.3, 0.3, 0.3, ITEMS.ruinblade.c, 0.8, true, 0.1); flash3(x, 1.2, z, 1.6, 0.2, '#ff5d7a'); break;
+      case 'wither': { const wh = heroById(e.id); if (!wh || !seen(wh) || !nearCam(e.x, e.y, 0)) break; ring3(x, z, 0.95, 0.35, 0.32, WITHER_C, 0.6, true, 0.08);       // a hero is withered (the items of KIT_V 27): its life drawn down out of it
+        for (let i = 0; i < 7; i++) FX.add.emit(x + (Math.random() - .5) * 0.8, 1.4 + Math.random() * 0.7, z + (Math.random() - .5) * 0.8, 0, -1.2, 0, 0.6, 0.16, 0.03, WITHER_C, 0.85, 0, 0);
+        if (e.id === mid) text3(x, 2.9, z, 'WITHERED', WITHER_C, false, 1.0); break; }
+      case 'leaden': { const lc = ITEMS.hauberk.c; ring3(x, z, 0.3, 1.0, 0.28, lc, 0.7, true); for (let i = 0; i < 5; i++) FX.add.emit(x + (Math.random() - .5) * 0.6, 1.2 + Math.random() * 0.3, z + (Math.random() - .5) * 0.6, 0, -2.4, 0, 0.45, 0.12, 0.07, lc, 0.9, 0, 0); if (e.id === mid) text3(x, 2.9, z, 'LEADEN HANDS', '#d5deea', false, 1.0); break; }       // the Leaden Hauberk has made somebody's hands heavy
+      case 'rally': { const rc = '#8dffb0', h = heroById(e.id); if (!h || !seen(h)) break; ring3(x, z, 0.3, 1.6, 0.45, rc, 0.8); pillar3(x, z, 0.8, 2.4, 0.6, rc, 0.4); sparks(x, 0.4, z, 8, '#eafff0', 2.2, 0.12, 0.5, 1.8); if (h && h === V.me) text3(x, 3.0, z, 'RALLY', rc, false, 1.1); break; }       // its bearer rallies
       case 'tpin': { const tc = SPELLS.teleport.c; pillar3(x, z, 1.1, 6, 0.5, tc, 0.8); ring3(x, z, 0.3, 2.2, 0.4, tc, 0.9); flash3(x, 1.2, z, 3.5, 0.26, '#ffffff'); sparks(x, 1.0, z, 14, tc, 4, 0.15, 0.5, 1.6, 2); if (nearCam(e.x0, e.y0, 300)) { ring3(e.x0 * S3, e.y0 * S3, 1.4, 0.2, 0.35, tc, 0.6, true); smoke(e.x0 * S3, 0.4, e.y0 * S3, 6, '#d8d0f0', 0.8, 0.5, 0.6); } break; }
       case 'tpx': { const h = heroById(e.id); ring3(x, z, 1.0, 0.2, 0.25, '#ffffff', 0.5, true); smoke(x, 0.4, z, 5, '#d8d0f0', 0.7, 0.4, 0.5); if (h && h === V.me) text3(x, 3.0, z, 'BROKEN OFF', '#d8d0f0', false, 1.0); break; }
       case 'snipe': break;
@@ -8867,6 +8929,9 @@ function moodExtras(v, u, ps, t, dt, ux, uz) {
   }
   if (Math.random() < dt * (m ? 11 : 5)) { const a = Math.random() * TAU, r = m ? 0.75 : 0.5, w = m ? 3.2 : 0.7; FX.add.emit(ux + Math.cos(a) * r, 0.7 + Math.random() * 0.9, uz + Math.sin(a) * r, -Math.sin(a) * w, m ? (Math.random() - .5) * 1.2 : 0.35, Math.cos(a) * w, m ? 0.3 : 0.8, 0.09, 0.02, c, 0.9, 0, m ? 1 : 0.2); }
 }
+const WITHER_C = '#b9a6ee';       // the colour of a withered hero's mark, and of everything that shows it
+/* Alight (the Cinderbrand's Sear): embers off whatever burns, hero or not. */
+function searExtras(v, u, dt) { if (Math.random() < dt * (u.kind === 'hero' ? 16 : 9)) { const ux = u.x * S3, uz = u.y * S3, top = (v.top || 1.6) * 0.75; FX.add.emit(ux + (Math.random() - .5) * 0.6, 0.3 + Math.random() * top, uz + (Math.random() - .5) * 0.6, (Math.random() - .5) * 0.5, 1.4 + Math.random(), (Math.random() - .5) * 0.5, 0.5, 0.15, 0.02, Math.random() < 0.3 ? '#ffe28a' : ITEMS.cinderbrand.c, 0.95, 0, 0.6); } }
 function heroExtras(v, u, t, dt) {
   let aura = null; const ux = u.x * S3, uz = u.y * S3, skn = SKINS[u.key][u.skin], ps = u.def.passive;
   if (ps && ps.moods) moodExtras(v, u, ps, t, dt, ux, uz);
@@ -8884,6 +8949,12 @@ function heroExtras(v, u, t, dt) {
   if (pz && Math.random() < dt * 30) { const a = t * 7 + Math.random() * 0.9, q = Math.random() < 0.5 ? 0 : Math.PI; FX.add.emit(ux + Math.cos(a + q) * 0.62, 0.15 + Math.random() * 0.5, uz + Math.sin(a + q) * 0.62, -Math.sin(a + q) * 2.4, 2.2, Math.cos(a + q) * 2.4, 0.5, 0.13, 0.02, Math.random() < 0.3 ? '#ffffff' : bc, 0.9, 0, 0.8); }       // leaves on the wind round a steadied hunter
   const im = immuneOf(u);
   if (im || v.tw) totemShell(v, u, im, t, dt, ux, uz);
+  if (hasBuff(u, 'wither') && Math.random() < dt * 9) FX.add.emit(ux + (Math.random() - .5) * 0.7, 1.2 + Math.random() * 0.9, uz + (Math.random() - .5) * 0.7, 0, -0.9, 0, 0.7, 0.13, 0.03, WITHER_C, 0.8, 0, 0);       // withered: its life sinking out of it
+  if (hasBuff(u, 'leaden') && Math.random() < dt * 7) FX.add.emit(ux + (Math.random() - .5) * 0.6, 1.0 + Math.random() * 0.4, uz + (Math.random() - .5) * 0.6, 0, -2.2, 0, 0.45, 0.1, 0.06, ITEMS.hauberk.c, 0.9, 0, 0);       // leaden hands
+  if (u.has.bulwark || v.hollowM) {       // the Hollowheart Bulwark: how far it reaches, on the ground round its bearer
+    const m = lazyFx(v, 'hollowM', () => { const q = new THREE.Mesh(FG.ringThin, fxMat(ITEMS.bulwark.c, 0.2)); q.position.y = 0.06; return q; }), on = !!u.has.bulwark && u.away !== true;
+    m.visible = on; if (on) { const r = WITHER_R * S3; m.scale.set(r, 1, r); m.material.opacity = 0.13 + Math.sin(t * 2.4) * 0.03; }       // (the same whoever stands in it: it gives nobody away)
+  }
   const rc = u.recallT > 0;
   if (skn.fx === 'E') { if (rc || v.rc) eclipseRecall(v, u, t, dt, rc, skn.sk[0]); }
   else if (skn.fx === 'C') { if (rc || v.rc) cometRecall(v, u, t, dt, rc, skn.sk[0]); }
@@ -8942,6 +9013,7 @@ function syncViews(t, dt) {
     if (hero) { if (u.dead) v.deadT += dt; else if (v.deadT > 0) { v.deadT = 0; v.mat.opacity = 1; v.mat.transparent = false; v.b.body.rotation.x = 0; v.b.body.position.y = 0; v.face = null; } }
     const show = seen(u) && u.away !== true && nearCam(u.x, u.y, 500) && !(hero && u.dead && v.deadT > 2.3);       // (away: Odile in the glass, where only her cuts are seen)
     v.root.visible = show; if (!show) { v.lastAtk = u.atkAnim; if (hero && u.camo && !u.dead && !seen(u) && nearCam(u.x, u.y, 200)) camoHint(v, u, dt); continue; }
+    if (u.sear && !u.dead) searExtras(v, u, dt);
     let px = u.x, py = u.y; const mine = AH.on && u === V.me && !V.replay;       // this player's own hero in a networked match: drawn where it is about to be (see netAhead)
     if (mine) { px = AH.x; py = AH.y; }
     if (G.net) { if (v.sx == null || cut || Math.abs(px - v.sx) + Math.abs(py - v.sy) > 260) { v.sx = px; v.sy = py; } else { const k = Math.min(1, dt * 28); v.sx += (px - v.sx) * k; v.sy += (py - v.sy) * k; } px = v.sx; py = v.sy; }       // a networked match is stepped thirty times a second whatever the screen does: the figures glide between the steps
@@ -8976,7 +9048,7 @@ function syncViews(t, dt) {
         if (fading && quick && v.deadT > f0 + fd) v.o.visible = false; else if (!v.o.visible) v.o.visible = true; }       // the Eclipse skin is gone by the time its eclipse bursts
       v.ring.visible = !u.dead;
       if (st.moving && !v.hover && !u.leap && Math.random() < dt * 7) FX.alpha.emit(u.x * S3 + (Math.random() - .5) * 0.3, 0.06, u.y * S3 + (Math.random() - .5) * 0.3, 0, 0.35, 0, 0.45, 0.14, 0.4, '#d8cfb4', 0.3, -0.2, 1);
-      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; }
+      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; }
     } else {
       animUnit(v, u, st, t, dt);
       const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
@@ -9087,6 +9159,13 @@ function drawBar(ctx, x, y, w, h, f, col, sh, ticksPer, maxHp) {
   if (sh > 0) { const swd = Math.min(w, w * sh); ctx.fillStyle = 'rgba(235,245,255,0.9)'; ctx.fillRect(x + Math.min(fw, w - swd), y, swd, h); }
   if (ticksPer) { ctx.fillStyle = 'rgba(8,14,18,0.7)'; const n = Math.floor(maxHp / ticksPer); if (n < 40) for (let i = 1; i <= n; i++) ctx.fillRect(x + w * (i * ticksPer / maxHp) - 0.5, y, 1, h * (i % 2 ? 0.55 : 1)); }
 }
+/* A mark at the end of a hero's bar. 0: withered (a heart with a stroke through it), 1: alight (a flame), 2: leaden (a weight). */
+function barMark(g, k, x, y, us) {
+  const s = us; g.lineWidth = 1.5; g.strokeStyle = 'rgba(10,8,20,0.9)';
+  if (k === 0) { g.fillStyle = WITHER_C; g.beginPath(); g.moveTo(x, y + 5 * s); g.bezierCurveTo(x - 7.5 * s, y - 0.5 * s, x - 4.5 * s, y - 6.5 * s, x, y - 2.6 * s); g.bezierCurveTo(x + 4.5 * s, y - 6.5 * s, x + 7.5 * s, y - 0.5 * s, x, y + 5 * s); g.closePath(); g.stroke(); g.fill(); g.strokeStyle = '#1a1030'; g.lineWidth = 1.7 * s; g.beginPath(); g.moveTo(x - 4.6 * s, y + 4.2 * s); g.lineTo(x + 4.6 * s, y - 4.6 * s); g.stroke(); }
+  else if (k === 1) { g.fillStyle = ITEMS.cinderbrand.c; g.beginPath(); g.moveTo(x, y - 6 * s); g.bezierCurveTo(x + 5.5 * s, y - 1.5 * s, x + 4.8 * s, y + 5.2 * s, x, y + 5.2 * s); g.bezierCurveTo(x - 4.8 * s, y + 5.2 * s, x - 5.5 * s, y - 1.5 * s, x, y - 6 * s); g.closePath(); g.stroke(); g.fill(); g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(x, y + 2.2 * s, 1.9 * s, 0, TAU); g.fill(); }
+  else { g.fillStyle = ITEMS.hauberk.c; g.beginPath(); g.moveTo(x - 2.6 * s, y - 2.2 * s); g.lineTo(x + 2.6 * s, y - 2.2 * s); g.lineTo(x + 4.8 * s, y + 5 * s); g.lineTo(x - 4.8 * s, y + 5 * s); g.closePath(); g.stroke(); g.fill(); g.beginPath(); g.arc(x, y - 3.8 * s, 2 * s, 0, TAU); g.stroke(); }
+}
 function drawOverlay(dt) {
   const g = V.og, d = V.odpr, me = V.me, t = V.t, us = clamp(Math.min(V.vh / 760, V.vw / 1000), 0.72, 1.25), p = _sp;
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, V.vw, V.vh);
@@ -9103,12 +9182,16 @@ function drawOverlay(dt) {
     if (u.stunT > 0) { g.fillStyle = '#ffe36a'; for (let j = 0; j < 3; j++) { const a = t * 6 + j * TAU / 3; g.beginPath(); g.arc(px + Math.cos(a) * 15 * us, by + 16 * us + Math.sin(a) * 5 * us, 3.4 * us, 0, TAU); g.fill(); } }
     if (u.kind === 'hero' || u.kind === 'clone') {
       const w = 80 * us, h = 8.5 * us, x = px - w / 2 + 7 * us, y = by - h - 4 * us, mine = u === me, mo = u.owner || u;       // (an echo shows his mana, not its own: its own would give it away)
-      drawBar(g, x, y, w, h, u.hp / u.maxHp, mine ? COL.self : col, shieldOf(u) / u.maxHp, 500, u.kind === 'clone' && !v.echo ? mo.maxHp : u.maxHp);       // (nor do the marks along an echo's bar count its own health, to the side that must not know it from him)
+      const wd = u.kind === 'hero' && hasBuff(u, 'wither');       // withered: a shield is drawn as what it is worth, and the bar is crossed with the mark's colour
+      drawBar(g, x, y, w, h, u.hp / u.maxHp, mine ? COL.self : col, shieldOf(u) * (wd ? WITHER_K : 1) / u.maxHp, 500, u.kind === 'clone' && !v.echo ? mo.maxHp : u.maxHp);       // (nor do the marks along an echo's bar count its own health, to the side that must not know it from him)
       g.fillStyle = '#16222a'; g.fillRect(x, y + h + 1.5, w, 3 * us); g.fillStyle = '#4f8dff'; g.fillRect(x, y + h + 1.5, w * (mo.mp / mo.maxMp), 3 * us);
       g.fillStyle = 'rgba(8,14,18,0.9)'; g.beginPath(); g.arc(x - 9 * us, y + h / 2 + 1, 9.5 * us, 0, TAU); g.fill(); g.strokeStyle = mine ? COL.self : col; g.lineWidth = 1.5; g.stroke();
       g.fillStyle = '#fff'; g.font = `700 ${12 * us}px ${F1}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(u.level, x - 9 * us, y + h / 2 + 1.5);
       label(mine ? 'You' : v.echo ? 'Echo' : u.name, px + 3 * us, y - 4 * us, 11 * us, mine ? '#d6ffe0' : u.team === V.team || (V.team < 0 && u.team === BLUE) ? '#cfe9ff' : '#ffd2d2');
       if (u.sg) for (let j = 0; j < u.sg.n; j++) { const sx = x + w + (8 + j * 9.5) * us, sy = y + h / 2; g.fillStyle = '#ffb21e'; g.strokeStyle = 'rgba(24,14,0,0.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, sy - 5.5 * us); g.lineTo(sx + 3.8 * us, sy); g.lineTo(sx, sy + 5.5 * us); g.lineTo(sx - 3.8 * us, sy); g.closePath(); g.stroke(); g.fill(); }       // Miel's stings in this hero: a pip for each, at the end of the bar
+      if (wd) { g.save(); g.beginPath(); g.rect(x, y, w * clamp(u.hp / u.maxHp, 0, 1), h); g.clip(); g.strokeStyle = 'rgba(54,30,110,0.6)'; g.lineWidth = 1.6 * us; g.beginPath(); for (let q = x - h; q < x + w; q += 5 * us) { g.moveTo(q, y + h); g.lineTo(q + h, y); } g.stroke(); g.restore(); }
+      { let sx = x + w + (8 + (u.sg ? u.sg.n : 0) * 9.5) * us; const sy = y + h / 2;       // marks at the end of the bar, after the stings: withered, alight, leaden
+        if (wd) { barMark(g, 0, sx, sy, us); sx += 12.5 * us; } if (u.sear) { barMark(g, 1, sx, sy, us); sx += 11.5 * us; } if (hasBuff(u, 'leaden')) barMark(g, 2, sx, sy, us); }
       if (u === V.focus) { const ty = y - 17 * us, s = 5.5 * us; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(px + 3 * us - s, ty - s); g.lineTo(px + 3 * us + s, ty - s); g.lineTo(px + 3 * us, ty); g.closePath(); g.stroke(); g.fill(); }       // watching: the one the view is on
       if (V.replay && u.id === V.slayer && w2s(u.x * S3, 0, u.y * S3, _sp2)) { const gx = _sp2.x, gy = _sp2.y + 15 * us; g.fillStyle = '#ff5d5d'; g.beginPath(); g.moveTo(gx - 5 * us, gy + 6 * us); g.lineTo(gx + 5 * us, gy + 6 * us); g.lineTo(gx, gy); g.closePath(); g.fill(); label('SLAYER', gx, gy + 19 * us, 12 * us, '#ffb3b3'); }       // under his feet, where neither the bars nor the dark bands hide it
       if (u.tp) { const k = 1 - u.tp.t / TP_T; g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = SPELLS.teleport.c; g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }       // on his way by Teleport
@@ -9443,6 +9526,10 @@ const ICONS = {
   fan: `<path ${F} d="M12 20.500L3.200 9.800a11.400 11.400 0 0 1 17.600 0z"/><path stroke="#0d1b21" stroke-width="1.3" d="M12 20V6.200M12 20L7.300 8M12 20l4.700-12"/>`,
   comet: `<path ${F} d="M13.500 3.500l7 .1.100 7-9.300 9.300-4.700 1.500 1.500-4.700z"/><path d="M3 8.500l3.500-3.500M2.500 13.500l2.500-2.500"/>`,
   ruin: `<path ${F} d="M4.500 19.500L15.800 3l4.700 4.700L9 19.500z"/><path d="M3.500 20.500l3-3M5.800 15.200l3 3"/><path stroke="#0d1b21" stroke-width="1.2" d="M14 8l-1.500 3 2 .5-1.800 3"/>`,
+  bulwark: `<path ${F} d="M12 2.500l8 3v6c0 5.200-3.400 8.600-8 10-4.600-1.400-8-4.800-8-10v-6z"/><path stroke="#0d1b21" stroke-width="1.5" d="M12 15.800l-3.300-3.200a2.100 2.100 0 0 1 3.300-2.500 2.100 2.100 0 0 1 3.300 2.500z"/><path stroke="#0d1b21" stroke-width="1.2" d="M12 10.300l-.900 1.700 1.500.800-.600 1.600"/>`,
+  glaive: `<path d="M3.500 20.500l9-9"/><path d="M5.200 16.200l2.600 2.600"/><path ${F} d="M12 12l2.800-7.600 6.700-1.900-1.900 2.700 1.400.900-2.300 1.500 1.200 1.400-2.600.900.700 1.700z"/>`,
+  brand: `<path d="M3.500 20.500l7.300-7.300"/><path d="M5.400 16.400l2.200 2.200"/><circle ${F} cx="14.500" cy="9.500" r="5"/><path stroke="#0d1b21" stroke-width="1.4" d="M14.500 12.300c-1.500-.700-1.800-2.200-.600-3.400.200.900.700 1.200 1.100 1 .500-.500.200-1.600-.300-2.600 1.900.900 2.800 2.600 1.900 4-.400.700-1.200 1.100-2.100 1z"/><path d="M20.500 2.500v1.800M22 5.500h-1.800M19 1.800l.500.500"/>`,
+  hauberk: `<path ${F} d="M8.500 3l3.500 2 3.500-2 5.500 3.200-2 4.300-2.500-1V20.500h-9V9.500L5 10.500 3 6.200z"/><path stroke="#0d1b21" stroke-width="1.2" d="M9.500 12.500h5M9.500 15.200h5M9.500 17.900h5"/>`,
   charm: `<circle cx="12" cy="12.500" r="8.500"/><path ${F} d="M12 6.500c2.600 3.100 4.100 5.100 4.100 7.100a4.100 4.100 0 0 1-8.200 0c0-2 1.500-4 4.100-7.100z"/><path d="M12 2v2"/>`,
   facets: `<path d="M12 2.5l7 6.5-7 12.5L5 9z"/><path d="M5 9h14M9.5 9L12 21.5M14.5 9L12 21.5M9.5 9L12 2.5l2.5 6.5"/>`,
   kneel: `<path ${F} d="M11 2.5h2v11l-1 2.6-1-2.6z"/><path d="M8.2 5.2h7.6"/><path d="M5.5 21c1.4-3.2 3.500-4.800 6.500-4.800s5.100 1.600 6.500 4.800"/><path d="M3.6 14.2c.5-1.700 1.300-3 2.400-3.900M20.4 14.2c-.5-1.700-1.300-3-2.400-3.900"/>`,
@@ -10060,6 +10147,9 @@ function itemCard(k) {
     : it.into ? `<div class="rc"><small>Builds into ${it.into.map(c => esc(ITEMS[c].name)).join(', ')}</small></div>` : '';
   return `<div class="itw${it.part ? ' part' : ''}" data-k="${k}"><button class="it" data-k="${k}"><span class="ii">${icon(it.ic, it.c)}<span class="ow" hidden></span></span><b>${esc(it.name)}</b><span class="pr"></span><span class="st">${itemStatText(it).join(' · ')}${it.p ? `<em>${esc(it.p)}</em>` : ''}${it.act ? `<em class="act"><u>Press</u> ${esc(it.act.name)}: ${esc(it.act.desc)} ${it.act.cd}s cooldown.</em>` : ''}</span>${it.part ? '' : '<span class="ag" hidden></span>'}</button>${rc}<button class="pri" data-p="${k}" aria-pressed="false">${icon('star')}<span>Prioritize</span></button></div>`;
 }
+/* The four that answer the other side (KIT_V 27), those of them that suit this hero: the one that withers by the kind of damage it
+   deals, and for whoever stands in front, the two of the defence. */
+function counterItems(me) { const cls = me.cls || me.def.cls, out = [(me.def.magic || 0) >= 0.5 ? 'cinderbrand' : 'glaive']; if (cls === 'Tank' || cls === 'Fighter' || cls === 'Support') out.push('bulwark', 'hauberk'); return out; }
 function renderShop() {
   const me = G.player;
   $('cats').innerHTML = CATS.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="${c === UI.shopCat}">${c}</button>`).join('');
@@ -10067,7 +10157,8 @@ function renderShop() {
   const pk = prioItem(me), how = '<p class="note">Press an item to buy it. To have one first that you cannot pay for yet, press its <b>Prioritize</b> or press the item twice: the gold chip under your purse then works towards it before anything else.</p>';
   if (UI.shopCat === 'For you') $('items').innerHTML = (pk ? '<p class="note">Put first: the gold chip under your purse works towards this before the rest of your build.</p>' + itemCard(pk) : '')
     + '<p class="note">Your recommended build, in order. Buy the parts as you can afford them: each one comes off the price of the item it belongs to. To have another item first, press its <b>Prioritize</b> or press the item twice.</p>' + (me.bld || me.def.build).filter(k => k !== pk).map(itemCard).join('')
-    + Object.keys(ITEMS).filter(k => ITEMS[k].act && !(me.bld || me.def.build).includes(k) && k !== pk).map(k => '<p class="note">Not in your build, but any hero can carry it: the one item you press.</p>' + itemCard(k)).join('');
+    + Object.keys(ITEMS).filter(k => ITEMS[k].act && !(me.bld || me.def.build).includes(k) && k !== pk).map(k => '<p class="note">Not in your build, but any hero can carry it: the one item you press.</p>' + itemCard(k)).join('')
+    + '<p class="note">Not in your build either: answers to the other side. Against a side that heals or shields a lot, an item that withers them (what heals them heals 40% less, and their shields are 40% weaker); against quick hands, the Leaden Hauberk.</p>' + counterItems(me).filter(k => k !== pk).map(itemCard).join('');
   else { const all = Object.keys(ITEMS).filter(k => ITEMS[k].cat === UI.shopCat), parts = all.filter(k => ITEMS[k].part), full = all.filter(k => !ITEMS[k].part); $('items').innerHTML = how + '<h3>Parts</h3>' + parts.map(itemCard).join('') + '<h3>Complete items</h3>' + full.map(itemCard).join(''); }
   syncShop();
 }
@@ -11296,7 +11387,7 @@ function linkAsk(name) { const R = LK.rooms.get(name); if (R && !R.left) lkAsk(R
    NET.ok: 0 not asked yet, 1 connected, -1 this view cannot connect. chan: the table (null: not at one). P: the pages at the table,
    as read. hs: this page hosts. go: what the host started. M: the match in progress, as the turn exchange holds it (ncNew).
    ============================================================ */
-const NETV = 11;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
+const NETV = 12;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
 const NET_AWAY = 6000;        // ms the page of a seat may be missing from the table during a match before the seat counts as gone (connections are refreshed now and then, and that is no leaving)
 const NET_GO_MS = 15000;      // ms the host keeps saying how a match started
 const NET_BYTES = 3900;       // the most a page may keep in a room is 4 KiB

@@ -249,6 +249,9 @@ function moodExtras(v, u, ps, t, dt, ux, uz) {
   }
   if (Math.random() < dt * (m ? 11 : 5)) { const a = Math.random() * TAU, r = m ? 0.75 : 0.5, w = m ? 3.2 : 0.7; FX.add.emit(ux + Math.cos(a) * r, 0.7 + Math.random() * 0.9, uz + Math.sin(a) * r, -Math.sin(a) * w, m ? (Math.random() - .5) * 1.2 : 0.35, Math.cos(a) * w, m ? 0.3 : 0.8, 0.09, 0.02, c, 0.9, 0, m ? 1 : 0.2); }
 }
+const WITHER_C = '#b9a6ee';       // the colour of a withered hero's mark, and of everything that shows it
+/* Alight (the Cinderbrand's Sear): embers off whatever burns, hero or not. */
+function searExtras(v, u, dt) { if (Math.random() < dt * (u.kind === 'hero' ? 16 : 9)) { const ux = u.x * S3, uz = u.y * S3, top = (v.top || 1.6) * 0.75; FX.add.emit(ux + (Math.random() - .5) * 0.6, 0.3 + Math.random() * top, uz + (Math.random() - .5) * 0.6, (Math.random() - .5) * 0.5, 1.4 + Math.random(), (Math.random() - .5) * 0.5, 0.5, 0.15, 0.02, Math.random() < 0.3 ? '#ffe28a' : ITEMS.cinderbrand.c, 0.95, 0, 0.6); } }
 function heroExtras(v, u, t, dt) {
   let aura = null; const ux = u.x * S3, uz = u.y * S3, skn = SKINS[u.key][u.skin], ps = u.def.passive;
   if (ps && ps.moods) moodExtras(v, u, ps, t, dt, ux, uz);
@@ -266,6 +269,12 @@ function heroExtras(v, u, t, dt) {
   if (pz && Math.random() < dt * 30) { const a = t * 7 + Math.random() * 0.9, q = Math.random() < 0.5 ? 0 : Math.PI; FX.add.emit(ux + Math.cos(a + q) * 0.62, 0.15 + Math.random() * 0.5, uz + Math.sin(a + q) * 0.62, -Math.sin(a + q) * 2.4, 2.2, Math.cos(a + q) * 2.4, 0.5, 0.13, 0.02, Math.random() < 0.3 ? '#ffffff' : bc, 0.9, 0, 0.8); }       // leaves on the wind round a steadied hunter
   const im = immuneOf(u);
   if (im || v.tw) totemShell(v, u, im, t, dt, ux, uz);
+  if (hasBuff(u, 'wither') && Math.random() < dt * 9) FX.add.emit(ux + (Math.random() - .5) * 0.7, 1.2 + Math.random() * 0.9, uz + (Math.random() - .5) * 0.7, 0, -0.9, 0, 0.7, 0.13, 0.03, WITHER_C, 0.8, 0, 0);       // withered: its life sinking out of it
+  if (hasBuff(u, 'leaden') && Math.random() < dt * 7) FX.add.emit(ux + (Math.random() - .5) * 0.6, 1.0 + Math.random() * 0.4, uz + (Math.random() - .5) * 0.6, 0, -2.2, 0, 0.45, 0.1, 0.06, ITEMS.hauberk.c, 0.9, 0, 0);       // leaden hands
+  if (u.has.bulwark || v.hollowM) {       // the Hollowheart Bulwark: how far it reaches, on the ground round its bearer
+    const m = lazyFx(v, 'hollowM', () => { const q = new THREE.Mesh(FG.ringThin, fxMat(ITEMS.bulwark.c, 0.2)); q.position.y = 0.06; return q; }), on = !!u.has.bulwark && u.away !== true;
+    m.visible = on; if (on) { const r = WITHER_R * S3; m.scale.set(r, 1, r); m.material.opacity = 0.13 + Math.sin(t * 2.4) * 0.03; }       // (the same whoever stands in it: it gives nobody away)
+  }
   const rc = u.recallT > 0;
   if (skn.fx === 'E') { if (rc || v.rc) eclipseRecall(v, u, t, dt, rc, skn.sk[0]); }
   else if (skn.fx === 'C') { if (rc || v.rc) cometRecall(v, u, t, dt, rc, skn.sk[0]); }
@@ -324,6 +333,7 @@ function syncViews(t, dt) {
     if (hero) { if (u.dead) v.deadT += dt; else if (v.deadT > 0) { v.deadT = 0; v.mat.opacity = 1; v.mat.transparent = false; v.b.body.rotation.x = 0; v.b.body.position.y = 0; v.face = null; } }
     const show = seen(u) && u.away !== true && nearCam(u.x, u.y, 500) && !(hero && u.dead && v.deadT > 2.3);       // (away: Odile in the glass, where only her cuts are seen)
     v.root.visible = show; if (!show) { v.lastAtk = u.atkAnim; if (hero && u.camo && !u.dead && !seen(u) && nearCam(u.x, u.y, 200)) camoHint(v, u, dt); continue; }
+    if (u.sear && !u.dead) searExtras(v, u, dt);
     let px = u.x, py = u.y; const mine = AH.on && u === V.me && !V.replay;       // this player's own hero in a networked match: drawn where it is about to be (see netAhead)
     if (mine) { px = AH.x; py = AH.y; }
     if (G.net) { if (v.sx == null || cut || Math.abs(px - v.sx) + Math.abs(py - v.sy) > 260) { v.sx = px; v.sy = py; } else { const k = Math.min(1, dt * 28); v.sx += (px - v.sx) * k; v.sy += (py - v.sy) * k; } px = v.sx; py = v.sy; }       // a networked match is stepped thirty times a second whatever the screen does: the figures glide between the steps
@@ -358,7 +368,7 @@ function syncViews(t, dt) {
         if (fading && quick && v.deadT > f0 + fd) v.o.visible = false; else if (!v.o.visible) v.o.visible = true; }       // the Eclipse skin is gone by the time its eclipse bursts
       v.ring.visible = !u.dead;
       if (st.moving && !v.hover && !u.leap && Math.random() < dt * 7) FX.alpha.emit(u.x * S3 + (Math.random() - .5) * 0.3, 0.06, u.y * S3 + (Math.random() - .5) * 0.3, 0, 0.35, 0, 0.45, 0.14, 0.4, '#d8cfb4', 0.3, -0.2, 1);
-      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; }
+      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; }
     } else {
       animUnit(v, u, st, t, dt);
       const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
@@ -469,6 +479,13 @@ function drawBar(ctx, x, y, w, h, f, col, sh, ticksPer, maxHp) {
   if (sh > 0) { const swd = Math.min(w, w * sh); ctx.fillStyle = 'rgba(235,245,255,0.9)'; ctx.fillRect(x + Math.min(fw, w - swd), y, swd, h); }
   if (ticksPer) { ctx.fillStyle = 'rgba(8,14,18,0.7)'; const n = Math.floor(maxHp / ticksPer); if (n < 40) for (let i = 1; i <= n; i++) ctx.fillRect(x + w * (i * ticksPer / maxHp) - 0.5, y, 1, h * (i % 2 ? 0.55 : 1)); }
 }
+/* A mark at the end of a hero's bar. 0: withered (a heart with a stroke through it), 1: alight (a flame), 2: leaden (a weight). */
+function barMark(g, k, x, y, us) {
+  const s = us; g.lineWidth = 1.5; g.strokeStyle = 'rgba(10,8,20,0.9)';
+  if (k === 0) { g.fillStyle = WITHER_C; g.beginPath(); g.moveTo(x, y + 5 * s); g.bezierCurveTo(x - 7.5 * s, y - 0.5 * s, x - 4.5 * s, y - 6.5 * s, x, y - 2.6 * s); g.bezierCurveTo(x + 4.5 * s, y - 6.5 * s, x + 7.5 * s, y - 0.5 * s, x, y + 5 * s); g.closePath(); g.stroke(); g.fill(); g.strokeStyle = '#1a1030'; g.lineWidth = 1.7 * s; g.beginPath(); g.moveTo(x - 4.6 * s, y + 4.2 * s); g.lineTo(x + 4.6 * s, y - 4.6 * s); g.stroke(); }
+  else if (k === 1) { g.fillStyle = ITEMS.cinderbrand.c; g.beginPath(); g.moveTo(x, y - 6 * s); g.bezierCurveTo(x + 5.5 * s, y - 1.5 * s, x + 4.8 * s, y + 5.2 * s, x, y + 5.2 * s); g.bezierCurveTo(x - 4.8 * s, y + 5.2 * s, x - 5.5 * s, y - 1.5 * s, x, y - 6 * s); g.closePath(); g.stroke(); g.fill(); g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(x, y + 2.2 * s, 1.9 * s, 0, TAU); g.fill(); }
+  else { g.fillStyle = ITEMS.hauberk.c; g.beginPath(); g.moveTo(x - 2.6 * s, y - 2.2 * s); g.lineTo(x + 2.6 * s, y - 2.2 * s); g.lineTo(x + 4.8 * s, y + 5 * s); g.lineTo(x - 4.8 * s, y + 5 * s); g.closePath(); g.stroke(); g.fill(); g.beginPath(); g.arc(x, y - 3.8 * s, 2 * s, 0, TAU); g.stroke(); }
+}
 function drawOverlay(dt) {
   const g = V.og, d = V.odpr, me = V.me, t = V.t, us = clamp(Math.min(V.vh / 760, V.vw / 1000), 0.72, 1.25), p = _sp;
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, V.vw, V.vh);
@@ -485,12 +502,16 @@ function drawOverlay(dt) {
     if (u.stunT > 0) { g.fillStyle = '#ffe36a'; for (let j = 0; j < 3; j++) { const a = t * 6 + j * TAU / 3; g.beginPath(); g.arc(px + Math.cos(a) * 15 * us, by + 16 * us + Math.sin(a) * 5 * us, 3.4 * us, 0, TAU); g.fill(); } }
     if (u.kind === 'hero' || u.kind === 'clone') {
       const w = 80 * us, h = 8.5 * us, x = px - w / 2 + 7 * us, y = by - h - 4 * us, mine = u === me, mo = u.owner || u;       // (an echo shows his mana, not its own: its own would give it away)
-      drawBar(g, x, y, w, h, u.hp / u.maxHp, mine ? COL.self : col, shieldOf(u) / u.maxHp, 500, u.kind === 'clone' && !v.echo ? mo.maxHp : u.maxHp);       // (nor do the marks along an echo's bar count its own health, to the side that must not know it from him)
+      const wd = u.kind === 'hero' && hasBuff(u, 'wither');       // withered: a shield is drawn as what it is worth, and the bar is crossed with the mark's colour
+      drawBar(g, x, y, w, h, u.hp / u.maxHp, mine ? COL.self : col, shieldOf(u) * (wd ? WITHER_K : 1) / u.maxHp, 500, u.kind === 'clone' && !v.echo ? mo.maxHp : u.maxHp);       // (nor do the marks along an echo's bar count its own health, to the side that must not know it from him)
       g.fillStyle = '#16222a'; g.fillRect(x, y + h + 1.5, w, 3 * us); g.fillStyle = '#4f8dff'; g.fillRect(x, y + h + 1.5, w * (mo.mp / mo.maxMp), 3 * us);
       g.fillStyle = 'rgba(8,14,18,0.9)'; g.beginPath(); g.arc(x - 9 * us, y + h / 2 + 1, 9.5 * us, 0, TAU); g.fill(); g.strokeStyle = mine ? COL.self : col; g.lineWidth = 1.5; g.stroke();
       g.fillStyle = '#fff'; g.font = `700 ${12 * us}px ${F1}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(u.level, x - 9 * us, y + h / 2 + 1.5);
       label(mine ? 'You' : v.echo ? 'Echo' : u.name, px + 3 * us, y - 4 * us, 11 * us, mine ? '#d6ffe0' : u.team === V.team || (V.team < 0 && u.team === BLUE) ? '#cfe9ff' : '#ffd2d2');
       if (u.sg) for (let j = 0; j < u.sg.n; j++) { const sx = x + w + (8 + j * 9.5) * us, sy = y + h / 2; g.fillStyle = '#ffb21e'; g.strokeStyle = 'rgba(24,14,0,0.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, sy - 5.5 * us); g.lineTo(sx + 3.8 * us, sy); g.lineTo(sx, sy + 5.5 * us); g.lineTo(sx - 3.8 * us, sy); g.closePath(); g.stroke(); g.fill(); }       // Miel's stings in this hero: a pip for each, at the end of the bar
+      if (wd) { g.save(); g.beginPath(); g.rect(x, y, w * clamp(u.hp / u.maxHp, 0, 1), h); g.clip(); g.strokeStyle = 'rgba(54,30,110,0.6)'; g.lineWidth = 1.6 * us; g.beginPath(); for (let q = x - h; q < x + w; q += 5 * us) { g.moveTo(q, y + h); g.lineTo(q + h, y); } g.stroke(); g.restore(); }
+      { let sx = x + w + (8 + (u.sg ? u.sg.n : 0) * 9.5) * us; const sy = y + h / 2;       // marks at the end of the bar, after the stings: withered, alight, leaden
+        if (wd) { barMark(g, 0, sx, sy, us); sx += 12.5 * us; } if (u.sear) { barMark(g, 1, sx, sy, us); sx += 11.5 * us; } if (hasBuff(u, 'leaden')) barMark(g, 2, sx, sy, us); }
       if (u === V.focus) { const ty = y - 17 * us, s = 5.5 * us; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(px + 3 * us - s, ty - s); g.lineTo(px + 3 * us + s, ty - s); g.lineTo(px + 3 * us, ty); g.closePath(); g.stroke(); g.fill(); }       // watching: the one the view is on
       if (V.replay && u.id === V.slayer && w2s(u.x * S3, 0, u.y * S3, _sp2)) { const gx = _sp2.x, gy = _sp2.y + 15 * us; g.fillStyle = '#ff5d5d'; g.beginPath(); g.moveTo(gx - 5 * us, gy + 6 * us); g.lineTo(gx + 5 * us, gy + 6 * us); g.lineTo(gx, gy); g.closePath(); g.fill(); label('SLAYER', gx, gy + 19 * us, 12 * us, '#ffb3b3'); }       // under his feet, where neither the bars nor the dark bands hide it
       if (u.tp) { const k = 1 - u.tp.t / TP_T; g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = SPELLS.teleport.c; g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }       // on his way by Teleport

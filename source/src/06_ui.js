@@ -91,6 +91,10 @@ const ICONS = {
   fan: `<path ${F} d="M12 20.500L3.200 9.800a11.400 11.400 0 0 1 17.600 0z"/><path stroke="#0d1b21" stroke-width="1.3" d="M12 20V6.200M12 20L7.300 8M12 20l4.700-12"/>`,
   comet: `<path ${F} d="M13.500 3.500l7 .1.100 7-9.300 9.300-4.700 1.500 1.500-4.700z"/><path d="M3 8.500l3.500-3.500M2.500 13.500l2.500-2.500"/>`,
   ruin: `<path ${F} d="M4.500 19.500L15.800 3l4.700 4.700L9 19.500z"/><path d="M3.500 20.500l3-3M5.800 15.200l3 3"/><path stroke="#0d1b21" stroke-width="1.2" d="M14 8l-1.500 3 2 .5-1.800 3"/>`,
+  bulwark: `<path ${F} d="M12 2.500l8 3v6c0 5.200-3.400 8.600-8 10-4.600-1.400-8-4.800-8-10v-6z"/><path stroke="#0d1b21" stroke-width="1.5" d="M12 15.800l-3.300-3.200a2.100 2.100 0 0 1 3.300-2.500 2.100 2.100 0 0 1 3.300 2.500z"/><path stroke="#0d1b21" stroke-width="1.2" d="M12 10.300l-.900 1.700 1.500.800-.600 1.600"/>`,
+  glaive: `<path d="M3.500 20.500l9-9"/><path d="M5.200 16.200l2.600 2.600"/><path ${F} d="M12 12l2.800-7.600 6.700-1.900-1.900 2.700 1.400.900-2.300 1.500 1.200 1.400-2.600.900.700 1.700z"/>`,
+  brand: `<path d="M3.500 20.500l7.300-7.300"/><path d="M5.400 16.400l2.200 2.200"/><circle ${F} cx="14.500" cy="9.500" r="5"/><path stroke="#0d1b21" stroke-width="1.4" d="M14.500 12.300c-1.500-.700-1.800-2.200-.600-3.400.200.900.700 1.200 1.100 1 .500-.500.200-1.600-.300-2.600 1.900.900 2.800 2.600 1.900 4-.400.700-1.200 1.100-2.100 1z"/><path d="M20.500 2.500v1.800M22 5.500h-1.800M19 1.800l.500.500"/>`,
+  hauberk: `<path ${F} d="M8.500 3l3.500 2 3.500-2 5.500 3.200-2 4.300-2.500-1V20.500h-9V9.500L5 10.500 3 6.200z"/><path stroke="#0d1b21" stroke-width="1.2" d="M9.500 12.500h5M9.500 15.200h5M9.500 17.900h5"/>`,
   charm: `<circle cx="12" cy="12.500" r="8.500"/><path ${F} d="M12 6.500c2.600 3.100 4.100 5.100 4.100 7.100a4.100 4.100 0 0 1-8.200 0c0-2 1.500-4 4.100-7.100z"/><path d="M12 2v2"/>`,
   facets: `<path d="M12 2.5l7 6.5-7 12.5L5 9z"/><path d="M5 9h14M9.5 9L12 21.5M14.5 9L12 21.5M9.5 9L12 2.5l2.5 6.5"/>`,
   kneel: `<path ${F} d="M11 2.5h2v11l-1 2.6-1-2.6z"/><path d="M8.2 5.2h7.6"/><path d="M5.5 21c1.4-3.2 3.500-4.800 6.500-4.800s5.100 1.600 6.500 4.800"/><path d="M3.6 14.2c.5-1.700 1.300-3 2.400-3.900M20.4 14.2c-.5-1.700-1.300-3-2.400-3.900"/>`,
@@ -708,6 +712,9 @@ function itemCard(k) {
     : it.into ? `<div class="rc"><small>Builds into ${it.into.map(c => esc(ITEMS[c].name)).join(', ')}</small></div>` : '';
   return `<div class="itw${it.part ? ' part' : ''}" data-k="${k}"><button class="it" data-k="${k}"><span class="ii">${icon(it.ic, it.c)}<span class="ow" hidden></span></span><b>${esc(it.name)}</b><span class="pr"></span><span class="st">${itemStatText(it).join(' · ')}${it.p ? `<em>${esc(it.p)}</em>` : ''}${it.act ? `<em class="act"><u>Press</u> ${esc(it.act.name)}: ${esc(it.act.desc)} ${it.act.cd}s cooldown.</em>` : ''}</span>${it.part ? '' : '<span class="ag" hidden></span>'}</button>${rc}<button class="pri" data-p="${k}" aria-pressed="false">${icon('star')}<span>Prioritize</span></button></div>`;
 }
+/* The four that answer the other side (KIT_V 27), those of them that suit this hero: the one that withers by the kind of damage it
+   deals, and for whoever stands in front, the two of the defence. */
+function counterItems(me) { const cls = me.cls || me.def.cls, out = [(me.def.magic || 0) >= 0.5 ? 'cinderbrand' : 'glaive']; if (cls === 'Tank' || cls === 'Fighter' || cls === 'Support') out.push('bulwark', 'hauberk'); return out; }
 function renderShop() {
   const me = G.player;
   $('cats').innerHTML = CATS.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="${c === UI.shopCat}">${c}</button>`).join('');
@@ -715,7 +722,8 @@ function renderShop() {
   const pk = prioItem(me), how = '<p class="note">Press an item to buy it. To have one first that you cannot pay for yet, press its <b>Prioritize</b> or press the item twice: the gold chip under your purse then works towards it before anything else.</p>';
   if (UI.shopCat === 'For you') $('items').innerHTML = (pk ? '<p class="note">Put first: the gold chip under your purse works towards this before the rest of your build.</p>' + itemCard(pk) : '')
     + '<p class="note">Your recommended build, in order. Buy the parts as you can afford them: each one comes off the price of the item it belongs to. To have another item first, press its <b>Prioritize</b> or press the item twice.</p>' + (me.bld || me.def.build).filter(k => k !== pk).map(itemCard).join('')
-    + Object.keys(ITEMS).filter(k => ITEMS[k].act && !(me.bld || me.def.build).includes(k) && k !== pk).map(k => '<p class="note">Not in your build, but any hero can carry it: the one item you press.</p>' + itemCard(k)).join('');
+    + Object.keys(ITEMS).filter(k => ITEMS[k].act && !(me.bld || me.def.build).includes(k) && k !== pk).map(k => '<p class="note">Not in your build, but any hero can carry it: the one item you press.</p>' + itemCard(k)).join('')
+    + '<p class="note">Not in your build either: answers to the other side. Against a side that heals or shields a lot, an item that withers them (what heals them heals 40% less, and their shields are 40% weaker); against quick hands, the Leaden Hauberk.</p>' + counterItems(me).filter(k => k !== pk).map(itemCard).join('');
   else { const all = Object.keys(ITEMS).filter(k => ITEMS[k].cat === UI.shopCat), parts = all.filter(k => ITEMS[k].part), full = all.filter(k => !ITEMS[k].part); $('items').innerHTML = how + '<h3>Parts</h3>' + parts.map(itemCard).join('') + '<h3>Complete items</h3>' + full.map(itemCard).join(''); }
   syncShop();
 }

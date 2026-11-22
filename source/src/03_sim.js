@@ -159,9 +159,9 @@ function recalcItems(h) {
 }
 function recalc(h) {
   const b = h.def.base, l = h.level - 1, it = h.itemStats;
-  let ad = 0, adP = 0, ap = 0, as = 0, armor = 0, mr = 0, ls = 0, range = 0, cdr = 0, slowMul = 1, haste = 0, noSlow = false, mpR = 0, asK = 1, asCap = 2.5;       // (asK, asCap: Inspire's)
+  let ad = 0, adP = 0, ap = 0, as = 0, armor = 0, mr = 0, ls = 0, range = 0, cdr = 0, slowMul = 1, haste = 0, noSlow = false, mpR = 0, asK = 1, asCap = 2.5, asCapK = 1;       // (asK, asCap: Inspire's; asCapK: the Leaden Hauberk's)
   for (const f of h.buffs) {
-    if (f.asMul) { asK *= f.asMul; if (f.asCap > asCap) asCap = f.asCap; }
+    if (f.asMul) { asK *= f.asMul; if (f.asCap > asCap) asCap = f.asCap; if (f.asCapK) asCapK *= f.asCapK; }
     if (f.ad) ad += f.ad; if (f.adP) adP += f.adP; if (f.ap) ap += f.ap; if (f.as) as += f.as; if (f.armor) armor += f.armor; if (f.mr) mr += f.mr;
     if (f.ls) ls += f.ls; if (f.range) range += f.range; if (f.cdr) cdr += f.cdr; if (f.mpR) mpR += f.mpR;
     if (f.msMul) { if (f.msMul < 1) slowMul = Math.min(slowMul, f.msMul); else haste += f.msMul - 1; }
@@ -176,7 +176,7 @@ function recalc(h) {
   h.armor = b.armor + b.armorG * l + (it.armor || 0) + armor + (fm0 ? fm0.tough : 0);
   h.mr = b.mr + b.mrG * l + (it.mr || 0) + mr + (fm0 ? fm0.tough : 0);
   const fm = h.form && h.def.forms ? h.def.forms : null;       // the second form fights hand to hand
-  h.asp = Math.min(asCap, b.as * (1 + (b.asG * l + (it.as || 0) + as + (fm ? fm.as : 0)) / 100) * asK);
+  h.asp = Math.min(asCap * asCapK, b.as * (1 + (b.asG * l + (it.as || 0) + as + (fm ? fm.as : 0)) / 100) * asK);
   h.range = (fm ? fm.range : b.range) + range + (h.def.lethal && lethalReady(h) ? LETHAL_RANGE : 0); h.melee = fm ? true : !!h.def.melee;
   h.crit = (it.crit || 0) / 100 + (h.def.lethal && h.sk ? SNIPE_CRIT * h.sk[2] : 0); h.critDmg = h.has.reaver ? 2.2 : 1.85; h.ls = ((it.ls || 0) + ls) / 100; h.sv = (it.sv || 0) / 100;
   h.cdr = Math.min(h.has.wellspring ? WELL_CAP : CDR_CAP, ((it.cdr || 0) + cdr) / 100);
@@ -380,15 +380,38 @@ function taunt(u, by, dur, pierce) {
   fx('taunt', u.x, u.y, { id: u.id, by: by.id, dur: u.tauntT }); return true;
 }
 function shield(u, amt, dur) { u.shields.push({ v: amt, t: dur }); }
+/* Withered (KIT_V 27): for t seconds what mends this hero mends WITHER_K as much (heal, and what he mends by himself), and a shield
+   on him is worth WITHER_K as much (dmg). One state whatever brought it on: the longest of them holds. */
+function wither(u, t) {
+  if (u.kind !== 'hero' || u.dead || u.locked) return;
+  const b = hasBuff(u, 'wither'); if (b) { if (b.t < t) b.t = t; return; }
+  addBuff(u, { k: 'wither', t }); fx('wither', u.x, u.y, { id: u.id });
+}
+/* Alight (the Cinderbrand's Sear): SEAR_PCT of its max health a second, a part of it every SEAR_TICK, for SEAR_T from the last time
+   it was set alight. Like a sting it is the hurt of something left in the target: it makes no fight of it (dmg, f.dot). */
+function sear(h, e) {
+  if (e.dead || e.kind === 'turret' || e.kind === 'crystal') return;
+  const s = e.sear && e.sear.until > G.t ? e.sear : null;
+  e.sear = { until: G.t + SEAR_T, next: s ? s.next : G.t + SEAR_TICK, by: h.id };
+}
+function searTick(u) {       // (called for every unit that is alight, every step)
+  const s = u.sear; if (u.dead) { u.sear = null; return; }
+  if (G.t >= s.next) {
+    s.next += SEAR_TICK; const h = unitById(s.by);
+    if (h) { let a = u.maxHp * SEAR_PCT; if (u.kind !== 'hero' && a > SEAR_CAP) a = SEAR_CAP; dmg(h, u, a * SEAR_TICK, 'magic', { dot: true, noVamp: true, n: ITEMS.cinderbrand.name, ic: ITEMS.cinderbrand.ic }); }
+  }
+  if (u.sear === s && (u.dead || G.t >= s.until)) u.sear = null;
+}
 function shieldOf(u) { let s = 0; for (const x of u.shields) s += x.v; return s; }
 function heal(src, u, amt) {
   if (u.dead) return 0;
   const hp = src && src.kind === 'hero' ? src.def.passive : null;
   if (hp && hp.healMul) amt *= hp.healMul(src, u);
+  const wk = u.kind === 'hero' && hasBuff(u, 'wither') ? 1 : 0; if (wk) amt *= WITHER_K;       // withered
   const a = Math.min(amt, u.maxHp - u.hp); u.hp += a;
   if (hp && hp.healed && a > 0) hp.healed(src, u);
   if (src && src.kind === 'hero' && src !== u) src.stats.heal += a; else if (src && src.kind === 'hero') src.stats.heal += a * 0.5;
-  if (a > 8) fx('heal', u.x, u.y, { v: a, tgt: u.id, src: src ? src.id : 0 });
+  if (a > 8) fx('heal', u.x, u.y, wk ? { v: a, tgt: u.id, src: src ? src.id : 0, w: 1 } : { v: a, tgt: u.id, src: src ? src.id : 0 });
   return a;
 }
 
@@ -412,6 +435,7 @@ function dmg(src, tgt, amt, type, f) {
     if (src.kind === 'hero') {
       const pv = src.def.passive; if (pv && pv.dmgMul) a *= pv.dmgMul(src, tgt, f);
       if (src.has.giantslayer && tgt.maxHp > src.maxHp) a *= 1.1;
+      if (tgt.kind === 'hero' && src.team !== tgt.team && (src.has.glaive || src.has.cinderbrand)) { if (src.has.glaive && (tgt.itemStats.hp || 0) > (src.itemStats.hp || 0)) a *= 1 + TOPPLE_K; if (a > 0) wither(tgt, WITHER_T); }       // Sawtooth Glaive, Cinderbrand
       if (f.skill && src.has.stormorb && tgt.hp > tgt.maxHp * 0.7) a *= 1.1;
       if (src.has.ruinblade && !structure && tgt.hp < tgt.maxHp * RUIN_AT) { const rb = hasBuff(src, 'ruin'); if (!rb) { if (f.basic && type === 'phys') a *= 1 + RUIN_K; fx('ruin', src.x, src.y, { id: src.id }); } addBuff(src, { k: 'ruin', t: RUIN_T, adP: RUIN_K }); }       // Blade of Ruin (the blow that wakes it is already the stronger for it, if it is a basic attack)
     }
@@ -419,7 +443,10 @@ function dmg(src, tgt, amt, type, f) {
   if (G.duel && structure) a *= duelRush();
   if (tgt.med && type !== 'true') a *= 1 - (src && (src.kind === 'turret' || src.kind === 'crystal') ? AN_DR_T : AN_DR);       // Odile on her knees (Anneal)
   let left = a;
-  if (tgt.shields.length) { for (const s of tgt.shields) { const use = Math.min(s.v, left); s.v -= use; left -= use; if (left <= 0) break; } }
+  if (tgt.shields.length) {
+    if (tgt.kind === 'hero' && hasBuff(tgt, 'wither')) { for (const s of tgt.shields) { const use = Math.min(s.v * WITHER_K, left); s.v -= use / WITHER_K; left -= use; if (left <= 0) break; } }       // withered: a shield is worth WITHER_K as much
+    else for (const s of tgt.shields) { const use = Math.min(s.v, left); s.v -= use; left -= use; if (left <= 0) break; }
+  }
   if (tgt.kind === 'hero' && left >= tgt.hp && tgt.has.bastion && tgt.reviveCd <= G.t) {
     tgt.hp = 1; tgt.reviveT = 2; tgt.reviveCd = G.t + 150; tgt.locked = true; tgt.buffs = tgt.buffs.filter(b => b.k === 'azure' || b.k === 'crimson'); tgt.stunT = tgt.rootT = 0; tgt.tauntT = 0; tgt.tauntBy = null; tgt.dash = tgt.leap = tgt.disp = tgt.air = null; tgt.z = 0; tgt.windT = 0; tgt.atkTarget = null; tgt.recallT = 0; tgt.mvx = tgt.mvy = 0;
     fx('revive', tgt.x, tgt.y, { id: tgt.id }); sfx('ult', tgt.x, tgt.y); ev({ t: 'revive', id: tgt.id });
@@ -431,6 +458,7 @@ function dmg(src, tgt, amt, type, f) {
   tgt.hp -= left; if (!f.dot || tgt.dummy) tgt.lastDmgT = G.t; tgt.flash = 0.12; if (tgt.camo && a > 0) camoOff(tgt);       // (f.dot: the hurt of something left in the target a while ago, a sting. It does not make a fight of it: it holds up no recall, shows nobody, draws no turret)
   if (tgt.kind === 'hero' && a > 0) logHit(src, tgt, a, a - left, type, f);
   if (tgt.kind === 'hero' && tgt.has.dawnshard && tgt.hp > 0 && tgt.hp < tgt.maxHp * LAST_AT && !(tgt.lastCd > G.t)) { tgt.lastCd = G.t + LAST_CD; shield(tgt, lastShield(tgt), LAST_T); addBuff(tgt, { k: 'laststand', t: LAST_T, armor: LAST_DEF, mr: LAST_DEF, msMul: LAST_MS }); fx('laststand', tgt.x, tgt.y, { id: tgt.id, dur: LAST_T }); sfx('guard', tgt.x, tgt.y); }       // Dawnshard Blade
+  if (tgt.kind === 'hero' && tgt.has.hauberk && tgt.hp > 0 && tgt.hp < tgt.maxHp * RALLY_AT && !(tgt.rallyCd > G.t)) { tgt.rallyCd = G.t + RALLY_CD; tgt.rally = { n: RALLY_N, acc: RALLY_T / RALLY_N }; fx('rally', tgt.x, tgt.y, { id: tgt.id, dur: RALLY_T }); sfx('guard', tgt.x, tgt.y); }       // Leaden Hauberk (Rally: tickHero)
   if (src && src.kind === 'clone' && !src.owner.dead) { const o = src.owner; o.lastCombatT = G.t; tgt.lastHeroHit = o; tgt.lastHeroHitT = G.t; if (tgt.kind === 'hero') { tgt.dmgLog[o.id] = G.t; o.stats.dmgHero += a; } else if (structure) o.stats.dmgTurret += a; }       // (what an echo does is put down to whoever it is an echo of)
   if (src && src.kind === 'hero') {
     if (!f.dot) { src.lastCombatT = G.t; src.revealT = G.t + 1.2; tgt.lastHeroHit = src; tgt.lastHeroHitT = G.t; }       // (nor does it count as the last blow of a hero's for whoever finishes the target off: only its own kill is its own)
@@ -445,11 +473,12 @@ function dmg(src, tgt, amt, type, f) {
   if (src && src.kind === 'hero' && !f.reflect) {
     const pv = src.def.passive;
     if (pv && pv.dealt) pv.dealt(src, tgt, a, f);
-    if (f.skill) { if (pv && pv.hit) pv.hit(src, tgt, a); if (src.has.frostdiadem && tgt.hp > 0) slow(tgt, 0.2, 1.5); }
+    if (f.skill) { if (pv && pv.hit) pv.hit(src, tgt, a); if (src.has.frostdiadem && tgt.hp > 0) slow(tgt, 0.2, 1.5); if (src.has.cinderbrand && type === 'magic' && a > 0 && tgt.hp > 0 && src.team !== tgt.team) sear(src, tgt); }
     if (tgt.kind === 'hero') {
       const tp = tgt.def.passive; if (tp && tp.hurt) tp.hurt(tgt, src, a, f);
       if (f.skill && tgt.has.spellward && tgt.wardCd <= G.t && tgt.hp > 0) { tgt.wardCd = G.t + 18; shield(tgt, 250 + 0.1 * tgt.maxHp, 3); fx('ring', tgt.x, tgt.y, { c: '#7ad0c4', r: 110 }); }
       if (f.basic && tgt.has.ironbark && tgt.hp > 0 && !src.dead) dmg(tgt, src, amt * 0.2, 'magic', { reflect: true, noVamp: true });
+      if (tgt.has.hauberk && a > 0 && src.team !== tgt.team && !src.dead) { if (!hasBuff(src, 'leaden')) fx('leaden', src.x, src.y, { id: src.id }); addBuff(src, { k: 'leaden', t: LEAD_T, asMul: LEAD_K, asCapK: LEAD_K }); }       // Leaden Hauberk
     }
   }
   if (tgt.kind === 'monster' && src && src.team !== NEUTRAL) { if (!tgt.aggro || tgt.aggro.dead || src.kind === 'hero') tgt.aggro = src; tgt.calmT = 0; }
@@ -514,7 +543,7 @@ function heroDeath(u, kh, src) {
   if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
   u.buffs = []; u.shields = []; u.stunT = u.rootT = 0; u.tauntT = 0; u.tauntBy = null; u.dash = u.leap = u.disp = u.air = null; u.recallT = 0; u.windT = 0; u.atkTarget = null; u.mvx = u.mvy = 0; u.z = 0;
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
-  u.re = [null, null, null]; u.mend = null; u.om = null; endFlurry(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
+  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; endFlurry(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
   const E = 1 - u.team; G.kills[E]++;
   const assists = [];
   for (const h of G.heroes) if (h.team === E && h !== kh && G.t - (u.dmgLog[h.id] || -99) < 10) assists.push(h);
@@ -1023,6 +1052,7 @@ function tickCommon(u, dt) {
   if (u.flash > 0) u.flash -= dt; if (u.atkAnim > 0) u.atkAnim -= dt * 3 * Math.max(1, u.asp);
   if (u.shields.length) { for (const s of u.shields) { if (s.pool) s.t = s.by.dead ? 0 : s.until - G.t; else s.t -= dt; } u.shields = u.shields.filter(s => s.t > 0 && s.v > 0.5); }       // (pool: a shield shared by several, in each one's list: it keeps its own time, and goes with whoever raised it)
   if (u.sg) stingTick(u);
+  if (u.sear) searTick(u);
   if (u.buffs.length) { let ch = false; for (const b of u.buffs) { b.t -= dt; if (b.sh && !(b.sh.v > 0.5 && b.sh.t > 0)) b.t = 0; if (b.t <= 0) ch = true; } if (ch) u.buffs = u.buffs.filter(b => b.t > 0); }       // sh: gone with the shield it came with
   if (u.kind !== 'hero' && u.msBase) { let m = 1; for (const b of u.buffs) if (b.msMul && b.msMul < m) m = b.msMul; u.ms = u.msBase * m; }
   if (u.disp) {
@@ -1293,10 +1323,16 @@ function tickHero(h, dt) {
   }
   if (h.castAnim > 0) h.castAnim -= dt; if (h.castLock > 0) h.castLock -= dt;
   if (h.mend) { const m = h.mend; m.acc -= dt; if (m.acc <= 0) { m.acc += MEND.dur / MEND.n; heal(h, h, h.maxHp * MEND.pct / MEND.n); const mp = Math.min(h.maxMp - h.mp, h.maxMp * MEND.mp / MEND.n); if (mp > 0.5) { h.mp += mp; fx('mana', h.x, h.y, { v: mp, tgt: h.id }); } if (--m.n <= 0) h.mend = null; } }
+  if (h.rally) { const r = h.rally; r.acc -= dt; if (r.acc <= 0) { r.acc += RALLY_T / RALLY_N; heal(h, h, h.maxHp * RALLY_PCT / RALLY_N); if (--r.n <= 0) h.rally = null; } }       // Leaden Hauberk
+  if (h.has.bulwark && !h.away) {       // Hollowheart Bulwark: enemy heroes near him are withered, and he is the harder to hurt for each of them
+    let n = 0; for (const e of G.heroes) { if (e.team === h.team || e.dead || e.locked || e.away === true) continue; if (hyp(e.x - h.x, e.y - h.y) <= WITHER_R + e.r * 0.6) { n++; wither(e, WITHER_STAY); } }
+    if (n > 0) { const d = RANKS_DEF * Math.min(n, RANKS_MAX); addBuff(h, { k: 'ranks', t: 0.25, armor: d, mr: d, n }); }
+  }
   // regen & fountain
   const sp = MAP.spawn[h.team], dsp = hyp(h.x - sp.x, h.y - sp.y);
   const ooc = G.t - h.lastCombatT > 5 ? 2.2 : 1;
-  h.hp = Math.min(h.maxHp, h.hp + (h.hpRegen * ooc + (h.has.titan && ooc > 1 ? h.maxHp * 0.015 : 0)) * dt); h.mp = Math.min(h.maxMp, h.mp + h.mpRegen * ooc * dt);
+  { let rg = h.hpRegen * ooc + (h.has.titan && ooc > 1 ? h.maxHp * 0.015 : 0); if (hasBuff(h, 'wither')) rg *= WITHER_K; h.hp = Math.min(h.maxHp, h.hp + rg * dt); }       // (withered: what he mends by himself too)
+  h.mp = Math.min(h.maxMp, h.mp + h.mpRegen * ooc * dt);
   if (dsp < 430) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.16 * dt); h.mp = Math.min(h.maxMp, h.mp + h.maxMp * 0.16 * dt); }
   const es = MAP.spawn[1 - h.team];
   if (hyp(h.x - es.x, h.y - es.y) < 520) { h.fountT = (h.fountT || 0) + dt; if (h.fountT > 0.25) { h.fountT = 0; dmg(G.crystals[1 - h.team], h, h.maxHp * 0.06, 'true', {}); if (h.dead) return; } }
@@ -1510,11 +1546,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 26, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 27, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and the two after it, whose recordings say which state of the skills they were played by
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and the two after it, whose recordings say which state of the skills they were played by
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }

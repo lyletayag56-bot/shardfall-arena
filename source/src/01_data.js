@@ -131,6 +131,10 @@ const ITEMS = {
   dawnshard:   { name: 'Dawnshard Blade',  cat: 'Attack', cost: 1950, ad: 40, as: 20, ls: 10, ic: 'comet', c: '#ff9ab0', from: ['greatblade', 'bloodvial', 'lightdagger'] },
   ruinblade:   { name: 'Blade of Ruin',    cat: 'Attack', cost: 2950, ad: 120, ms: 12, ic: 'ruin', c: '#d0425a', from: ['greatblade', 'greatblade', 'edge'] },
   wellspring:  { name: 'Wellspring Charm', cat: 'Magic',  cost: 1850, ap: 50, hp: 250, cdr: 20, ic: 'charm', c: '#7fe0d0', from: ['wand', 'vitalstone', 'hourglass'] },
+  bulwark:     { name: 'Hollowheart Bulwark', cat: 'Defense', cost: 2000, armor: 40, mr: 40, ms: 12, ic: 'bulwark', c: '#b7a0e8', from: ['chainmail', 'runemantle'] },
+  glaive:      { name: 'Sawtooth Glaive',  cat: 'Attack', cost: 2000, ad: 55, as: 20, ic: 'glaive', c: '#e8848f', from: ['greatblade', 'lightdagger', 'edge'] },
+  cinderbrand: { name: 'Cinderbrand',      cat: 'Magic',  cost: 2050, ap: 65, hp: 300, ms: 12, ic: 'brand', c: '#ff9a4a', from: ['wand', 'vitalstone', 'tome'] },
+  hauberk:     { name: 'Leaden Hauberk',   cat: 'Defense', cost: 2100, hp: 900, armor: 40, ic: 'hauberk', c: '#a9b6c6', from: ['giantbelt', 'chainmail', 'vitalstone'] },
 };
 /* The four items of KIT_V 24. Squallsong: between SQUALL_CD0 and SQUALL_CD1 seconds from one squall to the next (STEP sooner for
    each basic attack), what a squall deals, how far from its target it reaches and how many it strikes. Dawnshard Blade (Last Stand):
@@ -144,6 +148,18 @@ function lastShield(h) { return 380 + 60 * h.level; }
 const RUIN_AT = 0.5, RUIN_K = 0.25, RUIN_T = 2;
 const WELL_T = 10, WELL_MP = 0.15, WELL_CAP = 0.45, CDR_CAP = 0.4;
 const GLASS_K = 0.3;       // Victor's Hourglass: the share of what is left of the ultimate's cooldown that a kill or an assist takes off
+/* The four items of KIT_V 27, which a side takes against healing, shields and quick hands. Withered: what mends a hero mends WITHER_K
+   as much and a shield on it is worth WITHER_K as much, for WITHER_T after a blow from the Sawtooth Glaive's or the Cinderbrand's
+   bearer, and for as long as it stands within WITHER_R of the Hollowheart Bulwark's (and WITHER_STAY after). Close Ranks: RANKS_DEF
+   armour and resist for each enemy hero that near, RANKS_MAX of them at the most. Topple: TOPPLE_K more damage to an enemy hero who
+   carries more health from items. Sear: SEAR_PCT of its max health a second for SEAR_T, every SEAR_TICK (SEAR_CAP a second at the
+   most to anything but a hero). Leaden Blows: LEAD_K of his attack speed, and of the fastest he may attack, for LEAD_T. Rally: left
+   under RALLY_AT of his health, RALLY_PCT of it back in RALLY_N parts over RALLY_T, once every RALLY_CD. */
+const WITHER_K = 0.6, WITHER_T = 3, WITHER_R = 500, WITHER_STAY = 1;
+const RANKS_DEF = 8, RANKS_MAX = 5, TOPPLE_K = 0.08;
+const SEAR_PCT = 0.01, SEAR_T = 3, SEAR_TICK = 0.5, SEAR_CAP = 60;
+const LEAD_K = 0.8, LEAD_T = 2, RALLY_AT = 0.3, RALLY_PCT = 0.2, RALLY_T = 2, RALLY_N = 4, RALLY_CD = 60;
+const WITHER_TXT = `what heals it heals ${Math.round((1 - WITHER_K) * 100)}% less and its shields are ${Math.round((1 - WITHER_K) * 100)}% weaker`;
 for (const k in ITEMS) { const it = ITEMS[k]; if (it.from) { it.fee = it.cost - it.from.reduce((s, c) => s + ITEMS[c].cost, 0); for (const c of it.from) (ITEMS[c].into || (ITEMS[c].into = [])).includes(k) || ITEMS[c].into.push(k); } }
 const ITEM_PASSIVE = {
   reaver: 'Critical hits deal 220% damage instead of 185%.',
@@ -164,6 +180,10 @@ const ITEM_PASSIVE = {
   dawnshard: `Last Stand: when a blow leaves you under ${Math.round(LAST_AT * 100)}% of your health you gain a shield of 380 (+60 per level), ${LAST_DEF} Armor and Magic Resist and ${Math.round((LAST_MS - 1) * 100)}% Move Speed for ${LAST_T}s. ${LAST_CD}s cooldown.`,
   ruinblade: `Ruin: damaging an enemy who is under ${Math.round(RUIN_AT * 100)}% of their health gives you ${Math.round(RUIN_K * 100)}% more Attack for ${RUIN_T}s. A basic attack that sets it off already strikes with it.`,
   wellspring: `Wellspring: every ${WELL_T}s you regain ${Math.round(WELL_MP * 100)}% of your max mana, and your Cooldown Reduction can reach ${Math.round(WELL_CAP * 100)}% instead of ${Math.round(CDR_CAP * 100)}%.`,
+  bulwark: `Hollow: an enemy hero inside the ring round you is withered: ${WITHER_TXT}, until ${WITHER_STAY}s after it has left the ring. Close Ranks: +${RANKS_DEF} Armor and Magic Resist for each enemy hero in the ring, up to +${RANKS_DEF * RANKS_MAX}.`,
+  glaive: `Sawtooth: a hero you damage is withered for ${WITHER_T}s: ${WITHER_TXT}. Topple: ${Math.round(TOPPLE_K * 100)}% more damage to enemy heroes who carry more health from items than you do.`,
+  cinderbrand: `Sear: the magic damage of your skills sets what it hurts alight for ${SEAR_T}s: ${SEAR_PCT * 100}% of its max health as magic damage every second (${SEAR_CAP} a second at the most to anything but a hero). A hero you damage is withered for ${WITHER_T}s: ${WITHER_TXT}.`,
+  hauberk: `Leaden Blows: an enemy hero who damages you attacks ${Math.round((1 - LEAD_K) * 100)}% slower for ${LEAD_T}s, and the fastest he can attack is ${Math.round((1 - LEAD_K) * 100)}% lower. Rally: when a blow leaves you under ${Math.round(RALLY_AT * 100)}% of your health you regain ${Math.round(RALLY_PCT * 100)}% of your max health over ${RALLY_T}s. ${RALLY_CD}s cooldown.`,
 };
 for (const k in ITEM_PASSIVE) ITEMS[k].p = ITEM_PASSIVE[k];
 /* An item with `act` is pressed, not just carried: it gets a button of its own beside the skills, and a cooldown that no stat
@@ -1186,7 +1206,7 @@ const PASSIVES = {
     basic(h, t, ctx) { if (h.camo) camoOff(h); if (ctx.ls) { h.pv.arm = false; h.pv.shot = G.t; ctx.type = 'true'; ctx.amt *= LETHAL_K; if (t.kind !== 'hero') ctx.amt *= LETHAL_PVE; ctx.big = true; ctx.focus = ENERGY_HIT * 2; } else ctx.focus = ENERGY_HIT; } },
   halvar: { name: 'Ramsblood', ic: 'ram', c: '#b9a8ff',
     desc: `Every second he mends ${RAM_REGEN * 100}% of the health he is missing, twice that as the Stormhorn. As the Stormhorn his basic attacks also strike everyone else in front of him, for ${Math.round(BEAST_CLEAVE * 100)}% of the blow.`,
-    tick(h, dt) { if (h.form && G.t >= h.pv.bt) beastOff(h); h.hp = Math.min(h.maxHp, h.hp + (h.maxHp - h.hp) * RAM_REGEN * (h.form ? 2 : 1) * dt); },
+    tick(h, dt) { if (h.form && G.t >= h.pv.bt) beastOff(h); h.hp = Math.min(h.maxHp, h.hp + (h.maxHp - h.hp) * RAM_REGEN * (h.form ? 2 : 1) * dt * (hasBuff(h, 'wither') ? WITHER_K : 1)); },       // (withered: it mends him the less, as everything does)
     basic(h, t, ctx) { if (h.form) ctx.after = (tgt, amt) => { for (const e of enemiesInCone(h.team, h.x, h.y, h.range + 110, h.face, BEAST_ARC)) if (e !== tgt) dmg(h, e, amt * BEAST_CLEAVE, 'phys', { n: 'Stormhorn', ic: 'ram' }); fx('cleave', h.x, h.y, { id: h.id, ang: h.face }); }; } },
   odile: { name: 'Second Image', ic: 'twin', c: '#ff8fc0', stacks: 3,
     desc: `Every fourth basic attack her reflection strikes with her: a second blow a moment later for ${Math.round(TWIN_K * 100)}% of the damage, with whatever rides on her blows. The count is lost ${TWIN_HOLD}s after her last attack. Each basic attack also takes 1s off Glasswalk's cooldown.`,
