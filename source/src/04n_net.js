@@ -278,7 +278,7 @@ function ncTick(M, dt, now) {
   const on = deaf ? NC_BLIND : 100;       // how long a seat that has gone quiet is taken to be playing on: longer if it is this machine that hears nothing (the others are playing, and need its frames); if some are heard and one is not, that one has stopped, or will be heard of through the others
   for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s]) {
     const x = M.pT[s] + (M.wf[s] >= 0 ? 0 : (M.lat[s] + Math.min(Math.max(now - M.seen[s], 0), on)) / M.turn) - here,       // (one that said it was waiting is where it was)
-      d = M.xo[s] === null ? x : (x - M.xo[s]) / 2; M.xs[s] = x; M.dx[s] += (d - M.dx[s]) * (Math.abs(d - M.dx[s]) > 2 * M.k ? 1 : ek); if (M.dx[s] > lead) lead = M.dx[s];       // (a jump of turns is taken at once: that is no wobble of the road)
+      d = M.xo[s] === null ? x : (x - M.xo[s]) / 2, e = d - M.dx[s], own = x - M.off[s] - M.dx[s]; M.xs[s] = x; M.dx[s] += e * (Math.abs(e) > 2 * M.k && e * own > 0 && Math.abs(own) > M.k ? 1 : ek); if (M.dx[s] > lead) lead = M.dx[s];       // (a jump of turns is taken at once: that is no wobble of the road. But only one this machine reckons itself (own): the other's word alone can jump for a moment when it has read that this machine was waiting, or heard it late, and frames made at once for a jump that was not there are a step the player's hero is drawn too far)
     M.off[s] += (x - M.dx[s] - M.off[s]) * eo; if (x - M.off[s] > near) near = x - M.off[s];       // (what this machine reckons alone, less what that has been found to be out by while nothing was happening: it knows of its own running at once, where the other's word of it is a moment old)
   }
   M.lead = lead;

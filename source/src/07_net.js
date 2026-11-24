@@ -254,11 +254,20 @@ function netEndSay() { const s = NET.M && NET.say; return !s ? '' : s.duel ? (s.
    the hero's. Nothing in the match is touched by it: it is a forecast, and where it turns out wrong (a stun, a slow, a wall of
    someone's making) the figure is drawn back to the truth over a few frames.
    It stops at a frame that carries a cast: the hero will stand there to cast, and what the cast does to it is not guessed at.
-   AH.on: there is a forecast this frame (x, y: the place; face: the heading held; moving: it differs from where the hero stands). */
-const AH = { on: false, x: 0, y: 0, face: 0, moving: false, aim: null, u: { x: 0, y: 0, r: 0, id: 0 }, sampT: 0, hi: -1 };       // (aim: the heading of a cast of its own that is waiting its turn: the hero is drawn turned to it at once)
+   The forecast can leap on: the turn exchange makes several frames at once when its delay is raised or it finds itself
+   behind the table, and every one is a turn's walk further; so it does when a stun ends or the hero is made faster. The
+   figure does not leap with it: it goes after a forecast that is ahead of it, the way it is headed, at no more than AH_FAST
+   times the hero's pace, which turns a leap of a few turns into a quarter of a second of brisk walking. Everything else is
+   as it was: a forecast that falls back (the truth of a slow, a wall, the stick let go) is taken at once and eased by the
+   view, and so is the hero itself being moved faster than it walks (a flicker, a recall, a throw), a forecast further than
+   AH_CUT off, and the hero held where it stands.
+   AH.on: there is a forecast this frame (x, y: the place the figure is drawn; face: the heading held; moving: it differs from
+   where the hero stands; aim: the heading of a cast of its own that waits its turn and will turn it). */
+const AH_FAST = 1.6, AH_CUT = 120;
+const AH = { on: false, x: 0, y: 0, face: 0, moving: false, aim: null, u: { x: 0, y: 0, r: 0, id: 0 }, sampT: 0, hi: -1, lim: false, dT: 0, gT: 0, px: 0, py: 0 };       // (lim: the figure was drawn from a forecast a moment ago, at dT by the clock and gT by the match, when the hero stood at px, py: it goes on from there)
 function netAhead() {
   const M = NET.M, me = G.player; AH.on = false; AH.moving = false; AH.aim = null;
-  if (!M || !me || !me.isPlayer || M.out || G.over || me.dead || me.leap || me.disp || me.dash || me.air || me.gw || me.reviveT > 0 || me.tauntT > 0) return AH;       // (taunted: the stick does nothing, so there is nothing to forecast; nor in the glass, where she is taken from cut to cut)
+  if (!M || !me || !me.isPlayer || M.out || G.over || me.dead || me.leap || me.disp || me.dash || me.air || me.gw || me.reviveT > 0 || me.tauntT > 0) { AH.lim = false; return AH; }       // (taunted: the stick does nothing, so there is nothing to forecast; nor in the glass, where she is taken from cut to cut)
   const now = performance.now(); if (M.hi !== AH.hi) { AH.hi = M.hi; AH.sampT = now; }       // (when this machine last put a frame of its own on the way)
   const w0 = _wx, w1 = _wy, g0 = _sgx, g1 = _sgy, U = AH.u, sp = me.ms * NC_STEP;       // the sim's own scratch values are put back as they were
   U.x = me.x; U.y = me.y; U.r = me.r; U.id = me.id;
@@ -280,9 +289,16 @@ function netAhead() {
     if (l > 0) { mx = I.mx / l; my = I.my / l; hx = mx; hy = my; walk(Math.min(M.steps, (now - AH.sampT) / 1000 / NC_STEP)); } else if (mx || my) { /* the stick was let go: nothing further */ }
   }
   if (!aim && !cast) aim = G.net.out.find(a => a[0] === A_CAST) || null;       // (pressed this instant: not in a frame yet)
-  if (aim) { const ax = aim[2] - U.x, ay = aim[3] - U.y; if (ax * ax + ay * ay > 900) AH.aim = fatan2(ay, ax); }       // (a cast on the spot aims nowhere)
+  if (aim) {       // the hero is turned to it at once, if the cast will turn it when it is done: one cast on itself turns nobody, nor does a choice made (as castSkill has it)
+    const i = aim[1], s0 = i === 3 ? SPELLS[me.spell] : skDef(me, i), sd = s0 ? stageDef(s0, i === 3 ? null : recastOf(me, i)) : null, ax = aim[2] - U.x, ay = aim[3] - U.y;
+    if (sd && sd.cast !== 'self' && !sd.quiet && ax * ax + ay * ay > 900) AH.aim = fatan2(ay, ax);       // (a cast on the spot aims nowhere)
+  }
   _wx = w0; _wy = w1; _sgx = g0; _sgy = g1;
-  AH.x = U.x; AH.y = U.y; AH.moving = Math.abs(U.x - me.x) + Math.abs(U.y - me.y) > 2; AH.face = hx || hy ? fatan2(hy, hx) : me.face; AH.on = true;
+  { const gx = U.x - AH.x, gy = U.y - AH.y, g = hyp(gx, gy), since = now - AH.dT, most = me.ms * AH_FAST * Math.max(0, since) / 1000, sim = Math.min(0.3, Math.max(0, G.t - AH.gT)),       // (most: as far as the figure goes in this frame)
+      held = me.stunT > 0 || me.rootT > 0 || me.castLock > 0, thrown = hyp(me.x - AH.px, me.y - AH.py) > me.ms * 2 * Math.max(sim, NC_STEP) + 4;       // (thrown: the hero has been moved further than it walks in that time)
+    if (AH.lim && since < 250 && (hx || hy) && gx * hx + gy * hy > 0 && !held && !thrown && g > most && g < AH_CUT) { AH.x += gx / g * most; AH.y += gy / g * most; } else { AH.x = U.x; AH.y = U.y; }       // (a leap on, the way it is headed: walked. Anything else: as the forecast has it)
+    AH.lim = true; AH.dT = now; AH.gT = G.t; AH.px = me.x; AH.py = me.y; }
+  AH.moving = Math.abs(AH.x - me.x) + Math.abs(AH.y - me.y) > 2; AH.face = hx || hy ? fatan2(hy, hx) : me.face; AH.on = true;
   return AH;
 }
 /* one frame of a networked match, in place of simulate(): the turns that can be played are played, and this page's part is published */
