@@ -132,7 +132,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6' };
+const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -301,6 +301,21 @@ function heroExtras(v, u, t, dt) {
   const rt = u.rootT > 0;
   if (rt || v.rt) { const m = lazyFx(v, 'rt', () => { const q = new THREE.Mesh(FG.ring, fxMat('#a0ebff', 0.85)); q.position.y = 0.06; q.scale.set(0.5, 1, 0.5); return q; }); m.visible = rt; if (rt) m.rotation.y = -t * 3; }
 }
+/* What Caelen leaves on a unit. A Mirror Mark (u.mm): a body of glass with twenty faces, each of one of his colours, turning over its
+   head, its edges lit. His spikes (u.gs): six splinters of glass standing out of it. */
+function mmSync(v, u, mk, sp, t) {
+  const g = lazyFx(v, 'mmG', () => { const q = new THREE.Group();
+    if (!FG.mark) { const geo = FG.mark = new THREE.IcosahedronGeometry(0.25, 0).toNonIndexed(), n = geo.attributes.position.count, col = new Float32Array(n * 3);       // (one body, its edges and their two materials, shared by every mark there is)
+      for (let i = 0; i < n; i++) { const c = lin(GLASS_D[((i / 3) | 0) % 5]); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; } geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      FG.markE = new THREE.EdgesGeometry(geo); GX.mat.mark = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.93, toneMapped: false }); GX.mat.markE = new THREE.LineBasicMaterial({ color: 0xffffff, toneMapped: false }); }
+    const m = new THREE.Mesh(FG.mark, GX.mat.mark), ed = new THREE.LineSegments(FG.markE, GX.mat.markE), h = halo('#ffffff', 1.3, 0.5);
+    m.add(ed); q.add(m); q.add(h);
+    const s = new THREE.Group(), SC = ['#ffffff', GLASS_C[4], GLASS_C[2], '#ffffff', GLASS_C[0], GLASS_C[3]];
+    for (let i = 0; i < 6; i++) { const k = new THREE.Mesh(FG.oct, glowMat(SC[i])), a = i * 1.0472 + 0.5, up = 0.75 + (i % 3) * 0.28; k.userData.own = 0; k.scale.set(0.055, 0.36, 0.055); k.position.set(Math.cos(a) * 0.36, up, Math.sin(a) * 0.36); k.rotation.set(Math.sin(a) * 1.0, 0, -Math.cos(a) * 1.0); s.add(k); } q.add(s); return q; });
+  const C = g.children, top = (v.top || 2.2) - 0.3; g.visible = mk || sp; if (!g.visible) return;
+  C[0].visible = C[1].visible = mk; C[2].visible = sp;
+  if (mk) { C[0].position.y = C[1].position.y = top + Math.sin(t * 3) * 0.04; C[0].rotation.y = t * 2.2; C[0].rotation.x = t * 1.3; C[0].scale.setScalar(1 + 0.08 * Math.sin(t * 6)); }
+}
 /* Zephyrus. His Aero-Charges go round over his head, a small whirl for each; at five they are quick and bright (and the swirl under
    his feet that every full passive shows is there too). */
 function zephyrusExtras(v, u, t, dt, ux, uz) {
@@ -398,6 +413,7 @@ function syncViews(t, dt) {
     { const zz = (u.z || 0) * S3; v.root.position.set(px * S3, zz, py * S3); if (zz || v.zz) { v.zz = zz; v.blob.position.y = 0.04 - zz; if (v.ring) v.ring.position.y = 0.05 - zz; } }       // its ring and its shadow stay on the ground under it
     const tf = HP2 - (mine && AH.aim != null ? AH.aim : mine && AH.moving ? AH.face : u.face); v.face = v.face == null || cut ? tf : angLerp(v.face, tf, Math.min(1, dt * 15)); v.o.rotation.y = v.face;       // (the player's own hero in a networked match: turned at once to where a cast of its own that is waiting its turn is aimed, or to where it is walking)
     { const kn = u.km && u.km.until > G.t ? u.km.n : 0; if (kn || v.kmG) kmSync(v, u, kn, t); }
+    { const mk = !!u.mm && u.mm.until > G.t && !u.dead, sp = !!u.gs && u.gs.until > G.t && !u.dead; if (mk || sp || v.mmG) mmSync(v, u, mk, sp, t); }       // Caelen's mark and his spikes
     { const sn = u.sg && !u.dead ? u.sg.n : 0; if (sn || v.sgG) sgSync(v, u, sn, t); }
     if (u.atkAnim > v.lastAtk + 0.25 && !cut) { v.clipT = 0; v.clipDur = clamp((u.windup || 0.26) / 0.6, 0.2, 0.8); v.alt ^= 1; v.av = t - (v.avT == null ? -9 : v.avT) > Math.max(ATK_STR, 1.8 / (u.asp || 1)) ? 0 : ((v.av || 0) + 1) % 3; v.avT = t; }       // (v.av: which of the three motions of this hero's string the attack is; the first again when it has not attacked for a while)
     v.lastAtk = u.atkAnim; v.clipT += dt;
@@ -630,7 +646,7 @@ function recUnit(u) {       // a copy the view can be shown later: what changes 
   const c = Object.assign({}, u);
   if (u.buffs) c.buffs = u.buffs.length ? u.buffs.map(b => Object.assign({}, b)) : u.buffs.slice(); if (u.shields) c.shields = u.shields.length ? u.shields.map(b => Object.assign({}, b)) : u.shields.slice();
   if (u.flurry) c.flurry = { tgt: { id: u.flurry.tgt.id }, n: u.flurry.n, until: u.flurry.until, ci: u.flurry.ci };
-  if (u.vis) c.vis = u.vis.slice(); if (u.pv) c.pv = Object.assign({}, u.pv); if (u.km) c.km = Object.assign({}, u.km); if (u.om) c.om = Object.assign({}, u.om); if (u.sg) c.sg = Object.assign({}, u.sg); if (u.air) c.air = Object.assign({}, u.air); if (u.re) c.re = u.re.map(r => r ? Object.assign({}, r) : r);
+  if (u.vis) c.vis = u.vis.slice(); if (u.pv) c.pv = Object.assign({}, u.pv); if (u.km) c.km = Object.assign({}, u.km); if (u.mm) c.mm = Object.assign({}, u.mm); if (u.gs) c.gs = Object.assign({}, u.gs); if (u.om) c.om = Object.assign({}, u.om); if (u.sg) c.sg = Object.assign({}, u.sg); if (u.air) c.air = Object.assign({}, u.air); if (u.re) c.re = u.re.map(r => r ? Object.assign({}, r) : r);
   return c;
 }
 function recFrame(me, t) {

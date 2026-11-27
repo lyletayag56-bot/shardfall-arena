@@ -503,6 +503,69 @@ function skyway(z, lv) {
   const k = 1 + skyMs(lv) / 100;
   for (const u of G.heroes) { if (u.team !== z.team || u.dead || u.away === true) continue; if (segDist(u.x, u.y, z.x0, z.y0, z.x1, z.y1) <= z.w / 2 + u.r * 0.6) addBuff(u, { k: 'skyway', t: ZD_STAY, msMul: k, c: z.bc }); }
 }
+/* Caelen (KIT_V 31). GLASS: the shards he leaves lying about: MAX of them at once (the oldest goes), each for T seconds; an enemy
+   with his spikes in it (for SPIKED_T) counts as one too, where it stands. MARK_T: how long a Mirror Mark lasts, MARK_SH_T the
+   shield that spending one gives him.
+   PS: Prism Spike: RANGE, SPEED, W of the cast; the three shards it leaves behind whoever it strikes first lie DROP further on, SIDE
+   apart; the rest of the cascade goes on PAST that enemy and strikes whoever else is there for REST of the damage.
+   SR: Shattering Reflection: a row of mirrors LEN long, up to RANGE away, for T seconds; every TICK each piece of his glass
+   within LINK of the row's middle throws a beam to the row, and an enemy within W / 2 of a beam, or NEAR the row itself, is hurt and
+   slowed by SLOW.
+   CS: Crystal Storm: after DELAY, within R of a point up to RANGE away: every piece of his glass there bursts (up to MAX of them
+   count), and enemies are drawn to within IN of the middle and stunned for STUN. */
+const GLASS_MAX = 8, GLASS_T = 9, GLASS_NEAR = 72, SPIKED_T = 6, MARK_T = 6, MARK_SH_T = 2.5,
+  PS_RANGE = 880, PS_SPEED = 1700, PS_W = 80, PS_DROP = [95, 165, 235], PS_SIDE = 36, PS_PAST = 260, PS_REST = 0.5,
+  SR_RANGE = 700, SR_LEN = 340, SR_T = 2.5, SR_TICK = 0.25, SR_LINK = 560, SR_W = 46, SR_NEAR = 62, SR_SLOW = 0.45,
+  CS_RANGE = 650, CS_R = 330, CS_DELAY = 0.55, CS_IN = 80, CS_STUN = 1, CS_MAX = 6;
+const markDmg = h => 40 + 10 * h.level + 0.25 * h.ap, markShield = h => 80 + 16 * h.level + 0.3 * h.ap, psDmg = (h, lv) => L(lv, 230, 46) + 0.85 * h.ap, srDmg = (h, lv) => L(lv, 30, 7) + 0.09 * h.ap, csDmg = (h, lv) => L(lv, 340, 150) + h.ap, csPiece = (h, lv) => L(lv, 40, 16) + 0.1 * h.ap;
+/* Mirror Mark: on a unit, whose it is and until when (u.mm). mmSet leaves one (the Ironwill Totem turns it away); mmUse spends one
+   that is there: bonus damage, and a shield for him, one a cast however many marks that cast spends. */
+function mmOn(h, e) { return !!e.mm && e.mm.by === h.id && e.mm.until > G.t && !e.dead; }
+function mmSet(h, e) { if (e.dead || e.kind === 'turret' || e.kind === 'crystal') return; const im = immuneOf(e); if (im) { blocked(e, im); return; } e.mm = { by: h.id, until: G.t + MARK_T }; }
+function mmUse(h, e) {
+  if (!mmOn(h, e)) return false; e.mm = null; skfx(h, 'caelenMx', e.x, e.y, { tid: e.id });
+  const cx = G.cx; if (!cx || !cx.mmSh) { if (cx) cx.mmSh = 1; h.shields = h.shields.filter(q => q.k !== 'mirror'); h.shields.push({ v: markShield(h), t: MARK_SH_T, k: 'mirror' }); fx('mirrorSh', h.x, h.y, { id: h.id }); }
+  dmg(h, e, markDmg(h), 'magic', { n: 'Mirror Mark', ic: 'mirrormark' }); return true;
+}
+/* His glass. h.pv.gl: the shards on the ground, oldest first, each a place and the thing that is drawn there (a prop: it does
+   nothing by itself). glassAdd lays one at (x, y), come at from (fx, fy) so that it does not lie the other side of a wall.
+   glassNodes: every piece of his glass there is now: the shards, and each enemy with his spikes in it. */
+function glassLive(h) { const g = h.pv.gl || (h.pv.gl = []); for (let i = g.length - 1; i >= 0; i--) if (!(g[i].a.t > 0)) g.splice(i, 1); return g; }
+function glassAdd(h, fx0, fy0, x, y) {
+  const g = glassLive(h); while (g.length >= GLASS_MAX) g.shift().a.t = 0;
+  const p = clampWalk(fx0, fy0, x, y), a = prop(h, p.x, p.y, { dur: GLASS_T, look: 'shard', ci: 0, ang: ((h.pv.gn = (h.pv.gn | 0) + 1) * 2.4) % TAU }); a.sc = h.pv.gn % 5; g.push({ x: p.x, y: p.y, a });
+}
+function glassDrop(h, t) { const a = (h.pv.ga = ((h.pv.ga || 0) + 2.4) % TAU); glassAdd(h, t.x, t.y, t.x + fcos(a) * GLASS_NEAR, t.y + fsin(a) * GLASS_NEAR); }       // (one by the target of a basic attack: each a little further round it than the last)
+function spiked(h, e) { return !!e.gs && e.gs.by === h.id && e.gs.until > G.t && !e.dead; }
+function glassNodes(h) {
+  const out = []; for (const s of glassLive(h)) out.push({ x: s.x, y: s.y, s });
+  for (const u of G.units) if (u.team !== h.team && spiked(h, u) && u.away !== true) out.push({ x: u.x, y: u.y, u });
+  return out;
+}
+/* Shattering Reflection, once a tick. a: its area, whose row of mirrors runs from (x0, y0) to (x1, y1). Each piece of glass near
+   enough throws a beam to the nearest point of the row (a.beams: for the view); an enemy on a beam or at the row is struck, once
+   a tick however many beams cross it. The first blow on a marked enemy spends the mark (S: who has been struck by this cast). */
+function mirrorTick(h, a, lv, S) {
+  const beams = []; for (const n of glassNodes(h)) { if (hyp(n.x - a.x, n.y - a.y) > SR_LINK) continue; const q = segNear(n.x, n.y, a.x0, a.y0, a.x1, a.y1); beams.push([n.x, n.y, q.x, q.y]); }
+  a.beams = beams; a.k = (a.k | 0) + 1;
+  for (const e of enemiesIn(h.team, a.x, a.y, SR_LINK + SR_LEN / 2)) {
+    const rr = e.r * 0.6; let on = segDist(e.x, e.y, a.x0, a.y0, a.x1, a.y1) <= SR_NEAR + rr;
+    if (!on) for (const b of beams) if (segDist(e.x, e.y, b[0], b[1], b[2], b[3]) <= SR_W / 2 + rr) { on = true; break; }
+    if (!on) continue;
+    if (!S[e.id]) { S[e.id] = 1; mmUse(h, e); if (e.dead) continue; }
+    dmg(h, e, srDmg(h, lv), 'magic', { skill: true }); slow(e, SR_SLOW, 0.6); skfx(h, 'caelen1h', e.x, e.y, { tid: e.id });
+  }
+}
+function segNear(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, t = l2 > 0 ? clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1) : 0; return { x: ax + dx * t, y: ay + dy * t }; }       // the point of a stretch nearest a place
+/* Crystal Storm bursts: every piece of his glass within the storm is gone (shards, the spikes in whoever stands there, and a row of
+   mirrors that reaches into it), and how many there were is what the burst is the stronger by, up to CS_MAX. */
+function glassBurst(h, x, y) {
+  let n = 0; const g = glassLive(h);
+  for (let i = g.length - 1; i >= 0; i--) if (hyp(g[i].x - x, g[i].y - y) <= CS_R) { skfx(h, 'caelen2s', g[i].x, g[i].y, { x1: x, y1: y, sc: g[i].a.sc }); g[i].a.t = 0; g.splice(i, 1); n++; }
+  for (const u of G.units) if (u.team !== h.team && spiked(h, u) && hyp(u.x - x, u.y - y) <= CS_R + u.r * 0.6) { u.gs = null; skfx(h, 'caelen2s', u.x, u.y, { x1: x, y1: y, sc: 2 }); n += 2; }
+  for (const a of G.areas) if (a.look === 'mirrors' && a.src === h && a.t > 0 && segDist(x, y, a.x0, a.y0, a.x1, a.y1) <= CS_R) { skfx(h, 'caelen2m', a.x, a.y, { x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1 }); a.t = 0; n += 2; }
+  return Math.min(CS_MAX, n);
+}
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -1272,6 +1335,53 @@ const HEROES = {
         } },
     ],
   },
+  caelen: {
+    /* a weaver of glass (KIT_V 31): silver-haired, in a long green coat edged with gold, his left forearm and hand of clear
+       crystal, a slender lance tipped with it in his right. His basic attacks and Prism Spike leave a Mirror Mark (u.mm: mmSet)
+       that his skills spend for more damage and a shield (mmUse), and he leaves glass lying about: a shard by the target of each
+       basic attack, three behind whoever Prism Spike strikes, and the spikes in that enemy (u.gs) (h.pv.gl: glassAdd, glassNodes).
+       Shattering Reflection is a row of mirrors that every piece of his glass near it throws a beam to (mirrorTick). Crystal
+       Storm bursts every piece of it in its circle, and is the stronger for each (glassBurst). */
+    name: 'Caelen', title: 'Glass Weaver', cls: 'Mage', spell: 'flicker', melee: false, rate: [4, 9, 7, 5], glass: true, base: Object.assign({}, CLASS_BASE.Mage, { hp: 2450, ms: 254 }),       // (a little sturdier and quicker on his feet than the other mages: he fights nearer than they do)
+    look: { body: '#1f4a3c', trim: '#d9b45a', skin: '#e6c3a6', hair: '#b9bfc8', hat: 'none', weapon: 'lance', cape: null, glow: '#bfe9ff', under: '#232a4a', crystal: '#cfeeff', boot: '#161a26', acc: '#d9b45a', sash: '#2b3460' },
+    skills: [
+      { name: 'Prism Spike', ic: 'prismspike', c: '#bfe9ff', max: 6, cd: [6.5, 4.5], cost: [55, 80], range: PS_RANGE, cast: 'dir',
+        ind: { t: 'line', w: PS_W }, ai: { t: 'line', speed: PS_SPEED, wave: true, r: 800, ok: spikeOk },
+        desc: lv => `Throw a cascade of glass spikes from his crystal arm. The first enemy in their way takes ${L(lv, 230, 46)} (+85% Magic) damage, is given a Mirror Mark, and has spikes of glass left in it for ${SPIKED_T}s; three shards fall on the ground behind it, and the rest of the cascade goes on ${PS_PAST} further: ${Math.round(PS_REST * 100)}% of the damage, and a Mirror Mark, for whoever is there. The spikes in an enemy count as a piece of his glass, where that enemy stands.`,
+        fn(h, lv, tx, ty, ang) {
+          skfx(h, 'caelen0', h.x, h.y, { ang });
+          lineProj(h, ang, { speed: PS_SPEED, range: PS_RANGE, w: PS_W, pierce: true, look: 'spikes', c: '#bfe9ff', ci: 0, hit(e, p) {
+            if (p.first) { mmUse(h, e); dmg(h, e, psDmg(h, lv) * PS_REST, 'magic', { skill: true }); if (!e.dead) mmSet(h, e); return; }       // (the rest of the cascade, going on past the first: it marks whoever it strikes)
+            p.first = 1; p.left = Math.min(p.left, PS_PAST);
+            mmUse(h, e); dmg(h, e, psDmg(h, lv), 'magic', { skill: true }); skfx(h, 'caelen0h', e.x, e.y, { ang, tid: e.id });
+            const c = fcos(ang), s = fsin(ang); PS_DROP.forEach((d, i) => glassAdd(h, e.x, e.y, e.x + c * d - s * (i - 1) * PS_SIDE, e.y + s * d + c * (i - 1) * PS_SIDE));
+            if (e.dead) return; mmSet(h, e); if (mmOn(h, e)) e.gs = { by: h.id, until: G.t + SPIKED_T };
+          } });
+        } },
+      { name: 'Shattering Reflection', ic: 'mirrors', c: '#ffd9f4', max: 6, cd: [12, 9.5], cost: [75, 100], range: SR_RANGE, cast: 'point',
+        ind: { t: 'circle', r: SR_LEN / 2 }, ai: { t: 'point', r: 200, delay: 0.2, wave: true, ok: mirrorOk },
+        desc: lv => `Raise a row of stained-glass mirrors at a place for ${SR_T}s. Every piece of his glass within ${SR_LINK} of them, shards on the ground and spikes in an enemy alike, throws a beam of light to the mirrors, and goes on doing so. Enemies caught on a beam, or standing at the mirrors, take ${L(lv, 30, 7)} (+9% Magic) damage every ${SR_TICK}s and are slowed ${Math.round(SR_SLOW * 100)}%.`,
+        fn(h, lv, tx, ty, ang) {
+          const px = -fsin(ang) * SR_LEN / 2, py = fcos(ang) * SR_LEN / 2, S = {};
+          const a = zone(h, tx, ty, { dur: SR_T, r: 0, tick: SR_TICK, look: 'mirrors', c: '#ffd9f4', ci: 1, hit() {}, each(z) { mirrorTick(h, z, lv, S); } });
+          a.x0 = tx - px; a.y0 = ty - py; a.x1 = tx + px; a.y1 = ty + py; a.ang = ang; a.beams = [];
+          skfx(h, 'caelen1', tx, ty, { ang, x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1 });
+        } },
+      { name: 'Crystal Storm', ic: 'crystalstorm', c: '#c9b6ff', max: 3, cd: [50, 40], cost: [120, 160], range: CS_RANGE, cast: 'point', ult: true,
+        ind: { t: 'circle', r: CS_R }, ai: { t: 'point', r: CS_R, delay: CS_DELAY, ult: true, ok: stormOk },
+        desc: lv => `Drive the lance into the ground. After ${CS_DELAY}s every piece of his glass within ${CS_R} of a place up to ${CS_RANGE} away bursts: shards, the spikes in an enemy, and his mirrors. Enemies there are pulled in to the middle, stunned for ${CS_STUN}s and take ${L(lv, 340, 150)} (+100% Magic) damage, and ${L(lv, 40, 16)} (+10% Magic) more for each piece that burst, up to ${CS_MAX} (spikes and mirrors count as two). It leaves a Mirror Mark on those it strikes.`,
+        fn(h, lv, tx, ty) {
+          let n = -1; const burst = () => { if (n < 0) n = glassBurst(h, tx, ty); return n; };
+          h.castLock = 0.35; skfx(h, 'caelen2a', tx, ty, { r: CS_R, t: CS_DELAY });
+          delayAoE(h, tx, ty, { delay: CS_DELAY, r: CS_R, c: '#c9b6ff', ci: 2, n: 'caelen2', look: 'storm',
+            hit(e) {
+              const k = burst(); mmUse(h, e); dmg(h, e, csDmg(h, lv) + k * csPiece(h, lv), 'magic', { skill: true }); if (e.dead) return;
+              if (!e.epic) { const dx = e.x - tx, dy = e.y - ty, d = hyp(dx, dy); if (d > CS_IN) pullTo(e, tx + dx / d * CS_IN, ty + dy / d * CS_IN, 0.22); }
+              stun(e, CS_STUN); mmSet(h, e);       // (and whoever lives through it is marked anew)
+            }, done() { burst(); } });
+        } },
+    ],
+  },
 };
 /* passives: small hooks the sim calls (basic, cast, hit, hurt, dmgMul, takedown, healMul, healed; tick: every step he is alive) */
 const PASSIVES = {
@@ -1358,6 +1468,9 @@ const PASSIVES = {
     basic(h, t, ctx) { const full = (h.pv.n | 0) >= AERO_MAX; if (full) ctx.big = true; ctx.after = tgt => { if (full) { h.pv.n = 0; aeroGale(h, tgt); } else aeroAdd(h); }; },
     hit(h) { aeroHit(h); },
     tick(h) { skyTick(h); } },
+  caelen: { name: 'Mirror Mark', ic: 'mirrormark', c: '#ffd9f4',
+    desc: `His basic attacks, Prism Spike and Crystal Storm leave a Mirror Mark on what they strike for ${MARK_T}s, and each basic attack drops a shard of glass by its target: he keeps up to ${GLASS_MAX} shards on the ground, ${GLASS_T}s each. When one of his skills strikes a marked enemy the mark is spent: 40 (+10 per level, +25% Magic) bonus magic damage, and he is shielded for 80 (+16 per level, +30% Magic) for ${MARK_SH_T}s (one shield a cast).`,
+    basic(h, t, ctx) { ctx.after = tgt => { mmSet(h, tgt); glassDrop(h, tgt); }; } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -1540,13 +1653,20 @@ const SKINS = {
     { name: 'Nightgale Vanguard', look: { body: '#2c3458', trim: '#c9d2e6', skin: '#414a78', hair: '#b08cff', glow: '#b9a6ff', teal: '#5a4aa8', cloth: '#3a2f78', wing: '#4d5890', wing2: '#1c2140', beak: '#c9d2e6', eye: '#e6deff', blade: '#e4dcff', shaft: '#1a1e36', pants: '#171a30', boot: '#3b4468', acc: '#c9d2e6' },
       sk: ['#c4b4ff', '#e6deff', '#8f7bff'], aura: '#b9a6ff' },
   ],
+  caelen: [
+    { name: 'Glass Weaver' },
+    { name: 'Rosewindow Weaver', look: { body: '#5a1f2e', trim: '#e8c06a', hair: '#f0e6d8', glow: '#ffc9dc', under: '#2a1420', crystal: '#ffdbe8', boot: '#1a0d12', acc: '#e8c06a', sash: '#7a2a40' },
+      sk: ['#ffc9dc', '#ffe9b8', '#ff8fb0'], aura: '#ffc9dc' },
+    { name: 'Frostpane Weaver', look: { body: '#dfe8f0', trim: '#8fb4d8', hair: '#2a3348', glow: '#9fd8ff', under: '#3a5878', crystal: '#e8f8ff', boot: '#22344a', acc: '#8fb4d8', sash: '#5f86ad' },
+      sk: ['#9fd8ff', '#e8f8ff', '#6fb4ff'], aura: '#9fd8ff' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
 function skinColor(key, skin, i) { const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'] };
+  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k of HERO_KEYS) {
   const d = HEROES[k]; d.key = k; d.base = d.base || CLASS_BASE[d.cls]; d.build = d.build || BUILDS[d.cls]; d.pos = POS_OF[d.cls];       // (build: a hero's own, where the class's would not suit: Odile's is all speed of hand)

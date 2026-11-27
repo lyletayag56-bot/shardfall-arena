@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Shardfall Arena 3D</title><meta name="description" content="A 5v5 arena battle that runs in your browser: nineteen heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:type" content="website"><meta property="og:title" content="Shardfall Arena 3D"><meta property="og:description" content="A 5v5 arena battle that runs in your browser: nineteen heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:url" content="https://lyletayag56-bot.github.io/shardfall-arena/"><meta property="og:image" content="https://lyletayag56-bot.github.io/shardfall-arena/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#081216"><link rel="canonical" href="https://lyletayag56-bot.github.io/shardfall-arena/"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shardfall"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#081216;color:#e8f0ee}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Shardfall Arena 3D</title><meta name="description" content="A 5v5 arena battle that runs in your browser: twenty heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:type" content="website"><meta property="og:title" content="Shardfall Arena 3D"><meta property="og:description" content="A 5v5 arena battle that runs in your browser: twenty heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:url" content="https://lyletayag56-bot.github.io/shardfall-arena/"><meta property="og:image" content="https://lyletayag56-bot.github.io/shardfall-arena/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#081216"><link rel="canonical" href="https://lyletayag56-bot.github.io/shardfall-arena/"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shardfall"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#081216;color:#e8f0ee}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
 <style>
@@ -253,6 +253,8 @@ body:not(.touch) #joy { display: none; }
 .hc small.dual { transform: scaleX(.6); transform-origin: 0 50%; width: 167%; }       /* two classes on one card: drawn narrow, so that both fit at every size */
 .hc small { display: block; padding: 0 8px 6px; color: var(--mute); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
 .hc b { white-space: nowrap; overflow: hidden; }
+.hc b.long { transform: scaleX(.8); transform-origin: 0 50%; width: 125%; letter-spacing: 0; }       /* a long name: drawn narrow, so that all of it fits at every size */
+#app.h460 .hc b.l6 { transform: scaleX(.94); transform-origin: 0 50%; width: 106.4%; } #app.h460.w820 .hc b.l6 { transform: scaleX(.87); width: 115%; }       /* and one of six or seven letters, on a small screen */
 .hc[aria-pressed="true"] { border-color: var(--gold); background: #23261c; }
 .hc[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--gold); clip-path: var(--cut); pointer-events: none; }
 .opts { display: grid; gap: 14px; margin-top: 16px; }
@@ -698,6 +700,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Halvar</dt><dd>Halvar, the Stormhorn Drover, is a fighter with two shapes. As a man he has <b>Echoes</b>: two echoes of himself for 8 seconds, who hit whatever he is fighting, can be hit and killed themselves, and look just like him to the other side (as they appear the three change places, so nobody can be sure which is him; to his own side they are paler and named Echo). <b>Stormknuckle</b> is a lunge that knocks back the first enemy it meets, and every echo near enough follows with a blow of its own. His ultimate, <b>Stormhorn</b>, makes him a great ram for 12 seconds: more health, armour and speed, blows that strike everyone in front of him, and three skills of the ram's own. <b>Headlong</b> is a charge that throws whoever is in the way into the air, <b>Thunderbleat</b> a bellow that hurts and slows everyone in front of him, and <b>Skybreaker</b>, once each time, a leap that stuns where it lands. The bar under his health shows how long he is the ram yet; his own two skills go on cooling meanwhile, and the ultimate's cooldown starts when he is a man again. His blood mends a little of the health he is missing all the time.</dd>
             <dt>Teleport</dt><dd>A battle spell for getting across the map. Press it and a map opens with every place you can arrive at marked: your side's turrets, your crystal and your minions. Choose one, stand still for 3 seconds, and you are beside it, running 60% faster for a moment. What you are coming to cannot be hurt until you are there, and both sides can see the light where you will arrive. Moving, or being stunned, taunted or thrown, breaks it off and gives back 30 seconds of its 75-second cooldown.</dd>
             <dt>Four more items</dt><dd><b>Squallsong</b> (Attack): attack speed, speed and crit; every few seconds a basic attack lets a squall loose that strikes its target and two more enemies near it with magic damage. <b>Dawnshard Blade</b> (Attack): Attack, attack speed and lifesteal; when a blow leaves you under 30% of your health you get a shield, armour, magic resist and speed for 3 seconds, once a minute. <b>Blade of Ruin</b> (Attack): the most Attack of any item, and a quarter more of it for 2 seconds whenever you hurt somebody who is under half their health. <b>Wellspring Charm</b> (Magic): Magic Power, health and 20% cooldown reduction; it gives back 15% of your mana every 10 seconds and lets cooldown reduction reach 45%.</dd>
+            <dt>Glass, mirrors and a storm of it</dt><dd><b>Caelen</b> is a mage for the middle lane who sets his damage up before he does it. His basic attacks, <b>Prism Spike</b> and <b>Crystal Storm</b> leave a <b>Mirror Mark</b> (a many-coloured body of glass turning over the enemy's head); the next of his skills to strike a marked enemy spends the mark for bonus damage and gives him a short shield. He also leaves glass lying about, and everything else he does is done with it: each basic attack drops a shard by its target (up to eight, nine seconds each), and Prism Spike leaves three behind the first enemy it strikes and spikes in that enemy for six seconds, which count as a piece of glass wherever the enemy goes (the rest of the cascade goes on a little way past him: half the damage, and a mark, for whoever stands there). <b>Shattering Reflection</b> raises a row of mirrors for 2.5 seconds: every piece of his glass within reach throws a beam of light to them, and enemies on a beam or at the mirrors are hurt four times a second and slowed. An enemy with spikes in him is on a beam of his own. <b>Crystal Storm</b> bursts, half a second after it is cast, everything of his glass inside its circle: enemies there are pulled to the middle and stunned, and the damage is the greater for every piece that burst, up to six (spikes and mirrors count as two). So: Prism Spike, then the mirrors on top of them, then the storm.</dd>
             <dt>Wind, a glaive and a whirlwind</dt><dd><b>Zephyrus</b> is a fighter for the top lane: winged, hard to pin down, and good for the whole side. Every basic attack of his that lands, and every cast of a skill that hurts somebody, adds an <b>Aero-Charge</b>; the pips on his attack button and the small whirls going round over his head count them. At five his next basic attack throws a gale out in front of him, which hurts everyone it reaches and pushes them back a little. <b>Skyward Dash</b> carries him through whoever is in the way, and the line he went stays quick for 3 seconds: he and every hero of his side move faster on it, and for a moment after leaving it. Dash where your side needs to go. <b>Gale Burst</b> strikes everyone round him and leaves the wind there for a second and a quarter: any shot of the other side's that comes into it is turned aside and lost, a marksman's arrows and skills thrown through the air alike, whoever they were meant for. A turret's shot is not. <b>Cyclone Crash</b> is a leap that clears walls: where he comes down, enemies are hurt, pulled in to the middle and thrown into the air, and a whirlwind stands there for 2.5 seconds whose lightning strikes everyone in it. He is not the wind mage <b>Zephyr</b>, whose name is nearly his.</dd>
             <dt>Needles, a tether and the dark</dt><dd><b>Senka</b> is an assassin for the jungle, or for the bottom lane as a roamer (choose under <b>Play as</b>). He is easy to kill and kills quickly. While no enemy sees him and nothing has hurt him for 2 seconds he mends, moves faster and gathers needles, one every second and a half (a moth on his portrait says so); every basic attack that lands gives him one too, up to five. The number on the skill's button is how many he holds, and they stand behind his head for all to see. <b>Needlework</b> throws all of them at once, spread like a fan, each straight through everything in its way. From close by every needle goes through the same enemy, and that is where it hurts most; from far off only one does. Each of his basic attacks on a hero also takes 5% of that hero's attack speed for his own for 7 seconds, up to 40%; two chevrons at the end of the hero's bar mark it. <b>Silk Tether</b> is a leap that clears walls, and he keeps two of them ready: the number on its button is how many he has, and each one spent comes back by itself. The first enemy hero he comes down on is tied to that spot: the hero can fight and move, but no step, dash, leap, Flicker or pull takes them out of the ring round it until the thread lets go, and a tied hero cannot begin a Teleport. The ring is drawn on the ground, the time left is under the hero's bar, and the Ironwill Totem undoes it. <b>Snuff the Lamps</b> puts out the other side's lamps for 4 seconds, wherever they are: each of their heroes sees only what is close to him, his own side included; the rest of his screen and his map go dark, and what he cannot see he cannot aim at. Their turrets and minions fight on. Everybody else sees a ring round each of those heroes: outside it he does not see you. Senka is faster on his feet and with his hands for as long, and his needles are filled.</dd>
             <dt>Against healing and quick hands</dt><dd>Four items answer a side that heals, shields or attacks fast. Three of them <b>wither</b> a hero: for as long as it lasts, what heals it heals 40% less (skills, lifesteal, spell vamp, the Heal spell, and what it mends by itself) and its shields are 40% weaker. A withered hero has a crossed heart at the end of its bar, the bar itself is hatched, and its shield is drawn as what it is worth. <b>Hollowheart Bulwark</b> (Defense): Armor, Magic Resist and speed; enemy heroes inside the ring round you are withered, and you gain 8 Armor and Magic Resist for each of them, up to 40. <b>Sawtooth Glaive</b> (Attack): Attack and attack speed; a hero you damage is withered for 3 seconds, and you deal 8% more to heroes who carry more health from items than you. <b>Cinderbrand</b> (Magic): Magic Power, health and speed; the magic damage of your skills sets what it hurts alight for 3 seconds (1% of its max health a second), and a hero you damage is withered for 3 seconds. <b>Leaden Hauberk</b> (Defense): health and Armor; an enemy hero who damages you attacks 20% slower for 2 seconds and cannot attack as fast as he could, and when a blow leaves you under 30% of your health you regain 20% of it over 2 seconds, once a minute. You find the ones that suit your hero at the foot of the Armory's <b>For you</b>.</dd>
@@ -772,7 +775,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = '2391ea8f';
+const SIM_ID = 'd7d18977';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -1279,6 +1282,69 @@ function skyEnd(h) { const z = h.pv.sky; if (z) { z.x1 = h.x; z.y1 = h.y; h.pv.s
 function skyway(z, lv) {
   const k = 1 + skyMs(lv) / 100;
   for (const u of G.heroes) { if (u.team !== z.team || u.dead || u.away === true) continue; if (segDist(u.x, u.y, z.x0, z.y0, z.x1, z.y1) <= z.w / 2 + u.r * 0.6) addBuff(u, { k: 'skyway', t: ZD_STAY, msMul: k, c: z.bc }); }
+}
+/* Caelen (KIT_V 31). GLASS: the shards he leaves lying about: MAX of them at once (the oldest goes), each for T seconds; an enemy
+   with his spikes in it (for SPIKED_T) counts as one too, where it stands. MARK_T: how long a Mirror Mark lasts, MARK_SH_T the
+   shield that spending one gives him.
+   PS: Prism Spike: RANGE, SPEED, W of the cast; the three shards it leaves behind whoever it strikes first lie DROP further on, SIDE
+   apart; the rest of the cascade goes on PAST that enemy and strikes whoever else is there for REST of the damage.
+   SR: Shattering Reflection: a row of mirrors LEN long, up to RANGE away, for T seconds; every TICK each piece of his glass
+   within LINK of the row's middle throws a beam to the row, and an enemy within W / 2 of a beam, or NEAR the row itself, is hurt and
+   slowed by SLOW.
+   CS: Crystal Storm: after DELAY, within R of a point up to RANGE away: every piece of his glass there bursts (up to MAX of them
+   count), and enemies are drawn to within IN of the middle and stunned for STUN. */
+const GLASS_MAX = 8, GLASS_T = 9, GLASS_NEAR = 72, SPIKED_T = 6, MARK_T = 6, MARK_SH_T = 2.5,
+  PS_RANGE = 880, PS_SPEED = 1700, PS_W = 80, PS_DROP = [95, 165, 235], PS_SIDE = 36, PS_PAST = 260, PS_REST = 0.5,
+  SR_RANGE = 700, SR_LEN = 340, SR_T = 2.5, SR_TICK = 0.25, SR_LINK = 560, SR_W = 46, SR_NEAR = 62, SR_SLOW = 0.45,
+  CS_RANGE = 650, CS_R = 330, CS_DELAY = 0.55, CS_IN = 80, CS_STUN = 1, CS_MAX = 6;
+const markDmg = h => 40 + 10 * h.level + 0.25 * h.ap, markShield = h => 80 + 16 * h.level + 0.3 * h.ap, psDmg = (h, lv) => L(lv, 230, 46) + 0.85 * h.ap, srDmg = (h, lv) => L(lv, 30, 7) + 0.09 * h.ap, csDmg = (h, lv) => L(lv, 340, 150) + h.ap, csPiece = (h, lv) => L(lv, 40, 16) + 0.1 * h.ap;
+/* Mirror Mark: on a unit, whose it is and until when (u.mm). mmSet leaves one (the Ironwill Totem turns it away); mmUse spends one
+   that is there: bonus damage, and a shield for him, one a cast however many marks that cast spends. */
+function mmOn(h, e) { return !!e.mm && e.mm.by === h.id && e.mm.until > G.t && !e.dead; }
+function mmSet(h, e) { if (e.dead || e.kind === 'turret' || e.kind === 'crystal') return; const im = immuneOf(e); if (im) { blocked(e, im); return; } e.mm = { by: h.id, until: G.t + MARK_T }; }
+function mmUse(h, e) {
+  if (!mmOn(h, e)) return false; e.mm = null; skfx(h, 'caelenMx', e.x, e.y, { tid: e.id });
+  const cx = G.cx; if (!cx || !cx.mmSh) { if (cx) cx.mmSh = 1; h.shields = h.shields.filter(q => q.k !== 'mirror'); h.shields.push({ v: markShield(h), t: MARK_SH_T, k: 'mirror' }); fx('mirrorSh', h.x, h.y, { id: h.id }); }
+  dmg(h, e, markDmg(h), 'magic', { n: 'Mirror Mark', ic: 'mirrormark' }); return true;
+}
+/* His glass. h.pv.gl: the shards on the ground, oldest first, each a place and the thing that is drawn there (a prop: it does
+   nothing by itself). glassAdd lays one at (x, y), come at from (fx, fy) so that it does not lie the other side of a wall.
+   glassNodes: every piece of his glass there is now: the shards, and each enemy with his spikes in it. */
+function glassLive(h) { const g = h.pv.gl || (h.pv.gl = []); for (let i = g.length - 1; i >= 0; i--) if (!(g[i].a.t > 0)) g.splice(i, 1); return g; }
+function glassAdd(h, fx0, fy0, x, y) {
+  const g = glassLive(h); while (g.length >= GLASS_MAX) g.shift().a.t = 0;
+  const p = clampWalk(fx0, fy0, x, y), a = prop(h, p.x, p.y, { dur: GLASS_T, look: 'shard', ci: 0, ang: ((h.pv.gn = (h.pv.gn | 0) + 1) * 2.4) % TAU }); a.sc = h.pv.gn % 5; g.push({ x: p.x, y: p.y, a });
+}
+function glassDrop(h, t) { const a = (h.pv.ga = ((h.pv.ga || 0) + 2.4) % TAU); glassAdd(h, t.x, t.y, t.x + fcos(a) * GLASS_NEAR, t.y + fsin(a) * GLASS_NEAR); }       // (one by the target of a basic attack: each a little further round it than the last)
+function spiked(h, e) { return !!e.gs && e.gs.by === h.id && e.gs.until > G.t && !e.dead; }
+function glassNodes(h) {
+  const out = []; for (const s of glassLive(h)) out.push({ x: s.x, y: s.y, s });
+  for (const u of G.units) if (u.team !== h.team && spiked(h, u) && u.away !== true) out.push({ x: u.x, y: u.y, u });
+  return out;
+}
+/* Shattering Reflection, once a tick. a: its area, whose row of mirrors runs from (x0, y0) to (x1, y1). Each piece of glass near
+   enough throws a beam to the nearest point of the row (a.beams: for the view); an enemy on a beam or at the row is struck, once
+   a tick however many beams cross it. The first blow on a marked enemy spends the mark (S: who has been struck by this cast). */
+function mirrorTick(h, a, lv, S) {
+  const beams = []; for (const n of glassNodes(h)) { if (hyp(n.x - a.x, n.y - a.y) > SR_LINK) continue; const q = segNear(n.x, n.y, a.x0, a.y0, a.x1, a.y1); beams.push([n.x, n.y, q.x, q.y]); }
+  a.beams = beams; a.k = (a.k | 0) + 1;
+  for (const e of enemiesIn(h.team, a.x, a.y, SR_LINK + SR_LEN / 2)) {
+    const rr = e.r * 0.6; let on = segDist(e.x, e.y, a.x0, a.y0, a.x1, a.y1) <= SR_NEAR + rr;
+    if (!on) for (const b of beams) if (segDist(e.x, e.y, b[0], b[1], b[2], b[3]) <= SR_W / 2 + rr) { on = true; break; }
+    if (!on) continue;
+    if (!S[e.id]) { S[e.id] = 1; mmUse(h, e); if (e.dead) continue; }
+    dmg(h, e, srDmg(h, lv), 'magic', { skill: true }); slow(e, SR_SLOW, 0.6); skfx(h, 'caelen1h', e.x, e.y, { tid: e.id });
+  }
+}
+function segNear(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, t = l2 > 0 ? clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1) : 0; return { x: ax + dx * t, y: ay + dy * t }; }       // the point of a stretch nearest a place
+/* Crystal Storm bursts: every piece of his glass within the storm is gone (shards, the spikes in whoever stands there, and a row of
+   mirrors that reaches into it), and how many there were is what the burst is the stronger by, up to CS_MAX. */
+function glassBurst(h, x, y) {
+  let n = 0; const g = glassLive(h);
+  for (let i = g.length - 1; i >= 0; i--) if (hyp(g[i].x - x, g[i].y - y) <= CS_R) { skfx(h, 'caelen2s', g[i].x, g[i].y, { x1: x, y1: y, sc: g[i].a.sc }); g[i].a.t = 0; g.splice(i, 1); n++; }
+  for (const u of G.units) if (u.team !== h.team && spiked(h, u) && hyp(u.x - x, u.y - y) <= CS_R + u.r * 0.6) { u.gs = null; skfx(h, 'caelen2s', u.x, u.y, { x1: x, y1: y, sc: 2 }); n += 2; }
+  for (const a of G.areas) if (a.look === 'mirrors' && a.src === h && a.t > 0 && segDist(x, y, a.x0, a.y0, a.x1, a.y1) <= CS_R) { skfx(h, 'caelen2m', a.x, a.y, { x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1 }); a.t = 0; n += 2; }
+  return Math.min(CS_MAX, n);
 }
 const HEROES = {
   bram: {
@@ -2049,6 +2115,53 @@ const HEROES = {
         } },
     ],
   },
+  caelen: {
+    /* a weaver of glass (KIT_V 31): silver-haired, in a long green coat edged with gold, his left forearm and hand of clear
+       crystal, a slender lance tipped with it in his right. His basic attacks and Prism Spike leave a Mirror Mark (u.mm: mmSet)
+       that his skills spend for more damage and a shield (mmUse), and he leaves glass lying about: a shard by the target of each
+       basic attack, three behind whoever Prism Spike strikes, and the spikes in that enemy (u.gs) (h.pv.gl: glassAdd, glassNodes).
+       Shattering Reflection is a row of mirrors that every piece of his glass near it throws a beam to (mirrorTick). Crystal
+       Storm bursts every piece of it in its circle, and is the stronger for each (glassBurst). */
+    name: 'Caelen', title: 'Glass Weaver', cls: 'Mage', spell: 'flicker', melee: false, rate: [4, 9, 7, 5], glass: true, base: Object.assign({}, CLASS_BASE.Mage, { hp: 2450, ms: 254 }),       // (a little sturdier and quicker on his feet than the other mages: he fights nearer than they do)
+    look: { body: '#1f4a3c', trim: '#d9b45a', skin: '#e6c3a6', hair: '#b9bfc8', hat: 'none', weapon: 'lance', cape: null, glow: '#bfe9ff', under: '#232a4a', crystal: '#cfeeff', boot: '#161a26', acc: '#d9b45a', sash: '#2b3460' },
+    skills: [
+      { name: 'Prism Spike', ic: 'prismspike', c: '#bfe9ff', max: 6, cd: [6.5, 4.5], cost: [55, 80], range: PS_RANGE, cast: 'dir',
+        ind: { t: 'line', w: PS_W }, ai: { t: 'line', speed: PS_SPEED, wave: true, r: 800, ok: spikeOk },
+        desc: lv => `Throw a cascade of glass spikes from his crystal arm. The first enemy in their way takes ${L(lv, 230, 46)} (+85% Magic) damage, is given a Mirror Mark, and has spikes of glass left in it for ${SPIKED_T}s; three shards fall on the ground behind it, and the rest of the cascade goes on ${PS_PAST} further: ${Math.round(PS_REST * 100)}% of the damage, and a Mirror Mark, for whoever is there. The spikes in an enemy count as a piece of his glass, where that enemy stands.`,
+        fn(h, lv, tx, ty, ang) {
+          skfx(h, 'caelen0', h.x, h.y, { ang });
+          lineProj(h, ang, { speed: PS_SPEED, range: PS_RANGE, w: PS_W, pierce: true, look: 'spikes', c: '#bfe9ff', ci: 0, hit(e, p) {
+            if (p.first) { mmUse(h, e); dmg(h, e, psDmg(h, lv) * PS_REST, 'magic', { skill: true }); if (!e.dead) mmSet(h, e); return; }       // (the rest of the cascade, going on past the first: it marks whoever it strikes)
+            p.first = 1; p.left = Math.min(p.left, PS_PAST);
+            mmUse(h, e); dmg(h, e, psDmg(h, lv), 'magic', { skill: true }); skfx(h, 'caelen0h', e.x, e.y, { ang, tid: e.id });
+            const c = fcos(ang), s = fsin(ang); PS_DROP.forEach((d, i) => glassAdd(h, e.x, e.y, e.x + c * d - s * (i - 1) * PS_SIDE, e.y + s * d + c * (i - 1) * PS_SIDE));
+            if (e.dead) return; mmSet(h, e); if (mmOn(h, e)) e.gs = { by: h.id, until: G.t + SPIKED_T };
+          } });
+        } },
+      { name: 'Shattering Reflection', ic: 'mirrors', c: '#ffd9f4', max: 6, cd: [12, 9.5], cost: [75, 100], range: SR_RANGE, cast: 'point',
+        ind: { t: 'circle', r: SR_LEN / 2 }, ai: { t: 'point', r: 200, delay: 0.2, wave: true, ok: mirrorOk },
+        desc: lv => `Raise a row of stained-glass mirrors at a place for ${SR_T}s. Every piece of his glass within ${SR_LINK} of them, shards on the ground and spikes in an enemy alike, throws a beam of light to the mirrors, and goes on doing so. Enemies caught on a beam, or standing at the mirrors, take ${L(lv, 30, 7)} (+9% Magic) damage every ${SR_TICK}s and are slowed ${Math.round(SR_SLOW * 100)}%.`,
+        fn(h, lv, tx, ty, ang) {
+          const px = -fsin(ang) * SR_LEN / 2, py = fcos(ang) * SR_LEN / 2, S = {};
+          const a = zone(h, tx, ty, { dur: SR_T, r: 0, tick: SR_TICK, look: 'mirrors', c: '#ffd9f4', ci: 1, hit() {}, each(z) { mirrorTick(h, z, lv, S); } });
+          a.x0 = tx - px; a.y0 = ty - py; a.x1 = tx + px; a.y1 = ty + py; a.ang = ang; a.beams = [];
+          skfx(h, 'caelen1', tx, ty, { ang, x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1 });
+        } },
+      { name: 'Crystal Storm', ic: 'crystalstorm', c: '#c9b6ff', max: 3, cd: [50, 40], cost: [120, 160], range: CS_RANGE, cast: 'point', ult: true,
+        ind: { t: 'circle', r: CS_R }, ai: { t: 'point', r: CS_R, delay: CS_DELAY, ult: true, ok: stormOk },
+        desc: lv => `Drive the lance into the ground. After ${CS_DELAY}s every piece of his glass within ${CS_R} of a place up to ${CS_RANGE} away bursts: shards, the spikes in an enemy, and his mirrors. Enemies there are pulled in to the middle, stunned for ${CS_STUN}s and take ${L(lv, 340, 150)} (+100% Magic) damage, and ${L(lv, 40, 16)} (+10% Magic) more for each piece that burst, up to ${CS_MAX} (spikes and mirrors count as two). It leaves a Mirror Mark on those it strikes.`,
+        fn(h, lv, tx, ty) {
+          let n = -1; const burst = () => { if (n < 0) n = glassBurst(h, tx, ty); return n; };
+          h.castLock = 0.35; skfx(h, 'caelen2a', tx, ty, { r: CS_R, t: CS_DELAY });
+          delayAoE(h, tx, ty, { delay: CS_DELAY, r: CS_R, c: '#c9b6ff', ci: 2, n: 'caelen2', look: 'storm',
+            hit(e) {
+              const k = burst(); mmUse(h, e); dmg(h, e, csDmg(h, lv) + k * csPiece(h, lv), 'magic', { skill: true }); if (e.dead) return;
+              if (!e.epic) { const dx = e.x - tx, dy = e.y - ty, d = hyp(dx, dy); if (d > CS_IN) pullTo(e, tx + dx / d * CS_IN, ty + dy / d * CS_IN, 0.22); }
+              stun(e, CS_STUN); mmSet(h, e);       // (and whoever lives through it is marked anew)
+            }, done() { burst(); } });
+        } },
+    ],
+  },
 };
 /* passives: small hooks the sim calls (basic, cast, hit, hurt, dmgMul, takedown, healMul, healed; tick: every step he is alive) */
 const PASSIVES = {
@@ -2135,6 +2248,9 @@ const PASSIVES = {
     basic(h, t, ctx) { const full = (h.pv.n | 0) >= AERO_MAX; if (full) ctx.big = true; ctx.after = tgt => { if (full) { h.pv.n = 0; aeroGale(h, tgt); } else aeroAdd(h); }; },
     hit(h) { aeroHit(h); },
     tick(h) { skyTick(h); } },
+  caelen: { name: 'Mirror Mark', ic: 'mirrormark', c: '#ffd9f4',
+    desc: `His basic attacks, Prism Spike and Crystal Storm leave a Mirror Mark on what they strike for ${MARK_T}s, and each basic attack drops a shard of glass by its target: he keeps up to ${GLASS_MAX} shards on the ground, ${GLASS_T}s each. When one of his skills strikes a marked enemy the mark is spent: 40 (+10 per level, +25% Magic) bonus magic damage, and he is shielded for 80 (+16 per level, +30% Magic) for ${MARK_SH_T}s (one shield a cast).`,
+    basic(h, t, ctx) { ctx.after = tgt => { mmSet(h, tgt); glassDrop(h, tgt); }; } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -2317,13 +2433,20 @@ const SKINS = {
     { name: 'Nightgale Vanguard', look: { body: '#2c3458', trim: '#c9d2e6', skin: '#414a78', hair: '#b08cff', glow: '#b9a6ff', teal: '#5a4aa8', cloth: '#3a2f78', wing: '#4d5890', wing2: '#1c2140', beak: '#c9d2e6', eye: '#e6deff', blade: '#e4dcff', shaft: '#1a1e36', pants: '#171a30', boot: '#3b4468', acc: '#c9d2e6' },
       sk: ['#c4b4ff', '#e6deff', '#8f7bff'], aura: '#b9a6ff' },
   ],
+  caelen: [
+    { name: 'Glass Weaver' },
+    { name: 'Rosewindow Weaver', look: { body: '#5a1f2e', trim: '#e8c06a', hair: '#f0e6d8', glow: '#ffc9dc', under: '#2a1420', crystal: '#ffdbe8', boot: '#1a0d12', acc: '#e8c06a', sash: '#7a2a40' },
+      sk: ['#ffc9dc', '#ffe9b8', '#ff8fb0'], aura: '#ffc9dc' },
+    { name: 'Frostpane Weaver', look: { body: '#dfe8f0', trim: '#8fb4d8', hair: '#2a3348', glow: '#9fd8ff', under: '#3a5878', crystal: '#e8f8ff', boot: '#22344a', acc: '#8fb4d8', sash: '#5f86ad' },
+      sk: ['#9fd8ff', '#e8f8ff', '#6fb4ff'], aura: '#9fd8ff' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
 function skinColor(key, skin, i) { const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'] };
+  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k of HERO_KEYS) {
   const d = HEROES[k]; d.key = k; d.base = d.base || CLASS_BASE[d.cls]; d.build = d.build || BUILDS[d.cls]; d.pos = POS_OF[d.cls];       // (build: a hero's own, where the class's would not suit: Odile's is all speed of hand)
@@ -3224,7 +3347,7 @@ function heroDeath(u, kh, src) {
   if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
   u.buffs = []; u.shields = []; u.stunT = u.rootT = 0; u.tauntT = 0; u.tauntBy = null; u.dash = u.leap = u.disp = u.air = null; u.recallT = 0; u.windT = 0; u.atkTarget = null; u.mvx = u.mvy = 0; u.z = 0;
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
-  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; endFlurry(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
+  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; endFlurry(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
   const E = 1 - u.team; G.kills[E]++;
   const assists = [];
   for (const h of G.heroes) if (h.team === E && h !== kh && G.t - (u.dmgLog[h.id] || -99) < 10) assists.push(h);
@@ -3548,7 +3671,7 @@ function fireBasic(u, t) {
     if (hyp(t.x - u.x, t.y - u.y) <= u.range + t.r + 110) { apply(t); fx('hit', t.x, t.y, { c: u.kind === 'hero' || u.kind === 'clone' ? (u.look.glow || u.look.trim) : '#ffffff', big: !!crit, ax: u.x, ay: u.y, hero: u.kind === 'hero' || u.epic, id: u.kind === 'hero' ? u.id : 0 }); sfx(u.kind === 'hero' ? 'hit' : 'tick', t.x, t.y); }
   } else {
     const sp = u.kind === 'hero' ? (ls ? 2300 : u.look.weapon === 'rifle' ? 1900 : 1500) : u.kind === 'minion' ? 1000 : 1500;
-    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : 'shot') : 'pellet';
+    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : u.look.weapon === 'lance' ? 'glass' : 'shot') : 'pellet';
     const c = u.kind === 'hero' ? (u.look.glow || u.look.trim) : u.team === BLUE ? '#7ac8ff' : '#ff8a7a';
     homingProj(u, t, sp, apply, look, c);
     sfx(u.kind === 'hero' ? (u.look.weapon === 'rifle' ? (ls ? 'shot' : 'rifle') : 'shoot') : u.kind === 'minion' ? 'tick' : 'zap', u.x, u.y);
@@ -4360,11 +4483,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 30, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 31, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Version 36, kit 29)
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Version 37, kit 30)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -5244,6 +5367,24 @@ function aiGust(h) {
 /* Whether a bot's Cyclone Crash is worth it at this one: it lands him in the middle of them, so not where a turret of theirs reaches,
    and not when he is the one who is nearly done for (unless the leap is the end of whoever he lands on). */
 function crashOk(h, t) { if (!t || t.kind !== 'hero') return true; if (turretThreat(h.team, t.x, t.y, 40, h)) return false; return h.hp > h.maxHp * 0.4 || t.hp < t.maxHp * 0.3; }
+/* What a bot of Caelen's goes by. His spikes, at a hero, when the way is clear, or when what is in the way stands so close before
+   them that the rest of the cascade and the shards reach them anyway. His mirrors are worth raising where his glass is: two
+   pieces or more near whoever he is at. His storm, at a hero, when there are three pieces or more to burst about them (the
+   spikes in them count as two), but after the mirrors if those can be raised first (they hold them there, and are two pieces
+   more); or when it would be the end of them anyway; at anything else, as any ultimate. Hurt, with a hero on top of him, he
+   does not wait for glass: the mirrors slow whoever stands at them, and the storm stuns. */
+function spikeOk(h, t) {
+  if (!t || t.kind !== 'hero' || shotClear(h, t)) return true;
+  let f = null, fd = hyp(t.x - h.x, t.y - h.y); for (const u of G.units) { if (u.team === h.team || u.dead || u.kind === 'hero' || u.kind === 'turret' || u.kind === 'crystal') continue; const d = hyp(u.x - h.x, u.y - h.y); if (d < fd && segDist(u.x, u.y, h.x, h.y, t.x, t.y) < u.r + 40) { fd = d; f = u; } }
+  return !f || hyp(f.x - t.x, f.y - t.y) < PS_PAST - 60;
+}
+function glassAt(h, x, y, r) { let n = 0; for (const q of glassNodes(h)) if (hyp(q.x - x, q.y - y) <= r) n += q.u ? 2 : 1; return n; }
+function mirrorOk(h, t) { if (!t) return false; if (glassAt(h, t.x, t.y, SR_LINK * 0.75) >= 2) return true; return t.kind === 'hero' && h.hp < h.maxHp * 0.6 && hyp(t.x - h.x, t.y - h.y) < 320; }
+function stormOk(h, t) {
+  if (!t || t.kind !== 'hero' || t.hp < t.maxHp * 0.35 || (h.hp < h.maxHp * 0.45 && hyp(t.x - h.x, t.y - h.y) < 400)) return true;
+  if (glassAt(h, t.x, t.y, CS_R * 0.9) < 3) return false;
+  const lv = h.sk[1]; return !(lv && h.cds[1] <= 0 && h.mp >= skillCost(skDef(h, 1), lv) + skillCost(skDef(h, 2), h.sk[2] || 1) && !G.areas.some(a => a.look === 'mirrors' && a.src === h && a.t > 0));
+}
 function needleOk(h, t) {
   const n = h.pv.nd | 0; if (G.kit < 29) return n >= 3 || (n > 0 && !!t && t.kind === 'hero' && t.hp <= n * needleDmg(h, h.sk[0], G.kit) * 0.8);
   if (n < 1 || !t) return false; if (t.kind !== 'hero') return n >= 3;
@@ -6970,6 +7111,46 @@ const HERO_BUILD = {
     R.B.wpnR.rotation.z = GLAIVE_Z;
     return { style: 'glaive', wr: GLAIVE_X };
   },
+  caelen(R, L) {       // a weaver of glass: silver hair swept back from a lean face, pointed ears; a long green coat edged in gold over navy, its collar standing high, a wide belt; his left forearm and hand of clear crystal, lit from inside; shards of stained glass turning in the air by that hand (gsh: animHero); a six-sided pane of it set in the back of his coat; and in his right hand a slender lance tipped with crystal
+    const b = R.b, coat = L.body, gold = L.trim, gold2 = shade(gold, 0.35), navy = L.under || '#232a4a', glow = L.glow, cry = L.crystal || '#cfeeff', dark = '#141722', GLS = GLASS_C;
+    baseBody(R, { body: coat, body2: shade(coat, 0.14), trim: gold, skin: L.skin, sleeve: coat, fore: shade(coat, -0.22), glove: L.skin, pants: shade(coat, -0.12), boot: L.boot, robe: 0.56 });       // (his legs are the colour of his coat: what shows of them at its waist is not seen)
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips'), zf = 0.158 * b;
+    T.box(0.11, 0.42, 0.02, navy, { y: 0.27, z: zf + 0.004, c2: shade(navy, 0.2) });       // navy at the open front of his coat,
+    for (const k of [-1, 1]) T.box(0.024, 0.44, 0.022, gold, { x: k * 0.066, y: 0.27, z: zf + 0.008, rz: -k * 0.1, c2: gold2 });       // a gold edge down each side of it,
+    T.tor(0.135, 0.03, gold, { y: 0.55, rx: HP2, rz: 2.41, c2: gold2 }, 5, 12, 4.6);       // and the collar, open at his throat,
+    for (const k of [-1, 1]) T.cone(0.062, 0.2, shade(coat, -0.1), { x: k * 0.15, y: 0.63, z: 0.035, rz: -k * 0.42, rx: 0.12, sz: 0.5, c2: gold }, 4).cone(0.05, 0.17, shade(coat, -0.1), { x: k * 0.13, y: 0.62, z: -0.09, rz: -k * 0.34, rx: -0.2, sz: 0.5, c2: gold }, 4);       // its points standing high beside his jaw, gold at their tips
+    T.tor(0.1, 0.011, gold, { y: 0.5, z: zf - 0.07, rx: 1.15, c2: gold2 }, 4, 10, Math.PI).oct(0.03, gold, { y: 0.415, z: zf + 0.014, sz: 0.5 }); glowPart(R, 'spine', new THREE.OctahedronGeometry(0.024, 0), GLS[2], 0, 0.415, zf + 0.03, 0.22);       // a chain across his chest, and a stone of glass hung on it
+    Hp.cyl(0.19 * b, 0.2 * b, 0.1, navy, { y: 0.03, sz: 0.84, c2: shade(navy, 0.25) }, 10).cyl(0.196 * b, 0.196 * b, 0.016, gold, { y: 0.078, sz: 0.84 }, 10).cyl(0.205 * b, 0.205 * b, 0.016, gold, { y: -0.018, sz: 0.84 }, 10).oct(0.055, gold, { y: 0.03, z: 0.17 * b + 0.022, sz: 0.4, c2: gold2 });       // a wide belt, gold at its edges, and its clasp
+    glowPart(R, 'hips', new THREE.OctahedronGeometry(0.03, 0), GLS[3], -0.13 * b, -0.09, 0.17 * b, 0).scale.set(0.6, 1.5, 0.4);       // (a shard of glass hung from it)
+    Hp.box(0.13, 0.56, 0.02, navy, { y: -0.25, z: 0.214 * b + 0.012, rx: -0.17, c2: shade(navy, 0.18), sh: 0.8 });       // the coat is open below it too, on navy,
+    for (const k of [-1, 1]) Hp.box(0.024, 0.57, 0.024, gold, { x: k * 0.076, y: -0.25, z: 0.214 * b + 0.016, rx: -0.17, c2: gold2 });       // edged in gold to its hem
+    for (const [s, k] of [['L', 1], ['R', -1]]) R.P('arm' + s).sph(0.118 * b, gold, { x: k * 0.01, y: 0.035, sx: 1.12, sy: 0.6, c2: gold2, sh: 0.85 }, 8, 6).sph(0.085 * b, coat, { x: k * 0.02, y: 0.07, sx: 1.0, sy: 0.5 }, 8, 5);       // a small pauldron of gold on each shoulder
+    R.P('foreR').cyl(0.074 * b, 0.068 * b, 0.05, gold, { y: -0.21, c2: gold2 }, 8);       // a gold cuff on his right sleeve
+    glowPart(R, 'foreL', new THREE.CylinderGeometry(0.084 * b, 0.074 * b, 0.275, 6), cry, 0, -0.14, 0, 0);       // his left forearm: crystal, six-sided,
+    glowPart(R, 'foreL', new THREE.IcosahedronGeometry(0.108 * b, 0), '#ffffff', 0, -0.29, 0, 0.6);       // and the hand of it, lit from inside,
+    for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.6, m = glowPart(R, 'foreL', new THREE.ConeGeometry(0.022, 0.13, 4), i % 2 ? cry : '#ffffff', Math.cos(a) * 0.045 * b, -0.38, Math.sin(a) * 0.045 * b, 0); m.rotation.set(Math.PI + Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35); }       // with fingers of it;
+    for (let i = 0; i < 3; i++) { const a = i * 2.0944 + 0.3, m = glowPart(R, 'foreL', new THREE.OctahedronGeometry(0.03, 0), ['#ffffff', GLS[1], GLS[2]][i], Math.cos(a) * 0.08 * b, -0.1 - i * 0.055, Math.sin(a) * 0.08 * b, 0); m.scale.set(0.45, 2.3, 0.45); }       // facets down the forearm that catch the light
+    for (const [x, z, rz] of [[0.05, 0.02, -0.5], [-0.05, 0.03, 0.5], [0, -0.05, 0]]) { const m = glowPart(R, 'foreL', new THREE.ConeGeometry(0.03, 0.15, 4), '#ffffff', x * b, 0.03, z * b, 0); m.rotation.z = rz; }       // (shards of it growing up past his elbow)
+    hairCap(H, L.hair, Math.PI * 0.52, -0.42);
+    H.sph(0.21, L.hair, { y: 0.37, z: -0.13, sx: 1.04, sy: 0.9, sz: 0.82, c2: shade(L.hair, 0.3) }, 10, 8)       // his hair, swept back,
+      .sph(0.11, L.hair, { x: 0.05, y: 0.505, z: 0.15, sx: 1.6, sy: 0.5, sz: 0.75, rz: 0.2, c2: shade(L.hair, 0.3) }, 8, 6)       // a lock of it over his brow,
+      .cone(0.09, 0.26, L.hair, { y: 0.3, z: -0.3, rx: -2.0, sz: 0.6 }, 5);       // and to a point at his nape;
+    { const hi = shade(L.hair, 0.38), lo = shade(L.hair, -0.18);       // (locks of it, combed back from his brow and standing a little off his head: lighter at their ends)
+      for (const [x, y, z, r, len, rx, rz] of [[0, 0.585, 0.06, 0.085, 0.36, -1.08, 0], [0.115, 0.56, 0.05, 0.07, 0.32, -1.12, -0.3], [-0.115, 0.56, 0.05, 0.07, 0.32, -1.12, 0.3], [0.2, 0.47, 0.02, 0.06, 0.3, -1.3, -0.5], [-0.2, 0.47, 0.02, 0.06, 0.3, -1.3, 0.5], [0.06, 0.52, -0.2, 0.07, 0.26, -1.6, -0.15], [-0.07, 0.5, -0.2, 0.07, 0.26, -1.65, 0.18]])
+        H.cone(r, len, lo, { x, y, z, rx, rz, sz: 0.62, c2: hi }, 5);
+      for (const k of [-1, 1]) H.cone(0.045, 0.15, lo, { x: k * 0.085, y: 0.575, z: 0.2, rx: -0.35, rz: -k * 0.35, sz: 0.6, c2: hi }, 4); }       // and two that will not lie down, over his brow
+    for (const k of [-1, 1]) H.cone(0.04, 0.19, L.skin, { x: k * 0.285, y: 0.35, z: -0.04, rz: -k * 0.62, rx: -0.5, sz: 0.5 }, 4).box(0.085, 0.02, 0.03, shade(L.hair, -0.45), { x: k * 0.1, y: 0.385, z: 0.25, rz: k * 0.12 });       // his ears, pointed; and a level brow
+    capeGeo(R, 0.46, 0.92, coat); { const q = onStrip(R, 'cape', 0.9); q[0].box(0.48, 0.03, 0.045, gold, { y: q[1] }); }       // the back of his coat, to his calves, gold at its hem,
+    R.P('cape').cyl(0.158, 0.158, 0.022, gold, { y: -0.2, z: -0.03, rx: HP2, c2: gold2 }, 6);       // and set in it between his shoulders a six-sided pane of stained glass, in gold:
+    for (let i = 0; i < 3; i++) { const m = glowPart(R, 'cape', new THREE.CircleGeometry(0.132, 2, i * 2.0944 + 0.5236, 2.0944), GLS[[2, 0, 4][i]], 0, -0.2, -0.045, 0); m.rotation.y = Math.PI; }       // three lozenges of it
+    R.nb('gsh', 0.36 * b, 1.1, 0.2, R.B.body);       // the shards that turn in the air by his crystal hand
+    for (let i = 0; i < 3; i++) { const a = i * 2.0944, m = glowPart(R, 'gsh', new THREE.OctahedronGeometry(0.07, 0), GLS[[0, 1, 2][i]], Math.cos(a) * 0.23, (i - 1) * 0.08, Math.sin(a) * 0.23, 0.2); m.scale.set(0.5, 1.5, 0.22); m.rotation.set(0.4 * (i - 1), a, 0.5); }
+    const W = R.P('wpnR');       // the lance: slender, banded in gold, a long point of crystal at its head and a bead of it at its foot
+    W.cyl(0.017, 0.02, 1.5, dark, { y: 0.25, c2: shade(dark, 0.5) }, 6).cyl(0.027, 0.027, 0.03, gold, { y: 0.12 }, 6).cyl(0.027, 0.027, 0.03, gold, { y: -0.12 }, 6).cyl(0.04, 0.024, 0.07, gold, { y: 1.0, c2: gold2 }, 6);
+    for (const k of [-1, 1]) W.cone(0.022, 0.14, gold, { x: k * 0.06, y: 1.05, rz: -k * 0.9, c2: gold2 }, 4);
+    glowPart(R, 'wpnR', new THREE.ConeGeometry(0.05, 0.4, 4), cry, 0, 1.23, 0, 0.5); glowPart(R, 'wpnR', new THREE.OctahedronGeometry(0.035, 0), cry, 0, -0.52, 0, 0);
+    return { style: 'weave' };
+  },
   halvar(R, L) {       // a drover of the high passes: a sheepskin over a wool tunic belted with copper, a roll of fleece at the neck, bare arms, forearms wrapped to the knuckles in hide with a band of horn across each fist, a kilt of hide over his breeches, fleece at the tops of his boots; russet hair cropped at the sides with a ridge of it over the top; and in his breastbone the shard the ram sleeps in
     const b = R.b, zf = 0.158 * b, wool = L.body, fur = L.fur || '#e9e2d0', hide = L.hide || '#3a4256', cop = L.trim, horn = L.horn || '#d8cfe8', glow = L.wglow || L.glow || '#b9a8ff', leather = '#4a3528';
     baseBody(R, { body: wool, body2: shade(wool, 0.16), trim: cop, skin: L.skin, sleeve: L.skin, fore: leather, glove: leather, pants: L.pants, boot: L.boot });
@@ -7167,7 +7348,7 @@ function wglow(R, key, c) {      // a glowing edge on the hero's weapon
   else if (key === 'mira') { const hf = 0.6; glowPart(R, 'wpnL', new THREE.BoxGeometry(0.016, hf * 2.04, 0.016), c, 0, 0, -0.21, 0); for (const k of [-1, 1]) aura('wpnL', k * hf * 1.02, 0.45, -0.21); }
 }
 function buildHeroTemplate(key, skin) {
-  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88, senka: 0.98, zephyrus: 1.14 }[key] || 1;
+  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94 }[key] || 1;
   const R = mkRig(bulk); R.look = L; const info = HERO_BUILD[key](R, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
@@ -7358,8 +7539,12 @@ const STANCE = {   // idle arm pose: [armL.x, foreL.x, armL.z, armR.x, foreR.x, 
   long: [0.08, -0.35, 0.14, -0.45, -0.95, -0.12],       // (what Odile's arms do with only one hand on her sword: thrown, stunned, fallen. Otherwise the sword leads them: longStep)
   stitch: [-0.5, -1.45, -0.18, -0.42, -0.95, -0.06],       // Senka: the bodkin held out low before him, his other hand up by his chest as if it had the thread
   rifle: [-1.02, -0.36, -0.6, -0.5, -0.83, -0.05],       // the long gun at the low ready: in the right hand, the left under its fore-end
+  weave: [-0.7, -0.95, -0.12, -0.3, -1.1, -0.18],       // Caelen: his crystal hand held up before him, open; the lance upright at his right side
   glaive: [-0.84, -1.01, -0.63, -0.42, -0.78, 0.15],       // Zephyrus: the glaive across his body in both hands, its upper blade over his left shoulder: the right hand low before his hip, the left higher on the shaft
 };
+/* the colours of Caelen's stained glass: his shards, the pane in his coat, his mirrors and his storm are made of these */
+const GLASS_C = ['#ff8fb0', '#ffd76a', '#6fe6d6', '#b48cff', '#7ab8ff'];       // his five colours as light,
+const GLASS_D = ['#ff4f8b', '#ffbe1f', '#16cfb2', '#9a5cff', '#3d8bff'];       // and as glass a thing is made of (deeper: a pale colour is lost on bright ground)
 /* how Zephyrus' glaive lies in his right hand, as turns of it about the grip (x, then z): across his body, for that stance; and
    upright, for the arm he rests on it with when he stands idle */
 const GLAIVE_X = 1.448, GLAIVE_Z = -0.929, GLAIVE_UP_X = 1.413, GLAIVE_UP_Z = 0.619;
@@ -7429,6 +7614,12 @@ const CLIPS = {
   zdash:   { d: 0.42, aRx: [0, -0.85, 0.55, -0.95, 0.8, -1.3, 1, -1.1], fRx: [0, -0.5, 0.55, -0.4, 0.8, -0.1], aRz: [0, -1.15, 0.55, -1.1, 0.8, 0.55, 1, 0.3], aLx: [0, 0.85], aLz: [0, 0.5], fLx: [0, -0.3], spRy: [0, -0.55, 0.55, -0.55, 0.8, 0.65, 1, 0.2], hipRx: [0, 0.6, 0.8, 0.5, 1, 0.2], headRx: [0, -0.35], lLx: [0, -0.9, 0.8, -0.7, 1, 0], sLx: [0, 0.35], lRx: [0, 0.75, 0.8, 0.6, 1, 0], sRx: [0, 0.5] },
   zgale:   { d: 0.5, spin: 1, aRx: [0, -0.2], fRx: [0, -0.12], aRz: [0, -1.42], aLx: [0, -0.1], aLz: [0, 1.25], fLx: [0, -0.2], hipRx: [0, 0.12], hipY: [0, -0.07], lLx: [0, -0.35], lRx: [0, 0.3], sLx: [0, 0.4], sRx: [0, 0.2] },
   zcrash:  { d: 1.05, aRx: [0, -2.6, 0.2, -3.0, 0.52, -3.05, 0.6, -0.95, 0.85, -0.95, 1, -0.6], aLx: [0, -2.4, 0.2, -2.85, 0.52, -2.95, 0.6, -1.15, 0.85, -1.15, 1, -0.8], fRx: [0, -0.5, 0.52, -0.4, 0.6, -0.95, 0.85, -0.95, 1, -0.8], fLx: [0, -0.6, 0.52, -0.5, 0.6, -1.05, 0.85, -1.05, 1, -1.0], aRz: [0, 0.1, 0.6, 0.22], aLz: [0, -0.2, 0.6, -0.42], hipRx: [0, -0.25, 0.52, -0.3, 0.6, 0.5, 0.85, 0.45, 1, 0.1], hipY: [0, 0, 0.52, 0, 0.6, -0.3, 0.85, -0.28, 1, 0], headRx: [0, -0.4, 0.52, -0.3, 0.6, 0.3, 0.85, 0.25, 1, 0], lLx: [0, -0.8, 0.52, -0.5, 0.6, -1.5, 0.85, -1.45, 1, 0], sLx: [0, 1.3, 0.52, 0.9, 0.6, 1.5, 0.85, 1.45, 1, 0], lRx: [0, -0.3, 0.52, 0.2, 0.6, 0.1, 0.85, 0.12, 1, 0], sRx: [0, 1.1, 0.52, 0.6, 0.6, 1.55, 0.85, 1.5, 1, 0] },
+  /* Caelen's: the spikes thrown from his crystal arm, drawn back to his shoulder and sent; the mirrors raised, his lance lifted and
+     brought across as if it drew the row of them, his other hand lifted open; and the storm: the lance up in both hands, turned
+     point down, and driven into the ground (what the lance does in each: animHero) */
+  wspike:  { d: 0.45, aLx: [0, -0.4, 0.2, -0.3, 0.38, -1.55, 1, -1.3], fLx: [0, -2.0, 0.2, -2.1, 0.38, -0.05, 1, -0.3], aLz: [0, -0.2, 0.38, 0.05], spRy: [0, 0.5, 0.2, 0.55, 0.38, -0.5, 1, -0.1], hipRx: [0, -0.08, 0.2, -0.1, 0.38, 0.22, 1, 0.05], aRx: [0, -0.15], headRy: [0, 0.2, 0.38, -0.15, 1, 0], lLx: [0, 0.1, 0.38, -0.4, 1, 0], lRx: [0, 0, 0.38, 0.25, 1, 0] },
+  wmirror: { d: 0.6, aRx: [0, -2.6, 0.3, -2.8, 0.55, -1.2, 1, -0.9], fRx: [0, -0.4, 0.55, -0.3], aRz: [0, -0.6, 0.3, -0.7, 0.55, 0.5, 1, 0.2], aLx: [0, -1.4, 0.55, -1.7], aLz: [0, 0.4, 0.55, 0.7], fLx: [0, -0.6], spRy: [0, -0.4, 0.3, -0.45, 0.55, 0.4, 1, 0.1], headRx: [0, -0.2], hipRx: [0, -0.06, 0.55, 0.1] },
+  wstorm:  { d: 0.95, hop: 0.1, aRx: [0, -2.7, 0.35, -2.95, 0.5, -1.0, 0.85, -1.0, 1, -0.6], aLx: [0, -2.5, 0.35, -2.8, 0.5, -1.15, 0.85, -1.15, 1, -0.8], fRx: [0, -0.4, 0.35, -0.3, 0.5, -0.9, 0.85, -0.9, 1, -1.0], fLx: [0, -0.5, 0.35, -0.4, 0.5, -1.0, 0.85, -1.0, 1, -0.9], aRz: [0, 0.1, 0.5, 0.25], aLz: [0, -0.2, 0.5, -0.45], hipRx: [0, -0.2, 0.35, -0.25, 0.5, 0.4, 0.85, 0.36, 1, 0.1], hipY: [0, 0.03, 0.35, 0.05, 0.5, -0.14, 0.85, -0.12, 1, 0], headRx: [0, -0.4, 0.35, -0.4, 0.5, 0.3, 0.85, 0.25, 1, 0], lLx: [0, 0, 0.5, -0.5, 0.85, -0.5, 1, 0], sLx: [0, 0, 0.5, 0.6, 0.85, 0.6, 1, 0], lRx: [0, 0, 0.5, 0.3, 0.85, 0.3, 1, 0] },
   lrise: { d: 0.44, hipRx: [0, 0.26, 0.46, 0.02, 1, 0], hipY: [0, -0.06, 0.46, 0.04, 1, 0], spRy: [0, 0.5, 0.2, 0.55, 0.46, -0.45, 1, 0], headRx: [0, 0.15, 0.46, -0.12, 1, 0] },
 };
 const CLIP_CH = ['aLx', 'fLx', 'aLz', 'aRx', 'fRx', 'aRz', 'lLx', 'lRx', 'sLx', 'sRx', 'hipRx', 'spRy', 'headRx', 'headRy'];
@@ -7441,7 +7632,7 @@ const HERO_CLIPS = { bram: ['rush', 'guard', 'leap', null, 'heave'], thorn: ['th
   halvar: ['raise', 'lunge', 'roar', null, null, null, null, null, null],
   odile: ['lthrust', null, 'lsalute', null, 'lrise'],
   senka: ['nfling', 'mothleap', 'snuff'],
-  zephyrus: ['zdash', 'zgale', 'zcrash'] };       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (6..8 are the ram's: it has motions of its own, see animRam)       // (sorrel 5: each round of the four)
+  zephyrus: ['zdash', 'zgale', 'zcrash'], caelen: ['wspike', 'wmirror', 'wstorm'] };       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (6..8 are the ram's: it has motions of its own, see animRam)       // (sorrel 5: each round of the four)
 function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i += 2) if (u <= a[i]) return lerp(a[i - 1], a[i + 1], smooth((u - a[i - 2]) / (a[i] - a[i - 2]))); return a[a.length - 1]; }
 /* which mask is over the face: the worn one sits on the face, the other is slung behind the head */
 function kiriMasks(B, f) {
@@ -7552,6 +7743,10 @@ const RECALL = {
     const u = smooth(seg01(k, 0.8, 0.92)), d = 1 - u; kneel(p, d);
     p.aRx = lerp(-2.85, -0.95, d); p.fRx = lerp(-0.2, -0.95, d); p.aRz = lerp(-0.25, 0.22, d); p.aLx = lerp(-0.5, -1.15, d); p.fLx = lerp(-0.4, -1.05, d); p.aLz = lerp(0.6, -0.42, d);
     p.headRx = lerp(-0.45, 0.3 + Math.sin(T * 1.4) * 0.04, d); p.hipRx = lerp(-0.08, 0.14, d); R.gz = lerp(0, -0.12, d); R.wp = lerp(0.05, 0.42, d); R.y = u * 0.05; },
+  caelen(p, R, T, k) {      // his lance stood on the ground before him, his crystal hand lifted, palm up, the shards going round over it; at the last he lifts it higher and his face after it
+    const u = smooth(seg01(k, 0.8, 0.94));
+    p.aRx = -0.75; p.fRx = -0.85; p.aRz = 0.1; R.wp = 0.03; p.aLx = lerp(-1.25, -2.5, u) + Math.sin(T * 1.7) * 0.04; p.fLx = lerp(-1.1, -0.35, u); p.aLz = lerp(0.2, 0.35, u);
+    p.headRx = lerp(0.12, -0.4, u); p.headRy = lerp(0.22, 0, u); p.hipRx = lerp(0.03, -0.08, u); R.y = u * 0.05; },
   odile(p, R, T, k) {      // the blade upright before her in both hands, turned slowly so that the light runs along it (longStep); at the last her face lifts to it
     p.headRx = lerp(0.12, -0.3, smooth(seg01(k, 0.8, 0.95))); p.hipRx = -0.03; R.y = 0.015 + Math.sin(T * 1.5) * 0.01; },
   sorrel(p, R, T, k) {     // the long watch: on one knee with the gun across it, her head turning along the skyline; then up, and the gun raised to the sky
@@ -7767,6 +7962,11 @@ const IDLE = {
     const look = q < 0.3 ? -0.75 : q < 0.6 ? 0.7 : q < 0.82 ? -0.2 : 0, h0 = v.zhY || 0, hy = v.zhY = h0 + (look * lk - h0) * 0.22;       // (in starts: his head is there almost at once, and then still)
     p.headRy = I * hy; Q.hz = I * lk * (q < 0.3 ? 0.22 : q < 0.6 ? -0.2 : 0.1); p.headRx = I * (-0.12 * sp + 0.05 * lk); p.hipRx -= 0.06 * I * sp; p.hipY += 0.015 * I;
     v.zwI = I * sp; v.zwS = I * sh * 0.11 * Math.sin(T * 31); Q.y = 0.02 * I * sp; },
+  caelen(p, Q, T, I, v) {       // he turns his crystal hand over before his eyes and watches the shards go round above it; then stands his lance on its foot and rolls it once between his fingers
+    const u = (T % 8) / 8, hand = I * win(u, 0.06, 0.6, 0.07), turn = Math.sin(seg01(u, 0.14, 0.56) * TAU * 1.5), roll = win(u, 0.7, 0.92, 0.05);
+    p.aLx = lerp(p.aLx, -1.3, hand); p.fLx = lerp(p.fLx, -1.3 + 0.12 * turn, hand); p.aLz = lerp(p.aLz, -0.25 + 0.15 * turn, hand);
+    p.headRy = I * (0.24 * hand - 0.2 * roll); p.headRx = I * (0.06 * hand + 0.1 * roll); Q.hz = 0.1 * hand * turn;
+    p.aRx = lerp(p.aRx, -0.6, I * roll); p.fRx = lerp(p.fRx, -1.0, I * roll); Q.wys = 9 * I * roll * Math.sin(seg01(u, 0.72, 0.9) * Math.PI); p.hipY += 0.012 * I; v.gshI = hand; },
   odile(p, Q, T, I) {       // her blade laid back on her shoulder; and now and then held level before her eyes, to look at herself in the flat of it (her sword, and so her arms: longStep). Here, the rest of her
     const lk = win((T % 7.4) / 7.4, 0.5, 0.92, 0.07); p.headRx = I * (0.02 + 0.2 * lk); p.headRy = I * (0.25 - 0.4 * lk); p.spRy -= 0.1 * I * (1 - lk); p.hipY += 0.02 * I; },
 };
@@ -7781,7 +7981,7 @@ function animHero(v, s, t, dt) {
   if (v.style === 'claw') { p.hipRx += 0.2; p.headRx = -0.16; }       // the Tiger stalks: leaning in, chin up
   if (v.style === 'long') { const q = 1 - rk; p.lLx -= 0.24 * q; p.sLx += 0.12 * q; p.lRx += 0.2 * q; p.sRx += 0.16 * q; p.hipY -= 0.03 * q; p.spRy += 0.14 * q; }       // Odile stands to her guard: one foot before the other, her knees a little bent, her left shoulder leading
   let headRz = 0, bodyRx = 0, bodyY = 0, spin = 0, orb = 0, atkSpin = -1, flare = 0, gx = 0, gz = GLAIVE_Z;       // flare: a gust in the clothes from what the body is doing, on top of the wind of moving
-  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' ? 0.12 : 1;
+  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' ? 0.12 : v.style === 'weave' ? 0.3 : 1;
   p.aLx += sw * 0.55 * rk * light; p.aRx += -sw * 0.45 * rk * (v.style === 'bow' ? 1 : v.style === 'glaive' ? 0.12 : 0.4);
   if (v.hover) { p.hipY += v.hover + Math.sin(t * 2.4 + v.seed) * 0.05; p.lLx = 0.12 + rk * 0.25; p.lRx = -0.1 + rk * 0.3; p.sLx = 0.4; p.sRx = 0.55; }
   /* at rest: nothing asked of it for a moment, and from then on what this hero does with time on its hands (IDLE) */
@@ -7832,6 +8032,11 @@ function animHero(v, s, t, dt) {
         if (av === 1) { p.aRx = tri(A, p.aRx, -1.25, -1.05); p.fRx = tri(A, p.fRx, -1.5, -0.2); p.aRz = tri(A, p.aRz, 0.95, -1.05); p.spRy = tri(A, p.spRy, 0.75, -0.7); p.aLx = tri(A, p.aLx, -0.2, 0.55); p.fLx = tri(A, p.fLx, -1.1, -0.5); p.aLz = tri(A, p.aLz, 0.1, 0.85); p.hipRx += tri(A, 0, 0.06, 0.22); p.lRx = tri(A, p.lRx, 0.05, -0.45); p.lLx = tri(A, p.lLx, 0, 0.3); gz = tri(A, GLAIVE_Z, -0.3, 0.1); gx = tri(A, 0, -Math.PI * 0.7, -Math.PI + 1.1); }
         else if (av === 2) { p.aRx = tri(A, p.aRx, -2.95, -0.8); p.aLx = tri(A, p.aLx, -2.8, -0.95); p.fRx = tri(A, p.fRx, -0.45, -0.2); p.fLx = tri(A, p.fLx, -0.6, -0.45); p.aRz = tri(A, p.aRz, 0.1, 0.22); p.aLz = tri(A, p.aLz, -0.25, -0.5); p.hipRx += tri(A, 0, -0.22, 0.46); p.hipY += tri(A, 0, 0.05, -0.1); bodyY += Math.sin(Math.min(1, A / 0.7) * Math.PI) * 0.16; p.headRx = tri(A, 0, -0.3, 0.2); gz = tri(A, GLAIVE_Z, -0.1, 0); gx = tri(A, 0, 0.1, 0.95); }
         else { p.aRx = tri(A, p.aRx, -0.75, -1.3); p.fRx = tri(A, p.fRx, -0.6, -0.12); p.aRz = tri(A, p.aRz, -1.2, 0.6); p.spRy = tri(A, p.spRy, -0.75, 0.7); p.aLx = tri(A, p.aLx, -0.6, 0.6); p.fLx = tri(A, p.fLx, -1.0, -0.6); p.aLz = tri(A, p.aLz, 0.3, 0.6); p.hipRx += tri(A, 0, -0.04, 0.22); p.lLx = tri(A, p.lLx, 0.05, -0.5); p.lRx = tri(A, p.lRx, 0, 0.3); gz = tri(A, GLAIVE_Z, -0.25, 0.05); gx = tri(A, 0, 0.5, 1.1); }
+        break;
+      case 'weave':       // Caelen: glass thrown from his crystal hand, sent straight out; a second sent with a backhand sweep of it from across his body; and the lance levelled at them (gx: the lance, turned in his hand)
+        if (av === 1) { p.aLx = tri(A, p.aLx, -1.2, -1.25); p.fLx = tri(A, p.fLx, -1.3, -0.1); p.aLz = tri(A, p.aLz, -1.0, 0.75); p.spRy = tri(A, p.spRy, -0.6, 0.55); p.hipRx += tri(A, 0, 0, 0.14); p.headRy = tri(A, 0, -0.15, 0.2); }
+        else if (av === 2) { p.aRx = tri(A, p.aRx, -0.5, -1.45); p.fRx = tri(A, p.fRx, -1.9, -0.12); p.aRz = tri(A, p.aRz, -0.3, 0.1); p.spRy = tri(A, p.spRy, -0.55, 0.45); p.aLx = tri(A, p.aLx, -0.9, 0.3); p.hipRx += tri(A, 0, -0.05, 0.24); p.lLx = tri(A, p.lLx, 0.05, -0.5); p.lRx = tri(A, p.lRx, 0, 0.3); gx = tri(A, 0, 0.5, 1.4); }
+        else { p.aLx = tri(A, p.aLx, -0.3, -1.5); p.fLx = tri(A, p.fLx, -1.9, -0.08); p.aLz = tri(A, p.aLz, -0.3, 0.05); p.spRy = tri(A, p.spRy, 0.5, -0.45); p.hipRx += tri(A, 0, -0.06, 0.18); p.headRy = tri(A, 0, 0.15, -0.1); }
         break;
       case 'claw':       // the Tiger: one set of claws, the other, and both brought down together from over its head
         if (av === 2) { p.aRx = tri(A, p.aRx, -2.7, -0.7); p.aLx = tri(A, p.aLx, -2.7, -0.7); p.fRx = tri(A, p.fRx, -0.9, -0.2); p.fLx = tri(A, p.fLx, -0.9, -0.2); p.aRz = tri(A, p.aRz, -0.35, 0.2); p.aLz = tri(A, p.aLz, 0.35, -0.2); p.hipRx += tri(A, 0, -0.25, 0.42); p.hipY += tri(A, 0, 0.06, -0.12); break; }
@@ -7946,6 +8151,11 @@ function animHero(v, s, t, dt) {
     const back = s.leap || s.air > 0 ? 0.6 : rk * 0.42 + (C ? 0.18 : 0), sw = Math.sin(t * 2.3 + v.seed) * 0.05, q1 = Math.pow(Math.max(0, Math.sin(t * 0.9 + v.seed)), 8), q2 = Math.pow(Math.max(0, Math.sin(t * 0.9 + v.seed + 1.3)), 8), sp = v.dusk ? 0.22 : 0, b0 = v.anB || 0, bk = v.anB = b0 + (back - b0) * Math.min(1, dt * 9);
     B.anL.rotation.x = -0.5 - bk + sw - q1 * 0.3; B.anR.rotation.x = -0.5 - bk - sw - q2 * 0.3; B.anL.rotation.z = -(0.5 + sp) + q1 * 0.14; B.anR.rotation.z = 0.5 + sp - q2 * 0.14;
   }
+  if (B.gsh) {       // Caelen's shards: they go round by his crystal hand, wider and quicker when he casts or strikes, and close over his palm when he stands and watches them (v.gshI)
+    const busy = C || A >= 0 ? 1 : 0, bq = v.gshB = (v.gshB || 0) + (busy - (v.gshB || 0)) * Math.min(1, dt * 8), gi = I > 0 ? (v.gshI || 0) : 0, gq = v.gshQ = (v.gshQ || 0) + (gi - (v.gshQ || 0)) * Math.min(1, dt * 5);
+    v.gshA = (v.gshA == null ? v.seed : v.gshA) + dt * (1.7 + bq * 5.5 + gq * 1.2); B.gsh.rotation.y = v.gshA; B.gsh.rotation.z = Math.sin(t * 1.3 + v.seed) * 0.16;
+    if (v.gshX == null) v.gshX = B.gsh.position.x; B.gsh.position.set(v.gshX * (1 - 0.16 * gq), 1.1 + 0.36 * gq + Math.sin(t * 2.1 + v.seed) * 0.04, 0.2 + 0.2 * gq); B.gsh.scale.setScalar(1 + bq * 0.45 - gq * 0.3);
+  }
   if (B.zwL) {       // Zephyrus' wings: at rest folded behind him, their wrists high and the long feathers hanging; wide in a leap (and beating) and in the air; swept back in his dash; open when he casts, half open when he strikes, a little as he runs; opened wide in his idle stretch (v.zwI, with a shake: v.zwS) and as a recall goes through
     const want = s.dead > 0 ? 0.1 : s.leap ? 1 : s.air > 0 ? 0.85 : s.dash ? 0.75 : C ? (v.clipI === 2 ? 1 : 0.8) : s.recall > 0 ? 0.3 + 0.7 * smooth(seg01(s.recall, 0.8, 0.93)) : A >= 0 ? 0.26 + 0.3 * Math.sin(Math.min(1, A) * Math.PI) : Math.max(rk * 0.28, I > 0 ? (v.zwI || 0) : 0);
     const o0 = v.wOpen || 0, o = v.wOpen = o0 + (want - o0) * Math.min(1, dt * (want > o0 ? 12 : 4.5));
@@ -7962,6 +8172,10 @@ function animHero(v, s, t, dt) {
     B.wings.position.y = 1.36 + (v.hover || 0) + Math.sin(t * 1.9 + v.seed) * 0.05;
     for (let i = 0; i < 4; i++) { const w = B['wb' + i], kk = w.userData.k, hi = w.userData.hi; w.rotation.z = -kk * ((hi ? 0.35 : 0.95) + o * (hi ? 0.5 : 0.55) + Math.sin(t * 2.2 + i * 1.3) * 0.05); w.rotation.x = -0.25 - o * 0.35 + Math.sin(t * 1.7 + i) * 0.04; }
   }
+  if (v.style === 'weave') {       // Caelen's lance, turned in his hand: levelled for a thrust (gx, from his attacks); brought down level as it is drawn across for the mirrors; and for the storm turned point down over his head, and driven in
+    if (C) { const w = (C.snap ? 1 : Math.min(1, cu / 0.1)) * (1 - smooth(seg01(cu, 0.78, 1))), i = v.clipI; gx = lerp(gx, i === 2 ? -2.8 * smooth(seg01(cu, 0.08, 0.34)) : i === 1 ? 1.1 * smooth(seg01(cu, 0.3, 0.55)) : -0.1, w); }
+    wpT += gx;
+  }
   if (v.style === 'glaive') {       // the glaive in his hand: laid across his body at rest (GLAIVE_Z), turned in his fist to lead with a blade in a cut, end for end between one cut and the next, and stood upright when he rests on it (gx, gz from his attacks and skills; Q, R from his idle and his recall)
     if (v.wr0 == null) v.wr0 = B.wpnR.rotation.x;
     if (C) { const w = (C.snap ? 1 : Math.min(1, cu / 0.1)) * (1 - smooth(seg01(cu, 0.78, 1))), i = v.clipI;       // in a skill: the dash and the turn lead with a blade, as a cut does; in the Crash it is over his head, and then upright before him
@@ -7973,7 +8187,7 @@ function animHero(v, s, t, dt) {
     const ws = I > 0 ? Q.wps : 0, wy = I > 0 ? Q.wys : 0, wo = I > 0 ? Q.wo : 0, wrap = a => ((a + Math.PI) % TAU + TAU) % TAU - Math.PI;
     if (ws) v.wsA = (v.wsA || 0) + dt * ws; else if (v.wsA) { v.wsA = wrap(v.wsA) * Math.max(0, 1 - dt * 10); if (Math.abs(v.wsA) < 0.01) v.wsA = 0; }
     if (wy) v.wyA = (v.wyA || 0) + dt * wy; else if (v.wyA) { v.wyA = wrap(v.wyA) * Math.max(0, 1 - dt * 10); if (Math.abs(v.wyA) < 0.01) v.wyA = 0; }
-    if (wpT || v.wpT || v.wsA || v.wsOn) { v.wpT = (v.wpT || 0) + (wpT - (v.wpT || 0)) * Math.min(1, dt * (wpT ? 9 : 18)); if (!wpT && Math.abs(v.wpT) < 0.004) v.wpT = 0; if (v.wr0 == null) v.wr0 = B.wpnR.rotation.x; B.wpnR.rotation.x = v.wr0 + v.wpT + (v.wsA || 0); v.wsOn = !!v.wsA; }
+    if (wpT || v.wpT || v.wsA || v.wsOn) { v.wpT = (v.wpT || 0) + (wpT - (v.wpT || 0)) * Math.min(1, dt * (wpT ? (A >= 0 || C ? 26 : 9) : 18)); if (!wpT && Math.abs(v.wpT) < 0.004) v.wpT = 0; if (v.wr0 == null) v.wr0 = B.wpnR.rotation.x; B.wpnR.rotation.x = v.wr0 + v.wpT + (v.wsA || 0); v.wsOn = !!v.wsA; }
     if (v.wyA || v.wyOn) { B.wpnR.rotation.y = v.wyA || 0; v.wyOn = !!v.wyA; }
     if (wo || v.woT) { v.woT = (v.woT || 0) + (wo - (v.woT || 0)) * Math.min(1, dt * 30); if (!wo && Math.abs(v.woT) < 0.004) v.woT = 0; B.wpnR.position.z = v.woT; }
   }
@@ -8890,6 +9104,30 @@ const SKFX = {
     for (let i = 0; i < 7; i++) { const a = i * TAU / 7 + 0.3; streak3(x + Math.cos(a) * 0.5, z + Math.sin(a) * 0.5, x + Math.cos(a) * 2.7, z + Math.sin(a) * 2.7, 0.22, 0.32, i % 2 ? '#ffffff' : c, 0.3, 0.6); }
     shards3(x, 1.2, z, 8, '#ffffff', 4, 0.45); FX.shake = Math.max(FX.shake, 0.16);
     const v = V.views.get(e.id); if (v && v.lg) { later(0.2, () => { if (v.root.visible) { v.b.wpnR.updateWorldMatrix(true, false); v.b.wpnR.localToWorld(_bt.set(0, 1.3, 0)); glint3(_bt.x, _bt.y, _bt.z, 1.5, 0.3, '#ffffff'); } }); later(0.5, () => { bladeTrail(v, c, 0.19, 0.26); bladeTrail(v, '#ffffff', 0.19, 0.14, { y0: 1.24, op: 0.5 }); }); } },       // (the light at the point of the blade held upright, and the path of the sweep that ends it)
+  /* Caelen */
+  caelen0(e, x, z, c) {       // Prism Spike: a spray of glass from his crystal hand
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a); flash3(x + ca * 0.6, 1.2, z + sa * 0.6, 1.6, 0.16, '#ffffff'); vring3(x + ca * 0.7, 1.2, z + sa * 0.7, a, 0.2, 1.0, 0.24, c, 0.8); glint3(x + ca * 0.5, 1.2, z + sa * 0.5, 1.2, 0.22, '#ffffff');
+    for (let i = 0; i < 8; i++) { const q = a + (Math.random() - .5) * 0.5, sp = 9 + Math.random() * 6; FX.add.emit(x + ca * 0.6, 1.0 + Math.random() * 0.4, z + sa * 0.6, Math.cos(q) * sp, 0.4, Math.sin(q) * sp, 0.25, 0.22, 0.04, GLASS_C[i % 5], 0.9, 0, 0.2); } },
+  caelen0h(e, x, z, c) {       // it strikes: he is full of spikes, and splinters of it go on past him
+    const a = e.ang; flash3(x, 1.0, z, 2.2, 0.2, '#ffffff'); glint3(x, 1.3, z, 1.9, 0.32, '#ffffff'); ring3(x, z, 0.2, 1.3, 0.3, c, 0.8, true); glassBits(x, 1.0, z, V.q < 1 ? 6 : 11, 0.55, { ang: a, fan: 1.2, sp: 4.5 });
+    if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 2.7, z, 'SPIKED', c, false, 0.8); },
+  caelen1(e, x, z, c) {       // Shattering Reflection: the mirrors rise in a row (themselves: the area's look, 'mirrors')
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, x1 = e.x1 * S3, z1 = e.y1 * S3; streak3(x0, z0, x1, z1, 0.5, 0.4, c, 0.08, 0.6); streak3(x1, z1, x0, z0, 0.5, 0.4, '#ffffff', 0.08, 0.4);
+    for (let i = 0; i < 4; i++) { const u = (i + 0.5) / 4, px = lerp(x0, x1, u), pz = lerp(z0, z1, u); later(i * 0.04, () => { ring3(px, pz, 0.1, 0.5, 0.3, GLASS_C[(i + 1) % 5], 0.7, true); glint3(px, 1.9, pz, 1.1, 0.3, '#ffffff'); sparks(px, 0.3, pz, 3, GLASS_C[(i + 1) % 5], 1.6, 0.14, 0.4, 2.4); }); } },
+  caelen1h(e, x, z, c) { if (Math.random() < 0.6) { flash3(x, 1.0, z, 0.9, 0.12, '#ffffff'); sparks(x, 1.0, z, 3, GLASS_C[(Math.random() * 5) | 0], 2.6, 0.13, 0.3, 1); } },       // a beam finds somebody
+  caelenMx(e, x, z, c) { const v = V.views.get(e.tid), top = ((v && v.top) || 2.2) - 0.3; glint3(x, top, z, 1.8, 0.32, '#ffffff'); ring3(x, z, 0.2, 1.0, 0.3, c, 0.8, true); glassBits(x, top, z, V.q < 1 ? 4 : 7, 0.45, { fan: 6.3, sp: 2.6, s: 0.7 }); },       // a Mirror Mark, spent: it breaks
+  caelen2a(e, x, z, c) {       // Crystal Storm, about to burst: its circle, closing (the ground filling under it: the area's look)
+    const R = e.r * S3, t = e.t || 0.55; ring3(x, z, R, R, t, c, 0.5, true); ring3(x, z, R, R * 0.2, t, '#ffffff', 0.6, true); conv3(x, 0.9, z, R * 0.9, V.q < 1 ? 8 : 16, c, t, 0.16); },
+  caelen2(e, x, z, c) {       // and it bursts: glass of every colour going round and in, and the ground ringing with it
+    const r = e.r * S3;
+    flash3(x, 1.2, z, r * 2.4, 0.3, '#ffffff'); ring3(x, z, r * 0.15, r * 1.05, 0.45, c, 0.95); ring3(x, z, r * 1.1, r * 0.15, 0.4, '#ffffff', 0.7, true); later(0.12, () => ring3(x, z, r * 0.2, r * 0.9, 0.4, GLASS_C[0], 0.7, true)); later(0.2, () => ring3(x, z, r * 0.2, r * 0.7, 0.4, GLASS_C[2], 0.7, true)); later(0.3, () => ring3(x, z, r * 0.9, r * 0.2, 0.45, GLASS_C[3], 0.7, true));
+    decal3(GX.tex.swirl, x, z, r * 1.05, 1.0, c, 0.8, { spin: 11, r0: r * 0.3, gk: 0.25 }); decal3(GX.tex.swirl, x, z, r * 0.7, 1.0, GLASS_C[3], 0.6, { spin: -8, r0: r * 0.2, gk: 0.3 }); decal3(GX.tex.shatter, x, z, r * 0.9, 1.6, '#ffffff', 0.6, { r0: r * 0.5, gk: 0.1, fout: 0.6 }); pillar3(x, z, r * 0.22, 3.6, 0.45, c, 0.4);
+    glassBits(x, 0, z, V.q < 1 ? 16 : V.q < 2 ? 26 : 38, 1.05, { r: r * 1.02, s: 1.25 });
+    for (let i = 0; i < 24; i++) { const q = Math.random() * TAU, d0 = r * (0.15 + Math.random() * 0.85), sp = 4 + Math.random() * 5, tt = 0.5 + Math.random() * 0.4; FX.add.emit(x + Math.cos(q) * d0, 0.2 + Math.random() * 1.6, z + Math.sin(q) * d0, -Math.sin(q) * sp - Math.cos(q) * d0 / tt * 0.7, 1 + Math.random() * 2.5, Math.cos(q) * sp - Math.sin(q) * d0 / tt * 0.7, tt, 0.26, 0.05, GLASS_C[i % 5], 0.95, 2, 0.3); }
+    for (let i = 0; i < 6; i++) { const q = i / 6 * TAU + Math.random() * 0.5; later(i * 0.05, () => glint3(x + Math.cos(q) * r * 0.6, 0.6 + Math.random() * 1.6, z + Math.sin(q) * r * 0.6, 1.3, 0.3, '#ffffff')); }
+    debris(x, 0.3, z, 12, '#8fa0b4', 4.2, 0.2, 0.9); FX.shake = Math.max(FX.shake, 0.38); },
+  caelen2s(e, x, z, c) { const tx = e.x1 * S3, tz = e.y1 * S3, gc = GLASS_C[(e.sc | 0) % 5]; flash3(x, 0.6, z, 1.4, 0.2, '#ffffff'); streak3(x, z, tx, tz, 0.18, 0.3, gc, 0.7, 0.8); glassBits(x, 0.5, z, V.q < 1 ? 2 : 4, 0.4, { fan: 6.3, sp: 2.8, s: 0.7 }); },       // a piece of his glass goes up with it
+  caelen2m(e, x, z, c) { const x0 = e.x0 * S3, z0 = e.y0 * S3, x1 = e.x1 * S3, z1 = e.y1 * S3; for (let i = 0; i < 4; i++) { const u = (i + 0.5) / 4, px = lerp(x0, x1, u), pz = lerp(z0, z1, u); flash3(px, 1.3, pz, 1.5, 0.22, '#ffffff'); glassBits(px, 1.3, pz, V.q < 1 ? 3 : 6, 0.55, { fan: 6.3, sp: 3.4, s: 0.9 }); } },       // and his mirrors
   /* Zephyrus */
   zephyrusP(e, x, z, c) {       // the gale of a full Aero-Charge: crescents of wind thrown out in front of him, one after another, and the air that goes with them
     const a = e.ang, r = e.r * S3, h = e.a, ca = Math.cos(a), sa = Math.sin(a);
@@ -9171,6 +9409,7 @@ function ingestFx() {
       case 'turned': { const h = heroById(e.id), wc = h ? skinColor(h.key, h.skin, 1) : '#c9fff4', a = e.ang + (Math.random() < 0.5 ? 1 : -1) * (1.2 + Math.random() * 0.5), ca = Math.cos(a), sa = Math.sin(a), now = performance.now();       // a shot lost in Zephyrus' wind: struck aside, and gone. Whoever raised the wind, and whoever threw the shot, is told so in a word
         flash3(x, 1.0, z, 1.1, 0.16, '#ffffff'); vring3(x, 1.0, z, e.ang, 0.15, 0.7, 0.24, wc, 0.8); streak3(x, z, x + ca * 1.3, z + sa * 1.3, 0.22, 0.26, c, 1.0, 0.7); sparks(x, 1.0, z, 6, c === '#ffffff' ? wc : c, 3.2, 0.12, 0.32, 1);
         if ((e.id === mid || e.sid === mid) && now - (FX.turnT || 0) > 450) { FX.turnT = now; text3(x, 1.7, z, 'DEFLECTED', wc, false, 0.8); } break; }
+      case 'mirrorSh': { const h = heroById(e.id); glint3(x, 1.5, z, 1.2, 0.3, '#ffffff'); ring3(x, z, 0.3, 0.9, 0.3, h ? skinColor(h.key, h.skin, 1) : '#ffd9f4', 0.6, true); break; }       // a Mirror Mark spent: its light is his shield
       case 'air': launchFx(x, z, c === '#ffffff' ? '#ffe9c4' : c, e.big); break;       // thrown into the air
       case 'land': ring3(x, z, 0.2, 0.75, 0.28, '#e6dcc0', 0.55, true, 0.07); smoke(x, 0.08, z, 3, '#d8cfb4', 0.32, 0.4, 0.3); break;       // and down again
       case 'poof': smoke(x, 0.3, z, e.big ? 7 : 3, '#e6e0d0', e.big ? 0.6 : 0.4, 0.5, 0.3); sparks(x, 0.5, z, e.big ? 10 : 4, c, 1.8, 0.13, 0.45, 1.3); break;
@@ -9206,6 +9445,10 @@ function projView(p) {
       const cor = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.corona, color: lin(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })), moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.moon, color: 0x000000, depthWrite: false, transparent: true, toneMapped: false }));
       cor.scale.set(1.5, 1.5, 1); moon.scale.set(0.75, 0.75, 1); cor.renderOrder = 5; moon.renderOrder = 6; cor.userData.own = moon.userData.own = 1; g.add(cor); g.add(moon); v.cor = cor;
       tail(2.3, 0.36, c, 0.85); tail(1.2, 0.12, '#ffffff', 0.7); v.rings = 0.09; v.ts = 0.2; break; }
+    case 'spikes': { const sp = (len, th, hex, x, y, z, ry, rz) => { const m = add(FG.oct, hex, len, th, th); m.position.set(x, y, z); m.rotation.set(0, ry || 0, rz || 0); return m; };       // Caelen's Prism Spike: a cascade of long spikes of glass, the foremost clear, those behind it each of its own colour
+      sp(0.95, 0.085, '#ffffff', 0.3, 0, 0); sp(0.8, 0.07, GLASS_C[4], 0.02, 0.11, 0.08, 0.1, 0.1); sp(0.76, 0.07, GLASS_C[2], -0.05, -0.1, 0.1, 0.12, -0.1); sp(0.72, 0.07, GLASS_C[0], -0.08, 0.03, -0.15, -0.14); sp(0.62, 0.06, GLASS_C[1], -0.36, -0.06, -0.06, -0.08, -0.08); sp(0.58, 0.06, GLASS_C[3], -0.44, 0.11, 0.03, 0.05, 0.12); sp(0.5, 0.05, '#ffffff', -0.6, -0.02, 0.12, 0.1);
+      g.add(halo(c, 1.9, 0.8)); g.add(halo('#ffffff', 0.9, 0.9)); tail(2.8, 0.44, c, 0.7); tail(1.6, 0.18, '#ffffff', 0.9); v.ts = 0.2; v.rings = 0.06; break; }
+    case 'glass': add(FG.oct, '#ffffff', 0.36, 0.06, 0.11); add(FG.oct, GLASS_C[((p.x + p.y) | 0) % 5], 0.26, 0.04, 0.17).position.x = -0.18; g.add(halo(c, 0.8, 0.7)); tail(1.1, 0.16, c, 0.6); v.ts = 0.09; break;       // and what he throws when he attacks: a splinter of it
     case 'needle': add(FG.shaft, '#ffffff', 0.62, 0.9, 0.9); add(FG.tip, c, 0.62, 0.55, 0.55); g.add(halo(c, 0.4, 0.5)); tail(1.5, 0.045, '#ffffff', 0.5); tail(0.8, 0.1, c, 0.5); v.ts = 0.05; break;       // one of Senka's needles, and the thread behind it
     case 'arrow': if (p.big) { add(FG.shaft, '#fffbe8', 1.7, 1.6, 1.6); add(FG.tip, c, 1.7, 2, 2); g.add(halo(c, 1.2, 0.8)); tail(2.2, 0.3, c, 0.8); v.rings = 0.07; v.ts = 0.14; }
       else { add(FG.shaft, '#f4efe0', 1, 1, 1); add(FG.tip, c, 1, 1, 1); g.add(halo(c, 0.5, 0.5)); tail(0.9, 0.12, c, 0.5); v.ts = 0.09; } break;
@@ -9264,11 +9507,48 @@ function syncProjs(dt) {
 }
 
 /* ---------- area telegraphs and zones ---------- */
+/* a pane of stained glass, arched: cells of Caelen's five colours between dark leads, in a gold frame (his mirrors are four of these) */
+function paneTex() {
+  return canvasTex(128, 192, g => {
+    const arch = () => { g.beginPath(); g.moveTo(10, 186); g.lineTo(10, 68); g.arc(64, 68, 54, Math.PI, 0); g.lineTo(118, 186); g.closePath(); };
+    g.save(); arch(); g.clip();
+    const cell = (c, pts) => { g.fillStyle = c; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); g.stroke(); };
+    g.strokeStyle = '#141a2e'; g.lineWidth = 4; g.lineJoin = 'round'; g.globalAlpha = 0.94;
+    const xs = [10, 46, 82, 118], ys = [186, 148, 108, 68];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) cell(GLASS_D[(i * 2 + j * 3 + 1) % 5], [[xs[i], ys[j]], [xs[i + 1], ys[j]], [xs[i + 1], ys[j + 1]], [xs[i], ys[j + 1]]]);
+    for (let i = 0; i < 5; i++) { const a0 = Math.PI + i * Math.PI / 5, a1 = a0 + Math.PI / 5; cell(GLASS_D[(i + 2) % 5], [[64, 68], [64 + Math.cos(a0) * 60, 68 + Math.sin(a0) * 60], [64 + Math.cos(a1) * 60, 68 + Math.sin(a1) * 60]]); }
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 68, 13, 0, TAU); g.fill(); g.stroke();
+    g.globalAlpha = 0.5; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(18, 180); g.lineTo(40, 180); g.lineTo(104, 30); g.lineTo(82, 22); g.closePath(); g.fill();       // (a streak of light across it)
+    g.restore(); g.globalAlpha = 1; g.strokeStyle = '#e6c46a'; g.lineWidth = 7; arch(); g.stroke();
+  });
+}
+/* Splinters of glass as things, not lights (a light is lost on bright ground): n slivers in his colours. With o.r they go round a
+   middle and in, rising (the storm); without, they are thrown from a point, along o.ang within o.fan, and fall. */
+function glassBits(x, y, z, n, dur, o) {
+  const g = new THREE.Group(), P = [], R = o.r || 0; g.position.set(x, 0, z);
+  for (let i = 0; i < n; i++) {
+    const m = shared(new THREE.Mesh(FG.oct, glowMat(i % 4 === 3 ? '#ffffff' : GLASS_D[i % 5]))), s = (o.s || 1) * (0.55 + Math.random() * 0.8), p = { m, s, tx: Math.random() * 6, tz: Math.random() * 6, a: Math.random() * TAU, r: 0, y: 0, w: 0, vx: 0, vy: 0, vz: 0 };
+    if (R) { p.r = R * (0.2 + Math.random() * 0.85); p.y = 0.25 + Math.random() * 1.9; p.w = 5 + Math.random() * 5; }
+    else { const q = (o.ang || 0) + (Math.random() - 0.5) * (o.fan == null ? 1.3 : o.fan), sp = (o.sp || 4) * (0.5 + Math.random() * 0.8); p.vx = Math.cos(q) * sp; p.vz = Math.sin(q) * sp; p.vy = 1.5 + Math.random() * 2.5; p.y = y + (Math.random() - 0.5) * 0.5; }
+    g.add(m); P.push(p);
+  }
+  fxAdd(g, dur, k => { const t = k * dur, sh = Math.max(0.001, k < 0.1 ? k / 0.1 : k > 0.7 ? (1 - k) / 0.3 : 1);
+    for (const p of P) {
+      if (R) { const rr = p.r * (1 - 0.72 * k * k), a = p.a + p.w * k * (1.25 - 0.5 * k); p.m.position.set(Math.cos(a) * rr, p.y + Math.sin(k * 6 + p.a) * 0.15 + k * 0.5, Math.sin(a) * rr); }
+      else p.m.position.set(p.vx * t, Math.max(0.05, p.y + p.vy * t - 6 * t * t), p.vz * t);
+      p.m.rotation.set(p.tx + t * 9, p.a + t * 3, p.tz + t * 7); p.m.scale.set(0.07 * p.s * sh, 0.26 * p.s * sh, 0.03 * p.s * sh);
+    } });
+}
 const TORNADO_H = 5.2;       // how tall the whirlwind of Cyclone Crash stands
 function areaColor(a) { const s = a.src; return a.ci != null && s && s.kind === 'hero' ? skinColor(s.key, s.skin, a.ci) : a.c || '#ffffff'; }
 function areaView(a) {
   const g = new THREE.Group(), c = areaColor(a), hostile = V.team >= 0 && a.team !== V.team, rimC = hostile ? '#ff5a5a' : c, r = (a.r || 100) * S3;
   const v = { m: g, a, acc: 0, c }, put = (geo, hex, op, y, o) => { const m = flat(geo, hex, op, 0, y, 0, o); g.add(m); return m; };
+  if (a.type === 'prop' && a.look === 'shard') {       // a shard of Caelen's glass: stood in the ground at a slant, turning a little, in one of his five colours (a.sc), a sliver of white light in it, and a ring to mark where it is
+    const gc = GLASS_D[(a.sc | 0) % 5], m = shared(new THREE.Mesh(FG.oct, glowMat(gc))), m2 = shared(new THREE.Mesh(FG.oct, glowMat('#ffffff'))), gl = shared(halo(GLASS_C[(a.sc | 0) % 5], 1.1, 0.6)); m.scale.set(0.115, 0.42, 0.045); m2.scale.set(0.04, 0.45, 0.052); v.sh = new THREE.Group(); v.sh.add(m); v.sh.add(m2); v.sh.position.y = 0.36; v.sh.rotation.z = 0.35; g.add(v.sh); gl.position.y = 0.4; g.add(gl);
+    v.pool = put(FG.plane, GLASS_C[(a.sc | 0) % 5], 0.4, 0.05, { map: GX.tex.glow }); v.pool.scale.set(0.8, 1, 0.8);
+    v.ring = put(FG.ringThin, hostile ? '#ff5a5a' : GLASS_C[(a.sc | 0) % 5], 0.6, 0.06); v.ring.scale.set(0.24, 1, 0.24); g.rotation.y = -a.ang; FX.group.add(g); return v;
+  }
   if (a.type === 'prop') {       // a ring blade hanging in the air where it stopped, turning slowly, waiting to be called back
     const star = a.src && a.src.kind === 'hero' && SKINS[a.src.key][a.src.skin].fx === 'C', tilt = new THREE.Group(), k = star ? starProp(c) : chakram(c, 0.21), gl = shared(halo(c, star ? 1.5 : 1.0, 0.8)); v.star = star;
     tilt.rotation.z = 0.32; tilt.position.y = 0.6; tilt.add(k); g.add(tilt); gl.position.y = 0.6; g.add(gl); v.spinY = k; v.tilt = tilt;
@@ -9280,6 +9560,12 @@ function areaView(a) {
     const dot = new THREE.Mesh(FG.oct, fxMat(c, 0.9 * op)); dot.scale.set(0.05, 0.05, 0.05); dot.position.y = 0.66; dot.position.z = 0.012; g.add(dot); v.dot = dot;
     v.ring = put(FG.ringThin, c, hostile ? 0 : 0.5, 0.06); v.ring.scale.set(r, 1, r); v.op = op; if (!hostile) { v.gl = shared(halo(c, 0.9, 0.5)); v.gl.position.y = 0.62; g.add(v.gl); }
     FX.group.add(g); return v;
+  }
+  if (a.look === 'mirrors') {       // Caelen's row of mirrors: four arched panes of stained glass standing in the air along it (turned to the eye, so that they are seen whichever way the row runs), a line of light on the ground under them, and (laid out each frame) the beams his glass throws to them
+    const tex = GX.tex.pane || (GX.tex.pane = paneTex()), pg = FG.pane || (FG.pane = new THREE.PlaneGeometry(1, 1)); v.panes = []; v.beams = [];
+    for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(pg, fxMat('#ffffff', 0.95, { map: tex, blending: THREE.NormalBlending })), gl = shared(halo(GLASS_C[(i + 1) % 5], 2.0, 0.5)); m.renderOrder = 4; g.add(gl); g.add(m); v.panes.push([m, gl]); }
+    for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(FG.beam, fxMat(GLASS_D[i % 5], 0.5, { blending: THREE.NormalBlending })), m2 = new THREE.Mesh(FG.beam, fxMat('#ffffff', 0.95)); m.visible = m2.visible = false; m.renderOrder = 4; m2.renderOrder = 5; g.add(m); g.add(m2); v.beams.push([m, m2]); }       // (each beam: a colour of his glass about a line of white light)
+    v.line = put(FG.plane, c, 0.5, 0.06, { map: GX.tex.band }); FX.group.add(g); return v;
   }
   if (a.look === 'skyway') {       // the quick air of a Skyward Dash: a band of wind along the line he went, with an edge down either side of it (laid out each frame: it is paid out behind him as he goes)
     const ch = GX.tex.chev || (GX.tex.chev = canvasTex(64, 64, q => { q.strokeStyle = '#fff'; q.lineWidth = 9; q.lineCap = 'round'; q.lineJoin = 'round'; q.beginPath(); q.moveTo(16, 6); q.lineTo(48, 32); q.lineTo(16, 58); q.stroke(); }));
@@ -9299,6 +9585,7 @@ function areaView(a) {
     const deco = (tex, hex, k) => { v.dec = put(FG.plane, hex, 0, 0.07, { map: tex }); v.dec.scale.set(r * 2 * (k || 1), 1, r * 2 * (k || 1)); };
     if (a.look === 'frost') deco(GX.tex.frost, lite(c, 0.4));
     else if (a.look === 'slam') deco(GX.tex.crack, c);
+    else if (a.look === 'storm') deco(GX.tex.shatter, lite(c, 0.3));       // (Crystal Storm, gathering)
     else if (a.look === 'stars') { deco(GX.tex.rune, c); v.fill.material.opacity = 0.08; }
     else if (a.look === 'bramble') { deco(GX.tex.crack, hostile ? '#ff8a6a' : '#9fe05a', 1.0); v.fill.material.opacity = 0.07; }       // roots spreading under the ground
     else if (a.look === 'trap') { deco(GX.tex.mark, c, 0.8); v.trap = new THREE.Group(); v.trap.add(shared(new THREE.Mesh(FG.trap, GX.mat.trap))); for (const k of [-1, 1]) { const j = shared(new THREE.Mesh(FG.jaw, GX.mat.trap)); j.rotation.x = k * 1.45; v.trap.add(j); } v.trap.position.y = 0.06; v.trap.scale.setScalar(1.35); g.add(v.trap); v.lamp = shared(halo(c, 0.6, 0.9)); v.lamp.position.y = 0.25; g.add(v.lamp); }
@@ -9321,6 +9608,16 @@ function syncAreas(t, dt) {
     let v = a._v; if (!v || v.dead) { v = a._v = areaView(a); FX.av.push(v); }
     v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = nearCam(a.x, a.y, 400);
     g.position.set(x, 0, z); g.visible = near; if (!near) continue;
+    if (a.look === 'shard') { const k = Math.min(1, (a.dur - a.t) / 0.18), out = Math.min(1, Math.max(0, a.t) / 0.4); g.scale.setScalar((0.4 + 0.6 * k) * (0.3 + 0.7 * out)); v.sh.rotation.y = t * 1.4 + a.x; v.sh.position.y = 0.36 + Math.sin(t * 2.2 + a.x) * 0.04; v.ring.material.opacity = 0.4 + 0.2 * Math.sin(t * 4 + a.y); v.pool.material.opacity = 0.3 + 0.12 * Math.sin(t * 3 + a.x); if (Math.random() < dt * 1.4) glint3(x, 0.6, z, 0.5, 0.3, '#ffffff'); continue; }
+    if (a.look === 'mirrors') {       // (the panes rise as it begins and sink as it ends; a beam is there for as long as the piece of glass it comes from)
+      const x0 = a.x0 * S3, z0 = a.y0 * S3, x1 = a.x1 * S3, z1 = a.y1 * S3, len = Math.hypot(x1 - x0, z1 - z0), rise = Math.min(1, (a.dur - a.t) / 0.22), fade = rise * Math.min(1, Math.max(0, a.t) / 0.3), ry = -0.6 * Math.cos(a.ang);
+      v.panes.forEach((q, i) => { const u = (i + 0.5) / 4, px = lerp(x0, x1, u) - x, pz = lerp(z0, z1, u) - z, hh = 1.75 * (0.4 + 0.6 * rise), py = 0.3 + hh / 2 + Math.sin(t * 2 + i * 1.7) * 0.05; q[0].position.set(px, py, pz); q[0].rotation.y = ry + Math.sin(t * 1.3 + i) * 0.12; q[0].scale.set(Math.max(0.6, len / 4 * 0.92), hh, 1); q[0].material.opacity = 0.95 * fade; q[1].position.set(px, py, pz); q[1].material.opacity = 0.5 * fade; });
+      v.line.position.set((x0 + x1) / 2 - x, 0.06, (z0 + z1) / 2 - z); v.line.rotation.y = -Math.atan2(z1 - z0, x1 - x0); v.line.scale.set(len * 1.05, 1, 0.5); v.line.material.opacity = (0.4 + 0.15 * Math.sin(t * 9)) * fade;
+      const B = a.beams || []; v.beams.forEach((mm, i) => { const b = B[i], on = !!b && fade > 0.05; mm[0].visible = mm[1].visible = on; if (!on) return; const bx0 = b[0] * S3 - x, bz0 = b[1] * S3 - z, bx1 = b[2] * S3 - x, bz1 = b[3] * S3 - z, bl = Math.hypot(bx1 - bx0, bz1 - bz0) || 0.01, w = 0.022 + 0.012 * Math.abs(Math.sin(t * 31 + i * 2.1));
+        for (const [m, k, op] of [[mm[0], 2.5, 0.55], [mm[1], 1, 0.95]]) { m.position.set((bx0 + bx1) / 2, 0.8, (bz0 + bz1) / 2); m.rotation.set(0, Math.atan2(bx1 - bx0, bz1 - bz0), 0); m.scale.set(w * k, w * k, bl); m.material.opacity = op * (0.7 + 0.3 * Math.sin(t * 43 + i * 1.3)) * fade; }
+        if (Math.random() < dt * 6) glint3(b[2] * S3, 1.0, b[3] * S3, 0.6, 0.18, '#ffffff'); if (Math.random() < dt * 4) glint3(b[0] * S3, 0.7, b[1] * S3, 0.5, 0.18, '#ffffff'); });
+      continue;
+    }
     if (a.look === 'skyway') {       // (from where the dash began to where he is, or ended; it fades through its last half second)
       const x0 = a.x0 * S3, z0 = a.y0 * S3, x1 = a.x1 * S3, z1 = a.y1 * S3, len = Math.hypot(x1 - x0, z1 - z0), w = a.w * S3, ang = Math.atan2(z1 - z0, x1 - x0), fade = Math.min(1, (a.dur - a.t) / 0.12) * Math.min(1, Math.max(0, a.t) / 0.5);
       g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); g.rotation.y = -ang; g.visible = len > 0.05; if (!g.visible) continue;
@@ -9333,7 +9630,7 @@ function syncAreas(t, dt) {
     if (a.type === 'trap') { const arm = Math.min(1, (a.dur - a.t) / a.arm); v.slip.rotation.y = Math.sin(t * 2.4 + a.x) * 0.5; v.slip.position.y = 0.62 + Math.sin(t * 3 + a.y) * 0.03; g.scale.setScalar(0.3 + 0.7 * arm); v.ring.material.opacity = v.op < 1 ? 0 : arm < 1 ? 0.2 : 0.28 + 0.14 * Math.sin(t * 3 + a.x); v.dot.material.opacity = v.op * (0.6 + 0.4 * Math.sin(t * 5)); continue; }
     if (a.type === 'delay') {
       const k = clamp(1 - a.t / a.dur, 0, 1); v.grow.scale.set(r * k, 1, r * k); v.rim.material.opacity = 0.7 + 0.3 * Math.sin(t * 18);
-      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : 0; }
+      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : 0; }
       if (a.look === 'frost' && Math.random() < dt * 30) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.9, 0, 0.7, 0.12, 0.03, '#e8f8ff', 0.9, 0, 0); }
       if (v.trap) { const on = a.dur - a.t > 0.28; v.trap.visible = on; v.lamp.visible = on && Math.sin(t * (6 + k * 22)) > 0; }
     } else if (a.type === 'beam') {
@@ -9504,7 +9801,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6' };
+const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -9673,6 +9970,21 @@ function heroExtras(v, u, t, dt) {
   const rt = u.rootT > 0;
   if (rt || v.rt) { const m = lazyFx(v, 'rt', () => { const q = new THREE.Mesh(FG.ring, fxMat('#a0ebff', 0.85)); q.position.y = 0.06; q.scale.set(0.5, 1, 0.5); return q; }); m.visible = rt; if (rt) m.rotation.y = -t * 3; }
 }
+/* What Caelen leaves on a unit. A Mirror Mark (u.mm): a body of glass with twenty faces, each of one of his colours, turning over its
+   head, its edges lit. His spikes (u.gs): six splinters of glass standing out of it. */
+function mmSync(v, u, mk, sp, t) {
+  const g = lazyFx(v, 'mmG', () => { const q = new THREE.Group();
+    if (!FG.mark) { const geo = FG.mark = new THREE.IcosahedronGeometry(0.25, 0).toNonIndexed(), n = geo.attributes.position.count, col = new Float32Array(n * 3);       // (one body, its edges and their two materials, shared by every mark there is)
+      for (let i = 0; i < n; i++) { const c = lin(GLASS_D[((i / 3) | 0) % 5]); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; } geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      FG.markE = new THREE.EdgesGeometry(geo); GX.mat.mark = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.93, toneMapped: false }); GX.mat.markE = new THREE.LineBasicMaterial({ color: 0xffffff, toneMapped: false }); }
+    const m = new THREE.Mesh(FG.mark, GX.mat.mark), ed = new THREE.LineSegments(FG.markE, GX.mat.markE), h = halo('#ffffff', 1.3, 0.5);
+    m.add(ed); q.add(m); q.add(h);
+    const s = new THREE.Group(), SC = ['#ffffff', GLASS_C[4], GLASS_C[2], '#ffffff', GLASS_C[0], GLASS_C[3]];
+    for (let i = 0; i < 6; i++) { const k = new THREE.Mesh(FG.oct, glowMat(SC[i])), a = i * 1.0472 + 0.5, up = 0.75 + (i % 3) * 0.28; k.userData.own = 0; k.scale.set(0.055, 0.36, 0.055); k.position.set(Math.cos(a) * 0.36, up, Math.sin(a) * 0.36); k.rotation.set(Math.sin(a) * 1.0, 0, -Math.cos(a) * 1.0); s.add(k); } q.add(s); return q; });
+  const C = g.children, top = (v.top || 2.2) - 0.3; g.visible = mk || sp; if (!g.visible) return;
+  C[0].visible = C[1].visible = mk; C[2].visible = sp;
+  if (mk) { C[0].position.y = C[1].position.y = top + Math.sin(t * 3) * 0.04; C[0].rotation.y = t * 2.2; C[0].rotation.x = t * 1.3; C[0].scale.setScalar(1 + 0.08 * Math.sin(t * 6)); }
+}
 /* Zephyrus. His Aero-Charges go round over his head, a small whirl for each; at five they are quick and bright (and the swirl under
    his feet that every full passive shows is there too). */
 function zephyrusExtras(v, u, t, dt, ux, uz) {
@@ -9770,6 +10082,7 @@ function syncViews(t, dt) {
     { const zz = (u.z || 0) * S3; v.root.position.set(px * S3, zz, py * S3); if (zz || v.zz) { v.zz = zz; v.blob.position.y = 0.04 - zz; if (v.ring) v.ring.position.y = 0.05 - zz; } }       // its ring and its shadow stay on the ground under it
     const tf = HP2 - (mine && AH.aim != null ? AH.aim : mine && AH.moving ? AH.face : u.face); v.face = v.face == null || cut ? tf : angLerp(v.face, tf, Math.min(1, dt * 15)); v.o.rotation.y = v.face;       // (the player's own hero in a networked match: turned at once to where a cast of its own that is waiting its turn is aimed, or to where it is walking)
     { const kn = u.km && u.km.until > G.t ? u.km.n : 0; if (kn || v.kmG) kmSync(v, u, kn, t); }
+    { const mk = !!u.mm && u.mm.until > G.t && !u.dead, sp = !!u.gs && u.gs.until > G.t && !u.dead; if (mk || sp || v.mmG) mmSync(v, u, mk, sp, t); }       // Caelen's mark and his spikes
     { const sn = u.sg && !u.dead ? u.sg.n : 0; if (sn || v.sgG) sgSync(v, u, sn, t); }
     if (u.atkAnim > v.lastAtk + 0.25 && !cut) { v.clipT = 0; v.clipDur = clamp((u.windup || 0.26) / 0.6, 0.2, 0.8); v.alt ^= 1; v.av = t - (v.avT == null ? -9 : v.avT) > Math.max(ATK_STR, 1.8 / (u.asp || 1)) ? 0 : ((v.av || 0) + 1) % 3; v.avT = t; }       // (v.av: which of the three motions of this hero's string the attack is; the first again when it has not attacked for a while)
     v.lastAtk = u.atkAnim; v.clipT += dt;
@@ -10002,7 +10315,7 @@ function recUnit(u) {       // a copy the view can be shown later: what changes 
   const c = Object.assign({}, u);
   if (u.buffs) c.buffs = u.buffs.length ? u.buffs.map(b => Object.assign({}, b)) : u.buffs.slice(); if (u.shields) c.shields = u.shields.length ? u.shields.map(b => Object.assign({}, b)) : u.shields.slice();
   if (u.flurry) c.flurry = { tgt: { id: u.flurry.tgt.id }, n: u.flurry.n, until: u.flurry.until, ci: u.flurry.ci };
-  if (u.vis) c.vis = u.vis.slice(); if (u.pv) c.pv = Object.assign({}, u.pv); if (u.km) c.km = Object.assign({}, u.km); if (u.om) c.om = Object.assign({}, u.om); if (u.sg) c.sg = Object.assign({}, u.sg); if (u.air) c.air = Object.assign({}, u.air); if (u.re) c.re = u.re.map(r => r ? Object.assign({}, r) : r);
+  if (u.vis) c.vis = u.vis.slice(); if (u.pv) c.pv = Object.assign({}, u.pv); if (u.km) c.km = Object.assign({}, u.km); if (u.mm) c.mm = Object.assign({}, u.mm); if (u.gs) c.gs = Object.assign({}, u.gs); if (u.om) c.om = Object.assign({}, u.om); if (u.sg) c.sg = Object.assign({}, u.sg); if (u.air) c.air = Object.assign({}, u.air); if (u.re) c.re = u.re.map(r => r ? Object.assign({}, r) : r);
   return c;
 }
 function recFrame(me, t) {
@@ -10306,6 +10619,10 @@ const ICONS = {
   galeburst: `<path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5M12 20.5A8.5 8.5 0 0 1 3.5 12"/><path d="M17.6 11.4l2.9 1.1 1.1-2.9M6.4 12.6l-2.9-1.1-1.1 2.9"/><path d="M12 7.8a4.2 4.2 0 0 1 4.2 4.2M12 16.2A4.2 4.2 0 0 1 7.8 12"/><circle ${F} cx="12" cy="12" r="1.6"/>`,
   cyclone: `<path d="M3 4.5h16.5M5 8.3h12.5M7.5 12.1h8M9.5 15.9h5M11 19.7h2.2"/><path ${F} d="M20.2 10.5l-3.4 5h2.3l-1.5 4.6 4.6-6.2h-2.5z"/>`,
   aero: `<path d="M12 12Q16.6 8.1 12 3.5M12 12Q13 17.9 19.4 16.3M12 12Q6.4 9.9 4.6 16.3"/><circle ${F} cx="12" cy="12" r="1.7"/>`,
+  mirrormark: `<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 12l8.2-4.75M12 12v9.5M12 12L3.8 7.25"/>`,
+  prismspike: `<path ${F} d="M4 20L15.5 3.5l-1.8 9.2zM4 20l16.5-8.8-8 7.1zM4 20l4.7-12.3 1.4 6.9z"/>`,
+  mirrors: `<path d="M4.5 20.5v-9a3.5 3.5 0 0 1 7 0v9zM13.5 20.5v-9a3.5 3.5 0 0 1 7 0v9z"/><path d="M8 8.2v12.3M4.5 15h7M17 8.2v12.3M13.5 15h7"/>`,
+  crystalstorm: `<path d="M12.8 11.6L13.1 12L13.3 12.5L13.2 13.1L12.8 13.7L12.2 14.1L11.3 14.3L10.4 14.1L9.5 13.4L8.9 12.5L8.7 11.2L9 9.9L9.9 8.8L11.1 8L12.7 7.7L14.4 8.1L15.9 9.1L16.9 10.6L17.3 12.5L17 14.6L15.8 16.4L14 17.7L11.7 18.3L9.300 18L7.100 16.8L5.500 14.8L4.700 12.2L4.900 9.400L6.200 6.800L8.400 4.800L11.3 3.700"/><path ${F} d="M18.2 2.600l1.700 3.100-1.700 3.100-1.700-3.100zM20.6 15.2l1.300 2.500-1.300 2.500-1.300-2.500zM4.200 17.600l1.200 2.200-1.200 2.200L3 19.8z"/>`,
   facets: `<path d="M12 2.5l7 6.5-7 12.5L5 9z"/><path d="M5 9h14M9.5 9L12 21.5M14.5 9L12 21.5M9.5 9L12 2.5l2.5 6.5"/>`,
   kneel: `<path ${F} d="M11 2.5h2v11l-1 2.6-1-2.6z"/><path d="M8.2 5.2h7.6"/><path d="M5.5 21c1.4-3.2 3.500-4.800 6.500-4.800s5.100 1.600 6.500 4.800"/><path d="M3.6 14.2c.5-1.700 1.300-3 2.400-3.900M20.4 14.2c-.5-1.700-1.300-3-2.400-3.900"/>`,
   rise: `<path ${F} d="M12 3l5.2 6.6h-3.400V16h-3.600V9.600H6.800z"/><path d="M6 20.500h12"/>`,
@@ -10417,7 +10734,7 @@ function skillsHtml(def, lvFn) {
   return (p ? `<div class="sk" style="--c:${p.c}"><div class="ii">${icon(p.ic, p.c)}</div><div><b>${esc(p.name)}<small>Passive</small></b><p>${esc(p.desc)}</p></div></div>` : '') + def.skills.map((s, i) => [s, s.alt].filter(Boolean).map((q, f) => `<div class="sk${f ? ' alt' : ''}" style="--c:${q.c}"><div class="ii">${icon(q.ic, q.c)}</div><div><b>${esc(q.name)}<small>${SK_LABEL[i]}${s.alt ? ' · ' + def.forms.names[f] : ''}</small></b><p>${esc(q.desc(lvFn ? lvFn(i) : 1))}</p></div></div>`).join('')).join('');
 }
 function buildMenu() {
-  $('roster').innerHTML = HERO_KEYS.map(k => { const d = HEROES[k]; return `<button class="hc" data-h="${k}" aria-pressed="false"><img src="${portrait(k, UI.skins[k])}" alt=""><i class="hl"></i><b>${d.name}</b><small${d.cls2 ? ' class="dual"' : ''}>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</small></button>`; }).join('');
+  $('roster').innerHTML = HERO_KEYS.map(k => { const d = HEROES[k]; return `<button class="hc" data-h="${k}" aria-pressed="false"><img src="${portrait(k, UI.skins[k])}" alt=""><i class="hl"></i><b${d.name.length > 7 ? ' class="long"' : d.name.length > 5 ? ' class="l6"' : ''}>${d.name}</b><small${d.cls2 ? ' class="dual"' : ''}>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</small></button>`; }).join('');
   $('roster').addEventListener('click', e => { const b = e.target.closest('.hc'); if (!b) return; heroSet(b.dataset.h); snd('ui'); syncMenu(); });
   $('lanes').innerHTML = POS_KEYS.map(k => `<button class="chip" data-ln="${k}" aria-pressed="false"><span class="ii">${icon(LANES[k].ic, LANES[k].c)}</span>${LANES[k].name}</button>`).join('');
   $('lanes').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; laneSet(b.dataset.ln); snd('ui'); syncMenu(); });

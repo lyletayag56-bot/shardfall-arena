@@ -104,6 +104,10 @@ const ICONS = {
   galeburst: `<path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5M12 20.5A8.5 8.5 0 0 1 3.5 12"/><path d="M17.6 11.4l2.9 1.1 1.1-2.9M6.4 12.6l-2.9-1.1-1.1 2.9"/><path d="M12 7.8a4.2 4.2 0 0 1 4.2 4.2M12 16.2A4.2 4.2 0 0 1 7.8 12"/><circle ${F} cx="12" cy="12" r="1.6"/>`,
   cyclone: `<path d="M3 4.5h16.5M5 8.3h12.5M7.5 12.1h8M9.5 15.9h5M11 19.7h2.2"/><path ${F} d="M20.2 10.5l-3.4 5h2.3l-1.5 4.6 4.6-6.2h-2.5z"/>`,
   aero: `<path d="M12 12Q16.6 8.1 12 3.5M12 12Q13 17.9 19.4 16.3M12 12Q6.4 9.9 4.6 16.3"/><circle ${F} cx="12" cy="12" r="1.7"/>`,
+  mirrormark: `<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 12l8.2-4.75M12 12v9.5M12 12L3.8 7.25"/>`,
+  prismspike: `<path ${F} d="M4 20L15.5 3.5l-1.8 9.2zM4 20l16.5-8.8-8 7.1zM4 20l4.7-12.3 1.4 6.9z"/>`,
+  mirrors: `<path d="M4.5 20.5v-9a3.5 3.5 0 0 1 7 0v9zM13.5 20.5v-9a3.5 3.5 0 0 1 7 0v9z"/><path d="M8 8.2v12.3M4.5 15h7M17 8.2v12.3M13.5 15h7"/>`,
+  crystalstorm: `<path d="M12.8 11.6L13.1 12L13.3 12.5L13.2 13.1L12.8 13.7L12.2 14.1L11.3 14.3L10.4 14.1L9.5 13.4L8.9 12.5L8.7 11.2L9 9.9L9.9 8.8L11.1 8L12.7 7.7L14.4 8.1L15.9 9.1L16.9 10.6L17.3 12.5L17 14.6L15.8 16.4L14 17.7L11.7 18.3L9.300 18L7.100 16.8L5.500 14.8L4.700 12.2L4.900 9.400L6.200 6.800L8.400 4.800L11.3 3.700"/><path ${F} d="M18.2 2.600l1.700 3.100-1.700 3.100-1.700-3.100zM20.6 15.2l1.300 2.500-1.300 2.500-1.300-2.500zM4.200 17.600l1.200 2.200-1.200 2.200L3 19.8z"/>`,
   facets: `<path d="M12 2.5l7 6.5-7 12.5L5 9z"/><path d="M5 9h14M9.5 9L12 21.5M14.5 9L12 21.5M9.5 9L12 2.5l2.5 6.5"/>`,
   kneel: `<path ${F} d="M11 2.5h2v11l-1 2.6-1-2.6z"/><path d="M8.2 5.2h7.6"/><path d="M5.5 21c1.4-3.2 3.500-4.800 6.500-4.800s5.100 1.600 6.500 4.800"/><path d="M3.6 14.2c.5-1.700 1.300-3 2.400-3.900M20.4 14.2c-.5-1.700-1.300-3-2.400-3.900"/>`,
   rise: `<path ${F} d="M12 3l5.2 6.6h-3.400V16h-3.600V9.600H6.800z"/><path d="M6 20.500h12"/>`,
@@ -215,7 +219,7 @@ function skillsHtml(def, lvFn) {
   return (p ? `<div class="sk" style="--c:${p.c}"><div class="ii">${icon(p.ic, p.c)}</div><div><b>${esc(p.name)}<small>Passive</small></b><p>${esc(p.desc)}</p></div></div>` : '') + def.skills.map((s, i) => [s, s.alt].filter(Boolean).map((q, f) => `<div class="sk${f ? ' alt' : ''}" style="--c:${q.c}"><div class="ii">${icon(q.ic, q.c)}</div><div><b>${esc(q.name)}<small>${SK_LABEL[i]}${s.alt ? ' · ' + def.forms.names[f] : ''}</small></b><p>${esc(q.desc(lvFn ? lvFn(i) : 1))}</p></div></div>`).join('')).join('');
 }
 function buildMenu() {
-  $('roster').innerHTML = HERO_KEYS.map(k => { const d = HEROES[k]; return `<button class="hc" data-h="${k}" aria-pressed="false"><img src="${portrait(k, UI.skins[k])}" alt=""><i class="hl"></i><b>${d.name}</b><small${d.cls2 ? ' class="dual"' : ''}>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</small></button>`; }).join('');
+  $('roster').innerHTML = HERO_KEYS.map(k => { const d = HEROES[k]; return `<button class="hc" data-h="${k}" aria-pressed="false"><img src="${portrait(k, UI.skins[k])}" alt=""><i class="hl"></i><b${d.name.length > 7 ? ' class="long"' : d.name.length > 5 ? ' class="l6"' : ''}>${d.name}</b><small${d.cls2 ? ' class="dual"' : ''}>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</small></button>`; }).join('');
   $('roster').addEventListener('click', e => { const b = e.target.closest('.hc'); if (!b) return; heroSet(b.dataset.h); snd('ui'); syncMenu(); });
   $('lanes').innerHTML = POS_KEYS.map(k => `<button class="chip" data-ln="${k}" aria-pressed="false"><span class="ii">${icon(LANES[k].ic, LANES[k].c)}</span>${LANES[k].name}</button>`).join('');
   $('lanes').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; laneSet(b.dataset.ln); snd('ui'); syncMenu(); });

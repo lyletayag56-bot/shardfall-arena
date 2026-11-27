@@ -830,6 +830,30 @@ const SKFX = {
     for (let i = 0; i < 7; i++) { const a = i * TAU / 7 + 0.3; streak3(x + Math.cos(a) * 0.5, z + Math.sin(a) * 0.5, x + Math.cos(a) * 2.7, z + Math.sin(a) * 2.7, 0.22, 0.32, i % 2 ? '#ffffff' : c, 0.3, 0.6); }
     shards3(x, 1.2, z, 8, '#ffffff', 4, 0.45); FX.shake = Math.max(FX.shake, 0.16);
     const v = V.views.get(e.id); if (v && v.lg) { later(0.2, () => { if (v.root.visible) { v.b.wpnR.updateWorldMatrix(true, false); v.b.wpnR.localToWorld(_bt.set(0, 1.3, 0)); glint3(_bt.x, _bt.y, _bt.z, 1.5, 0.3, '#ffffff'); } }); later(0.5, () => { bladeTrail(v, c, 0.19, 0.26); bladeTrail(v, '#ffffff', 0.19, 0.14, { y0: 1.24, op: 0.5 }); }); } },       // (the light at the point of the blade held upright, and the path of the sweep that ends it)
+  /* Caelen */
+  caelen0(e, x, z, c) {       // Prism Spike: a spray of glass from his crystal hand
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a); flash3(x + ca * 0.6, 1.2, z + sa * 0.6, 1.6, 0.16, '#ffffff'); vring3(x + ca * 0.7, 1.2, z + sa * 0.7, a, 0.2, 1.0, 0.24, c, 0.8); glint3(x + ca * 0.5, 1.2, z + sa * 0.5, 1.2, 0.22, '#ffffff');
+    for (let i = 0; i < 8; i++) { const q = a + (Math.random() - .5) * 0.5, sp = 9 + Math.random() * 6; FX.add.emit(x + ca * 0.6, 1.0 + Math.random() * 0.4, z + sa * 0.6, Math.cos(q) * sp, 0.4, Math.sin(q) * sp, 0.25, 0.22, 0.04, GLASS_C[i % 5], 0.9, 0, 0.2); } },
+  caelen0h(e, x, z, c) {       // it strikes: he is full of spikes, and splinters of it go on past him
+    const a = e.ang; flash3(x, 1.0, z, 2.2, 0.2, '#ffffff'); glint3(x, 1.3, z, 1.9, 0.32, '#ffffff'); ring3(x, z, 0.2, 1.3, 0.3, c, 0.8, true); glassBits(x, 1.0, z, V.q < 1 ? 6 : 11, 0.55, { ang: a, fan: 1.2, sp: 4.5 });
+    if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 2.7, z, 'SPIKED', c, false, 0.8); },
+  caelen1(e, x, z, c) {       // Shattering Reflection: the mirrors rise in a row (themselves: the area's look, 'mirrors')
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, x1 = e.x1 * S3, z1 = e.y1 * S3; streak3(x0, z0, x1, z1, 0.5, 0.4, c, 0.08, 0.6); streak3(x1, z1, x0, z0, 0.5, 0.4, '#ffffff', 0.08, 0.4);
+    for (let i = 0; i < 4; i++) { const u = (i + 0.5) / 4, px = lerp(x0, x1, u), pz = lerp(z0, z1, u); later(i * 0.04, () => { ring3(px, pz, 0.1, 0.5, 0.3, GLASS_C[(i + 1) % 5], 0.7, true); glint3(px, 1.9, pz, 1.1, 0.3, '#ffffff'); sparks(px, 0.3, pz, 3, GLASS_C[(i + 1) % 5], 1.6, 0.14, 0.4, 2.4); }); } },
+  caelen1h(e, x, z, c) { if (Math.random() < 0.6) { flash3(x, 1.0, z, 0.9, 0.12, '#ffffff'); sparks(x, 1.0, z, 3, GLASS_C[(Math.random() * 5) | 0], 2.6, 0.13, 0.3, 1); } },       // a beam finds somebody
+  caelenMx(e, x, z, c) { const v = V.views.get(e.tid), top = ((v && v.top) || 2.2) - 0.3; glint3(x, top, z, 1.8, 0.32, '#ffffff'); ring3(x, z, 0.2, 1.0, 0.3, c, 0.8, true); glassBits(x, top, z, V.q < 1 ? 4 : 7, 0.45, { fan: 6.3, sp: 2.6, s: 0.7 }); },       // a Mirror Mark, spent: it breaks
+  caelen2a(e, x, z, c) {       // Crystal Storm, about to burst: its circle, closing (the ground filling under it: the area's look)
+    const R = e.r * S3, t = e.t || 0.55; ring3(x, z, R, R, t, c, 0.5, true); ring3(x, z, R, R * 0.2, t, '#ffffff', 0.6, true); conv3(x, 0.9, z, R * 0.9, V.q < 1 ? 8 : 16, c, t, 0.16); },
+  caelen2(e, x, z, c) {       // and it bursts: glass of every colour going round and in, and the ground ringing with it
+    const r = e.r * S3;
+    flash3(x, 1.2, z, r * 2.4, 0.3, '#ffffff'); ring3(x, z, r * 0.15, r * 1.05, 0.45, c, 0.95); ring3(x, z, r * 1.1, r * 0.15, 0.4, '#ffffff', 0.7, true); later(0.12, () => ring3(x, z, r * 0.2, r * 0.9, 0.4, GLASS_C[0], 0.7, true)); later(0.2, () => ring3(x, z, r * 0.2, r * 0.7, 0.4, GLASS_C[2], 0.7, true)); later(0.3, () => ring3(x, z, r * 0.9, r * 0.2, 0.45, GLASS_C[3], 0.7, true));
+    decal3(GX.tex.swirl, x, z, r * 1.05, 1.0, c, 0.8, { spin: 11, r0: r * 0.3, gk: 0.25 }); decal3(GX.tex.swirl, x, z, r * 0.7, 1.0, GLASS_C[3], 0.6, { spin: -8, r0: r * 0.2, gk: 0.3 }); decal3(GX.tex.shatter, x, z, r * 0.9, 1.6, '#ffffff', 0.6, { r0: r * 0.5, gk: 0.1, fout: 0.6 }); pillar3(x, z, r * 0.22, 3.6, 0.45, c, 0.4);
+    glassBits(x, 0, z, V.q < 1 ? 16 : V.q < 2 ? 26 : 38, 1.05, { r: r * 1.02, s: 1.25 });
+    for (let i = 0; i < 24; i++) { const q = Math.random() * TAU, d0 = r * (0.15 + Math.random() * 0.85), sp = 4 + Math.random() * 5, tt = 0.5 + Math.random() * 0.4; FX.add.emit(x + Math.cos(q) * d0, 0.2 + Math.random() * 1.6, z + Math.sin(q) * d0, -Math.sin(q) * sp - Math.cos(q) * d0 / tt * 0.7, 1 + Math.random() * 2.5, Math.cos(q) * sp - Math.sin(q) * d0 / tt * 0.7, tt, 0.26, 0.05, GLASS_C[i % 5], 0.95, 2, 0.3); }
+    for (let i = 0; i < 6; i++) { const q = i / 6 * TAU + Math.random() * 0.5; later(i * 0.05, () => glint3(x + Math.cos(q) * r * 0.6, 0.6 + Math.random() * 1.6, z + Math.sin(q) * r * 0.6, 1.3, 0.3, '#ffffff')); }
+    debris(x, 0.3, z, 12, '#8fa0b4', 4.2, 0.2, 0.9); FX.shake = Math.max(FX.shake, 0.38); },
+  caelen2s(e, x, z, c) { const tx = e.x1 * S3, tz = e.y1 * S3, gc = GLASS_C[(e.sc | 0) % 5]; flash3(x, 0.6, z, 1.4, 0.2, '#ffffff'); streak3(x, z, tx, tz, 0.18, 0.3, gc, 0.7, 0.8); glassBits(x, 0.5, z, V.q < 1 ? 2 : 4, 0.4, { fan: 6.3, sp: 2.8, s: 0.7 }); },       // a piece of his glass goes up with it
+  caelen2m(e, x, z, c) { const x0 = e.x0 * S3, z0 = e.y0 * S3, x1 = e.x1 * S3, z1 = e.y1 * S3; for (let i = 0; i < 4; i++) { const u = (i + 0.5) / 4, px = lerp(x0, x1, u), pz = lerp(z0, z1, u); flash3(px, 1.3, pz, 1.5, 0.22, '#ffffff'); glassBits(px, 1.3, pz, V.q < 1 ? 3 : 6, 0.55, { fan: 6.3, sp: 3.4, s: 0.9 }); } },       // and his mirrors
   /* Zephyrus */
   zephyrusP(e, x, z, c) {       // the gale of a full Aero-Charge: crescents of wind thrown out in front of him, one after another, and the air that goes with them
     const a = e.ang, r = e.r * S3, h = e.a, ca = Math.cos(a), sa = Math.sin(a);
@@ -1111,6 +1135,7 @@ function ingestFx() {
       case 'turned': { const h = heroById(e.id), wc = h ? skinColor(h.key, h.skin, 1) : '#c9fff4', a = e.ang + (Math.random() < 0.5 ? 1 : -1) * (1.2 + Math.random() * 0.5), ca = Math.cos(a), sa = Math.sin(a), now = performance.now();       // a shot lost in Zephyrus' wind: struck aside, and gone. Whoever raised the wind, and whoever threw the shot, is told so in a word
         flash3(x, 1.0, z, 1.1, 0.16, '#ffffff'); vring3(x, 1.0, z, e.ang, 0.15, 0.7, 0.24, wc, 0.8); streak3(x, z, x + ca * 1.3, z + sa * 1.3, 0.22, 0.26, c, 1.0, 0.7); sparks(x, 1.0, z, 6, c === '#ffffff' ? wc : c, 3.2, 0.12, 0.32, 1);
         if ((e.id === mid || e.sid === mid) && now - (FX.turnT || 0) > 450) { FX.turnT = now; text3(x, 1.7, z, 'DEFLECTED', wc, false, 0.8); } break; }
+      case 'mirrorSh': { const h = heroById(e.id); glint3(x, 1.5, z, 1.2, 0.3, '#ffffff'); ring3(x, z, 0.3, 0.9, 0.3, h ? skinColor(h.key, h.skin, 1) : '#ffd9f4', 0.6, true); break; }       // a Mirror Mark spent: its light is his shield
       case 'air': launchFx(x, z, c === '#ffffff' ? '#ffe9c4' : c, e.big); break;       // thrown into the air
       case 'land': ring3(x, z, 0.2, 0.75, 0.28, '#e6dcc0', 0.55, true, 0.07); smoke(x, 0.08, z, 3, '#d8cfb4', 0.32, 0.4, 0.3); break;       // and down again
       case 'poof': smoke(x, 0.3, z, e.big ? 7 : 3, '#e6e0d0', e.big ? 0.6 : 0.4, 0.5, 0.3); sparks(x, 0.5, z, e.big ? 10 : 4, c, 1.8, 0.13, 0.45, 1.3); break;
@@ -1146,6 +1171,10 @@ function projView(p) {
       const cor = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.corona, color: lin(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })), moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.moon, color: 0x000000, depthWrite: false, transparent: true, toneMapped: false }));
       cor.scale.set(1.5, 1.5, 1); moon.scale.set(0.75, 0.75, 1); cor.renderOrder = 5; moon.renderOrder = 6; cor.userData.own = moon.userData.own = 1; g.add(cor); g.add(moon); v.cor = cor;
       tail(2.3, 0.36, c, 0.85); tail(1.2, 0.12, '#ffffff', 0.7); v.rings = 0.09; v.ts = 0.2; break; }
+    case 'spikes': { const sp = (len, th, hex, x, y, z, ry, rz) => { const m = add(FG.oct, hex, len, th, th); m.position.set(x, y, z); m.rotation.set(0, ry || 0, rz || 0); return m; };       // Caelen's Prism Spike: a cascade of long spikes of glass, the foremost clear, those behind it each of its own colour
+      sp(0.95, 0.085, '#ffffff', 0.3, 0, 0); sp(0.8, 0.07, GLASS_C[4], 0.02, 0.11, 0.08, 0.1, 0.1); sp(0.76, 0.07, GLASS_C[2], -0.05, -0.1, 0.1, 0.12, -0.1); sp(0.72, 0.07, GLASS_C[0], -0.08, 0.03, -0.15, -0.14); sp(0.62, 0.06, GLASS_C[1], -0.36, -0.06, -0.06, -0.08, -0.08); sp(0.58, 0.06, GLASS_C[3], -0.44, 0.11, 0.03, 0.05, 0.12); sp(0.5, 0.05, '#ffffff', -0.6, -0.02, 0.12, 0.1);
+      g.add(halo(c, 1.9, 0.8)); g.add(halo('#ffffff', 0.9, 0.9)); tail(2.8, 0.44, c, 0.7); tail(1.6, 0.18, '#ffffff', 0.9); v.ts = 0.2; v.rings = 0.06; break; }
+    case 'glass': add(FG.oct, '#ffffff', 0.36, 0.06, 0.11); add(FG.oct, GLASS_C[((p.x + p.y) | 0) % 5], 0.26, 0.04, 0.17).position.x = -0.18; g.add(halo(c, 0.8, 0.7)); tail(1.1, 0.16, c, 0.6); v.ts = 0.09; break;       // and what he throws when he attacks: a splinter of it
     case 'needle': add(FG.shaft, '#ffffff', 0.62, 0.9, 0.9); add(FG.tip, c, 0.62, 0.55, 0.55); g.add(halo(c, 0.4, 0.5)); tail(1.5, 0.045, '#ffffff', 0.5); tail(0.8, 0.1, c, 0.5); v.ts = 0.05; break;       // one of Senka's needles, and the thread behind it
     case 'arrow': if (p.big) { add(FG.shaft, '#fffbe8', 1.7, 1.6, 1.6); add(FG.tip, c, 1.7, 2, 2); g.add(halo(c, 1.2, 0.8)); tail(2.2, 0.3, c, 0.8); v.rings = 0.07; v.ts = 0.14; }
       else { add(FG.shaft, '#f4efe0', 1, 1, 1); add(FG.tip, c, 1, 1, 1); g.add(halo(c, 0.5, 0.5)); tail(0.9, 0.12, c, 0.5); v.ts = 0.09; } break;
@@ -1204,11 +1233,48 @@ function syncProjs(dt) {
 }
 
 /* ---------- area telegraphs and zones ---------- */
+/* a pane of stained glass, arched: cells of Caelen's five colours between dark leads, in a gold frame (his mirrors are four of these) */
+function paneTex() {
+  return canvasTex(128, 192, g => {
+    const arch = () => { g.beginPath(); g.moveTo(10, 186); g.lineTo(10, 68); g.arc(64, 68, 54, Math.PI, 0); g.lineTo(118, 186); g.closePath(); };
+    g.save(); arch(); g.clip();
+    const cell = (c, pts) => { g.fillStyle = c; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); g.stroke(); };
+    g.strokeStyle = '#141a2e'; g.lineWidth = 4; g.lineJoin = 'round'; g.globalAlpha = 0.94;
+    const xs = [10, 46, 82, 118], ys = [186, 148, 108, 68];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) cell(GLASS_D[(i * 2 + j * 3 + 1) % 5], [[xs[i], ys[j]], [xs[i + 1], ys[j]], [xs[i + 1], ys[j + 1]], [xs[i], ys[j + 1]]]);
+    for (let i = 0; i < 5; i++) { const a0 = Math.PI + i * Math.PI / 5, a1 = a0 + Math.PI / 5; cell(GLASS_D[(i + 2) % 5], [[64, 68], [64 + Math.cos(a0) * 60, 68 + Math.sin(a0) * 60], [64 + Math.cos(a1) * 60, 68 + Math.sin(a1) * 60]]); }
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 68, 13, 0, TAU); g.fill(); g.stroke();
+    g.globalAlpha = 0.5; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(18, 180); g.lineTo(40, 180); g.lineTo(104, 30); g.lineTo(82, 22); g.closePath(); g.fill();       // (a streak of light across it)
+    g.restore(); g.globalAlpha = 1; g.strokeStyle = '#e6c46a'; g.lineWidth = 7; arch(); g.stroke();
+  });
+}
+/* Splinters of glass as things, not lights (a light is lost on bright ground): n slivers in his colours. With o.r they go round a
+   middle and in, rising (the storm); without, they are thrown from a point, along o.ang within o.fan, and fall. */
+function glassBits(x, y, z, n, dur, o) {
+  const g = new THREE.Group(), P = [], R = o.r || 0; g.position.set(x, 0, z);
+  for (let i = 0; i < n; i++) {
+    const m = shared(new THREE.Mesh(FG.oct, glowMat(i % 4 === 3 ? '#ffffff' : GLASS_D[i % 5]))), s = (o.s || 1) * (0.55 + Math.random() * 0.8), p = { m, s, tx: Math.random() * 6, tz: Math.random() * 6, a: Math.random() * TAU, r: 0, y: 0, w: 0, vx: 0, vy: 0, vz: 0 };
+    if (R) { p.r = R * (0.2 + Math.random() * 0.85); p.y = 0.25 + Math.random() * 1.9; p.w = 5 + Math.random() * 5; }
+    else { const q = (o.ang || 0) + (Math.random() - 0.5) * (o.fan == null ? 1.3 : o.fan), sp = (o.sp || 4) * (0.5 + Math.random() * 0.8); p.vx = Math.cos(q) * sp; p.vz = Math.sin(q) * sp; p.vy = 1.5 + Math.random() * 2.5; p.y = y + (Math.random() - 0.5) * 0.5; }
+    g.add(m); P.push(p);
+  }
+  fxAdd(g, dur, k => { const t = k * dur, sh = Math.max(0.001, k < 0.1 ? k / 0.1 : k > 0.7 ? (1 - k) / 0.3 : 1);
+    for (const p of P) {
+      if (R) { const rr = p.r * (1 - 0.72 * k * k), a = p.a + p.w * k * (1.25 - 0.5 * k); p.m.position.set(Math.cos(a) * rr, p.y + Math.sin(k * 6 + p.a) * 0.15 + k * 0.5, Math.sin(a) * rr); }
+      else p.m.position.set(p.vx * t, Math.max(0.05, p.y + p.vy * t - 6 * t * t), p.vz * t);
+      p.m.rotation.set(p.tx + t * 9, p.a + t * 3, p.tz + t * 7); p.m.scale.set(0.07 * p.s * sh, 0.26 * p.s * sh, 0.03 * p.s * sh);
+    } });
+}
 const TORNADO_H = 5.2;       // how tall the whirlwind of Cyclone Crash stands
 function areaColor(a) { const s = a.src; return a.ci != null && s && s.kind === 'hero' ? skinColor(s.key, s.skin, a.ci) : a.c || '#ffffff'; }
 function areaView(a) {
   const g = new THREE.Group(), c = areaColor(a), hostile = V.team >= 0 && a.team !== V.team, rimC = hostile ? '#ff5a5a' : c, r = (a.r || 100) * S3;
   const v = { m: g, a, acc: 0, c }, put = (geo, hex, op, y, o) => { const m = flat(geo, hex, op, 0, y, 0, o); g.add(m); return m; };
+  if (a.type === 'prop' && a.look === 'shard') {       // a shard of Caelen's glass: stood in the ground at a slant, turning a little, in one of his five colours (a.sc), a sliver of white light in it, and a ring to mark where it is
+    const gc = GLASS_D[(a.sc | 0) % 5], m = shared(new THREE.Mesh(FG.oct, glowMat(gc))), m2 = shared(new THREE.Mesh(FG.oct, glowMat('#ffffff'))), gl = shared(halo(GLASS_C[(a.sc | 0) % 5], 1.1, 0.6)); m.scale.set(0.115, 0.42, 0.045); m2.scale.set(0.04, 0.45, 0.052); v.sh = new THREE.Group(); v.sh.add(m); v.sh.add(m2); v.sh.position.y = 0.36; v.sh.rotation.z = 0.35; g.add(v.sh); gl.position.y = 0.4; g.add(gl);
+    v.pool = put(FG.plane, GLASS_C[(a.sc | 0) % 5], 0.4, 0.05, { map: GX.tex.glow }); v.pool.scale.set(0.8, 1, 0.8);
+    v.ring = put(FG.ringThin, hostile ? '#ff5a5a' : GLASS_C[(a.sc | 0) % 5], 0.6, 0.06); v.ring.scale.set(0.24, 1, 0.24); g.rotation.y = -a.ang; FX.group.add(g); return v;
+  }
   if (a.type === 'prop') {       // a ring blade hanging in the air where it stopped, turning slowly, waiting to be called back
     const star = a.src && a.src.kind === 'hero' && SKINS[a.src.key][a.src.skin].fx === 'C', tilt = new THREE.Group(), k = star ? starProp(c) : chakram(c, 0.21), gl = shared(halo(c, star ? 1.5 : 1.0, 0.8)); v.star = star;
     tilt.rotation.z = 0.32; tilt.position.y = 0.6; tilt.add(k); g.add(tilt); gl.position.y = 0.6; g.add(gl); v.spinY = k; v.tilt = tilt;
@@ -1220,6 +1286,12 @@ function areaView(a) {
     const dot = new THREE.Mesh(FG.oct, fxMat(c, 0.9 * op)); dot.scale.set(0.05, 0.05, 0.05); dot.position.y = 0.66; dot.position.z = 0.012; g.add(dot); v.dot = dot;
     v.ring = put(FG.ringThin, c, hostile ? 0 : 0.5, 0.06); v.ring.scale.set(r, 1, r); v.op = op; if (!hostile) { v.gl = shared(halo(c, 0.9, 0.5)); v.gl.position.y = 0.62; g.add(v.gl); }
     FX.group.add(g); return v;
+  }
+  if (a.look === 'mirrors') {       // Caelen's row of mirrors: four arched panes of stained glass standing in the air along it (turned to the eye, so that they are seen whichever way the row runs), a line of light on the ground under them, and (laid out each frame) the beams his glass throws to them
+    const tex = GX.tex.pane || (GX.tex.pane = paneTex()), pg = FG.pane || (FG.pane = new THREE.PlaneGeometry(1, 1)); v.panes = []; v.beams = [];
+    for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(pg, fxMat('#ffffff', 0.95, { map: tex, blending: THREE.NormalBlending })), gl = shared(halo(GLASS_C[(i + 1) % 5], 2.0, 0.5)); m.renderOrder = 4; g.add(gl); g.add(m); v.panes.push([m, gl]); }
+    for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(FG.beam, fxMat(GLASS_D[i % 5], 0.5, { blending: THREE.NormalBlending })), m2 = new THREE.Mesh(FG.beam, fxMat('#ffffff', 0.95)); m.visible = m2.visible = false; m.renderOrder = 4; m2.renderOrder = 5; g.add(m); g.add(m2); v.beams.push([m, m2]); }       // (each beam: a colour of his glass about a line of white light)
+    v.line = put(FG.plane, c, 0.5, 0.06, { map: GX.tex.band }); FX.group.add(g); return v;
   }
   if (a.look === 'skyway') {       // the quick air of a Skyward Dash: a band of wind along the line he went, with an edge down either side of it (laid out each frame: it is paid out behind him as he goes)
     const ch = GX.tex.chev || (GX.tex.chev = canvasTex(64, 64, q => { q.strokeStyle = '#fff'; q.lineWidth = 9; q.lineCap = 'round'; q.lineJoin = 'round'; q.beginPath(); q.moveTo(16, 6); q.lineTo(48, 32); q.lineTo(16, 58); q.stroke(); }));
@@ -1239,6 +1311,7 @@ function areaView(a) {
     const deco = (tex, hex, k) => { v.dec = put(FG.plane, hex, 0, 0.07, { map: tex }); v.dec.scale.set(r * 2 * (k || 1), 1, r * 2 * (k || 1)); };
     if (a.look === 'frost') deco(GX.tex.frost, lite(c, 0.4));
     else if (a.look === 'slam') deco(GX.tex.crack, c);
+    else if (a.look === 'storm') deco(GX.tex.shatter, lite(c, 0.3));       // (Crystal Storm, gathering)
     else if (a.look === 'stars') { deco(GX.tex.rune, c); v.fill.material.opacity = 0.08; }
     else if (a.look === 'bramble') { deco(GX.tex.crack, hostile ? '#ff8a6a' : '#9fe05a', 1.0); v.fill.material.opacity = 0.07; }       // roots spreading under the ground
     else if (a.look === 'trap') { deco(GX.tex.mark, c, 0.8); v.trap = new THREE.Group(); v.trap.add(shared(new THREE.Mesh(FG.trap, GX.mat.trap))); for (const k of [-1, 1]) { const j = shared(new THREE.Mesh(FG.jaw, GX.mat.trap)); j.rotation.x = k * 1.45; v.trap.add(j); } v.trap.position.y = 0.06; v.trap.scale.setScalar(1.35); g.add(v.trap); v.lamp = shared(halo(c, 0.6, 0.9)); v.lamp.position.y = 0.25; g.add(v.lamp); }
@@ -1261,6 +1334,16 @@ function syncAreas(t, dt) {
     let v = a._v; if (!v || v.dead) { v = a._v = areaView(a); FX.av.push(v); }
     v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = nearCam(a.x, a.y, 400);
     g.position.set(x, 0, z); g.visible = near; if (!near) continue;
+    if (a.look === 'shard') { const k = Math.min(1, (a.dur - a.t) / 0.18), out = Math.min(1, Math.max(0, a.t) / 0.4); g.scale.setScalar((0.4 + 0.6 * k) * (0.3 + 0.7 * out)); v.sh.rotation.y = t * 1.4 + a.x; v.sh.position.y = 0.36 + Math.sin(t * 2.2 + a.x) * 0.04; v.ring.material.opacity = 0.4 + 0.2 * Math.sin(t * 4 + a.y); v.pool.material.opacity = 0.3 + 0.12 * Math.sin(t * 3 + a.x); if (Math.random() < dt * 1.4) glint3(x, 0.6, z, 0.5, 0.3, '#ffffff'); continue; }
+    if (a.look === 'mirrors') {       // (the panes rise as it begins and sink as it ends; a beam is there for as long as the piece of glass it comes from)
+      const x0 = a.x0 * S3, z0 = a.y0 * S3, x1 = a.x1 * S3, z1 = a.y1 * S3, len = Math.hypot(x1 - x0, z1 - z0), rise = Math.min(1, (a.dur - a.t) / 0.22), fade = rise * Math.min(1, Math.max(0, a.t) / 0.3), ry = -0.6 * Math.cos(a.ang);
+      v.panes.forEach((q, i) => { const u = (i + 0.5) / 4, px = lerp(x0, x1, u) - x, pz = lerp(z0, z1, u) - z, hh = 1.75 * (0.4 + 0.6 * rise), py = 0.3 + hh / 2 + Math.sin(t * 2 + i * 1.7) * 0.05; q[0].position.set(px, py, pz); q[0].rotation.y = ry + Math.sin(t * 1.3 + i) * 0.12; q[0].scale.set(Math.max(0.6, len / 4 * 0.92), hh, 1); q[0].material.opacity = 0.95 * fade; q[1].position.set(px, py, pz); q[1].material.opacity = 0.5 * fade; });
+      v.line.position.set((x0 + x1) / 2 - x, 0.06, (z0 + z1) / 2 - z); v.line.rotation.y = -Math.atan2(z1 - z0, x1 - x0); v.line.scale.set(len * 1.05, 1, 0.5); v.line.material.opacity = (0.4 + 0.15 * Math.sin(t * 9)) * fade;
+      const B = a.beams || []; v.beams.forEach((mm, i) => { const b = B[i], on = !!b && fade > 0.05; mm[0].visible = mm[1].visible = on; if (!on) return; const bx0 = b[0] * S3 - x, bz0 = b[1] * S3 - z, bx1 = b[2] * S3 - x, bz1 = b[3] * S3 - z, bl = Math.hypot(bx1 - bx0, bz1 - bz0) || 0.01, w = 0.022 + 0.012 * Math.abs(Math.sin(t * 31 + i * 2.1));
+        for (const [m, k, op] of [[mm[0], 2.5, 0.55], [mm[1], 1, 0.95]]) { m.position.set((bx0 + bx1) / 2, 0.8, (bz0 + bz1) / 2); m.rotation.set(0, Math.atan2(bx1 - bx0, bz1 - bz0), 0); m.scale.set(w * k, w * k, bl); m.material.opacity = op * (0.7 + 0.3 * Math.sin(t * 43 + i * 1.3)) * fade; }
+        if (Math.random() < dt * 6) glint3(b[2] * S3, 1.0, b[3] * S3, 0.6, 0.18, '#ffffff'); if (Math.random() < dt * 4) glint3(b[0] * S3, 0.7, b[1] * S3, 0.5, 0.18, '#ffffff'); });
+      continue;
+    }
     if (a.look === 'skyway') {       // (from where the dash began to where he is, or ended; it fades through its last half second)
       const x0 = a.x0 * S3, z0 = a.y0 * S3, x1 = a.x1 * S3, z1 = a.y1 * S3, len = Math.hypot(x1 - x0, z1 - z0), w = a.w * S3, ang = Math.atan2(z1 - z0, x1 - x0), fade = Math.min(1, (a.dur - a.t) / 0.12) * Math.min(1, Math.max(0, a.t) / 0.5);
       g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); g.rotation.y = -ang; g.visible = len > 0.05; if (!g.visible) continue;
@@ -1273,7 +1356,7 @@ function syncAreas(t, dt) {
     if (a.type === 'trap') { const arm = Math.min(1, (a.dur - a.t) / a.arm); v.slip.rotation.y = Math.sin(t * 2.4 + a.x) * 0.5; v.slip.position.y = 0.62 + Math.sin(t * 3 + a.y) * 0.03; g.scale.setScalar(0.3 + 0.7 * arm); v.ring.material.opacity = v.op < 1 ? 0 : arm < 1 ? 0.2 : 0.28 + 0.14 * Math.sin(t * 3 + a.x); v.dot.material.opacity = v.op * (0.6 + 0.4 * Math.sin(t * 5)); continue; }
     if (a.type === 'delay') {
       const k = clamp(1 - a.t / a.dur, 0, 1); v.grow.scale.set(r * k, 1, r * k); v.rim.material.opacity = 0.7 + 0.3 * Math.sin(t * 18);
-      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : 0; }
+      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : 0; }
       if (a.look === 'frost' && Math.random() < dt * 30) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.9, 0, 0.7, 0.12, 0.03, '#e8f8ff', 0.9, 0, 0); }
       if (v.trap) { const on = a.dur - a.t > 0.28; v.trap.visible = on; v.lamp.visible = on && Math.sin(t * (6 + k * 22)) > 0; }
     } else if (a.type === 'beam') {

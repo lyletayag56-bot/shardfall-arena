@@ -741,6 +741,24 @@ function aiGust(h) {
 /* Whether a bot's Cyclone Crash is worth it at this one: it lands him in the middle of them, so not where a turret of theirs reaches,
    and not when he is the one who is nearly done for (unless the leap is the end of whoever he lands on). */
 function crashOk(h, t) { if (!t || t.kind !== 'hero') return true; if (turretThreat(h.team, t.x, t.y, 40, h)) return false; return h.hp > h.maxHp * 0.4 || t.hp < t.maxHp * 0.3; }
+/* What a bot of Caelen's goes by. His spikes, at a hero, when the way is clear, or when what is in the way stands so close before
+   them that the rest of the cascade and the shards reach them anyway. His mirrors are worth raising where his glass is: two
+   pieces or more near whoever he is at. His storm, at a hero, when there are three pieces or more to burst about them (the
+   spikes in them count as two), but after the mirrors if those can be raised first (they hold them there, and are two pieces
+   more); or when it would be the end of them anyway; at anything else, as any ultimate. Hurt, with a hero on top of him, he
+   does not wait for glass: the mirrors slow whoever stands at them, and the storm stuns. */
+function spikeOk(h, t) {
+  if (!t || t.kind !== 'hero' || shotClear(h, t)) return true;
+  let f = null, fd = hyp(t.x - h.x, t.y - h.y); for (const u of G.units) { if (u.team === h.team || u.dead || u.kind === 'hero' || u.kind === 'turret' || u.kind === 'crystal') continue; const d = hyp(u.x - h.x, u.y - h.y); if (d < fd && segDist(u.x, u.y, h.x, h.y, t.x, t.y) < u.r + 40) { fd = d; f = u; } }
+  return !f || hyp(f.x - t.x, f.y - t.y) < PS_PAST - 60;
+}
+function glassAt(h, x, y, r) { let n = 0; for (const q of glassNodes(h)) if (hyp(q.x - x, q.y - y) <= r) n += q.u ? 2 : 1; return n; }
+function mirrorOk(h, t) { if (!t) return false; if (glassAt(h, t.x, t.y, SR_LINK * 0.75) >= 2) return true; return t.kind === 'hero' && h.hp < h.maxHp * 0.6 && hyp(t.x - h.x, t.y - h.y) < 320; }
+function stormOk(h, t) {
+  if (!t || t.kind !== 'hero' || t.hp < t.maxHp * 0.35 || (h.hp < h.maxHp * 0.45 && hyp(t.x - h.x, t.y - h.y) < 400)) return true;
+  if (glassAt(h, t.x, t.y, CS_R * 0.9) < 3) return false;
+  const lv = h.sk[1]; return !(lv && h.cds[1] <= 0 && h.mp >= skillCost(skDef(h, 1), lv) + skillCost(skDef(h, 2), h.sk[2] || 1) && !G.areas.some(a => a.look === 'mirrors' && a.src === h && a.t > 0));
+}
 function needleOk(h, t) {
   const n = h.pv.nd | 0; if (G.kit < 29) return n >= 3 || (n > 0 && !!t && t.kind === 'hero' && t.hp <= n * needleDmg(h, h.sk[0], G.kit) * 0.8);
   if (n < 1 || !t) return false; if (t.kind !== 'hero') return n >= 3;
