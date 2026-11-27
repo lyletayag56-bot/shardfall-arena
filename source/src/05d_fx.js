@@ -830,6 +830,36 @@ const SKFX = {
     for (let i = 0; i < 7; i++) { const a = i * TAU / 7 + 0.3; streak3(x + Math.cos(a) * 0.5, z + Math.sin(a) * 0.5, x + Math.cos(a) * 2.7, z + Math.sin(a) * 2.7, 0.22, 0.32, i % 2 ? '#ffffff' : c, 0.3, 0.6); }
     shards3(x, 1.2, z, 8, '#ffffff', 4, 0.45); FX.shake = Math.max(FX.shake, 0.16);
     const v = V.views.get(e.id); if (v && v.lg) { later(0.2, () => { if (v.root.visible) { v.b.wpnR.updateWorldMatrix(true, false); v.b.wpnR.localToWorld(_bt.set(0, 1.3, 0)); glint3(_bt.x, _bt.y, _bt.z, 1.5, 0.3, '#ffffff'); } }); later(0.5, () => { bladeTrail(v, c, 0.19, 0.26); bladeTrail(v, '#ffffff', 0.19, 0.14, { y0: 1.24, op: 0.5 }); }); } },       // (the light at the point of the blade held upright, and the path of the sweep that ends it)
+  /* Zephyrus */
+  zephyrusP(e, x, z, c) {       // the gale of a full Aero-Charge: crescents of wind thrown out in front of him, one after another, and the air that goes with them
+    const a = e.ang, r = e.r * S3, h = e.a, ca = Math.cos(a), sa = Math.sin(a);
+    slash3(x, z, a, h, r, 0.34, c, 0.1, { op: 0.24, flat: 1 });
+    for (let i = 0; i < 3; i++) later(i * 0.05, () => slash3(x, z, a, h * (0.92 - i * 0.1), r * (0.5 + i * 0.25), 0.3, i === 2 ? '#ffffff' : c, 0.5 + i * 0.25, { thin: 1, op: 0.36, edge: 0.75 }));
+    for (let i = 0; i < 10; i++) { const q = a + (Math.random() - 0.5) * 2 * h, d0 = 0.5 + Math.random() * 0.8, sp = 7 + Math.random() * 5; FX.add.emit(x + Math.cos(q) * d0, 0.4 + Math.random() * 1.1, z + Math.sin(q) * d0, Math.cos(q) * sp, 0.2, Math.sin(q) * sp, 0.34, 0.2, 0.03, i % 3 ? c : '#ffffff', 0.9, 0, 0.3); }
+    vring3(x + ca * 0.7, 1.0, z + sa * 0.7, a, 0.4, 1.5, 0.26, '#ffffff', 0.6); FX.shake = Math.max(FX.shake, 0.1); },
+  zephyrus0(e, x, z, c) {       // Skyward Dash: he is away, and the air closes behind him (the quick air it leaves: the area's look, 'skyway')
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), d = e.d * S3;
+    vring3(x + ca * 0.4, 1.0, z + sa * 0.4, a, 0.3, 1.3, 0.26, c, 0.8); vring3(x + ca * 1.4, 1.0, z + sa * 1.4, a, 0.3, 1.0, 0.3, '#ffffff', 0.55);
+    streak3(x, z, x + ca * d, z + sa * d, 0.7, 0.3, c, 0.9, 0.5); smoke(x, 0.15, z, 5, '#d8e6e2', 0.5, 0.45, 0.5); },
+  zephyrus0h(e, x, z, c) { cut3(x, 1.05, z, 2.3, 0.5, c, 0.26); cut3(x, 1.05, z, 1.8, 0.5, '#ffffff', 0.2, 0.09); flash3(x, 1, z, 1.5, 0.18, c); sparks(x, 1, z, 7, c, 3.4, 0.14, 0.34, 1); },       // and whoever was in the way is cut
+  zephyrus1(e, x, z, c) {       // Gale Burst: the glaive goes round, a blade at either end of it, and the wind with it (the wind it leaves: the area's look, 'gale')
+    const r = e.r * S3;
+    ring3(x, z, r * 0.25, r, 0.34, c, 0.85); ring3(x, z, r * 0.2, r * 0.8, 0.26, '#ffffff', 0.7, true); decal3(GX.tex.swirl, x, z, r * 1.05, 0.5, c, 0.7, { spin: -13, r0: r * 0.35, gk: 0.3 });
+    sweep3(x, z, 0, 2.2, r * 0.74, 1, 0.34, c, { y: 1.0, r0: 0.62, op: 0.5, swing: 0.7 }); sweep3(x, z, Math.PI, 2.2, r * 0.74, 1, 0.34, '#ffffff', { y: 1.06, r0: 0.84, op: 0.4, swing: 0.7 });
+    for (let i = 0; i < 16; i++) { const q = Math.random() * TAU, d0 = r * (0.35 + Math.random() * 0.4), sp = 5 + Math.random() * 4; FX.add.emit(x + Math.cos(q) * d0, 0.3 + Math.random() * 1.3, z + Math.sin(q) * d0, -Math.sin(q) * sp + Math.cos(q) * 2.4, 0.5, Math.cos(q) * sp + Math.sin(q) * 2.4, 0.4, 0.2, 0.03, i % 3 ? c : '#ffffff', 0.9, 0, 0.5); }
+    FX.shake = Math.max(FX.shake, 0.12); },
+  zephyrus2a(e, x, z, c) {       // Cyclone Crash: off the ground, and where he will come down
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, R = e.r * S3, t = e.t || 0.6;
+    ring3(x0, z0, 0.4, 1.9, 0.32, '#d8e6e2', 0.7); smoke(x0, 0.2, z0, 8, '#d8e6e2', 0.8, 0.5, 0.8); pillar3(x0, z0, 0.6, 3.2, 0.4, c, 0.4);
+    ring3(x, z, R, R * 0.3, t, c, 0.7, true); ring3(x, z, R, R, t, c, 0.45, true); decal3(GX.tex.swirl, x, z, R, t + 0.1, c, 0.5, { spin: 9, r0: R * 0.5, gk: 0.9, fout: 0.15 }); },
+  zephyrus2(e, x, z, c) {       // and down: the ground rings with it, and the air is drawn in to the middle and goes up (the whirlwind that stands there: the area's look, 'tornado')
+    const r = e.r * S3;
+    flash3(x, 1.0, z, r * 2.4, 0.3, '#ffffff'); ring3(x, z, r * 0.2, r * 1.05, 0.42, c, 0.95); ring3(x, z, r * 0.1, r * 0.8, 0.3, '#ffffff', 0.8, true); later(0.1, () => ring3(x, z, r * 1.1, r * 0.2, 0.36, c, 0.6, true));
+    decal3(GX.tex.crack, x, z, r * 0.8, 1.8, c, 0.7, { r0: r * 0.5, gk: 0.1, fout: 0.6 }); pillar3(x, z, r * 0.45, 5.5, 0.5, c, 0.55);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + Math.random() * 0.5; bolt3(x, 0.6, z, x + Math.cos(a) * r * 0.95, 0.05, z + Math.sin(a) * r * 0.95, i % 2 ? '#ffffff' : c, 0.07, 0.24, 0.17, 7); }
+    for (let i = 0; i < 14; i++) { const a = Math.random() * TAU, d0 = r * (0.6 + Math.random() * 0.4), tt = 0.26; FX.add.emit(x + Math.cos(a) * d0, 0.2 + Math.random() * 0.6, z + Math.sin(a) * d0, -Math.cos(a) * d0 / tt, 1.5, -Math.sin(a) * d0 / tt, tt, 0.22, 0.04, i % 3 ? c : '#ffffff', 0.9, 0, 0); }       // (the air, drawn in)
+    debris(x, 0.3, z, 14, '#6e7a78', 4.4, 0.22, 0.9); smoke(x, 0.3, z, 10, '#c8d8d6', 1.0, 0.8, 1.2); FX.shake = Math.max(FX.shake, 0.4); },
+  zephyrus2z(e, x, z, c) { const ox = (Math.random() - .5) * 1.2, oz = (Math.random() - .5) * 1.2; bolt3(x + ox, 4.6, z + oz, x, 0.5, z, Math.random() < 0.5 ? '#ffffff' : c, 0.06, 0.2, 0.2, 7); flash3(x, 0.8, z, 1.3, 0.16, '#ffffff'); sparks(x, 0.7, z, 4, c, 2.6, 0.12, 0.3, 1); },       // the whirlwind's lightning finds somebody
   halvar0(e, x, z, c) {       // Echoes: the air beside him tears, and there are three of him
     ring3(x, z, 0.3, 2.0, 0.34, c, 0.8, true); flash3(x, 1.0, z, 2.2, 0.18, c);
     for (let i = 0; i < 4; i++) { const a = Math.random() * TAU, r = 0.6 + Math.random() * 0.8; bolt3(x, 1.0, z, x + Math.cos(a) * r, 0.2 + Math.random() * 1.4, z + Math.sin(a) * r, c, 0.05, 0.16, 0.25, 4); } },
@@ -1078,6 +1108,9 @@ function ingestFx() {
       case 'level': ring3(x, z, 0.2, 1.5, 0.8, '#ffd76a', 0.9); pillar3(x, z, 0.7, 3.6, 0.9, '#ffd76a', 0.6); decal3(GX.tex.rune, x, z, 1.3, 0.9, '#ffd76a', 0.8, { spin: 3, r0: 0.4 }); sparks(x, 0.2, z, 16, '#ffe9a0', 1.3, 0.15, 1.0, 2.6, -1.5); glint3(x, 2.6, z, 1.6, 0.6, '#ffffff'); if (e.id === mid) text3(x, 2.4, z, 'LEVEL UP', '#ffd76a', true, 1.3); break;
       case 'death': ring3(x, z, 0.3, 1.9, 0.6, c, 0.9); flash3(x, 0.9, z, 3.6, 0.4, c); for (let i = 0; i < 22; i++) { const a = Math.random() * TAU, d = Math.random() * 0.5; FX.add.emit(x + Math.cos(a) * d, 0.2 + Math.random() * 1.2, z + Math.sin(a) * d, Math.cos(a) * 0.5, 1.2 + Math.random() * 1.6, Math.sin(a) * 0.5, 1.0 + Math.random() * 0.5, 0.2, 0.03, i % 3 ? c : '#ffffff', 1, -0.4, 0.5); } break;
       case 'revive': pillar3(x, z, 0.9, 4.2, 2.0, '#ffe08a', 0.7); ring3(x, z, 0.3, 1.8, 0.7, '#ffe08a', 0.9); decal3(GX.tex.rune, x, z, 1.6, 2.0, '#ffe08a', 0.8, { spin: 2 }); sparks(x, 0.3, z, 18, '#fff1b8', 1.6, 0.16, 1.2, 2.6, -1.2); if (e.id === mid) text3(x, 2.5, z, 'SECOND WIND', '#ffe08a', true, 1.4); break;
+      case 'turned': { const h = heroById(e.id), wc = h ? skinColor(h.key, h.skin, 1) : '#c9fff4', a = e.ang + (Math.random() < 0.5 ? 1 : -1) * (1.2 + Math.random() * 0.5), ca = Math.cos(a), sa = Math.sin(a), now = performance.now();       // a shot lost in Zephyrus' wind: struck aside, and gone. Whoever raised the wind, and whoever threw the shot, is told so in a word
+        flash3(x, 1.0, z, 1.1, 0.16, '#ffffff'); vring3(x, 1.0, z, e.ang, 0.15, 0.7, 0.24, wc, 0.8); streak3(x, z, x + ca * 1.3, z + sa * 1.3, 0.22, 0.26, c, 1.0, 0.7); sparks(x, 1.0, z, 6, c === '#ffffff' ? wc : c, 3.2, 0.12, 0.32, 1);
+        if ((e.id === mid || e.sid === mid) && now - (FX.turnT || 0) > 450) { FX.turnT = now; text3(x, 1.7, z, 'DEFLECTED', wc, false, 0.8); } break; }
       case 'air': launchFx(x, z, c === '#ffffff' ? '#ffe9c4' : c, e.big); break;       // thrown into the air
       case 'land': ring3(x, z, 0.2, 0.75, 0.28, '#e6dcc0', 0.55, true, 0.07); smoke(x, 0.08, z, 3, '#d8cfb4', 0.32, 0.4, 0.3); break;       // and down again
       case 'poof': smoke(x, 0.3, z, e.big ? 7 : 3, '#e6e0d0', e.big ? 0.6 : 0.4, 0.5, 0.3); sparks(x, 0.5, z, e.big ? 10 : 4, c, 1.8, 0.13, 0.45, 1.3); break;
@@ -1171,6 +1204,7 @@ function syncProjs(dt) {
 }
 
 /* ---------- area telegraphs and zones ---------- */
+const TORNADO_H = 5.2;       // how tall the whirlwind of Cyclone Crash stands
 function areaColor(a) { const s = a.src; return a.ci != null && s && s.kind === 'hero' ? skinColor(s.key, s.skin, a.ci) : a.c || '#ffffff'; }
 function areaView(a) {
   const g = new THREE.Group(), c = areaColor(a), hostile = V.team >= 0 && a.team !== V.team, rimC = hostile ? '#ff5a5a' : c, r = (a.r || 100) * S3;
@@ -1186,6 +1220,10 @@ function areaView(a) {
     const dot = new THREE.Mesh(FG.oct, fxMat(c, 0.9 * op)); dot.scale.set(0.05, 0.05, 0.05); dot.position.y = 0.66; dot.position.z = 0.012; g.add(dot); v.dot = dot;
     v.ring = put(FG.ringThin, c, hostile ? 0 : 0.5, 0.06); v.ring.scale.set(r, 1, r); v.op = op; if (!hostile) { v.gl = shared(halo(c, 0.9, 0.5)); v.gl.position.y = 0.62; g.add(v.gl); }
     FX.group.add(g); return v;
+  }
+  if (a.look === 'skyway') {       // the quick air of a Skyward Dash: a band of wind along the line he went, with an edge down either side of it (laid out each frame: it is paid out behind him as he goes)
+    const ch = GX.tex.chev || (GX.tex.chev = canvasTex(64, 64, q => { q.strokeStyle = '#fff'; q.lineWidth = 9; q.lineCap = 'round'; q.lineJoin = 'round'; q.beginPath(); q.moveTo(16, 6); q.lineTo(48, 32); q.lineTo(16, 58); q.stroke(); }));
+    v.band = put(FG.plane, c, 0, 0.06, { map: GX.tex.band }); v.e1 = put(FG.plane, c, 0, 0.065); v.e2 = put(FG.plane, c, 0, 0.065); v.chev = []; for (let i = 0; i < 6; i++) v.chev.push(put(FG.plane, i % 2 ? '#ffffff' : c, 0, 0.068, { map: ch })); FX.group.add(g); return v;
   }
   if (a.type === 'beam') {
     const len = a.len * S3, w = a.w * S3;
@@ -1209,6 +1247,11 @@ function areaView(a) {
     else if (a.look === 'hive') { deco(GX.tex.comb, lite(c, 0.25), 1.0); v.fill.material.opacity = 0.04; hiveBees(v, a, g, r, V.q < 1 ? 9 : 14, 0.36, !!a.q); }       // the hive in the air about her: bees on their rounds at every distance out to its reach, and (the Queen's Flight) the queen over her head
     else if (a.look === 'cyclone') { deco(GX.tex.swirl, lite(c, 0.3), 1.15); v.rings = []; for (let i = 0; i < 7; i++) { const q = new THREE.Mesh(new THREE.RingGeometry(0.87, 1, 24, 1, 0, 3.4).rotateX(-HP2), fxMat(i % 2 ? '#ffffff' : lite(c, 0.2), 0.3)); q.userData.ownGeo = 1; const k = r * (0.22 + i * 0.115); q.scale.set(k, 1, k); q.position.y = 0.15 + i * 0.4; g.add(q); v.rings.push(q); } }
     else if (a.look === 'spin') { v.fill.visible = false; v.rim.visible = false; deco(GX.tex.swirl, c, 1.05); v.rings = []; for (let i = 0; i < 4; i++) { const q = new THREE.Mesh(new THREE.RingGeometry(i % 2 ? 0.94 : 0.76, 1, 24, 1, (i >> 1) * Math.PI, 1.7).rotateX(-HP2), fxMat(i % 2 ? '#ffffff' : c, 0.5)); q.userData.ownGeo = 1; const k = r * (i < 2 ? 1 : 0.82); q.scale.set(k, 1, k); q.position.y = i < 2 ? 0.85 : 1.3; g.add(q); v.rings.push(q); } }
+    else if (a.look === 'gale') { v.fill.visible = false; deco(GX.tex.swirl, c, 1.02); v.rings = []; for (let i = 0; i < 6; i++) { const q = new THREE.Mesh(new THREE.RingGeometry(i % 2 ? 0.955 : 0.9, 1, 28, 1, i * 1.05, 1.5).rotateX(-HP2), fxMat(i % 2 ? '#ffffff' : c, 0.5)); q.userData.ownGeo = 1; const k = r * (1 - (i >> 1) * 0.03); q.scale.set(k, 1, k); q.position.y = 0.35 + i * 0.3; g.add(q); v.rings.push(q); } }       // the wind Gale Burst leaves round him: arcs of it going round at the height of a man, at the edge of what it keeps out
+    else if (a.look === 'tornado') { deco(GX.tex.swirl, lite(c, 0.25), 1.1); v.fill.material.opacity = 0.07; v.fun = []; v.rings = [];       // the whirlwind of Cyclone Crash: a funnel, narrow at the ground and wide above, turning, with rings of wind up it that go round at their own paces
+      const fg = FG.funnel || (FG.funnel = new THREE.CylinderGeometry(1, 0.24, 1, 24, 1, true).translate(0, 0.5, 0)), tw = GX.tex.twist || (GX.tex.twist = canvasTex(128, 128, q => { q.strokeStyle = '#fff'; q.lineCap = 'round'; for (let i = -4; i < 10; i++) { q.globalAlpha = 0.25 + 0.6 * ((i * 37 % 10 + 10) % 10) / 10; q.lineWidth = 5 + ((i * 53 % 7 + 7) % 7) * 2.2; q.beginPath(); q.moveTo(-10, i * 26); q.lineTo(138, i * 26 - 74); q.stroke(); } }, { wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping }));
+      for (let i = 0; i < 3; i++) { const q = new THREE.Mesh(fg, fxMat(i === 2 ? '#ffffff' : i ? lite(c, 0.3) : shade(c, -0.12), 0.3, { map: tw, blending: i ? THREE.AdditiveBlending : THREE.NormalBlending })), kq = r * (i === 0 ? 0.8 : i === 1 ? 0.68 : 0.5); q.scale.set(kq, TORNADO_H * (i === 2 ? 0.92 : 1), kq); q.renderOrder = 4; g.add(q); v.fun.push(q); }       // (its body, in its own colour; the light on it; and the bright core)
+      for (let i = 0; i < 6; i++) { const q = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 24, 1, i * 0.9, 2.6).rotateX(-HP2), fxMat(i % 2 ? '#ffffff' : lite(c, 0.3), 0.3)), u = (i + 0.5) / 6; q.userData.ownGeo = 1; const k = r * (0.26 + 0.6 * u); q.scale.set(k, 1, k); q.position.y = 0.3 + u * (TORNADO_H - 0.5); g.add(q); v.rings.push(q); } }
   }
   FX.group.add(g); return v;
 }
@@ -1218,6 +1261,14 @@ function syncAreas(t, dt) {
     let v = a._v; if (!v || v.dead) { v = a._v = areaView(a); FX.av.push(v); }
     v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = nearCam(a.x, a.y, 400);
     g.position.set(x, 0, z); g.visible = near; if (!near) continue;
+    if (a.look === 'skyway') {       // (from where the dash began to where he is, or ended; it fades through its last half second)
+      const x0 = a.x0 * S3, z0 = a.y0 * S3, x1 = a.x1 * S3, z1 = a.y1 * S3, len = Math.hypot(x1 - x0, z1 - z0), w = a.w * S3, ang = Math.atan2(z1 - z0, x1 - x0), fade = Math.min(1, (a.dur - a.t) / 0.12) * Math.min(1, Math.max(0, a.t) / 0.5);
+      g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); g.rotation.y = -ang; g.visible = len > 0.05; if (!g.visible) continue;
+      v.band.scale.set(len, 1, w * 1.15); v.band.material.opacity = (0.34 + 0.06 * Math.sin(t * 6)) * fade; v.e1.position.z = w / 2; v.e2.position.z = -w / 2; v.e1.scale.set(len, 1, 0.035); v.e2.scale.set(len, 1, 0.035); v.e1.material.opacity = v.e2.material.opacity = 0.6 * fade;
+      { const n = v.chev.length, sp = 0.86, ph = (t * 2.6) % 1; for (let i = 0; i < n; i++) { const m = v.chev[i], d = (i + ph) * sp, on = d < len - 0.2; m.visible = on; if (!on) continue; m.position.x = d - len / 2; m.scale.set(w * 0.42, 1, w * 0.62); m.material.opacity = 0.62 * fade * Math.min(1, d / 0.5) * Math.min(1, (len - 0.2 - d) / 0.6); } }       // (chevrons along it, the way he went)
+      v.acc += dt; while (v.acc > 0.04) { v.acc -= 0.04; const u = Math.random(), s = (Math.random() - .5) * w * 0.9; FX.add.emit(lerp(x0, x1, u) - Math.sin(ang) * s, 0.15 + Math.random() * 0.9, lerp(z0, z1, u) + Math.cos(ang) * s, Math.cos(ang) * 6, 0.1, Math.sin(ang) * 6, 0.3, 0.2, 0.03, Math.random() < 0.3 ? '#ffffff' : c, 0.7 * fade, 0, 0); }       // the wind in it, going the way he went
+      continue;
+    }
     if (a.type === 'prop') { v.ring.material.opacity = 0.5 + 0.4 * Math.sin(t * 8 + a.x); g.scale.setScalar(0.6 + 0.4 * Math.min(1, a.t / 0.3)); v.spinY.rotation.y += dt * 7; v.tilt.position.y = 0.6 + Math.sin(t * 3 + a.x) * 0.06; if (Math.random() < dt * 3) FX.add.emit(x, 0.4 + Math.random() * 0.5, z, 0, 0.5, 0, 0.6, 0.1, 0.02, c, 0.8, 0, 0); continue; }
     if (a.type === 'trap') { const arm = Math.min(1, (a.dur - a.t) / a.arm); v.slip.rotation.y = Math.sin(t * 2.4 + a.x) * 0.5; v.slip.position.y = 0.62 + Math.sin(t * 3 + a.y) * 0.03; g.scale.setScalar(0.3 + 0.7 * arm); v.ring.material.opacity = v.op < 1 ? 0 : arm < 1 ? 0.2 : 0.28 + 0.14 * Math.sin(t * 3 + a.x); v.dot.material.opacity = v.op * (0.6 + 0.4 * Math.sin(t * 5)); continue; }
     if (a.type === 'delay') {
@@ -1246,6 +1297,13 @@ function syncAreas(t, dt) {
         while (v.acc > 0.03) { v.acc -= 0.03; const q = Math.random() * TAU, d = r * (0.25 + Math.random() * 0.7); FX.add.emit(x + Math.cos(q) * d, 0.1 + Math.random() * 0.4, z + Math.sin(q) * d, -Math.sin(q) * 5, 2.6, Math.cos(q) * 5, 0.55, 0.16, 0.04, Math.random() < 0.5 ? '#ffffff' : c, 0.8, 0, 0.5); if (Math.random() < 0.25) FX.alpha.emit(x + Math.cos(q) * d, 0.1, z + Math.sin(q) * d, -Math.sin(q) * 4, 2.2, Math.cos(q) * 4, 0.6, 0.12, 0.08, '#b9a98a', 0.9, 3, 0.4); } }
       else if (a.look === 'spin') { v.dec.material.opacity = 0.55 * fade; v.dec.rotation.y = -t * 16; v.rings.forEach((q, i) => { q.rotation.y = -t * (i < 2 ? 21 : 17) + (i < 2 ? 0 : 1.2); q.material.opacity = (i % 2 ? 0.6 : 0.34) * fade; });
         while (v.acc > 0.03) { v.acc -= 0.03; const q = Math.random() * TAU; FX.add.emit(x + Math.cos(q) * r * 0.9, 0.85, z + Math.sin(q) * r * 0.9, -Math.sin(q) * 4, 0.3, Math.cos(q) * 4, 0.25, 0.14, 0.03, c, 1, 0, 0); if (Math.random() < 0.3) FX.alpha.emit(x + Math.cos(q) * r * 0.8, 0.08, z + Math.sin(q) * r * 0.8, -Math.sin(q) * 3, 0.8, Math.cos(q) * 3, 0.5, 0.18, 0.5, '#d8cfb4', 0.35, -0.2, 1); } }
+      else if (a.look === 'gale') { v.dec.material.opacity = 0.26 * fade; v.dec.rotation.y = -t * 12; v.rim.material.opacity = 0.75 * fade; v.rings.forEach((q, i) => { q.rotation.y = -t * (13 + (i % 3) * 2.5) + i; q.material.opacity = (i % 2 ? 0.55 : 0.36) * fade; });
+        while (v.acc > 0.028) { v.acc -= 0.028; const q = Math.random() * TAU; FX.add.emit(x + Math.cos(q) * r * 0.97, 0.3 + Math.random() * 1.6, z + Math.sin(q) * r * 0.97, -Math.sin(q) * 7, 0.2, Math.cos(q) * 7, 0.26, 0.15, 0.03, Math.random() < 0.3 ? '#ffffff' : c, 0.9 * fade, 0, 0); } }
+      else if (a.look === 'tornado') { v.dec.material.opacity = 0.45 * fade; v.dec.rotation.y = t * 8; v.rim.material.opacity = 0.85 * fade; const sway = Math.sin(t * 2.3 + a.x) * 0.12;
+        v.fun.forEach((q, i) => { q.rotation.y = -t * (i === 0 ? 8 : i === 1 ? 12 : 17); q.position.x = sway * (i === 2 ? 0.5 : 1); q.material.opacity = (i === 0 ? 0.62 : i === 1 ? 0.3 : 0.22) * fade * (0.88 + 0.12 * Math.sin(t * 9 + i)); });
+        v.rings.forEach((q, i) => { q.rotation.y = -t * (11 - i * 0.9) + i * 1.3; q.position.x = sway * (i / 5) + Math.sin(t * 3 + i * 0.8) * 0.05 * i; q.material.opacity = (i % 2 ? 0.22 : 0.3) * fade; });
+        while (v.acc > 0.03) { v.acc -= 0.03; const q = Math.random() * TAU, d = r * (0.2 + Math.random() * 0.7); FX.add.emit(x + Math.cos(q) * d, 0.1 + Math.random() * 0.5, z + Math.sin(q) * d, -Math.sin(q) * 6 - Math.cos(q) * 2, 3.4 + Math.random() * 2, Math.cos(q) * 6 - Math.sin(q) * 2, 0.6, 0.17, 0.04, Math.random() < 0.45 ? '#ffffff' : c, 0.8 * fade, 0, 0.4); if (Math.random() < 0.3) FX.alpha.emit(x + Math.cos(q) * d, 0.1, z + Math.sin(q) * d, -Math.sin(q) * 4, 2.6, Math.cos(q) * 4, 0.7, 0.13, 0.09, '#b9c4c0', 0.8 * fade, 3, 0.4); }
+        if (Math.random() < dt * 5 * fade) { const q = Math.random() * TAU, d = r * Math.random() * 0.85, h0 = 2.2 + Math.random() * 2.2; bolt3(x + sway + Math.cos(q) * r * 0.3, h0, z + Math.sin(q) * r * 0.3, x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, Math.random() < 0.5 ? '#ffffff' : lite(c, 0.4), 0.05, 0.16, 0.2, 6); } }
       else if (v.acc > 0.1) { v.acc = 0; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.1, z + Math.sin(q) * d, 0, 1.2, 0, 0.6, 0.14, 0.03, c, 0.9, 0, 0); }
     }
   }

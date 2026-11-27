@@ -520,6 +520,83 @@ const HERO_BUILD = {
     glowPart(R, 'wpnR', new THREE.CylinderGeometry(0.003, 0.009, 0.66, 4), glow, 0, 0.45, 0.014, 0);
     return { style: 'stitch', wr: Math.PI - 0.5 };
   },
+  zephyrus(R, L) {       // a warrior of the high eyries: an eagle's head, white-feathered, with a golden beak and a crest of teal feathers swept back; white storm-plate edged with gold over teal, great pauldrons, a skirt of plate with a teal tabard over it, taloned greaves; two great wings, white at the shoulder and grey at the tips, each on two hinges (zwL, zwL2 and their like on the right: animHero folds and opens them); and a glaive as tall as he is, a broad blade at either end
+    const b = R.b, plate = L.body, lt = shade(plate, 0.2), gold = L.trim, gold2 = shade(gold, 0.35), teal = L.teal || '#1c8f88', cloth = L.cloth || '#176e6a', fea = L.skin, fea2 = shade(fea, -0.16), w1 = L.wing || '#eceef1', w2 = L.wing2 || '#8d97a6', beak = L.beak || '#f0b93a', glow = L.glow, steel = L.blade || '#d3f7f2', shaft = L.shaft || '#2b4850', dark = '#1f2c34', hi = shade(plate, 0.4), feaHi = shade(fea, 0.35), wHi = shade(w1, 0.35);
+    baseBody(R, { body: plate, body2: lt, trim: gold, skin: fea, sleeve: teal, fore: plate, glove: shade(gold, -0.32), pants: L.pants, boot: L.boot, noEyes: true });
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips'), zf = 0.158 * b, zb = -0.165 * b;
+    H.sph(0.2, fea, { y: 0.405, z: 0.1, sx: 1.22, sy: 0.42, sz: 1.0, rx: 0.3, c2: feaHi, sh: 0.9 }, 10, 6)       // the flat of his crown, coming forward and down into a brow that overhangs his eyes,
+      .sph(0.1, beak, { y: 0.275, z: 0.245, sx: 1.0, sy: 0.86, sz: 0.9, c2: shade(beak, 0.25) }, 8, 6)       // the cere, where the beak leaves his face,
+      .cone(0.095, 0.31, beak, { y: 0.245, z: 0.375, rx: HP2 + 0.36, sx: 0.72, c2: shade(beak, 0.22), sh: 0.9 }, 6)       // the upper bill, deep and bent down
+      .cone(0.045, 0.13, shade(beak, -0.28), { y: 0.142, z: 0.492, rx: Math.PI - 0.22, sx: 0.75 }, 5)       // to its hook,
+      .cone(0.056, 0.17, shade(beak, -0.22), { y: 0.185, z: 0.32, rx: HP2 + 0.1, sx: 0.78 }, 5);       // and the lower bill under it
+    for (const k of [-1, 1]) {
+      H.sph(0.06, '#1f262c', { x: k * 0.118, y: 0.335, z: 0.218, sx: 1.2, sy: 0.7, sz: 0.5, rz: k * 0.34 }, 8, 6);       // the dark about an eye,
+      glowPart(R, 'head', new THREE.SphereGeometry(0.03, 8, 6).scale(1.1, 0.8, 0.5), L.eye || '#ffd76a', k * 0.118, 0.332, 0.244, 0);       // the eye, lit, under the brow,
+      H.sph(0.085, fea2, { x: k * 0.238, y: 0.19, z: -0.02, sx: 0.75, sy: 1.55, sz: 1.1, rz: k * 0.4, c2: fea }, 8, 6)       // the feathers of his cheek, swept back,
+        .cone(0.075, 0.26, fea2, { x: k * 0.13, y: 0.2, z: -0.24, rx: -2.25, rz: -k * 0.3, sz: 0.55, c2: fea }, 5);       // and of his nape, hanging in points
+    }
+    H.cone(0.085, 0.3, fea2, { y: 0.17, z: -0.27, rx: -2.3, sz: 0.55, c2: fea }, 5);
+    R.nb('crest', 0, 0.54, 0.02, R.B.head);       // the crest: on a hinge of its own, it lies back when he runs (animHero)
+    for (const [x, len, rx, rz, w] of [[0, 0.52, -1.0, 0, 0.078], [0.075, 0.44, -1.14, -0.3, 0.064], [-0.075, 0.44, -1.14, 0.3, 0.064], [0.14, 0.33, -1.28, -0.52, 0.052], [-0.14, 0.33, -1.28, 0.52, 0.052], [0, 0.34, -0.5, 0, 0.06]]) {
+      const ax = -Math.sin(rz), ay = Math.cos(rz) * Math.cos(rx), az = Math.cos(rz) * Math.sin(rx);       // (which way the feather points)
+      R.P('crest').sph(0.1, L.hair, { x: x + ax * len * 0.46, y: ay * len * 0.46, z: az * len * 0.46, sx: w / 0.1, sy: len / 0.2, sz: 0.24, rx, rz, c2: shade(L.hair, 0.4), sh: 0.85 }, 6, 5);
+    }
+    T.tor(0.165, 0.075, fea, { y: 0.52, rx: HP2, c2: feaHi, sh: 0.82 }, 6, 12)       // the ruff of feathers at his neck,
+      .tor(0.185 * b, 0.028, gold, { y: 0.462, rx: HP2, sy: 0.8, c2: gold2 }, 5, 14);       // over the golden rim of his gorget
+    T.sph(0.205 * b, lt, { y: 0.33, z: 0.07 * b, sx: 1.22, sy: 0.92, sz: 0.62, c2: hi, sh: 0.82 }, 12, 8);       // the breastplate,
+    for (const k of [-1, 1]) T.box(0.2, 0.026, 0.02, gold, { x: k * 0.085, y: 0.205, z: zf + 0.012, rz: k * 0.5 }).sph(0.07, teal, { x: k * 0.135 * b, y: 0.36, z: zf + 0.012, sx: 0.8, sy: 1.2, sz: 0.3, rz: -k * 0.35, c2: shade(teal, 0.3) }, 8, 6);       // a chevron of gold under it, teal set into it to either side,
+    T.box(0.2 * b, 0.13, 0.02, teal, { y: 0.115, z: zf * 0.94, c2: shade(teal, 0.25) })       // teal at his middle,
+      .tor(0.072, 0.016, gold, { y: 0.355, z: zf + 0.05, c2: gold2 }, 5, 14);       // and a ring of gold on his breast,
+    glowPart(R, 'spine', new THREE.OctahedronGeometry(0.05, 0), glow, 0, 0.355, zf + 0.054, 0.45).scale.set(0.9, 1.15, 0.5);       // with a stormstone set in it
+    for (const [s, k] of [['L', 1], ['R', -1]]) {
+      R.P('arm' + s).sph(0.165 * b, plate, { x: k * 0.03, y: 0.045, sx: 1.12, sy: 0.74, sz: 1.02, c2: hi, sh: 0.82 }, 10, 7)       // a great pauldron,
+        .tor(0.16 * b, 0.02, gold, { x: k * 0.03, y: -0.005, rx: HP2, c2: gold2 }, 5, 14)       // rimmed in gold,
+        .sph(0.125 * b, teal, { x: k * 0.045, y: -0.07, sx: 1.05, sy: 0.6, c2: shade(teal, 0.3) }, 8, 6)       // a second plate under it, teal,
+        .cone(0.055, 0.2, gold, { x: k * 0.12, y: 0.17, rz: -k * 0.55, sz: 0.6, c2: gold2 }, 5)       // a fin of gold standing from it,
+        .sph(0.1 * b, teal, { x: k * 0.135 * b, y: 0.04, sx: 0.42, sy: 0.62, sz: 0.74, c2: shade(teal, 0.3) }, 8, 6);       // and teal set into its face
+      R.P('fore' + s).cyl(0.082 * b, 0.07 * b, 0.19, plate, { y: -0.13, c2: lt }, 8).cyl(0.085 * b, 0.085 * b, 0.028, gold, { y: -0.045 }, 8).cyl(0.073 * b, 0.073 * b, 0.024, gold, { y: -0.225 }, 8).box(0.035, 0.11, 0.02, teal, { y: -0.135, z: 0.077 * b });       // a vambrace: white, banded in gold, a strip of teal down it
+      R.P('leg' + s).sph(0.108 * b, plate, { y: -0.335, z: 0.05, sy: 0.82, c2: hi }, 8, 6).cyl(0.03, 0.03, 0.02, gold, { y: -0.335, z: 0.05 + 0.108 * b, rx: HP2 }, 6);       // the cop of his knee
+      R.P('shin' + s).cyl(0.113 * b, 0.1 * b, 0.2, L.boot, { y: -0.11, c2: shade(L.boot, 0.35), sh: 0.85 }, 8).cyl(0.116 * b, 0.116 * b, 0.026, gold, { y: -0.015 }, 8).box(0.05, 0.15, 0.02, teal, { y: -0.115, z: 0.106 * b });       // a greave, gold at its top, teal down its front,
+      for (const q of [-1, 0, 1]) R.P('shin' + s).cone(0.03, 0.11, gold, { x: q * 0.055 * b, y: -0.385, z: 0.232, rx: HP2 + 0.25, c2: gold2 }, 5);       // and three talons at the toe
+    }
+    Hp.cyl(0.2 * b, 0.285 * b, 0.32, plate, { y: -0.065, sz: 0.86, c2: lt, sh: 0.78 }, 12).cyl(0.288 * b, 0.292 * b, 0.034, gold, { y: -0.222, sz: 0.86 }, 12).cyl(0.272 * b, 0.281 * b, 0.03, teal, { y: -0.186, sz: 0.86 }, 12);       // a skirt of plate to the middle of his thigh, gold at its hem
+    Hp.box(0.2, 0.4, 0.026, cloth, { y: -0.22, z: 0.215 * b + 0.03, rx: -0.15, c2: shade(cloth, 0.3), sh: 0.8 })       // the tabard over it: teal, to the knee,
+      .box(0.215, 0.036, 0.03, gold, { y: -0.405, z: 0.215 * b + 0.058, rx: -0.15 })       // gold at its foot
+      .box(0.03, 0.34, 0.03, gold, { y: -0.21, z: 0.215 * b + 0.034, rx: -0.15 })       // and down its middle,
+      .cyl(0.058, 0.058, 0.03, gold, { y: 0.03, z: 0.19 * b, rx: HP2, c2: gold2 }, 8)       // under a round buckle;
+      .box(0.2, 0.38, 0.024, cloth, { y: -0.21, z: -0.225 * b, rx: 0.16, c2: shade(cloth, 0.25), sh: 0.78 }).box(0.215, 0.034, 0.028, gold, { y: -0.39, z: -0.225 * b - 0.03, rx: 0.16 });       // and the tail of it behind
+    glowPart(R, 'hips', new THREE.OctahedronGeometry(0.03, 0), glow, 0, 0.03, 0.19 * b + 0.022, 0);
+    for (const [s, k] of [['L', 1], ['R', -1]]) {       // his wings. Each is an arm (zw.) from the shoulder blade out to a wrist, with the shorter feathers hung from it, and a hand (zw.2) hinged at the wrist with the long ones fanned from it. As built they are spread: out to the side, feathers down
+      R.nb('zw' + s, k * 0.1 * b, 0.43, zb - 0.03, R.B.spine); R.nb('zw' + s + '2', k * 0.52, 0.06, 0, R.B['zw' + s]);
+      const Wi = R.P('zw' + s), Wo = R.P('zw' + s + '2');
+      Wi.cyl(0.036, 0.05, 0.54, w1, { x: k * 0.26, y: 0.03, rz: -k * (HP2 - 0.115), c2: wHi }, 6)       // the arm of the wing, feathered,
+        .sph(0.075, gold, { x: k * 0.04, y: 0.05, sx: 1.25, sy: 0.9, sz: 0.9, c2: gold2 }, 8, 6);       // and the gold at its root
+      for (let i = 0; i < 6; i++) { const u = 0.07 + i * 0.088, len = 0.5 + i * 0.04, a = 0.05 + i * 0.07;       // the feathers of the arm, longer and leaning further out toward the wrist
+        Wi.sph(0.1, w2, { x: k * (u + Math.sin(a) * len * 0.5), y: 0.02 + u * 0.115 - Math.cos(a) * len * 0.5, z: -0.012 - (i % 2) * 0.014, sx: 0.66, sy: len / 0.2, sz: 0.14, rz: k * a, c2: w1, sh: 0.95 }, 6, 5); }
+      for (let i = 0; i < 5; i++) { const u = 0.06 + i * 0.105, len = 0.24 + i * 0.012;       // and the short ones that lie over their roots
+        Wi.sph(0.1, w1, { x: k * (u + 0.02), y: 0.03 + u * 0.115 - len * 0.42, z: 0.004, sx: 0.74, sy: len / 0.2, sz: 0.26, rz: k * 0.1, c2: wHi, sh: 0.95 }, 6, 5); }
+      Wo.sph(0.078, gold, { sx: 1.25, sy: 0.95, sz: 0.9, c2: gold2 }, 8, 6).cone(0.036, 0.17, gold, { x: k * 0.02, y: 0.11, rz: -k * 0.2, sz: 0.6, c2: gold2 }, 5);       // the wrist, capped in gold
+      R.B['zw' + s].scale.setScalar(1.1);
+      for (let i = 0; i < 7; i++) { const a = 1.4 - i * 0.18, len = 0.84 - i * 0.04, sa = Math.sin(a), ca = Math.cos(a), z = -0.01 - (i % 2) * 0.014;       // the long feathers of the hand, fanned from straight out to nearly straight down: pale, and dark toward their tips
+        Wo.sph(0.1, shade(w1, -0.06), { x: k * sa * (0.03 + len * 0.5), y: -ca * (0.03 + len * 0.5), z, sx: 0.62, sy: len / 0.2, sz: 0.13, rz: k * a, c2: w1, sh: 0.95 }, 6, 5)
+          .sph(0.1, w2, { x: k * sa * (0.03 + len * 0.8), y: -ca * (0.03 + len * 0.8), z, sx: 0.54, sy: len * 0.4 / 0.2, sz: 0.15, rz: k * a, c2: shade(w2, 0.18), sh: 0.95 }, 6, 5); }
+      for (let i = 0; i < 4; i++) { const a = 1.25 - i * 0.26, len = 0.3, sa = Math.sin(a), ca = Math.cos(a);       // and the short ones over their roots
+        Wo.sph(0.1, w1, { x: k * sa * (0.02 + len * 0.5), y: -ca * (0.02 + len * 0.5), z: 0.004, sx: 0.7, sy: len / 0.2, sz: 0.25, rz: k * a, c2: wHi, sh: 0.95 }, 6, 5); }
+    }
+    const W = R.P('wpnR'), sh0 = 0.46, bl = 0.56;       // the glaive: a shaft bound at its middle where he holds it, and a broad blade at either end, the one's edge to the one side and the other's to the other
+    W.cyl(0.021, 0.021, sh0 * 2, shaft, { c2: shade(shaft, 0.25) }, 6).cyl(0.027, 0.027, 0.3, dark, {}, 6).cyl(0.033, 0.033, 0.03, gold, { y: 0.17 }, 6).cyl(0.033, 0.033, 0.03, gold, { y: -0.17 }, 6);
+    for (const q of [1, -1]) {       // (q: which end)
+      const flip = q < 0 ? Math.PI : 0, y0 = sh0 + 0.05;
+      W.cyl(q > 0 ? 0.047 : 0.03, q > 0 ? 0.03 : 0.047, 0.11, gold, { y: q * sh0, c2: gold2 }, 6)       // the socket,
+        .cone(0.115, bl, steel, { x: q * 0.03, y: q * (y0 + bl / 2), sz: 0.1, rx: flip, c2: '#ffffff', sh: 0.88 }, 4)       // the blade, to its point,
+        .sph(0.1, steel, { x: q * 0.078, y: q * (y0 + bl * 0.3), sx: 0.82, sy: bl * 0.4 / 0.1, sz: 0.085, c2: '#ffffff', sh: 0.9 }, 8, 6)       // the belly of its edge,
+        .cone(0.04, 0.16, gold, { x: -q * 0.105, y: q * (y0 + 0.06), rz: q * (HP2 + 0.45), sz: 0.5, c2: gold2 }, 4);       // and a spur of gold at its back
+      const e = glowPart(R, 'wpnR', new THREE.BoxGeometry(0.014, bl * 0.72, 0.018), glow, q * 0.14, q * (y0 + bl * 0.36), 0, 0); e.rotation.z = -q * 0.13;       // the storm along its edge,
+      glowPart(R, 'wpnR', new THREE.OctahedronGeometry(0.034, 0), glow, 0, q * (y0 + 0.03), 0.03, 0.5);       // and a stone of it at the blade's root
+    }
+    R.B.wpnR.rotation.z = GLAIVE_Z;
+    return { style: 'glaive', wr: GLAIVE_X };
+  },
   halvar(R, L) {       // a drover of the high passes: a sheepskin over a wool tunic belted with copper, a roll of fleece at the neck, bare arms, forearms wrapped to the knuckles in hide with a band of horn across each fist, a kilt of hide over his breeches, fleece at the tops of his boots; russet hair cropped at the sides with a ridge of it over the top; and in his breastbone the shard the ram sleeps in
     const b = R.b, zf = 0.158 * b, wool = L.body, fur = L.fur || '#e9e2d0', hide = L.hide || '#3a4256', cop = L.trim, horn = L.horn || '#d8cfe8', glow = L.wglow || L.glow || '#b9a8ff', leather = '#4a3528';
     baseBody(R, { body: wool, body2: shade(wool, 0.16), trim: cop, skin: L.skin, sleeve: L.skin, fore: leather, glove: leather, pants: L.pants, boot: L.boot });
@@ -717,7 +794,7 @@ function wglow(R, key, c) {      // a glowing edge on the hero's weapon
   else if (key === 'mira') { const hf = 0.6; glowPart(R, 'wpnL', new THREE.BoxGeometry(0.016, hf * 2.04, 0.016), c, 0, 0, -0.21, 0); for (const k of [-1, 1]) aura('wpnL', k * hf * 1.02, 0.45, -0.21); }
 }
 function buildHeroTemplate(key, skin) {
-  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88, senka: 0.98 }[key] || 1;
+  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88, senka: 0.98, zephyrus: 1.14 }[key] || 1;
   const R = mkRig(bulk); R.look = L; const info = HERO_BUILD[key](R, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
@@ -908,7 +985,11 @@ const STANCE = {   // idle arm pose: [armL.x, foreL.x, armL.z, armR.x, foreR.x, 
   long: [0.08, -0.35, 0.14, -0.45, -0.95, -0.12],       // (what Odile's arms do with only one hand on her sword: thrown, stunned, fallen. Otherwise the sword leads them: longStep)
   stitch: [-0.5, -1.45, -0.18, -0.42, -0.95, -0.06],       // Senka: the bodkin held out low before him, his other hand up by his chest as if it had the thread
   rifle: [-1.02, -0.36, -0.6, -0.5, -0.83, -0.05],       // the long gun at the low ready: in the right hand, the left under its fore-end
+  glaive: [-0.84, -1.01, -0.63, -0.42, -0.78, 0.15],       // Zephyrus: the glaive across his body in both hands, its upper blade over his left shoulder: the right hand low before his hip, the left higher on the shaft
 };
+/* how Zephyrus' glaive lies in his right hand, as turns of it about the grip (x, then z): across his body, for that stance; and
+   upright, for the arm he rests on it with when he stands idle */
+const GLAIVE_X = 1.448, GLAIVE_Z = -0.929, GLAIVE_UP_X = 1.413, GLAIVE_UP_Z = 0.619;
 function tri(u, a, b, c) {       // stance -> wind-up -> strike (lands at 0.6) -> recover
   if (u < 0.42) return lerp(a, b, smooth(u / 0.42));
   if (u < 0.6) return lerp(b, c, smooth((u - 0.42) / 0.18));
@@ -969,6 +1050,12 @@ const CLIPS = {
   nfling:  { d: 0.4, aLx: [0, 0.45, 0.2, 0.55, 0.4, -1.5, 1, -1.15], fLx: [0, -1.5, 0.2, -1.6, 0.4, -0.08, 1, -0.4], aLz: [0, -0.5, 0.4, 0.3], aRx: [0, -0.7, 0.4, 0.25], fRx: [0, -1.2], spRy: [0, 0.5, 0.2, 0.6, 0.4, -0.5, 1, -0.05], hipRx: [0, 0.05, 0.4, 0.24, 1, 0.05], hipY: [0, -0.04, 0.4, -0.02, 1, 0], headRy: [0, -0.2, 0.4, 0.15, 1, 0] },
   mothleap: { d: 0.5, aLx: [0, 0.95], aRx: [0, 0.95], aLz: [0, 0.75], aRz: [0, -0.75], fLx: [0, -0.25], fRx: [0, -0.25], hipRx: [0, 0.7], lLx: [0, 0.55], lRx: [0, 0.2], sLx: [0, 0.5], sRx: [0, 1.0], headRx: [0, -0.55] },
   snuff:   { d: 0.9, hop: 0.07, aLx: [0, -2.85, 0.46, -2.95, 0.68, -1.25, 1, -1.1], fLx: [0, -0.2, 0.46, -0.1, 0.68, -1.95, 1, -1.6], aLz: [0, 0.22, 0.68, -0.32], aRx: [0, -0.25, 0.46, -0.2, 0.68, 0.45], aRz: [0, -0.55, 0.68, -0.85], fRx: [0, -0.6], headRx: [0, -0.45, 0.46, -0.52, 0.68, 0.26, 1, 0.1], hipRx: [0, -0.12, 0.46, -0.15, 0.68, 0.12, 1, 0], hipY: [0, 0.03, 0.46, 0.05, 0.68, -0.08, 1, 0] },
+  /* Zephyrus': the dash, low behind the glaive held out wide, which he brings across as he arrives; the full turn of Gale Burst,
+     the glaive out level at arm's length; and the Crash: up, the glaive over his head in both hands, and down on one knee behind it
+     as he lands (what the glaive does in each: animHero; his wings: animHero) */
+  zdash:   { d: 0.42, aRx: [0, -0.85, 0.55, -0.95, 0.8, -1.3, 1, -1.1], fRx: [0, -0.5, 0.55, -0.4, 0.8, -0.1], aRz: [0, -1.15, 0.55, -1.1, 0.8, 0.55, 1, 0.3], aLx: [0, 0.85], aLz: [0, 0.5], fLx: [0, -0.3], spRy: [0, -0.55, 0.55, -0.55, 0.8, 0.65, 1, 0.2], hipRx: [0, 0.6, 0.8, 0.5, 1, 0.2], headRx: [0, -0.35], lLx: [0, -0.9, 0.8, -0.7, 1, 0], sLx: [0, 0.35], lRx: [0, 0.75, 0.8, 0.6, 1, 0], sRx: [0, 0.5] },
+  zgale:   { d: 0.5, spin: 1, aRx: [0, -0.2], fRx: [0, -0.12], aRz: [0, -1.42], aLx: [0, -0.1], aLz: [0, 1.25], fLx: [0, -0.2], hipRx: [0, 0.12], hipY: [0, -0.07], lLx: [0, -0.35], lRx: [0, 0.3], sLx: [0, 0.4], sRx: [0, 0.2] },
+  zcrash:  { d: 1.05, aRx: [0, -2.6, 0.2, -3.0, 0.52, -3.05, 0.6, -0.95, 0.85, -0.95, 1, -0.6], aLx: [0, -2.4, 0.2, -2.85, 0.52, -2.95, 0.6, -1.15, 0.85, -1.15, 1, -0.8], fRx: [0, -0.5, 0.52, -0.4, 0.6, -0.95, 0.85, -0.95, 1, -0.8], fLx: [0, -0.6, 0.52, -0.5, 0.6, -1.05, 0.85, -1.05, 1, -1.0], aRz: [0, 0.1, 0.6, 0.22], aLz: [0, -0.2, 0.6, -0.42], hipRx: [0, -0.25, 0.52, -0.3, 0.6, 0.5, 0.85, 0.45, 1, 0.1], hipY: [0, 0, 0.52, 0, 0.6, -0.3, 0.85, -0.28, 1, 0], headRx: [0, -0.4, 0.52, -0.3, 0.6, 0.3, 0.85, 0.25, 1, 0], lLx: [0, -0.8, 0.52, -0.5, 0.6, -1.5, 0.85, -1.45, 1, 0], sLx: [0, 1.3, 0.52, 0.9, 0.6, 1.5, 0.85, 1.45, 1, 0], lRx: [0, -0.3, 0.52, 0.2, 0.6, 0.1, 0.85, 0.12, 1, 0], sRx: [0, 1.1, 0.52, 0.6, 0.6, 1.55, 0.85, 1.5, 1, 0] },
   lrise: { d: 0.44, hipRx: [0, 0.26, 0.46, 0.02, 1, 0], hipY: [0, -0.06, 0.46, 0.04, 1, 0], spRy: [0, 0.5, 0.2, 0.55, 0.46, -0.45, 1, 0], headRx: [0, 0.15, 0.46, -0.12, 1, 0] },
 };
 const CLIP_CH = ['aLx', 'fLx', 'aLz', 'aRx', 'fRx', 'aRz', 'lLx', 'lRx', 'sLx', 'sRx', 'hipRx', 'spRy', 'headRx', 'headRy'];
@@ -980,7 +1067,8 @@ const HERO_CLIPS = { bram: ['rush', 'guard', 'leap', null, 'heave'], thorn: ['th
   lyra: ['bolt', 'channel', 'invoke'], zephyr: ['bolt', 'channel', 'beam'], orin: ['ward', 'throw', 'lobL'], mira: ['shot', 'toss', 'focus'], sera: ['channel', 'bolt', 'invoke'], miel: ['send', 'ward', 'queen'], hesta: ['rush', 'gong', 'raise'], sorrel: ['fade', 'lobL', 'aim', null, null, 'recoil'],
   halvar: ['raise', 'lunge', 'roar', null, null, null, null, null, null],
   odile: ['lthrust', null, 'lsalute', null, 'lrise'],
-  senka: ['nfling', 'mothleap', 'snuff'] };       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (6..8 are the ram's: it has motions of its own, see animRam)       // (sorrel 5: each round of the four)
+  senka: ['nfling', 'mothleap', 'snuff'],
+  zephyrus: ['zdash', 'zgale', 'zcrash'] };       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (6..8 are the ram's: it has motions of its own, see animRam)       // (sorrel 5: each round of the four)
 function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i += 2) if (u <= a[i]) return lerp(a[i - 1], a[i + 1], smooth((u - a[i - 2]) / (a[i] - a[i - 2]))); return a[a.length - 1]; }
 /* which mask is over the face: the worn one sits on the face, the other is slung behind the head */
 function kiriMasks(B, f) {
@@ -1047,7 +1135,7 @@ function clothStep(v, t, dt, flare) {
 /* ---------------- recall ----------------
    Six seconds of waiting for the way home, and every hero waits in their own manner. Each function poses the hero for moment T (seconds
    in) and progress k (0..1); R takes what the pose channels cannot hold: lift, lean, head tilt, a slow turn (yaw) or a steady spin. */
-const _rq = { y: 0, rx: 0, hz: 0, yaw: null, spin: 0, wp: 0 };       // wp: a turn of what the right hand holds, about the grip
+const _rq = { y: 0, rx: 0, hz: 0, yaw: null, spin: 0, wp: 0, gz: null };       // wp: a turn of what the right hand holds, about the grip
 function kneel(p, d) { p.hipY -= 0.34 * d; p.lLx = lerp(p.lLx, -1.4, d); p.sLx = lerp(p.sLx, 1.4, d); p.lRx = lerp(p.lRx, 0.15, d); p.sRx = lerp(p.sRx, 1.5, d); p.hipRx = lerp(p.hipRx, 0.1, d); }
 const RECALL = {
   bram(p, R, T, k) {       // the oath: weapon held high, a fist beaten on the breastplate
@@ -1087,6 +1175,10 @@ const RECALL = {
   senka(p, R, T, k) {      // winding up his thread: the bodkin held upright before him, his other hand going round and round it; at the last both go up, and his wings open
     const u = smooth(seg01(k, 0.82, 0.94)), f = T * 5.5; p.aRx = lerp(-0.55, -2.6, u); p.fRx = lerp(-1.05, -0.3, u); p.aRz = lerp(0.3, -0.2, u);
     p.aLx = lerp(-0.85 + Math.sin(f) * 0.2, -2.6, u); p.fLx = lerp(-1.55 + Math.cos(f) * 0.16, -0.3, u); p.aLz = lerp(-0.42 + Math.cos(f) * 0.14, 0.2, u); p.headRx = lerp(0.2, -0.4, u); p.headRy = lerp(-0.12, 0, u); p.hipRx = lerp(0.05, -0.08, u); R.wp = lerp(-1.1, 0, u); R.y = u * 0.05; },
+  zephyrus(p, R, T, k) {      // down on one knee behind the glaive, which stands upright before him in both hands, his head bowed and his wings half open; at the last he is up, the glaive lifted high, and his wings go wide
+    const u = smooth(seg01(k, 0.8, 0.92)), d = 1 - u; kneel(p, d);
+    p.aRx = lerp(-2.85, -0.95, d); p.fRx = lerp(-0.2, -0.95, d); p.aRz = lerp(-0.25, 0.22, d); p.aLx = lerp(-0.5, -1.15, d); p.fLx = lerp(-0.4, -1.05, d); p.aLz = lerp(0.6, -0.42, d);
+    p.headRx = lerp(-0.45, 0.3 + Math.sin(T * 1.4) * 0.04, d); p.hipRx = lerp(-0.08, 0.14, d); R.gz = lerp(0, -0.12, d); R.wp = lerp(0.05, 0.42, d); R.y = u * 0.05; },
   odile(p, R, T, k) {      // the blade upright before her in both hands, turned slowly so that the light runs along it (longStep); at the last her face lifts to it
     p.headRx = lerp(0.12, -0.3, smooth(seg01(k, 0.8, 0.95))); p.hipRx = -0.03; R.y = 0.015 + Math.sin(T * 1.5) * 0.01; },
   sorrel(p, R, T, k) {     // the long watch: on one knee with the gun across it, her head turning along the skyline; then up, and the gun raised to the sky
@@ -1205,7 +1297,7 @@ function longSnap(v, which) {
    pose to change, by weight I (0..1); T seconds into it; Q what does not fit in a pose (y, rx: the body lifted, tipped; hz: the
    head on one side; spin: the body turning, rad/s; wp: what the right hand holds turned in the hand, wps: or kept turning, rad/s,
    wys: or spun about its own length; wo: or let up out of the hand; orb: Zephyr's, sent round him). */
-const IDLE_AT = 0.9, _iq = { y: 0, rx: 0, hz: 0, spin: 0, wp: 0, wps: 0, wys: 0, wo: 0, orb: 0 };
+const IDLE_AT = 0.9, _iq = { y: 0, rx: 0, hz: 0, spin: 0, wp: 0, wps: 0, wys: 0, wo: 0, orb: 0, gz: null };       // (gz: Zephyrus' glaive, see animHero)
 const win = (u, a, b, e) => u <= a || u >= b ? 0 : smooth(Math.min(1, (u - a) / e)) * smooth(Math.min(1, (b - u) / e));       // 1 between a and b of a loop's 0..1, eased over e at either end
 /* how high the hips must be for the lower foot (or, kneeling, the knee) to be on the ground, from how the legs of pose p are bent
    and how far the hips are tipped: a thigh of 0.36 and a shin and boot of 0.42 (0.78 standing straight) */
@@ -1291,10 +1383,17 @@ const IDLE = {
   senka(p, Q, T, I, v) {       // he threads his bodkin: holds it upright before his eye, and draws the thread out long to the side with his other hand, twice; then lets it down, and a shiver goes through his wings, as through a moth's at rest
     const u = (T % 7.6) / 7.6, up = I * win(u, 0.06, 0.62, 0.07), out = up * Math.abs(Math.sin(seg01(u, 0.14, 0.6) * TAU)), sh = win(u, 0.72, 0.9, 0.04);       // (out: 0, 1, 0, 1, 0 over the threading: the two pulls)
     p.aRx = lerp(p.aRx, -0.62, up); p.fRx = lerp(p.fRx, -1.25, up); p.aRz = lerp(p.aRz, 0.32, up); Q.wp = -0.85 * up;
-    p.aLx = lerp(p.aLx, -1.0, up); p.fLx = lerp(p.fLx, -1.75, up); p.aLz = lerp(p.aLz, -0.42, up);       // her left hand at the eye of it,
+    p.aLx = lerp(p.aLx, -1.0, up); p.fLx = lerp(p.fLx, -1.75, up); p.aLz = lerp(p.aLz, -0.42, up);       // his left hand at the eye of it,
     p.aLx = lerp(p.aLx, -1.25, out); p.fLx = lerp(p.fLx, -0.2, out); p.aLz = lerp(p.aLz, 1.05, out);       // and drawn away with the thread
     p.headRx = I * (0.02 - 0.16 * up); p.headRy = -0.28 * up + 0.4 * out; Q.hz = 0.14 * up; p.spRy += 0.14 * out; p.hipY += 0.012 * I;
     v.mwI = I * sh * (0.34 + 0.16 * Math.sin(T * 34)); Q.y = 0.012 * I * sh; },
+  zephyrus(p, Q, T, I, v) {       // he sets the foot of the glaive on the ground at his side and stands to it, a fist on his hip, and stretches his wings wide, shakes them out and folds them; then looks about him as an eagle does, his head turning in quick starts, tilted
+    const u = (T % 8.4) / 8.4, st = I * win(u, 0.05, 0.94, 0.06), sp = win(u, 0.14, 0.46, 0.07), sh = win(u, 0.3, 0.42, 0.03), lk = win(u, 0.56, 0.9, 0.04), q = seg01(u, 0.58, 0.88);
+    p.aRx = lerp(p.aRx, -0.45, st); p.fRx = lerp(p.fRx, -0.85, st); p.aRz = lerp(p.aRz, -0.7, st); Q.wp = (GLAIVE_UP_X - GLAIVE_X) * st; Q.gz = lerp(GLAIVE_Z, GLAIVE_UP_Z, st);
+    p.aLx = lerp(p.aLx, 0.28, st); p.fLx = lerp(p.fLx, -1.5, st); p.aLz = lerp(p.aLz, 0.52, st);
+    const look = q < 0.3 ? -0.75 : q < 0.6 ? 0.7 : q < 0.82 ? -0.2 : 0, h0 = v.zhY || 0, hy = v.zhY = h0 + (look * lk - h0) * 0.22;       // (in starts: his head is there almost at once, and then still)
+    p.headRy = I * hy; Q.hz = I * lk * (q < 0.3 ? 0.22 : q < 0.6 ? -0.2 : 0.1); p.headRx = I * (-0.12 * sp + 0.05 * lk); p.hipRx -= 0.06 * I * sp; p.hipY += 0.015 * I;
+    v.zwI = I * sp; v.zwS = I * sh * 0.11 * Math.sin(T * 31); Q.y = 0.02 * I * sp; },
   odile(p, Q, T, I) {       // her blade laid back on her shoulder; and now and then held level before her eyes, to look at herself in the flat of it (her sword, and so her arms: longStep). Here, the rest of her
     const lk = win((T % 7.4) / 7.4, 0.5, 0.92, 0.07); p.headRx = I * (0.02 + 0.2 * lk); p.headRy = I * (0.25 - 0.4 * lk); p.spRy -= 0.1 * I * (1 - lk); p.hipY += 0.02 * I; },
 };
@@ -1308,14 +1407,14 @@ function animHero(v, s, t, dt) {
   p.hipY = v.hipY + Math.abs(cw) * 0.045 * rk + Math.sin(t * 2.2 + v.seed) * 0.012; p.hipRx = 0.13 * rk; p.spRy = sw * 0.12 * rk; p.headRx = 0; p.headRy = 0;
   if (v.style === 'claw') { p.hipRx += 0.2; p.headRx = -0.16; }       // the Tiger stalks: leaning in, chin up
   if (v.style === 'long') { const q = 1 - rk; p.lLx -= 0.24 * q; p.sLx += 0.12 * q; p.lRx += 0.2 * q; p.sRx += 0.16 * q; p.hipY -= 0.03 * q; p.spRy += 0.14 * q; }       // Odile stands to her guard: one foot before the other, her knees a little bent, her left shoulder leading
-  let headRz = 0, bodyRx = 0, bodyY = 0, spin = 0, orb = 0, atkSpin = -1, flare = 0;       // flare: a gust in the clothes from what the body is doing, on top of the wind of moving
-  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' ? 0.12 : 1;
-  p.aLx += sw * 0.55 * rk * light; p.aRx += -sw * 0.45 * rk * (v.style === 'bow' ? 1 : 0.4);
+  let headRz = 0, bodyRx = 0, bodyY = 0, spin = 0, orb = 0, atkSpin = -1, flare = 0, gx = 0, gz = GLAIVE_Z;       // flare: a gust in the clothes from what the body is doing, on top of the wind of moving
+  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' ? 0.12 : 1;
+  p.aLx += sw * 0.55 * rk * light; p.aRx += -sw * 0.45 * rk * (v.style === 'bow' ? 1 : v.style === 'glaive' ? 0.12 : 0.4);
   if (v.hover) { p.hipY += v.hover + Math.sin(t * 2.4 + v.seed) * 0.05; p.lLx = 0.12 + rk * 0.25; p.lRx = -0.1 + rk * 0.3; p.sLx = 0.4; p.sRx = 0.55; }
   /* at rest: nothing asked of it for a moment, and from then on what this hero does with time on its hands (IDLE) */
   const rest = !s.moving && !(s.atk >= 0) && !v.clip && !(s.cast > 0) && !s.stun && !(s.air > 0) && !(s.dead > 0) && !(s.recall > 0) && !(s.kneel > 0) && !s.dash && !s.leap && !(s.arrive > 0) && !s.spin && !s.busy;
   v.idle = rest ? (v.idle || 0) + dt : 0;
-  const I = v.idle > IDLE_AT ? smooth(Math.min(1, (v.idle - IDLE_AT) / 0.7)) : 0, Q = _iq; v.idW = I; Q.y = Q.rx = Q.hz = Q.spin = Q.wp = Q.wps = Q.wys = Q.wo = Q.orb = 0;
+  const I = v.idle > IDLE_AT ? smooth(Math.min(1, (v.idle - IDLE_AT) / 0.7)) : 0, Q = _iq; v.idW = I; Q.y = Q.rx = Q.hz = Q.spin = Q.wp = Q.wps = Q.wys = Q.wo = Q.orb = 0; Q.gz = null;
   if (I > 0) { const fn = IDLE[v.key]; if (fn) fn(p, Q, v.idle - IDLE_AT, I, v); headRz += Q.hz; bodyY += Q.y; bodyRx += Q.rx; }
   /* an attack: the first, second or third of this hero's string (v.av), each a different motion over the same timing (gathered by
      0.42, landing at 0.6) */
@@ -1355,6 +1454,11 @@ function animHero(v, s, t, dt) {
         if (av === 1) { p.aRx = tri(A, p.aRx, -0.35, -2.15); p.fRx = tri(A, p.fRx, -1.35, -0.2); p.aRz = tri(A, p.aRz, 1.0, -0.6); p.spRy = tri(A, p.spRy, 0.65, -0.55); p.aLx = tri(A, p.aLx, -0.7, 0.35); p.hipRx += tri(A, 0, 0.22, -0.06); p.hipY += tri(A, 0, -0.07, 0.03); }
         else if (av === 2) { p.aRx = tri(A, p.aRx, -2.85, -0.95); p.aLx = tri(A, p.aLx, -2.65, -1.05); p.fRx = tri(A, p.fRx, -0.9, -0.25); p.fLx = tri(A, p.fLx, -1.25, -0.65); p.aRz = tri(A, p.aRz, 0.2, 0.25); p.aLz = tri(A, p.aLz, -0.35, -0.4); bodyY += Math.sin(Math.min(1, A / 0.72) * Math.PI) * 0.17; p.hipRx += tri(A, 0, -0.2, 0.42); p.lLx = tri(A, p.lLx, -0.5, -0.2); p.lRx = tri(A, p.lRx, -0.3, 0.3); p.sLx = tri(A, p.sLx, 0.9, 0.3); p.sRx = tri(A, p.sRx, 0.7, 0.2); }
         else { p.aRx = tri(A, p.aRx, 0.45, -1.42); p.fRx = tri(A, p.fRx, -1.75, -0.04); p.aRz = tri(A, p.aRz, -0.25, 0.08); p.aLx = tri(A, p.aLx, -1.2, 0.55); p.fLx = tri(A, p.fLx, -1.3, -0.7); p.aLz = tri(A, p.aLz, -0.2, 0.3); p.spRy = tri(A, p.spRy, -0.55, 0.5); p.hipRx += tri(A, 0, -0.02, 0.26); p.lLx = tri(A, p.lLx, 0.05, -0.55); p.lRx = tri(A, p.lRx, 0, 0.35); }
+        break;
+      case 'glaive':       // Zephyrus: the upper blade swept level from his right across to his left; the glaive turned end for end and its other blade brought round from his left; and the glaive lifted over his head in both hands and brought down. (gx, gz: how it lies in his hand)
+        if (av === 1) { p.aRx = tri(A, p.aRx, -1.25, -1.05); p.fRx = tri(A, p.fRx, -1.5, -0.2); p.aRz = tri(A, p.aRz, 0.95, -1.05); p.spRy = tri(A, p.spRy, 0.75, -0.7); p.aLx = tri(A, p.aLx, -0.2, 0.55); p.fLx = tri(A, p.fLx, -1.1, -0.5); p.aLz = tri(A, p.aLz, 0.1, 0.85); p.hipRx += tri(A, 0, 0.06, 0.22); p.lRx = tri(A, p.lRx, 0.05, -0.45); p.lLx = tri(A, p.lLx, 0, 0.3); gz = tri(A, GLAIVE_Z, -0.3, 0.1); gx = tri(A, 0, -Math.PI * 0.7, -Math.PI + 1.1); }
+        else if (av === 2) { p.aRx = tri(A, p.aRx, -2.95, -0.8); p.aLx = tri(A, p.aLx, -2.8, -0.95); p.fRx = tri(A, p.fRx, -0.45, -0.2); p.fLx = tri(A, p.fLx, -0.6, -0.45); p.aRz = tri(A, p.aRz, 0.1, 0.22); p.aLz = tri(A, p.aLz, -0.25, -0.5); p.hipRx += tri(A, 0, -0.22, 0.46); p.hipY += tri(A, 0, 0.05, -0.1); bodyY += Math.sin(Math.min(1, A / 0.7) * Math.PI) * 0.16; p.headRx = tri(A, 0, -0.3, 0.2); gz = tri(A, GLAIVE_Z, -0.1, 0); gx = tri(A, 0, 0.1, 0.95); }
+        else { p.aRx = tri(A, p.aRx, -0.75, -1.3); p.fRx = tri(A, p.fRx, -0.6, -0.12); p.aRz = tri(A, p.aRz, -1.2, 0.6); p.spRy = tri(A, p.spRy, -0.75, 0.7); p.aLx = tri(A, p.aLx, -0.6, 0.6); p.fLx = tri(A, p.fLx, -1.0, -0.6); p.aLz = tri(A, p.aLz, 0.3, 0.6); p.hipRx += tri(A, 0, -0.04, 0.22); p.lLx = tri(A, p.lLx, 0.05, -0.5); p.lRx = tri(A, p.lRx, 0, 0.3); gz = tri(A, GLAIVE_Z, -0.25, 0.05); gx = tri(A, 0, 0.5, 1.1); }
         break;
       case 'claw':       // the Tiger: one set of claws, the other, and both brought down together from over its head
         if (av === 2) { p.aRx = tri(A, p.aRx, -2.7, -0.7); p.aLx = tri(A, p.aLx, -2.7, -0.7); p.fRx = tri(A, p.fRx, -0.9, -0.2); p.fLx = tri(A, p.fLx, -0.9, -0.2); p.aRz = tri(A, p.aRz, -0.35, 0.2); p.aLz = tri(A, p.aLz, 0.35, -0.2); p.hipRx += tri(A, 0, -0.25, 0.42); p.hipY += tri(A, 0, 0.06, -0.12); break; }
@@ -1437,7 +1541,7 @@ function animHero(v, s, t, dt) {
     p.lLx = lerp(p.lLx, -0.55 - w, e); p.lRx = lerp(p.lRx, 0.2 + w, e); p.sLx = lerp(p.sLx, 0.9, e); p.sRx = lerp(p.sRx, 0.5, e); p.headRx = lerp(p.headRx, -0.35, e); p.hipRx = lerp(p.hipRx, -0.12, e); headRz *= 1 - e; flare = Math.max(flare, 0.5 * e);
   }
   if (s.recall > 0) {       // each hero's own way of waiting; at the very end they are drawn up and away
-    const R = _rq, fn = RECALL[v.key]; R.y = R.rx = R.hz = R.spin = R.wp = 0; R.yaw = null; p.hov = !!v.hover;
+    const R = _rq, fn = RECALL[v.key]; R.y = R.rx = R.hz = R.spin = R.wp = 0; R.yaw = null; R.gz = null; p.hov = !!v.hover;
     if (fn) fn(p, R, s.recall * 6, s.recall); else { p.aLz += 0.25; p.aRz -= 0.25; p.headRx = -0.2; R.y = 0.04 + Math.sin(t * 4) * 0.02; }
     bodyY += R.y; bodyRx += R.rx; headRz += R.hz; rYaw = R.yaw; rSpin = R.spin; wpT = R.wp; flare = Math.max(flare, 0.12);       // (wpT: the weapon turned in the hand)
     const q = seg01(s.recall, 0.93, 1); lift = q * q;
@@ -1469,6 +1573,12 @@ function animHero(v, s, t, dt) {
     const back = s.leap || s.air > 0 ? 0.6 : rk * 0.42 + (C ? 0.18 : 0), sw = Math.sin(t * 2.3 + v.seed) * 0.05, q1 = Math.pow(Math.max(0, Math.sin(t * 0.9 + v.seed)), 8), q2 = Math.pow(Math.max(0, Math.sin(t * 0.9 + v.seed + 1.3)), 8), sp = v.dusk ? 0.22 : 0, b0 = v.anB || 0, bk = v.anB = b0 + (back - b0) * Math.min(1, dt * 9);
     B.anL.rotation.x = -0.5 - bk + sw - q1 * 0.3; B.anR.rotation.x = -0.5 - bk - sw - q2 * 0.3; B.anL.rotation.z = -(0.5 + sp) + q1 * 0.14; B.anR.rotation.z = 0.5 + sp - q2 * 0.14;
   }
+  if (B.zwL) {       // Zephyrus' wings: at rest folded behind him, their wrists high and the long feathers hanging; wide in a leap (and beating) and in the air; swept back in his dash; open when he casts, half open when he strikes, a little as he runs; opened wide in his idle stretch (v.zwI, with a shake: v.zwS) and as a recall goes through
+    const want = s.dead > 0 ? 0.1 : s.leap ? 1 : s.air > 0 ? 0.85 : s.dash ? 0.75 : C ? (v.clipI === 2 ? 1 : 0.8) : s.recall > 0 ? 0.3 + 0.7 * smooth(seg01(s.recall, 0.8, 0.93)) : A >= 0 ? 0.26 + 0.3 * Math.sin(Math.min(1, A) * Math.PI) : Math.max(rk * 0.28, I > 0 ? (v.zwI || 0) : 0);
+    const o0 = v.wOpen || 0, o = v.wOpen = o0 + (want - o0) * Math.min(1, dt * (want > o0 ? 12 : 4.5));
+    const beat = s.leap ? Math.sin(t * 15) * 0.3 : Math.sin(t * 1.7 + v.seed) * (0.022 + 0.04 * o) + (I > 0 ? (v.zwS || 0) : 0), back = s.dash ? 0.55 : rk * 0.22;
+    for (const [w, w2, kk] of [[B.zwL, B.zwL2, 1], [B.zwR, B.zwR2, -1]]) { w.rotation.z = kk * (0.98 - 0.48 * o + beat); w.rotation.y = kk * (0.72 - 0.52 * o + back); w.rotation.x = -0.14 * (1 - o); w2.rotation.z = kk * (-1.92 + 2.04 * o - beat * 0.7); }
+  }
   if (B.mwL) {       // Senka's wings: folded down his back; wide open in a leap, half open when he strikes, casts or runs; a slow breath of them while he is unseen (v.dusk), a shiver when he idles (v.mwI)
     const dk = v.dusk ? 0.16 + 0.08 * Math.sin(t * 2.1 + v.seed) : 0, want = s.dead > 0 ? 0.5 : s.leap || s.air > 0 ? 1 : s.dash ? 0.85 : C ? 0.62 : A >= 0 ? 0.3 + 0.25 * Math.sin(Math.min(1, A) * Math.PI) : Math.max(rk * 0.2, dk), o0 = v.wOpen || 0;
     const o = v.wOpen = o0 + (want - o0) * Math.min(1, dt * (want > o0 ? 16 : 5)), fl = Math.sin(t * (s.leap ? 40 : 7) + v.seed) * (s.leap ? 0.2 : 0.02 + rk * 0.03) + (I > 0 ? (v.mwI || 0) : 0);
@@ -1479,7 +1589,14 @@ function animHero(v, s, t, dt) {
     B.wings.position.y = 1.36 + (v.hover || 0) + Math.sin(t * 1.9 + v.seed) * 0.05;
     for (let i = 0; i < 4; i++) { const w = B['wb' + i], kk = w.userData.k, hi = w.userData.hi; w.rotation.z = -kk * ((hi ? 0.35 : 0.95) + o * (hi ? 0.5 : 0.55) + Math.sin(t * 2.2 + i * 1.3) * 0.05); w.rotation.x = -0.25 - o * 0.35 + Math.sin(t * 1.7 + i) * 0.04; }
   }
-  if (v.style !== 'long') {       // what the right hand holds, turned in the hand (wpT), kept turning (wps: Thorn's hook on its chain) or spun about its own length (wys), and let up out of the hand (wo: Orin's leaf, tossed)
+  if (v.style === 'glaive') {       // the glaive in his hand: laid across his body at rest (GLAIVE_Z), turned in his fist to lead with a blade in a cut, end for end between one cut and the next, and stood upright when he rests on it (gx, gz from his attacks and skills; Q, R from his idle and his recall)
+    if (v.wr0 == null) v.wr0 = B.wpnR.rotation.x;
+    if (C) { const w = (C.snap ? 1 : Math.min(1, cu / 0.1)) * (1 - smooth(seg01(cu, 0.78, 1))), i = v.clipI;       // in a skill: the dash and the turn lead with a blade, as a cut does; in the Crash it is over his head, and then upright before him
+      gz = lerp(gz, i === 2 ? -0.12 : i === 1 ? 0 : -0.77, w); gx = lerp(gx, i === 2 ? (cu < 0.56 ? 0.2 : 0.42) : i === 1 ? 0.15 : 1.03, w); }
+    const gq = s.recall > 0 ? _rq.gz : I > 0 ? Q.gz : null, kk = Math.min(1, dt * (A >= 0 || C ? 30 : 11)), z1 = gq == null ? gz : gq, x1 = gx + wpT;
+    v.gx = (v.gx || 0) + (x1 - (v.gx || 0)) * kk; v.gz = v.gz == null ? z1 : v.gz + (z1 - v.gz) * kk;
+    B.wpnR.rotation.x = v.wr0 + v.gx; B.wpnR.rotation.z = v.gz;
+  } else if (v.style !== 'long') {       // what the right hand holds, turned in the hand (wpT), kept turning (wps: Thorn's hook on its chain) or spun about its own length (wys), and let up out of the hand (wo: Orin's leaf, tossed)
     const ws = I > 0 ? Q.wps : 0, wy = I > 0 ? Q.wys : 0, wo = I > 0 ? Q.wo : 0, wrap = a => ((a + Math.PI) % TAU + TAU) % TAU - Math.PI;
     if (ws) v.wsA = (v.wsA || 0) + dt * ws; else if (v.wsA) { v.wsA = wrap(v.wsA) * Math.max(0, 1 - dt * 10); if (Math.abs(v.wsA) < 0.01) v.wsA = 0; }
     if (wy) v.wyA = (v.wyA || 0) + dt * wy; else if (v.wyA) { v.wyA = wrap(v.wyA) * Math.max(0, 1 - dt * 10); if (Math.abs(v.wyA) < 0.01) v.wyA = 0; }

@@ -356,6 +356,7 @@ function aiTick(h, dt) {
   a.think -= dt;
   if (a.think <= 0) { a.think = a.P.think * (0.75 + rnd() * 0.5); aiDecide(h); if (h.dead) return; if (h.med) return; }       // (she has just knelt: no step)
   if (h.recallT > 0 || h.dash || h.leap) return;
+  if (h.def.aero && a.org >= 2) aiGust(h);       // (Zephyrus: a shot on its way to him, and the wind to turn it)
   a.repT -= dt; a.stuckT += dt;
   if (a.stuckT > 0.8) {
     if (a.wantMove && hyp(h.x - a.sx, h.y - a.sy) < 14 && h.rootT <= 0 && h.stunT <= 0) { a.path = null; a.jit = 0.3; const an = rnd() * TAU; a.jx = fcos(an); a.jy = fsin(an); }
@@ -723,6 +724,23 @@ function aiLongShot(h, t, foes) {
 /* Needlework: a bot throws its needles once it has three, or as many as would finish the hero they are for. As of kit 29 they are
    a fan, and what counts is how many of them would pass through him from where the bot stands (needlesAt): at a hero, three
    that will, or enough to finish him; at anything else three in hand, as before */
+/* Zephyrus' Gale Burst as an answer. A bot that knows its business raises the wind when a shot of one of their heroes is about to
+   reach him: a skill thrown in a line that will pass over where he stands, or, when he is hurt, an arrow that is after him. */
+function aiGust(h) {
+  const s = skDef(h, 1), lv = h.sk[1]; if (!lv || h.cds[1] > 0 || h.mp < skillCost(s, lv) || h.stunT > 0 || h.tauntT > 0) return false;
+  const low = h.hp < h.maxHp * 0.55;
+  for (const p of G.projs) {
+    if (p.team === h.team || p.kill || p.wait > 0 || p.ret || !p.src || p.src.kind !== 'hero') continue;
+    const dx = h.x - p.x, dy = h.y - p.y, d = hyp(dx, dy); if (d > ZG_R + 160) continue;
+    if (p.homing) { if (low && p.tgt === h && d < ZG_R + 60) return castSkill(h, 1, h.x, h.y); continue; }
+    const c = fcos(p.ang), sn = fsin(p.ang), along = dx * c + dy * sn; if (along < 0 || along > p.left + 40) continue;       // (behind it already, or further off than it will fly)
+    if (Math.abs(dy * c - dx * sn) <= p.w / 2 + h.r * 0.6 + 30) return castSkill(h, 1, h.x, h.y);
+  }
+  return false;
+}
+/* Whether a bot's Cyclone Crash is worth it at this one: it lands him in the middle of them, so not where a turret of theirs reaches,
+   and not when he is the one who is nearly done for (unless the leap is the end of whoever he lands on). */
+function crashOk(h, t) { if (!t || t.kind !== 'hero') return true; if (turretThreat(h.team, t.x, t.y, 40, h)) return false; return h.hp > h.maxHp * 0.4 || t.hp < t.maxHp * 0.3; }
 function needleOk(h, t) {
   const n = h.pv.nd | 0; if (G.kit < 29) return n >= 3 || (n > 0 && !!t && t.kind === 'hero' && t.hp <= n * needleDmg(h, h.sk[0], G.kit) * 0.8);
   if (n < 1 || !t) return false; if (t.kind !== 'hero') return n >= 3;

@@ -132,7 +132,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff' };
+const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -264,6 +264,8 @@ function heroExtras(v, u, t, dt) {
   { const rg = hasBuff(u, 'rage'); if (rg || v.wg) rageWings(v, u, rg, t, dt, ux, uz); }
   if (u.def.kneel) { const a2 = odileExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (u.def.needle && u.kind === 'hero') { const a2 = senkaExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
+  if (u.def.aero && u.kind === 'hero') zephyrusExtras(v, u, t, dt, ux, uz);
+  { const sw = hasBuff(u, 'skyway'); if (sw && u.moving && Math.random() < dt * 24) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, sw.c || '#9ff3e6', 0.8, 0, 0); }       // on the quick air of a Skyward Dash: the wind at his back
   if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
   { const nk = !V.dark && u.kind === 'hero' && G.night[u.team] > G.t;       // his side's lamps are out: for everybody else, a ring round him as far as he sees, and the dark about his head
     if (nk || v.nightM) { const m = lazyFx(v, 'nightM', () => { const q = new THREE.Mesh(FG.ringThin, fxMat('#8f7fe0', 0.3)); q.position.y = 0.06; return q; }); m.visible = nk; if (nk) { const r = NIGHT_R * S3; m.scale.set(r, 1, r); m.position.y = 0.06 - v.root.position.y; m.material.opacity = 0.2 + 0.07 * Math.sin(t * 3);
@@ -298,6 +300,24 @@ function heroExtras(v, u, t, dt) {
   }
   const rt = u.rootT > 0;
   if (rt || v.rt) { const m = lazyFx(v, 'rt', () => { const q = new THREE.Mesh(FG.ring, fxMat('#a0ebff', 0.85)); q.position.y = 0.06; q.scale.set(0.5, 1, 0.5); return q; }); m.visible = rt; if (rt) m.rotation.y = -t * 3; }
+}
+/* Zephyrus. His Aero-Charges go round over his head, a small whirl for each; at five they are quick and bright (and the swirl under
+   his feet that every full passive shows is there too). */
+function zephyrusExtras(v, u, t, dt, ux, uz) {
+  const n = Math.min(AERO_MAX, u.pv.n | 0); if (!n && !v.aeG) return;
+  const c = skinColor(u.key, u.skin, 0), g = lazyFx(v, 'aeG', () => { const q = new THREE.Group(); for (let i = 0; i < AERO_MAX; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.swirl, color: lin(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); s.renderOrder = 5; q.add(s); } return q; });
+  g.visible = n > 0; if (!n) { v.aeN = 0; return; }
+  const full = n >= AERO_MAX, y = (v.top || 2.78) - 0.4; v.aeA = (v.aeA || 0) + dt * (full ? 5.5 : 2.2);
+  for (let i = 0; i < AERO_MAX; i++) { const s = g.children[i], on = i < n; s.visible = on; if (!on) continue; const a = v.aeA + i * TAU / AERO_MAX, sz = (full ? 0.36 : 0.27) * (1 + 0.1 * Math.sin(t * 9 + i)); s.position.set(Math.cos(a) * 0.52, y + Math.sin(t * 3 + i) * 0.03, Math.sin(a) * 0.52); s.scale.set(sz, sz, 1); s.material.rotation = -t * (full ? 14 : 7); s.material.opacity = full ? 1 : 0.8; }
+  if (v.aeN != null && n > v.aeN && nearCam(u.x, u.y, 0)) glint3(ux, y + (u.z || 0) * S3, uz, 0.5, 0.22, c);       // one more
+  v.aeN = n;
+}
+/* The path of his glaive through a cut, drawn as the cut is made: level from his right to his left, level back the other way, or down
+   from over his head. */
+function glaiveArc(v, u) {
+  const x = u.x * S3, z = u.y * S3, c = skinColor(u.key, u.skin, 0), av = v.av || 0, dur = clamp(0.5 * v.clipDur, 0.16, 0.3), y = (u.z || 0) * S3;
+  if (av === 2) { sweep3(x + Math.cos(u.face) * 0.25, z + Math.sin(u.face) * 0.25, u.face, 0, 1.9, -1, dur, c, { up: 1, a0: 0.15, span: 2.1, y: y + 0.55, r0: 0.6, op: 0.5 }); return; }
+  sweep3(x, z, u.face, 1.25, 1.95, av === 1 ? 1 : -1, dur, c, { y: y + (av === 1 ? 1.0 : 1.25), r0: 0.62, op: 0.5, swing: 0.55 });
 }
 /* Senka. The needles he has stand in the tuft at the back of his head (nd0..nd4 of his figure: the middle one first, then
    outward). Unseen (the dusk), his wings breathe and his feelers spread (v.dusk: animHero) and a dust falls from them. With the
@@ -397,6 +417,7 @@ function syncViews(t, dt) {
       animHero(v, st, t, dt); if (v.rb && v.form) animRam(v, u, st, t, dt);
       if (v.style === 'rifle') { if (st.atk >= 0.6 && v.a0 >= 0 && v.a0 < 0.6 && !cut) rifleFlash(v, u); v.a0 = st.atk; }
       if (v.style === 'long') { if (st.atk >= 0.42 && v.a0 >= 0 && v.a0 < 0.42 && !cut) { const sw = 0.3 * v.clipDur + 0.03, kn = !!hasBuff(u, 'keen'); bladeTrail(v, skinColor(u.key, u.skin, 0), sw, 0.2, { op: kn ? 0.6 : 0.42 }); bladeTrail(v, '#ffffff', sw, 0.12, { y0: kn ? 1.1 : 1.24, op: kn ? 0.7 : 0.45 }); } v.a0 = st.atk; }       // the path of her blade through each cut (and of its keen edge, when it has one)
+      if (v.style === 'glaive') { if (st.atk >= 0.44 && v.a0 >= 0 && v.a0 < 0.44 && !cut) glaiveArc(v, u); v.a0 = st.atk; }       // the path of his blade through each cut
       if (v.style === 'hurl') { if (st.atk >= 0.6 && v.a0 >= 0 && v.a0 < 0.6 && !cut) slash3(u.x * S3 + Math.cos(u.face) * 0.25, u.y * S3 + Math.sin(u.face) * 0.25, u.face, 0.62, 1.05, 0.15, u.look.glow || u.look.trim, 1.25, { thin: 1, op: 0.5, edge: 0.7 }); v.a0 = st.atk; }       // the sweep of the throwing arm as the leaf leaves it
       { const im = !u.dead && immuneOf(u); if (im && im.shell && !(u.flash > 0)) { v.mat.emissive.copy(lin(im.shell)).multiplyScalar(0.16 + 0.05 * Math.sin(t * 6)); v.glow = 1; } else if (u.flash > 0 && !u.dead) { v.mat.emissive.setScalar(0.13); v.glow = 1; } else if (v.glow !== 0) { v.mat.emissive.setScalar(0); v.glow = 0; } }
       { const quick = v.style === 'reap' || SKINS[u.key][u.skin].fx === 'C', f0 = quick ? 0.55 : 1.7, fd = quick ? 0.25 : 0.6, fading = u.dead && v.deadT > f0;
@@ -406,7 +427,7 @@ function syncViews(t, dt) {
         if (fading && quick && v.deadT > f0 + fd) v.o.visible = false; else if (!v.o.visible) v.o.visible = true; }       // the Eclipse skin is gone by the time its eclipse bursts
       v.ring.visible = !u.dead;
       if (st.moving && !v.hover && !u.leap && Math.random() < dt * 7) FX.alpha.emit(u.x * S3 + (Math.random() - .5) * 0.3, 0.06, u.y * S3 + (Math.random() - .5) * 0.3, 0, 0.35, 0, 0.45, 0.14, 0.4, '#d8cfb4', 0.3, -0.2, 1);
-      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; }
+      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; }
     } else {
       animUnit(v, u, st, t, dt);
       const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles

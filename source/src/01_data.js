@@ -470,6 +470,39 @@ const needleBase = (lv, kit) => kit < 29 ? L(lv, 76, 16) : L(lv, 95, 21), needle
 function needlesAt(n, d, r) { let k = 0; for (let i = 0; i < n; i++) if (d * fsin(Math.abs(NEEDLE_SLOT[i]) * NEEDLE_FAN) <= NEEDLE_W / 2 + r * 0.6) k++; return k; }       // of n needles thrown as a fan at something of radius r that is d away, where he aimed: how many pass through it
 const tetherBase = lv => L(lv, 120, 36), tetherDmg = (h, lv) => tetherBase(lv) + TETHER_AD * h.ad, tetherT = lv => L(lv, 2.25, 0.2);
 const nightMs = lv => L(lv, 0.3, 0.05), nightAs = lv => L(lv, 30, 15);
+/* Zephyrus (KIT_V 30). AERO: Aero-Charge, his passive: MAX charges; full, his next basic attack that lands throws a gale R long
+   and A to either side of the blow, which pushes what it strikes PUSH further off over PUSH_T seconds.
+   ZD: Skyward Dash: D long at SPEED; the air he went through is quick for T seconds, W wide, and a hero of his side who leaves it
+   keeps its speed for STAY seconds. ZG: Gale Burst: R all round him, and for T seconds the wind stays there and turns shots aside.
+   ZC: Cyclone Crash: a leap of FLY seconds, HIGH at its top, to a point up to RANGE away; R: what the landing strikes; IN: how near
+   the middle it draws them; AIR: how long they are in the air; the whirlwind stands T seconds and its lightning strikes every TICK. */
+const AERO_MAX = 5, AERO_R = 340, AERO_A = 0.6, AERO_PUSH = 130, AERO_PUSH_T = 0.2,
+  ZD_D = 430, ZD_SPEED = 1350, ZD_W = 190, ZD_T = 3, ZD_STAY = 1.2,
+  ZG_R = 270, ZG_T = 1.25,
+  ZC_RANGE = 620, ZC_R = 300, ZC_FLY = 0.6, ZC_HIGH = 330, ZC_IN = 70, ZC_AIR = 0.9, ZC_T = 2.5, ZC_TICK = 0.5;
+const aeroDmg = h => 40 + 10 * h.level + 0.4 * h.ad, skyMs = lv => L(lv, 20, 3), zdDmg = (h, lv) => L(lv, 150, 36) + 0.6 * h.ad, zgDmg = (h, lv) => L(lv, 170, 40) + 0.7 * h.ad, zcDmg = (h, lv) => L(lv, 260, 120) + 0.8 * h.ad, zcShock = (h, lv) => L(lv, 30, 14) + 0.1 * h.ad;
+function aeroAdd(h) { if ((h.pv.n | 0) < AERO_MAX) h.pv.n = (h.pv.n | 0) + 1; }
+/* a skill of his own has hurt somebody: a charge, once for the whole cast, whichever of its blows lands first and whenever it does
+   (G.cx is the cast a blow belongs to: the dash, the landing and the whirlwind's lightning all carry theirs) */
+function aeroHit(h) { const cx = G.cx; if (!cx || cx.h !== h || cx.aero || !h.def.skills.some(s => s.name === cx.n)) return; cx.aero = 1; aeroAdd(h); }
+/* the gale of a full Aero-Charge, from a basic attack that has just landed on t */
+function aeroGale(h, t) {
+  const ang = fatan2(t.y - h.y, t.x - h.x), c = fcos(ang), s = fsin(ang), a = aeroDmg(h);
+  skfx(h, 'zephyrusP', h.x, h.y, { ang, r: AERO_R, a: AERO_A });
+  for (const e of enemiesInCone(h.team, h.x, h.y, AERO_R, ang, AERO_A)) {
+    dmg(h, e, a, 'phys', { n: 'Aero-Charge', ic: 'aero' });
+    if (!e.dead && !e.epic) pullTo(e, e.x + c * AERO_PUSH, e.y + s * AERO_PUSH, AERO_PUSH_T);
+  }
+}
+/* The quick air of a Skyward Dash: an area whose ground is the line from where the dash began (x0, y0) to where he is (x1, y1). It
+   is paid out behind him while that dash lasts (skyTick, each step) and ends where the dash does (skyEnd). skyway: once a tick,
+   every hero of his side on the line is the quicker for it (bc: the colour of it, for the view). */
+function skyTick(h) { const z = h.pv.sky; if (!z) return; if (h.dash && h.dash.o === z.o) { z.x1 = h.x; z.y1 = h.y; } else h.pv.sky = null; }
+function skyEnd(h) { const z = h.pv.sky; if (z) { z.x1 = h.x; z.y1 = h.y; h.pv.sky = null; } }
+function skyway(z, lv) {
+  const k = 1 + skyMs(lv) / 100;
+  for (const u of G.heroes) { if (u.team !== z.team || u.dead || u.away === true) continue; if (segDist(u.x, u.y, z.x0, z.y0, z.x1, z.y1) <= z.w / 2 + u.r * 0.6) addBuff(u, { k: 'skyway', t: ZD_STAY, msMul: k, c: z.bc }); }
+}
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -1192,6 +1225,53 @@ const HEROES = {
         fn(h, lv) { nightFall(h, lv); } },
     ],
   },
+  zephyrus: {
+    /* a warrior of the high eyries (KIT_V 30): eagle-headed and winged, in white storm-plate, with a glaive that has a blade at
+       either end. Aero-Charge: h.pv.n, one for each basic attack that lands and one for each cast of a skill of his that hurts
+       anybody (aeroHit); full, his next blow sends a gale out in front of him (aeroGale). Skyward Dash leaves quick air where he
+       went (an area that is a line: skyway, skyTick). Gale Burst leaves the wind round him for a moment, and a shot of the other
+       side's that is in it is turned aside (the area's `turn`: turned, in tickProjs). Cyclone Crash is a leap, a landing that
+       draws in and throws up, and a whirlwind with lightning in it. */
+    name: 'Zephyrus', title: 'Tempest Vanguard', cls: 'Fighter', spell: 'execute', melee: true, rate: [6, 7, 7, 8], aero: true,
+    base: Object.assign({}, CLASS_BASE.Fighter, { range: 175 }),
+    look: { body: '#eef1f3', trim: '#e2b247', skin: '#f4f2ec', hair: '#1f9f96', hat: 'none', weapon: 'glaive', cape: null, glow: '#8ff4ff', teal: '#1c8f88', cloth: '#176e6a', wing: '#eceef1', wing2: '#78848f', beak: '#f0b93a', eye: '#ffd76a', blade: '#d3f7f2', shaft: '#2b4850', pants: '#1d3a44', boot: '#dfe4e8', acc: '#e2b247' },
+    skills: [
+      { name: 'Skyward Dash', ic: 'skydash', c: '#9ff3e6', max: 6, cd: [10, 7.5], cost: [50, 70], range: ZD_D, cast: 'dir', noRoot: true,
+        ind: { t: 'line', w: 120 }, ai: { t: 'gap', thru: true, esc: true },
+        desc: lv => `Dash ${ZD_D} with a cut of the glaive: every enemy in the way takes ${L(lv, 150, 36)} (+60% Attack) damage. The air he went through stays quick for ${ZD_T}s: he and the heroes of his side move ${skyMs(lv)}% faster while they are on that line, and for ${ZD_STAY}s after they leave it.`,
+        fn(h, lv, tx, ty, ang) {
+          skfx(h, 'zephyrus0', h.x, h.y, { ang, d: ZD_D });
+          const o = { w: 80, hit(e) { dmg(h, e, zdDmg(h, lv), 'phys', { skill: true }); skfx(h, 'zephyrus0h', e.x, e.y, { ang }); }, end() { skyEnd(h); } };
+          const z = zone(h, h.x, h.y, { dur: ZD_T, r: 0, tick: 0.2, look: 'skyway', c: '#9ff3e6', ci: 0, hit() {}, each(a) { skyway(a, lv); } });
+          z.x0 = z.x1 = h.x; z.y0 = z.y1 = h.y; z.w = ZD_W; z.o = o; z.bc = skinColor(h.key, h.skin, 0); h.pv.sky = z;
+          startDash(h, ang, ZD_D, ZD_SPEED, o);
+        } },
+      { name: 'Gale Burst', ic: 'galeburst', c: '#c9fff4', max: 6, cd: [12, 9.5], cost: [60, 85], range: 0, cast: 'self',
+        ind: { t: 'self', r: ZG_R }, ai: { t: 'near', r: ZG_R - 30, wave: true },
+        desc: lv => `Swing the glaive in a full circle: enemies within ${ZG_R} take ${L(lv, 170, 40)} (+70% Attack) damage, and for ${ZG_T}s the wind stays round him and goes where he goes. Any shot of the other side's that comes into it is turned aside and lost: arrows, bolts and skills thrown through the air alike. A turret's or a crystal's shot is not.`,
+        fn(h, lv) {
+          skfx(h, 'zephyrus1', h.x, h.y, { r: ZG_R });
+          for (const e of enemiesIn(h.team, h.x, h.y, ZG_R)) dmg(h, e, zgDmg(h, lv), 'phys', { skill: true });
+          zone(h, h.x, h.y, { dur: ZG_T, r: ZG_R, tick: 0.25, follow: h, look: 'gale', c: '#c9fff4', ci: 1, hit() {} }).turn = 1;
+        } },
+      { name: 'Cyclone Crash', ic: 'cyclone', c: '#4fd0ff', max: 3, cd: [55, 45], cost: [110, 150], range: ZC_RANGE, cast: 'point', noRoot: true, ult: true,
+        ind: { t: 'circle', r: ZC_R }, ai: { t: 'point', r: ZC_R, delay: ZC_FLY, ult: true, ok: crashOk },
+        desc: lv => `Leap high and come down up to ${ZC_RANGE} away. Enemies within ${ZC_R} of where he lands take ${L(lv, 260, 120)} (+80% Attack) damage, are pulled in to the middle and thrown into the air for ${ZC_AIR}s. A whirlwind stands there for ${ZC_T}s: its lightning strikes everyone in it for ${L(lv, 30, 14)} (+10% Attack) magic damage every ${ZC_TICK}s.`,
+        fn(h, lv, tx, ty) {
+          const x0 = h.x, y0 = h.y;
+          leapTo(h, tx, ty, ZC_FLY, () => {
+            const x = h.x, y = h.y; skfx(h, 'zephyrus2', x, y, { r: ZC_R, dur: ZC_T }); sfx('boom', x, y);
+            for (const e of enemiesIn(h.team, x, y, ZC_R)) {
+              dmg(h, e, zcDmg(h, lv), 'phys', { skill: true }); if (e.dead) continue;
+              if (!e.epic) { const dx = e.x - x, dy = e.y - y, d = hyp(dx, dy); if (d > ZC_IN) pullTo(e, x + dx / d * ZC_IN, y + dy / d * ZC_IN, 0.24); }
+              knockUp(e, ZC_AIR, 190);
+            }
+            zone(h, x, y, { dur: ZC_T, r: ZC_R, tick: ZC_TICK, look: 'tornado', c: '#4fd0ff', ci: 2, hit(e) { dmg(h, e, zcShock(h, lv), 'magic', { skill: true }); skfx(h, 'zephyrus2z', e.x, e.y, { tid: e.id }); } });
+          });
+          h.leap.h = ZC_HIGH; skfx(h, 'zephyrus2a', h.leap.x1, h.leap.y1, { r: ZC_R, x0, y0, t: ZC_FLY });
+        } },
+    ],
+  },
 };
 /* passives: small hooks the sim calls (basic, cast, hit, hurt, dmgMul, takedown, healMul, healed; tick: every step he is alive) */
 const PASSIVES = {
@@ -1273,6 +1353,11 @@ const PASSIVES = {
     basic(h, t, ctx) { if (h.sk[0] > 0 && (h.pv.nd | 0) < NEEDLE_MAX) h.pv.nd = (h.pv.nd | 0) + 1; if (t.kind === 'hero') ctx.after = tgt => sapHit(h, tgt); },
     tick(h, dt) { senkaTick(h, dt); },
     takedown(h) { if (hasBuff(h, 'sap') && (h.pv.kept | 0) < SAP_KEEP_MAX) { h.pv.kept = (h.pv.kept | 0) + 1; fx('sapKeep', h.x, h.y, { id: h.id, n: h.pv.kept }); } } },
+  zephyrus: { name: 'Aero-Charge', ic: 'aero', c: '#9ff3e6', stacks: AERO_MAX,
+    desc: `Each of his basic attacks that lands on an enemy, and each cast of a skill of his that hurts one, adds an Aero-Charge, up to ${AERO_MAX}. At ${AERO_MAX} his next basic attack spends them on a gale: every enemy in front of him takes 40 (+10 per level, +40% Attack) damage and is pushed back a little.`,
+    basic(h, t, ctx) { const full = (h.pv.n | 0) >= AERO_MAX; if (full) ctx.big = true; ctx.after = tgt => { if (full) { h.pv.n = 0; aeroGale(h, tgt); } else aeroAdd(h); }; },
+    hit(h) { aeroHit(h); },
+    tick(h) { skyTick(h); } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -1448,13 +1533,20 @@ const SKINS = {
     { name: 'Lunar Moth', look: { body: '#2f4a46', trim: '#e8f4d8', hair: '#f4f8ee', glow: '#b6f0a8', wing: '#8fcf9a', wing2: '#e9f7c9', spot: '#f5c6e0', thread: '#f0ffe8', needle: '#e9fff2', pants: '#1f3331', boot: '#13201f', acc: '#f5c6e0', sash: '#5fb08a' },
       sk: ['#b6f0a8', '#f0fff0', '#8fe0c0'], parts: ['gem'], aura: '#b6f0a8' },
   ],
+  zephyrus: [
+    { name: 'Tempest Vanguard' },
+    { name: 'Sirocco Vanguard', look: { body: '#4a3529', trim: '#e9a23b', skin: '#e9d3a8', hair: '#d9482b', glow: '#ffb45a', teal: '#b5482a', cloth: '#8a2f1c', wing: '#cfa066', wing2: '#5a3320', beak: '#2b2420', eye: '#ffe08a', blade: '#ffdfae', shaft: '#3a241c', pants: '#2a1c18', boot: '#5a4234', acc: '#e9a23b' },
+      sk: ['#ffc070', '#ffe2b0', '#ff8a3a'], aura: '#ffb45a' },
+    { name: 'Nightgale Vanguard', look: { body: '#2c3458', trim: '#c9d2e6', skin: '#414a78', hair: '#b08cff', glow: '#b9a6ff', teal: '#5a4aa8', cloth: '#3a2f78', wing: '#4d5890', wing2: '#1c2140', beak: '#c9d2e6', eye: '#e6deff', blade: '#e4dcff', shaft: '#1a1e36', pants: '#171a30', boot: '#3b4468', acc: '#c9d2e6' },
+      sk: ['#c4b4ff', '#e6deff', '#8f7bff'], aura: '#b9a6ff' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
 function skinColor(key, skin, i) { const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'] };
+  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k of HERO_KEYS) {
   const d = HEROES[k]; d.key = k; d.base = d.base || CLASS_BASE[d.cls]; d.build = d.build || BUILDS[d.cls]; d.pos = POS_OF[d.cls];       // (build: a hero's own, where the class's would not suit: Odile's is all speed of hand)
