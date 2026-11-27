@@ -453,16 +453,21 @@ const anHeal = lv => L(lv, 62, 24);       // a second, before what her wounds ad
 const KEEN_AD = 0.22, keenBase = lv => L(lv, 22, 9);
 const keenDmg = (h, lv) => keenBase(lv) + KEEN_AD * Math.max(0, h.ad - (h.def.base.ad + h.def.base.adG * (h.level - 1)));       // (+22% of the Attack she has beyond her own)
 const qsMs = lv => L(lv, 0.3, 0.08), qsAs = lv => L(lv, 35, 20);
-/* ---- Senka (KIT_V 28) ----
-   NEEDLE: Needlework, and the needles she gathers for it (NEEDLE_GAP: how long after the one before it each needle of a throw
-   leaves her hand). DUSK: what being unseen does for her. SAP: what her blows take from a hero.
-   TETHER: Silk Tether, the leap (RANGE, SPEED, CATCH: how near a hero she has to pass to come down on him) and the thread (R: its
+/* ---- Senka (KIT_V 28; as of KIT_V 29 a man, his needles a fan and his tether with a second leap) ----
+   NEEDLE: Needlework, and the needles he gathers for it. Until kit 29 they went down one line, each leaving his hand NEEDLE_GAP
+   after the one before it; since then they leave together (NEEDLE_FLICK apart, for the eye) as a fan: the first where he
+   aims and the rest to either side of it by turns (NEEDLE_SLOT: which place in the fan each takes, NEEDLE_FAN of an angle
+   from one place to the next), and hit harder (needleBase, needleAd). DUSK: what being unseen does for him. SAP: what his blows take from
+   a hero. TETHER_N: how many leaps Silk Tether keeps ready as of kit 29, TETHER_GAP: the wait from one to the next.
+   TETHER: Silk Tether, the leap (RANGE, SPEED, CATCH: how near a hero he has to pass to come down on him) and the thread (R: its
    length; SNAP: carried further than this beyond it in one go, it is left behind). NIGHT: Snuff the Lamps. */
 const NEEDLE_MAX = 5, NEEDLE_REST = 1.5, NEEDLE_RANGE = 780, NEEDLE_W = 70, NEEDLE_SPEED = 2100, NEEDLE_GAP = 0.045, NEEDLE_PVE = 0.7, NEEDLE_AD = 0.3,
+  NEEDLE_FAN = 0.14, NEEDLE_SLOT = [0, 1, -1, 2, -2], NEEDLE_FLICK = 0.012, NEEDLE_AD29 = 0.45, TETHER_N = 2, TETHER_GAP = 0.8,
   DUSK_AFTER = 2, DUSK_REGEN = 0.02, DUSK_MS = 1.12, SAP_AS = 5, SAP_MAX = 8, SAP_T = 7, SAP_KEEP = 2, SAP_KEEP_MAX = 10,
   TETHER_RANGE = 620, TETHER_SPEED = 1500, TETHER_CATCH = 58, TETHER_R = 380, TETHER_SNAP = 700, TETHER_AD = 0.65,
   NIGHT_T = 4, NIGHT_R = 340;
-const needleBase = lv => L(lv, 76, 16), needleDmg = (h, lv) => needleBase(lv) + NEEDLE_AD * h.ad;       // each needle
+const needleBase = (lv, kit) => kit < 29 ? L(lv, 76, 16) : L(lv, 95, 21), needleAd = kit => kit < 29 ? NEEDLE_AD : NEEDLE_AD29, needleDmg = (h, lv, kit) => needleBase(lv, kit) + needleAd(kit) * h.ad;       // each needle (kit: the match's; none given, today's)
+function needlesAt(n, d, r) { let k = 0; for (let i = 0; i < n; i++) if (d * fsin(Math.abs(NEEDLE_SLOT[i]) * NEEDLE_FAN) <= NEEDLE_W / 2 + r * 0.6) k++; return k; }       // of n needles thrown as a fan at something of radius r that is d away, where he aimed: how many pass through it
 const tetherBase = lv => L(lv, 120, 36), tetherDmg = (h, lv) => tetherBase(lv) + TETHER_AD * h.ad, tetherT = lv => L(lv, 2.25, 0.2);
 const nightMs = lv => L(lv, 0.3, 0.05), nightAs = lv => L(lv, 30, 15);
 const HEROES = {
@@ -1159,30 +1164,31 @@ const HEROES = {
     ],
   },
   senka: {
-    /* a seamstress of the unlit hours, moth-winged, with a bodkin as long as her forearm and a cuff of needles. Needlework
-       throws the needles she has gathered (h.pv.nd: needleVolley). Silk Tether is a leap that ties the first hero she comes down
-       on to the spot (h.pv.jump while she is in the air: tetherSeek; the thread: u.tie, tether, tieStep). Snuff the Lamps is night
-       for the other side (G.night: nightFall, tickVision, nightFar) and speed for her. Her passive is two things: unseen she
-       mends, is quick and gathers needles (h.pv.dusk: senkaTick), and her blows take a hero's quickness for her own (sapHit).
+    /* a tailor of the unlit hours, as much a moth as a man (a seamstress until Version 36), with a bodkin as long as his forearm.
+       Needlework throws the needles he has gathered, as a fan (h.pv.nd: needleVolley). Silk Tether is a leap that ties the first
+       hero he comes down on to the spot, and he keeps two of them ready (h.pv.jump while he is in the air: tetherSeek; the thread:
+       u.tie, tether, tieStep; the two: charges, h.chg). Snuff the Lamps is night for the other side (G.night: nightFall,
+       tickVision, nightFar) and speed for him. His passive is two things: unseen he mends, is quick and gathers needles
+       (h.pv.dusk: senkaTick), and his blows take a hero's quickness for his own (sapHit).
        Two roles, both an assassin's: the jungle, or the bottom lane beside the carry (player: the second is a player's to choose;
-       a side of bots does not put her there, having no tank or support to spare for it). */
+       a side of bots does not put him there, having no tank or support to spare for it). */
     name: 'Senka', title: 'Nightsilk Moth', cls: 'Assassin', spell: 'execute', melee: true, rate: [2, 9, 6, 7], needle: true,
     roles: [{ cls: 'Assassin', pos: 'jungle', as: 'Jungler', does: 'Clears the camps unseen, then comes out of the dark at whoever is alone.' }, { cls: 'Assassin', pos: 'roam', as: 'Roamer', player: true, does: 'Goes down the bottom lane with the carry, ties down whoever steps forward and follows the fights.' }],
     base: Object.assign({}, CLASS_BASE.Assassin, { hp: 2300, hpG: 158, armor: 17, armorG: 2.8, ms: 272 }),
     look: { body: '#3b3350', trim: '#cfc3a0', skin: '#dcbba2', hair: '#ebe5d6', hat: 'none', weapon: 'bodkin', cape: null, glow: '#c9b6ff', wing: '#6a5a86', wing2: '#d6c79a', spot: '#ffb347', thread: '#f4ecd6', needle: '#e6e9f2', pants: '#2a2438', boot: '#1c1826', acc: '#ffb347', sash: '#8f7fe0' },
     skills: [
       { name: 'Needlework', ic: 'needles', c: '#d9c8ff', max: 6, cd: [5, 3.5], cost: [35, 55], range: NEEDLE_RANGE, cast: 'dir',
-        ind: { t: 'line', w: NEEDLE_W }, ai: { t: 'line', speed: NEEDLE_SPEED, wave: true, ok: (h, t) => needleOk(h, t) },
-        desc: lv => `She carries up to ${NEEDLE_MAX} needles: one for every basic attack that lands, and one every ${NEEDLE_REST}s while she is unseen. Throw all she has down a line, each straight through everything in its way: ${needleBase(lv)} (+${Math.round(NEEDLE_AD * 100)}% Attack) damage a needle, ${Math.round(NEEDLE_PVE * 100)}% of that to minions and monsters. It cannot be cast with none: the number on its button is how many she has.`,
+        ind: { t: 'cone', a: NEEDLE_FAN * 2 + 0.06 }, ai: { t: 'line', speed: NEEDLE_SPEED, wave: true, ok: (h, t) => needleOk(h, t) },
+        desc: lv => `He carries up to ${NEEDLE_MAX} needles: one for every basic attack that lands, and one every ${NEEDLE_REST}s while he is unseen. Throw all he has at once, spread like a fan (the first where he aims, the rest to either side of it), each straight through everything in its way: ${needleBase(lv)} (+${Math.round(needleAd() * 100)}% Attack) damage a needle, ${Math.round(NEEDLE_PVE * 100)}% of that to minions and monsters. Up close every needle goes through the same enemy; from far off only one does. It cannot be cast with none: the number on its button is how many he has.`,
         needs(h) { return (h.pv.nd | 0) > 0; }, needsHint: 'No needles yet',
         fn(h, lv, tx, ty, ang) { return needleVolley(h, lv, ang); } },
-      { name: 'Silk Tether', ic: 'tether', c: '#f4ecd6', max: 6, cd: [14, 10], cost: [60, 85], range: TETHER_RANGE, cast: 'dir', noRoot: true,
+      { name: 'Silk Tether', ic: 'tether', c: '#f4ecd6', max: 6, cd: [14, 10], cost: [60, 85], range: TETHER_RANGE, cast: 'dir', noRoot: true, charges: TETHER_N, chKit: 29, gap: TETHER_GAP,       // (charges: how many casts it keeps ready, as of the kit chKit; gap: seconds from one to the next)
         ind: { t: 'line', w: 110 }, ai: { t: 'gap', esc: true, pin: true },
-        desc: lv => `Leap up to ${TETHER_RANGE} that way, walls or no walls. The first enemy hero she comes down on takes ${tetherBase(lv)} (+${Math.round(TETHER_AD * 100)}% Attack) damage and is stitched to the spot for ${tetherT(lv).toFixed(2)}s: he can still fight and move, but no step, dash, leap, flicker or pull takes him further than ${TETHER_R} from it.`,
+        desc: lv => `Leap up to ${TETHER_RANGE} that way, walls or no walls. The first enemy hero he comes down on takes ${tetherBase(lv)} (+${Math.round(TETHER_AD * 100)}% Attack) damage and is stitched to the spot for ${tetherT(lv).toFixed(2)}s: that hero can still fight and move, but no step, dash, leap, flicker or pull takes them further than ${TETHER_R} from it. He keeps ${TETHER_N} leaps ready: each one spent comes back by itself after the cooldown, and one can follow another after ${TETHER_GAP}s; a hero who is on his thread already does not stop the next leap. The number on its button is how many he has.`,
         fn(h, lv, tx, ty, ang) { tetherLeap(h, lv, ang); } },
       { name: 'Snuff the Lamps', ic: 'snuff', c: '#8f7fe0', max: 3, cd: [60, 48], cost: [100, 140], range: 0, cast: 'self', ult: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'buff', ult: true },
-        desc: lv => `Night falls on the other side for ${NIGHT_T}s, wherever they are. Each enemy hero sees only what is within ${NIGHT_R} of himself, his own side included, and what he cannot see he cannot aim at. Their minions and turrets fight on. For as long she moves ${Math.round(nightMs(lv) * 100)}% faster and attacks ${nightAs(lv)}% faster, and her needles are filled at once.`,
+        desc: lv => `Night falls on the other side for ${NIGHT_T}s, wherever they are. Each enemy hero sees only what is within ${NIGHT_R} of himself, his own side included, and what he cannot see he cannot aim at. Their minions and turrets fight on. For as long Senka moves ${Math.round(nightMs(lv) * 100)}% faster and attacks ${nightAs(lv)}% faster, and his needles are filled at once.`,
         fn(h, lv) { nightFall(h, lv); } },
     ],
   },
@@ -1262,8 +1268,8 @@ const PASSIVES = {
       for (let i = 0; i < 2; i++) h.cds[i] *= 1 - QS_CUT;
       const b = hasBuff(h, 'quick'); if (b) { b.t += QS_MORE; fx('quickMore', h.x, h.y, { id: h.id, v: QS_MORE }); }
     } },
-  senka: { name: 'Dusk Thief', ic: 'moth', c: '#c9b6ff', dusk: true,       // (dusk: h.pv.dusk is shown, as a badge on her portrait)
-    desc: `Unseen: while no enemy sees her and nothing has hurt her for ${DUSK_AFTER}s, she mends ${DUSK_REGEN * 100}% of her max health a second and moves ${Math.round((DUSK_MS - 1) * 100)}% faster. Thief: each of her basic attacks on an enemy hero takes ${SAP_AS}% attack speed from him for ${SAP_T}s and gives it to her, up to ${SAP_AS * SAP_MAX}%. A kill or an assist while she holds any: ${SAP_KEEP}% is hers for the rest of the match, up to ${SAP_KEEP * SAP_KEEP_MAX}%.`,
+  senka: { name: 'Dusk Thief', ic: 'moth', c: '#c9b6ff', dusk: true,       // (dusk: h.pv.dusk is shown, as a badge on his portrait)
+    desc: `Unseen: while no enemy sees him and nothing has hurt him for ${DUSK_AFTER}s, he mends ${DUSK_REGEN * 100}% of his max health a second and moves ${Math.round((DUSK_MS - 1) * 100)}% faster. Thief: each of his basic attacks on an enemy hero takes ${SAP_AS}% attack speed from that hero for ${SAP_T}s and gives it to him, up to ${SAP_AS * SAP_MAX}%. A kill or an assist while he holds any: ${SAP_KEEP}% is his for the rest of the match, up to ${SAP_KEEP * SAP_KEEP_MAX}%.`,
     basic(h, t, ctx) { if (h.sk[0] > 0 && (h.pv.nd | 0) < NEEDLE_MAX) h.pv.nd = (h.pv.nd | 0) + 1; if (t.kind === 'hero') ctx.after = tgt => sapHit(h, tgt); },
     tick(h, dt) { senkaTick(h, dt); },
     takedown(h) { if (hasBuff(h, 'sap') && (h.pv.kept | 0) < SAP_KEEP_MAX) { h.pv.kept = (h.pv.kept | 0) + 1; fx('sapKeep', h.x, h.y, { id: h.id, n: h.pv.kept }); } } },
@@ -1437,7 +1443,7 @@ const SKINS = {
   ],
   senka: [
     { name: 'Nightsilk Moth' },
-    { name: 'Emberwing Moth', look: { body: '#4a2a26', trim: '#f0c27a', hair: '#2b1a16', glow: '#ff9a5a', wing: '#8a3a26', wing2: '#f2c078', spot: '#ffe9a0', thread: '#ffe0b0', needle: '#ffd9a0', pants: '#2e1c1a', boot: '#1c1110', acc: '#ffe9a0', sash: '#d9602e' },
+    { name: 'Emberwing Moth', look: { body: '#4a2a26', trim: '#f0c27a', hair: '#7a3f2a', face: '#160c0a', glow: '#ff9a5a', wing: '#8a3a26', wing2: '#f2c078', spot: '#ffe9a0', thread: '#ffe0b0', needle: '#ffd9a0', pants: '#2e1c1a', boot: '#1c1110', acc: '#ffe9a0', sash: '#d9602e' },
       sk: ['#ffb070', '#ffe6c0', '#ff7a4a'], aura: '#ff9a5a' },
     { name: 'Lunar Moth', look: { body: '#2f4a46', trim: '#e8f4d8', hair: '#f4f8ee', glow: '#b6f0a8', wing: '#8fcf9a', wing2: '#e9f7c9', spot: '#f5c6e0', thread: '#f0ffe8', needle: '#e9fff2', pants: '#1f3331', boot: '#13201f', acc: '#f5c6e0', sash: '#5fb08a' },
       sk: ['#b6f0a8', '#f0fff0', '#8fe0c0'], parts: ['gem'], aura: '#b6f0a8' },

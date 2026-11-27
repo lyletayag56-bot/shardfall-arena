@@ -136,7 +136,7 @@ function makeHero(key, team, x, y, skin) {
   const def = HEROES[key];
   const h = newUnit('hero', team, x, y, {
     def, key, name: def.name, skin: skin | 0, look: heroLook(key, skin), castN: 0, castI: 0, r: 36, level: 1, xp: 0, gold: 300, goldEarned: 300, items: [], itemStats: {},
-    sk: [0, 0, def.freeUlt ? 1 : 0], cds: [0, 0, 0], form: 0, sp: 1, spell: def.spell, spellCd: 0, mp: 1, maxMp: 1, ap: 0,
+    sk: [0, 0, def.freeUlt ? 1 : 0], cds: [0, 0, 0], chg: [0, 0, 0], chT: [0, 0, 0], form: 0, sp: 1, spell: def.spell, spellCd: 0, mp: 1, maxMp: 1, ap: 0,
     kills: 0, deaths: 0, assists: 0, streak: 0, multi: 0, lastKillT: -99, dmgLog: {},
     stats: { dmgHero: 0, dmgTurret: 0, taken: 0, heal: 0, cs: 0, plate: 0 }, plateAcc: 0,
     respawnT: 0, recallT: 0, dash: null, leap: null, disp: null, castLock: 0, castAnim: 0, z: 0,
@@ -190,6 +190,12 @@ function recalc(h) {
   if (h.hp > h.maxHp) h.hp = h.maxHp; if (h.mp > h.maxMp) h.mp = h.maxMp;
 }
 function skillCd(s, lv) { return s.max > 1 ? lerp(s.cd[0], s.cd[1], (lv - 1) / (s.max - 1)) : s.cd[0]; }
+/* A skill that keeps more than one cast ready (charges, as of the kit chKit: Senka's Silk Tether, two since kit 29). h.chg[i]: how
+   many of them are spent; h.chT[i]: how long until the next one is back (they come back one at a time, each after the skill's
+   cooldown). h.cds[i] stays what every asker of it takes it for, the time until the skill can be cast: the gap after a cast
+   that left another ready, or the wait for one to come back. */
+function chargesOf(s) { return s.charges > 1 && G.kit >= (s.chKit || 0) ? s.charges : 0; }
+function chargesLeft(h, i) { const n = chargesOf(skDef(h, i)); return n ? n - h.chg[i] : -1; }       // (-1: not a skill of that kind)
 function skillCost(s, lv) { return Math.round(s.max > 1 ? lerp(s.cost[0], s.cost[1], (lv - 1) / (s.max - 1)) : s.cost[0]); }
 /* A hero with two forms keeps a second set of skills in `alt`; whichever form he is in decides what a slot casts. */
 function skDef(h, i) { const s = h.def.skills[i]; return h.form && s.alt ? s.alt : s; }
@@ -987,13 +993,13 @@ function twinStrike(h) {
    out himself, which is all he can aim at). Its minions and turrets fight on as ever (e.visW: what the side would see by day). */
 function needleVolley(h, lv, ang) {
   const n = h.pv.nd | 0; if (n < 1) return false;
-  h.pv.nd = 0; h.pv.ndT = G.t + NEEDLE_REST; const a = needleDmg(h, lv);
-  for (let i = 0; i < n; i++) {
-    const p = lineProj(h, ang, { speed: NEEDLE_SPEED, range: NEEDLE_RANGE, w: NEEDLE_W, pierce: true, look: 'needle', c: '#d9c8ff', ci: 0, quiet: i > 1,
+  h.pv.nd = 0; h.pv.ndT = G.t + NEEDLE_REST; const a = needleDmg(h, lv, G.kit), fan = G.kit >= 29 ? NEEDLE_FAN : 0;
+  for (let i = 0; i < n; i++) {       // (until kit 29: one line, one after another. Since: a fan, all but together, the first of them down the middle)
+    const p = lineProj(h, fan ? ang + NEEDLE_SLOT[i] * fan : ang, { speed: NEEDLE_SPEED, range: NEEDLE_RANGE, w: NEEDLE_W, pierce: true, look: 'needle', c: '#d9c8ff', ci: 0, quiet: fan ? false : i > 1,
       hit(e) { dmg(h, e, e.kind === 'hero' ? a : a * NEEDLE_PVE, 'phys', { skill: true }); } });
-    p.wait = i * NEEDLE_GAP; p.nk = i; p.nn = n;       // (nk of nn: which needle of how many, for the eye)
+    p.wait = i * (fan ? NEEDLE_FLICK : NEEDLE_GAP); p.nk = i; p.nn = n; if (fan) p.fan = 1;       // (nk of nn: which needle of how many, for the eye)
   }
-  skfx(h, 'senka0', h.x, h.y, { ang, cnt: n });
+  skfx(h, 'senka0', h.x, h.y, { ang, cnt: n, fan });
 }
 function sapHit(h, t) {       // a basic attack of hers on a hero: a little of his quickness is hers for a while
   if (h.dead || t.dead || t.kind !== 'hero' || t.team === h.team) return;
@@ -1022,7 +1028,7 @@ function tetherLeap(h, lv, ang) {
 }
 function tetherSeek(h) {       // in the air: has she come down on somebody? (asked every step of the leap, before she is moved)
   const J = h.pv.jump; let e = null, bd = 1e9;
-  for (const q of G.heroes) { if (q.team === h.team || q.dead || q.locked || q.away === true) continue; const d = hyp(q.x - h.x, q.y - h.y) - q.r; if (d <= TETHER_CATCH && d < bd) { bd = d; e = q; } }
+  for (const q of G.heroes) { if (q.team === h.team || q.dead || q.locked || q.away === true || (G.kit >= 29 && q.tie && q.tie.by === h.id && q.tie.until > G.t)) continue; const d = hyp(q.x - h.x, q.y - h.y) - q.r; if (d <= TETHER_CATCH && d < bd) { bd = d; e = q; } }       // (as of kit 29, with two leaps to make: not one who is on his thread already. He goes over that one)
   if (!e) return;
   h.pv.jump = null; h.leap = null; h.z = 0;
   if (!walkable(h.x, h.y)) { const p = clampWalk(e.x, e.y, h.x, h.y); h.x = p.x; h.y = p.y; }       // (over a wall when she met him: she comes down on his side of it)
@@ -1300,6 +1306,7 @@ function castSkill(h, i, tx, ty) {
   const re = sp ? null : recastOf(h, i), s = stageDef(s0, re);
   if (!re && !sp && chainHold(h, i)) return false;       // between two presses of a chain: not yet
   if (!re && (sp ? h.spellCd : h.cds[i]) > 0) return false;
+  const cm = sp || re ? 0 : chargesOf(s0); if (cm && h.chg[i] >= cm) return false;
   const cost = sp || re ? 0 : skillCost(s0, lv); if (h.mp < cost) return false;
   if (s.noRoot && h.rootT > 0) return false;
   let dx = tx - h.x, dy = ty - h.y, d = hyp(dx, dy);
@@ -1310,7 +1317,8 @@ function castSkill(h, i, tx, ty) {
   if (h.tp && !sp) tpStop(h, true);
   if (h.med && !(i === 1 && (re || !sp))) anEnd(h);       // (anything but Anneal itself, which is how she got there, and Rise, which is how she gets up)
   h.mp -= cost; if (h.camo && !s.hush) camoOff(h);       // (whatever she casts from under her cape, but the cape itself, brings her out from under it)
-  if (re) { if (h.re[i] === re) h.re[i] = null; } else if (sp) h.spellCd = s.cd; else h.cds[i] = s0.cdNow != null ? s0.cdNow : skillCd(s0, lv) * (1 - h.cdr);
+  if (re) { if (h.re[i] === re) h.re[i] = null; } else if (sp) h.spellCd = s.cd; else if (cm) { if (!(h.chg[i] > 0)) h.chT[i] = skillCd(s0, lv) * (1 - h.cdr); h.chg[i]++; h.cds[i] = h.chg[i] >= cm ? h.chT[i] : s0.gap || 0.5; }       // (one of several kept ready: the first of them spent starts the wait for it; the last leaves only that wait)
+  else h.cds[i] = s0.cdNow != null ? s0.cdNow : skillCd(s0, lv) * (1 - h.cdr);
   if (s.quiet) return true;       // (a choice made, not a cast: nothing of hers moves, and nothing of it is seen or heard but what its own effect shows)
   if (s.cast !== 'self') h.face = ang;
   if (!re && !sp) h.castT[i] = G.t;
@@ -1381,7 +1389,7 @@ function autoSkills(h) { let g = 0; while (h.sp > 0 && g++ < 40) { if (canLevel(
 /* set a hero's level outright. auto: spend the skill points at once (ultimate first, the other two evenly); otherwise they are handed back to place by hand */
 function pracLevel(h, lv, auto) {
   if (h.form && h.def.forms.beast) beastOff(h, true);
-  h.level = clamp(lv | 0, 1, 15); h.xp = 0; h.sk = baseSk(h); h.sp = h.level; h.form = 0; h.cds = [0, 0, 0]; h.re = [null, null, null];
+  h.level = clamp(lv | 0, 1, 15); h.xp = 0; h.sk = baseSk(h); h.sp = h.level; h.form = 0; h.cds = [0, 0, 0]; h.chg = [0, 0, 0]; h.chT = [0, 0, 0]; h.re = [null, null, null];
   if (auto) autoSkills(h);
   recalc(h); h.hp = h.maxHp; h.mp = h.maxMp;
 }
@@ -1408,11 +1416,11 @@ function pracClear() {       // every enemy hero leaves the map, and every frien
 }
 function pracWaves(on) { G.practice.waves = !!on; G.waveT = on ? 2 : 1e9; if (!on) for (const u of G.units) if (u.kind === 'minion') u.dead = true; }
 function pracCamps() { for (const c of G.camps) if (!c.units.length) c.respT = 0; }
-function pracRefresh(h) { h.cds = [0, 0, 0]; h.spellCd = 0; h.healCd = 0; h.actCd = 0; h.actN = 0; h.hp = h.maxHp; h.mp = h.maxMp; h.stunT = h.rootT = 0; h.tauntT = 0; h.tauntBy = null; }
+function pracRefresh(h) { h.cds = [0, 0, 0]; h.chg = [0, 0, 0]; h.chT = [0, 0, 0]; h.spellCd = 0; h.healCd = 0; h.actCd = 0; h.actN = 0; h.hp = h.maxHp; h.mp = h.maxMp; h.stunT = h.rootT = 0; h.tauntT = 0; h.tauntBy = null; }
 function pracGo(h, x, y) { const p = nearestWalkable(x, y); h.x = p.x; h.y = p.y; h.dash = h.leap = h.disp = h.air = null; h.z = 0; h.recallT = 0; h.atkTarget = null; h.vx = h.vy = 0; }
 function tickHero(h, dt) {
   if (G.practice) {
-    if (h.isPlayer && G.practice.free && !h.dead) { h.cds[0] = h.cds[1] = h.cds[2] = 0; h.spellCd = 0; h.healCd = 0; h.actCd = 0; h.actN = 0; h.mp = h.maxMp; }
+    if (h.isPlayer && G.practice.free && !h.dead) { h.cds[0] = h.cds[1] = h.cds[2] = 0; h.chg[0] = h.chg[1] = h.chg[2] = 0; h.spellCd = 0; h.healCd = 0; h.actCd = 0; h.actN = 0; h.mp = h.maxMp; }
     if (h.friend) {       // (whatever has mended or hurt it shows as a jump in its health: three seconds after the last of those it goes back to half)
       const half = h.maxHp * 0.5; if (Math.abs(h.hp - h.hpWas) > h.maxHp * 0.004 || G.t - h.lastDmgT < 0.1) h.quietT = G.t + 3;
       if (G.t >= h.quietT && h.hp !== half) { const d = h.maxHp * dt * 0.8; h.hp = h.hp > half ? Math.max(half, h.hp - d) : Math.min(half, h.hp + d); }
@@ -1420,6 +1428,7 @@ function tickHero(h, dt) {
     } else if (h.dummy && G.t - h.lastDmgT > 3 && h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + h.maxHp * dt * 1.5);
   }
   for (let i = 0; i < 3; i++) if (h.cds[i] > 0 && !chainHold(h, i) && !(i === 0 && h.camo)) h.cds[i] -= dt;       // cooldowns never stop (a fallen hero comes back with its skills as rested as the wait allowed), except that a chain's only starts once the chain is over
+  for (let i = 0; i < 3; i++) if (h.chg[i] > 0) { h.chT[i] -= dt; if (h.chT[i] <= 0) { h.chg[i]--; if (h.chg[i] > 0) h.chT[i] += skillCd(skDef(h, i), h.sk[i]) * (1 - h.cdr); else h.chT[i] = 0; } }       // a cast that was spent comes back; the next one's wait starts then
   if (h.spellCd > 0) h.spellCd -= dt; if (h.healCd > 0) h.healCd -= dt; if (h.actCd > 0) h.actCd -= dt;
   if (h.dead) {
     h.respawnT -= dt;
@@ -1665,11 +1674,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 28, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 29, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and the two after it, whose recordings say which state of the skills they were played by
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Versions 33 to 35, kit 28)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }

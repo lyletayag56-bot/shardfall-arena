@@ -791,9 +791,9 @@ const SKFX = {
     smoke(mx, 0.3, mz, 10, '#8a8f96', 0.9, 0.9, 0.9); sparks(mx, 0.6, mz, 18, c, 5, 0.18, 0.5, 1.2, 5); debris(mx, 0.3, mz, 10, '#7a5c3a', 3.2, 0.2, 0.7); streak3(x, z, mx, mz, 0.12, 0.14, '#ffe9b0', 0.9, 0.9); FX.shake = Math.max(FX.shake, 0.16); },
   sorrel1h(e, x, z, c) { flash3(x, 1.0, z, 1.6, 0.18, c); sparks(x, 1.0, z, 7, '#ffe2b0', 3.4, 0.13, 0.35, 1); smoke(x, 0.2, z, 3, '#d8cfb4', 0.4, 0.4, 0.3); },
   /* ---- Odile ---- */
-  senka0(e, x, z, c) {       // her needles leave her hand: a glint there, and a thin stroke of light the way they go
-    const hx = x + Math.cos(e.ang) * 0.45, hz = z + Math.sin(e.ang) * 0.45;
-    glint3(hx, 1.05, hz, 0.7 + 0.12 * (e.cnt || 1), 0.16, '#ffffff'); flash3(hx, 1.05, hz, 0.7, 0.1, c); slash3(x, z, e.ang, 0.2, 1.15, 0.14, c, 1.05, { thin: 1, op: 0.5, edge: 0.6 });
+  senka0(e, x, z, c) {       // his needles leave his hand: a glint there, and a thin stroke of light the way they go: as wide as the fan they make (e.fan: the angle from one to the next; none in a match of before kit 29, where they go down one line)
+    const hx = x + Math.cos(e.ang) * 0.45, hz = z + Math.sin(e.ang) * 0.45, wide = (e.fan || 0) * (e.cnt >= 4 ? 2 : e.cnt >= 2 ? 1 : 0);
+    glint3(hx, 1.05, hz, 0.7 + 0.12 * (e.cnt || 1), 0.16, '#ffffff'); flash3(hx, 1.05, hz, 0.7 + wide, 0.1, c); slash3(x, z, e.ang, 0.2 + wide, 1.15 + wide * 0.9, 0.14 + wide * 0.12, c, 1.05, { thin: 1, op: 0.5, edge: 0.6 });
   },
   senka1(e, x, z, c) {       // she leaves the ground: dust where she stood, and a thread of silk paid out the way she goes
     ring3(x, z, 0.2, 0.9, 0.3, c, 0.5, true); smoke(x, 0.1, z, 4, '#d8cfb4', 0.3, 0.5, 0.3); beam3(x, 0.9, z, e.x1 * S3, 0.9, e.y1 * S3, 0.022, (e.dur || 0.4) + 0.35, c, 0.5);
@@ -1152,8 +1152,8 @@ function syncProjs(dt) {
       y = lerp(p.tgt.kind === 'minion' ? 0.6 : 0.95, v.y0, clamp(d / v.d0, 0, 1));
       if (v.arc) y += Math.sin(clamp(1 - d / v.d0, 0, 1) * Math.PI) * v.arc;       // a hop, not a straight line
     }
-    const vis = (V.team < 0 || p.team === V.team || nearCam(p.x, p.y, 0)) && !(p.wait > 0); let px = p.x * S3, pz = p.y * S3;       // (wait: a needle of Senka's that has not left her hand yet)
-    if (p.nn) { const o = (p.nk - (p.nn - 1) / 2) * 0.1; px -= Math.sin(p.ang) * o; pz += Math.cos(p.ang) * o; y += p.nk & 1 ? 0.07 : -0.03; }       // her needles fly side by side
+    const vis = (V.team < 0 || p.team === V.team || nearCam(p.x, p.y, 0)) && !(p.wait > 0); let px = p.x * S3, pz = p.y * S3;       // (wait: a needle of Senka's that has not left his hand yet)
+    if (p.nn && !p.fan) { const o = (p.nk - (p.nn - 1) / 2) * 0.1; px -= Math.sin(p.ang) * o; pz += Math.cos(p.ang) * o; y += p.nk & 1 ? 0.07 : -0.03; }       // his needles fly side by side (those of a fan go each its own way)
     v.m.visible = vis; v.m.position.set(px, y, pz); v.m.rotation.y = -p.ang;
     if (v.grow) v.m.scale.setScalar(1 + (p.k || 0) * 1.1);
     if (v.tails) { v.trav = (v.trav || 0) + p.speed * dt * S3; for (const [m, len] of v.tails) { const l = Math.max(0.05, Math.min(len, v.trav)); m.scale.x = l; m.position.x = -l / 2; m._tw.scale.x = l; m._tw.position.x = -l / 2; } }       // a long line of light is paid out from the muzzle: it never reaches back behind whoever fired it

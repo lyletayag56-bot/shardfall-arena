@@ -720,8 +720,14 @@ function aiLongShot(h, t, foes) {
   if (lv && h.cds[0] <= 0 && !h.camo && h.mp >= skillCost(s, lv) + 45 && d <= h.range + LETHAL_RANGE + 40 && rnd() < P.skill) castSkill(h, 0, h.x, h.y);
   return false;
 }
-/* Needlework: a bot throws its needles once it has three, or as many as would finish the hero they are for */
-function needleOk(h, t) { const n = h.pv.nd | 0; return n >= 3 || (n > 0 && !!t && t.kind === 'hero' && t.hp <= n * needleDmg(h, h.sk[0]) * 0.8); }
+/* Needlework: a bot throws its needles once it has three, or as many as would finish the hero they are for. As of kit 29 they are
+   a fan, and what counts is how many of them would pass through him from where the bot stands (needlesAt): at a hero, three
+   that will, or enough to finish him; at anything else three in hand, as before */
+function needleOk(h, t) {
+  const n = h.pv.nd | 0; if (G.kit < 29) return n >= 3 || (n > 0 && !!t && t.kind === 'hero' && t.hp <= n * needleDmg(h, h.sk[0], G.kit) * 0.8);
+  if (n < 1 || !t) return false; if (t.kind !== 'hero') return n >= 3;
+  const k = needlesAt(n, hyp(t.x - h.x, t.y - h.y), t.r); return k >= 3 || (k > 0 && t.hp <= k * needleDmg(h, h.sk[0], G.kit) * 0.8);
+}
 function aiCloak(h) { const s = skDef(h, 0), lv = h.sk[0]; if (lv && s.ai.t === 'camo' && h.cds[0] <= 0 && !h.camo && h.mp >= skillCost(s, lv)) castSkill(h, 0, h.x, h.y); }
 function aiPoke(h, t, foes) {
   const a = h.ai; if (rnd() > a.P.skill * 0.6 || h.mp / h.maxMp < 0.35) return;

@@ -299,9 +299,9 @@ function heroExtras(v, u, t, dt) {
   const rt = u.rootT > 0;
   if (rt || v.rt) { const m = lazyFx(v, 'rt', () => { const q = new THREE.Mesh(FG.ring, fxMat('#a0ebff', 0.85)); q.position.y = 0.06; q.scale.set(0.5, 1, 0.5); return q; }); m.visible = rt; if (rt) m.rotation.y = -t * 3; }
 }
-/* Senka. The needles she has stand in the knot of her hair (nd0..nd4 of her figure: the middle one first, then outward). Unseen
-   (the dusk), her wings breathe (v.dusk: animHero) and a dust falls from them. With the lamps out, the swirl under her feet is in
-   the colour of it (returned) and the dark trails off her. */
+/* Senka. The needles he has stand in the tuft at the back of his head (nd0..nd4 of his figure: the middle one first, then
+   outward). Unseen (the dusk), his wings breathe and his feelers spread (v.dusk: animHero) and a dust falls from them. With the
+   lamps out, the swirl under his feet is in the colour of it (returned) and the dark trails off him. */
 const ND_RANK = [3, 1, 0, 2, 4];
 function senkaExtras(v, u, t, dt, ux, uz) {
   const n = u.sk[0] > 0 ? Math.min(NEEDLE_MAX, u.pv.nd | 0) : 0, B = v.b, c0 = skinColor(u.key, u.skin, 0);
