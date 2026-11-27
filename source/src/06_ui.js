@@ -889,6 +889,7 @@ function tpDraw() {
   g.fillStyle = COL.self; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(me.x * k, me.y * k, 4 * q, 0, TAU); g.fill(); g.stroke();
   const say = hot ? 'Arrive at ' + (hot.kind === 'turret' ? 'this turret' : hot.kind === 'crystal' ? 'your crystal' : 'this minion') : 'Choose one of your turrets, your crystal or a minion'; if (UI.tp.say !== say) { UI.tp.say = say; $('tpSay').textContent = say; }
 }
+const CANCEL_HOLD = 140;       // ms a button of a skill that is not aimed is held before the plate to call it off is shown (a tap is over sooner, and shows nothing)
 function clearInput(soft) {
   tpClose();
   UI.aimKey = -1; UI.sk = null; UI.q = null; V.aim = null; $('cancel').hidden = true; $('cancel').classList.remove('hot'); if (soft) return;
@@ -963,7 +964,7 @@ function bindInput() {
     if (UI.touch) { UI.touch = false; document.body.classList.remove('touch'); }
     UI.keys[k] = true;
     const si = { q: 0, e: 1, r: 2, f: 3 }[k];
-    if (si != null) { if (!skillReady(si)) { if (!queueCast(si, true)) snd('deny'); return; } const s = skillOf(si); if (s.cast === 'self') doCast(si, G.player.x, G.player.y); else if (s.cast === 'map') { if (UI.tp) tpClose(); else tpOpen(); } else UI.aimKey = si; return; }
+    if (si != null) { if (!skillReady(si)) { if (!queueCast(si, true)) snd('deny'); return; } const s = skillOf(si); if (s.cast === 'map') { if (UI.tp) tpClose(); else tpOpen(); } else UI.aimKey = si; return; }       // (a skill that is not aimed is held like the others and goes off when its key is let go: so it too can be called off, by Esc or the right mouse button)
     if (k === '1' || k === '2' || k === '3') { if (act(A_LEVEL, +k - 1)) snd('level'); return; }
     if (k === 'b') { act(A_RECALL); return; }
     if (k === 'g') { doMend(); return; }
@@ -978,7 +979,7 @@ function bindInput() {
     if (k === 'Tab') { UI.boardHold = false; closeModal('board'); return; }
     if (UI.state !== 'play') return;
     const si = { q: 0, e: 1, r: 2, f: 3 }[k];
-    if (si != null && UI.aimKey === si) { UI.aimKey = -1; V.aim = null; const w = s2w(UI.mouse.x, UI.mouse.y); doCast(si, w.x, w.y); }
+    if (si != null && UI.aimKey === si) { UI.aimKey = -1; V.aim = null; const w = skillOf(si).cast === 'self' ? G.player : s2w(UI.mouse.x, UI.mouse.y); doCast(si, w.x, w.y); }
   });
   window.addEventListener('blur', () => { if (UI.state === 'play') clearInput(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && UI.state !== 'menu' && !UI.paused && !UI.ended && !NET.M) openModal('pause'); });       // (a networked match cannot be paused: whoever looks away is waited for a few seconds, then a bot plays on for them)
@@ -1026,7 +1027,7 @@ function bindInput() {
       up(p) { if (UI.atkPtr === p.id) UI.atkPtr = 0; b.classList.remove('on'); },
     });
   });
-  // skills: tap to cast at the nearest target, or drag to aim and let go
+  // skills: tap to cast at the nearest target, or drag to aim and let go; let go on the plate that says so, and nothing is cast
   ['bS0', 'bS1', 'bS2', 'bSp'].forEach((id, i) => {
     const b = $(id);
     press(b, {
@@ -1034,17 +1035,19 @@ function bindInput() {
         setTouch(p); if (UI.sk || UI.paused || UI.ended) return false;
         if (!skillReady(i)) { if (!queueCast(i, false)) snd('deny'); return false; }
         if (skillOf(i).cast === 'map') { if (UI.tp) tpClose(); else tpOpen(); return false; }       // (Teleport: not aimed from the button; the map opens)
-        UI.sk = { id: p.id, i, s: skillOf(i), x0: p.x, y0: p.y, drag: false, ux: 0, uy: 0, k: 0, cancel: false }; b.classList.add('on');
+        UI.sk = { id: p.id, i, s: skillOf(i), x0: p.x, y0: p.y, drag: false, ux: 0, uy: 0, k: 0, cancel: false, t0: performance.now(), shown: false }; b.classList.add('on');
       },
       move(p) {
-        const k = UI.sk; if (!k || k.id !== p.id) return; const dx = p.x - k.x0, dy = p.y - k.y0, d = hyp(dx, dy);
-        if (!k.drag && d > 12 && k.s.cast !== 'self') { k.drag = true; $('cancel').hidden = false; }
-        if (k.drag) { const R = Math.max(46, b.offsetWidth); k.ux = dx / (d || 1); k.uy = dy / (d || 1); k.k = Math.min(1, d / R); const c = lrect($('cancel')); k.cancel = p.x >= c.left - 10 && p.x <= c.right + 10 && p.y >= c.top - 10 && p.y <= c.bottom + 10; $('cancel').classList.toggle('hot', k.cancel); }
+        const k = UI.sk; if (!k || k.id !== p.id) return; const dx = p.x - k.x0, dy = p.y - k.y0, d = hyp(dx, dy), self = k.s.cast === 'self';
+        if (!k.drag && d > 12 && !self) { k.drag = true; $('cancel').hidden = false; }
+        if (self && !k.shown && d > 12) { k.shown = true; $('cancel').hidden = false; }       // (not aimed: nothing is dragged, but the finger has moved, so the place to call it off is shown)
+        if (k.drag) { const R = Math.max(46, b.offsetWidth); k.ux = dx / (d || 1); k.uy = dy / (d || 1); k.k = Math.min(1, d / R); }
+        if (k.drag || k.shown) { const c = lrect($('cancel')); k.cancel = p.x >= c.left - 10 && p.x <= c.right + 10 && p.y >= c.top - 10 && p.y <= c.bottom + 10; $('cancel').classList.toggle('hot', k.cancel); }
       },
       up(p, cancelled) {
         const k = UI.sk; if (!k || k.id !== p.id) return; UI.sk = null; b.classList.remove('on'); $('cancel').hidden = true; $('cancel').classList.remove('hot'); V.aim = null;
-        if (cancelled || !G.player || G.player.dead) return;
-        if (k.drag) { if (!k.cancel) { const t = aimFromDrag(k); doCast(i, t.x, t.y); } } else { const t = autoTarget(i); doCast(i, t.x, t.y); }
+        if (cancelled || !G.player || G.player.dead || k.cancel) return;       // (let go on the plate: called off, whether it was aimed or not)
+        if (k.drag) { const t = aimFromDrag(k); doCast(i, t.x, t.y); } else { const t = autoTarget(i); doCast(i, t.x, t.y); }
       },
     });
     b.addEventListener('mouseenter', () => { if (!UI.touch && UI.state === 'play') showTip(i); }); b.addEventListener('mouseleave', () => { $('tip').hidden = true; });
@@ -1142,8 +1145,8 @@ function readInput() {
     if (N.i >= N.path.length - 1 && hyp(q.x - me.x, q.y - me.y) < 14) UI.nav = null; else { x = q.x - me.x; y = q.y - me.y; }
   }
   const l = hyp(x, y); if (l > 0.01) { I.mx = x / l; I.my = y / l; } else { I.mx = I.my = 0; }
-  if (UI.aimKey >= 0) { if (me.dead || !skillReady(UI.aimKey)) { UI.aimKey = -1; V.aim = null; } else { const w = s2w(UI.mouse.x, UI.mouse.y), s = skillOf(UI.aimKey); let ax = w.x, ay = w.y; if (s.cast === 'point' && s.range) { const d = hyp(ax - me.x, ay - me.y); if (d > s.range) { ax = me.x + (ax - me.x) / d * s.range; ay = me.y + (ay - me.y) / d * s.range; } } V.aim = { s, x: ax, y: ay, cancel: false }; } }
-  else if (UI.sk) { const p = UI.sk; if (p.drag) { const t = aimFromDrag(p); V.aim = { s: p.s, x: t.x, y: t.y, cancel: p.cancel }; } else if (p.s.cast === 'self') V.aim = { s: p.s, x: myX(me), y: myY(me), cancel: false }; else V.aim = null; }
+  if (UI.aimKey >= 0) { if (me.dead || !skillReady(UI.aimKey)) { UI.aimKey = -1; V.aim = null; } else { const w = s2w(UI.mouse.x, UI.mouse.y), s = skillOf(UI.aimKey); let ax = w.x, ay = w.y; if (s.cast === 'point' && s.range) { const d = hyp(ax - me.x, ay - me.y); if (d > s.range) { ax = me.x + (ax - me.x) / d * s.range; ay = me.y + (ay - me.y) / d * s.range; } } if (s.cast === 'self') { ax = myX(me); ay = myY(me); } V.aim = { s, x: ax, y: ay, cancel: false }; } }
+  else if (UI.sk) { const p = UI.sk; if (p.drag) { const t = aimFromDrag(p); V.aim = { s: p.s, x: t.x, y: t.y, cancel: p.cancel }; } else if (p.s.cast === 'self') { V.aim = { s: p.s, x: myX(me), y: myY(me), cancel: p.cancel }; if (!p.shown && performance.now() - p.t0 > CANCEL_HOLD) { p.shown = true; $('cancel').hidden = false; } } else V.aim = null; }       // (held a moment, a skill that is not aimed shows where it can be called off)
   else V.aim = null;
 }
 

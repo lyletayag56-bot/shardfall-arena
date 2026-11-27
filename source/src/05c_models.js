@@ -29,6 +29,48 @@ function glowPart(R, boneName, geo, hex, x, y, z, haloSize) {
   if (haloSize) { const h = halo(hex, haloSize, 0.7); h.position.copy(m.position); R.B[boneName].add(h); }
   return m;
 }
+/* A woman's figure under what she wears: a bone of its own on her chest, and on it two rounded forms that run into one another, of
+   the colour of what she wears there. It is a bone so that it can follow the rest of her a moment late (bustSpring). Each of the
+   nine has her own: o.r: how large, o.x: how far apart (both by her build), o.y, o.z: where on the spine, o.sy, o.sz: how round;
+   o.c2: the colour at the top of the forms; o.k: how freely it moves (1: cloth; less under a heavy coat; hardly at all under
+   armour). What is returned says where things worn over it go, in the bone's own frame: front (the foremost of the forms) and
+   cleft (the hollow between them), and P, the builder of parts on the bone. */
+function bustOn(R, col, o) {
+  o = o || {}; const b = R.b, y = o.y == null ? 0.325 : o.y, z = (o.z == null ? 0.106 : o.z) * b, r = (o.r || 0.115) * b, x = (o.x || (o.r || 0.115) * 0.72) * b, sy = o.sy || 0.86, sz = o.sz || 0.88;
+  const bn = R.nb('bust', 0, y, z, R.B.spine), P = R.P('bust');
+  for (const k of [-1, 1]) P.sph(r, col, { x: k * x, sx: 1.0, sy, sz, c2: o.c2 || shade(col, 0.14), sh: 0.8 }, 10, 7);       // (flattened a little, and the colour of the cloth round them: the shape of what she wears, not something worn on it)
+  bn.userData.k = o.k == null ? 1 : o.k; bn.userData.y0 = y; bn.userData.z0 = z; bn.userData.r = r;
+  return { P, y, z, r, x, front: r * sz, cleft: sz * Math.sqrt(Math.max(0, r * r - x * x)) };
+}
+/* An open neckline: a wedge of skin on her breastbone, its top under her collar and its point down between the forms. */
+function neckV(R, skin, o) {
+  o = o || {}; const w = o.w || 0.082, h = o.h || 0.17;
+  R.P('spine').cone(w, h, skin, { y: o.y == null ? 0.4 : o.y, z: (o.z == null ? 0.152 : o.z) * R.b, rx: Math.PI, sz: 0.2, c2: shade(skin, 0.06), sh: 0.9 }, 4);
+}
+/* It follows her a moment late. A point is hung on her chest by a spring, and what is drawn is how far the point is from where it
+   hangs: up and down mostly, a little to either side and fore and aft, never more than a few hundredths. The point is pushed by
+   how the chest's own speed changes (a step, a stop, a leap, a landing, a blow), not by the speed itself: running straight it
+   keeps its place. (Where the chest is in the world is taken as of the frame before: this frame's is not worked out yet when
+   this runs, and a frame's lag is nothing here.) */
+const BUST_K = 420, BUST_C = 12, BUST_GAIN = 1, BUST_UP = 0.04, BUST_DOWN = 0.045, BUST_SIDE = 0.02;
+const _bw = new THREE.Vector3();
+function bustSpring(v, B, s, dt) {
+  const bn = B.bust, U = bn.userData, e = B.spine.matrixWorld.elements, j = v.bj || (v.bj = { x: 0, y: 0, z: 0, ux: 0, uy: 0, uz: 0, px: 0, py: 0, pz: 0, ax: 0, ay: 0, az: 0, on: 0 });
+  _bw.set(0, U.y0, U.z0).applyMatrix4(B.spine.matrixWorld);
+  const dx = _bw.x - j.px, dy = _bw.y - j.py, dz = _bw.z - j.pz; j.px = _bw.x; j.py = _bw.y; j.pz = _bw.z;
+  if (!j.on || !(dt > 0) || dt > 0.2 || s.dead > 0 || Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 1.2) { j.on = dt > 0 ? 1 : j.on; j.x = j.y = j.z = j.ux = j.uy = j.uz = j.ax = j.ay = j.az = 0; }       // (the first frame, a long pause, a fall, or a step across the map: at rest where she is)
+  else {
+    const ax = dx / dt, ay = dy / dt, az = dz / dt, lim = 7, cl = q => q > lim ? lim : q < -lim ? -lim : q;
+    j.ux -= cl(ax - j.ax); j.uy -= cl(ay - j.ay); j.uz -= cl(az - j.az); j.ax = ax; j.ay = ay; j.az = az;       // the chest's speed changed by so much: the point, which has not felt it yet, is that much behind
+    const n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n;
+    for (let i = 0; i < n; i++) { j.ux += (-BUST_K * j.x - BUST_C * j.ux) * h; j.uy += (-BUST_K * j.y - BUST_C * j.uy) * h; j.uz += (-BUST_K * j.z - BUST_C * j.uz) * h; j.x += j.ux * h; j.y += j.uy * h; j.z += j.uz * h; }
+  }
+  // in her own frame (the spine's axes as they stand in the world; their length is her size)
+  const sc = e[0] * e[0] + e[1] * e[1] + e[2] * e[2] || 1, g = BUST_GAIN * U.k / sc;
+  const lx = clamp((j.x * e[0] + j.y * e[1] + j.z * e[2]) * g, -BUST_SIDE, BUST_SIDE), ly = clamp((j.x * e[4] + j.y * e[5] + j.z * e[6]) * g, -BUST_DOWN, BUST_UP), lz = clamp((j.x * e[8] + j.y * e[9] + j.z * e[10]) * g, -BUST_SIDE, BUST_SIDE);
+  bn.position.set(lx, U.y0 + ly, U.z0 + lz * 0.6); bn.rotation.x = -ly * 2.4; bn.rotation.z = lx * 1.6; bn.scale.set(1 - ly * 0.9, 1 + ly * 1.8, 1 - ly * 0.9);
+  v.bjy = ly; v.bjx = lx;
+}
 function baseBody(R, o) {
   const b = R.b, T = R.P('spine'), Hp = R.P('hips'), Hd = R.P('head');
   const X = R.look || {}, body = o.body, skin = o.skin, pants = X.pants || o.pants || shade(body, -0.45), boot = X.boot || o.boot || '#2b2622';
@@ -117,7 +159,8 @@ const HERO_BUILD = {
     baseBody(R, { body: L.body, trim: L.trim, skin: L.skin, sleeve: L.body, fore: L.skin, glove: '#3a2a2a', pants: '#2c2433', boot: '#3b2c2c' });
     const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
     Hp.cyl(0.19, 0.275, 0.25, L.body, { y: -0.1, sz: 0.82, c2: shade(L.body, 0.12) }, 10).cyl(0.278, 0.282, 0.04, L.trim, { y: -0.22, sz: 0.82 }, 10);
-    T.box(0.11, 0.36, 0.03, L.trim, { y: 0.27, z: 0.153 }).tor(0.105, 0.024, L.trim, { y: 0.5, rx: HP2 }, 5, 10).sph(0.135, L.trim, { x: -0.31, y: 0.51, sy: 0.7 });
+    { const U = bustOn(R, L.body, { r: 0.128, sy: 0.9 }); U.P.box(0.05, 0.16, 0.022, L.trim, { y: -0.03, z: U.cleft + 0.012 }); neckV(R, L.skin); }       // (her tunic open at the neck)
+    T.box(0.11, 0.2, 0.03, L.trim, { y: 0.16, z: 0.153 }).tor(0.105, 0.024, L.trim, { y: 0.5, rx: HP2 }, 5, 10).sph(0.135, L.trim, { x: -0.31, y: 0.51, sy: 0.7 });
     for (const s of ['L', 'R']) R.P('fore' + s).cyl(0.076, 0.07, 0.13, L.trim, { y: -0.17 }, 8);
     hairCap(H, L.hair, Math.PI * 0.57, -0.32);
     H.sph(0.12, L.hair, { x: 0.04, y: 0.475, z: 0.185, sx: 1.9, sy: 0.5, sz: 0.55, rz: 0.12 });
@@ -198,6 +241,7 @@ const HERO_BUILD = {
     const robe = L.body, red = L.sash || L.trim, hc = L.heron || '#8fe6ff', tc = L.tiger || '#ff8a3c', b = R.b, hair = L.hair, ink = '#1b1b22', paper = '#fbfaf5';
     baseBody(R, { body: robe, trim: red, skin: L.skin, sleeve: robe, fore: L.skin, glove: L.skin, pants: L.pants || '#27323a', boot: L.boot || '#1c2228' });
     const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
+    bustOn(R, robe, { r: 0.1, z: 0.098 });       // (a slight figure in a loose robe: its crossed collar lies over it)
     T.box(0.07, 0.42, 0.03, red, { x: 0.05, y: 0.32, z: 0.158 * b, rz: 0.45 }).box(0.07, 0.42, 0.03, shade(robe, -0.14), { x: -0.05, y: 0.32, z: 0.162 * b, rz: -0.45 });       // crossed collar
     Hp.cyl(0.2 * b, 0.31 * b, 0.25, robe, { y: -0.12, sz: 0.86, c2: shade(robe, -0.1) }, 10).cyl(0.205 * b, 0.205 * b, 0.14, red, { y: 0.05, sz: 0.82, c2: shade(red, 0.25) }, 10)
       .box(0.24, 0.13, 0.08, red, { y: 0.07, z: -0.19 * b }).box(0.08, 0.2, 0.05, shade(red, -0.15), { x: 0.07, y: -0.06, z: -0.2 * b, rz: 0.2 }).box(0.08, 0.2, 0.05, shade(red, -0.15), { x: -0.07, y: -0.06, z: -0.2 * b, rz: -0.2 });       // sash, tied in a bow behind
@@ -241,7 +285,8 @@ const HERO_BUILD = {
   lyra(R, L) {
     baseBody(R, { body: L.body, trim: L.trim, skin: L.skin, sleeve: L.body, fore: shade(L.body, 0.12), glove: L.skin, pants: '#2a3a6a', boot: '#3a2f4a', robe: 0.6 });
     const T = R.P('spine'), H = R.P('head');
-    T.tor(0.12, 0.03, L.trim, { y: 0.5, rx: HP2 }, 5, 10).box(0.075, 0.42, 0.03, L.trim, { y: 0.26, z: 0.155 });
+    { const U = bustOn(R, L.body, { r: 0.122 }); U.P.box(0.042, 0.15, 0.022, L.trim, { y: -0.03, z: U.cleft + 0.012 }); neckV(R, L.skin, { w: 0.075 }); }       // (her robe open at the neck, under its collar)
+    T.tor(0.12, 0.03, L.trim, { y: 0.5, rx: HP2 }, 5, 10).box(0.075, 0.22, 0.03, L.trim, { y: 0.15, z: 0.155 });
     for (const s of ['L', 'R']) R.P('fore' + s).cyl(0.07, 0.118, 0.2, L.body, { y: -0.16 }, 8).cyl(0.12, 0.12, 0.035, L.trim, { y: -0.255 }, 8);
     H.sph(0.25, L.hair, { y: 0.16, z: -0.12, sx: 1.08, sy: 1.5, sz: 0.6 });
     for (const k of [-1, 1]) H.sph(0.08, L.hair, { x: k * 0.21, y: 0.2, z: 0.1, sy: 1.8, sz: 0.7 });
@@ -314,6 +359,7 @@ const HERO_BUILD = {
   mira(R, L) {
     baseBody(R, { body: L.body, trim: L.trim, skin: L.skin, sleeve: L.skin, fore: '#5a3a1c', glove: L.skin, pants: '#4a321c', boot: '#3a2a1c' });
     const T = R.P('spine'), H = R.P('head');
+    bustOn(R, L.body, { r: 0.116 }); neckV(R, L.skin, { w: 0.09, h: 0.16 });       // (her tunic cut low at the neck)
     R.P('hips').cyl(0.19, 0.255, 0.19, shade(L.body, -0.15), { y: -0.07, sz: 0.82 }, 10);
     for (const s of ['L', 'R']) R.P('arm' + s).cyl(0.086, 0.086, 0.05, L.trim, { y: -0.11 }, 8);
     T.sph(0.17, '#5a3a1c', { x: 0.31, y: 0.5, sx: 1.1, sy: 0.6, sz: 1.1 }).tor(0.11, 0.022, L.trim, { y: 0.5, rx: HP2 }, 5, 10).cyl(0.072, 0.062, 0.42, '#4a321c', { x: 0.14, y: 0.3, z: -0.21, rz: 0.35 }, 7);
@@ -327,6 +373,7 @@ const HERO_BUILD = {
   sera(R, L) {
     baseBody(R, { body: L.body, trim: L.trim, skin: L.skin, sleeve: L.body, fore: shade(L.body, 0.1), glove: L.skin, pants: '#cfc4a8', boot: '#b89a5a', robe: 0.62 });
     const T = R.P('spine'), H = R.P('head');
+    { const U = bustOn(R, L.body, { r: 0.114 }); U.P.box(0.05, 0.2, 0.022, L.trim, { y: 0, z: U.cleft + 0.012 }); }
     T.box(0.085, 0.44, 0.03, L.trim, { y: 0.27, z: 0.157 }).tor(0.112, 0.03, L.trim, { y: 0.5, rx: HP2 }, 5, 10);
     for (const s of ['L', 'R']) R.P('fore' + s).cyl(0.07, 0.122, 0.2, L.body, { y: -0.16 }, 8).cyl(0.125, 0.125, 0.032, L.trim, { y: -0.255 }, 8);
     hairCap(H, L.hair, Math.PI * 0.57, -0.3); H.sph(0.265, L.hair, { y: 0.1, z: -0.13, sx: 1.12, sy: 1.7, sz: 0.62 });
@@ -344,8 +391,9 @@ const HERO_BUILD = {
     const veil = L.veil || '#fbf5e4', glove = L.glove || '#9a7448', wood = L.wood || '#7a5a38', straw = L.straw, b = R.b, zf = 0.158 * b;
     baseBody(R, { body: L.body, trim: L.trim, skin: L.skin, sleeve: L.body, fore: glove, glove, pants: L.pants, boot: L.boot, robe: 0.58 });
     const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
-    T.box(0.25, 0.3, 0.03, shade(L.body, -0.1), { y: 0.3, z: zf + 0.008, c2: shade(L.body, 0.06) });
-    for (const [x, y] of [[0, 0.37], [-0.052, 0.28], [0.052, 0.28]]) T.cyl(0.05, 0.05, 0.02, L.trim, { x, y, z: zf + 0.026, rx: HP2, ry: HP2 / 3 }, 6);
+    { const U = bustOn(R, L.body, { r: 0.108 }), zb = U.front + 0.004;       // (the bib of her smock hangs from it, the cells of comb sewn on the bib)
+      U.P.box(0.25, 0.3, 0.03, shade(L.body, -0.1), { y: 0.3 - U.y, z: zb, c2: shade(L.body, 0.06) });
+      for (const [x, y] of [[0, 0.37], [-0.052, 0.28], [0.052, 0.28]]) U.P.cyl(0.05, 0.05, 0.02, L.trim, { x, y: y - U.y, z: zb + 0.02, rx: HP2, ry: HP2 / 3 }, 6); }
     T.cyl(0.1, 0.31 * b, 0.17, L.cape, { y: 0.455, sz: 0.82, c2: shade(L.cape, 0.25), sh: 0.8 }, 10).tor(0.105, 0.026, L.trim, { y: 0.535, rx: HP2 }, 5, 10);       // a short mantle over the shoulders
     for (const s of ['L', 'R']) R.P('fore' + s).cyl(0.075, 0.105, 0.13, glove, { y: -0.075 }, 8).cyl(0.108, 0.108, 0.026, shade(glove, -0.25), { y: -0.012 }, 8);       // the cuffs of the gloves
     Hp.box(0.075, 0.26, 0.03, L.trim, { x: 0.15 * b, y: -0.12, z: 0.155 * b, rz: 0.1, c2: shade(L.trim, 0.2) }).box(0.06, 0.2, 0.03, shade(L.trim, -0.15), { x: 0.2 * b, y: -0.1, z: 0.14 * b, rz: 0.24 }).sph(0.045, L.trim, { x: 0.165 * b, y: 0.03, z: 0.165 * b });
@@ -386,7 +434,8 @@ const HERO_BUILD = {
     baseBody(R, { body: L.body, trim: L.trim, skin: L.skin, sleeve: shade(L.body, 0.06), fore: metal, glove: '#3a2a22', pants: L.pants, boot: L.boot });
     const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
     for (let i = 0; i < 3; i++) T.cyl((0.224 - i * 0.012) * b, (0.236 - i * 0.012) * b, 0.075, i % 2 ? shade(L.body, 0.18) : L.body, { y: 0.4 - i * 0.12, sz: 0.76, c2: dark, sh: 0.8 }, 10);       // bands of scale round the chest
-    T.cyl(0.125, 0.125, 0.03, metal, { y: 0.31, z: zf + 0.012, rx: HP2, c2: shade(metal, 0.35) }, 14).sph(0.05, shade(metal, 0.45), { y: 0.31, z: zf + 0.03, sz: 0.5 }, 8, 6).tor(0.125, 0.016, L.trim, { y: 0.31, z: zf + 0.02 }, 4, 14);       // the mirror plate
+    { const U = bustOn(R, L.body, { k: 0.15, r: 0.118, z: 0.122, c2: shade(L.body, 0.2) }), zp = U.front - 0.012, yp = 0.31 - U.y;       // (under scale: it hardly moves; the mirror plate rests on it)
+      U.P.cyl(0.125, 0.125, 0.03, metal, { y: yp, z: zp, rx: HP2, c2: shade(metal, 0.35) }, 14).sph(0.05, shade(metal, 0.45), { y: yp, z: zp + 0.018, sz: 0.5 }, 8, 6).tor(0.125, 0.016, L.trim, { y: yp, z: zp + 0.008 }, 4, 14); }       // the mirror plate
     T.cyl(0.11, 0.135, 0.075, L.trim, { y: 0.53, sz: 0.85 }, 10);
     for (const k of [-1, 1]) { T.sph(0.17, metal, { x: k * 0.36, y: 0.5, sy: 0.6, c2: shade(metal, 0.3), sh: 0.85 }); T.sph(0.15, L.body, { x: k * 0.41, y: 0.42, sy: 0.55, sz: 0.9 }); T.tor(0.152, 0.02, L.trim, { x: k * 0.385, y: 0.455, rx: HP2 }, 4, 12); }
     Hp.cyl(0.2 * b, 0.3 * b, 0.34, L.body, { y: -0.14, sz: 0.84, c2: dark, sh: 0.7 }, 12).cyl(0.305 * b, 0.31 * b, 0.045, L.trim, { y: -0.3, sz: 0.84 }, 12).cyl(0.205 * b, 0.215 * b, 0.07, metal, { y: 0.02, sz: 0.84 }, 12);       // the skirt of scales, and the belt
@@ -412,8 +461,10 @@ const HERO_BUILD = {
     Hp.cyl(0.2 * b, 0.3 * b, 0.4, coat, { y: -0.17, sz: 0.84, c2: dark, sh: 0.7 }, 12).cyl(0.205 * b, 0.212 * b, 0.06, leather, { y: 0.03, sz: 0.84 }, 12).box(0.07, 0.06, 0.03, brass, { y: 0.03, z: 0.18 * b, c2: br2 });
     for (const k of [-1, 1]) Hp.box(0.09, 0.1, 0.06, leather, { x: k * 0.18, y: -0.04, z: 0.08, c2: shade(leather, 0.3) }).box(0.095, 0.025, 0.065, brass, { x: k * 0.18, y: 0.0, z: 0.08 });
     // the bandolier: a strap from one shoulder to the other hip, five brass rounds along the front of it
+    const U = bustOn(R, coat, { k: 0.5, r: 0.116 });       // (under a waxed coat: it moves less; the bandolier goes over it)
     T.box(0.075, 0.6, 0.03, leather, { y: 0.26, z: zf + 0.012, rz: 0.72, c2: shade(leather, 0.25) }).box(0.075, 0.56, 0.03, leather, { y: 0.26, z: -zf - 0.028, rz: -0.72 });
-    for (let i = 0; i < 5; i++) { const q = (i - 2) * 0.1; T.cyl(0.018, 0.018, 0.075, brass, { x: -q * Math.sin(0.72), y: 0.26 + q * Math.cos(0.72), z: zf + 0.04, rz: 0.72 - HP2, c2: br2 }, 6); }
+    U.P.box(0.075, 0.3, 0.026, leather, { x: -0.065 * Math.sin(0.72), y: 0.26 + 0.065 * Math.cos(0.72) - U.y, z: U.front - 0.002, rz: 0.72, c2: shade(leather, 0.25) });
+    for (let i = 0; i < 5; i++) { const q = (i - 2) * 0.1, on = i >= 2 && i <= 3; (on ? U.P : T).cyl(0.018, 0.018, 0.075, brass, { x: -q * Math.sin(0.72), y: 0.26 + q * Math.cos(0.72) - (on ? U.y : 0), z: on ? U.front + 0.024 : zf + 0.04, rz: 0.72 - HP2, c2: br2 }, 6); }
     // the short cape over her shoulders (what she goes under), pinned at the collarbone with a chip of shard; the scarf: a thick roll to the chin, two ends down her back
     for (const k of [-1, 1]) T.sph(0.155, scarf, { x: k * 0.29, y: 0.47, sy: 0.55, sz: 0.98, c2: shade(scarf, 0.25), sh: 0.8 }, 8, 6);
     capeGeo(R, 0.5, 0.46, scarf); R.P('cape').box(0.52, 0.035, 0.045, shade(scarf, -0.25), { y: -0.015 });
@@ -442,6 +493,9 @@ const HERO_BUILD = {
   odile(R, L) {       // a duellist out of the glassworks: a high-collared coat with tails, her hair pinned up with a sliver of glass, one polished pauldron, a round looking glass slung on her back, and a long blade of rose glass that she holds in both hands
     baseBody(R, { body: L.body, trim: L.trim, skin: L.skin, sleeve: L.body, fore: shade(L.body, -0.22), glove: '#20242c', pants: L.pants, boot: L.boot });
     const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips'), b = R.b, glow = L.glow, mir = L.mirror || '#dfe8f5', zf = 0.158 * b, zb = -0.17 * b;
+    { const U = bustOn(R, L.body, { k: 0.8, r: 0.118 }); neckV(R, L.skin, { w: 0.06, h: 0.2, y: 0.41 });       // (her coat open between its lapels)
+      for (const k of [-1, 1]) U.P.box(0.024, 0.2, 0.018, L.trim, { x: k * 0.034 * b, y: 0.0, z: U.cleft + 0.03, rz: -k * 0.2 });
+      U.P.box(0.05, 0.3, 0.016, shade(L.trim, -0.4), { x: -0.03 * Math.sin(0.72), y: 0.29 + 0.03 * Math.cos(0.72) - U.y, z: U.front - 0.004, rz: 0.72 }); }
     T.tor(0.118, 0.034, shade(L.body, 0.1), { y: 0.535, rx: HP2 }, 5, 12);                                    // the collar, standing
     for (const k of [-1, 1]) T.box(0.028, 0.4, 0.02, L.trim, { x: k * 0.062 * b, y: 0.27, z: zf + 0.004, rz: -k * 0.13 });      // a silver edge down each lapel
     for (const k of [-1, 1]) Hp.box(0.17 * b, 0.4, 0.03, L.body, { x: k * 0.095 * b, y: -0.2, z: -0.15 * b, rx: -0.2, rz: k * 0.1, c2: shade(L.body, 0.16) }).box(0.172 * b, 0.03, 0.034, L.trim, { x: k * 0.11 * b, y: -0.385, z: -0.19 * b, rx: -0.2, rz: k * 0.1 });      // the coat's two tails, silver at the hem
@@ -1700,6 +1754,7 @@ function animHero(v, s, t, dt) {
       B.skep.quaternion.copy(_skA).invert().multiply(v.skq);
     }
   }
+  if (B.bust) bustSpring(v, B, s, dt);
 }
 const _skA = new THREE.Quaternion(), _skB = new THREE.Quaternion(), _skI = new THREE.Quaternion();
 function animUnit(v, u, s, t, dt) {

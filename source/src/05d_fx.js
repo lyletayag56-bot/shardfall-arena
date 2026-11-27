@@ -1134,7 +1134,8 @@ function ingestFx() {
       case 'revive': pillar3(x, z, 0.9, 4.2, 2.0, '#ffe08a', 0.7); ring3(x, z, 0.3, 1.8, 0.7, '#ffe08a', 0.9); decal3(GX.tex.rune, x, z, 1.6, 2.0, '#ffe08a', 0.8, { spin: 2 }); sparks(x, 0.3, z, 18, '#fff1b8', 1.6, 0.16, 1.2, 2.6, -1.2); if (e.id === mid) text3(x, 2.5, z, 'SECOND WIND', '#ffe08a', true, 1.4); break;
       case 'turned': { const h = heroById(e.id), wc = h ? skinColor(h.key, h.skin, 1) : '#c9fff4', a = e.ang + (Math.random() < 0.5 ? 1 : -1) * (1.2 + Math.random() * 0.5), ca = Math.cos(a), sa = Math.sin(a), now = performance.now();       // a shot lost in Zephyrus' wind: struck aside, and gone. Whoever raised the wind, and whoever threw the shot, is told so in a word
         flash3(x, 1.0, z, 1.1, 0.16, '#ffffff'); vring3(x, 1.0, z, e.ang, 0.15, 0.7, 0.24, wc, 0.8); streak3(x, z, x + ca * 1.3, z + sa * 1.3, 0.22, 0.26, c, 1.0, 0.7); sparks(x, 1.0, z, 6, c === '#ffffff' ? wc : c, 3.2, 0.12, 0.32, 1);
-        if ((e.id === mid || e.sid === mid) && now - (FX.turnT || 0) > 450) { FX.turnT = now; text3(x, 1.7, z, 'DEFLECTED', wc, false, 0.8); } break; }
+        if (e.back) { vring3(x, 1.0, z, e.ang + Math.PI, 0.2, 1.1, 0.3, wc, 0.9); vring3(x, 1.0, z, e.ang + Math.PI, 0.1, 0.6, 0.22, '#ffffff', 0.7); }       // (thrown back: a gust the other way)
+        if ((e.id === mid || e.sid === mid) && now - (FX.turnT || 0) > 450) { FX.turnT = now; text3(x, 1.7, z, e.back ? 'RETURNED' : 'DEFLECTED', wc, false, 0.8); } break; }
       case 'mirrorSh': { const h = heroById(e.id); glint3(x, 1.5, z, 1.2, 0.3, '#ffffff'); ring3(x, z, 0.3, 0.9, 0.3, h ? skinColor(h.key, h.skin, 1) : '#ffd9f4', 0.6, true); break; }       // a Mirror Mark spent: its light is his shield
       case 'air': launchFx(x, z, c === '#ffffff' ? '#ffe9c4' : c, e.big); break;       // thrown into the air
       case 'land': ring3(x, z, 0.2, 0.75, 0.28, '#e6dcc0', 0.55, true, 0.07); smoke(x, 0.08, z, 3, '#d8cfb4', 0.32, 0.4, 0.3); break;       // and down again
@@ -1156,12 +1157,12 @@ function beamFx(x, z, x2, z2, w, c) {      // a released beam: core, sheath, gus
 }
 
 /* ---------- projectiles ---------- */
-function projColor(p) { const s = p.src; return p.ci != null && s && s.kind === 'hero' ? skinColor(s.key, s.skin, p.ci) : p.c || '#ffffff'; }
+function projColor(p) { const s = p.vs || p.src; return p.ci != null && s && s.kind === 'hero' ? skinColor(s.key, s.skin, p.ci) : p.c || '#ffffff'; }       // (vs: whose shot it looks like, when that is not whose it is: one thrown back by Zephyrus' wind)
 function projDrop(v) { v.dead = true; FX.group.remove(v.m); v.m.traverse(x => { if (x.material && (x.userData.own === 1 || (x.material.blending === THREE.AdditiveBlending && x.isMesh))) x.material.dispose(); }); if (v.chain) { FX.group.remove(v.chain); v.chain.geometry.dispose(); v.chain.material.dispose(); } }
 function projView(p) {
   const g = new THREE.Group(), c = projColor(p), add = (geo, hex, sx, sy, sz) => { const m = new THREE.Mesh(geo, glowMat(hex)); m.scale.set(sx, sy, sz); g.add(m); return m; };
   const tail = (len, w, hex, op) => { const m = new THREE.Mesh(FG.plane, fxMat(hex || c, op || 0.7, { map: GX.tex.streak })); m.scale.set(len, 1, w); m.position.x = -len / 2; g.add(m); const u = m.clone(); u.material = m.material; u.rotation.x = HP2; g.add(u); m._tw = u; return m; };       // (_tw: its twin, set on edge)
-  const sk = p.src && p.src.kind === 'hero' ? SKINS[p.src.key][p.src.skin] : null, look = (sk && sk.proj && sk.proj[p.look]) || p.look;       // a skin may throw something of its own
+  const S = p.vs || p.src, sk = S && S.kind === 'hero' ? SKINS[S.key][S.skin] : null, look = (sk && sk.proj && sk.proj[p.look]) || p.look;       // a skin may throw something of its own
   const v = { m: g, p, look, spin: null, chain: null, c, ts: 0.14, y0: 0, rings: 0, acc: 0, cor: null };
   switch (look) {
     case 'comet': add(FG.oct, '#ffffff', 0.34, 0.1, 0.1); add(FG.oct, c, 0.5, 0.16, 0.16).material = fxMat(c, 0.7); g.add(halo(c, 1.5, 0.9)); g.add(halo('#ffffff', 0.7, 0.9)); tail(2.6, 0.42, c, 0.8); tail(1.7, 0.24, STAR2, 0.7); tail(1.0, 0.1, '#ffffff', 0.95); v.ts = 0.17; v.dust = 1; break;       // a comet
@@ -1178,8 +1179,8 @@ function projView(p) {
     case 'needle': add(FG.shaft, '#ffffff', 0.62, 0.9, 0.9); add(FG.tip, c, 0.62, 0.55, 0.55); g.add(halo(c, 0.4, 0.5)); tail(1.5, 0.045, '#ffffff', 0.5); tail(0.8, 0.1, c, 0.5); v.ts = 0.05; break;       // one of Senka's needles, and the thread behind it
     case 'arrow': if (p.big) { add(FG.shaft, '#fffbe8', 1.7, 1.6, 1.6); add(FG.tip, c, 1.7, 2, 2); g.add(halo(c, 1.2, 0.8)); tail(2.2, 0.3, c, 0.8); v.rings = 0.07; v.ts = 0.14; }
       else { add(FG.shaft, '#f4efe0', 1, 1, 1); add(FG.tip, c, 1, 1, 1); g.add(halo(c, 0.5, 0.5)); tail(0.9, 0.12, c, 0.5); v.ts = 0.09; } break;
-    case 'leaf': { const big = p.big ? 1.5 : 1, lb = leafBlade(c, big); g.add(lb[0]); v.spinY = lb[1]; g.add(halo(c, big > 1 ? 1.4 : 0.8, 0.75)); tail(big > 1 ? 2.2 : 1.2, big > 1 ? 0.36 : 0.2, c, 0.75); tail(big > 1 ? 1.2 : 0.7, 0.08, '#ffffff', 0.9); v.ts = big > 1 ? 0.15 : 0.1; v.leaf = p.src && p.src.skin ? 2 : 1; if (big > 1) v.rings = 0.08; break; }       // a leaf of iron, whirling (what it sheds is green, or the skin's own colour)
-    case 'skip': { const lb = leafBlade(c, 0.85); g.add(lb[0]); v.spinY = lb[1]; g.add(halo(c, 0.75, 0.7)); tail(1.4, 0.17, c, 0.8); tail(0.8, 0.07, '#ffffff', 0.9); v.ts = 0.1; v.arc = 0.5; v.leaf = p.src && p.src.skin ? 2 : 1; break; }       // the same leaf on its way from one target to the next
+    case 'leaf': { const big = p.big ? 1.5 : 1, lb = leafBlade(c, big); g.add(lb[0]); v.spinY = lb[1]; g.add(halo(c, big > 1 ? 1.4 : 0.8, 0.75)); tail(big > 1 ? 2.2 : 1.2, big > 1 ? 0.36 : 0.2, c, 0.75); tail(big > 1 ? 1.2 : 0.7, 0.08, '#ffffff', 0.9); v.ts = big > 1 ? 0.15 : 0.1; v.leaf = S && S.skin ? 2 : 1; if (big > 1) v.rings = 0.08; break; }       // a leaf of iron, whirling (what it sheds is green, or the skin's own colour)
+    case 'skip': { const lb = leafBlade(c, 0.85); g.add(lb[0]); v.spinY = lb[1]; g.add(halo(c, 0.75, 0.7)); tail(1.4, 0.17, c, 0.8); tail(0.8, 0.07, '#ffffff', 0.9); v.ts = 0.1; v.arc = 0.5; v.leaf = S && S.skin ? 2 : 1; break; }       // the same leaf on its way from one target to the next
     case 'pod': { v.spin = new THREE.Group(); const pm = (geo, hex, sx, sy, sz) => { const m = new THREE.Mesh(geo, glowMat(hex)); m.scale.set(sx, sy, sz); v.spin.add(m); return m; };
       pm(FG.sphere, '#4d5f2c', 0.2, 0.17, 0.17); pm(FG.sphere, c, 0.1, 0.1, 0.1).position.x = 0.16; for (let i = 0; i < 5; i++) { const m = pm(FG.oct, '#8fae4a', 0.035, 0.2, 0.035), a = i / 5 * TAU; m.position.set(-0.02, Math.cos(a) * 0.14, Math.sin(a) * 0.14); m.rotation.x = a; }
       g.add(v.spin); add(FG.shaft, '#e9dcc0', 0.9, 1.2, 1.2).position.x = -0.42; g.add(halo(c, 1.3, 0.8)); tail(2.0, 0.3, '#8fd04a', 0.7); tail(1.1, 0.12, c, 0.9); v.rings = 0.08; v.ts = 0.15; v.leaf = 1; break; }
@@ -1195,11 +1196,12 @@ function projView(p) {
     case 'chain': add(FG.sphere, '#ffffff', 0.12, 0.12, 0.12); v.spin = add(FG.oct, c, 0.26, 0.26, 0.26); v.spin.material = fxMat(c, 0.6); g.add(halo(c, 1.5, 0.9)); v.chain = chainStrip(lite(c, 0.3), true); FX.group.add(v.chain); v.ts = 0.16; break;
     case 'orb': { add(FG.sphere, '#ffffff', 0.13, 0.13, 0.13); add(FG.sphere, c, 0.21, 0.21, 0.21).material = fxMat(c, 0.55); g.add(halo(c, 1.6, 0.9)); tail(1.4, 0.3, c, 0.6);
       v.spin = new THREE.Group(); for (const k of [-1, 1]) { const m = new THREE.Mesh(FG.sphere, glowMat('#ffffff')); m.scale.setScalar(0.05); m.position.set(0, k * 0.32, 0); v.spin.add(m); } g.add(v.spin); v.ts = 0.2; break; }
-    case 'swarm': { v.sw = []; const pal = p.src && p.src.look ? p.src.look.bee : null;       // bees in a knot, a leader and those behind her, weaving about the line they fly
+    case 'swarm': { v.sw = []; const pal = S && S.look ? S.look.bee : null;       // bees in a knot, a leader and those behind her, weaving about the line they fly
       for (let i = 0; i < 7; i++) { const m = beeMesh(i ? 0.3 : 0.38, pal), a = i / 6 * TAU; g.add(m); v.sw.push({ m, wing: m.children[1], ox: i ? -0.2 - ((i * 0.37) % 1) * 0.6 : 0.26, a, r: i ? 0.24 + ((i * 0.61) % 1) * 0.18 : 0, ph: i * 1.3 }); }
       g.add(halo(c, 1.5, 0.55)); tail(1.5, 0.3, c, 0.4); v.ts = 0.1; v.buzz = 1; break; }
     default: add(FG.sphere, shade(c, 0.4), 0.1, 0.1, 0.1); g.add(halo(c, 0.8, 0.8)); tail(0.7, 0.14, c, 0.5); v.ts = 0.12;
   }
+  if (p.back && p.src && p.src.kind === 'hero') { const wc = skinColor(p.src.key, p.src.skin, 1); g.add(halo(wc, 1.5, 0.75)); const q = new THREE.Mesh(FG.ringThin, fxMat(wc, 0.9)); q.rotation.z = HP2; q.scale.set(0.34, 1, 0.34); g.add(q); v.gust = q; }       // thrown back by Zephyrus' wind: a ring of it goes with the shot
   if (p.src && (p.src.kind === 'turret' || p.src.kind === 'crystal') && nearCam(p.src.x, p.src.y, 200)) { const y = p.src.kind === 'turret' ? 4.05 : 2.8; flash3(p.src.x * S3, y, p.src.y * S3, 2.2, 0.22, c); glint3(p.src.x * S3, y, p.src.y * S3, 1.6, 0.25, '#ffffff'); }
   FX.group.add(g); return v;
 }

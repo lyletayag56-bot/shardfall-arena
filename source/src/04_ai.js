@@ -732,7 +732,7 @@ function aiGust(h) {
   for (const p of G.projs) {
     if (p.team === h.team || p.kill || p.wait > 0 || p.ret || !p.src || p.src.kind !== 'hero') continue;
     const dx = h.x - p.x, dy = h.y - p.y, d = hyp(dx, dy); if (d > ZG_R + 160) continue;
-    if (p.homing) { if (low && p.tgt === h && d < ZG_R + 60) return castSkill(h, 1, h.x, h.y); continue; }
+    if (p.homing) { if ((low || G.kit >= 32) && p.tgt === h && d < ZG_R + 60) return castSkill(h, 1, h.x, h.y); continue; }       // (from kit 32 the wind throws it back: worth raising whatever his health)
     const c = fcos(p.ang), sn = fsin(p.ang), along = dx * c + dy * sn; if (along < 0 || along > p.left + 40) continue;       // (behind it already, or further off than it will fly)
     if (Math.abs(dy * c - dx * sn) <= p.w / 2 + h.r * 0.6 + 30) return castSkill(h, 1, h.x, h.y);
   }

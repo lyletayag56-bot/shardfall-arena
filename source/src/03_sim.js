@@ -751,9 +751,21 @@ function turned(p, T) {
   for (const a of T) {
     if (a.team === p.team) continue;
     const f = a.follow && !a.follow.dead ? a.follow : a, dx = p.x - f.x, dy = p.y - f.y;
-    if (dx * dx + dy * dy <= a.r * a.r) { a.n = (a.n | 0) + 1; fx('turned', p.x, p.y, { ang: p.ang, c: p.c, id: a.src.id, sid: s ? s.id : 0 }); sfx('wind', p.x, p.y); return true; }
+    if (dx * dx + dy * dy <= a.r * a.r) { const back = a.back && !p.back && s && throwBack(a, p, s) ? 1 : 0; a.n = (a.n | 0) + 1; fx('turned', p.x, p.y, { ang: p.ang, c: p.c, id: a.src.id, sid: s ? s.id : 0, back }); sfx('wind', p.x, p.y); return true; }
   }
   return false;
+}
+/* From kit 32 the wind throws back what comes into it (a.back: the damage of that, set when the wind was raised). The shot is one
+   of Zephyrus' own now, looking as it did (vs: whose it looked like), and what it does is the wind's doing, not what its thrower
+   meant by it. One that was after somebody goes after whoever threw it; one thrown along a line goes back along it and strikes
+   the first enemy in its way. A shot that has been thrown back once is only turned aside by another wind (back), and one whose
+   thrower has fallen meanwhile, if it would have gone after him, is lost as before. */
+function throwBack(a, p, s) {
+  const z = a.src, amt = a.back, c = p.ci != null && s.kind === 'hero' ? skinColor(s.key, s.skin, p.ci) : p.c, cx = a.cx || null,
+    hit = e => { dmg(z, e, amt, 'phys', { skill: true, n: 'Gale Burst', ic: 'galeburst' }); };
+  if (p.homing || p.ret) { if (s.dead) return false; G.projs.push({ homing: true, back: 1, x: p.x, y: p.y, tgt: s, speed: Math.max(ZB_SPEED, p.speed || 0), onHit: hit, team: a.team, src: z, vs: s, look: p.look, c, ang: fatan2(s.y - p.y, s.x - p.x), h: 34, cx }); }
+  else { const ang = p.ang + Math.PI; G.projs.push({ back: 1, x: p.x, y: p.y, ang, vx: fcos(ang) * p.speed, vy: fsin(ang) * p.speed, left: ZB_RANGE, w: p.w, team: a.team, src: z, vs: s, pierce: false, hitIds: {}, hit, look: p.look, c, speed: p.speed, big: p.big, cx }); }
+  return true;
 }
 function tickProjs(dt) {
   const P = G.projs; let T = null;
@@ -1687,11 +1699,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 31, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 32, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Version 37, kit 30)
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Version 38, kit 31)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }

@@ -473,14 +473,16 @@ const nightMs = lv => L(lv, 0.3, 0.05), nightAs = lv => L(lv, 30, 15);
 /* Zephyrus (KIT_V 30). AERO: Aero-Charge, his passive: MAX charges; full, his next basic attack that lands throws a gale R long
    and A to either side of the blow, which pushes what it strikes PUSH further off over PUSH_T seconds.
    ZD: Skyward Dash: D long at SPEED; the air he went through is quick for T seconds, W wide, and a hero of his side who leaves it
-   keeps its speed for STAY seconds. ZG: Gale Burst: R all round him, and for T seconds the wind stays there and turns shots aside.
+   keeps its speed for STAY seconds. ZG: Gale Burst: R all round him, and for T seconds the wind stays there and turns shots aside
+   (T0: for how long in a match of a kit before 32). ZB: from kit 32 the wind throws them back: a shot that was after somebody
+   goes after whoever threw it, at SPEED at least; one thrown along a line goes back along it, RANGE far.
    ZC: Cyclone Crash: a leap of FLY seconds, HIGH at its top, to a point up to RANGE away; R: what the landing strikes; IN: how near
    the middle it draws them; AIR: how long they are in the air; the whirlwind stands T seconds and its lightning strikes every TICK. */
 const AERO_MAX = 5, AERO_R = 340, AERO_A = 0.6, AERO_PUSH = 130, AERO_PUSH_T = 0.2,
   ZD_D = 430, ZD_SPEED = 1350, ZD_W = 190, ZD_T = 3, ZD_STAY = 1.2,
-  ZG_R = 270, ZG_T = 1.25,
+  ZG_R = 270, ZG_T = 3.5, ZG_T0 = 1.25, ZB_RANGE = 900, ZB_SPEED = 950,
   ZC_RANGE = 620, ZC_R = 300, ZC_FLY = 0.6, ZC_HIGH = 330, ZC_IN = 70, ZC_AIR = 0.9, ZC_T = 2.5, ZC_TICK = 0.5;
-const aeroDmg = h => 40 + 10 * h.level + 0.4 * h.ad, skyMs = lv => L(lv, 20, 3), zdDmg = (h, lv) => L(lv, 150, 36) + 0.6 * h.ad, zgDmg = (h, lv) => L(lv, 170, 40) + 0.7 * h.ad, zcDmg = (h, lv) => L(lv, 260, 120) + 0.8 * h.ad, zcShock = (h, lv) => L(lv, 30, 14) + 0.1 * h.ad;
+const aeroDmg = h => 40 + 10 * h.level + 0.4 * h.ad, skyMs = lv => L(lv, 20, 3), zdDmg = (h, lv) => L(lv, 150, 36) + 0.6 * h.ad, zgDmg = (h, lv) => L(lv, 170, 40) + 0.7 * h.ad, zgBack = (h, lv) => L(lv, 60, 14) + 0.3 * h.ad, zcDmg = (h, lv) => L(lv, 260, 120) + 0.8 * h.ad, zcShock = (h, lv) => L(lv, 30, 14) + 0.1 * h.ad;
 function aeroAdd(h) { if ((h.pv.n | 0) < AERO_MAX) h.pv.n = (h.pv.n | 0) + 1; }
 /* a skill of his own has hurt somebody: a charge, once for the whole cast, whichever of its blows lands first and whenever it does
    (G.cx is the cast a blow belongs to: the dash, the landing and the whirlwind's lightning all carry theirs) */
@@ -1311,11 +1313,12 @@ const HEROES = {
         } },
       { name: 'Gale Burst', ic: 'galeburst', c: '#c9fff4', max: 6, cd: [12, 9.5], cost: [60, 85], range: 0, cast: 'self',
         ind: { t: 'self', r: ZG_R }, ai: { t: 'near', r: ZG_R - 30, wave: true },
-        desc: lv => `Swing the glaive in a full circle: enemies within ${ZG_R} take ${L(lv, 170, 40)} (+70% Attack) damage, and for ${ZG_T}s the wind stays round him and goes where he goes. Any shot of the other side's that comes into it is turned aside and lost: arrows, bolts and skills thrown through the air alike. A turret's or a crystal's shot is not.`,
+        desc: lv => `Swing the glaive in a full circle: enemies within ${ZG_R} take ${L(lv, 170, 40)} (+70% Attack) damage, and for ${ZG_T}s the wind stays round him and goes where he goes. Any shot of the other side's that comes into it is thrown back for ${L(lv, 60, 14)} (+30% Attack) damage: one that was after somebody goes after whoever threw it, and one thrown along a line goes back the way it came and strikes the first enemy in its way. Arrows, bolts and skills thrown through the air alike; a turret's or a crystal's shot is not.`,
         fn(h, lv) {
           skfx(h, 'zephyrus1', h.x, h.y, { r: ZG_R });
           for (const e of enemiesIn(h.team, h.x, h.y, ZG_R)) dmg(h, e, zgDmg(h, lv), 'phys', { skill: true });
-          zone(h, h.x, h.y, { dur: ZG_T, r: ZG_R, tick: 0.25, follow: h, look: 'gale', c: '#c9fff4', ci: 1, hit() {} }).turn = 1;
+          const a = zone(h, h.x, h.y, { dur: G.kit >= 32 ? ZG_T : ZG_T0, r: ZG_R, tick: 0.25, follow: h, look: 'gale', c: '#c9fff4', ci: 1, hit() {} }); a.turn = 1;
+          if (G.kit >= 32) a.back = zgBack(h, lv);       // (what a shot it throws back does, as of now)
         } },
       { name: 'Cyclone Crash', ic: 'cyclone', c: '#4fd0ff', max: 3, cd: [55, 45], cost: [110, 150], range: ZC_RANGE, cast: 'point', noRoot: true, ult: true,
         ind: { t: 'circle', r: ZC_R }, ai: { t: 'point', r: ZC_R, delay: ZC_FLY, ult: true, ok: crashOk },
