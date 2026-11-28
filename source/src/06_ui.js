@@ -1205,7 +1205,7 @@ function wdHtml() { return [BLUE, RED].map(T => `<div class="wd ${T === BLUE ? '
 function wdShow() { const live = UI.state === 'watch' && UI.w && UI.w.diffs, cur = live || wdGet(); document.querySelectorAll('.wdr .chip').forEach(b => b.setAttribute('aria-pressed', String(cur[+b.dataset.t] === +b.dataset.d))); }
 function wdSay(d, sep) { return d[BLUE] === d[RED] ? DIFFS[d[BLUE]].name + ' bots' : `Blue ${DIFFS[d[BLUE]].name}${sep || ', '}Red ${DIFFS[d[RED]].name}`; }
 function wdTags() { const d = UI.w && UI.w.diffs; for (const [id, T] of [['wcA', BLUE], ['wcE', RED]]) { const el = $(id).querySelector('.lv'); el.textContent = d ? DIFFS[d[T]].name : ''; el.hidden = !d; } }
-function wdApply(T, d) { for (const h of G.heroes) if (h.team === T && h.ai) { h.ai.P = DIFFS[d]; h.ai.org = DIFFS[d].org || 0; } UI.w.diffs[T] = d; wdTags(); }
+function wdApply(T, d) { for (const h of G.heroes) if (h.team === T && h.ai) { h.ai.P = aiP(h, d); h.ai.org = DIFFS[d].org || 0; } UI.w.diffs[T] = d; wdTags(); }
 function wdPick(T, d) {
   const live = UI.state === 'watch' && !UI.pb && !UI.ended && !!G && !G.over && !!UI.w.diffs, cur = live ? UI.w.diffs.slice() : wdGet(); if (!DIFFS[d] || cur[T] === d) return;
   cur[T] = d; UI.wd = cur; prefs(true); snd('ui');

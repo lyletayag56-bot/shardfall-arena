@@ -4,7 +4,7 @@
 const AI_RETREAT = { Tank: 0.24, Fighter: 0.27, Assassin: 0.3, Mage: 0.32, Marksman: 0.32, Support: 0.3 };
 function aiInit(h, pos, diff) {
   const lane = pos === 'top' ? 'top' : pos === 'mid' || pos === 'jungle' ? 'mid' : 'bot';
-  h.ai = { pos, lane, homeLane: lane, P: DIFFS[diff], org: G.orgOv ? G.orgOv[h.team] : DIFFS[diff].org || 0, plan: '', build: null, buildT: 0, think: rnd() * 0.4, mode: 'lane', goal: null, tgt: null, kite: null,
+  h.ai = { pos, lane, homeLane: lane, P: aiP(h, diff), org: G.orgOv ? G.orgOv[h.team] : DIFFS[diff].org || 0, plan: '', build: null, buildT: 0, think: rnd() * 0.4, mode: 'lane', goal: null, tgt: null, kite: null,
     path: null, pi: 0, pg: null, repT: 0, stuckT: 0, sx: h.x, sy: h.y, jit: 0, jx: 0, jy: 0, wantMove: false, retreatAt: AI_RETREAT[h.cls || h.def.cls] };
 }
 function aiDead(h) { aiShop(h); aiLevel(h); }
@@ -349,6 +349,74 @@ function aiSnipe(h) {
   const s1 = skDef(h, 1), l1 = h.sk[1]; if (l1 && h.cds[1] <= 0 && h.mp >= skillCost(s1, l1)) { castSkill(h, 1, e.x, e.y); return; }
   const s0 = skDef(h, 0), l0 = h.sk[0]; if (l0 && h.cds[0] <= 0 && !h.camo && h.mp >= skillCost(s0, l0)) castSkill(h, 0, h.x, h.y);
 }
+/* ---------------- what the bots have learnt since (KIT_V 34) ----------------
+   smart(h, bit): does this bot do the thing `bit` stands for? In a match of kit 34 or later, unless a test has told its side to
+   play as before (G.dull) or left that thing out (G.aiOff). The bits: 1 it looks for a hero it has lost sight of; 2 and sends a
+   shot after him; 4 it steps out of the way of shots; 8 it finishes with its Flicker; 16 it turns on a weaker pursuer; 32 it is as quick and sure as DIFFS34 says. */
+const DIFFS34 = [       // what a bot is like at each difficulty in a match of kit 34 or later (DIFFS: before that, and what the menu calls them)
+  { name: 'Easy',   think: 0.5,  aim: 0.4,  skill: 0.5,  aggro: 0.75, dive: false, farm: 0.6,  org: 1 },
+  { name: 'Normal', think: 0.28, aim: 0.18, skill: 0.85, aggro: 1.0,  dive: false, farm: 0.9,  org: 2 },
+  { name: 'Hard',   think: 0.16, aim: 0.06, skill: 1.0,  aggro: 1.2,  dive: true,  farm: 1.0,  org: 3 },
+];
+function aiP(h, diff) { return smart(h, 32) ? DIFFS34[diff] : DIFFS[diff]; }
+function smart(h, bit) { return G.kit >= 34 && G.dull !== h.team && !(G.aiOff & bit); }
+/* Whom a bot was fighting, and where and when it last saw him (h.ai.seen: e, x, y, t, vx, vy; kill: he was nearly dead; b: the
+   bush it is searching, -1 for none; done: the bushes it has been through; shot: it has sent its shot after him). aiSeen keeps
+   it while he is in sight. aiHunt, once he is not: where to go to find him, or null when it is not worth it or time is up
+   (HUNT_T seconds since he was last seen, by how organised the bot is). A bush is searched by walking into it: from inside it
+   everybody in it is seen. He is not in it? Then the nearest bush he could have got to from there, and so on. With no bush where he
+   vanished (a cloak, the night, the edge of sight), a little way on along the way he was going. Never under one of their turrets
+   (but a bot that dives does, after somebody nearly dead), never near their fountain, and only with the odds it would fight him at. */
+const HUNT_T = [0, 3.5, 5, 6.5];
+function aiSeen(h, t, kill) {
+  const a = h.ai; let s = a.seen; if (!s || s.e !== t) s = a.seen = { e: t, kill: false };
+  s.x = t.x; s.y = t.y; s.t = G.t; s.vx = t.vx; s.vy = t.vy; s.b = null; s.shot = 0; if (kill != null) s.kill = kill;
+}
+function huntBush(x, y, r, s) { const B = MAP.bushes; let bi = -1, bd = r; for (let i = 0; i < B.length; i++) { if (s.done[i]) continue; const d = hyp(x - B[i].x, y - B[i].y) - B[i].r; if (d < bd) { bd = d; bi = i; } } return bi; }
+function aiHunt(h, foes, hpF, mp, fp) {
+  const a = h.ai, s = a.seen, e = s.e, T = h.team, P = a.P;
+  if (e.dead || e.away === true || G.t - s.t > HUNT_T[a.org]) { a.seen = null; return null; }
+  if (e.vis[T]) return null;       // (in sight: the rules of the fight have had their say about him)
+  if (hpF < a.retreatAt + 0.1 || !(s.kill || mp * P.aggro >= (fp + aiPower(e)) * 0.95)) return null;
+  const B = MAP.bushes;
+  if (s.b == null) { s.done = {}; s.nd = 0; s.b = huntBush(s.x, s.y, 170, s); }
+  for (let n = 0; n < 3 && s.b >= 0; n++) {
+    const b = B[s.b]; if (h.bush !== s.b && hyp(h.x - b.x, h.y - b.y) >= 70) break;
+    s.done[s.b] = 1; s.nd++; s.b = huntBush(b.x, b.y, 430, s);       // (in it, and he is not)
+  }
+  let gx, gy;
+  if (s.b >= 0) { const b = B[s.b], p = walkable(b.x, b.y) ? b : nearestWalkable(b.x, b.y); gx = p.x; gy = p.y; }
+  else if (s.nd) { a.seen = null; return null; }
+  else { const p = clampWalk(s.x, s.y, s.x + s.vx * 0.6, s.y + s.vy * 0.6); gx = p.x; gy = p.y; if (hyp(gx - h.x, gy - h.y) < 70) { a.seen = null; return null; } }
+  const es = MAP.spawn[1 - T];
+  if (hyp(gx - h.x, gy - h.y) > 800 || hyp(gx - es.x, gy - es.y) < 900 || (turretThreat(T, gx, gy, 40, h) && !(P.dive && s.kill && hpF > 0.6))) return null;
+  if (!s.shot && a.org >= 2 && G.t - s.t < 1 && smart(h, 2)) { s.shot = 1; if (rnd() < P.skill) aiBlind(h, s); }
+  return { x: gx, y: gy };
+}
+function aiBlind(h, s) {       // a shot after somebody who has just gone out of sight: at where he would be by now if he kept on as he went
+  if (h.mp / h.maxMp < 0.3) return;
+  const x = s.x + s.vx * 0.4, y = s.y + s.vy * 0.4, d = hyp(x - h.x, y - h.y);
+  for (const i of [0, 1]) {
+    const k = skDef(h, i), lv = h.sk[i], A = k.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(k, lv) || A.ok || A.far) continue;
+    if ((A.t === 'line' && d <= k.range * 0.85) || (A.t === 'point' && d <= k.range + A.r * 0.3)) { if (castSkill(h, i, x, y)) return; }
+  }
+}
+/* A shot of theirs that flies in a line and would strike this bot: which way to step so that it passes, if there is time to
+   (null if not, or if it has not noticed: a bot notices most shots when it is good, fewer than half when it is middling, and
+   makes up its mind about each shot once). To the side it is already on; the other, if a wall is that way. */
+function aiDodge(h) {
+  const org = h.ai.org; if (org < 2 || h.rootT > 0 || h.stunT > 0 || !G.projs.length) return null;
+  for (const p of G.projs) {
+    if (p.team === h.team || p.homing || p.ret || p.wait > 0 || !p.speed) continue;
+    const ca = fcos(p.ang), sa = fsin(p.ang), dx = h.x - p.x, dy = h.y - p.y, al = dx * ca + dy * sa; if (al < 0 || al > Math.min(p.left, 950)) continue;
+    const side = dy * ca - dx * sa, need = p.w / 2 + h.r * 0.6 + 24 - Math.abs(side); if (need <= 0) continue;
+    const k = p._dz || (p._dz = {}); if (k[h.id] == null) k[h.id] = rnd() < (org >= 3 ? 0.8 : 0.45); if (!k[h.id]) continue;
+    if (need / Math.max(120, h.ms) > al / p.speed + 0.04) continue;       // (no time: it is taken)
+    let sg = side >= 0 ? 1 : -1; if (!walkable(h.x - sa * sg * (need + 40), h.y + ca * sg * (need + 40))) { sg = -sg; if (!walkable(h.x - sa * sg * (need + 40), h.y + ca * sg * (need + 40)) || (2 * (p.w / 2 + h.r * 0.6 + 24) - need) / Math.max(120, h.ms) > al / p.speed) continue; }
+    return { x: -sa * sg, y: ca * sg };
+  }
+  return null;
+}
 function aiTick(h, dt) {
   const a = h.ai; h.mvx = h.mvy = 0; h.atkTarget = null; h.chase = false;
   if (h.med && h.hp < h.maxHp * 0.94 && !aiRise(h)) return;       // Odile on her knees: there she stays until she is nearly whole or its time is up (a step would end it), unless it is time to be up and away
@@ -364,9 +432,11 @@ function aiTick(h, dt) {
   }
   if (a.jit > 0) { a.jit -= dt; h.mvx = a.jx; h.mvy = a.jy; return; }
   if (a.org >= 2) { const dz = aiDanger(h); if (dz) { h.mvx = dz.x; h.mvy = dz.y; a.wantMove = true; return; } }       // out from under a blow that marks the ground first
+  if (a.org >= 2 && smart(h, 4)) { const dz = aiDodge(h); if (dz) { h.mvx = dz.x; h.mvy = dz.y; a.wantMove = true; return; } }       // and out of the way of a shot
   if (h.def.sand) { const sp = aiSand(h); if (sp) { aiSteer(h, sp.x, sp.y); a.wantMove = true; return; } }       // (Sari: her sand, when it is safe to fetch)
   const fl = h.flurry ? flurryOf(h) : null, ft = fl && canTarget(h, fl.tgt) && hyp(fl.tgt.x - h.x, fl.tgt.y - h.y) < h.range + 340 ? fl.tgt : null;       // a marked hero in reach gets the flurry before anything else
   const t = ft || (a.tgt && canTarget(h, a.tgt) ? a.tgt : null);
+  if (a.seen && G.kit >= 34) { const e = a.seen.e; if (t === e) aiSeen(h, e); else if (!t && a.tgt === e && !e.dead && !e.vis[h.team] && smart(h, 1)) { a.tgt = null; a.goal = { x: a.seen.x, y: a.seen.y }; a.think = Math.min(a.think, 0.06); } }       // (the hero it is fighting: where he is, while it can see him; gone from sight: to where he went, and think again at once)
   if (t) {
     const d = hyp(t.x - h.x, t.y - h.y) - t.r, rg = reachTo(h, t);
     if (d <= rg - 8 || (h.windT > 0 && d <= rg + 70)) {
@@ -443,6 +513,8 @@ function aiDecide(h) {
   }
   if (a.mode === 'retreat') {
     a.plan = 'Falling back';
+    if (nf && smart(h, 16) && nf._d < h.range + nf.r + 140 && G.t - h.lastDmgT < 2.5 && hpF > 0.12 && foes.length === 1 && !turretThreat(T, nf.x, nf.y, 40, h) && !turretThreat(T, h.x, h.y, 40, h)
+      && (nf.hp + shieldOf(nf) < h.hp * 0.5 || nf.hp < nf.maxHp * 0.12)) { a.tgt = nf; a.plan = 'Turning on ' + nf.name; aiSeen(h, nf, true); aiCombat(h, nf, foes); return; }       // (he is alone, and worse off than the bot he is chasing)
     if (nf && nf._d < 520) aiEscape(h, nf);
     else if (nf && h.def.lethal) aiCloak(h);       // (Sorrel: nobody near enough to throw the charge at, but somebody near enough to shoot her: out of their sight)
     if (hpF < 0.4 && G.t - h.lastDmgT < 1.2) aiSpell(h, nf, 'hurt');
@@ -505,7 +577,7 @@ function aiDecide(h) {
       }
       if (engage && call && call.type === 'regroup' && !killable && !nearOwnTurret(h)) engage = false;       // the team is short: fights at home only
       if (engage) {
-        a.tgt = tgt; a.mode = 'fight'; a.plan = 'Fighting ' + tgt.name;
+        a.tgt = tgt; a.mode = 'fight'; a.plan = 'Fighting ' + tgt.name; if (smart(h, 1)) aiSeen(h, tgt, killable);
         aiCombat(h, tgt, foes);
         if (!h.melee) { const m = foes.find(e => e.melee && e._d < 330); if (m) { const an = fatan2(h.y - m.y, h.x - m.x); const kx = h.x + fcos(an) * 220, ky = h.y + fsin(an) * 220; if (walkable(kx, ky)) a.kite = { x: kx, y: ky }; } }
         return;
@@ -520,6 +592,8 @@ function aiDecide(h) {
       aiPoke(h, tgt, foes);
     }
   }
+  // ---- somebody it was fighting has gone out of sight: after him ----
+  if (a.seen && smart(h, 1)) { const q = aiHunt(h, foes, hpF, mp, fp); if (q) { a.goal = q; a.mode = 'fight'; a.plan = 'Looking for ' + a.seen.e.name; return; } }
   a.mode = 'lane';
 
   // ---- standing in turret fire with no cover ----
@@ -868,7 +942,10 @@ function aiSpell(h, t, ctx, ax, ay) {
   if (h.spellCd > 0) return;
   const hpF = h.hp / h.maxHp;
   switch (h.spell) {
-    case 'flicker': if (ctx === 'flee' && hpF < 0.3 && t && t._d < 450 && h.rootT <= 0) castSkill(h, 3, h.x + ax * 420, h.y + ay * 420); break;
+    case 'flicker': if (ctx === 'flee' && hpF < 0.3 && t && t._d < 450 && h.rootT <= 0) castSkill(h, 3, h.x + ax * 420, h.y + ay * 420);
+      else if (ctx === 'fight' && t && t.kind === 'hero' && smart(h, 8) && h.rootT <= 0 && hpF > 0.4 && t.hp < t.maxHp * 0.22) {       // (nearly dead and getting away: onto him, unless that is under one of their turrets)
+        const d = hyp(t.x - h.x, t.y - h.y), gap = d - t.r - reachTo(h, t); if (gap > 70 && gap < 400 && !turretThreat(h.team, t.x, t.y, 40, h)) { const st = Math.min(420, gap + 60); castSkill(h, 3, h.x + (t.x - h.x) / d * st, h.y + (t.y - h.y) / d * st); } }
+      break;
     case 'sprint': if ((ctx === 'flee' && hpF < 0.4) || (ctx === 'fight' && t && t.hp / t.maxHp < 0.3 && hyp(t.x - h.x, t.y - h.y) > h.range + 80)) castSkill(h, 3, h.x, h.y); break;
     case 'aegis': if (hpF < 0.42 && G.t - h.lastDmgT < 1.2) castSkill(h, 3, h.x, h.y); break;
     case 'inspire': if (ctx === 'fight' && t && t.kind === 'hero' && hpF > 0.2 && hyp(t.x - h.x, t.y - h.y) - t.r <= h.range + 60) castSkill(h, 3, h.x, h.y); break;

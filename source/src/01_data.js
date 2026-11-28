@@ -576,13 +576,13 @@ function glassBurst(h, x, y) {
    after the first to strike the same enemy does MORE of the damage. Whoever is struck is SLOW slower of foot and of hand for T.
    RR: Recall Rift: marks the hero nearest a point up to RANGE away (within PICK of it), friend or foe; T later whoever it marked
    is back where the mark was laid. A friend is given back LOST of the health lost since then.
-   HS: Hourglass Stasis: thrown to a point up to RANGE away (FLY in the air), then a dome R wide for T: enemies in it are SLOW
+   HS: Hourglass Stasis: thrown to a point up to RANGE away (FLY in the air), then a dome R wide for T (T0 in a match of kit 33): enemies in it are SLOW
    slower of foot and of hand, their turrets of hand, their shots cross it at SHOT of their speed, and the skills of her own
    side in it come back CD times as fast (TICK: how often it looks who is in it). */
 const TA_CD = 6, TA_T = 10, TA_MAX = 3, TA_R = 80, TA_ARM = 0.5, TA_DROP = 230, TA_MP = 0.07, TA_MP0 = 20, TA_HASTE = 0.35, TA_HASTE_T = 2,
   CG_RANGE = 860, CG_SPEED = 1500, CG_W = 64, CG_FAN = 0.17, CG_N = 3, CG_MORE = 0.35, CG_SLOW = 0.35, CG_T = 2,
   RR_RANGE = 720, RR_PICK = 200, RR_T = 3, RR_LOST = 0.4,
-  HS_RANGE = 700, HS_R = 340, HS_T = 3, HS_FLY = 0.45, HS_SLOW = 0.8, HS_SHOT = 0.2, HS_CD = 3, HS_TICK = 0.1;
+  HS_RANGE = 700, HS_R = 340, HS_T = 5, HS_T0 = 3, HS_FLY = 0.45, HS_SLOW = 0.8, HS_SHOT = 0.2, HS_CD = 3, HS_TICK = 0.1;
 const cgDmg = (h, lv) => L(lv, 210, 44) + 0.7 * h.ap, rrDmg = (h, lv) => L(lv, 230, 52) + 0.8 * h.ap, rrHeal = (h, lv) => L(lv, 90, 28) + 0.35 * h.ap, hsDmg = (h, lv) => L(lv, 200, 100) + 0.5 * h.ap;
 /* Slowed of hand as well as of foot. b.atkMul on a unit: what is left of the pace of its basic attacks (the sim counts its swings
    down that much slower: atkK); b.cdK on a hero: how many times as fast its skills come back (cdRate). */
@@ -656,7 +656,7 @@ function riftBack(h, z, lv) {
    hand; and the heroes of her side in it have their skills come back faster. */
 function stasisDome(h, x, y) {
   const S = {};
-  const a = zone(h, x, y, { dur: HS_T, r: HS_R, tick: HS_TICK, look: 'stasis', c: '#ffd76a', ci: 2,
+  const a = zone(h, x, y, { dur: G.kit >= 34 ? HS_T : HS_T0, r: HS_R, tick: HS_TICK, look: 'stasis', c: '#ffd76a', ci: 2,
     hit(e) {
       const im = immuneOf(e); if (im) { blocked(e, im); return; }
       if (!S[e.id]) { S[e.id] = 1; logHold(e, 'slow', Math.max(0.3, a.t), HS_SLOW); }
