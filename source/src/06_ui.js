@@ -104,6 +104,11 @@ const ICONS = {
   galeburst: `<path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5M12 20.5A8.5 8.5 0 0 1 3.5 12"/><path d="M17.6 11.4l2.9 1.1 1.1-2.9M6.4 12.6l-2.9-1.1-1.1 2.9"/><path d="M12 7.8a4.2 4.2 0 0 1 4.2 4.2M12 16.2A4.2 4.2 0 0 1 7.8 12"/><circle ${F} cx="12" cy="12" r="1.6"/>`,
   cyclone: `<path d="M3 4.5h16.5M5 8.3h12.5M7.5 12.1h8M9.5 15.9h5M11 19.7h2.2"/><path ${F} d="M20.2 10.5l-3.4 5h2.3l-1.5 4.6 4.6-6.2h-2.5z"/>`,
   aero: `<path d="M12 12Q16.6 8.1 12 3.5M12 12Q13 17.9 19.4 16.3M12 12Q6.4 9.9 4.6 16.3"/><circle ${F} cx="12" cy="12" r="1.7"/>`,
+  papermark: `<path d="M12 2.500l6.500 6.500-6.500 6.500-6.500-6.500z"/><path d="M12 2.500v13M5.500 9h13"/><circle ${F} cx="7" cy="20" r="1.200"/><circle ${F} cx="12" cy="20" r="1.200"/><circle ${F} cx="17" cy="20" r="1.200"/>`,
+  cranedart: `<path d="M21.500 6.500l-6.500 2.800-3.500-6v7.200l-7.500 1.500 7.500 2.300 1.500 5.700 2.500-6.500z"/><path d="M11.500 10.500l3.500-1.200"/><path d="M2 6.500h4M2 18h3.500"/>`,
+  foldstep: `<path d="M8 12h13M16 7l5 5-5 5"/><path d="M3 6l4.500 6-4.500 6"/>`,
+  paperstorm: `<path d="M12 12.500a2.500 2.500 0 1 1 2.500 2.500 5.500 5.500 0 1 1-5.500-5.500 8.500 8.500 0 0 1 8.500 8.500"/><path ${F} d="M3.500 3.500l3.200 0.800-0.800 3.200-3.200-0.800zM17 2.500l3.500 1.500-1.500 3.500-3.500-1.500z"/>`,
+  thousandfold: `<path d="M4 4l16 16M20 4L4 20"/><path ${F} d="M12 8.200l3.800 3.800-3.800 3.800-3.800-3.800z"/><path d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3"/>`,
   timeanchor: `<circle cx="12" cy="12" r="5.4"/><path d="M17 14.1L19.7 15.2M14.1 17L15.2 19.7M9.9 17L8.8 19.7M7 14.1L4.3 15.2M7 9.9L4.3 8.8M9.9 7L8.8 4.3M14.1 7L15.2 4.3M17 9.9L19.7 8.8"/><path ${F} d="M12 8.8l2.2 3.2-2.2 3.2-2.2-3.2z"/>`,
   chronoshards: `<circle cx="8.5" cy="15.5" r="3.3"/><path d="M11.7 16.2L13.7 16.6M10.3 18.3L11.4 19.9M7.8 18.7L7.4 20.7M5.7 17.3L4.1 18.4M5.3 14.8L3.3 14.4M6.7 12.7L5.6 11.1M9.2 12.3L9.6 10.3M11.3 13.7L12.9 12.6"/><circle cx="17.5" cy="6.5" r="2.1"/><path d="M19.3 7.5L20.7 8.2M17.5 8.6L17.6 10.1M15.7 7.6L14.4 8.4M15.7 5.5L14.3 4.8M17.5 4.4L17.4 2.9M19.3 5.4L20.6 4.6"/><circle ${F} cx="8.5" cy="15.5" r="1"/><path d="M13.2 11.200l1.800-1.800M17.500 16.500l3-3"/>`,
   recallrift: `<path d="M4.6 13.500a7.500 7.500 0 1 0 2.100-6.800"/><path d="M3.500 3.800v4.200h4.200"/><path d="M12 8v4.200l2.800 1.800"/>`,
@@ -228,9 +233,9 @@ function skillsHtml(def, lvFn) {
    previous of them (in the lobby: of all of them). NEWS: what the lobby says is new, latest first; newsShow writes it. */
 const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
 const NEWS = [
-  { hero: 'sari', tag: 'New hero', title: 'Sari, the Temporal Nomad', text: 'A mage who can play support. Her gears slow hands and feet, her rift pulls a hero back to where it was marked, and her hourglass all but stops a fight for five seconds.' },
+  { hero: 'hana', tag: 'New hero', title: 'Hana, the Origami Phantom', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
+  { hero: 'sari', tag: 'Hero', title: 'Sari, the Temporal Nomad', text: 'A mage who can play support: gears that slow, a rift that pulls a hero back, and an hourglass that all but stops a fight.' },
   { tag: 'Bots', title: 'They come in after you', text: 'Bots now follow a hero into tall grass, step out of the way of shots, and are a little sharper at every level.' },
-  { hero: 'caelen', tag: 'Hero', title: 'Caelen, the Glass Weaver', text: 'Marks, shards and mirrors: a mage who sets his damage up before he does it.' },
 ];
 function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : ''}</div>`).join(''); }
 function menuView(v) {

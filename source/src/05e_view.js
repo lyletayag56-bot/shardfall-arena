@@ -132,7 +132,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a' };
+const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -268,7 +268,7 @@ function heroExtras(v, u, t, dt) {
   if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
   { const sw = hasBuff(u, 'skyway'); if (sw && u.moving && Math.random() < dt * 24) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, sw.c || '#9ff3e6', 0.8, 0, 0); }       // on the quick air of a Skyward Dash: the wind at his back
   if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
-  { const nk = !V.dark && u.kind === 'hero' && G.night[u.team] > G.t;       // his side's lamps are out: for everybody else, a ring round him as far as he sees, and the dark about his head
+  { const nk = !V.dark && u.kind === 'hero' && (G.night[u.team] > G.t || u.blindT > G.t);       // his side's lamps are out: for everybody else, a ring round him as far as he sees, and the dark about his head
     if (nk || v.nightM) { const m = lazyFx(v, 'nightM', () => { const q = new THREE.Mesh(FG.ringThin, fxMat('#8f7fe0', 0.3)); q.position.y = 0.06; return q; }); m.visible = nk; if (nk) { const r = NIGHT_R * S3; m.scale.set(r, 1, r); m.position.y = 0.06 - v.root.position.y; m.material.opacity = 0.2 + 0.07 * Math.sin(t * 3);
       if (Math.random() < dt * 12) FX.alpha.emit(ux + (Math.random() - .5) * 0.5, (v.top || 1.7) - 0.25 + Math.random() * 0.3, uz + (Math.random() - .5) * 0.5, 0, 0.25, 0, 0.7, 0.2, 0.45, '#15102a', 0.6, -0.1, 1); } } }
   if (hasBuff(u, 'sapped') && Math.random() < dt * 7) FX.add.emit(ux + (Math.random() - .5) * 0.6, 1.1 + Math.random() * 0.5, uz + (Math.random() - .5) * 0.6, 0, 0.9, 0, 0.5, 0.08, 0.02, '#c9b6ff', 0.7, 0, 0);       // his quickness leaving him
@@ -331,6 +331,20 @@ function sariSync(v, u, st, tf, ch, t, dt) {
   if (st && Math.random() < dt * 7) FX.add.emit(ux + (Math.random() - .5) * 0.9, 0.2 + Math.random() * 1.6, uz + (Math.random() - .5) * 0.9, 0, 0.03, 0, 1.0, 0.09, 0.05, Math.random() < 0.3 ? SAND_W : '#b79cff', 0.8, 0, 0);
   if (ch && !st && Math.random() < dt * 9) FX.add.emit(ux + (Math.random() - .5) * 0.6, 1.2 + Math.random() * 0.6, uz + (Math.random() - .5) * 0.6, 0, -0.9, 0, 0.6, 0.09, 0.03, '#ffcf5a', 0.85, 0, 0);
   if (tf && Math.random() < dt * 16) { const a = Math.random() * TAU; FX.add.emit(ux + Math.cos(a) * 0.45, 0.1, uz + Math.sin(a) * 0.45, 0, 1.8 + Math.random() * 1.4, 0, 0.6, 0.12, 0.02, Math.random() < 0.3 ? '#ffffff' : '#ffd76a', 0.9, 0, 0); }
+}
+/* Hana's Paper Mark on a unit: a small paper crane turning over its head, of her colour, and under it a point of gold for each mark
+   that lies on it (none while it is still counted as marked after burning); scraps of paper fall from it; and while the paper
+   bleeds it (u.pb), embers go up from it instead. */
+function hanaMark(v, u, on, t, dt) {
+  const g = lazyFx(v, 'pmG', () => { const h = unitById(u.pm.by), c = h && h.kind === 'hero' ? skinColor(h.key, h.skin, 0) : PAPER_R, q = new THREE.Group(), cr = craneObj(c, 0.24); q.add(cr); q.userData.cr = cr; q.userData.c = c; q.userData.pip = [];
+    for (let i = 0; i < 2; i++) { const d = shared(new THREE.Mesh(FG.oct, glowMat(PAPER_G))); d.scale.set(0.06, 0.09, 0.06); d.position.set((i - 0.5) * 0.26, -0.3, 0); q.add(d); q.userData.pip.push(d); }
+    q.add(shared(halo(c, 1.1, 0.5))); return q; });
+  g.visible = on; if (!on) return;
+  const U = g.userData, n = u.pm.n, burn = !!u.pb, ux = u.x * S3, uz = u.y * S3, top = u.kind === 'hero' || u.kind === 'clone' ? 3.05 : 1.5 + u.r * S3 * 1.5;
+  g.position.y = top - v.root.position.y + Math.sin(t * 3 + u.id) * 0.05; g.rotation.y = t * 1.8; craneFlap(U.cr, Math.sin(t * 9 + u.id)); U.pip[0].visible = n >= 1; U.pip[1].visible = n >= 2;
+  if (!nearCam(u.x, u.y, 100)) return;
+  if (burn) { if (Math.random() < dt * 16) FX.add.emit(ux + (Math.random() - .5) * 0.6, 0.5 + Math.random() * 1.3, uz + (Math.random() - .5) * 0.6, 0, 1.2 + Math.random() * 1.2, 0, 0.5, 0.14, 0.02, Math.random() < 0.5 ? '#ffb347' : U.c, 0.9, 0, 0); }
+  else if (Math.random() < dt * (3 + n * 3)) FX.add.emit(ux + (Math.random() - .5) * 0.7, 1.0 + Math.random() * 0.9, uz + (Math.random() - .5) * 0.7, (Math.random() - .5) * 0.6, -0.7, (Math.random() - .5) * 0.6, 0.9, 0.09, 0.05, Math.random() < 0.5 ? PAPER_G : U.c, 0.85, 0, 0);
 }
 /* Zephyrus. His Aero-Charges go round over his head, a small whirl for each; at five they are quick and bright (and the swirl under
    his feet that every full passive shows is there too). */
@@ -430,6 +444,7 @@ function syncViews(t, dt) {
     const tf = HP2 - (mine && AH.aim != null ? AH.aim : mine && AH.moving ? AH.face : u.face); v.face = v.face == null || cut ? tf : angLerp(v.face, tf, Math.min(1, dt * 15)); v.o.rotation.y = v.face;       // (the player's own hero in a networked match: turned at once to where a cast of its own that is waiting its turn is aimed, or to where it is walking)
     { const kn = u.km && u.km.until > G.t ? u.km.n : 0; if (kn || v.kmG) kmSync(v, u, kn, t); }
     { const mk = !!u.mm && u.mm.until > G.t && !u.dead, sp = !!u.gs && u.gs.until > G.t && !u.dead; if (mk || sp || v.mmG) mmSync(v, u, mk, sp, t); }       // Caelen's mark and his spikes
+    { const pk = !!u.pm && u.pm.until > G.t && !u.dead; if (pk || v.pmG) hanaMark(v, u, pk, t, dt); }       // Hana's mark on it
     if (u.buffs.length || v.stG) { const live = !u.dead, st = live && !!hasBuff(u, 'stasis'), tf = live && !!hasBuff(u, 'timeflow'), ch = live && !!hasBuff(u, 'chrono'); if (st || tf || ch || v.stG) sariSync(v, u, st, tf, ch, t, dt); }       // Sari's time on it
     { const sn = u.sg && !u.dead ? u.sg.n : 0; if (sn || v.sgG) sgSync(v, u, sn, t); }
     if (u.atkAnim > v.lastAtk + 0.25 && !cut) { v.clipT = 0; v.clipDur = clamp((u.windup || 0.26) / 0.6, 0.2, 0.8); v.alt ^= 1; v.av = t - (v.avT == null ? -9 : v.avT) > Math.max(ATK_STR, 1.8 / (u.asp || 1)) ? 0 : ((v.av || 0) + 1) % 3; v.avT = t; }       // (v.av: which of the three motions of this hero's string the attack is; the first again when it has not attacked for a while)
@@ -443,7 +458,7 @@ function syncViews(t, dt) {
       if (v.castN !== u.castN) { v.castN = u.castN; if (u.castI !== 3) startClip(v, u.castI > 3 ? u.castI - 1 : u.castI); if (v.rb && u.form && u.castI === 8) v.rClip = 1; }       // 4..6 are second casts: clips 3..5
       if ((u.dash || u.leap) && !u.dead) { v.gT -= dt; if (v.gT <= 0) { v.gT = 0.07; const gc = skinColor(u.key, u.skin, v.clipI || 0); ghost3(v, gc, 0.32, 0.28); trail3(v.lx * S3, v.ly * S3, u.x * S3, u.y * S3, 0.75, 0.45, gc, 0.1 + (u.z || 0) * S3, 0.55); v.lx = u.x; v.ly = u.y; } } else { v.gT = 0; v.lx = u.x; v.ly = u.y; }
       v.kn = (v.kn || 0) + ((u.med ? 1 : 0) - (v.kn || 0)) * Math.min(1, dt * 9); st.kneel = v.kn > 0.003 ? v.kn : 0;
-      st.cast = u.castAnim > 0 ? Math.min(1, u.castAnim / 0.3) : 0; st.dash = !!u.dash; st.leap = !!u.leap; st.spin = !!hasBuff(u, 'whirl'); st.stun = u.stunT > 0 || u.reviveT > 0; st.air = u.air && !u.dead ? clamp(u.air.t / u.air.dur, 0.001, 1) : 0; st.recall = u.recallT > 0 ? Math.max(0.001, 1 - u.recallT / 6) : 0; st.dead = u.dead ? v.deadT : 0;
+      st.cast = u.castAnim > 0 ? Math.min(1, u.castAnim / 0.3) : 0; st.dash = !!u.dash; st.leap = !!u.leap; st.spin = !!hasBuff(u, 'whirl') || (u.def.paper && !!hasBuff(u, 'pstorm')); st.stun = u.stunT > 0 || u.reviveT > 0; st.air = u.air && !u.dead ? clamp(u.air.t / u.air.dur, 0.001, 1) : 0; st.recall = u.recallT > 0 ? Math.max(0.001, 1 - u.recallT / 6) : 0; st.dead = u.dead ? v.deadT : 0;
       if (v.rcK > 0.9 && !st.recall && !u.dead && hyp(u.x - v.rcX, u.y - v.rcY) > 400) v.arrT = 0.001;       // the recall went through: play the setting-down at the fountain
       v.rcK = st.recall; if (st.recall) { v.rcX = u.x; v.rcY = u.y; } if (v.arrT > 0) { v.arrT += dt / 0.6; if (v.arrT >= 1) v.arrT = 0; } st.arrive = v.arrT || 0;
       st.busy = t - (v.avT == null ? -9 : v.avT) < Math.max(1.2, 1.25 / (u.asp || 1)) || G.t - u.lastDmgT < 1.5;       // still in its fight: its next blow may be on its way, or it has just been struck
@@ -756,7 +771,8 @@ function renderFrame(dt) {
   if (!GX.ok) return;
   const t = (V.t += dt); TIME.value = t;
   if (V.G !== G && !V.replay) { viewsClear(); V.G = G; }
-  V.dark = V.team >= 0 && !!V.me && G.night[V.team] > G.t; V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
+  V.dark = V.team >= 0 && !!V.me && (G.night[V.team] > G.t || V.me.blindT > G.t);       // (or he himself is blinded: Hana's storm)
+  V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
   camPlace(dt); ingestFx(); syncViews(t, dt); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   GX.r.render(GX.scene, GX.cam);

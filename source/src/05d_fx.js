@@ -854,6 +854,38 @@ const SKFX = {
     debris(x, 0.3, z, 12, '#8fa0b4', 4.2, 0.2, 0.9); FX.shake = Math.max(FX.shake, 0.38); },
   caelen2s(e, x, z, c) { const tx = e.x1 * S3, tz = e.y1 * S3, gc = GLASS_C[(e.sc | 0) % 5]; flash3(x, 0.6, z, 1.4, 0.2, '#ffffff'); streak3(x, z, tx, tz, 0.18, 0.3, gc, 0.7, 0.8); glassBits(x, 0.5, z, V.q < 1 ? 2 : 4, 0.4, { fan: 6.3, sp: 2.8, s: 0.7 }); },       // a piece of his glass goes up with it
   caelen2m(e, x, z, c) { const x0 = e.x0 * S3, z0 = e.y0 * S3, x1 = e.x1 * S3, z1 = e.y1 * S3; for (let i = 0; i < 4; i++) { const u = (i + 0.5) / 4, px = lerp(x0, x1, u), pz = lerp(z0, z1, u); flash3(px, 1.3, pz, 1.5, 0.22, '#ffffff'); glassBits(px, 1.3, pz, V.q < 1 ? 3 : 6, 0.55, { fan: 6.3, sp: 3.4, s: 0.9 }); } },       // and his mirrors
+  /* Hana */
+  hana0(e, x, z, c) {       // Crane Dart: the blade swept out, a sheet of light off its edge and paper thrown after the cranes
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a); flash3(x + ca * 0.7, 1.1, z + sa * 0.7, 1.5, 0.16, PAPER_W); slash3(x, z, a, 0.8, 1.5, 0.26, c, 1.1, { thin: 1 });
+    paperBurst(x + ca * 0.8, 1.1, z + sa * 0.8, V.q < 1 ? 4 : 7, 0.5, c, PAPER_G, 5, a, 0.5, 0); },
+  hana0b(e, x, z, c) {       // Fold Step: gone from where she stood in a puff of paper, a red stroke along the way, and there
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, a = Math.atan2(z - z0, x - x0);
+    flash3(x0, 1.0, z0, 1.6, 0.18, PAPER_W); paperBurst(x0, 1.0, z0, V.q < 1 ? 4 : 8, 0.6, c, PAPER_G, 3.2);
+    trail3(x0, z0, x, z, 0.7, 0.32, c, 0.9, 0.8); trail3(x0, z0, x, z, 0.22, 0.26, '#ffffff', 0.95, 0.9); streak3(x0, z0, x, z, 0.5, 0.3, PAPER_G, 0.5, 0.5);
+    later(0.04, () => { flash3(x, 1.0, z, 2.0, 0.2, PAPER_W); ring3(x, z, 0.2, 1.2, 0.3, c, 0.85, true); slash3(x, z, a, 1.1, 1.5, 0.3, '#ffffff', 1.0, { thin: 1 }); paperBurst(x, 1.0, z, V.q < 1 ? 3 : 6, 0.5, c, PAPER_G, 3.5, a, 1.2, 0); }); },
+  hanaP(e, x, z, c) {       // a Paper Mark is laid (the mark itself: hanaMark, from what the unit wears)
+    glint3(x, 1.9, z, 1.1, 0.25, PAPER_W); paperBurst(x, 1.5, z, 2, 0.45, c, PAPER_G, 2.2, 0, 0, 1);
+    if (V.me && e.tid === V.me.id && e.m === 1) text3(x, 2.9, z, 'MARKED', c, false, 0.8); },
+  hanaI(e, x, z, c) {       // the third: the paper on him catches
+    flash3(x, 1.1, z, 2.2, 0.22, '#ffb347'); ring3(x, z, 0.2, 1.3, 0.35, '#ff8a3a', 0.9, true); ring3(x, z, 1.0, 0.3, 0.3, c, 0.6, true); paperBurst(x, 1.2, z, V.q < 1 ? 4 : 8, 0.7, c, '#ffb347', 3.4, 0, 0, 1);
+    for (let i = 0; i < 12; i++) { const q = Math.random() * TAU; FX.add.emit(x + Math.cos(q) * 0.35, 0.4 + Math.random() * 1.2, z + Math.sin(q) * 0.35, Math.cos(q) * 0.8, 1.5 + Math.random() * 1.5, Math.sin(q) * 0.8, 0.6, 0.16, 0.03, i % 2 ? '#ffb347' : c, 0.9, 0, 0); }
+    if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 2.9, z, 'ALIGHT', '#ffb347', false, 0.9); },
+  hana1(e, x, z, c) {       // Paper Storm: it opens out from her (the storm itself: the area's look, 'pstorm')
+    const r = e.r * S3; flash3(x, 1.0, z, r * 1.4, 0.2, PAPER_W); ring3(x, z, 0.3, r, 0.35, c, 0.9); ring3(x, z, 0.3, r * 0.8, 0.45, '#ffffff', 0.5, true); paperBurst(x, 1.0, z, V.q < 1 ? 6 : 12, 0.6, PAPER_R, c, 6); },
+  hana1h(e, x, z, c) { if (V.me && (e.id === V.me.id || e.tid === V.me.id)) later(0.3, () => text3(x, 3.2, z, 'BLINDED', c, false, 0.9)); glint3(x, 1.7, z, 1.2, 0.25, '#ffffff'); },       // somebody is caught in it
+  hana2a(e, x, z, c) {       // Thousand Fold: she goes up from where she stood, and a line of light runs to the one she goes for
+    const x0 = e.x0 * S3, z0 = e.y0 * S3; flash3(x0, 1.0, z0, 1.8, 0.16, PAPER_W); ring3(x0, z0, 0.9, 0.2, 0.22, c, 0.8, true); paperBurst(x0, 0.8, z0, V.q < 1 ? 4 : 8, 0.6, c, PAPER_G, 3.5);
+    trail3(x0, z0, x, z, 0.5, 0.3, c, 1.4, 0.7); trail3(x0, z0, x, z, 0.16, 0.26, '#ffffff', 1.4, 0.8); ring3(x, z, 1.4, 0.5, e.t || 0.26, c, 0.7, true); },
+  hana2(e, x, z, c) {       // she comes down: two strokes crossed through him, and the air is full of paper
+    const r = e.r * S3; flash3(x, 1.1, z, 3.2, 0.24, PAPER_W);
+    cut3(x, 1.15, z, 4.6, 0.78, c, 0.34, 0.5); cut3(x, 1.15, z, 4.6, -0.78, c, 0.34, 0.5); cut3(x, 1.15, z, 4.0, 0.78, '#ffffff', 0.26, 0.2); cut3(x, 1.15, z, 4.0, -0.78, '#ffffff', 0.26, 0.2);
+    ring3(x, z, 0.3, r, 0.4, c, 0.95); later(0.08, () => ring3(x, z, 0.3, r * 0.9, 0.45, PAPER_G, 0.6, true)); ring3(x, z, 0.2, r * 0.6, 0.3, '#ffffff', 0.7, true);
+    paperBurst(x, 1.1, z, V.q < 1 ? 10 : 22, 1.1, c, PAPER_G, 7); later(0.1, () => paperBurst(x, 1.4, z, V.q < 1 ? 6 : 14, 1.2, PAPER_R, PAPER_W, 4.5, 0, 0, 1));
+    sparks(x, 1.0, z, 10, PAPER_G, 5, 0.16, 0.5, 1.5); FX.shake = Math.max(FX.shake, 0.3);
+    if (V.me && e.tid && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 2.9, z, 'SHREDDED', c, false, 0.9); },
+  hana2x(e, x, z, c) {       // and he dies of it
+    flash3(x, 1.2, z, 4.2, 0.3, '#ffffff'); pillar3(x, z, 0.5, 4.5, 0.5, c, 0.5); ring3(x, z, 0.2, 2.2, 0.5, '#ffffff', 0.8); glint3(x, 1.6, z, 3, 0.45, '#ffffff'); paperBurst(x, 1.3, z, V.q < 1 ? 8 : 18, 1.3, c, PAPER_G, 6, 0, 0, 1);
+    if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 3.3, z, 'EXECUTED', '#ffffff', true, 1.1); FX.shake = Math.max(FX.shake, 0.4); },
   /* Sari */
   sari0(e, x, z, c) {       // Chrono-Shards: thrown open from the gauntlet: a ring at her hand, and sand along the fan
     const a = e.ang, ca = Math.cos(a), sa = Math.sin(a); flash3(x + ca * 0.6, 1.2, z + sa * 0.6, 1.4, 0.16, SAND_W); vring3(x + ca * 0.7, 1.2, z + sa * 0.7, a, 0.2, 0.9, 0.24, c, 0.8);
@@ -1209,6 +1241,7 @@ function projView(p) {
       sp(0.95, 0.085, '#ffffff', 0.3, 0, 0); sp(0.8, 0.07, GLASS_C[4], 0.02, 0.11, 0.08, 0.1, 0.1); sp(0.76, 0.07, GLASS_C[2], -0.05, -0.1, 0.1, 0.12, -0.1); sp(0.72, 0.07, GLASS_C[0], -0.08, 0.03, -0.15, -0.14); sp(0.62, 0.06, GLASS_C[1], -0.36, -0.06, -0.06, -0.08, -0.08); sp(0.58, 0.06, GLASS_C[3], -0.44, 0.11, 0.03, 0.05, 0.12); sp(0.5, 0.05, '#ffffff', -0.6, -0.02, 0.12, 0.1);
       g.add(halo(c, 1.9, 0.8)); g.add(halo('#ffffff', 0.9, 0.9)); tail(2.8, 0.44, c, 0.7); tail(1.6, 0.18, '#ffffff', 0.9); v.ts = 0.2; v.rings = 0.06; break; }
     case 'glass': add(FG.oct, '#ffffff', 0.36, 0.06, 0.11); add(FG.oct, GLASS_C[((p.x + p.y) | 0) % 5], 0.26, 0.04, 0.17).position.x = -0.18; g.add(halo(c, 0.8, 0.7)); tail(1.1, 0.16, c, 0.6); v.ts = 0.09; break;       // and what he throws when he attacks: a splinter of it
+    case 'crane': { const q = craneObj(p.gk === 1 ? c : PAPER_G, 0.36); q.rotation.y = HP2; g.add(q); v.flap = q; g.add(halo(c, 1.5, 0.65)); tail(1.6, 0.3, c, 0.55); tail(0.8, 0.1, '#ffffff', 0.8); v.ts = 0.12; break; }       // Hana's Crane Dart: a paper crane, its wings beating, the middle one of her colour and the two beside it gold
     case 'gear': { const q = gearObj(c, 0.33), tilt = new THREE.Group(); tilt.rotation.set(0.22, 0, 0.28); tilt.add(q); g.add(tilt); v.spinY = q; g.add(halo(c, 1.5, 0.7)); tail(1.7, 0.34, c, 0.6); tail(0.9, 0.14, '#ffffff', 0.8); v.ts = 0.13; break; }       // Sari's Chrono-Shards: a cog of brass as wide as a hand is long, spinning flat
     case 'cog': { const q = gearObj(c, 0.15), tilt = new THREE.Group(); tilt.rotation.set(0.3, 0, 0.3); tilt.add(q); g.add(tilt); v.spinY = q; g.add(halo(c, 0.8, 0.7)); tail(1.0, 0.16, c, 0.6); v.ts = 0.09; break; }       // and what she throws when she attacks: a small one
     case 'needle': add(FG.shaft, '#ffffff', 0.62, 0.9, 0.9); add(FG.tip, c, 0.62, 0.55, 0.55); g.add(halo(c, 0.4, 0.5)); tail(1.5, 0.045, '#ffffff', 0.5); tail(0.8, 0.1, c, 0.5); v.ts = 0.05; break;       // one of Senka's needles, and the thread behind it
@@ -1257,7 +1290,7 @@ function syncProjs(dt) {
     if (v.grow) v.m.scale.setScalar(1 + (p.k || 0) * 1.1);
     if (v.tails) { v.trav = (v.trav || 0) + p.speed * dt * S3; for (const [m, len] of v.tails) { const l = Math.max(0.05, Math.min(len, v.trav)); m.scale.x = l; m.position.x = -l / 2; m._tw.scale.x = l; m._tw.position.x = -l / 2; } }       // a long line of light is paid out from the muzzle: it never reaches back behind whoever fired it
     if (v.sw) { v.age = (v.age || 0) + dt; for (const b of v.sw) { const q = b.a + v.age * 7; b.m.position.set(b.ox + Math.sin(v.age * 9 + b.ph) * 0.05, Math.cos(q) * b.r, Math.sin(q) * b.r); b.m.rotation.set(Math.sin(v.age * 6 + b.ph) * 0.25, 0, 0); b.wing.scale.y = Math.cos(v.age * 55 + b.ph); } }
-    if (v.spin) v.spin.rotation.x += dt * 26; if (v.spinY) v.spinY.rotation.y += dt * 34; if (v.cor) v.cor.material.rotation -= dt * 7;
+    if (v.spin) v.spin.rotation.x += dt * 26; if (v.spinY) v.spinY.rotation.y += dt * 34; if (v.flap) { v.fp = (v.fp || 0) + dt * 26; craneFlap(v.flap, Math.sin(v.fp)); } if (v.cor) v.cor.material.rotation -= dt * 7;
     if (v.chain) { const s = p.src; v.chain.visible = vis; chainSet(v.chain, s.x * S3 + Math.cos(p.ang) * 0.4, s.y * S3 + Math.sin(p.ang) * 0.4, px, pz, 0.95, v.look === 'hook' ? 0.15 : 0.19); }
     if (!vis || !nearCam(p.x, p.y, 200)) continue;
     if (v.ts) FX.add.emit(px + (Math.random() - .5) * 0.08, y + (Math.random() - .5) * 0.08, pz + (Math.random() - .5) * 0.08, 0, 0, 0, 0.26, v.ts, 0.02, v.c, 0.8, 0, 0);
@@ -1344,11 +1377,56 @@ function hourglassObj(c, s) {
   { const h = shared(halo(c, 1.7 * s, 0.6)); g.add(h); }
   return g;
 }
+/* Hana's paper. PAPER_R, PAPER_G, PAPER_W: its crimson, its gold and its white. A crane as a thing (craneObj: the body and two
+   wings of craneGeo, lit from within; craneFlap beats them); a sheet (sheetGeo: a square folded once across); paper thrown from a
+   point (paperBurst: cranes and sheets, tumbling and sinking; ang and spread: thrown that way rather than all round; up: 1 for
+   paper that drifts up rather than out); and the folded square that marks where her furthest crane is (foldTex). */
+const PAPER_R = '#ff5a4a', PAPER_G = '#ffcf5a', PAPER_W = '#fff1dc';
+const _paperM = {};
+function paperMat(c) { return _paperM[c] || (_paperM[c] = new THREE.MeshBasicMaterial({ color: lin(c), side: THREE.DoubleSide, toneMapped: false })); }
+function sheetGeo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, -1, 1, 0, -1, 1, 0.35, 1, -1, 0, -1, 1, 0.35, 1, -1, 0.35, 1, -1, 0, -1, -1, 0.35, 1, -1.2, 0.9, 0], 3)); return g; }
+function craneObj(c, s) {
+  const G3 = FG.crane || (FG.crane = [craneGeo(1, 0), craneGeo(1, 1), craneGeo(1, -1)]), g = new THREE.Group(), body = shared(new THREE.Mesh(G3[0], paperMat(c))), wm = paperMat(shade(c, 0.4));
+  g.add(body); const W = [];
+  for (const k of [1, -1]) { const pv = new THREE.Group(), m = shared(new THREE.Mesh(G3[k > 0 ? 1 : 2], wm)); pv.position.set(k * 0.1, 0.1, 0); pv.add(m); g.add(pv); W.push(pv); }
+  g.scale.setScalar(s); g.userData.w = W; return g;
+}
+function craneFlap(g, u) { const W = g.userData.w; if (!W) return; const a = 0.25 + u * 0.55; W[0].rotation.z = a; W[1].rotation.z = -a; }
+function paperBurst(x, y, z, n, dur, c, c2, sp, ang, spread, up) {
+  const g = new THREE.Group(), P = []; g.position.set(x, 0, z);
+  for (let i = 0; i < n; i++) { const cr = i % 3 === 0, col = i % 2 ? c2 : c, m = cr ? craneObj(col, 0.13 + Math.random() * 0.1) : shared(new THREE.Mesh(FG.sheet || (FG.sheet = sheetGeo()), paperMat(col)));
+    const s0 = cr ? m.scale.x : 0.07 + Math.random() * 0.09, q = spread ? ang + (Math.random() - .5) * spread * 2 : Math.random() * TAU, s = (sp || 3.2) * (0.35 + Math.random() * 0.75);
+    g.add(m); P.push({ m, cr, s0, vx: Math.cos(q) * s * (up ? 0.3 : 1), vz: Math.sin(q) * s * (up ? 0.3 : 1), vy: up ? 1.5 + Math.random() * 2 : 0.6 + Math.random() * 2.2, y: y + (Math.random() - .5) * 0.5, tx: Math.random() * 6, tz: Math.random() * 6, ry: -q + HP2, ph: Math.random() * 6 }); }
+  fxAdd(g, dur, k => { const t = k * dur, sh = Math.max(0.001, k > 0.65 ? (1 - k) / 0.35 : Math.min(1, k * 8)), dr = 1 - 0.45 * k;
+    for (const p of P) { p.m.position.set(p.vx * t * dr, Math.max(0.06, p.y + p.vy * t - (up ? 0.4 : 2.4) * t * t), p.vz * t * dr); p.m.scale.setScalar(p.s0 * sh);
+      if (p.cr) { p.m.rotation.y = p.ry; craneFlap(p.m, Math.sin(t * 16 + p.ph)); } else p.m.rotation.set(p.tx + t * 9, t * 4, p.tz + t * 7); } });
+}
+function foldTex() {
+  return canvasTex(128, 128, g => { g.translate(64, 64); g.strokeStyle = '#fff'; g.lineWidth = 4; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(0, -54); g.lineTo(54, 0); g.lineTo(0, 54); g.lineTo(-54, 0); g.closePath(); g.stroke();
+    g.lineWidth = 2; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(0, -54); g.lineTo(0, 54); g.moveTo(-54, 0); g.lineTo(54, 0); g.moveTo(-27, -27); g.lineTo(27, 27); g.moveTo(27, -27); g.lineTo(-27, 27); g.stroke(); });
+}
 const TORNADO_H = 5.2;       // how tall the whirlwind of Cyclone Crash stands
 function areaColor(a) { const s = a.src; return a.ci != null && s && s.kind === 'hero' ? skinColor(s.key, s.skin, a.ci) : a.c || '#ffffff'; }
 function areaView(a) {
   const g = new THREE.Group(), c = areaColor(a), hostile = V.team >= 0 && a.team !== V.team, rimC = hostile ? '#ff5a5a' : c, r = (a.r || 100) * S3;
   const v = { m: g, a, acc: 0, c }, put = (geo, hex, op, y, o) => { const m = flat(geo, hex, op, 0, y, 0, o); g.add(m); return m; };
+  if (a.type === 'prop' && a.look === 'cranemark') {       // where Hana's furthest crane is: the place her second cast takes her to. A thin ring with a folded square in it, turning, and a small crane over it (fainter for the other side)
+    v.dim = hostile ? 0.4 : 1; v.rim = put(FG.ringThin, c, 0.9, 0.06); v.rim.scale.set(0.62, 1, 0.62);
+    v.sq = put(FG.plane, c, 0.35, 0.058, { map: GX.tex.fold || (GX.tex.fold = foldTex()) }); v.sq.scale.set(1.25, 1, 1.25);
+    v.cr = craneObj(c, 0.2); v.cr.position.y = 0.75; g.add(v.cr); v.gl = shared(halo(c, 0.9, 0.5)); v.gl.position.y = 0.75; g.add(v.gl);
+    FX.group.add(g); return v;
+  }
+  if (a.look === 'pstorm') {       // Paper Storm: a ring on the ground at its edge, arcs of crimson and gold going round at the height of a man, and sheets of paper and cranes carried round in it
+    v.under = put(FG.disc, '#200a0c', 0.16, 0.05, { blending: THREE.NormalBlending }); v.under.scale.set(r, 1, r);
+    v.dec = put(FG.plane, c, 0.3, 0.058, { map: GX.tex.swirl }); v.dec.scale.set(r * 2.05, 1, r * 2.05);
+    v.rim2 = put(FG.ring, hostile ? '#c92a2a' : PAPER_R, 0.45, 0.06, { blending: THREE.NormalBlending }); v.rim2.scale.set(r * 1.01, 1, r * 1.01); v.rim = put(FG.ringThin, rimC, 0.9, 0.066); v.rim.scale.set(r, 1, r);
+    v.rings = []; for (let i = 0; i < 6; i++) { const q = new THREE.Mesh(new THREE.RingGeometry(i % 2 ? 0.95 : 0.89, 1, 28, 1, i * 1.05, 1.7).rotateX(-HP2), fxMat(i % 3 === 0 ? PAPER_G : i % 3 === 1 ? PAPER_R : '#ffffff', 0.5)); q.userData.ownGeo = 1; const k = r * (1 - (i >> 1) * 0.06); q.scale.set(k, 1, k); q.position.y = 0.3 + i * 0.32; g.add(q); v.rings.push(q); }
+    v.bits = []; const n = V.q < 1 ? 8 : 16;
+    for (let i = 0; i < n; i++) { const cr = i % 4 === 0, col = i % 3 === 0 ? PAPER_G : i % 3 === 1 ? PAPER_R : PAPER_W, m = cr ? craneObj(col, 0.16 + (i % 3) * 0.03) : shared(new THREE.Mesh(FG.sheet || (FG.sheet = sheetGeo()), paperMat(col)));
+      if (!cr) m.scale.setScalar(0.09 + (i % 4) * 0.028); g.add(m); v.bits.push({ m, cr, a: i * 2.4, d: 0.35 + ((i * 7) % 10) / 10 * 0.62, y: 0.35 + ((i * 3) % 8) / 8 * 1.9, w: 5.5 + (i % 5) * 0.9, tx: i * 1.3, tz: i * 0.7 }); }
+    FX.group.add(g); return v;
+  }
   if (a.type === 'prop' && a.look === 'sand') {       // a sand remnant of Sari's: a toothed ring of sand on the ground, turning slowly, light pooled in it, and a small cog hanging over it (dimmer for the other side: it is no use to them)
     const tex = GX.tex.cog || (GX.tex.cog = cogTex()); v.dim = hostile ? 0.45 : 1;
     v.dec2 = put(FG.plane, shade(c, -0.3), 0.5, 0.055, { map: tex, blending: THREE.NormalBlending }); v.dec2.scale.set(1.75, 1, 1.75);       // (the same ring under it, darker and not a light: a light alone is lost on bright ground)
@@ -1441,6 +1519,16 @@ function syncAreas(t, dt) {
     let v = a._v; if (!v || v.dead) { v = a._v = areaView(a); FX.av.push(v); }
     v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = nearCam(a.x, a.y, 400);
     g.position.set(x, 0, z); g.visible = near; if (!near) continue;
+    if (a.look === 'cranemark') { const k = Math.min(1, (a.dur - a.t) / 0.2), out = Math.min(1, Math.max(0, a.t) / 0.4), f = k * out * v.dim; v.rim.material.opacity = (0.7 + 0.2 * Math.sin(t * 7)) * f; v.sq.material.opacity = 0.4 * f; v.sq.rotation.y = t * 1.4; v.cr.rotation.y = -t * 2; v.cr.position.y = v.gl.position.y = 0.75 + Math.sin(t * 3) * 0.06; craneFlap(v.cr, Math.sin(t * 11)); v.cr.visible = v.gl.visible = f > 0.3; continue; }
+    if (a.look === 'pstorm') {       // (it opens out as she begins and falls in through its last third of a second)
+      const rise = Math.min(1, (a.dur - a.t) / 0.2), fade = rise * Math.min(1, Math.max(0, a.t) / 0.3);
+      v.under.material.opacity = 0.16 * fade; v.dec.material.opacity = 0.3 * fade; v.dec.rotation.y = -t * 9; v.rim.material.opacity = (0.75 + 0.15 * Math.sin(t * 9)) * fade; v.rim2.material.opacity = 0.45 * fade;
+      v.rings.forEach((q, i) => { q.rotation.y = -t * (11 + (i % 3) * 2.4) + i; q.material.opacity = (i % 2 ? 0.5 : 0.34) * fade; });
+      for (const b of v.bits) { const an = b.a - t * b.w, d = r * b.d * (0.4 + 0.6 * rise); b.m.position.set(Math.cos(an) * d, b.y + Math.sin(t * 3 + b.a) * 0.18, Math.sin(an) * d); b.m.visible = fade > 0.25;
+        if (b.cr) { b.m.rotation.y = -an + Math.PI; craneFlap(b.m, Math.sin(t * 13 + b.a)); } else b.m.rotation.set(b.tx + t * 7, -an, b.tz + t * 5); }
+      v.acc += dt; while (v.acc > 0.04) { v.acc -= 0.04; const q = Math.random() * TAU, d = r * (0.3 + Math.random() * 0.7); FX.add.emit(x + Math.cos(q) * d, 0.2 + Math.random() * 2, z + Math.sin(q) * d, Math.sin(q) * 7, 0.4, -Math.cos(q) * 7, 0.3, 0.14, 0.03, Math.random() < 0.5 ? PAPER_G : c, 0.8 * fade, 0, 0); }
+      continue;
+    }
     if (a.look === 'sand') { const k = Math.min(1, (a.dur - a.t) / 0.4), out = Math.min(1, Math.max(0, a.t) / 0.5), f = k * out * v.dim; g.scale.setScalar(0.5 + 0.5 * k); v.dec.rotation.y = v.dec2.rotation.y = t * 0.7 + a.x; v.dec.material.opacity = (0.6 + 0.15 * Math.sin(t * 3 + a.x)) * f; v.dec2.material.opacity = 0.5 * f; v.pool.material.opacity = (0.3 + 0.1 * Math.sin(t * 2.3 + a.y)) * f; v.cog.rotation.y = -t * 2.2; v.tilt.position.y = v.gl.position.y = 0.7 + Math.sin(t * 2 + a.x) * 0.06; v.tilt.visible = v.gl.visible = out > 0.3;
       if (Math.random() < dt * 9) { const q = Math.random() * TAU, d = Math.random() * 0.75; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.5 + Math.random() * 0.6, 0, 0.9, 0.1, 0.02, Math.random() < 0.3 ? SAND_W : c, 0.8 * f, 0, 0); }
       continue; }

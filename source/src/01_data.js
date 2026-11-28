@@ -669,6 +669,75 @@ function stasisDome(h, x, y) {
     } });
   a.stasis = 1; return a;
 }
+/* Hana (KIT_V 35).
+   PMK: Paper Mark, her passive: a basic attack of hers that lands, and each of her skills once for whomever it strikes, lays a mark
+   (T seconds; the next one within that time is laid on top). The MAX-th sets them alight: the count starts over and the paper bleeds
+   whoever wore it, TICKS times, GAP apart (PVE times as much to a minion or a monster). Whoever has been marked within T is hers to
+   leap at, alight or not.
+   CRN: Crane Dart: N cranes, FAN of an angle apart, each RANGE far at SPEED and W wide, through everything in its way; a crane
+   after the first to strike the same enemy does MORE of the damage. For AGAIN seconds the same button takes her to wherever the
+   crane that has got furthest is (or was, when it came down), and cuts whoever is within CUT of the straight line there.
+   PST: Paper Storm: R all round her and with her for T seconds, striking every TICK; a shot of the other side's that comes into it is
+   gone; a hero of theirs in it cannot make out anything further off than NIGHT_R (blindT) until BLIND after it last struck him.
+   TFD: Thousand Fold: a leap of FLY seconds to somebody marked, up to RANGE away; if he is within CATCH of where she comes down he is
+   cut, and dies of it if that leaves him under EXEC of his health (not the great monsters). Everybody else of theirs within R of
+   him takes SIDE of the blow and is SLOW slower for SLOW_T. */
+const PMK_T = 6, PMK_MAX = 3, PMK_TICKS = 3, PMK_GAP = 1, PMK_PVE = 1.6,
+  CRN_RANGE = 760, CRN_SPEED = 1650, CRN_W = 62, CRN_N = 3, CRN_FAN = 0.13, CRN_MORE = 0.25, CRN_AGAIN = 4, CRN_CUT = 78, CRN_ARM = 0.15,
+  PST_R = 250, PST_T = 2.5, PST_TICK = 0.25, PST_BLIND = 1,
+  TFD_RANGE = 640, TFD_FLY = 0.26, TFD_CATCH = 300, TFD_R = 280, TFD_EXEC = 0.15, TFD_SIDE = 0.5, TFD_SLOW = 0.4, TFD_SLOW_T = 2;
+const pmBleed = h => 58 + 15 * h.level + 0.5 * h.ad, crnDmg = (h, lv) => L(lv, 150, 36) + 0.55 * h.ad, crnCut = (h, lv) => L(lv, 110, 28) + 0.5 * h.ad,
+  pstDmg = (h, lv) => (L(lv, 230, 52) + 0.9 * h.ad) / Math.round(PST_T / PST_TICK), tfdDmg = (h, lv) => L(lv, 300, 150) + 1.0 * h.ad;
+/* Paper Mark. e.pm: { by: whose, n: how many lie on him (0: just burnt off), until }; e.pb: the paper bleeding him (paperBleed, every
+   step). paperOnce: a skill's mark, once for each enemy the cast strikes however many of its blows land (G.cx: the cast). */
+function pmOn(h, e) { return !!e.pm && e.pm.by === h.id && e.pm.until > G.t && !e.dead; }
+function paperMark(h, e) {
+  if (e.dead || e.kind === 'turret' || e.kind === 'crystal' || e.away === true) return;
+  const im = immuneOf(e); if (im) { blocked(e, im); return; }
+  const n = (pmOn(h, e) ? e.pm.n : 0) + 1;
+  if (n < PMK_MAX) { e.pm = { by: h.id, n, until: G.t + PMK_T }; skfx(h, 'hanaP', e.x, e.y, { tid: e.id, m: n }); return; }       // (m: how many lie on him now)
+  e.pm = { by: h.id, n: 0, until: G.t + PMK_T };
+  e.pb = { by: h.id, left: PMK_TICKS, next: G.t + PMK_GAP, amt: pmBleed(h) / PMK_TICKS * (e.kind === 'minion' || e.kind === 'monster' ? PMK_PVE : 1), cx: G.cx };
+  skfx(h, 'hanaI', e.x, e.y, { tid: e.id, dur: PMK_TICKS * PMK_GAP });
+}
+function paperOnce(h, e) { const cx = G.cx; if (cx && cx.h === h) { const S = cx.pm || (cx.pm = {}); if (S[e.id]) return; S[e.id] = 1; } paperMark(h, e); }
+function paperBleed(u) {
+  const s = u.pb; if (u.dead) { u.pb = null; return; }
+  if (G.t >= s.next) { s.next += PMK_GAP; s.left--; const h = unitById(s.by); if (h) { const pc = G.cx; G.cx = s.cx || null; dmg(h, u, s.amt, 'phys', { n: 'Paper Mark', ic: 'papermark', dot: true }); G.cx = pc; } }
+  if (u.pb === s && (u.dead || s.left <= 0)) u.pb = null;
+}
+/* Crane Dart: where the second cast would take her. C (h.re[0].cr): where she threw from and where each crane is or came down. */
+function craneFar(C) { let best = null, bd = -1; const n = C.pts.length, m = (n - 1) >> 1; for (let j = 0; j < n; j++) { const q = C.pts[(m + j) % n], d = hyp(q.x - C.x0, q.y - C.y0); if (d > bd + 0.5) { bd = d; best = q; } } return best; }       // (of several as far as each other, the one in the middle of the fan)
+function craneStep(h, lv, re) {
+  const q = craneFar(re.cr), x0 = h.x, y0 = h.y; if (!q) return false;
+  if (re.cr.a) re.cr.a.t = 0; blink(h, q.x, q.y); const dx = h.x - x0, dy = h.y - y0, d = hyp(dx, dy); if (d > 1) h.face = fatan2(dy, dx);
+  skfx(h, 'hana0b', h.x, h.y, { x0, y0 });
+  for (const e of enemiesIn(h.team, (x0 + h.x) / 2, (y0 + h.y) / 2, d / 2 + CRN_CUT + 60)) {
+    const p = segNear(e.x, e.y, x0, y0, h.x, h.y); if (hyp(e.x - p.x, e.y - p.y) > CRN_CUT + e.r * 0.6) continue;
+    dmg(h, e, crnCut(h, lv), 'phys', { skill: true }); if (!e.dead) paperOnce(h, e);
+  }
+  return true;
+}
+/* Thousand Fold: whom a cast aimed at a point is for: of the heroes she has marked, within reach and in sight, the one nearest that
+   point; with no hero marked, a marked minion or monster. foldLand: she has come down. */
+function foldPick(h, x, y) {
+  let best = null, bd = 1e9;
+  for (const e of G.units) {
+    if (e.team === h.team || !pmOn(h, e) || e.away === true || e.locked || (e.team !== NEUTRAL && !e.vis[h.team]) || hyp(e.x - h.x, e.y - h.y) - e.r > TFD_RANGE) continue;
+    const d = hyp(e.x - x, e.y - y) + (e.kind === 'hero' ? 0 : 1e5); if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+function foldLand(h, t, lv) {
+  const hit = !!t && !t.dead && t.away !== true && !t.locked && hyp(t.x - h.x, t.y - h.y) <= TFD_CATCH, x = hit ? t.x : h.x, y = hit ? t.y : h.y;
+  if (hit) h.face = fatan2(t.y - h.y, t.x - h.x);
+  skfx(h, 'hana2', x, y, { r: TFD_R, ang: h.face, tid: hit ? t.id : 0 });
+  if (hit) {
+    dmg(h, t, tfdDmg(h, lv), 'phys', { skill: true });
+    if (!t.dead) { paperOnce(h, t); if (!t.epic && t.hp <= t.maxHp * TFD_EXEC) { skfx(h, 'hana2x', t.x, t.y, { tid: t.id }); dmg(h, t, (t.hp + shieldOf(t)) * 4 + 1, 'true', { skill: true }); } }
+  }
+  for (const e of enemiesIn(h.team, x, y, TFD_R)) { if (e === t) continue; dmg(h, e, tfdDmg(h, lv) * TFD_SIDE, 'phys', { skill: true }); if (!e.dead) { slow(e, TFD_SLOW, TFD_SLOW_T); paperOnce(h, e); } }
+}
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -1524,6 +1593,60 @@ const HEROES = {
         } },
     ],
   },
+  hana: {
+    /* the last agent of a clan of paper-weavers (KIT_V 35): robes of crimson over black, folded and pleated like paper and edged with
+       gold, a porcelain mask pushed to the side of her head, a great folding blade in one hand and shears in the other, and paper
+       cranes that keep about her. An assassin of the jungle. Her blows and her skills lay Paper Marks, and the third sets them alight
+       (paperMark). Crane Dart is thrown first and followed after (craneStep); Paper Storm goes where she goes, takes their shots out
+       of the air and blinds whoever is in it (the sim: blindT); Thousand Fold is a leap at somebody marked that kills him outright
+       if it leaves him with little enough (foldPick, foldLand). */
+    name: 'Hana', title: 'Origami Phantom', cls: 'Assassin', spell: 'retribution', melee: true, rate: [3, 9, 5, 9], paper: true,
+    base: Object.assign({}, CLASS_BASE.Assassin, { ms: 270 }),
+    look: { body: '#8e1f2b', trim: '#d9a441', skin: '#f1cfb4', hair: '#17131b', hat: 'none', weapon: 'shears', cape: null, glow: '#ff6a5a', robe: '#1d1519', obi: '#2b1a20', mask: '#f4efe6', lip: '#b3262e', blade: '#c7303a', steel: '#e9d9b0', crane: '#ff5a4a', crane2: '#ffcf5a', boot: '#1c1416', pants: '#1d1519' },
+    skills: [
+      { name: 'Crane Dart', ic: 'cranedart', c: '#ff5a4a', max: 6, cd: [10, 7.5], cost: [50, 75], range: CRN_RANGE, cast: 'dir',
+        ind: { t: 'cone', a: CRN_FAN * 2 + 0.08 }, ai: { t: 'line', speed: CRN_SPEED, wave: true, esc: true },
+        desc: lv => `Throw ${CRN_N} paper cranes in a narrow fan, through everything in their way. An enemy struck takes ${L(lv, 150, 36)} (+55% Attack) damage and a Paper Mark; a second or third crane into the same enemy does ${Math.round(CRN_MORE * 100)}% of the damage. For ${CRN_AGAIN}s, cast again to flash to wherever the furthest crane is, cutting everybody on the way for ${L(lv, 110, 28)} (+50% Attack) and marking them.`,
+        fn(h, lv, tx, ty, ang) {
+          skfx(h, 'hana0', h.x, h.y, { ang }); const S = {}, C = { x0: h.x, y0: h.y, pts: [], a: prop(h, h.x, h.y, { dur: CRN_AGAIN, look: 'cranemark', ci: 0 }) };       // (a: the sign on the ground of where the second cast would take her)
+          for (let k = 0; k < CRN_N; k++) {
+            const q = { x: h.x, y: h.y }; C.pts.push(q);
+            const p = lineProj(h, ang + (k - (CRN_N - 1) / 2) * CRN_FAN, { speed: CRN_SPEED, range: CRN_RANGE, w: CRN_W, pierce: true, look: 'crane', c: '#ff5a4a', ci: 0,
+              step(p) { q.x = p.x; q.y = p.y; const m = craneFar(C); C.a.x = m.x; C.a.y = m.y; },
+              hit(e) { const n = S[e.id] = (S[e.id] | 0) + 1; dmg(h, e, crnDmg(h, lv) * (n > 1 ? CRN_MORE : 1), 'phys', { skill: true }); if (!e.dead) paperOnce(h, e); } });
+            p.gk = k;
+          }
+          h.re[0] = { until: G.t + CRN_AGAIN, ready: G.t + CRN_ARM, cr: C };
+        },
+        two: { name: 'Fold Step', ic: 'foldstep', cast: 'self', noRoot: true, ind: { t: 'self', r: 0 }, ai: { t: 'crane' },
+          desc: lv => `Flash to wherever the furthest crane is, cutting everybody on the way for ${L(lv, 110, 28)} (+50% Attack) damage and marking them.`,
+          fn(h, lv, tx, ty, ang, re) { if (!craneStep(h, lv, re)) { h.re[0] = null; return false; } } } },
+      { name: 'Paper Storm', ic: 'paperstorm', c: '#ffcf5a', max: 6, cd: [13, 10], cost: [60, 85], range: 0, cast: 'self',
+        ind: { t: 'self', r: PST_R }, ai: { t: 'near', r: PST_R - 50, wave: true },
+        desc: lv => `Spin in a gale of paper for ${PST_T}s. It goes where she goes: enemies within ${PST_R} take ${L(lv, 230, 52)} (+90% Attack) damage over its length and a Paper Mark, any shot of the other side's that comes into it is cut out of the air (a turret's or a crystal's is not), and an enemy hero in it is blinded: until ${PST_BLIND}s after he is out of it he makes out nothing further off than ${NIGHT_R}.`,
+        fn(h, lv) {
+          skfx(h, 'hana1', h.x, h.y, { r: PST_R, dur: PST_T }); const S = {};
+          const a = zone(h, h.x, h.y, { dur: PST_T, r: PST_R, tick: PST_TICK, follow: h, look: 'pstorm', c: '#ffcf5a', ci: 1,
+            hit(e) {
+              dmg(h, e, pstDmg(h, lv), 'phys', { skill: true }); if (e.dead) return; paperOnce(h, e);
+              if (e.kind !== 'hero' && e.kind !== 'clone') return;
+              const im = immuneOf(e); if (im) { if (!S[e.id]) { S[e.id] = 1; blocked(e, im); } return; }
+              if (!S[e.id]) { S[e.id] = 1; logHold(e, 'dark', Math.max(0.3, a.t) + PST_BLIND); skfx(h, 'hana1h', e.x, e.y, { tid: e.id }); }
+              e.blindT = G.t + PST_BLIND;
+            } });
+          a.turn = 1; addBuff(h, { k: 'pstorm', t: PST_T });
+        } },
+      { name: 'Thousand Fold', ic: 'thousandfold', c: '#ff5a4a', max: 3, cd: [48, 38], cost: [100, 140], range: TFD_RANGE, cast: 'point', ult: true, noRoot: true,
+        ind: { t: 'circle', r: 150 }, ai: { t: 'fold', ult: true, hero: true },
+        desc: lv => `Leap at an enemy who wears her Paper Mark or has worn one in the last ${PMK_T}s (the one nearest where she aims, up to ${TFD_RANGE} away) and cut him with both blades for ${L(lv, 300, 150)} (+100% Attack) damage. If that leaves him under ${Math.round(TFD_EXEC * 100)}% of his health he dies of it (the great monsters do not). Every other enemy within ${TFD_R} takes ${Math.round(TFD_SIDE * 100)}% of the blow, a Paper Mark, and is slowed by ${Math.round(TFD_SLOW * 100)}% for ${TFD_SLOW_T}s. With nobody marked in reach it is not cast.`,
+        fn(h, lv, tx, ty) {
+          const t = foldPick(h, tx, ty); if (!t) return false;
+          const a = fatan2(h.y - t.y, h.x - t.x);
+          h.castLock = TFD_FLY + 0.1; skfx(h, 'hana2a', t.x, t.y, { tid: t.id, t: TFD_FLY, x0: h.x, y0: h.y });
+          leapTo(h, t.x + fcos(a) * (t.r + 44), t.y + fsin(a) * (t.r + 44), TFD_FLY, () => foldLand(h, t, lv));
+        } },
+    ],
+  },
 };
 /* passives: small hooks the sim calls (basic, cast, hit, hurt, dmgMul, takedown, healMul, healed; tick: every step he is alive) */
 const PASSIVES = {
@@ -1617,6 +1740,9 @@ const PASSIVES = {
     desc: `Once every ${TA_CD}s, a skill she casts leaves a sand remnant on the ground a few steps in front of her (up to ${TA_MAX}, ${TA_T}s each). Walking through one gives her ${TA_MP0} (+${Math.round(TA_MP * 100)}% of her mana) back and ${Math.round(TA_HASTE * 100)}% more move speed for ${TA_HASTE_T}s.`,
     cast(h) { if (G.kit >= 33) sandDrop(h); },
     tick(h) { sandTick(h); } },
+  hana: { name: 'Paper Mark', ic: 'papermark', c: '#ff5a4a',
+    desc: `Her basic attacks, and each of her skills once for every enemy it strikes, lay a Paper Mark (${PMK_T}s). The third mark sets them alight: the paper bleeds him for 58 (+15 a level, +50% Attack) damage over ${PMK_TICKS * PMK_GAP}s (${Math.round(PMK_PVE * 100)}% to minions and monsters), and the count starts over. Thousand Fold can only be cast at somebody marked.`,
+    basic(h, t, ctx) { ctx.after = tgt => { paperMark(h, tgt); }; } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -1813,13 +1939,20 @@ const SKINS = {
     { name: 'Emberglass Nomad', look: { body: '#8a3a2a', trim: '#e0a04a', hair: '#1c1512', glow: '#ff9a4a', scarf: '#6a2a20', pants: '#3a2a26', boot: '#2a1c18', leather: '#5a3424', lens: '#ffd76a', sand: '#ff9a4a', star: '#ffe08a' },
       sk: ['#ff9a4a', '#ffd7a8', '#ff9a4a'], aura: '#ff9a4a' },
   ],
+  hana: [
+    { name: 'Origami Phantom' },
+    { name: 'Frostfold Crane', look: { body: '#dfe8f2', trim: '#aebccc', hair: '#e8edf4', glow: '#9fd8ff', robe: '#27344e', obi: '#1f2a40', mask: '#ffffff', lip: '#7fa6d8', blade: '#8fc4ee', steel: '#f2f6fa', crane: '#9fd8ff', crane2: '#ffffff', boot: '#1c2436', pants: '#27344e' },
+      sk: ['#9fd8ff', '#e8f8ff', '#9fd8ff'], aura: '#9fd8ff' },
+    { name: 'Jade Lantern', look: { body: '#1f6b4f', trim: '#e8c15a', hair: '#141a16', glow: '#6fe0a8', robe: '#10231c', obi: '#0c1a15', mask: '#f1ead8', lip: '#2f8f6a', blade: '#2fa878', steel: '#ffe9a8', crane: '#6fe0a8', crane2: '#ffe08a', boot: '#0f1a15', pants: '#10231c' },
+      sk: ['#6fe0a8', '#ffe08a', '#6fe0a8'], aura: '#6fe0a8' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
 function skinColor(key, skin, i) { const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'] };
+  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k of HERO_KEYS) {
   const d = HEROES[k]; d.key = k; d.base = d.base || CLASS_BASE[d.cls]; d.build = d.build || BUILDS[d.cls]; d.pos = POS_OF[d.cls];       // (build: a hero's own, where the class's would not suit: Odile's is all speed of hand)

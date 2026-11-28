@@ -23,7 +23,7 @@ function aiLevel(h) {
 function aiPower(u) { return (0.35 + u.hp / u.maxHp) * (1 + u.level * 0.18 + u.items.length * 0.28); }
 function aiFoes(h, r) {
   const out = [];
-  const dark = G.night[h.team] > G.t;       // (its side's lamps are out: it knows of nobody further off than it can see itself)
+  const dark = G.night[h.team] > G.t || h.blindT > G.t;       // (its side's lamps are out, or it is blinded: it knows of nobody further off than it can see itself)
   for (const e of G.heroes) if (e.team !== h.team && !e.dead && e.vis[h.team] && !(dark && nightFar(h, e))) { const d = hyp(e.x - h.x, e.y - h.y); if (d < r) { e._d = d; out.push(e); } }
   return out.sort((p, q) => p._d - q._d);
 }
@@ -706,6 +706,13 @@ function aiRecast(h, t, foes, only) {
       if (turretThreat(h.team, m.x, m.y, 40, h) && !(h.ai.P.dive && m.kind === 'hero' && m.hp / m.maxHp < 0.3 && hpF > 0.6)) continue;
       if (m.kind === 'hero' && hpF < 0.35) continue;
       if (hyp(m.x - h.x, m.y - h.y) - m.r > h.range + 40 && castSkill(h, i, m.x, m.y)) return true;
+    } else if (A.t === 'crane') {       // (Hana: after her cranes, when that brings her to whoever she is after: not hurt, and not under one of their turrets but for a kill)
+      const q = craneFar(re.cr); if (!q || !t || t.dead || h.rootT > 0) continue;
+      const d0 = hyp(t.x - h.x, t.y - h.y), d1 = hyp(t.x - q.x, t.y - q.y);
+      if (d0 - t.r <= h.range + 40 || d1 > d0 - 90 || d1 > 330 || (t.kind === 'hero' && hpF < 0.35)) continue;
+      if (turretThreat(h.team, q.x, q.y, 40, h) && !(h.ai.P.dive && t.kind === 'hero' && t.hp / t.maxHp < 0.3 && hpF > 0.6)) continue;
+      if (t.kind === 'hero' && !(t.hp / t.maxHp < 0.3)) { let en = 0, al = 0; for (const p of G.heroes) { if (p.dead || hyp(p.x - q.x, p.y - q.y) > 620) continue; if (p.team === h.team) { if (p !== h) al++; } else if (p.vis[h.team]) en++; } if (en > al + 1) continue; }       // (not into more of them than her own side has there, but to finish somebody)
+      if (castSkill(h, i, q.x, q.y)) return true;
     } else if (A.t === 'heave') {       // whatever the charge swept along is in front of him now: up it goes (at a hero if there is one, at anything as the chance runs out)
       let best = null, bd = 1e9; for (const e of enemiesIn(h.team, h.x, h.y, A.r)) { const d = hyp(e.x - h.x, e.y - h.y) - (e.kind === 'hero' ? 400 : 0) - (e === t ? 200 : 0); if (d < bd) { bd = d; best = e; } }
       if (best && (best.kind === 'hero' || re.until - G.t < 1.2) && castSkill(h, i, best.x, best.y)) return true;
@@ -731,6 +738,9 @@ function aiCombat(h, t, foes) {
       case 'near': if (d <= A.r + t.r * 0.5 && !(A.step && h.rootT <= 0 && stepsIntoFire(h, t.x, t.y, A.step)) && !(A.peel && !((t.melee && d < 300) || d < 220 || hpF < 0.5 || t.hp < A.peel(h, lv) * 0.7))) c = { x: t.x, y: t.y }; break;       // (peel: a skill kept for whoever is on top of her, for when she is hurt, or for a kill)
       case 'self': if (d <= A.r * 0.85) c = { x: h.x, y: h.y }; break;
       case 'rift': c = riftAim(h, t, d, s); break;
+      case 'fold':       // (Hana: the leap, at a marked hero whom it will kill or all but)
+        if (t.kind === 'hero' && pmOn(h, t) && d - t.r <= s.range && h.rootT <= 0 && (tF < 0.55 || t.hp <= tfdDmg(h, lv) * 1.15) && (foes.length <= 2 || hpF > 0.6 || tF < 0.25) && !(turretThreat(h.team, t.x, t.y, 40, h) && !(a.P.dive && tF < 0.3 && hpF > 0.5))) c = { x: t.x, y: t.y };
+        break;
       case 'comb':       // ground that is good for friends and bad for foes: between the target and a friend who is at it, if there is one, so that it holds both; else under the target
         if (d <= s.range + A.r * 0.4) { let fr = null, fd = A.r * 1.5; for (const p of G.heroes) if (p !== h && p.team === h.team && !p.dead) { const q = hyp(p.x - t.x, p.y - t.y); if (q < fd && hyp(p.x - h.x, p.y - h.y) < s.range + A.r) { fd = q; fr = p; } }
           c = fr ? { x: (fr.x + t.x) / 2, y: (fr.y + t.y) / 2 } : aiAim(h, t, 0, 0.25); }
@@ -927,6 +937,7 @@ function aiEscape(h, foe) {
   const home = MAP.spawn[h.team];
   let ax = home.x - h.x, ay = home.y - h.y; const l = hyp(ax, ay) || 1; ax /= l; ay /= l;
   if (h.ai.path && h.ai.path[h.ai.pi]) { const p = h.ai.path[h.ai.pi], pl = hyp(p.x - h.x, p.y - h.y); if (pl > 30) { ax = (p.x - h.x) / pl; ay = (p.y - h.y) / pl; } }
+  { const re = recastOf(h, 0); if (re && re.cr && h.rootT <= 0) { const q = craneFar(re.cr); if (q && (q.x - h.x) * ax + (q.y - h.y) * ay > 220 && !turretThreat(h.team, q.x, q.y, 40, h) && castSkill(h, 0, q.x, q.y)) return; } }       // (Hana: cranes thrown the way she is going take her there)
   const u = skDef(h, 2);       // an ultimate that is a leap gets a hero out as well as in
   if (u.ai.esc2 && h.rootT <= 0 && h.sk[2] > 0 && h.hp / h.maxHp < 0.4 && (recastOf(h, 2) || (h.cds[2] <= 0 && h.mp >= skillCost(u, h.sk[2]))) && castSkill(h, 2, h.x + ax * u.range, h.y + ay * u.range)) return;
   if (h.rootT <= 0) for (const i of h.def.lethal ? [1, 0] : [0, 1]) {       // (Sorrel: the charge first, then the cape; the other way about the charge would only bring her out from under it)
