@@ -551,7 +551,7 @@ function heroDeath(u, kh, src) {
   if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
   u.buffs = []; u.shields = []; u.stunT = u.rootT = 0; u.tauntT = 0; u.tauntBy = null; u.dash = u.leap = u.disp = u.air = null; u.recallT = 0; u.windT = 0; u.atkTarget = null; u.mvx = u.mvy = 0; u.z = 0;
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
-  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; endFlurry(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
+  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; endFlurry(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
   const E = 1 - u.team; G.kills[E]++;
   const assists = [];
   for (const h of G.heroes) if (h.team === E && h !== kh && G.t - (u.dmgLog[h.id] || -99) < 10) assists.push(h);
@@ -767,24 +767,27 @@ function throwBack(a, p, s) {
   else { const ang = p.ang + Math.PI; G.projs.push({ back: 1, x: p.x, y: p.y, ang, vx: fcos(ang) * p.speed, vy: fsin(ang) * p.speed, left: ZB_RANGE, w: p.w, team: a.team, src: z, vs: s, pierce: false, hitIds: {}, hit, look: p.look, c, speed: p.speed, big: p.big, cx }); }
   return true;
 }
+function stasisAt(p, S) { for (const a of S) if (a.team !== p.team && hyp(p.x - a.x, p.y - a.y) <= a.r) return true; return false; }       // is this shot in a dome of the other side's?
 function tickProjs(dt) {
-  const P = G.projs; let T = null;
+  const P = G.projs; let T = null, S = null;
   if (G.kit >= 30) for (const a of G.areas) if (a.turn && a.t > 0) (T || (T = [])).push(a);       // (the winds that turn shots aside)
+  if (G.kit >= 33) for (const a of G.areas) if (a.stasis && a.t > 0) (S || (S = [])).push(a);       // (the domes that all but stop them)
   for (let i = P.length - 1; i >= 0; i--) {
     const p = P[i]; let done = !!p.kill;       // kill: taken out of the air by whoever threw it
     if (p.wait > 0 && !done) { p.wait -= dt; continue; }       // (not thrown yet: Senka's needles leave his hand one after another)
     G.cx = p.cx || null;
     if (T && !done && turned(p, T)) done = true;
+    const pdt = S && !done && stasisAt(p, S) ? dt * HS_SHOT : dt;
     if (done) { /* gone */ } else if (p.homing) {
       const t = p.tgt;
       if (t.dead) done = true;
       else {
-        const dx = t.x - p.x, dy = t.y - p.y, d = hyp(dx, dy), st = p.speed * dt;
+        const dx = t.x - p.x, dy = t.y - p.y, d = hyp(dx, dy), st = p.speed * pdt;
         p.ang = fatan2(dy, dx);
         if (d <= st + t.r * 0.5) { p.onHit(t); if (!p.quiet) fx('spark', t.x, t.y, { c: p.c, small: p.look === 'pellet', id: p.ci != null ? p.src.id : 0, ci: p.ci, lf: p.look === 'leaf' || p.look === 'skip' ? 1 : 0 }); done = true; } else { p.x += dx / d * st; p.y += dy / d * st; }
       }
     } else if (p.ret) {
-      const t = p.src; let st = p.speed * dt; p.life -= dt;
+      const t = p.src; let st = p.speed * pdt; p.life -= pdt;
       if (t.dead || p.life <= 0) done = true;
       while (st > 0 && !done) {
         const dx = t.x - p.x, dy = t.y - p.y, d = hyp(dx, dy); if (d < 34) { done = true; break; }
@@ -792,7 +795,7 @@ function tickProjs(dt) {
         for (const e of enemiesIn(p.team, p.x, p.y, p.w / 2)) { if (p.hitIds[e.id]) continue; p.hitIds[e.id] = 1; p.hit(e, p); fx('spark', p.x, p.y, { c: p.c, id: p.src.id, ci: p.ci, ang: p.ang }); }
       }
     } else {
-      let st = p.speed * dt;
+      let st = p.speed * pdt;
       while (st > 0 && !done) {
         const s = Math.min(st, 28); st -= s; p.x += fcos(p.ang) * s; p.y += fsin(p.ang) * s; p.left -= s;
         if (p.step) p.step(p);
@@ -887,7 +890,7 @@ function fireBasic(u, t) {
     if (hyp(t.x - u.x, t.y - u.y) <= u.range + t.r + 110) { apply(t); fx('hit', t.x, t.y, { c: u.kind === 'hero' || u.kind === 'clone' ? (u.look.glow || u.look.trim) : '#ffffff', big: !!crit, ax: u.x, ay: u.y, hero: u.kind === 'hero' || u.epic, id: u.kind === 'hero' ? u.id : 0 }); sfx(u.kind === 'hero' ? 'hit' : 'tick', t.x, t.y); }
   } else {
     const sp = u.kind === 'hero' ? (ls ? 2300 : u.look.weapon === 'rifle' ? 1900 : 1500) : u.kind === 'minion' ? 1000 : 1500;
-    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : u.look.weapon === 'lance' ? 'glass' : 'shot') : 'pellet';
+    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : u.look.weapon === 'lance' ? 'glass' : u.look.weapon === 'cogstaff' ? 'cog' : 'shot') : 'pellet';
     const c = u.kind === 'hero' ? (u.look.glow || u.look.trim) : u.team === BLUE ? '#7ac8ff' : '#ff8a7a';
     homingProj(u, t, sp, apply, look, c);
     sfx(u.kind === 'hero' ? (u.look.weapon === 'rifle' ? (ls ? 'shot' : 'rifle') : 'shoot') : u.kind === 'minion' ? 'tick' : 'zap', u.x, u.y);
@@ -1212,16 +1215,17 @@ function tickCommon(u, dt) {
     if (k >= 1) { u.air = null; if (!u.leap) u.z = 0; fx('land', u.x, u.y, { id: u.id }); sfx('thud', u.x, u.y); }
     else if (!u.leap) u.z = a.z0 * (1 - k) + 4 * k * (1 - k) * a.h;
   }
+  const ak = G.kit >= 33 && u.buffs.length ? atkK(u) : 1;       // (slowed of hand: Sari's gears and her dome)
   if (u.windT > 0) {
     const t = u.windTgt;
     if (!t || t.dead || t.locked || u.stunT > 0 || u.disp || (t.camo && u.kind !== 'turret' && u.kind !== 'crystal' && !t.vis[u.team])) u.windT = 0;
-    else { u.windT -= dt; if (u.windT <= 0) {
+    else { u.windT -= dt * ak; if (u.windT <= 0) {
       const fl = u.flurry ? flurryOf(u, t) : null;
       fireBasic(u, t);
       if (fl) { fl.n--; fx('flurryHit', t.x, t.y, { id: u.id, ci: fl.ci, n: fl.n, ang: u.face }); if (fl.n > 0 && !t.dead) u.atkCd = FLURRY_GAP; else { endFlurry(u); u.atkCd = Math.max(0.05, 1 / u.asp - 0.26 / u.asp); } }       // the last of them: back to his own pace
       else u.atkCd = Math.max(0.05, 1 / u.asp - u.windup);
     } }
-  } else if (u.atkCd > 0) u.atkCd -= dt;
+  } else if (u.atkCd > 0) u.atkCd -= dt * ak;
   u.moving = false; u.vx = u.vy = 0;
 }
 /* What a turret or crystal may shoot: whoever is inside its range AND standing on lane or base ground. The woods are out of bounds
@@ -1452,8 +1456,9 @@ function tickHero(h, dt) {
       h.hpWas = h.hp;
     } else if (h.dummy && G.t - h.lastDmgT > 3 && h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + h.maxHp * dt * 1.5);
   }
-  for (let i = 0; i < 3; i++) if (h.cds[i] > 0 && !chainHold(h, i) && !(i === 0 && h.camo)) h.cds[i] -= dt;       // cooldowns never stop (a fallen hero comes back with its skills as rested as the wait allowed), except that a chain's only starts once the chain is over
-  for (let i = 0; i < 3; i++) if (h.chg[i] > 0) { h.chT[i] -= dt; if (h.chT[i] <= 0) { h.chg[i]--; if (h.chg[i] > 0) h.chT[i] += skillCd(skDef(h, i), h.sk[i]) * (1 - h.cdr); else h.chT[i] = 0; } }       // a cast that was spent comes back; the next one's wait starts then
+  const ck = G.kit >= 33 && h.buffs.length && !h.dead ? cdRate(h) : 1;       // (in Sari's dome, on her side of it)
+  for (let i = 0; i < 3; i++) if (h.cds[i] > 0 && !chainHold(h, i) && !(i === 0 && h.camo)) h.cds[i] -= dt * ck;       // cooldowns never stop (a fallen hero comes back with its skills as rested as the wait allowed), except that a chain's only starts once the chain is over
+  for (let i = 0; i < 3; i++) if (h.chg[i] > 0) { h.chT[i] -= dt * ck; if (h.chT[i] <= 0) { h.chg[i]--; if (h.chg[i] > 0) h.chT[i] += skillCd(skDef(h, i), h.sk[i]) * (1 - h.cdr); else h.chT[i] = 0; } }       // a cast that was spent comes back; the next one's wait starts then
   if (h.spellCd > 0) h.spellCd -= dt; if (h.healCd > 0) h.healCd -= dt; if (h.actCd > 0) h.actCd -= dt;
   if (h.dead) {
     h.respawnT -= dt;
@@ -1699,11 +1704,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 32, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 33, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Version 38, kit 31)
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Versions 39 and 40, kit 32)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }

@@ -364,6 +364,7 @@ function aiTick(h, dt) {
   }
   if (a.jit > 0) { a.jit -= dt; h.mvx = a.jx; h.mvy = a.jy; return; }
   if (a.org >= 2) { const dz = aiDanger(h); if (dz) { h.mvx = dz.x; h.mvy = dz.y; a.wantMove = true; return; } }       // out from under a blow that marks the ground first
+  if (h.def.sand) { const sp = aiSand(h); if (sp) { aiSteer(h, sp.x, sp.y); a.wantMove = true; return; } }       // (Sari: her sand, when it is safe to fetch)
   const fl = h.flurry ? flurryOf(h) : null, ft = fl && canTarget(h, fl.tgt) && hyp(fl.tgt.x - h.x, fl.tgt.y - h.y) < h.range + 340 ? fl.tgt : null;       // a marked hero in reach gets the flurry before anything else
   const t = ft || (a.tgt && canTarget(h, a.tgt) ? a.tgt : null);
   if (t) {
@@ -655,6 +656,7 @@ function aiCombat(h, t, foes) {
       case 'point': if (d <= s.range + A.r * 0.4) c = aiAim(h, t, 0, A.delay * 0.6); break;
       case 'near': if (d <= A.r + t.r * 0.5 && !(A.step && h.rootT <= 0 && stepsIntoFire(h, t.x, t.y, A.step)) && !(A.peel && !((t.melee && d < 300) || d < 220 || hpF < 0.5 || t.hp < A.peel(h, lv) * 0.7))) c = { x: t.x, y: t.y }; break;       // (peel: a skill kept for whoever is on top of her, for when she is hurt, or for a kill)
       case 'self': if (d <= A.r * 0.85) c = { x: h.x, y: h.y }; break;
+      case 'rift': c = riftAim(h, t, d, s); break;
       case 'comb':       // ground that is good for friends and bad for foes: between the target and a friend who is at it, if there is one, so that it holds both; else under the target
         if (d <= s.range + A.r * 0.4) { let fr = null, fd = A.r * 1.5; for (const p of G.heroes) if (p !== h && p.team === h.team && !p.dead) { const q = hyp(p.x - t.x, p.y - t.y); if (q < fd && hyp(p.x - h.x, p.y - h.y) < s.range + A.r) { fd = q; fr = p; } }
           c = fr ? { x: (fr.x + t.x) / 2, y: (fr.y + t.y) / 2 } : aiAim(h, t, 0, 0.25); }
@@ -758,6 +760,31 @@ function stormOk(h, t) {
   if (!t || t.kind !== 'hero' || t.hp < t.maxHp * 0.35 || (h.hp < h.maxHp * 0.45 && hyp(t.x - h.x, t.y - h.y) < 400)) return true;
   if (glassAt(h, t.x, t.y, CS_R * 0.9) < 3) return false;
   const lv = h.sk[1]; return !(lv && h.cds[1] <= 0 && h.mp >= skillCost(skDef(h, 1), lv) + skillCost(skDef(h, 2), h.sk[2] || 1) && !G.areas.some(a => a.look === 'mirrors' && a.src === h && a.t > 0));
+}
+/* What a bot of Sari's goes by. Recall Rift: on a friend (herself too) who is hurt, is being hurt right now and is not on the way
+   out, where that friend stands, as long as that is not under one of their turrets: whatever happens in the next three seconds,
+   much of it is undone. Otherwise on the hero she is fighting: three seconds later it is hurt wherever it has got to, and back
+   where it was. Her sand: she goes and walks through a remnant when her mana is down, nobody of theirs is near it and it is not
+   under one of their turrets. */
+function riftAim(h, t, d, s) {
+  let best = null, bf = 0.6;
+  for (const p of G.heroes) {
+    if (p.team !== h.team || p.dead || (p.rr && p.rr.t > 0) || (p.ai && p.ai.mode === 'retreat') || G.t - p.lastDmgT > 1.5) continue;
+    const f = p.hp / p.maxHp; if (f >= bf || hyp(p.x - h.x, p.y - h.y) > s.range || turretThreat(p.team, p.x, p.y, 40, p)) continue;
+    bf = f; best = p;
+  }
+  if (best) return { x: best.x, y: best.y };
+  return t.kind === 'hero' && !(t.rr && t.rr.t > 0) && d <= s.range ? { x: t.x, y: t.y } : null;
+}
+function aiSand(h) {
+  const g = h.pv.sr; if (!g || !g.length || h.mp > h.maxMp * 0.75 || h.ai.mode === 'retreat' || h.windT > 0) return null;
+  let best = null, bd = 420;
+  for (const s of g) {
+    if (!(s.a.t > 0.6)) continue; const d = hyp(s.x - h.x, s.y - h.y); if (d >= bd || turretThreat(h.team, s.x, s.y, 40, h)) continue;
+    if (G.heroes.some(q => q.team !== h.team && !q.dead && q.vis[h.team] && hyp(q.x - s.x, q.y - s.y) < 520)) continue;
+    bd = d; best = s;
+  }
+  return best;
 }
 function needleOk(h, t) {
   const n = h.pv.nd | 0; if (G.kit < 29) return n >= 3 || (n > 0 && !!t && t.kind === 'hero' && t.hp <= n * needleDmg(h, h.sk[0], G.kit) * 0.8);

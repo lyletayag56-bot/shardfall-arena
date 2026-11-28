@@ -568,6 +568,107 @@ function glassBurst(h, x, y) {
   for (const a of G.areas) if (a.look === 'mirrors' && a.src === h && a.t > 0 && segDist(x, y, a.x0, a.y0, a.x1, a.y1) <= CS_R) { skfx(h, 'caelen2m', a.x, a.y, { x0: a.x0, y0: a.y0, x1: a.x1, y1: a.y1 }); a.t = 0; n += 2; }
   return Math.min(CS_MAX, n);
 }
+/* Sari (KIT_V 33).
+   TA: Time Anchor: once every CD seconds a cast of hers leaves a sand remnant DROP in front of her (MAX of them at once, the
+   oldest goes; T seconds each). She takes one up by coming within R of it once it has lain there ARM seconds: MP0 and MP of her
+   mana back, and HASTE more speed of foot for HASTE_T.
+   CG: Chrono-Shards: N gears, FAN of an angle apart, each RANGE far at SPEED and W wide, through everything in its way. A gear
+   after the first to strike the same enemy does MORE of the damage. Whoever is struck is SLOW slower of foot and of hand for T.
+   RR: Recall Rift: marks the hero nearest a point up to RANGE away (within PICK of it), friend or foe; T later whoever it marked
+   is back where the mark was laid. A friend is given back LOST of the health lost since then.
+   HS: Hourglass Stasis: thrown to a point up to RANGE away (FLY in the air), then a dome R wide for T: enemies in it are SLOW
+   slower of foot and of hand, their turrets of hand, their shots cross it at SHOT of their speed, and the skills of her own
+   side in it come back CD times as fast (TICK: how often it looks who is in it). */
+const TA_CD = 6, TA_T = 10, TA_MAX = 3, TA_R = 80, TA_ARM = 0.5, TA_DROP = 230, TA_MP = 0.07, TA_MP0 = 20, TA_HASTE = 0.35, TA_HASTE_T = 2,
+  CG_RANGE = 860, CG_SPEED = 1500, CG_W = 64, CG_FAN = 0.17, CG_N = 3, CG_MORE = 0.35, CG_SLOW = 0.35, CG_T = 2,
+  RR_RANGE = 720, RR_PICK = 200, RR_T = 3, RR_LOST = 0.4,
+  HS_RANGE = 700, HS_R = 340, HS_T = 3, HS_FLY = 0.45, HS_SLOW = 0.8, HS_SHOT = 0.2, HS_CD = 3, HS_TICK = 0.1;
+const cgDmg = (h, lv) => L(lv, 210, 44) + 0.7 * h.ap, rrDmg = (h, lv) => L(lv, 230, 52) + 0.8 * h.ap, rrHeal = (h, lv) => L(lv, 90, 28) + 0.35 * h.ap, hsDmg = (h, lv) => L(lv, 200, 100) + 0.5 * h.ap;
+/* Slowed of hand as well as of foot. b.atkMul on a unit: what is left of the pace of its basic attacks (the sim counts its swings
+   down that much slower: atkK); b.cdK on a hero: how many times as fast its skills come back (cdRate). */
+function chronoSlow(e, pct, dur) {
+  if (e.dead || e.kind === 'turret' || e.kind === 'crystal' || e.away === true) return;
+  const im = immuneOf(e); slow(e, pct, dur); if (im) return;       // (slow says so itself when something shrugs it off)
+  addBuff(e, { k: 'chrono', t: dur, atkMul: 1 - (e.epic ? pct * 0.4 : pct) });
+}
+function atkK(u) { let k = 1; for (const b of u.buffs) if (b.atkMul && b.atkMul < k) k = b.atkMul; return k; }
+function cdRate(h) { let k = 1; for (const b of h.buffs) if (b.cdK > k) k = b.cdK; return k; }
+/* Time Anchor. h.pv.sr: her sand remnants, oldest first, each a place, the thing that is drawn there (a prop) and when it can be
+   taken up; h.pv.taAt: when the next one can be left. sandDrop: a cast of hers leaves one in front of her, if it is time.
+   sandTick: she walks through one. */
+function sandLive(h) { const g = h.pv.sr || (h.pv.sr = []); for (let i = g.length - 1; i >= 0; i--) if (!(g[i].a.t > 0)) g.splice(i, 1); return g; }
+function sandDrop(h) {
+  if (G.t < (h.pv.taAt || 0)) return; h.pv.taAt = G.t + TA_CD;
+  const g = sandLive(h); while (g.length >= TA_MAX) g.shift().a.t = 0;
+  const p = clampWalk(h.x, h.y, h.x + fcos(h.face) * TA_DROP, h.y + fsin(h.face) * TA_DROP), a = prop(h, p.x, p.y, { dur: TA_T, look: 'sand', ci: 0, ang: 0 });
+  g.push({ x: p.x, y: p.y, a, at: G.t + TA_ARM }); skfx(h, 'sariS', p.x, p.y, { x0: h.x, y0: h.y });
+}
+function sandTick(h) {
+  const g = h.pv.sr; if (!g || !g.length) return; sandLive(h);
+  for (let i = g.length - 1; i >= 0; i--) {
+    const s = g[i]; if (G.t < s.at || hyp(h.x - s.x, h.y - s.y) > TA_R + h.r * 0.6) continue;
+    s.a.t = 0; g.splice(i, 1);
+    const mp = Math.min(h.maxMp - h.mp, TA_MP0 + TA_MP * h.maxMp); h.mp += mp; addBuff(h, { k: 'anchor', t: TA_HASTE_T, msMul: 1 + TA_HASTE });
+    skfx(h, 'sariP', s.x, s.y, { v: Math.round(mp) }); sfx('coin', h.x, h.y);
+  }
+}
+/* Recall Rift. riftPick: whom a cast at a point marks: the hero nearest it (of either side, herself too) within RR_PICK of it; with
+   no hero there, the nearest thing of theirs; and with nothing there at all, herself. riftMark lays the mark: an area that does
+   nothing but wait (a.tgt: whom it is on; a.hp0: the health they had; a.foe), and u.rr on whoever is marked says which mark is
+   theirs (one at a time: a newer one takes the place of the older; it goes when they fall). riftBack, RR_T later: back they come. */
+function riftPick(h, x, y) {
+  let best = null, bd = 1e9;
+  for (const u of G.heroes) { if (u.dead || u.away === true || u.locked || (u.team !== h.team && !u.vis[h.team])) continue; const d = hyp(u.x - x, u.y - y) - u.r * 0.6; if (d <= RR_PICK && d < bd) { bd = d; best = u; } }
+  if (best) return best;
+  for (const u of G.units) { if (u.dead || u.team === h.team || u.kind === 'hero' || u.kind === 'turret' || u.kind === 'crystal' || u.away === true || u.locked) continue; const d = hyp(u.x - x, u.y - y) - u.r * 0.6; if (d <= RR_PICK && d < bd) { bd = d; best = u; } }
+  return best || h;
+}
+function riftMark(h, t, lv) {
+  const foe = t.team !== h.team;
+  if (foe) { const im = immuneOf(t); if (im) { blocked(t, im); return; } }
+  if (t.rr && t.rr.t > 0) t.rr.t = 0;
+  const a = zone(h, t.x, t.y, { dur: RR_T + 0.05, r: 0, tick: RR_T, look: 'rift', c: '#ffd76a', ci: 1, hit() {}, each(z) { if (z.rk++) riftBack(h, z, lv); } });       // (a zone looks about it once as it is made, and again a tick later: the second time is the recall)
+  a.rk = 0; a.tgt = t; a.tid = t.id; a.hp0 = t.hp; a.foe = foe ? 1 : 0; t.rr = a;
+  skfx(h, 'sari1', t.x, t.y, { tid: t.id, foe: a.foe });
+}
+function riftMove(u, x, y) {
+  if (u.leap) { u.leap = null; u.z = 0; } u.dash = null; u.disp = null;
+  if (u.tie) { const q = tiePt(u, x, y); if (q) { x = q.x; y = q.y; } }
+  if (!walkable(x, y)) { const p = clampWalk(u.x, u.y, x, y); x = p.x; y = p.y; }       // (marked in the middle of a leap over a wall: as near as the ground allows)
+  u.x = x; u.y = y; u.windT = 0; u.atkTarget = null; if (u.kind === 'hero') u.recallT = 0; if (u.ai) u.ai.path = null;
+}
+function riftBack(h, z, lv) {
+  const t = z.tgt; z.t = 0;
+  if (!t || t.dead || t.rr !== z) return; t.rr = null;
+  if (t.away === true || t.locked) { skfx(h, 'sari1f', z.x, z.y, {}); return; }       // (not in the world just now: Odile in the glass)
+  const x0 = t.x, y0 = t.y;
+  if (z.foe) {
+    const im = immuneOf(t); if (im) { blocked(t, im); skfx(h, 'sari1f', z.x, z.y, {}); return; }
+    const sb = steadyOf(t); if (sb) blocked(t, sb); else if (!t.epic) riftMove(t, z.x, z.y);       // (whoever cannot be moved stays, and is hurt where he stands)
+    skfx(h, 'sari1b', t.x, t.y, { x0, y0, tid: t.id, foe: 1 }); dmg(h, t, rrDmg(h, lv), 'magic', { skill: true });
+  } else {
+    riftMove(t, z.x, z.y); skfx(h, 'sari1b', t.x, t.y, { x0, y0, tid: t.id, foe: 0 });
+    heal(h, t, rrHeal(h, lv) + RR_LOST * Math.max(0, z.hp0 - t.hp));
+  }
+}
+/* Hourglass Stasis, once it has landed: the dome (a.stasis: what tickProjs slows their shots in). Every tick, each enemy in it is
+   held (the Ironwill Totem shrugs it off) and it is put down once to whoever did it; their turrets and crystal in it are slowed of
+   hand; and the heroes of her side in it have their skills come back faster. */
+function stasisDome(h, x, y) {
+  const S = {};
+  const a = zone(h, x, y, { dur: HS_T, r: HS_R, tick: HS_TICK, look: 'stasis', c: '#ffd76a', ci: 2,
+    hit(e) {
+      const im = immuneOf(e); if (im) { blocked(e, im); return; }
+      if (!S[e.id]) { S[e.id] = 1; logHold(e, 'slow', Math.max(0.3, a.t), HS_SLOW); }
+      if (e.kind === 'hero' && e.dmgLog) e.dmgLog[h.id] = G.t;
+      const k = 1 - (e.epic ? HS_SLOW * 0.4 : HS_SLOW); addBuff(e, { k: 'stasis', t: HS_TICK * 2.5, msMul: k, atkMul: k });
+    },
+    each() {
+      for (const u of G.units) if ((u.kind === 'turret' || u.kind === 'crystal') && !u.dead && u.team !== h.team && hyp(u.x - x, u.y - y) <= HS_R + u.r) addBuff(u, { k: 'stasis', t: HS_TICK * 2.5, atkMul: 1 - HS_SLOW });
+      for (const p of G.heroes) if (p.team === h.team && !p.dead && hyp(p.x - x, p.y - y) <= HS_R + p.r * 0.6) addBuff(p, { k: 'timeflow', t: HS_TICK * 2.5, cdK: HS_CD });
+    } });
+  a.stasis = 1; return a;
+}
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -1385,6 +1486,44 @@ const HEROES = {
         } },
     ],
   },
+  sari: {
+    /* a nomad of the time-worn desert (KIT_V 33): goggles pushed up into her hair, a teal tunic and cowl, a brass gauntlet, a great
+       hourglass on her back and a staff headed with cogs. She plays in the middle lane as a mage or beside the carry as a support
+       (roles). Her casts leave sand on the ground that gives her mana and speed back (sandDrop, sandTick). Chrono-Shards slows
+       hands as well as feet (chronoSlow). Recall Rift marks a hero of either side and brings them back to that spot three seconds
+       later (riftMark, riftBack). Hourglass Stasis is a dome in which their side all but stands still, their shots too, and
+       her side's skills come back faster (stasisDome; the sim: atkK, cdRate, and tickProjs for the shots). */
+    name: 'Sari', title: 'Temporal Nomad', cls: 'Mage', cls2: 'Support', spell: 'flicker', melee: false, rate: [4, 6, 9, 4], sand: true,
+    roles: [{ cls: 'Mage', pos: 'mid', does: 'Holds the middle lane, wears them down with gears and pulls them back out of their own retreat.' }, { cls: 'Support', pos: 'roam', does: 'Stays by the carry: undoes a mistake with Recall Rift, and stops a fight in its tracks with the hourglass.' }],
+    base: Object.assign({}, CLASS_BASE.Mage, { hp: 2420, ms: 252, range: 530 }),
+    look: { body: '#3f8f8a', trim: '#c9963a', skin: '#b98058', hair: '#4a2c1c', hat: 'none', weapon: 'cogstaff', cape: null, glow: '#ffd76a', scarf: '#2f7f7c', pants: '#5a452f', boot: '#4a3423', leather: '#6b4a2c', lens: '#6fe0d8', sand: '#ffd76a', star: '#b79cff' },
+    skills: [
+      { name: 'Chrono-Shards', ic: 'chronoshards', c: '#ffcf5a', max: 6, cd: [7, 5], cost: [60, 85], range: CG_RANGE, cast: 'dir',
+        ind: { t: 'cone', a: CG_FAN * 2 + 0.08 }, ai: { t: 'line', speed: CG_SPEED, wave: true },
+        desc: lv => `Throw a volley of ${CG_N} golden gears in a narrow fan, through everything in their way. An enemy struck by one takes ${L(lv, 210, 44)} (+70% Magic) damage, and loses ${Math.round(CG_SLOW * 100)}% of its move speed and its attack speed for ${CG_T}s. A second or third gear into the same enemy does ${Math.round(CG_MORE * 100)}% of the damage.`,
+        fn(h, lv, tx, ty, ang) {
+          skfx(h, 'sari0', h.x, h.y, { ang }); const S = {};
+          for (let k = 0; k < CG_N; k++) {
+            const p = lineProj(h, ang + (k - (CG_N - 1) / 2) * CG_FAN, { speed: CG_SPEED, range: CG_RANGE, w: CG_W, pierce: true, look: 'gear', c: '#ffcf5a', ci: 0, hit(e) {
+              const n = S[e.id] = (S[e.id] | 0) + 1; dmg(h, e, cgDmg(h, lv) * (n > 1 ? CG_MORE : 1), 'magic', { skill: true }); if (e.dead) return;
+              chronoSlow(e, CG_SLOW, CG_T); skfx(h, 'sari0h', e.x, e.y, { tid: e.id });
+            } });
+            p.gk = k;
+          }
+        } },
+      { name: 'Recall Rift', ic: 'recallrift', c: '#ffd76a', max: 6, cd: [14, 10], cost: [70, 95], range: RR_RANGE, cast: 'point',
+        ind: { t: 'circle', r: RR_PICK }, ai: { t: 'rift' },
+        desc: lv => `Mark the hero nearest a place, friend or foe (with no hero there, an enemy unit; with nothing there, herself). After ${RR_T}s they are brought back to exactly where they stood when they were marked. An ally is given ${L(lv, 90, 28)} (+35% Magic) health and ${Math.round(RR_LOST * 100)}% of the health lost since the mark; an enemy takes ${L(lv, 230, 52)} (+80% Magic) damage. The Ironwill Totem keeps the mark off; an enemy who cannot be moved is hurt where it stands.`,
+        fn(h, lv, tx, ty) { riftMark(h, riftPick(h, tx, ty), lv); } },
+      { name: 'Hourglass Stasis', ic: 'stasis', c: '#ffd76a', max: 3, cd: [60, 48], cost: [130, 170], range: HS_RANGE, cast: 'point', ult: true,
+        ind: { t: 'circle', r: HS_R }, ai: { t: 'comb', r: HS_R, ult: true },
+        desc: lv => `Throw the great hourglass. Where it lands enemies take ${L(lv, 200, 100)} (+50% Magic) damage, and a dome of slowed time ${HS_R} wide stands for ${HS_T}s: enemies in it move and attack ${Math.round(HS_SLOW * 100)}% slower, their turrets fire that much slower, and their shots crawl through it at ${Math.round(HS_SHOT * 100)}% of their speed. The skills of her own side in it come back ${HS_CD} times as fast.`,
+        fn(h, lv, tx, ty) {
+          h.castLock = 0.3; skfx(h, 'sari2a', tx, ty, { r: HS_R, t: HS_FLY });
+          delayAoE(h, tx, ty, { delay: HS_FLY, r: HS_R, c: '#ffd76a', ci: 2, n: 'sari2', look: 'hourglass', hit(e) { dmg(h, e, hsDmg(h, lv), 'magic', { skill: true }); }, done() { stasisDome(h, tx, ty); } });
+        } },
+    ],
+  },
 };
 /* passives: small hooks the sim calls (basic, cast, hit, hurt, dmgMul, takedown, healMul, healed; tick: every step he is alive) */
 const PASSIVES = {
@@ -1474,6 +1613,10 @@ const PASSIVES = {
   caelen: { name: 'Mirror Mark', ic: 'mirrormark', c: '#ffd9f4',
     desc: `His basic attacks, Prism Spike and Crystal Storm leave a Mirror Mark on what they strike for ${MARK_T}s, and each basic attack drops a shard of glass by its target: he keeps up to ${GLASS_MAX} shards on the ground, ${GLASS_T}s each. When one of his skills strikes a marked enemy the mark is spent: 40 (+10 per level, +25% Magic) bonus magic damage, and he is shielded for 80 (+16 per level, +30% Magic) for ${MARK_SH_T}s (one shield a cast).`,
     basic(h, t, ctx) { ctx.after = tgt => { mmSet(h, tgt); glassDrop(h, tgt); }; } },
+  sari: { name: 'Time Anchor', ic: 'timeanchor', c: '#ffd76a',
+    desc: `Once every ${TA_CD}s, a skill she casts leaves a sand remnant on the ground a few steps in front of her (up to ${TA_MAX}, ${TA_T}s each). Walking through one gives her ${TA_MP0} (+${Math.round(TA_MP * 100)}% of her mana) back and ${Math.round(TA_HASTE * 100)}% more move speed for ${TA_HASTE_T}s.`,
+    cast(h) { if (G.kit >= 33) sandDrop(h); },
+    tick(h) { sandTick(h); } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -1663,13 +1806,20 @@ const SKINS = {
     { name: 'Frostpane Weaver', look: { body: '#dfe8f0', trim: '#8fb4d8', hair: '#2a3348', glow: '#9fd8ff', under: '#3a5878', crystal: '#e8f8ff', boot: '#22344a', acc: '#8fb4d8', sash: '#5f86ad' },
       sk: ['#9fd8ff', '#e8f8ff', '#6fb4ff'], aura: '#9fd8ff' },
   ],
+  sari: [
+    { name: 'Temporal Nomad' },
+    { name: 'Moonwell Nomad', look: { body: '#3a3f7a', trim: '#c8ccd8', hair: '#e9e4f2', glow: '#a9c4ff', scarf: '#2a2f62', pants: '#2c2a44', boot: '#22203a', leather: '#4a4868', lens: '#c9b6ff', sand: '#a9c4ff', star: '#ffffff' },
+      sk: ['#a9c4ff', '#dfe8ff', '#a9c4ff'], aura: '#a9c4ff' },
+    { name: 'Emberglass Nomad', look: { body: '#8a3a2a', trim: '#e0a04a', hair: '#1c1512', glow: '#ff9a4a', scarf: '#6a2a20', pants: '#3a2a26', boot: '#2a1c18', leather: '#5a3424', lens: '#ffd76a', sand: '#ff9a4a', star: '#ffe08a' },
+      sk: ['#ff9a4a', '#ffd7a8', '#ff9a4a'], aura: '#ff9a4a' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
 function skinColor(key, skin, i) { const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'] };
+  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k of HERO_KEYS) {
   const d = HEROES[k]; d.key = k; d.base = d.base || CLASS_BASE[d.cls]; d.build = d.build || BUILDS[d.cls]; d.pos = POS_OF[d.cls];       // (build: a hero's own, where the class's would not suit: Odile's is all speed of hand)

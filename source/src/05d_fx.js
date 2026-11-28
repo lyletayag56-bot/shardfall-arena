@@ -854,6 +854,39 @@ const SKFX = {
     debris(x, 0.3, z, 12, '#8fa0b4', 4.2, 0.2, 0.9); FX.shake = Math.max(FX.shake, 0.38); },
   caelen2s(e, x, z, c) { const tx = e.x1 * S3, tz = e.y1 * S3, gc = GLASS_C[(e.sc | 0) % 5]; flash3(x, 0.6, z, 1.4, 0.2, '#ffffff'); streak3(x, z, tx, tz, 0.18, 0.3, gc, 0.7, 0.8); glassBits(x, 0.5, z, V.q < 1 ? 2 : 4, 0.4, { fan: 6.3, sp: 2.8, s: 0.7 }); },       // a piece of his glass goes up with it
   caelen2m(e, x, z, c) { const x0 = e.x0 * S3, z0 = e.y0 * S3, x1 = e.x1 * S3, z1 = e.y1 * S3; for (let i = 0; i < 4; i++) { const u = (i + 0.5) / 4, px = lerp(x0, x1, u), pz = lerp(z0, z1, u); flash3(px, 1.3, pz, 1.5, 0.22, '#ffffff'); glassBits(px, 1.3, pz, V.q < 1 ? 3 : 6, 0.55, { fan: 6.3, sp: 3.4, s: 0.9 }); } },       // and his mirrors
+  /* Sari */
+  sari0(e, x, z, c) {       // Chrono-Shards: thrown open from the gauntlet: a ring at her hand, and sand along the fan
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a); flash3(x + ca * 0.6, 1.2, z + sa * 0.6, 1.4, 0.16, SAND_W); vring3(x + ca * 0.7, 1.2, z + sa * 0.7, a, 0.2, 0.9, 0.24, c, 0.8);
+    for (let i = 0; i < 10; i++) { const q = a + (Math.random() - .5) * 0.6, sp = 7 + Math.random() * 6; FX.add.emit(x + ca * 0.6, 1.0 + Math.random() * 0.4, z + sa * 0.6, Math.cos(q) * sp, 0.6, Math.sin(q) * sp, 0.3, 0.2, 0.04, i % 3 ? c : SAND_W, 0.9, 2, 0.2); } },
+  sari0h(e, x, z, c) {       // a gear strikes: it breaks into cogs and sand, and a clock's face flares under whoever it struck
+    flash3(x, 1.0, z, 1.8, 0.18, SAND_W); ring3(x, z, 0.2, 1.1, 0.3, c, 0.8, true); cogBits(x, 1.0, z, V.q < 1 ? 3 : 5, 0.5, c); sparks(x, 1.0, z, 6, c, 3, 0.14, 0.4, 1.5);
+    decal3(GX.tex.clock || (GX.tex.clock = clockTex()), x, z, 0.8, 0.8, c, 0.8, { spin: -1.5, r0: 0.4, gk: 0.2 });
+    if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 2.7, z, 'SLOWED', c, false, 0.8); },
+  sariS(e, x, z, c) {       // Time Anchor: sand falls from her cast and gathers (the remnant itself: the prop's look, 'sand')
+    const x0 = e.x0 * S3, z0 = e.y0 * S3; streak3(x0, z0, x, z, 0.3, 0.35, c, 0.1, 0.5); ring3(x, z, 0.95, 0.3, 0.35, c, 0.7, true); sparks(x, 0.2, z, 6, c, 1.6, 0.13, 0.5, 2.2); },
+  sariP(e, x, z, c, h) {       // she walks through it: it goes up round her, and she is told what it gave her
+    const hx = h ? h.x * S3 : x, hz = h ? h.y * S3 : z; ring3(x, z, 0.2, 1.1, 0.35, c, 0.9, true); pillar3(hx, hz, 0.35, 2.4, 0.4, c, 0.4); glint3(hx, 1.6, hz, 1.4, 0.3, '#ffffff'); cogBits(x, 0.3, z, 3, 0.6, c);
+    for (let i = 0; i < 14; i++) { const q = Math.random() * TAU; FX.add.emit(hx + Math.cos(q) * 0.5, 0.1, hz + Math.sin(q) * 0.5, -Math.sin(q) * 2, 2 + Math.random() * 2.5, Math.cos(q) * 2, 0.6, 0.16, 0.03, i % 3 ? c : SAND_W, 0.9, 0, 0); }
+    if (V.me && e.id === V.me.id && e.v > 0) text3(hx, 2.9, hz, '+' + e.v + ' MANA', '#8fc7ff', false, 0.9); },
+  sari1(e, x, z, c) {       // Recall Rift: the mark is laid (itself: the area's look, 'rift')
+    ring3(x, z, 1.5, 0.9, 0.3, c, 0.9, true); ring3(x, z, 0.2, 0.95, 0.35, '#ffffff', 0.6, true); glint3(x, 1.4, z, 1.6, 0.3, '#ffffff'); conv3(x, 1.0, z, 1.4, V.q < 1 ? 6 : 12, c, 0.3, 0.14);
+    if (V.me && e.tid === V.me.id) text3(x, 2.9, z, 'MARKED', c, false, 0.9); },
+  sari1b(e, x, z, c) {       // and three seconds later: gone from where they were, a streak of light back to the mark, and there again
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, far = Math.hypot(x0 - x, z0 - z) > 0.4;
+    if (far) { flash3(x0, 1.0, z0, 1.6, 0.2, SAND_W); ring3(x0, z0, 0.9, 0.15, 0.3, c, 0.8, true); cogBits(x0, 1.0, z0, 3, 0.5, c); streak3(x0, z0, x, z, 0.55, 0.4, c, 0.9, 0.9); streak3(x0, z0, x, z, 0.2, 0.3, '#ffffff', 1.0, 0.9); }
+    later(far ? 0.06 : 0, () => { flash3(x, 1.0, z, 2.4, 0.25, SAND_W); ring3(x, z, 0.2, 1.4, 0.4, c, 0.9); ring3(x, z, 1.3, 0.3, 0.35, '#ffffff', 0.6, true); pillar3(x, z, 0.45, 3, 0.4, c, 0.45); glint3(x, 1.5, z, 2, 0.35, '#ffffff'); cogBits(x, 1.0, z, V.q < 1 ? 4 : 7, 0.6, c);
+      if (e.foe) { debris(x, 0.3, z, 6, '#c9a25a', 3.2, 0.16, 0.7); FX.shake = Math.max(FX.shake, 0.2); } else for (let i = 0; i < 12; i++) { const q = Math.random() * TAU; FX.add.emit(x + Math.cos(q) * 0.45, 0.2, z + Math.sin(q) * 0.45, 0, 1.6 + Math.random() * 1.6, 0, 0.7, 0.15, 0.03, i % 2 ? '#9cf2b0' : SAND_W, 0.9, 0, 0); } });
+    if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 2.9, z, 'RECALLED', c, false, 0.9); },
+  sari1f(e, x, z, c) { ring3(x, z, 0.85, 0.2, 0.3, c, 0.5, true); sparks(x, 0.3, z, 4, c, 1.5, 0.12, 0.4, 2); },       // a mark that came to nothing
+  sari2a(e, x, z, c, h) {       // Hourglass Stasis: the hourglass goes over in an arc, end over end, to where its circle closes
+    const R = e.r * S3, t = e.t || 0.45, sx = h ? h.x * S3 : x, sz = h ? h.y * S3 : z, o = hourglassObj(c, 1.0);
+    fxAdd(o, t, k => { o.position.set(lerp(sx, x, k), 1.5 + Math.sin(k * Math.PI) * 3.0 - 0.7 * k, lerp(sz, z, k)); o.rotation.set(k * 9, 0, 0.4 + k * 5); });
+    ring3(x, z, R, R, t, c, 0.5, true); ring3(x, z, R, R * 0.15, t, '#ffffff', 0.5, true); },
+  sari2(e, x, z, c) {       // it lands: sand goes out to where the dome stands (the dome, and the hourglass in it: the area's look, 'stasis')
+    const r = e.r * S3; flash3(x, 1.0, z, r * 2, 0.28, SAND_W); ring3(x, z, r * 0.1, r * 1.02, 0.4, c, 0.95); ring3(x, z, r * 0.1, r * 0.8, 0.5, '#ffffff', 0.6, true); later(0.1, () => ring3(x, z, r * 0.2, r, 0.45, STASIS_C, 0.7, true));
+    pillar3(x, z, r * 0.2, 4, 0.45, c, 0.4); cogBits(x, 0.6, z, V.q < 1 ? 5 : 9, 0.8, c, 5);
+    for (let i = 0; i < 20; i++) { const q = Math.random() * TAU, sp = 3 + Math.random() * 5; FX.add.emit(x, 0.3 + Math.random(), z, Math.cos(q) * sp, 1 + Math.random() * 2, Math.sin(q) * sp, 0.6, 0.2, 0.04, i % 3 ? c : SAND_W, 0.9, 2, 0.3); }
+    debris(x, 0.3, z, 8, '#c9a25a', 3.6, 0.18, 0.8); FX.shake = Math.max(FX.shake, 0.3); },
   /* Zephyrus */
   zephyrusP(e, x, z, c) {       // the gale of a full Aero-Charge: crescents of wind thrown out in front of him, one after another, and the air that goes with them
     const a = e.ang, r = e.r * S3, h = e.a, ca = Math.cos(a), sa = Math.sin(a);
@@ -1176,6 +1209,8 @@ function projView(p) {
       sp(0.95, 0.085, '#ffffff', 0.3, 0, 0); sp(0.8, 0.07, GLASS_C[4], 0.02, 0.11, 0.08, 0.1, 0.1); sp(0.76, 0.07, GLASS_C[2], -0.05, -0.1, 0.1, 0.12, -0.1); sp(0.72, 0.07, GLASS_C[0], -0.08, 0.03, -0.15, -0.14); sp(0.62, 0.06, GLASS_C[1], -0.36, -0.06, -0.06, -0.08, -0.08); sp(0.58, 0.06, GLASS_C[3], -0.44, 0.11, 0.03, 0.05, 0.12); sp(0.5, 0.05, '#ffffff', -0.6, -0.02, 0.12, 0.1);
       g.add(halo(c, 1.9, 0.8)); g.add(halo('#ffffff', 0.9, 0.9)); tail(2.8, 0.44, c, 0.7); tail(1.6, 0.18, '#ffffff', 0.9); v.ts = 0.2; v.rings = 0.06; break; }
     case 'glass': add(FG.oct, '#ffffff', 0.36, 0.06, 0.11); add(FG.oct, GLASS_C[((p.x + p.y) | 0) % 5], 0.26, 0.04, 0.17).position.x = -0.18; g.add(halo(c, 0.8, 0.7)); tail(1.1, 0.16, c, 0.6); v.ts = 0.09; break;       // and what he throws when he attacks: a splinter of it
+    case 'gear': { const q = gearObj(c, 0.33), tilt = new THREE.Group(); tilt.rotation.set(0.22, 0, 0.28); tilt.add(q); g.add(tilt); v.spinY = q; g.add(halo(c, 1.5, 0.7)); tail(1.7, 0.34, c, 0.6); tail(0.9, 0.14, '#ffffff', 0.8); v.ts = 0.13; break; }       // Sari's Chrono-Shards: a cog of brass as wide as a hand is long, spinning flat
+    case 'cog': { const q = gearObj(c, 0.15), tilt = new THREE.Group(); tilt.rotation.set(0.3, 0, 0.3); tilt.add(q); g.add(tilt); v.spinY = q; g.add(halo(c, 0.8, 0.7)); tail(1.0, 0.16, c, 0.6); v.ts = 0.09; break; }       // and what she throws when she attacks: a small one
     case 'needle': add(FG.shaft, '#ffffff', 0.62, 0.9, 0.9); add(FG.tip, c, 0.62, 0.55, 0.55); g.add(halo(c, 0.4, 0.5)); tail(1.5, 0.045, '#ffffff', 0.5); tail(0.8, 0.1, c, 0.5); v.ts = 0.05; break;       // one of Senka's needles, and the thread behind it
     case 'arrow': if (p.big) { add(FG.shaft, '#fffbe8', 1.7, 1.6, 1.6); add(FG.tip, c, 1.7, 2, 2); g.add(halo(c, 1.2, 0.8)); tail(2.2, 0.3, c, 0.8); v.rings = 0.07; v.ts = 0.14; }
       else { add(FG.shaft, '#f4efe0', 1, 1, 1); add(FG.tip, c, 1, 1, 1); g.add(halo(c, 0.5, 0.5)); tail(0.9, 0.12, c, 0.5); v.ts = 0.09; } break;
@@ -1267,11 +1302,80 @@ function glassBits(x, y, z, n, dur, o) {
       p.m.rotation.set(p.tx + t * 9, p.a + t * 3, p.tz + t * 7); p.m.scale.set(0.07 * p.s * sh, 0.26 * p.s * sh, 0.03 * p.s * sh);
     } });
 }
+/* Sari's sand and brass. SAND_W: the pale of it; STASIS_C: the violet of time held still. A cog as a thing (gearGeo, gearObj: a
+   wheel of ten teeth lying flat, a darker wheel within it, a light at its hub); small cogs thrown from a point (cogBits); her two
+   signs, drawn once each: a toothed ring (cogTex) and a clock's face (clockTex); and the great hourglass (hourglassObj). */
+const SAND_W = '#fff6d8', STASIS_C = '#8f6bff';
+function gearGeo() {
+  if (FG.gear) return FG.gear; const s = new THREE.Shape(), n = 10;
+  for (let i = 0; i < n; i++) { const a0 = i / n * TAU, w = TAU / n; [[a0, 0.78], [a0 + w * 0.16, 1], [a0 + w * 0.5, 1], [a0 + w * 0.66, 0.78]].forEach(([a, r], j) => { const x = Math.cos(a) * r, y = Math.sin(a) * r; if (i === 0 && j === 0) s.moveTo(x, y); else s.lineTo(x, y); }); }
+  s.closePath(); { const h = new THREE.Path(); h.absarc(0, 0, 0.36, 0, TAU, true); s.holes.push(h); }
+  return FG.gear = new THREE.ExtrudeGeometry(s, { depth: 0.22, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, -0.11).rotateX(HP2);
+}
+function gearObj(c, r) {
+  const g = new THREE.Group(), geo = gearGeo(), a = shared(new THREE.Mesh(geo, glowMat(c))), b = shared(new THREE.Mesh(geo, glowMat(shade(c, -0.4)))), h = shared(new THREE.Mesh(FG.oct, glowMat(SAND_W)));
+  a.scale.set(r, r, r); b.scale.set(r * 0.68, r * 1.45, r * 0.68); b.rotation.y = 0.3; h.scale.set(r * 0.26, r * 0.3, r * 0.26); g.add(a); g.add(b); g.add(h); return g;
+}
+function cogBits(x, y, z, n, dur, c, sp) {
+  const g = new THREE.Group(), P = []; g.position.set(x, 0, z);
+  for (let i = 0; i < n; i++) { const m = gearObj(i % 3 === 2 ? SAND_W : c, 0.07 + Math.random() * 0.07), q = Math.random() * TAU, s = (sp || 3.2) * (0.5 + Math.random() * 0.8); g.add(m); P.push({ m, vx: Math.cos(q) * s, vz: Math.sin(q) * s, vy: 2 + Math.random() * 2.5, y: y + (Math.random() - .5) * 0.4, tx: Math.random() * 6, tz: Math.random() * 6 }); }
+  fxAdd(g, dur, k => { const t = k * dur, sh = Math.max(0.001, k > 0.7 ? (1 - k) / 0.3 : 1); for (const p of P) { p.m.position.set(p.vx * t, Math.max(0.06, p.y + p.vy * t - 6 * t * t), p.vz * t); p.m.rotation.set(p.tx + t * 8, t * 5, p.tz + t * 6); p.m.scale.setScalar(sh); } });
+}
+function cogTex() {
+  return canvasTex(256, 256, g => { g.translate(128, 128); g.strokeStyle = '#fff'; g.fillStyle = '#fff'; const n = 16, r0 = 98, r1 = 120;
+    g.beginPath(); for (let i = 0; i < n; i++) { const a0 = i / n * TAU, w = TAU / n; for (const [a, r] of [[a0, r0], [a0 + w * 0.18, r1], [a0 + w * 0.5, r1], [a0 + w * 0.68, r0]]) g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath();
+    g.moveTo(80, 0); g.arc(0, 0, 80, 0, TAU, true); g.fill('evenodd');
+    g.lineWidth = 5; g.globalAlpha = 0.7; g.beginPath(); g.arc(0, 0, 62, 0, TAU); g.stroke(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; g.beginPath(); g.moveTo(Math.cos(a) * 20, Math.sin(a) * 20); g.lineTo(Math.cos(a) * 62, Math.sin(a) * 62); g.stroke(); } g.beginPath(); g.arc(0, 0, 20, 0, TAU); g.stroke(); });
+}
+function clockTex() {
+  return canvasTex(256, 256, g => { g.translate(128, 128); g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineCap = 'round';
+    g.lineWidth = 7; g.beginPath(); g.arc(0, 0, 116, 0, TAU); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 101, 0, TAU); g.stroke();
+    for (let i = 0; i < 60; i++) { const a = i / 60 * TAU, big = i % 5 === 0, q = i % 15 === 0, r = q ? 70 : big ? 82 : 91; g.lineWidth = q ? 9 : big ? 5 : 2; g.globalAlpha = big ? 1 : 0.6; g.beginPath(); g.moveTo(Math.cos(a) * r, Math.sin(a) * r); g.lineTo(Math.cos(a) * 97, Math.sin(a) * 97); g.stroke(); }
+    g.globalAlpha = 1; g.beginPath(); g.arc(0, 0, 9, 0, TAU); g.fill(); });
+}
+function hourglassObj(c, s) {
+  const g = new THREE.Group(), cap = FG.hgCap || (FG.hgCap = new THREE.CylinderGeometry(1, 1, 1, 12)), cone = FG.hgCone || (FG.hgCone = new THREE.ConeGeometry(1, 1, 12, 1)), brass = glowMat('#c9963a'), dark = glowMat('#8a6420');
+  const glass = new THREE.MeshBasicMaterial({ color: lin('#dff3ff'), transparent: true, opacity: 0.4, depthWrite: false, toneMapped: false });
+  const add = (geo, mat, sx, sy, sz, y, rx) => { const m = new THREE.Mesh(geo, mat); if (mat !== glass) shared(m); m.scale.set(sx * s, sy * s, sz * s); m.position.y = y * s; if (rx) m.rotation.x = rx; g.add(m); return m; };
+  for (const k of [-1, 1]) { add(cap, brass, 0.34, 0.07, 0.34, k * 0.5); add(cap, dark, 0.28, 0.05, 0.28, k * 0.44); }
+  for (let i = 0; i < 3; i++) { const a = i * 2.0944 + 0.5, m = add(cap, brass, 0.03, 0.94, 0.03, 0); m.position.x = Math.cos(a) * 0.29 * s; m.position.z = Math.sin(a) * 0.29 * s; }
+  add(cone, glowMat(c), 0.2, 0.2, 0.2, -0.33); add(cone, glowMat(c), 0.13, 0.15, 0.13, 0.14, Math.PI); add(cap, glowMat(SAND_W), 0.012, 0.3, 0.012, -0.1);       // the sand: a heap below, what is left above, and the thread of it falling
+  add(cone, glass, 0.26, 0.42, 0.26, 0.22, Math.PI).renderOrder = 4; add(cone, glass, 0.26, 0.42, 0.26, -0.22).renderOrder = 4;
+  { const h = shared(halo(c, 1.7 * s, 0.6)); g.add(h); }
+  return g;
+}
 const TORNADO_H = 5.2;       // how tall the whirlwind of Cyclone Crash stands
 function areaColor(a) { const s = a.src; return a.ci != null && s && s.kind === 'hero' ? skinColor(s.key, s.skin, a.ci) : a.c || '#ffffff'; }
 function areaView(a) {
   const g = new THREE.Group(), c = areaColor(a), hostile = V.team >= 0 && a.team !== V.team, rimC = hostile ? '#ff5a5a' : c, r = (a.r || 100) * S3;
   const v = { m: g, a, acc: 0, c }, put = (geo, hex, op, y, o) => { const m = flat(geo, hex, op, 0, y, 0, o); g.add(m); return m; };
+  if (a.type === 'prop' && a.look === 'sand') {       // a sand remnant of Sari's: a toothed ring of sand on the ground, turning slowly, light pooled in it, and a small cog hanging over it (dimmer for the other side: it is no use to them)
+    const tex = GX.tex.cog || (GX.tex.cog = cogTex()); v.dim = hostile ? 0.45 : 1;
+    v.dec2 = put(FG.plane, shade(c, -0.3), 0.5, 0.055, { map: tex, blending: THREE.NormalBlending }); v.dec2.scale.set(1.75, 1, 1.75);       // (the same ring under it, darker and not a light: a light alone is lost on bright ground)
+    v.dec = put(FG.plane, c, 0.7, 0.06, { map: tex }); v.dec.scale.set(1.75, 1, 1.75); v.pool = put(FG.plane, c, 0.3, 0.05, { map: GX.tex.glow }); v.pool.scale.set(1.5, 1, 1.5);
+    v.cog = gearObj(c, 0.16); v.tilt = new THREE.Group(); v.tilt.rotation.z = 0.35; v.tilt.position.y = 0.7; v.tilt.add(v.cog); g.add(v.tilt); v.gl = shared(halo(c, 1.1, 0.6)); v.gl.position.y = 0.7; g.add(v.gl);
+    FX.group.add(g); return v;
+  }
+  if (a.look === 'rift') {       // the mark of a Recall Rift: a clock's face on the ground where they stood, its hand going once round in the three seconds, a ring closing on it; a pale shape standing where they stood; and a thread of light to wherever they are now
+    const tex = GX.tex.clock || (GX.tex.clock = clockTex()), col = hostile ? '#ff9a6a' : c; v.col = col;
+    v.under = put(FG.disc, '#1a1206', 0.34, 0.052, { blending: THREE.NormalBlending }); v.under.scale.set(0.97, 1, 0.97);
+    v.dec2 = put(FG.plane, shade(col, -0.3), 0.85, 0.058, { map: tex, blending: THREE.NormalBlending }); v.dec2.scale.set(1.94, 1, 1.94);       // (the face itself, as a thing; and its light over it)
+    v.dec = put(FG.plane, col, 0.7, 0.06, { map: tex }); v.dec.scale.set(1.94, 1, 1.94); v.rim = put(FG.ringThin, '#ffffff', 0.8, 0.066);
+    v.hg = new THREE.Group(); { const hm = flat(FG.plane, '#ffffff', 0.95, 0.37, 0.068, 0); hm.scale.set(0.74, 1, 0.06); v.hg.add(hm); v.hand = hm; } g.add(v.hg);
+    v.ghost = new THREE.Group(); { const gm = fxMat(col, 0.3, { blending: THREE.NormalBlending, side: THREE.FrontSide }), b1 = new THREE.Mesh(FG.cyl, gm), b2 = new THREE.Mesh(FG.sphere, gm), b3 = shared(halo(col, 1.6, 0.5)); b1.scale.set(0.26, 1.25, 0.26); b1.position.y = 0.72; b2.scale.setScalar(0.3); b2.position.y = 1.62; b3.position.y = 1.1; v.ghost.add(b1); v.ghost.add(b2); v.ghost.add(b3); v.gm = gm; } g.add(v.ghost);
+    v.line = new THREE.Mesh(FG.beam, fxMat(shade(col, -0.2), 0.7, { blending: THREE.NormalBlending })); v.line2 = new THREE.Mesh(FG.beam, fxMat('#ffffff', 0.85)); v.line.renderOrder = 4; v.line2.renderOrder = 5; v.line.visible = v.line2.visible = false; g.add(v.line); g.add(v.line2);
+    FX.group.add(g); return v;
+  }
+  if (a.look === 'stasis') {       // the dome of Hourglass Stasis: a clock's face and a toothed ring on the ground under it, hardly turning; the dome itself, gold with violet within; the hourglass standing in the middle of it; cogs hanging in its air; and sand that does not fall
+    const tex = GX.tex.clock || (GX.tex.clock = clockTex()), ct = GX.tex.cog || (GX.tex.cog = cogTex());
+    v.under = put(FG.disc, '#241a05', 0.2, 0.05, { blending: THREE.NormalBlending }); v.under.scale.set(r, 1, r); v.fill = put(FG.disc, c, 0.1, 0.055); v.fill.scale.set(r, 1, r);
+    v.dec = put(FG.plane, c, 0.5, 0.06, { map: tex }); v.dec.scale.set(r * 1.92, 1, r * 1.92); v.dec2 = put(FG.plane, '#ffffff', 0.3, 0.062, { map: ct }); v.dec2.scale.set(r * 1.15, 1, r * 1.15);
+    v.rim2 = put(FG.ring, hostile ? '#c92a2a' : shade(c, -0.3), 0.5, 0.06, { blending: THREE.NormalBlending }); v.rim2.scale.set(r * 1.01, 1, r * 1.01); v.rim = put(FG.ringThin, rimC, 0.95, 0.066); v.rim.scale.set(r, 1, r);
+    v.dome = new THREE.Mesh(FG.dome, fxMat(c, 0.13, { map: GX.tex.hex })); v.dome.renderOrder = 4; g.add(v.dome); v.dome2 = new THREE.Mesh(FG.dome, fxMat(STASIS_C, 0.07)); v.dome2.renderOrder = 4; g.add(v.dome2);
+    v.hg = hourglassObj(c, 1.25); v.hgT = new THREE.Group(); v.hgT.rotation.x = -0.75; v.hgT.position.y = 0.95; v.hgT.add(v.hg); g.add(v.hgT);       // (laid back from the eye, which looks down on it: its side is what says what it is)
+    v.cogs = []; for (let i = 0; i < (V.q < 1 ? 3 : 6); i++) { const q = gearObj(i % 2 ? SAND_W : c, 0.12 + (i % 3) * 0.05), a0 = i * 1.05 + 0.4, d = r * (0.38 + (i % 3) * 0.2); q.position.set(Math.cos(a0) * d, 0.9 + (i % 4) * 0.42, Math.sin(a0) * d); q.rotation.set(0.6 + i, 0, 0.4 * i); g.add(q); v.cogs.push(q); }
+    FX.group.add(g); return v;
+  }
   if (a.type === 'prop' && a.look === 'shard') {       // a shard of Caelen's glass: stood in the ground at a slant, turning a little, in one of his five colours (a.sc), a sliver of white light in it, and a ring to mark where it is
     const gc = GLASS_D[(a.sc | 0) % 5], m = shared(new THREE.Mesh(FG.oct, glowMat(gc))), m2 = shared(new THREE.Mesh(FG.oct, glowMat('#ffffff'))), gl = shared(halo(GLASS_C[(a.sc | 0) % 5], 1.1, 0.6)); m.scale.set(0.115, 0.42, 0.045); m2.scale.set(0.04, 0.45, 0.052); v.sh = new THREE.Group(); v.sh.add(m); v.sh.add(m2); v.sh.position.y = 0.36; v.sh.rotation.z = 0.35; g.add(v.sh); gl.position.y = 0.4; g.add(gl);
     v.pool = put(FG.plane, GLASS_C[(a.sc | 0) % 5], 0.4, 0.05, { map: GX.tex.glow }); v.pool.scale.set(0.8, 1, 0.8);
@@ -1314,6 +1418,7 @@ function areaView(a) {
     if (a.look === 'frost') deco(GX.tex.frost, lite(c, 0.4));
     else if (a.look === 'slam') deco(GX.tex.crack, c);
     else if (a.look === 'storm') deco(GX.tex.shatter, lite(c, 0.3));       // (Crystal Storm, gathering)
+    else if (a.look === 'hourglass') deco(GX.tex.clock || (GX.tex.clock = clockTex()), c, 1.0);       // (where the hourglass will land)
     else if (a.look === 'stars') { deco(GX.tex.rune, c); v.fill.material.opacity = 0.08; }
     else if (a.look === 'bramble') { deco(GX.tex.crack, hostile ? '#ff8a6a' : '#9fe05a', 1.0); v.fill.material.opacity = 0.07; }       // roots spreading under the ground
     else if (a.look === 'trap') { deco(GX.tex.mark, c, 0.8); v.trap = new THREE.Group(); v.trap.add(shared(new THREE.Mesh(FG.trap, GX.mat.trap))); for (const k of [-1, 1]) { const j = shared(new THREE.Mesh(FG.jaw, GX.mat.trap)); j.rotation.x = k * 1.45; v.trap.add(j); } v.trap.position.y = 0.06; v.trap.scale.setScalar(1.35); g.add(v.trap); v.lamp = shared(halo(c, 0.6, 0.9)); v.lamp.position.y = 0.25; g.add(v.lamp); }
@@ -1336,6 +1441,30 @@ function syncAreas(t, dt) {
     let v = a._v; if (!v || v.dead) { v = a._v = areaView(a); FX.av.push(v); }
     v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = nearCam(a.x, a.y, 400);
     g.position.set(x, 0, z); g.visible = near; if (!near) continue;
+    if (a.look === 'sand') { const k = Math.min(1, (a.dur - a.t) / 0.4), out = Math.min(1, Math.max(0, a.t) / 0.5), f = k * out * v.dim; g.scale.setScalar(0.5 + 0.5 * k); v.dec.rotation.y = v.dec2.rotation.y = t * 0.7 + a.x; v.dec.material.opacity = (0.6 + 0.15 * Math.sin(t * 3 + a.x)) * f; v.dec2.material.opacity = 0.5 * f; v.pool.material.opacity = (0.3 + 0.1 * Math.sin(t * 2.3 + a.y)) * f; v.cog.rotation.y = -t * 2.2; v.tilt.position.y = v.gl.position.y = 0.7 + Math.sin(t * 2 + a.x) * 0.06; v.tilt.visible = v.gl.visible = out > 0.3;
+      if (Math.random() < dt * 9) { const q = Math.random() * TAU, d = Math.random() * 0.75; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.5 + Math.random() * 0.6, 0, 0.9, 0.1, 0.02, Math.random() < 0.3 ? SAND_W : c, 0.8 * f, 0, 0); }
+      continue; }
+    if (a.look === 'rift') {       // (the hand has gone once round when the three seconds are up; the thread is drawn to an enemy only while the eye's own side can see him)
+      const k = clamp(1 - (a.t - 0.05) / RR_T, 0, 1), fade = Math.min(1, (a.dur - a.t) / 0.15) * Math.min(1, Math.max(0, a.t) / 0.1 + 0.3), u = a.tgt;
+      v.dec.material.opacity = (0.6 + 0.15 * Math.sin(t * 8)) * fade; v.dec2.material.opacity = 0.85 * fade; v.under.material.opacity = 0.34 * fade; v.hg.rotation.y = HP2 - k * TAU; v.hand.material.opacity = 0.95 * fade; { const q = 0.97 - 0.72 * k; v.rim.scale.set(q, 1, q); v.rim.material.opacity = 0.8 * fade; }
+      v.gm.opacity = (0.24 + 0.08 * Math.sin(t * 5)) * fade; v.ghost.rotation.y = t * 0.8;
+      const on = !!u && !u.dead && a.t > 0 && (V.team < 0 || u.team === V.team || u.vis[V.team]) && u.away !== true, dx = on ? u.x * S3 - x : 0, dz = on ? u.y * S3 - z : 0, len = Math.hypot(dx, dz), show = on && len > 0.5;
+      v.line.visible = v.line2.visible = show;
+      if (show) { const w = 0.012 + 0.006 * Math.abs(Math.sin(t * 23)); for (const [m, kk, op] of [[v.line, 2.6, 0.7], [v.line2, 1, 0.85]]) { m.position.set(dx / 2, 0.9, dz / 2); m.rotation.set(0, Math.atan2(dx, dz), 0); m.scale.set(w * kk, w * kk, len); m.material.opacity = op * (0.6 + 0.4 * k) * fade; }
+        if (Math.random() < dt * (5 + 14 * k)) { const q = Math.random(); FX.add.emit(x + dx * q, 0.9, z + dz * q, -dx * 1.2, 0.2, -dz * 1.2, 0.3, 0.12, 0.03, Math.random() < 0.4 ? '#ffffff' : v.col, 0.9, 0, 0); } }
+      if (Math.random() < dt * (3 + 10 * k)) { const q = Math.random() * TAU; FX.add.emit(x + Math.cos(q) * 0.9, 0.08, z + Math.sin(q) * 0.9, -Math.cos(q) * 1.4, 0.7, -Math.sin(q) * 1.4, 0.55, 0.12, 0.03, v.col, 0.85 * fade, 0, 0); }
+      continue;
+    }
+    if (a.look === 'stasis') {       // (it swells up as it lands and sinks through its last third of a second)
+      const rise = Math.min(1, (a.dur - a.t) / 0.25), fade = rise * Math.min(1, Math.max(0, a.t) / 0.35), e = 1 + 2.2 * Math.pow(rise - 1, 3) + 1.2 * Math.pow(rise - 1, 2);
+      v.dome.scale.set(r * e, r * 0.6 * e, r * e); v.dome.rotation.y = t * 0.05; v.dome.material.opacity = (0.13 + 0.03 * Math.sin(t * 2)) * fade; v.dome2.scale.set(r * 0.985 * e, r * 0.59 * e, r * 0.985 * e); v.dome2.material.opacity = 0.07 * fade;
+      v.fill.material.opacity = 0.1 * fade; v.under.material.opacity = 0.2 * fade; v.dec.material.opacity = 0.5 * fade; v.dec.rotation.y = -t * 0.12; v.dec2.material.opacity = 0.28 * fade; v.dec2.rotation.y = t * 0.2; v.rim.material.opacity = (0.8 + 0.15 * Math.sin(t * 5)) * fade; v.rim2.material.opacity = 0.5 * fade;
+      v.hg.rotation.y = t * 0.4; v.hg.scale.setScalar(Math.max(0.01, fade)); v.hgT.position.y = 0.95 + Math.sin(t * 1.2) * 0.04;
+      v.cogs.forEach((q, i) => { q.rotation.y = t * (0.15 + i * 0.04) * (i % 2 ? 1 : -1); q.visible = fade > 0.4; });
+      v.acc += dt; while (v.acc > 0.05) { v.acc -= 0.05; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.95, w = Math.random(); FX.add.emit(x + Math.cos(q) * d, 0.1 + Math.random() * 2.2, z + Math.sin(q) * d, 0, 0.04, 0, 1.4, 0.09, 0.05, w < 0.25 ? STASIS_C : w < 0.5 ? SAND_W : c, 0.75 * fade, 0, 0); }       // sand hanging in the air, hardly moving
+      if (Math.random() < dt * 6) { const q = Math.random() * TAU; glint3(x + Math.cos(q) * r, 0.2 + Math.random() * 0.8, z + Math.sin(q) * r, 0.6, 0.25, '#ffffff'); }
+      continue;
+    }
     if (a.look === 'shard') { const k = Math.min(1, (a.dur - a.t) / 0.18), out = Math.min(1, Math.max(0, a.t) / 0.4); g.scale.setScalar((0.4 + 0.6 * k) * (0.3 + 0.7 * out)); v.sh.rotation.y = t * 1.4 + a.x; v.sh.position.y = 0.36 + Math.sin(t * 2.2 + a.x) * 0.04; v.ring.material.opacity = 0.4 + 0.2 * Math.sin(t * 4 + a.y); v.pool.material.opacity = 0.3 + 0.12 * Math.sin(t * 3 + a.x); if (Math.random() < dt * 1.4) glint3(x, 0.6, z, 0.5, 0.3, '#ffffff'); continue; }
     if (a.look === 'mirrors') {       // (the panes rise as it begins and sink as it ends; a beam is there for as long as the piece of glass it comes from)
       const x0 = a.x0 * S3, z0 = a.y0 * S3, x1 = a.x1 * S3, z1 = a.y1 * S3, len = Math.hypot(x1 - x0, z1 - z0), rise = Math.min(1, (a.dur - a.t) / 0.22), fade = rise * Math.min(1, Math.max(0, a.t) / 0.3), ry = -0.6 * Math.cos(a.ang);
@@ -1358,7 +1487,7 @@ function syncAreas(t, dt) {
     if (a.type === 'trap') { const arm = Math.min(1, (a.dur - a.t) / a.arm); v.slip.rotation.y = Math.sin(t * 2.4 + a.x) * 0.5; v.slip.position.y = 0.62 + Math.sin(t * 3 + a.y) * 0.03; g.scale.setScalar(0.3 + 0.7 * arm); v.ring.material.opacity = v.op < 1 ? 0 : arm < 1 ? 0.2 : 0.28 + 0.14 * Math.sin(t * 3 + a.x); v.dot.material.opacity = v.op * (0.6 + 0.4 * Math.sin(t * 5)); continue; }
     if (a.type === 'delay') {
       const k = clamp(1 - a.t / a.dur, 0, 1); v.grow.scale.set(r * k, 1, r * k); v.rim.material.opacity = 0.7 + 0.3 * Math.sin(t * 18);
-      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : 0; }
+      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : a.look === 'hourglass' ? -t * 3 : 0; }
       if (a.look === 'frost' && Math.random() < dt * 30) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.9, 0, 0.7, 0.12, 0.03, '#e8f8ff', 0.9, 0, 0); }
       if (v.trap) { const on = a.dur - a.t > 0.28; v.trap.visible = on; v.lamp.visible = on && Math.sin(t * (6 + k * 22)) > 0; }
     } else if (a.type === 'beam') {

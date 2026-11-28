@@ -86,6 +86,7 @@ const FIGURE = {
   miel:   { f: 1, w: 0.15, sh: 0.2, hip: 0.188, arm: 0.068, del: 0.09 },
   sorrel: { f: 1, w: 0.155, sh: 0.202, hip: 0.18, arm: 0.069, del: 0.091 },                   // lean, under her coat
   kiri:   { f: 1, w: 0.153, sh: 0.197, hip: 0.176, arm: 0.064, del: 0.086 },                  // slight
+  sari:   { f: 1, w: 0.146, sh: 0.2, hip: 0.186, arm: 0.068, del: 0.088 },                    // (Version 41) wiry, as one who walks the desert
   rook:     { m: 3, pec: 1 },       // the mountain breaker: bare arms, and a chest that fills his tunic
   halvar:   { m: 3 },               // a drover who fights with his fists: bare arms under the sheepskin
   bram:     { m: 2 },               // heavy, in plate
@@ -123,6 +124,12 @@ function baseBody(R, o) {
     R.P('shin' + s).cyl((0.1 + 0.003 * mus) * b, 0.09 * b, 0.33, boot, { y: -0.165 }, 8).box(0.19 * b, 0.11, 0.31, boot, { y: -0.365, z: 0.055, sh: 0.9 });
   }
   if (o.robe) { Hp.cyl((F.f ? Math.max(0.185, (F.hip || 0.17) + 0.008) : 0.185) * b, 0.31 * b, o.robe, body, { y: -o.robe / 2 + 0.03, sz: 0.86, c2: shade(body, 0.12), sh: 0.68 }, 12); Hp.cyl(0.315 * b, 0.322 * b, 0.05, o.trim, { y: -o.robe + 0.045, sz: 0.86 }, 12); }
+}
+/* A toothed wheel of n teeth lying in the plane of x and y, on a builder of parts: the wheel, its teeth and its hub. */
+function cogOn(P, r, c, n, th) {
+  const c2 = shade(c, 0.4);
+  P.cyl(r, r, th, c, { rx: HP2, c2 }, 12).cyl(r * 0.62, r * 0.62, th + 0.006, shade(c, -0.22), { rx: HP2 }, 10).cyl(r * 0.3, r * 0.3, th + 0.016, c2, { rx: HP2 }, 8);
+  for (let i = 0; i < n; i++) { const a = i / n * TAU; P.box(r * 0.34, r * 0.3, th, c, { x: Math.cos(a) * r * 1.08, y: Math.sin(a) * r * 1.08, rz: a, c2 }); }
 }
 function hairCap(H, c, th, tilt) { H.dome(0.29, c, { y: 0.3, rx: tilt == null ? -0.3 : tilt, sh: 0.82 }, th || Math.PI * 0.55); }
 function bowGeo(P, wood, tip, half) {
@@ -724,6 +731,71 @@ const HERO_BUILD = {
     glowPart(R, 'wpnR', new THREE.ConeGeometry(0.05, 0.4, 4), cry, 0, 1.23, 0, 0.5); glowPart(R, 'wpnR', new THREE.OctahedronGeometry(0.035, 0), cry, 0, -0.52, 0, 0);
     return { style: 'weave' };
   },
+  sari(R, L) {       // a nomad of the time-worn desert: short dark hair, brass goggles pushed up into it; a teal cowl and a sleeveless tunic under a harness of straps; a wide belt with a round brass buckle, a pouch at her hip, a tabard to the knee front and back (tabF, tabB: lifted by her knees, animHero); baggy trousers into boots; a brass gauntlet on her right arm, her left forearm wrapped; the great hourglass on her back (glass: gone from it while it is thrown); and in her left hand a staff headed with cogs that turn (cog0..3)
+    const b = R.b, zf = 0.158 * b, teal = L.body, tealD = shade(teal, -0.28), brass = L.trim, br2 = shade(brass, 0.4), brD = shade(brass, -0.3), lea = L.leather || '#6b4a2c', leaD = shade(lea, -0.3), scarf = L.scarf || tealD, lens = L.lens || '#6fe0d8', sandC = L.sand || '#ffd76a', star = L.star || '#b79cff', tan = '#c8b088', wood = '#5a4028', glassC = '#cfe9ee';
+    baseBody(R, { body: teal, body2: shade(teal, 0.12), trim: lea, skin: L.skin, sleeve: L.skin, fore: L.skin, glove: lea, pants: L.pants, boot: L.boot });
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
+    // the cowl: wound thick about her neck, a fold of it lying on her chest and an end of it down her back
+    T.tor(0.135, 0.062, scarf, { y: 0.535, rx: HP2, c2: shade(scarf, 0.22), sh: 0.8 }, 6, 12).sph(0.135, scarf, { y: 0.475, z: 0.075 * b, sx: 1.15, sy: 0.46, sz: 0.8, c2: shade(scarf, 0.2), sh: 0.8 }, 8, 6).cone(0.085, 0.24, scarf, { x: 0.06, y: 0.4, z: -zf - 0.03, rx: Math.PI - 0.2, sz: 0.4, c2: shade(scarf, 0.2) }, 5);
+    for (const k of [-1, 1]) T.sph(0.095 * b, teal, { x: k * 0.2 * b, y: 0.475, sx: 1.0, sy: 0.5, sz: 0.9, c2: shade(teal, 0.15), sh: 0.85 }, 8, 5);       // the tunic's shoulders: it has no sleeves
+    // her figure under the tunic, and the harness over it: a strap over each shoulder, one round her under them, brass where they meet
+    const U = bustOn(R, teal, { r: 0.11, k: 0.8 });
+    for (const k of [-1, 1]) { U.P.box(0.042, 0.19, 0.018, lea, { x: k * U.x * 0.95, y: 0.015, z: U.front + 0.003, c2: shade(lea, 0.25) }).box(0.052, 0.034, 0.024, brass, { x: k * U.x * 0.95, y: 0.05, z: U.front + 0.006, c2: br2 });
+      T.box(0.042, 0.16, 0.018, lea, { x: k * 0.085 * b, y: 0.135, z: zf + 0.006, rz: k * 0.12, c2: shade(lea, 0.25) }).box(0.042, 0.5, 0.018, lea, { x: k * 0.085 * b, y: 0.27, z: -zf - 0.012, rz: -k * 0.1 }); }
+    T.cyl(0.158 * b, 0.162 * b, 0.04, lea, { y: 0.215, sz: 0.78, c2: shade(lea, 0.25) }, 10).box(0.06, 0.05, 0.024, brass, { y: 0.215, z: 0.125 * b + 0.012, c2: br2 });
+    // the belt: wide leather, a round brass buckle with a stone in it; a second, narrower, slung low to carry the pouch at her right hip
+    Hp.cyl(0.198 * b, 0.204 * b, 0.1, lea, { y: 0.035, sz: 0.84, c2: shade(lea, 0.25) }, 12).cyl(0.058, 0.058, 0.026, brass, { y: 0.035, z: 0.168 * b + 0.016, rx: HP2, c2: br2 }, 10).cyl(0.034, 0.034, 0.034, brD, { y: 0.035, z: 0.168 * b + 0.016, rx: HP2 }, 8)
+      .tor(0.207 * b, 0.02, leaD, { y: -0.035, rx: HP2 + 0.16 }, 4, 14)
+      .box(0.105, 0.115, 0.07, lea, { x: -0.19 * b, y: -0.09, z: 0.075, c2: shade(lea, 0.2) }).box(0.112, 0.045, 0.076, shade(lea, 0.18), { x: -0.19 * b, y: -0.04, z: 0.075 }).box(0.03, 0.03, 0.012, brass, { x: -0.19 * b, y: -0.065, z: 0.116 });
+    glowPart(R, 'hips', new THREE.SphereGeometry(0.02, 6, 5), lens, 0, 0.035, 0.168 * b + 0.036, 0);
+    // the tabard: a panel of the tunic's cloth to the knee before her and a longer one behind, edged, their hems ragged
+    R.nb('tabF', 0, -0.015, 0.166 * b, R.B.hips).rotation.x = -0.05; R.nb('tabB', 0, -0.015, -0.166 * b, R.B.hips).rotation.x = 0.05;
+    for (const [n, len, k] of [['tabF', 0.44, 1], ['tabB', 0.48, -1]]) { const P = R.P(n);
+      P.box(0.19, len, 0.036, teal, { y: -len / 2, z: k * 0.018, c2: tealD, sh: 0.72 });
+      for (const q of [-1, 1]) P.box(0.02, len, 0.04, tan, { x: q * 0.094, y: -len / 2, z: k * 0.019, c2: shade(tan, -0.2) });
+      for (let i = 0; i < 4; i++) P.cone(0.034, 0.07 + (i % 2) * 0.05, tealD, { x: (i - 1.5) * 0.05, y: -len - 0.03 - (i % 2) * 0.02, z: k * 0.018, rx: Math.PI, sz: 0.5 }, 4); }
+    // baggy trousers gathered into her boots; the boots turned down at the top in the tunic's colour, a strap and a buckle on each
+    for (const s of ['L', 'R']) {
+      R.P('leg' + s).cyl(0.136 * b, 0.152 * b, 0.33, L.pants, { y: -0.19, c2: shade(L.pants, 0.14), sh: 0.8 }, 8);
+      R.P('shin' + s).sph(0.148 * b, L.pants, { y: -0.035, sy: 0.72, c2: shade(L.pants, 0.12), sh: 0.8 }, 8, 6).cyl(0.112 * b, 0.106 * b, 0.1, tealD, { y: -0.125, c2: shade(tealD, 0.2) }, 8).cyl(0.108 * b, 0.108 * b, 0.028, lea, { y: -0.235 }, 8).box(0.04, 0.036, 0.02, brass, { y: -0.235, z: 0.105 * b });
+    }
+    // her left arm: a brass band above the elbow, the forearm wrapped in leather to the knuckles
+    R.P('armL').cyl(0.074 * b, 0.074 * b, 0.036, brass, { y: -0.13, c2: br2 }, 8);
+    R.P('foreL').cyl(0.07 * b, 0.064 * b, 0.19, lea, { y: -0.135, c2: shade(lea, 0.2) }, 8).cyl(0.073 * b, 0.073 * b, 0.022, leaD, { y: -0.07 }, 8).cyl(0.069 * b, 0.069 * b, 0.022, leaD, { y: -0.19 }, 8);
+    // her right arm: the gauntlet. A strap above the elbow, a flared cuff with two little pipes at it, plates down the forearm, a stone on the wrist, and a fist of brass with plated fingers
+    R.P('armR').cyl(0.076 * b, 0.076 * b, 0.05, lea, { y: -0.12 }, 8).box(0.035, 0.035, 0.02, brass, { y: -0.12, z: 0.072 * b });
+    const GA = R.P('foreR');
+    GA.cyl(0.108 * b, 0.09 * b, 0.07, brass, { y: -0.02, c2: br2 }, 8).cyl(0.09 * b, 0.08 * b, 0.22, brass, { y: -0.15, c2: brD, sh: 0.85 }, 8).cyl(0.094 * b, 0.094 * b, 0.022, br2, { y: -0.1 }, 8).cyl(0.088 * b, 0.088 * b, 0.022, br2, { y: -0.2 }, 8)
+      .sph(0.102 * b, brass, { y: -0.3, sy: 0.92, c2: br2, sh: 0.85 }, 8, 6).box(0.15 * b, 0.05, 0.1 * b, brD, { y: -0.345, z: 0.012 }).box(0.16 * b, 0.03, 0.06 * b, brass, { y: -0.375, z: 0.03, c2: br2 });
+    for (const k of [-1, 1]) GA.cyl(0.014, 0.014, 0.1, brD, { x: k * 0.04, y: 0.04, z: -0.075 * b, rx: 0.3 }, 5).cyl(0.02, 0.016, 0.03, brass, { x: k * 0.04, y: 0.1, z: -0.09 * b, rx: 0.3 }, 5);
+    glowPart(R, 'foreR', new THREE.SphereGeometry(0.03, 8, 6), lens, 0, -0.235, 0.088 * b, 0.28).scale.set(1, 1, 0.6);
+    // her head: hair cut short and never combed, a brow under it, and the goggles up on her forehead on their strap
+    { const hi = shade(L.hair, 0.3), lo = shade(L.hair, -0.12);
+      hairCap(H, L.hair, Math.PI * 0.56, -0.36); H.sph(0.2, L.hair, { y: 0.35, z: -0.13, sx: 1.14, sy: 0.98, sz: 0.9, c2: hi }, 10, 8);
+      for (const [x, y, z, r, sx, sy, sz, rz] of [[0.03, 0.555, 0.03, 0.085, 1.5, 0.42, 1.3, 0.2], [0.15, 0.515, 0.0, 0.08, 1.2, 0.45, 1.3, -0.5], [-0.15, 0.51, -0.02, 0.08, 1.2, 0.45, 1.3, 0.55], [0.07, 0.5, -0.19, 0.085, 1.3, 0.5, 1.1, -0.2], [-0.09, 0.47, -0.21, 0.085, 1.3, 0.55, 1.1, 0.3], [0, 0.3, -0.25, 0.12, 1.5, 1.0, 0.7, 0]])
+        H.sph(r, lo, { x, y, z, sx, sy, sz, rz, c2: hi, sh: 0.8 }, 7, 5);       // (locks of it, lying every way)
+      for (const [x, y, z, len, rx, rz] of [[0.06, 0.61, -0.02, 0.13, -0.5, -0.5], [-0.1, 0.59, -0.04, 0.12, -0.6, 0.6], [0.2, 0.5, -0.1, 0.12, -0.9, -1.0], [-0.21, 0.48, -0.12, 0.12, -1.0, 1.05], [0.0, 0.52, -0.27, 0.13, -1.5, 0.1]])
+        H.cone(0.06, len, lo, { x, y, z, rx, rz, sz: 0.8, c2: hi }, 5);       // (and the ends of a few that will not lie down)
+      for (const k of [-1, 1]) H.sph(0.07, L.hair, { x: k * 0.235, y: 0.3, z: 0.07, sy: 1.7, sz: 0.7 }, 6, 5).box(0.088, 0.02, 0.03, shade(L.hair, -0.4), { x: k * 0.1, y: 0.385, z: 0.25, rz: -k * 0.1 });
+      H.cone(0.05, 0.14, lo, { x: 0.12, y: 0.47, z: 0.215, rx: 1.1, rz: -0.5, sz: 0.6, c2: hi }, 4).cone(0.045, 0.12, lo, { x: -0.15, y: 0.46, z: 0.2, rx: 1.2, rz: 0.6, sz: 0.6, c2: hi }, 4); }
+    H.tor(0.262, 0.022, lea, { y: 0.43, z: -0.01, rx: HP2 + 0.12 }, 4, 16);
+    for (const k of [-1, 1]) { H.cyl(0.062, 0.07, 0.065, brass, { x: k * 0.082, y: 0.452, z: 0.232, rx: HP2 - 0.32, c2: br2 }, 10).cyl(0.072, 0.072, 0.02, brD, { x: k * 0.082, y: 0.443, z: 0.206, rx: HP2 - 0.32 }, 10);
+      const m = glowPart(R, 'head', new THREE.CircleGeometry(0.049, 12), lens, k * 0.082, 0.463, 0.2645, 0); m.rotation.x = -0.32; }
+    H.box(0.05, 0.03, 0.03, brass, { y: 0.45, z: 0.228, rx: -0.32 });
+    // the hourglass on her back, slung a little askew: two brass ends, three posts between them, and the glass: the upper bulb clear with a star in it, the lower full of sand
+    { const g = R.nb('glass', 0.03, 0.36, -zf - 0.19, R.B.spine); g.rotation.z = 0.32; g.rotation.x = 0.1; const P = R.P('glass');
+      for (const k of [-1, 1]) P.cyl(0.165, 0.165, 0.04, brass, { y: k * 0.255, c2: br2 }, 10).cyl(0.135, 0.15, 0.03, brD, { y: k * 0.225 }, 10).sph(0.128, k > 0 ? glassC : sandC, { y: k * 0.118, sy: 0.95, c2: k > 0 ? '#ffffff' : shade(sandC, 0.3), sh: 0.85 }, 10, 8);
+      P.cyl(0.036, 0.036, 0.07, glassC, {}, 8).cyl(0.05, 0.05, 0.016, brass, {}, 8);
+      for (let i = 0; i < 3; i++) { const a = i * 2.0944 + 0.5; P.cyl(0.015, 0.015, 0.5, brass, { x: Math.cos(a) * 0.14, z: Math.sin(a) * 0.14, c2: br2 }, 5); }
+      glowPart(R, 'glass', new THREE.OctahedronGeometry(0.035, 0), star, 0, 0.13, 0, 0.3); glowPart(R, 'glass', new THREE.SphereGeometry(0.06, 8, 6), sandC, 0, -0.14, 0, 0.45).scale.set(1.5, 0.8, 1.5); }
+    // the staff, in her left hand: a spike at its foot, brass bands, and at its head four cogs of brass on their own pins, a light at the hub of the greatest
+    const W = R.P('wpnL');
+    W.cyl(0.02, 0.024, 1.5, wood, { y: 0.2, c2: shade(wood, 0.3) }, 6).cone(0.032, 0.15, brass, { y: -0.62, rx: Math.PI, c2: br2 }, 5).cyl(0.033, 0.033, 0.045, brass, { y: -0.52 }, 6).cyl(0.03, 0.03, 0.035, brass, { y: 0.1 }, 6).cyl(0.03, 0.03, 0.035, brass, { y: -0.12 }, 6)
+      .cyl(0.05, 0.03, 0.1, brass, { y: 0.94, c2: br2 }, 6).box(0.3, 0.035, 0.03, brD, { x: 0.01, y: 0.99, z: -0.022 }).box(0.035, 0.34, 0.03, brD, { x: 0.05, y: 1.14, z: -0.022, rz: -0.28 });
+    for (const [i, x, y, z, r, n] of [[0, 0, 1.15, 0, 0.135, 10], [1, 0.165, 0.985, 0.012, 0.082, 8], [2, -0.155, 1.0, -0.012, 0.07, 7], [3, 0.1, 1.325, 0.012, 0.052, 6]]) { R.nb('cog' + i, x, y, z, R.B.wpnL); cogOn(R.P('cog' + i), r, i === 2 ? br2 : brass, n, 0.032); }
+    glowPart(R, 'cog0', new THREE.SphereGeometry(0.04, 8, 6), sandC, 0, 0, 0.012, 0.55);
+    return { style: 'chrono' };
+  },
   halvar(R, L) {       // a drover of the high passes: a sheepskin over a wool tunic belted with copper, a roll of fleece at the neck, bare arms, forearms wrapped to the knuckles in hide with a band of horn across each fist, a kilt of hide over his breeches, fleece at the tops of his boots; russet hair cropped at the sides with a ridge of it over the top; and in his breastbone the shard the ram sleeps in
     const b = R.b, zf = 0.158 * b, wool = L.body, fur = L.fur || '#e9e2d0', hide = L.hide || '#3a4256', cop = L.trim, horn = L.horn || '#d8cfe8', glow = L.wglow || L.glow || '#b9a8ff', leather = '#4a3528';
     baseBody(R, { body: wool, body2: shade(wool, 0.16), trim: cop, skin: L.skin, sleeve: L.skin, fore: leather, glove: leather, pants: L.pants, boot: L.boot });
@@ -921,7 +993,7 @@ function wglow(R, key, c) {      // a glowing edge on the hero's weapon
   else if (key === 'mira') { const hf = 0.6; glowPart(R, 'wpnL', new THREE.BoxGeometry(0.016, hf * 2.04, 0.016), c, 0, 0, -0.21, 0); for (const k of [-1, 1]) aura('wpnL', k * hf * 1.02, 0.45, -0.21); }
 }
 function buildHeroTemplate(key, skin) {
-  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94 }[key] || 1;
+  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93 }[key] || 1;
   const R = mkRig(bulk); R.look = L; R.fig = FIGURE[key] || null; const info = HERO_BUILD[key](R, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
@@ -1112,6 +1184,7 @@ const STANCE = {   // idle arm pose: [armL.x, foreL.x, armL.z, armR.x, foreR.x, 
   long: [0.08, -0.35, 0.14, -0.45, -0.95, -0.12],       // (what Odile's arms do with only one hand on her sword: thrown, stunned, fallen. Otherwise the sword leads them: longStep)
   stitch: [-0.5, -1.45, -0.18, -0.42, -0.95, -0.06],       // Senka: the bodkin held out low before him, his other hand up by his chest as if it had the thread
   rifle: [-1.02, -0.36, -0.6, -0.5, -0.83, -0.05],       // the long gun at the low ready: in the right hand, the left under its fore-end
+  chrono: [-0.38, -1.12, 0.1, -0.2, -0.7, -0.2],       // Sari: her staff upright in her left hand, the gauntlet held a little before her, half closed
   weave: [-0.7, -0.95, -0.12, -0.3, -1.1, -0.18],       // Caelen: his crystal hand held up before him, open; the lance upright at his right side
   glaive: [-0.84, -1.01, -0.63, -0.42, -0.78, 0.15],       // Zephyrus: the glaive across his body in both hands, its upper blade over his left shoulder: the right hand low before his hip, the left higher on the shaft
 };
@@ -1190,6 +1263,9 @@ const CLIPS = {
   /* Caelen's: the spikes thrown from his crystal arm, drawn back to his shoulder and sent; the mirrors raised, his lance lifted and
      brought across as if it drew the row of them, his other hand lifted open; and the storm: the lance up in both hands, turned
      point down, and driven into the ground (what the lance does in each: animHero) */
+  cgears:  { d: 0.45, aRx: [0, -0.4, 0.2, -0.3, 0.38, -1.55, 1, -1.3], fRx: [0, -2.0, 0.2, -2.1, 0.38, -0.05, 1, -0.3], aRz: [0, 0.2, 0.38, -0.05], spRy: [0, -0.5, 0.2, -0.55, 0.38, 0.5, 1, 0.1], hipRx: [0, -0.08, 0.2, -0.1, 0.38, 0.22, 1, 0.05], aLx: [0, -0.5], fLx: [0, -1.0], headRy: [0, -0.2, 0.38, 0.15, 1, 0], lRx: [0, 0.1, 0.38, -0.4, 1, 0], lLx: [0, 0, 0.38, 0.25, 1, 0] },       // Sari: the gauntlet drawn back by her ear and thrown open at them
+  crift:   { d: 0.6, aLx: [0, -0.9, 0.3, -1.4, 0.55, -0.45, 1, -0.5], fLx: [0, -0.6, 0.3, -0.18, 0.55, -0.05, 1, -0.8], aLz: [0, 0.1, 0.3, 0.2, 0.55, -0.15, 1, 0], aRx: [0, -1.2, 0.55, -1.65], aRz: [0, -0.4, 0.55, -0.75], fRx: [0, -0.9, 0.3, -0.5, 0.55, -1.1], spRy: [0, 0.4, 0.3, 0.45, 0.55, -0.4, 1, -0.1], headRx: [0, -0.2], hipRx: [0, -0.06, 0.55, 0.1] },       // the staff lifted high and brought down to point at the place, her other hand turning as if it wound something
+  cglass:  { d: 0.75, hop: 0.08, aRx: [0, -2.6, 0.32, -3.3, 0.5, -1.1, 1, -0.6], fRx: [0, -1.6, 0.32, -1.9, 0.5, -0.15, 1, -0.4], aRz: [0, -0.2, 0.5, 0.1], aLx: [0, -0.7, 0.5, -0.3, 1, -0.4], fLx: [0, -0.9, 0.5, -1.2, 1, -1.1], spRy: [0, -0.5, 0.32, -0.6, 0.5, 0.55, 1, 0.1], hipRx: [0, -0.18, 0.32, -0.22, 0.5, 0.35, 1, 0.05], hipY: [0, 0.02, 0.32, 0.04, 0.5, -0.1, 1, 0], headRx: [0, -0.3, 0.32, -0.35, 0.5, 0.2, 1, 0], lLx: [0, 0, 0.5, -0.45, 1, 0], lRx: [0, 0, 0.5, 0.3, 1, 0] },       // her gauntlet hand back over her shoulder for the hourglass, and the whole of her behind the throw
   wspike:  { d: 0.45, aLx: [0, -0.4, 0.2, -0.3, 0.38, -1.55, 1, -1.3], fLx: [0, -2.0, 0.2, -2.1, 0.38, -0.05, 1, -0.3], aLz: [0, -0.2, 0.38, 0.05], spRy: [0, 0.5, 0.2, 0.55, 0.38, -0.5, 1, -0.1], hipRx: [0, -0.08, 0.2, -0.1, 0.38, 0.22, 1, 0.05], aRx: [0, -0.15], headRy: [0, 0.2, 0.38, -0.15, 1, 0], lLx: [0, 0.1, 0.38, -0.4, 1, 0], lRx: [0, 0, 0.38, 0.25, 1, 0] },
   wmirror: { d: 0.6, aRx: [0, -2.6, 0.3, -2.8, 0.55, -1.2, 1, -0.9], fRx: [0, -0.4, 0.55, -0.3], aRz: [0, -0.6, 0.3, -0.7, 0.55, 0.5, 1, 0.2], aLx: [0, -1.4, 0.55, -1.7], aLz: [0, 0.4, 0.55, 0.7], fLx: [0, -0.6], spRy: [0, -0.4, 0.3, -0.45, 0.55, 0.4, 1, 0.1], headRx: [0, -0.2], hipRx: [0, -0.06, 0.55, 0.1] },
   wstorm:  { d: 0.95, hop: 0.1, aRx: [0, -2.7, 0.35, -2.95, 0.5, -1.0, 0.85, -1.0, 1, -0.6], aLx: [0, -2.5, 0.35, -2.8, 0.5, -1.15, 0.85, -1.15, 1, -0.8], fRx: [0, -0.4, 0.35, -0.3, 0.5, -0.9, 0.85, -0.9, 1, -1.0], fLx: [0, -0.5, 0.35, -0.4, 0.5, -1.0, 0.85, -1.0, 1, -0.9], aRz: [0, 0.1, 0.5, 0.25], aLz: [0, -0.2, 0.5, -0.45], hipRx: [0, -0.2, 0.35, -0.25, 0.5, 0.4, 0.85, 0.36, 1, 0.1], hipY: [0, 0.03, 0.35, 0.05, 0.5, -0.14, 0.85, -0.12, 1, 0], headRx: [0, -0.4, 0.35, -0.4, 0.5, 0.3, 0.85, 0.25, 1, 0], lLx: [0, 0, 0.5, -0.5, 0.85, -0.5, 1, 0], sLx: [0, 0, 0.5, 0.6, 0.85, 0.6, 1, 0], lRx: [0, 0, 0.5, 0.3, 0.85, 0.3, 1, 0] },
@@ -1205,7 +1281,7 @@ const HERO_CLIPS = { bram: ['rush', 'guard', 'leap', null, 'heave'], thorn: ['th
   halvar: ['raise', 'lunge', 'roar', null, null, null, null, null, null],
   odile: ['lthrust', null, 'lsalute', null, 'lrise'],
   senka: ['nfling', 'mothleap', 'snuff'],
-  zephyrus: ['zdash', 'zgale', 'zcrash'], caelen: ['wspike', 'wmirror', 'wstorm'] };       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (6..8 are the ram's: it has motions of its own, see animRam)       // (sorrel 5: each round of the four)
+  zephyrus: ['zdash', 'zgale', 'zcrash'], caelen: ['wspike', 'wmirror', 'wstorm'], sari: ['cgears', 'crift', 'cglass'] };       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (6..8 are the ram's: it has motions of its own, see animRam)       // (sorrel 5: each round of the four)
 function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i += 2) if (u <= a[i]) return lerp(a[i - 1], a[i + 1], smooth((u - a[i - 2]) / (a[i] - a[i - 2]))); return a[a.length - 1]; }
 /* which mask is over the face: the worn one sits on the face, the other is slung behind the head */
 function kiriMasks(B, f) {
@@ -1316,6 +1392,10 @@ const RECALL = {
     const u = smooth(seg01(k, 0.8, 0.92)), d = 1 - u; kneel(p, d);
     p.aRx = lerp(-2.85, -0.95, d); p.fRx = lerp(-0.2, -0.95, d); p.aRz = lerp(-0.25, 0.22, d); p.aLx = lerp(-0.5, -1.15, d); p.fLx = lerp(-0.4, -1.05, d); p.aLz = lerp(0.6, -0.42, d);
     p.headRx = lerp(-0.45, 0.3 + Math.sin(T * 1.4) * 0.04, d); p.hipRx = lerp(-0.08, 0.14, d); R.gz = lerp(0, -0.12, d); R.wp = lerp(0.05, 0.42, d); R.y = u * 0.05; },
+  sari(p, R, T, k) {      // her staff stood before her and the gauntlet hand winding at the air beside it, round and round, as one winds a clock; at the last she lets go and both arms go up
+    const u = smooth(seg01(k, 0.82, 0.94)), f = T * 4.2;
+    p.aLx = lerp(-0.85, -1.4, u); p.fLx = lerp(-0.95, -0.2, u); p.aLz = lerp(-0.1, 0.2, u); p.aRx = lerp(-1.1 + Math.sin(f) * 0.22, -2.6, u); p.fRx = lerp(-1.35 + Math.cos(f) * 0.2, -0.3, u); p.aRz = lerp(0.35 + Math.cos(f) * 0.14, -0.25, u);
+    p.headRx = lerp(0.14, -0.4, u); p.headRy = lerp(-0.16, 0, u); p.hipRx = lerp(0.04, -0.08, u); R.y = u * 0.05; },
   caelen(p, R, T, k) {      // his lance stood on the ground before him, his crystal hand lifted, palm up, the shards going round over it; at the last he lifts it higher and his face after it
     const u = smooth(seg01(k, 0.8, 0.94));
     p.aRx = -0.75; p.fRx = -0.85; p.aRz = 0.1; R.wp = 0.03; p.aLx = lerp(-1.25, -2.5, u) + Math.sin(T * 1.7) * 0.04; p.fLx = lerp(-1.1, -0.35, u); p.aLz = lerp(0.2, 0.35, u);
@@ -1535,6 +1615,11 @@ const IDLE = {
     const look = q < 0.3 ? -0.75 : q < 0.6 ? 0.7 : q < 0.82 ? -0.2 : 0, h0 = v.zhY || 0, hy = v.zhY = h0 + (look * lk - h0) * 0.22;       // (in starts: his head is there almost at once, and then still)
     p.headRy = I * hy; Q.hz = I * lk * (q < 0.3 ? 0.22 : q < 0.6 ? -0.2 : 0.1); p.headRx = I * (-0.12 * sp + 0.05 * lk); p.hipRx -= 0.06 * I * sp; p.hipY += 0.015 * I;
     v.zwI = I * sp; v.zwS = I * sh * 0.11 * Math.sin(T * 31); Q.y = 0.02 * I * sp; },
+  sari(p, Q, T, I, v) {       // she lifts the gauntlet and works its fingers, looking it over, while the wheels of her staff run faster; then knocks the foot of the staff twice on the ground
+    const u = (T % 8.2) / 8.2, look = I * win(u, 0.06, 0.56, 0.07), fl = Math.sin(seg01(u, 0.14, 0.52) * TAU * 2), tap = I * win(u, 0.68, 0.92, 0.05), tp = Math.abs(Math.sin(seg01(u, 0.7, 0.9) * TAU));
+    p.aRx = lerp(p.aRx, -1.2, look); p.fRx = lerp(p.fRx, -1.45 + 0.1 * fl, look); p.aRz = lerp(p.aRz, 0.3 + 0.1 * fl, look);
+    p.headRy = -0.26 * look + 0.12 * tap; p.headRx = 0.1 * look; Q.hz = 0.06 * look * fl;
+    p.aLx = lerp(p.aLx, -0.62 + 0.16 * tp, tap); p.fLx = lerp(p.fLx, -0.95, tap); Q.y = -0.012 * tap * (1 - tp); p.hipY += 0.012 * I; v.cgI = look; },
   caelen(p, Q, T, I, v) {       // he turns his crystal hand over before his eyes and watches the shards go round above it; then stands his lance on its foot and rolls it once between his fingers
     const u = (T % 8) / 8, hand = I * win(u, 0.06, 0.6, 0.07), turn = Math.sin(seg01(u, 0.14, 0.56) * TAU * 1.5), roll = win(u, 0.7, 0.92, 0.05);
     p.aLx = lerp(p.aLx, -1.3, hand); p.fLx = lerp(p.fLx, -1.3 + 0.12 * turn, hand); p.aLz = lerp(p.aLz, -0.25 + 0.15 * turn, hand);
@@ -1554,7 +1639,7 @@ function animHero(v, s, t, dt) {
   if (v.style === 'claw') { p.hipRx += 0.2; p.headRx = -0.16; }       // the Tiger stalks: leaning in, chin up
   if (v.style === 'long') { const q = 1 - rk; p.lLx -= 0.24 * q; p.sLx += 0.12 * q; p.lRx += 0.2 * q; p.sRx += 0.16 * q; p.hipY -= 0.03 * q; p.spRy += 0.14 * q; }       // Odile stands to her guard: one foot before the other, her knees a little bent, her left shoulder leading
   let headRz = 0, bodyRx = 0, bodyY = 0, spin = 0, orb = 0, atkSpin = -1, flare = 0, gx = 0, gz = GLAIVE_Z;       // flare: a gust in the clothes from what the body is doing, on top of the wind of moving
-  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' ? 0.12 : v.style === 'weave' ? 0.3 : 1;
+  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' ? 0.12 : v.style === 'weave' ? 0.3 : v.style === 'chrono' ? 0.2 : 1;
   p.aLx += sw * 0.55 * rk * light; p.aRx += -sw * 0.45 * rk * (v.style === 'bow' ? 1 : v.style === 'glaive' ? 0.12 : 0.4);
   if (v.hover) { p.hipY += v.hover + Math.sin(t * 2.4 + v.seed) * 0.05; p.lLx = 0.12 + rk * 0.25; p.lRx = -0.1 + rk * 0.3; p.sLx = 0.4; p.sRx = 0.55; }
   /* at rest: nothing asked of it for a moment, and from then on what this hero does with time on its hands (IDLE) */
@@ -1650,6 +1735,11 @@ function animHero(v, s, t, dt) {
         else if (av === 2 && v.key === 'miel') { p.aRx = tri(A, p.aRx, -0.5, -1.45); p.fRx = tri(A, p.fRx, -1.6, -0.1); p.aLx = tri(A, p.aLx, -0.5, -1.3); p.fLx = tri(A, p.fLx, -1.6, -0.5); p.aLz = tri(A, p.aLz, -0.3, -0.45); p.aRz = tri(A, p.aRz, 0.2, 0.3); p.hipRx += tri(A, 0, -0.08, 0.22); p.lLx = tri(A, p.lLx, 0, -0.4); }       // the crook levelled at them in both hands, a step behind it
         else if (av === 2) { p.aRx = tri(A, p.aRx, -0.6, -1.5); p.fRx = tri(A, p.fRx, -1.9, -0.1); p.aLx = tri(A, p.aLx, -0.6, -1.5); p.fLx = tri(A, p.fLx, -1.9, -0.1); p.aRz = tri(A, p.aRz, 0.35, 0.3); p.aLz = tri(A, p.aLz, -0.35, -0.3); p.hipRx += tri(A, 0, -0.1, 0.2); }       // (the Heron) both palms sent out together
         else { p.aRx = tri(A, p.aRx, -0.9, -1.3); p.fRx = tri(A, p.fRx, -1.7, -0.45); p.aLx = tri(A, p.aLx, -0.6, -1.25); p.fLx = tri(A, p.fLx, -0.8, -0.15); p.hipRx += tri(A, 0, -0.06, 0.14); }
+        break;
+      case 'chrono':       // Sari: a cog flung from the gauntlet, underhand; the staff swung over to point; and a backhand flick of the gauntlet across her body
+        if (av === 1) { p.aLx = tri(A, p.aLx, -1.5, -0.5); p.fLx = tri(A, p.fLx, -0.25, -0.05); p.aLz = tri(A, p.aLz, 0.25, -0.15); p.aRx = tri(A, p.aRx, -0.3, 0.25); p.spRy = tri(A, p.spRy, 0.45, -0.4); p.hipRx += tri(A, 0, -0.1, 0.2); }
+        else if (av === 2) { p.aRx = tri(A, p.aRx, -1.25, -1.4); p.fRx = tri(A, p.fRx, -1.7, -0.08); p.aRz = tri(A, p.aRz, 0.95, -0.45); p.spRy = tri(A, p.spRy, 0.5, -0.35); p.hipRx += tri(A, 0, 0.04, 0.16); }
+        else { p.aRx = tri(A, p.aRx, 0.5, -1.5); p.fRx = tri(A, p.fRx, -1.1, -0.1); p.aRz = tri(A, p.aRz, -0.25, 0.1); p.spRy = tri(A, p.spRy, -0.45, 0.45); p.hipRx += tri(A, 0, 0.08, 0.2); p.hipY += tri(A, 0, -0.04, 0.02); }
         break;
       case 'orb':       // pushed out from both hands; swept across with one; and lifted over his head and brought down
         if (av === 1) { p.aRx = tri(A, p.aRx, -1.3, -1.35); p.fRx = tri(A, p.fRx, -1.2, -0.1); p.aRz = tri(A, p.aRz, 0.9, -0.7); p.aLx = tri(A, p.aLx, -0.3, -0.2); p.spRy = tri(A, p.spRy, 0.5, -0.5); orb = tri(A, 0, -0.1, 1); }
@@ -1786,6 +1876,13 @@ function animHero(v, s, t, dt) {
       if (!v.skq) v.skq = new THREE.Quaternion().copy(_skB); else v.skq.copy(_skA).multiply(B.skep.quaternion).slerp(_skB, Math.min(1, dt * 10));
       B.skep.quaternion.copy(_skA).invert().multiply(v.skq);
     }
+  }
+  if (B.cog0) {       // Sari. The wheels of her staff turn against one another, faster when she casts or strikes (and while she looks her gauntlet over: v.cgI); each panel of her tabard is lifted by whichever knee comes up under it; and the hourglass is gone from her back while it is thrown and its dome stands (v.hgOut: the view says so), and back with a start
+    const busy = C || A >= 0 ? 1 : 0, bq = v.cgB = (v.cgB || 0) + (busy - (v.cgB || 0)) * Math.min(1, dt * 6); v.cgA = (v.cgA == null ? v.seed : v.cgA) + dt * (0.8 + bq * 6.5 + (I > 0 ? (v.cgI || 0) : 0) * 1.5);
+    B.cog0.rotation.z = v.cgA; B.cog1.rotation.z = 0.2 - v.cgA * 1.65; B.cog2.rotation.z = 0.1 - v.cgA * 1.93; B.cog3.rotation.z = 0.3 - v.cgA * 2.6;
+    const fw = Math.max(0, -p.lLx, -p.lRx), bw = Math.max(0, p.lLx, p.lRx), kk = Math.min(1, dt * 16), sway = Math.sin(t * 2.2 + v.seed) * 0.025;
+    B.tabF.rotation.x += (-0.05 - fw * 0.95 + sway - B.tabF.rotation.x) * kk; B.tabB.rotation.x += (0.05 + bw * 0.95 + sway - B.tabB.rotation.x) * kk;
+    const g = B.glass; if (v.hgOut) { if (g.visible) g.visible = false; v.hgK = 0; } else { if (!g.visible) { g.visible = true; v.hgK = 0.001; } if (v.hgK > 0) { v.hgK = Math.min(1, v.hgK + dt * 5); const q = v.hgK, e = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2); g.scale.setScalar(0.3 + 0.7 * e); if (q >= 1) { v.hgK = 0; g.scale.setScalar(1); } } }
   }
   if (B.bust) bustSpring(v, B, s, dt);
 }

@@ -132,7 +132,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4' };
+const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -265,6 +265,7 @@ function heroExtras(v, u, t, dt) {
   if (u.def.kneel) { const a2 = odileExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (u.def.needle && u.kind === 'hero') { const a2 = senkaExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (u.def.aero && u.kind === 'hero') zephyrusExtras(v, u, t, dt, ux, uz);
+  if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
   { const sw = hasBuff(u, 'skyway'); if (sw && u.moving && Math.random() < dt * 24) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, sw.c || '#9ff3e6', 0.8, 0, 0); }       // on the quick air of a Skyward Dash: the wind at his back
   if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
   { const nk = !V.dark && u.kind === 'hero' && G.night[u.team] > G.t;       // his side's lamps are out: for everybody else, a ring round him as far as he sees, and the dark about his head
@@ -315,6 +316,21 @@ function mmSync(v, u, mk, sp, t) {
   const C = g.children, top = (v.top || 2.2) - 0.3; g.visible = mk || sp; if (!g.visible) return;
   C[0].visible = C[1].visible = mk; C[2].visible = sp;
   if (mk) { C[0].position.y = C[1].position.y = top + Math.sin(t * 3) * 0.04; C[0].rotation.y = t * 2.2; C[0].rotation.x = t * 1.3; C[0].scale.setScalar(1 + 0.08 * Math.sin(t * 6)); }
+}
+/* What Sari's time does to a unit. Held in her dome (the buff 'stasis'): a violet ring at its feet, violet light about it, and dust
+   that hangs. Slowed of hand by a gear ('chrono'): grains of sand sinking from it. On her side in her dome ('timeflow'): a toothed
+   ring of gold at its feet turning quickly, and sand going up. */
+function sariSync(v, u, st, tf, ch, t, dt) {
+  const ux = u.x * S3, uz = u.y * S3;
+  if (st || tf || v.stG) {
+    const g = lazyFx(v, 'stG', () => { const q = new THREE.Group(), rr = Math.max(0.45, u.r * S3 * 1.25), a = flat(FG.ring, STASIS_C, 0.7, 0, 0.07, 0), b = shared(halo(STASIS_C, 2.4, 0.45)), c = flat(FG.plane, '#ffd76a', 0.8, 0, 0.075, 0, { map: GX.tex.cog || (GX.tex.cog = cogTex()) });
+      a.scale.set(rr, 1, rr); b.position.y = 1.0; c.scale.set(rr * 2.4, 1, rr * 2.4); q.add(a); q.add(b); q.add(c); return q; });
+    const C = g.children; g.visible = st || tf; C[0].visible = C[1].visible = st; C[2].visible = tf; if (tf) C[2].rotation.y = t * 4;
+  }
+  if (!nearCam(u.x, u.y, 100)) return;
+  if (st && Math.random() < dt * 7) FX.add.emit(ux + (Math.random() - .5) * 0.9, 0.2 + Math.random() * 1.6, uz + (Math.random() - .5) * 0.9, 0, 0.03, 0, 1.0, 0.09, 0.05, Math.random() < 0.3 ? SAND_W : '#b79cff', 0.8, 0, 0);
+  if (ch && !st && Math.random() < dt * 9) FX.add.emit(ux + (Math.random() - .5) * 0.6, 1.2 + Math.random() * 0.6, uz + (Math.random() - .5) * 0.6, 0, -0.9, 0, 0.6, 0.09, 0.03, '#ffcf5a', 0.85, 0, 0);
+  if (tf && Math.random() < dt * 16) { const a = Math.random() * TAU; FX.add.emit(ux + Math.cos(a) * 0.45, 0.1, uz + Math.sin(a) * 0.45, 0, 1.8 + Math.random() * 1.4, 0, 0.6, 0.12, 0.02, Math.random() < 0.3 ? '#ffffff' : '#ffd76a', 0.9, 0, 0); }
 }
 /* Zephyrus. His Aero-Charges go round over his head, a small whirl for each; at five they are quick and bright (and the swirl under
    his feet that every full passive shows is there too). */
@@ -414,6 +430,7 @@ function syncViews(t, dt) {
     const tf = HP2 - (mine && AH.aim != null ? AH.aim : mine && AH.moving ? AH.face : u.face); v.face = v.face == null || cut ? tf : angLerp(v.face, tf, Math.min(1, dt * 15)); v.o.rotation.y = v.face;       // (the player's own hero in a networked match: turned at once to where a cast of its own that is waiting its turn is aimed, or to where it is walking)
     { const kn = u.km && u.km.until > G.t ? u.km.n : 0; if (kn || v.kmG) kmSync(v, u, kn, t); }
     { const mk = !!u.mm && u.mm.until > G.t && !u.dead, sp = !!u.gs && u.gs.until > G.t && !u.dead; if (mk || sp || v.mmG) mmSync(v, u, mk, sp, t); }       // Caelen's mark and his spikes
+    if (u.buffs.length || v.stG) { const live = !u.dead, st = live && !!hasBuff(u, 'stasis'), tf = live && !!hasBuff(u, 'timeflow'), ch = live && !!hasBuff(u, 'chrono'); if (st || tf || ch || v.stG) sariSync(v, u, st, tf, ch, t, dt); }       // Sari's time on it
     { const sn = u.sg && !u.dead ? u.sg.n : 0; if (sn || v.sgG) sgSync(v, u, sn, t); }
     if (u.atkAnim > v.lastAtk + 0.25 && !cut) { v.clipT = 0; v.clipDur = clamp((u.windup || 0.26) / 0.6, 0.2, 0.8); v.alt ^= 1; v.av = t - (v.avT == null ? -9 : v.avT) > Math.max(ATK_STR, 1.8 / (u.asp || 1)) ? 0 : ((v.av || 0) + 1) % 3; v.avT = t; }       // (v.av: which of the three motions of this hero's string the attack is; the first again when it has not attacked for a while)
     v.lastAtk = u.atkAnim; v.clipT += dt;
@@ -435,7 +452,7 @@ function syncViews(t, dt) {
       if (v.style === 'long') { if (st.atk >= 0.42 && v.a0 >= 0 && v.a0 < 0.42 && !cut) { const sw = 0.3 * v.clipDur + 0.03, kn = !!hasBuff(u, 'keen'); bladeTrail(v, skinColor(u.key, u.skin, 0), sw, 0.2, { op: kn ? 0.6 : 0.42 }); bladeTrail(v, '#ffffff', sw, 0.12, { y0: kn ? 1.1 : 1.24, op: kn ? 0.7 : 0.45 }); } v.a0 = st.atk; }       // the path of her blade through each cut (and of its keen edge, when it has one)
       if (v.style === 'glaive') { if (st.atk >= 0.44 && v.a0 >= 0 && v.a0 < 0.44 && !cut) glaiveArc(v, u); v.a0 = st.atk; }       // the path of his blade through each cut
       if (v.style === 'hurl') { if (st.atk >= 0.6 && v.a0 >= 0 && v.a0 < 0.6 && !cut) slash3(u.x * S3 + Math.cos(u.face) * 0.25, u.y * S3 + Math.sin(u.face) * 0.25, u.face, 0.62, 1.05, 0.15, u.look.glow || u.look.trim, 1.25, { thin: 1, op: 0.5, edge: 0.7 }); v.a0 = st.atk; }       // the sweep of the throwing arm as the leaf leaves it
-      { const im = !u.dead && immuneOf(u); if (im && im.shell && !(u.flash > 0)) { v.mat.emissive.copy(lin(im.shell)).multiplyScalar(0.16 + 0.05 * Math.sin(t * 6)); v.glow = 1; } else if (u.flash > 0 && !u.dead) { v.mat.emissive.setScalar(0.13); v.glow = 1; } else if (v.glow !== 0) { v.mat.emissive.setScalar(0); v.glow = 0; } }
+      { const im = !u.dead && immuneOf(u); if (im && im.shell && !(u.flash > 0)) { v.mat.emissive.copy(lin(im.shell)).multiplyScalar(0.16 + 0.05 * Math.sin(t * 6)); v.glow = 1; } else if (u.flash > 0 && !u.dead) { v.mat.emissive.setScalar(0.13); v.glow = 1; } else if (!u.dead && u.buffs.length && hasBuff(u, 'stasis')) { v.mat.emissive.copy(lin(STASIS_C)).multiplyScalar(0.2 + 0.04 * Math.sin(t * 2)); v.glow = 1; } else if (v.glow !== 0) { v.mat.emissive.setScalar(0); v.glow = 0; } }
       { const quick = v.style === 'reap' || SKINS[u.key][u.skin].fx === 'C', f0 = quick ? 0.55 : 1.7, fd = quick ? 0.25 : 0.6, fading = u.dead && v.deadT > f0;
         const want = !u.dead && u.camo ? CAMO_OP : !u.dead && u.bush >= 0 ? BUSH_OP : 1; let bk = v.bk == null || cut ? want : v.bk; if (bk !== want) { bk += (want - bk) * Math.min(1, dt * 10); if (Math.abs(bk - want) < 0.012) bk = want; } v.bk = bk;       // in tall grass he goes see-through; the grass is left alone
         const gh = bk < 0.995; if (!!v.gh !== gh) heroBush(v, gh);
