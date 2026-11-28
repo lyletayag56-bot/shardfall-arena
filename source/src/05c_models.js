@@ -71,25 +71,58 @@ function bustSpring(v, B, s, dt) {
   bn.position.set(lx, U.y0 + ly, U.z0 + lz * 0.6); bn.rotation.x = -ly * 2.4; bn.rotation.z = lx * 1.6; bn.scale.set(1 - ly * 0.9, 1 + ly * 1.8, 1 - ly * 0.9);
   v.bjy = ly; v.bjx = lx;
 }
+/* Every hero's own figure: what the body under the clothes is like (baseBody builds it; the numbers are parts of a build of 1).
+   A woman's (f): w: her waist (the torso is drawn in to it between her ribs and her belt), sh: her shoulders, hip: her hips,
+   arm, del: her upper arm and the round of her shoulder, th: her thigh. A man's (m: how much muscle, 0 to 3): his shoulders, neck,
+   arms and legs grow with it, and the muscle of the upper arm stands out (bi: that alone, for a lean man with bare arms); pec: a
+   broad chest that shows under what he wears. A hero who is not here is lean: the body as it always was. */
+const FIGURE = {
+  kaela:  { f: 1, w: 0.143, sh: 0.206, hip: 0.19, arm: 0.071, del: 0.093, th: 0.122 },       // a fighter: a waist, and her shoulders kept
+  hesta:  { f: 1, w: 0.16, sh: 0.215, hip: 0.19, arm: 0.076, del: 0.1 },                      // strong, in scale: as broad as she was, with a waist
+  lyra:   { f: 1, w: 0.138, sh: 0.197, hip: 0.186, arm: 0.066, del: 0.088 },
+  odile:  { f: 1, w: 0.136, sh: 0.197, hip: 0.194, arm: 0.066, del: 0.088, th: 0.126 },       // a duellist in close trousers
+  mira:   { f: 1, w: 0.143, sh: 0.2, hip: 0.188, arm: 0.068, del: 0.09, th: 0.122 },
+  sera:   { f: 1, w: 0.142, sh: 0.197, hip: 0.186, arm: 0.066, del: 0.088 },
+  miel:   { f: 1, w: 0.15, sh: 0.2, hip: 0.188, arm: 0.068, del: 0.09 },
+  sorrel: { f: 1, w: 0.155, sh: 0.202, hip: 0.18, arm: 0.069, del: 0.091 },                   // lean, under her coat
+  kiri:   { f: 1, w: 0.153, sh: 0.197, hip: 0.176, arm: 0.064, del: 0.086 },                  // slight
+  rook:     { m: 3, pec: 1 },       // the mountain breaker: bare arms, and a chest that fills his tunic
+  halvar:   { m: 3 },               // a drover who fights with his fists: bare arms under the sheepskin
+  bram:     { m: 2 },               // heavy, in plate
+  thorn:    { m: 2 },
+  zephyrus: { m: 1.5 },
+  orin:     { m: 1 },
+  tavi:     { m: 0, bi: 0.6 },      // a runner: lean, and his bare arms wiry
+};
 function baseBody(R, o) {
   const b = R.b, T = R.P('spine'), Hp = R.P('hips'), Hd = R.P('head');
   const X = R.look || {}, body = o.body, skin = o.skin, pants = X.pants || o.pants || shade(body, -0.45), boot = X.boot || o.boot || '#2b2622';
-  Hp.sph(0.17 * b, pants, { sy: 0.72, sz: 0.82 });
-  T.cyl(0.215 * b, 0.165 * b, 0.47, body, { y: 0.245, sz: 0.74, c2: o.body2 || shade(body, 0.14), sh: 0.75 }, 10);
-  T.sph(0.215 * b, o.body2 || shade(body, 0.14), { y: 0.46, sy: 0.42, sz: 0.74, sh: 0.9 }, 10, 6);
+  const F = R.fig || {}, mus = F.m || 0, body2 = o.body2 || shade(body, 0.14), rSh = (F.sh || 0.215 + 0.008 * mus) * b;
+  Hp.sph((F.hip || 0.17) * b, pants, { sy: F.f ? 0.8 : 0.72, sz: 0.82 });
+  if (F.w) {       // a waist: the torso in two lengths, drawn in between her ribs and her belt
+    const rW = F.w * b, yW = 0.17, mid = shade(body, 0.05);
+    T.cyl(rW, 0.17 * b, yW - 0.01, body, { y: (yW + 0.01) / 2, sz: 0.76, c2: mid, sh: 0.75 }, 10);
+    T.cyl(rSh, rW, 0.48 - yW, mid, { y: (0.48 + yW) / 2, sz: 0.74, c2: body2, sh: 0.75 }, 10);
+  } else T.cyl(rSh, (0.165 + 0.003 * mus) * b, 0.47, body, { y: 0.245, sz: 0.74, c2: body2, sh: 0.75 }, 10);
+  T.sph(rSh, body2, { y: 0.46, sy: 0.42, sz: 0.74, sh: 0.9 }, 10, 6);
+  if (mus >= 2) T.sph(0.125 * b, body2, { y: 0.5, sx: 1.5, sy: 0.42, sz: 0.85, sh: 0.9 }, 8, 5);       // the slope of a strong neck into the shoulders
+  if (F.pec) for (const k of [-1, 1]) T.sph(0.112 * b, body2, { x: k * 0.092 * b, y: 0.375, z: 0.085 * b, sy: 0.72, sz: 0.62, c2: shade(body2, 0.06), sh: 0.85 }, 8, 6);       // a broad chest that shows under what he wears
   T.cyl(0.177 * b, 0.177 * b, 0.075, o.trim, { y: 0.03, sz: 0.8 }, 10);
-  T.cyl(0.085, 0.1, 0.12, skin, { y: 0.53 }, 8);
+  T.cyl(0.085 + 0.008 * mus, 0.1 + 0.01 * mus, 0.12, skin, { y: 0.53 }, 8);
   Hd.sph(0.27, skin, { y: 0.3, sy: 0.96, sh: 0.86 }, 14, 10);
   R.B.head.scale.setScalar(1.08);
   if (!o.noEyes) for (const k of [-1, 1]) Hd.sph(0.042, '#1b1b22', { x: k * 0.1, y: 0.31, z: 0.238, sy: 1.3, sz: 0.5, sh: 1 }, 6, 5);
   const sl = o.sleeve || body, fo = o.fore || sl, gl = o.glove || skin;
+  const aT = (F.arm || 0.078 + 0.005 * mus) * b, dl = (F.del || 0.1 + 0.007 * mus) * b, fT = (F.f ? 0.062 : 0.068 + 0.005 * mus) * b, fB = (F.f ? 0.055 : 0.06 + 0.002 * mus) * b, bi = F.bi != null ? F.bi : mus;
   for (const s of ['L', 'R']) {
-    R.P('arm' + s).sph(0.1 * b, sl, { sh: 0.85 }, 8, 6).cyl(0.078 * b, 0.068 * b, 0.27, sl, { y: -0.135 }, 8);
-    R.P('fore' + s).cyl(0.068 * b, 0.06 * b, 0.25, fo, { y: -0.125 }, 8).sph(0.078 * b, gl, { y: -0.29, sh: 0.85 }, 8, 6);
-    R.P('leg' + s).cyl(0.118 * b, 0.1 * b, 0.36, pants, { y: -0.18 }, 8);
-    R.P('shin' + s).cyl(0.1 * b, 0.09 * b, 0.33, boot, { y: -0.165 }, 8).box(0.19 * b, 0.11, 0.31, boot, { y: -0.365, z: 0.055, sh: 0.9 });
+    const A = R.P('arm' + s).sph(dl, sl, { sh: 0.85 }, 8, 6).cyl(aT, aT * 0.872, 0.27, sl, { y: -0.135 }, 8);
+    if (bi > 0) { A.sph((0.05 + 0.011 * bi) * b, sl, { y: -0.115, z: (0.03 + 0.006 * bi) * b, sx: 0.95, sy: 1.45, sz: 0.95, sh: 0.85 }, 8, 6);       // the muscle of the upper arm, before
+      if (bi >= 2) A.sph((0.046 + 0.008 * bi) * b, sl, { y: -0.14, z: -(0.03 + 0.004 * bi) * b, sy: 1.5, sh: 0.85 }, 8, 6); }       // and behind
+    R.P('fore' + s).cyl(fT, fB, 0.25, fo, { y: -0.125 }, 8).sph((F.f ? 0.072 : 0.078 + 0.003 * mus) * b, gl, { y: -0.29, sh: 0.85 }, 8, 6);
+    R.P('leg' + s).cyl((F.th || 0.118 + 0.006 * mus) * b, (0.1 + 0.004 * mus) * b, 0.36, pants, { y: -0.18 }, 8);
+    R.P('shin' + s).cyl((0.1 + 0.003 * mus) * b, 0.09 * b, 0.33, boot, { y: -0.165 }, 8).box(0.19 * b, 0.11, 0.31, boot, { y: -0.365, z: 0.055, sh: 0.9 });
   }
-  if (o.robe) { Hp.cyl(0.185 * b, 0.31 * b, o.robe, body, { y: -o.robe / 2 + 0.03, sz: 0.86, c2: shade(body, 0.12), sh: 0.68 }, 12); Hp.cyl(0.315 * b, 0.322 * b, 0.05, o.trim, { y: -o.robe + 0.045, sz: 0.86 }, 12); }
+  if (o.robe) { Hp.cyl((F.f ? Math.max(0.185, (F.hip || 0.17) + 0.008) : 0.185) * b, 0.31 * b, o.robe, body, { y: -o.robe / 2 + 0.03, sz: 0.86, c2: shade(body, 0.12), sh: 0.68 }, 12); Hp.cyl(0.315 * b, 0.322 * b, 0.05, o.trim, { y: -o.robe + 0.045, sz: 0.86 }, 12); }
 }
 function hairCap(H, c, th, tilt) { H.dome(0.29, c, { y: 0.3, rx: tilt == null ? -0.3 : tilt, sh: 0.82 }, th || Math.PI * 0.55); }
 function bowGeo(P, wood, tip, half) {
@@ -889,7 +922,7 @@ function wglow(R, key, c) {      // a glowing edge on the hero's weapon
 }
 function buildHeroTemplate(key, skin) {
   const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94 }[key] || 1;
-  const R = mkRig(bulk); R.look = L; const info = HERO_BUILD[key](R, L);
+  const R = mkRig(bulk); R.look = L; R.fig = FIGURE[key] || null; const info = HERO_BUILD[key](R, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
   if (info.wl != null) R.B.wpnL.rotation.x = info.wl; if (info.wr != null) R.B.wpnR.rotation.x = info.wr;
