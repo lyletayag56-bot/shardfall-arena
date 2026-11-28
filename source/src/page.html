@@ -238,13 +238,6 @@ body:not(.touch) #joy { display: none; }
 .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--brass); margin: 0 0 6px; }
 
 /* menu */
-#menu { position: absolute; inset: 0; z-index: 4; overflow: auto; touch-action: pan-y; background: linear-gradient(90deg, rgba(6,14,18,.92) 0%, rgba(6,14,18,.74) 52%, rgba(6,14,18,.38) 100%); padding-block: 18px 22px; padding-left: var(--gl); padding-right: var(--gr); }
-.mwrap { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px 30px; align-items: start; }
-.brand { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
-.brand h1 { margin: 0; font: 700 clamp(52px, calc(var(--vw) * 9), 96px)/.8 var(--f-display); letter-spacing: .04em; text-transform: uppercase; color: #fff; }
-.brand h1 em { font-style: normal; color: var(--gold); }
-.brand p { margin: 0 0 4px; color: var(--mute); font-weight: 500; font-size: 15px; max-width: 46ch; line-height: 1.35; }
-.roster { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .hc { position: relative; display: block; text-align: left; background: var(--panel); border: 1px solid var(--line); clip-path: var(--cut); }
 .hc img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .hc .hl { position: absolute; top: 4px; right: 4px; width: 21px; height: 21px; padding: 3.5px; border-radius: 50%; background: rgba(8,18,22,.8); } .hc .hl svg { display: block; width: 100%; height: 100%; }       /* the lane the hero is made for */
@@ -257,12 +250,10 @@ body:not(.touch) #joy { display: none; }
 #app.h460 .hc b.l6 { transform: scaleX(.94); transform-origin: 0 50%; width: 106.4%; } #app.h460.w820 .hc b.l6 { transform: scaleX(.87); width: 115%; }       /* and one of six or seven letters, on a small screen */
 .hc[aria-pressed="true"] { border-color: var(--gold); background: #23261c; }
 .hc[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--gold); clip-path: var(--cut); pointer-events: none; }
-.opts { display: grid; gap: 14px; margin-top: 16px; }
 .lanes .chip { position: relative; min-height: 36px; padding: 3px 10px 3px 5px; font-size: 13px; } .lanes .chip .ii { width: 24px; height: 24px; } .lanes .chip.own::after { content: ""; position: absolute; top: 4px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }       /* the dot: the lane this hero is made for */
 .lanedesc { margin: 6px 0 0; color: var(--mute); font-size: 13px; line-height: 1.3; min-height: 2.6em; }
 .detail { background: rgba(15,29,35,.92); border: 1px solid rgba(201,164,90,.4); clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px); padding: 16px 18px 18px; display: grid; gap: 12px; }
 .dhead { display: flex; gap: 14px; align-items: center; }
-.dhead canvas { width: 150px; height: 188px; flex: none; border: 1px solid rgba(201,164,90,.55); clip-path: var(--cut); background: #0d1a20; }
 .dbody { display: grid; gap: 12px; }
 .dhead h3 { margin: 0; font: 700 44px/.9 var(--f-display); letter-spacing: .04em; text-transform: uppercase; }
 .dhead p { margin: 2px 0 0; color: var(--mute); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
@@ -282,8 +273,6 @@ body:not(.touch) #joy { display: none; }
 .sk b { font: 600 20px/1.05 var(--f-display); letter-spacing: .03em; }
 .sk b small { font: 700 10px var(--f-ui); color: var(--brass); letter-spacing: .1em; margin-left: 6px; text-transform: uppercase; }
 .sk p { margin: 1px 0 0; font-size: 13.5px; line-height: 1.35; color: #c4d2d2; }
-.startrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.startrow .btn.go { flex: 1 1 220px; min-height: 56px; font-size: 32px; } .startrow .sm { display: none; } .startrow #btnDuel { min-width: 44px; }
 .how { font-size: 13.5px; line-height: 1.45; color: #c4d2d2; }
 .how dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; }
 .how dt { font-weight: 700; color: var(--gold); white-space: nowrap; } .how dd { margin: 0; }
@@ -506,14 +495,6 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .camset .meta { margin: 0 0 8px; } .camset .row .meta { margin: 0; flex: 1 1 200px; }
 
 /* layout steps, set as classes on #app from its own size: w820 = narrow, port = taller than wide, h460 = short (a phone on its side) */
-#app.w820 .mwrap { grid-template-columns: minmax(0, 1fr); }
-#app.w820 .hc b { font-size: 15px; padding: 4px 5px 0; } #app.w820 .hc small { font-size: 8.5px; padding: 0 5px 5px; letter-spacing: 0; }
-#app.w820 .roster { gap: 6px; }
-#app.w820 .dhead h3 { font-size: 36px; } #app.w820 .dhead canvas { width: 112px; height: 140px; }
-#app.w820 .mwrap > .stack { display: contents; }
-#app.w820 .startrow { position: sticky; bottom: -22px; z-index: 2; padding: 14px 0 22px; background: linear-gradient(180deg, rgba(8,18,22,0), var(--ink) 30%); flex-wrap: nowrap; }
-#app.w820 .startrow .btn { padding: 4px 12px 0; font-size: 19px; } #app.w820 .startrow .btn.go { min-height: 50px; font-size: 28px; flex: 1 1 auto; }
-#app.w720 .startrow { flex-wrap: wrap; } #app.w720 .startrow .lg { display: none; } #app.w720 .startrow .sm { display: inline; }
 #app.port #status { bottom: calc(var(--u) * 244 + 12px); }
 #app.port #hint { bottom: calc(var(--u) * 244 + 84px); }
 #app.port #econ { top: 50px; } #app.port #feed { top: 136px; }
@@ -566,20 +547,116 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 #app.ph #status { pointer-events: none; } #app.ph #stItems { pointer-events: auto; }
 #app.h460 #feed { top: 96px; } #app.h460 #econ { top: 46px; } #app.h460 #btnShop small { display: none; } #app.h460 #hint { bottom: 62px; max-width: calc(var(--vw) * 46); font-size: 13px; padding: 5px 10px; }
 /* a phone on its side: the menu is compact and the start button stays in reach */
-#app.h460 #menu { padding-block: 10px 14px; } #app.h460 .mwrap { gap: 12px 22px; }
-#app.h460 .brand { align-items: baseline; gap: 14px; } #app.h460 .brand h1 { font-size: 40px; } #app.h460 .brand p { font-size: 13px; max-width: none; margin: 0; flex: 1 1 260px; }
-#app.h460 .hc b { font-size: 14.5px; padding: 3px 5px 0; } #app.h460 .hc small { font-size: 8px; padding: 0 5px 4px; letter-spacing: 0; } #app.h460 .roster { gap: 6px; }
 #app.h460 .roles { margin: 4px 0 2px; gap: 5px; } #app.h460 .roles .chip { min-height: 32px; min-width: 58px; padding: 3px 11px; font-size: 13px; } #app.h460 .dhead p.does { font-size: 12px; line-height: 1.3; }
 #app.h460.w820 .roles > span { display: none; } #app.h460.w820 .roles .chip { padding: 3px 9px; }       /* (the narrowest panel: the two chips and nothing else) */
-#app.h460 .dhead h3 { font-size: 34px; } #app.h460 .dhead canvas { width: 104px; height: 130px; } #app.h460 .detail { padding: 12px 14px 14px; gap: 10px; }
-#app.h460 .startrow { position: sticky; bottom: -14px; z-index: 2; padding: 10px 0 14px; background: linear-gradient(180deg, rgba(8,18,22,0), var(--ink) 34%); flex-wrap: nowrap; }
-#app.h460 .startrow .btn { padding: 4px 6px 0; font-size: 14px; letter-spacing: .02em; } #app.h460 .startrow .btn.go { min-height: 46px; font-size: 18px; flex: 1 1 auto; min-width: max-content; padding: 4px 7px 0; letter-spacing: .03em; } #app.h460 .startrow { gap: 6px; flex-wrap: wrap; } #app.h460 .startrow .lg { display: none; } #app.h460 .startrow .sm { display: inline; }
-#app.h460.w820 .mwrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 16px; } #app.h460.w820 .mwrap > .stack { display: grid; }
-#app.h460.w820 .hc b { font-size: 12.5px; padding: 3px 3px 0; } #app.h460.w820 .hc small { font-size: 6.6px; padding: 0 3px 4px; letter-spacing: 0; } #app.h460.w820 .roster { gap: 4px; }
-#app.h460.w820 .startrow .btn { font-size: 13px; padding: 4px 6px 0; letter-spacing: .02em; } #app.h460.w820 .startrow .btn.go { font-size: 16px; letter-spacing: .03em; padding: 4px 6px 0; } #app.h460.w820 .startrow { gap: 6px; flex-wrap: wrap; }
-#app.h460.w720 .startrow { gap: 5px; } #app.h460.w720 .startrow .btn { flex: 1 1 auto; padding: 4px 5px 0; letter-spacing: 0; } #app.h460.w720 .startrow .btn.go { font-size: 15px; letter-spacing: .02em; }       /* the smallest phones: Enter battle, 1v1 and Friends on one line, the rest on the next */
 #app.h460.w820 .rate span { font-size: 9px; letter-spacing: .04em; }
-#app.h460.w820 .brand h1 { font-size: 34px; } #app.h460.w820 .dhead canvas { width: 84px; height: 105px; } #app.h460.w820 .dhead h3 { font-size: 28px; } #app.h460.w820 .dhead { gap: 10px; }
+/* The menu (Version 43): three views of one screen under a bar of tabs, told apart by #menu[data-view]. play: what is new | the hero
+   on its pedestal, and the way into a match under it | what you have picked. heroes: what the hero is | the pedestal | the roster,
+   the lane and the spell. help: the help alone. On a short screen (a phone on its side) the lobby is the pedestal beside the
+   pick, with the news under them; on a narrow tall one everything is one column. */
+#menu { position: absolute; inset: 0; z-index: 4; overflow: auto; touch-action: pan-y; display: flex; flex-direction: column; padding-block: 0 18px; padding-left: var(--gl); padding-right: var(--gr);
+  background: radial-gradient(120% 95% at 50% 40%, rgba(9,22,27,.86) 0%, rgba(6,14,18,.94) 52%, rgba(3,8,11,.98) 100%); }
+.mtop { position: sticky; top: 0; z-index: 3; flex: none; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 16px; min-height: 58px; margin: 0 calc(-1 * var(--gr)) 16px calc(-1 * var(--gl)); padding: 0 var(--gr) 0 var(--gl);
+  background: linear-gradient(180deg, rgba(4,10,13,.97), rgba(6,15,19,.9)); border-bottom: 1px solid rgba(201,164,90,.4); }
+.brand { display: flex; align-items: center; min-width: 0; }
+.brand h1 { margin: 0; padding-top: 5px; font: 700 34px/.9 var(--f-display); letter-spacing: .05em; text-transform: uppercase; color: #fff; white-space: nowrap; } .brand h1 em { font-style: normal; color: var(--gold); }
+.mtabs { display: flex; align-items: stretch; }
+.mtab { position: relative; display: flex; align-items: center; padding: 7px 22px 0; font: 600 25px/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); white-space: nowrap; } .mtab .sm { display: none; }
+.mtab:hover { color: var(--text); } .mtab[aria-pressed="true"], .mtab[aria-expanded="true"] { color: var(--gold); background: linear-gradient(180deg, rgba(242,193,78,0) 30%, rgba(242,193,78,.1)); }
+.mtab[aria-pressed="true"]::after, .mtab[aria-expanded="true"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 4px; background: var(--gold); clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 100%, 0 100%); }
+.mtab:focus-visible { outline-offset: -3px; }
+.mme { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; color: var(--mute); font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; } .mme b { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.mwrap { flex: 1 0 auto; width: 100%; max-width: 1340px; margin: 0 auto; display: grid; gap: 16px 22px; align-items: start; grid-template-columns: minmax(190px, .85fr) minmax(0, 2fr) minmax(190px, .85fr); grid-template-areas: "news stage side"; }
+#menu[data-view="heroes"] .mwrap { grid-template-columns: minmax(230px, 1fr) minmax(0, 1.35fr) minmax(310px, 1.45fr); grid-template-areas: "info stage pick"; }
+#app #menu[data-view="help"] .mwrap { max-width: 980px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "how"; }
+.mnews { grid-area: news; } .mstage { grid-area: stage; } .mside { grid-area: side; } .minfo { grid-area: info; } .mpick { grid-area: pick; } #how { grid-area: how; }
+#menu[data-view="play"] :is(.minfo, .mpick, #btnLock), #menu[data-view="heroes"] :is(.mnews, .mside, .mname, .mgo), #menu[data-view="help"] :is(.mnews, .mside, .mstage, .minfo, .mpick) { display: none; }
+.mpan { background: rgba(12,24,29,.9); border: 1px solid rgba(201,164,90,.38); clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); padding: 13px 16px 16px; min-width: 0; }
+.mpan h2 { margin: 0 0 10px; padding-bottom: 5px; font: 600 25px/1 var(--f-display); letter-spacing: .07em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid rgba(201,164,90,.28); }
+/* what is new: the latest first and largest, each with the hero it is about where there is one */
+#mNews { display: grid; gap: 12px; }
+.nw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; text-align: left; } .nw + .nw { padding-top: 12px; border-top: 1px solid var(--line); }
+.nw.pic { grid-template-columns: 76px minmax(0, 1fr); gap: 4px 12px; align-items: start; } .nw img { grid-row: span 3; width: 76px; height: 76px; object-fit: cover; clip-path: var(--cut); background: var(--panel2); }
+.nw small { color: var(--brass); font-weight: 600; font-size: 12.5px; } .nw b { font: 600 24px/1 var(--f-display); letter-spacing: .03em; color: #fff; }
+.nw p { margin: 0; grid-column: 1 / -1; font-size: 13.5px; line-height: 1.4; color: #c4d2d2; } .nw .btn { grid-column: 1 / -1; justify-self: start; min-height: 36px; padding: 3px 16px 0; font-size: 19px; }
+.mlead { margin: 2px 4px 0; color: var(--mute); font-size: 13px; line-height: 1.4; }
+/* the pedestal: the hero's name over it, the hero on it between the two arrows, its looks under it; and then, in the lobby, the bots'
+   level and the three ways into a match: the great one in the middle. The picture is drawn on a ground of the hero's own colour, dark
+   (--stage, which the page takes from the picture itself); the same colour lies behind it as a pool that fades out all round, so that
+   the picture has no edge to see: the hero stands in its own light. */
+.mstage { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+#menu[data-view="heroes"] .mstage { position: sticky; top: 74px; }
+.mname { position: relative; z-index: 1; text-align: center; margin-bottom: calc(var(--vh) * -4.5); pointer-events: none; }
+.mname h2 { margin: 0; font: 700 clamp(54px, calc(var(--vh) * 12), 108px)/.8 var(--f-display); letter-spacing: .07em; text-transform: uppercase; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 38px rgba(242,193,78,.28); }
+.mname p { margin: 4px 0 0; font-weight: 600; font-size: 14px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
+.mped { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-width: 0; }
+.mped::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; height: 190%; aspect-ratio: 1; max-width: 100%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, var(--stage, #0d1a20) 74%, transparent 100%); pointer-events: none; }
+.mstage > :is(.skinrow, .mgo, #btnLock), .mnews, .mside, .minfo, .mpick { position: relative; z-index: 1; }
+#show { display: block; flex: none; width: min(calc(100% - 110px), clamp(170px, calc(var(--vh) * 53), 540px)); height: auto; aspect-ratio: 1;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 92%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 92%, transparent); mask-composite: intersect; }
+.marr { flex: none; position: relative; width: 48px; height: 76px; } .marr::before { content: ""; position: absolute; inset: 14px 12px; background: var(--brass); clip-path: polygon(100% 0, 100% 100%, 0 50%); opacity: .75; } .marr.nx::before { clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.marr:hover::before { background: var(--gold); opacity: 1; }
+.mstage .skinrow { display: flex; align-items: center; justify-content: center; margin-top: 4px; } .mstage .skinrow .eyebrow { display: none; } .mstage .skinrow .chips { justify-content: center; }
+.mgo { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; width: 100%; margin-top: 14px; container-type: inline-size; }       /* (the row under it takes its sizes from the width there is: cqi) */
+.mdiff { display: flex; align-items: center; gap: 10px; } .mdiff > span { color: var(--mute); font-weight: 600; font-size: 14px; } .mdiff .chips { gap: 0; }
+.mdiff .chip { min-height: 34px; padding: 3px 18px; justify-content: center; } .mdiff .chip + .chip { margin-left: -1px; }
+.startrow { display: flex; align-items: center; justify-content: center; width: min(100%, 660px); }
+.startrow .btn.go, #btnLock { min-height: 70px; padding: 7px 34px 0; font-size: 42px; letter-spacing: .1em; white-space: nowrap; clip-path: polygon(28px 0, calc(100% - 28px) 0, 100% 50%, calc(100% - 28px) 100%, 28px 100%, 0 50%); background: linear-gradient(180deg, #ffe596 0%, #f2c14e 46%, #b57e1c 100%); }
+.startrow .btn.go { flex: 1 1 auto; min-width: 0; overflow: hidden; margin: 0 -10px; z-index: 1; min-height: clamp(50px, 11.5cqi, 70px); padding-inline: clamp(16px, 5.4cqi, 34px); font-size: clamp(26px, 6.8cqi, 42px); }
+.startrow .btn:not(.go) { flex: 0 0 150px; flex-basis: clamp(84px, 24cqi, 150px); min-width: 0; overflow: hidden; min-height: 50px; font-size: 25px; font-size: clamp(17px, 4cqi, 25px); background: rgba(18,36,42,.95); border-color: rgba(201,164,90,.5); }
+#btnDuel { padding: 4px 30px 0 16px; clip-path: polygon(12px 0, 100% 0, calc(100% - 22px) 100%, 0 100%, 0 12px); } #btnFriends { padding: 4px 16px 0 30px; clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+.startrow .btn:not(.go):hover { color: var(--gold); }
+#btnLock { margin-top: 14px; min-height: 60px; font-size: 38px; }
+/* what you have picked, and the other ways to play */
+.mside { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.mlwho { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; } .mlwho img { width: 64px; height: 64px; object-fit: cover; clip-path: var(--cut); }
+.mlwho b { display: block; font: 600 32px/.9 var(--f-display); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mlwho span { display: block; margin-top: 3px; color: var(--mute); font-weight: 600; font-size: 13px; }
+.mload dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; margin: 12px 0; font-size: 14px; } .mload dt { color: var(--mute); } .mload dd { margin: 0; font-weight: 600; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mload .btn, .mmore .btn { width: 100%; min-height: 42px; font-size: 22px; } .mmore .meta { margin: 8px 0 0; }
+/* choosing: what the hero is and does on the left (it scrolls by itself, so that the pedestal stays in sight); the roster on the right */
+.minfo { min-width: 0; } .minfo .detail { max-height: calc(var(--vh) * 100 - 96px); overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; clip-path: none; border-color: rgba(201,164,90,.38); }
+.mpick { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.mpickh { display: flex; align-items: center; gap: 12px; padding-bottom: 5px; border-bottom: 1px solid rgba(201,164,90,.28); } .mpickh h2 { flex: 1 1 auto; margin: 0; padding: 0; border: 0; white-space: nowrap; }
+#hcFind { flex: 0 1 150px; min-width: 0; min-height: 34px; padding: 4px 10px; background: #0a171c; border: 1px solid var(--line); color: var(--text); font: 500 14px var(--f-ui); -webkit-user-select: text; user-select: text; border-radius: 0; -webkit-appearance: none; appearance: none; }
+#hcFind:focus { outline: none; border-color: var(--gold); } #hcFind::placeholder { color: var(--mute); }
+.mfil { gap: 5px; } .mfil .chip { min-height: 32px; padding: 3px 11px; font-size: 13px; }
+.roster { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+.hc b { font-size: 17px; }
+.opts { display: grid; gap: 12px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+#menu[data-view="help"] #how { clip-path: none; }
+/* a narrower screen: the side columns give way first */
+#app.w940 .mwrap { gap: 14px 16px; }
+#app.w940 .roster { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; } #app.w940 .hc b { font-size: 15px; padding: 4px 5px 0; } #app.w940 .hc small { font-size: 9px; padding: 0 5px 5px; letter-spacing: .02em; }
+#app.w940 .mtab { padding: 7px 14px 0; font-size: 22px; } #app.w940 .brand h1 { font-size: 28px; }
+/* narrow and tall: one column, in the order one reads it */
+#app.w820 .mwrap, #app.w820 #menu[data-view="heroes"] .mwrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "side" "news"; } #app.w820 #menu[data-view="heroes"] .mwrap { grid-template-areas: "stage" "pick" "info"; }
+#app.w820 #menu[data-view="heroes"] .mstage { position: static; } #app.w820 .minfo .detail { max-height: none; } #app.w820 .dhead h3 { font-size: 36px; }
+#app.w820 .mtop { grid-template-columns: auto minmax(0, 1fr); } #app.w820 .mme { display: none; } #app.w820 .mtabs { justify-content: flex-end; } #app.w820 .mtab { padding: 6px 10px 0; font-size: 20px; }
+#app.w720 .mtab .lg { display: none; } #app.w720 .mtab .sm { display: inline; } #app.w720 .brand h1 { font-size: 24px; }
+/* short: a phone on its side. The lobby is the pedestal with the way in under it, beside the pick; the news comes after */
+#app.h460 .mtop { min-height: 40px; margin-bottom: 8px; gap: 10px; } #app.h460 .brand h1 { font-size: 24px; padding-top: 3px; } #app.h460 .mtab { padding: 5px 12px 0; font-size: 18px; } #app.h460 .mtab .lg { display: none; } #app.h460 .mtab .sm { display: inline; }
+#app.h460 #menu { padding-bottom: 12px; }
+#app.h460 .mwrap, #app.h460.w820 .mwrap { gap: 10px 14px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: "stage side" "news news"; }
+#app.h460 #menu[data-view="heroes"] .mwrap, #app.h460.w820 #menu[data-view="heroes"] .mwrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-areas: "stage pick" "info pick"; }
+#app.h460 #menu[data-view="help"] .mwrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "how"; }
+#app.h460 #menu[data-view="heroes"] .mstage { position: static; } #app.h460 .minfo .detail { max-height: none; }
+#app.h460 .mname { margin-bottom: -10px; } #app.h460 .mname h2 { font-size: 42px; } #app.h460 .mname p { margin-top: 2px; font-size: 10.5px; letter-spacing: .18em; }
+#app.h460 #show { width: min(calc(100% - 76px), clamp(118px, calc(var(--vh) * 46), 240px)); } #app.h460 .marr { width: 36px; height: 60px; } #app.h460 .marr::before { inset: 12px 9px; }
+#app.h460 #menu[data-view="play"] .skinrow { display: none; } #app.h460 .mstage .skinrow .chip { min-height: 32px; padding: 3px 9px 3px 5px; font-size: 12.5px; } #app.h460 .mstage .skinrow .chip .sw { width: 20px; height: 20px; }
+#app.h460 .mstage .skinrow .chips { flex-wrap: nowrap; } #app.h460 .mstage .skinrow .chip { white-space: nowrap; } #app.h460 .mstage .skinrow .chip[aria-pressed="false"] { font-size: 0; gap: 0; padding: 3px 7px; } #app.h460 .mstage .skinrow .chip[aria-pressed="false"] em { display: none; }       /* a short screen: the looks in one row, the one worn by its name and the others by their colours */
+#app.h460 .mgo { gap: 6px; margin-top: 4px; } #app.h460 .mdiff .chip { min-height: 30px; padding: 2px 13px; font-size: 13px; } #app.h460 .mdiff > span { font-size: 12.5px; }
+#app.h460 .startrow .btn.go { min-height: 48px; padding: 4px 26px 0; font-size: 27px; letter-spacing: .06em; clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0 50%); margin: 0 -7px; }
+#app.h460 .startrow .btn:not(.go) { flex-basis: 92px; min-height: 38px; font-size: 17px; letter-spacing: .04em; } #app.h460 #btnDuel { padding: 3px 20px 0 12px; clip-path: polygon(8px 0, 100% 0, calc(100% - 14px) 100%, 0 100%, 0 8px); } #app.h460 #btnFriends { padding: 3px 12px 0 20px; clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
+#app.h460 #btnLock { min-height: 44px; margin-top: 8px; padding: 4px 30px 0; font-size: 25px; clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0 50%); }
+#app.h460 .mpan { padding: 9px 12px 12px; } #app.h460 .mpan h2 { margin-bottom: 7px; font-size: 20px; } #app.h460 .mside { gap: 8px; }
+#app.h460 .mlwho { grid-template-columns: 46px minmax(0, 1fr); gap: 10px; } #app.h460 .mlwho img { width: 46px; height: 46px; } #app.h460 .mlwho b { font-size: 25px; } #app.h460 .mlwho span { font-size: 12px; margin-top: 1px; }
+#app.h460 .mload dl { margin: 7px 0; gap: 2px 10px; font-size: 12.5px; } #app.h460 .mload .btn, #app.h460 .mmore .btn { min-height: 36px; font-size: 18px; } #app.h460 .mmore .meta { display: none; } #app.h460 .mmore h2 { display: none; }
+#app.h460 #mNews { grid-template-columns: repeat(3, minmax(0, 1fr)); } #app.h460 .nw + .nw { padding-top: 0; border-top: 0; } #app.h460 .mlead { display: none; } #app.h460 .nw { align-content: start; }
+#app.h460 .roster { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 5px; } #app.h460 .hc b { font-size: 14.5px; padding: 3px 5px 0; } #app.h460 .hc small { font-size: 8px; padding: 0 5px 4px; letter-spacing: 0; }
+#app.h460 .dhead h3 { font-size: 34px; } #app.h460 .detail { padding: 12px 14px 14px; gap: 10px; } #app.h460 .mfil .chip { min-height: 30px; padding: 2px 9px; font-size: 12px; } #app.h460 .mpickh h2 { font-size: 20px; } #app.h460 #hcFind { min-height: 30px; flex-basis: 110px; }
+#app.h460.w720 .brand h1 { font-size: 20px; } #app.h460.w720 .mtab { padding: 5px 9px 0; font-size: 17px; } #app.h460.w720 .startrow .btn.go { font-size: 21px; padding: 4px 14px 0; letter-spacing: .04em; } #app.h460.w720 .startrow .btn:not(.go) { flex-basis: 70px; font-size: 15px; } #app.h460.w720 #btnDuel { padding: 3px 14px 0 8px; } #app.h460.w720 #btnFriends { padding: 3px 8px 0 14px; } #app.h460.w720 .mname h2 { font-size: 36px; }
+#app.h460.w820 .dhead h3 { font-size: 28px; }
 #app.h460 #announce { top: 14%; } #app.h460 #stItems { grid-template-columns: repeat(6, 22px); } #app.h460 #stItems .slot { width: 22px; height: 22px; }
 @media (prefers-reduced-motion: reduce) { #quick, .up, .rb.armed { animation: none; } #announce .big { animation: none; } }
 </style>
@@ -657,32 +734,55 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <div id="tip" class="plate" hidden></div>
   </div>
 
-  <div id="menu" hidden>
+  <div id="menu" hidden data-view="play">
+    <header class="mtop">
+      <div class="brand"><h1>Shard<em>fall</em> Arena</h1></div>
+      <nav class="mtabs" aria-label="Menu">
+        <button class="mtab" id="tabPlay" aria-pressed="true">Play</button>
+        <button class="mtab" id="tabHeroes" aria-pressed="false">Heroes</button>
+        <button class="mtab" id="btnWatch" aria-label="Watch: one of your own matches again, or a match between bots">Watch</button>
+        <button class="mtab" id="btnHow" aria-expanded="false" aria-label="How to play"><span class="lg">How to play</span><span class="sm">Help</span></button>
+      </nav>
+      <div class="mme" id="mMe"></div>
+    </header>
     <div class="mwrap">
-      <div class="brand">
-        <h1>Shard<em>fall</em> Arena</h1>
-        <p>Five against five. Three lanes, a jungle and a river between two crystals. Push your lane, take the turrets, shatter theirs.</p>
-      </div>
-      <div>
-        <p class="eyebrow">Choose your hero</p>
+      <aside class="mnews mpan" aria-label="What is new">
+        <h2>What is new</h2>
+        <div id="mNews"></div>
+      </aside>
+      <section class="mstage" aria-label="Your hero">
+        <div class="mname" id="mName"></div>
+        <div class="mped"><button class="marr" id="heroPrev" aria-label="Previous hero"></button><canvas id="show" width="2" height="2" aria-hidden="true"></canvas><button class="marr nx" id="heroNext" aria-label="Next hero"></button></div>
+        <div class="skinrow"><p class="eyebrow">Skin</p><div class="chips" id="skins" role="group" aria-label="Skin"></div></div>
+        <div class="mgo">
+          <div class="mdiff"><span>Bots</span><div class="chips" id="diffs" role="group" aria-label="How good the bots are"></div></div>
+          <div class="startrow">
+            <button class="btn" id="btnDuel" aria-label="1v1 on the mid lane, against a bot or a friend">1v1</button>
+            <button class="btn go" id="btnStart">Enter battle</button>
+            <button class="btn" id="btnFriends" aria-label="Play together with friends">Friends</button>
+          </div>
+        </div>
+        <button class="btn go" id="btnLock">Lock in</button>
+      </section>
+      <aside class="mside">
+        <div class="mpan mload"><h2>Your pick</h2><div id="mLoad"></div></div>
+        <div class="mpan mmore"><h2>More ways to play</h2>
+          <button class="btn" id="btnPractice">Practice</button><p class="meta">The map to yourself, with dummies that cannot die and tools to set your level and gold.</p>
+        </div>
+        <p class="mlead">Five against five. Three lanes, a jungle and a river between two crystals. Push your lane, take the turrets, shatter theirs.</p>
+      </aside>
+      <section class="minfo"><div class="detail"><div class="dhead"><div id="dhead"></div></div><div id="detail" class="dbody"></div></div></section>
+      <section class="mpick mpan">
+        <div class="mpickh"><h2>Choose your hero</h2><input id="hcFind" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search heroes by name"></div>
+        <div class="chips mfil" id="hcFil" role="group" aria-label="Show the heroes of one class"></div>
         <div class="roster" id="roster"></div>
+        <p class="meta" id="hcNone" hidden>No hero matches that. Clear the search or choose All.</p>
         <div class="opts">
           <div><p class="eyebrow">Lane</p><div class="chips lanes" id="lanes" role="group" aria-label="The lane you take"></div><p id="laneDesc" class="lanedesc"></p></div>
           <div><p class="eyebrow">Battle spell</p><div class="chips" id="spells"></div><p id="spellDesc" style="margin:6px 0 0;color:var(--mute);font-size:13px;min-height:2.6em;line-height:1.3"></p><p style="margin:4px 0 0;color:var(--mute);font-size:13px;line-height:1.3">Built in for every hero: Recall and Heal.</p></div>
-          <div><p class="eyebrow">Enemy skill</p><div class="chips" id="diffs"></div></div>
         </div>
-      </div>
-      <div class="stack">
-        <div class="detail"><div class="dhead"><canvas id="show" width="2" height="2" aria-hidden="true"></canvas><div id="dhead"></div></div><div class="skinrow"><p class="eyebrow">Skin</p><div class="chips" id="skins"></div></div><div id="detail" class="dbody"></div></div>
-        <div class="startrow">
-          <button class="btn go" id="btnStart">Enter battle</button>
-          <button class="btn" id="btnDuel" aria-label="1v1 on the mid lane, against a bot or a friend">1v1</button>
-          <button class="btn" id="btnFriends" aria-label="Play together with friends">Friends</button>
-          <button class="btn" id="btnPractice">Practice</button>
-          <button class="btn" id="btnWatch" aria-label="Watch: one of your own matches again, or a match between bots">Watch</button>
-          <button class="btn" id="btnHow" aria-expanded="false" aria-label="How to play"><span class="lg">How to play</span><span class="sm">Help</span></button>
-        </div>
-        <div class="detail how" id="how" hidden>
+      </section>
+      <div class="detail how" id="how" hidden>
           <dl>
             <dt>Goal</dt><dd>Destroy the enemy Crystal. It is protected until all three turrets in at least one lane are down, and turrets must fall from the outside in.</dd>
             <dt>Move</dt><dd>Left stick on touch. On a computer use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or right-click the ground.</dd>
@@ -733,7 +833,6 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Skipping leaves</dt><dd>Orin throws leaves of iron, and each one skips from what it hits to up to four more enemies nearby, weaker each time. His shield makes him faster and impossible to stun while it holds, and grows as he deals damage. His ultimate only opens on a hero: it roots them, bursts, and leaps on to any other enemy hero standing close, so keep apart when you see it coming.</dd>
             <dt>Two forms</dt><dd>Kiri wears two masks. Her ultimate, known from level 1, turns her between the Heron (ranged: wards that catch whoever walks into them, and a long arrow) and the Tiger (hand to hand: a leap and a rush). Her skill buttons change with her, and each turn makes the new form's two skills ready at once.</dd>
           </dl>
-        </div>
       </div>
     </div>
   </div>

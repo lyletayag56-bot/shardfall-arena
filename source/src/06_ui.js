@@ -132,7 +132,7 @@ const ICONS = {
 function icon(name, color) { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${color ? ` style="color:${color}"` : ''}>${(ICONS[name] || ICONS.orb).replace(/(\d)\.(\d)00/g, '$1.$2')}</svg>`; }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-const UI = { state: 'menu', paused: false, ended: false, hero: 'kaela', spell: 'execute', diff: 0, skins: {}, roles: {}, lanes: {}, nav: null, mute: false, touch: false,       // roles: which of its roles each hero that has more than one is played in
+const UI = { state: 'menu', mview: 'play', hfil: 'All', hfind: '', paused: false, ended: false, hero: 'kaela', spell: 'execute', diff: 0, skins: {}, roles: {}, lanes: {}, nav: null, mute: false, touch: false,       // roles: which of its roles each hero that has more than one is played in
   keys: {}, mouse: { x: 0, y: 0 }, aimKey: -1, joy: { id: null, x: 0, y: 0, cx: 0, cy: 0 }, sk: null, atkPtr: 0, mouseAtk: false,
   banners: [], bannerT: 0, last: {}, hints: {}, hintT: 0, lastT: 0, demoT: 0, demoFocus: null, shopCat: 'For you', boardHold: false, endT: 0, refreshT: 0,
   pan: null, panK: 3, aimCam: true };       // panK: how far the view goes for a finger's travel when the battlefield is dragged · aimCam: the camera leans after a long aim
@@ -222,6 +222,30 @@ function skillsHtml(def, lvFn) {
   const p = def.passive;
   return (p ? `<div class="sk" style="--c:${p.c}"><div class="ii">${icon(p.ic, p.c)}</div><div><b>${esc(p.name)}<small>Passive</small></b><p>${esc(p.desc)}</p></div></div>` : '') + def.skills.map((s, i) => [s, s.alt].filter(Boolean).map((q, f) => `<div class="sk${f ? ' alt' : ''}" style="--c:${q.c}"><div class="ii">${icon(q.ic, q.c)}</div><div><b>${esc(q.name)}<small>${SK_LABEL[i]}${s.alt ? ' · ' + def.forms.names[f] : ''}</small></b><p>${esc(q.desc(lvFn ? lvFn(i) : 1))}</p></div></div>`).join('')).join('');
 }
+/* The menu has three views (UI.mview; #menu[data-view] lays each out): 'play', the lobby; 'heroes', choosing a hero and what it
+   takes into a match; 'help'. menuView puts one up. The roster in 'heroes' can be narrowed to a class (UI.hfil) and by a word in a
+   hero's name or title (UI.hfind): heroShown says whether a hero is among those shown, and heroStep goes to the next or the
+   previous of them (in the lobby: of all of them). NEWS: what the lobby says is new, latest first; newsShow writes it. */
+const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
+const NEWS = [
+  { hero: 'sari', tag: 'New hero', title: 'Sari, the Temporal Nomad', text: 'A mage who can play support. Her gears slow hands and feet, her rift pulls a hero back to where it was marked, and her hourglass all but stops a fight for five seconds.' },
+  { tag: 'Bots', title: 'They come in after you', text: 'Bots now follow a hero into tall grass, step out of the way of shots, and are a little sharper at every level.' },
+  { hero: 'caelen', tag: 'Hero', title: 'Caelen, the Glass Weaver', text: 'Marks, shards and mirrors: a mage who sets his damage up before he does it.' },
+];
+function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : ''}</div>`).join(''); }
+function menuView(v) {
+  UI.mview = v; const m = $('menu'); m.dataset.view = v; $('tabPlay').setAttribute('aria-pressed', String(v === 'play')); $('tabHeroes').setAttribute('aria-pressed', String(v === 'heroes'));
+  $('how').hidden = v !== 'help'; $('btnHow').setAttribute('aria-expanded', String(v === 'help')); m.scrollTop = 0;
+}
+function heroShown(k) {
+  const d = HEROES[k], f = UI.hfil, q = UI.hfind;
+  if (f && f !== 'All' && d.cls !== f && d.cls2 !== f && !(d.roles && d.roles.some(r => r.cls === f))) return false;
+  return !q || d.name.toLowerCase().includes(q) || d.title.toLowerCase().includes(q);
+}
+function heroStep(dir) {
+  const L = UI.mview === 'heroes' ? HERO_KEYS.filter(heroShown) : HERO_KEYS; if (!L.length) return;
+  const i = L.indexOf(UI.hero); heroSet(L[i < 0 ? 0 : (i + dir + L.length) % L.length]); snd('ui'); syncMenu();
+}
 function buildMenu() {
   $('roster').innerHTML = HERO_KEYS.map(k => { const d = HEROES[k]; return `<button class="hc" data-h="${k}" aria-pressed="false"><img src="${portrait(k, UI.skins[k])}" alt=""><i class="hl"></i><b${d.name.length > 7 ? ' class="long"' : d.name.length > 5 ? ' class="l6"' : ''}>${d.name}</b><small${d.cls2 ? ' class="dual"' : ''}>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</small></button>`; }).join('');
   $('roster').addEventListener('click', e => { const b = e.target.closest('.hc'); if (!b) return; heroSet(b.dataset.h); snd('ui'); syncMenu(); });
@@ -242,7 +266,16 @@ function buildMenu() {
     if (w) { const q = REPS.list.find(r => r.id === +w.dataset.w); if (q && simPlays(q.sim)) { auInit(); startPlayback(q); } return; }
     if (x) { if (x.classList.contains('arm')) { repsDel(+x.dataset.x); snd('ui'); } else { for (const o of document.querySelectorAll('#repList .del.arm')) { o.classList.remove('arm'); o.innerHTML = icon('x'); } x.classList.add('arm'); x.textContent = 'Delete?'; } }       // (the page cannot ask "are you sure": the button asks, and a second press answers)
   });
-  $('btnHow').addEventListener('click', () => { const h = $('how'); h.hidden = !h.hidden; $('btnHow').setAttribute('aria-expanded', String(!h.hidden)); if (!h.hidden) h.scrollIntoView({ block: 'nearest', behavior: HAS_TOUCH ? 'auto' : 'smooth' }); });       // a browser ignores taps while it glides a page itself
+  $('btnHow').addEventListener('click', () => { snd('ui'); menuView(UI.mview === 'help' ? 'play' : 'help'); });
+  $('tabPlay').addEventListener('click', () => { snd('ui'); menuView('play'); }); $('tabHeroes').addEventListener('click', () => { snd('ui'); menuView('heroes'); });
+  $('heroPrev').addEventListener('click', () => heroStep(-1)); $('heroNext').addEventListener('click', () => heroStep(1));
+  $('btnLock').addEventListener('click', () => { snd('ui'); menuView('play'); });
+  $('mLoad').addEventListener('click', e => { if (e.target.closest('[data-pick]')) { snd('ui'); menuView('heroes'); } });
+  $('mNews').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; heroSet(b.dataset.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; snd('ui'); syncMenu(); menuView('heroes'); });
+  $('hcFil').innerHTML = HERO_CLASSES.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="false">${c}</button>`).join('');
+  $('hcFil').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.hfil = b.dataset.c; snd('ui'); syncMenu(); });
+  $('hcFind').addEventListener('input', e => { UI.hfind = e.target.value.trim().toLowerCase(); syncMenu(); });
+  newsShow(); menuView(UI.mview);
   syncMenu();
 }
 /* The five places of a side, as the menu and the table offer them (in the order of POS_KEYS). where: the ground it is played on;
@@ -285,10 +318,13 @@ function syncMenu() {
   const R4 = ['Durability', 'Offense', 'Control', 'Mobility'];
   const sk = UI.skins[UI.hero] | 0;
   showcaseSet(UI.hero, sk);
+  { let n = 0; document.querySelectorAll('.hc').forEach(b => { const on = heroShown(b.dataset.h); b.hidden = !on; if (on) n++; }); $('hcNone').hidden = n > 0; document.querySelectorAll('#hcFil .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === UI.hfil))); }       // the roster, as narrowed
+  $('mName').innerHTML = `<h2>${d.name}</h2><p>${esc(d.title)}</p>`; $('mMe').innerHTML = UI.nick ? `Playing as <b>${esc(UI.nick)}</b>` : '';
   $('skins').innerHTML = SKINS[UI.hero].map((s, i) => { const L = heroLook(UI.hero, i); return `<button class="chip${s.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="${i === sk}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span>${esc(s.name)}${s.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
   const ri = roleIx(UI.hero), ro = d.roles && d.roles[ri];       // a hero with two roles: which to play is chosen here, and decides the lane and the build
   $('dhead').innerHTML = `<h3>${d.name}</h3><p>${esc(d.title)}</p>` + (ro ? `<div class="roles" role="group" aria-label="Role to play ${d.name} in"><span>Play as</span>${d.roles.map((r, i) => `<button class="chip plain" data-r="${i}" aria-pressed="${i === ri}">${r.as || r.cls}</button>`).join('')}</div><p><b>${ro.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p><p class="does">${esc(ro.does)}</p>`
     : `<p><b>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p>`);
+  $('mLoad').innerHTML = `<div class="mlwho"><img src="${portrait(UI.hero, sk)}" alt=""><div><b>${d.name}</b><span>${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}, ${LANES[laneOf(UI.hero)].name}</span></div></div><dl><dt>Battle spell</dt><dd>${SPELLS[UI.spell].name}</dd><dt>Skin</dt><dd>${esc(SKINS[UI.hero][sk].name)}</dd></dl><button class="btn" data-pick>Change pick</button>`;
   $('detail').innerHTML = `<div class="rates">${R4.map((n, i) => `<div class="rate"><span>${n}</span><i style="--v:${d.rate[i]}"></i></div>`).join('')}</div>
     <div class="skl">${skillsHtml(d)}</div>`;
   prefs(true);
@@ -402,7 +438,7 @@ function showEnd() {
 function toMenu() {
   if (NET.M) { netLeaveMatch(); setTimeout(() => { if (!NET.M && NET.chan && $('mp').hidden) { netOff(); netLobbySay(); } }, 700); }       // a networked match is left for good: the others are told, a bot takes the hero, and the seat at the table is given up
   if (UI.state === 'play' && G && G.rec && !G.over) keepMatch(true);       // a match that is left is kept as far as it went
-  endReplay(); watchOff(); UI.state = 'menu'; UI.paused = false; $('hud').hidden = true; $('menu').hidden = false; for (const id of ['shop', 'board', 'pause', 'end', 'prac', 'recap', 'reps', 'duel']) $(id).hidden = true;
+  endReplay(); watchOff(); UI.state = 'menu'; UI.paused = false; $('hud').hidden = true; $('menu').hidden = false; menuView('play'); for (const id of ['shop', 'board', 'pause', 'end', 'prac', 'recap', 'reps', 'duel']) $(id).hidden = true;
   $('vig').className = ''; $('netWait').hidden = true; startDemo();
 }
 const fmtTime = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0');

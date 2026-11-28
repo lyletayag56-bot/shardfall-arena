@@ -830,7 +830,7 @@ function portrait(key, skin) { return PORT[key + (skin | 0)] || PORT[key + 0] ||
 function showcaseInit() {
   const sc = SHOW.scene = new THREE.Scene(); SHOW.cam = new THREE.PerspectiveCamera(30, 0.8, 0.1, 30);
   sc.add(new THREE.HemisphereLight(lin('#eef4ff'), lin('#7f8794'), 0.8)); const dl = new THREE.DirectionalLight(lin('#fff0d6'), 0.85); dl.position.set(-3, 5, 4); sc.add(dl);
-  const ped = new PB().cyl(0.8, 0.92, 0.16, '#59636e', { y: -0.08, c2: '#8a949f' }, 20).cyl(0.66, 0.68, 0.04, '#f2c14e', { y: 0.015 }, 20).mesh(GX.mat.vc, false); sc.add(ped);
+  const ped = new PB().cyl(1.06, 1.14, 0.12, '#3b4650', { y: -0.24, c2: '#56616c' }, 28).cyl(0.84, 0.94, 0.18, '#59636e', { y: -0.09, c2: '#8a949f' }, 28).cyl(0.72, 0.74, 0.04, '#f2c14e', { y: 0.012 }, 28).cyl(0.63, 0.63, 0.04, '#6a7581', { y: 0.02, c2: '#7d8894' }, 28).mesh(GX.mat.vc, false); sc.add(ped);
   SHOW.glow = halo('#ffffff', 6, 0.5); SHOW.glow.position.set(0, 1.3, -1.6); sc.add(SHOW.glow);
   SHOW.root = new THREE.Group(); sc.add(SHOW.root); sc.background = new THREE.Color('#0d1a20');
 }
@@ -838,7 +838,7 @@ function showcaseSet(key, skin) {
   skin |= 0; if (!GX.ok || (SHOW.key === key && SHOW.skin === skin)) return;
   if (SHOW.v) { SHOW.root.remove(SHOW.v.o); SHOW.v.mat.dispose(); if (SHOW.v.wg) { wingsDrop(SHOW.v.wg); SHOW.v.wg = null; } }
   SHOW.key = key; SHOW.skin = skin; SHOW.v = heroInstance(key, skin); SHOW.root.add(SHOW.v.o); SHOW.t = 0; SHOW.ph = -1; SHOW.kn = 0; SHOW.v.clipT = 9;
-  const L = heroLook(key, skin); SHOW.glow.material = halo(L.glow || L.trim, 1, 0.5).material; SHOW.scene.background = new THREE.Color(shade(L.body, -0.72));
+  const L = heroLook(key, skin); SHOW.glow.material = halo(L.glow || L.trim, 1, 0.5).material; SHOW.scene.background = new THREE.Color(shade(L.body, -0.72)); SHOW.told = false;
 }
 function showcaseRender(dt) {
   const el = SHOW.el || (SHOW.el = document.getElementById('show')), v = SHOW.v; if (!el || !v) return;
@@ -854,9 +854,10 @@ function showcaseRender(dt) {
     if (on) { const W = v.wg || (v.wg = wingsMake(skinColor(v.key, v.skin, 2))); if (!W.g.parent) v.b.spine.add(W.g); const op = Math.min(1, q / 0.36), snap = 1 + 2.4 * Math.pow(op - 1, 3) + 1.4 * Math.pow(op - 1, 2); W.g.visible = true; wingsPose(W, snap * smooth(Math.min(1, (2.1 - q) / 0.45)), t, { run: v.runK || 0, beat: 0, dash: false, dim: 1 }); }
     else if (v.wg) v.wg.g.visible = false;
   }
-  SHOW.cam.aspect = w / h; SHOW.cam.position.set(0, 1.5, 5.3); SHOW.cam.lookAt(0, 1.08, 0); SHOW.cam.updateProjectionMatrix();
+  SHOW.cam.aspect = w / h; SHOW.cam.position.set(0, 1.4, 5.9); SHOW.cam.lookAt(0, 0.92, 0); SHOW.cam.updateProjectionMatrix();
   const cw = Math.min(w, V.vw), ch = Math.min(h, V.vh);
   r.setViewport(0, 0, cw, ch); r.setScissor(0, 0, cw, ch); r.setScissorTest(true); r.render(SHOW.scene, SHOW.cam); r.setScissorTest(false); r.setViewport(0, 0, V.vw, V.vh);
   const bw = Math.round(cw * pr), bh = Math.round(ch * pr); if (el.width !== bw || el.height !== bh) { el.width = bw; el.height = bh; }
-  el.getContext('2d').drawImage(r.domElement, 0, r.domElement.height - bh, bw, bh, 0, 0, bw, bh);
+  const c2 = el.getContext('2d'); c2.drawImage(r.domElement, 0, r.domElement.height - bh, bw, bh, 0, 0, bw, bh);
+  if (!SHOW.told) { SHOW.told = true; try { const d = c2.getImageData(1, 1, 1, 1).data; el.parentElement.style.setProperty('--stage', `rgb(${d[0]},${d[1]},${d[2]})`); } catch (e) {} }       // the ground of the picture, as it came out: the page lays the same behind it
 }
