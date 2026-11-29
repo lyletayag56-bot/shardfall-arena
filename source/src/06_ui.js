@@ -371,8 +371,11 @@ function laneHint(me) {
 }
 /* ---------------- practice ---------------- */
 /* UI.prac holds what the player has set, so it carries over when they switch hero or come back later. */
-const PRAC_SPOTS = { mid: () => [W / 2 - 210, W / 2 + 210], base: () => [MAP.spawn[BLUE].x, MAP.spawn[BLUE].y], enemy: () => { const t = G.turrets.find(t => t.team === RED && t.lane === 'mid' && !t.dead) || G.crystals[RED]; return [t.x - 480, t.y + 480]; } };
-function pracDummies() { const c = W / 2, k = Math.SQRT1_2; for (const [a, b] of [[170, 0], [330, 150], [330, -150]]) spawnDummy(c + (a - b) * k * 0.9 - 40, c - (a + b) * k * 0.9 + 40); }
+const PRAC_SPOTS = { mid: () => { const s = pracSpot(); return [s.x, s.y]; }, base: () => [MAP.spawn[BLUE].x, MAP.spawn[BLUE].y], enemy: () => { const t = G.turrets.find(t => t.team === RED && t.lane === 'mid' && !t.dead) || G.crystals[RED]; if (!MAPS.key) return [t.x - 480, t.y + 480]; const p = LANE_PATH[BLUE].mid, q = pointAlong(p, Math.max(0, progOf(p, t.x, t.y) - 680)); return [q.x, q.y]; } };       // (in front of it, down the lane)
+function pracDummies() {
+  if (MAPS.key) { const s = pracSpot(); for (const [a, b] of [[170, 0], [330, 150], [330, -150]]) spawnDummy(s.x + s.dx * (a * 0.9 + 240) + s.dy * b * 0.9, s.y + s.dy * (a * 0.9 + 240) - s.dx * b * 0.9); return; }       // (a layout of its own: ahead of the hero down the lane, as on the classic one)
+  const c = W / 2, k = Math.SQRT1_2; for (const [a, b] of [[170, 0], [330, 150], [330, -150]]) spawnDummy(c + (a - b) * k * 0.9 - 40, c - (a + b) * k * 0.9 + 40);
+}
 function startPractice() {
   const P = UI.prac || (UI.prac = { level: 15, gold: 15000, free: false, waves: false });
   newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: UI.diff, practice: true, player: { hero: UI.hero, spell: UI.spell, skin: UI.skins[UI.hero] | 0, role: roleIx(UI.hero) } });

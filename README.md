@@ -13,6 +13,8 @@ Nothing to install and no account needed. Press **Friends** to host a table; the
 - `cover.jpg`, the icons and `manifest.webmanifest` are what a link to the page shows elsewhere, and what a phone uses when the
   page is added to its home screen.
 - `source/` holds what `index.html` is built from: `source/src/` in the order `source/build.js` lists, joined into one script.
+  `source/tools/` holds the map editor (a page fragment that writes a layout of the map as a short string of edits) and the
+  tools that check such a layout with the game's own rules before it goes into the game.
 
 Playing together needs no server of the game's own: pages find each other through public MQTT relays and, where two devices
 can reach each other, talk directly over WebRTC.

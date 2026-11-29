@@ -11,8 +11,9 @@ if (js.includes('</script')) throw new Error('script terminator in source');
 const three = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>';
 const out = src('page.html') + '\n' + three + '\n<script>\n' + js + '\n</script>\n';
 fs.writeFileSync(path.join(__dirname, 'shardfall-arena-3d.html'), out);
-// standalone copy with a document skeleton for local browser tests
-fs.writeFileSync(path.join(__dirname, 'test', 'local.html'), '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0;font:14px system-ui}[hidden]{display:none!important}img{max-width:100%}</style></head><body>' + out + '</body></html>');
+// standalone copy with a document skeleton for local browser tests. It stands on the classic layout of the map whatever the layout of
+// the day is (SF_MAP), so that what the tests know of the map stays true; a test of another layout names it before the page loads.
+fs.writeFileSync(path.join(__dirname, 'test', 'local.html'), '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0;font:14px system-ui}[hidden]{display:none!important}img{max-width:100%}</style></head><body><script>if (typeof SF_MAP !== "string") var SF_MAP = "";</script>' + out + '</body></html>');
 // the page as it is published: a whole document. Its first line is the skeleton every published version of this page has had (a
 // reset, the viewport, room for a phone's own bars); the page itself has never carried one, so it is put on here.
 const SKEL = '<!DOCTYPE html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>';

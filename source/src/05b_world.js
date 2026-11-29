@@ -9,20 +9,52 @@ const PAL = {
   river: '#2c88a0', river2: '#45adbf', camp: '#8f8a66', pit: '#236a84', stone: '#8d96a0', stone2: '#aab3bc',
   blue: '#46b4ff', red: '#ff5d5d',
 };
-const WORLD = { N: 240, hgt: null, group: null, bushes: [], water: null, skirtY: 0.74, swap: false, gtex: null, sideG: null };
+const WORLD = { N: 240, hgt: null, group: null, bushes: [], water: null, skirtY: 0.74, swap: false, gtex: null, mtex: null, sideG: null, key: '', half: true, far: null, loops: {}, tsize: 2048 };
 const teamHex = t => { if (WORLD.swap && (t === BLUE || t === RED)) t = 1 - t; return t === BLUE ? PAL.blue : t === RED ? PAL.red : '#e8b55a'; };
 /* Which team is shown in the allies' colour. A player on the red team sees their own side blue and the other red, like the bars, the
    minimap and the score on their screen (the map itself is not turned: their base stays at the top right). Nothing is painted again
    for it: the two bases differ only in colour and the map is the same after a half turn, so the ground's paint and the bases'
    ornaments are simply turned half round; the units and buildings are built in the other colour as they come (see unitInstance). */
 function worldSide(swap) {
-  swap = !!swap; if (WORLD.swap === swap) return; WORLD.swap = swap;
+  swap = !!swap;
+  /* The layout the match is played on is another than the one that stands built, or it is one that does not look the same turned
+     half round: the world is built again, for such a one in the colours it is seen in (nothing is turned then). */
+  if (WORLD.key !== MAPS.key || (!WORLD.half && WORLD.swap !== swap)) { worldDrop(); WORLD.swap = worldHalf() ? false : swap; buildWorld(WORLD.tsize); }
+  if (WORLD.swap === swap) return; WORLD.swap = swap;
   if (WORLD.gtex) { WORLD.gtex.center.set(0.5, 0.5); WORLD.gtex.rotation = swap ? Math.PI : 0; WORLD.gtex.updateMatrix(); }
   if (WORLD.sideG) { WORLD.sideG.rotation.y = swap ? Math.PI : 0; WORLD.sideG.position.set(swap ? W * S3 : 0, 0, swap ? W * S3 : 0); WORLD.sideG.updateMatrixWorld(true); }
 }
 
+/* Does the layout look the same turned half round? Then one painting serves both sides, as with the classic layout (worldSide). */
+function worldHalf() {
+  if (!MAPS.key) return true;
+  const n = FN * FN; if (MAPS.remade) for (let k = 0; k < n >> 1; k++) if (Math.abs(sdg[k] - sdg[n - 1 - k]) > 8) return false;
+  const near = (a, b) => Math.abs(a - b) < 5, pair = (A, B, same) => A.length === B.length && A.every(a => B.some(b => near(b.x, W - a.x) && near(b.y, W - a.y) && (!same || same(a, b)))), pts = L => L.map(p => ({ x: p[0], y: p[1] }));
+  return pair(MAP.bushes, MAP.bushes, (a, b) => near(a.r, b.r)) && pair(MAP.circles, MAP.circles, (a, b) => a.kind === b.kind) && pair(MAP.turrets, MAP.turrets) && pair(MAP.crystal, MAP.crystal) && pair(MAP.spawn, MAP.spawn) &&
+    pair(pts(MAP.lanes.top), pts(MAP.lanes.bot)) && pair(pts(MAP.lanes.mid), pts(MAP.lanes.mid));
+}
+/* The ground of a layout whose walls are not the classic ones is not a list of roads and clearings any more, so it is measured off
+   the game's collision field. WORLD.far is, for every fine cell, what sdWalk says there: how far it is to the walkable ground, below
+   zero on it. The field knows that to 96 units; further into the rock the distance is carried on from cell to cell (two sweeps). */
+function worldFar() {
+  const n = FN, F = new Float32Array(n * n), deep = k => sdg[k] <= 0.01 - SDC, a = FC, b = FC * Math.SQRT2;
+  for (let k = 0; k < n * n; k++) F[k] = deep(k) ? 1e6 : -sdg[k] - 16;
+  const pull = (k, q, w) => { const v = F[q] + w; if (v < F[k]) F[k] = v; };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i; if (!deep(k)) continue; if (i) pull(k, k - 1, a); if (j) { pull(k, k - n, a); if (i) pull(k, k - n - 1, b); if (i < n - 1) pull(k, k - n + 1, b); } }
+  for (let j = n - 1; j >= 0; j--) for (let i = n - 1; i >= 0; i--) { const k = j * n + i; if (!deep(k)) continue; if (i < n - 1) pull(k, k + 1, a); if (j < n - 1) { pull(k, k + n, a); if (i < n - 1) pull(k, k + n + 1, b); if (i) pull(k, k + n - 1, b); } }
+  return F;
+}
+function worldDrop() {       // the world as it stands built is taken down (its meshes' buffers and its textures are freed; the materials it shares with others are left)
+  const g = WORLD.group; if (!g) return; GX.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  if (WORLD.gtex) WORLD.gtex.dispose(); if (WORLD.mtex) WORLD.mtex.dispose(); for (const t of WORLD.dtex || []) t.dispose();
+  WORLD.group = WORLD.sideG = WORLD.gtex = WORLD.mtex = WORLD.dtex = WORLD.far = null; WORLD.bushes = []; WORLD.loops = {};
+}
 /* signed distance to the walkable area in sim units: <0 walkable, >0 inside a wall */
 function sdWalk(x, y) {
+  if (WORLD.far) {       // a layout with walls of its own: off the field
+    const fx = clamp(x / FC - 0.5, 0, FN - 1.001), fy = clamp(y / FC - 0.5, 0, FN - 1.001), i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, F = WORLD.far, k = j * FN + i;
+    return Math.max((F[k] * (1 - u) + F[k + 1] * u) * (1 - v) + (F[k + FN] * (1 - u) + F[k + FN + 1] * u) * v, MAP.bounds[0] - x, x - MAP.bounds[1], MAP.bounds[0] - y, y - MAP.bounds[1]);
+  }
   let d = 1e9;
   for (const c of MAP.circles) { const v = Math.hypot(x - c.x, y - c.y) - c.r; if (v < d) d = v; }
   for (const c of MAP.corridors) { const v = polyDist(x, y, c.pts) - c.w / 2; if (v < d) d = v; }
@@ -45,6 +77,11 @@ function hAt(x, z) {          // terrain height in metres at world metres
 
 /* ---------- painting (canvas 2D in sim units) ---------- */
 function traceWalk(g, grow) {
+  if (WORLD.far) {       // a layout with walls of its own: the ground as the field has it, grown by so much (its outlines, kept for the next painting)
+    const L = WORLD.loops[grow] || (WORLD.loops[grow] = mapLoops(WORLD.far, grow, 1e6));
+    g.beginPath(); for (const l of L) { g.moveTo(l[0][0], l[0][1]); for (let i = 1; i < l.length; i++) g.lineTo(l[i][0], l[i][1]); g.closePath(); }
+    g.fill('evenodd'); return;
+  }
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (const c of MAP.corridors) { g.lineWidth = c.w + grow * 2; g.beginPath(); c.pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
   for (const c of MAP.circles) { g.beginPath(); g.arc(c.x, c.y, c.r + grow, 0, TAU); g.fill(); }
@@ -189,7 +226,7 @@ function buildTerrain(texSize) {
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = i * cell, y = j * cell; H[j * R + i] = heightOf(sdWalk(x, y), x, y); }
   const art = paintWorld(texSize);
   const tex = WORLD.gtex = new THREE.CanvasTexture(art.color); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = GX.maxAniso;
-  const mtex = new THREE.CanvasTexture(art.mask), dA = detailTex('grass'), dB = detailTex('stone');
+  const mtex = WORLD.mtex = new THREE.CanvasTexture(art.mask), dA = detailTex('grass'), dB = detailTex('stone'); WORLD.dtex = [dA, dB];
   const mat = new THREE.MeshLambertMaterial({ map: tex });
   mat.onBeforeCompile = sh => {
     sh.uniforms.uDetA = { value: dA }; sh.uniforms.uDetB = { value: dB }; sh.uniforms.uMask = { value: mtex };
@@ -356,6 +393,7 @@ function buildProps() {
   const gm = new THREE.Mesh(glow.geo(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })); gm.matrixAutoUpdate = false; WORLD.group.add(gm);
 }
 function buildWorld(texSize) {
+  WORLD.tsize = texSize; WORLD.key = MAPS.key; WORLD.half = worldHalf(); WORLD.far = MAPS.remade ? worldFar() : null; WORLD.loops = {};       // (which layout it is built for: worldSide)
   WORLD.group = new THREE.Group(); GX.scene.add(WORLD.group);
   buildTerrain(texSize); buildWater(); buildForest(); buildBushes(); buildDecor(); buildProps();
 }

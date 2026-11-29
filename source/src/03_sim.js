@@ -35,6 +35,7 @@ const xpNeed = lv => 150 + 42 * (lv - 1);
    machine (see mathSet); a networked match always has it. */
 function newGame(opts) {
   const duel = opts.mode === 'duel'; mathSet(!!opts.det);
+  const map = mapSet(opts.map != null ? opts.map : (opts.kit || KIT_V) >= 36 ? MAP_NOW : '');       // the ground it is played on: the layout it names, else the layout of the day (for a match of before kit 36: the classic one)
   G = {
     seed: (opts.seed || 1) >>> 0, seed0: (opts.seed || 1) >>> 0, t: 0, uid: 0, fxOn: opts.fx !== false,
     units: [], heroes: [], turrets: [], crystals: [], projs: [], areas: [], camps: [], cx: null,
@@ -47,7 +48,7 @@ function newGame(opts) {
     laneFront: [{}, {}], epic: { turtle: null, lord: null, turtleT: 120, lordT: 480, turtleDone: false },
     alert: [null, null], plateOff: false, plateWarn: false, orgOv: opts.org || null,       // orgOv: [blue, red] team-play levels forced on the bots (tests)
     dull: opts.dull == null ? -1 : opts.dull, aiOff: opts.aiOff | 0,       // (tests) dull: the side whose bots play as they did before kit 34; aiOff: which of the things they have learnt since are left out (the bits of smart)
-    kit: opts.kit || KIT_V, det: !!opts.det, duel, lanes: duel ? DUEL_LANES : LANE_NAMES, lanesM: duel ? DUEL_LANES : LANES_M, humans: null, net: null, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
+    kit: opts.kit || KIT_V, map, det: !!opts.det, duel, lanes: duel ? DUEL_LANES : LANE_NAMES, lanesM: duel ? DUEL_LANES : LANES_M, humans: null, net: null, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
     /* practice: the player alone on the map, no waves unless asked for, crystals sealed. free: no cooldowns, mana never runs out.
        sum/n/t0/last: damage the player has dealt to heroes in the current burst (a burst ends after 3 quiet seconds) */
     practice: opts.practice ? { free: false, waves: false, sum: 0, n: 0, t0: 0, last: -9 } : null,
@@ -1448,6 +1449,13 @@ function pracClear() {       // every enemy hero leaves the map, and every frien
 function pracWaves(on) { G.practice.waves = !!on; G.waveT = on ? 2 : 1e9; if (!on) for (const u of G.units) if (u.kind === 'minion') u.dead = true; }
 function pracCamps() { for (const c of G.camps) if (!c.units.length) c.respT = 0; }
 function pracRefresh(h) { h.cds = [0, 0, 0]; h.chg = [0, 0, 0]; h.chT = [0, 0, 0]; h.spellCd = 0; h.healCd = 0; h.actCd = 0; h.actN = 0; h.hp = h.maxHp; h.mp = h.maxMp; h.stunT = h.rootT = 0; h.tauntT = 0; h.tauntBy = null; }
+/* Where practice is held: a little short of the middle of the middle lane on blue's side, and which way the lane runs there. On the
+   classic layout that is the spot it always was, said outright. */
+function pracSpot() {
+  if (!MAPS.key) return { x: W / 2 - 210, y: W / 2 + 210, dx: Math.SQRT1_2, dy: -Math.SQRT1_2 };
+  const p = LANE_PATH[BLUE].mid, s = Math.max(0, p.len / 2 - 297), a = pointAlong(p, s), b = pointAlong(p, Math.min(p.len, s + 40)), l = hyp(b.x - a.x, b.y - a.y) || 1, q = nearestWalkable(a.x, a.y);
+  return { x: q.x, y: q.y, dx: (b.x - a.x) / l, dy: (b.y - a.y) / l };
+}
 function pracGo(h, x, y) { const p = nearestWalkable(x, y); h.x = p.x; h.y = p.y; h.dash = h.leap = h.disp = h.air = null; h.z = 0; h.recallT = 0; h.atkTarget = null; h.vx = h.vy = 0; }
 function tickHero(h, dt) {
   if (G.practice) {
@@ -1465,7 +1473,7 @@ function tickHero(h, dt) {
   if (h.dead) {
     h.respawnT -= dt;
     if (h.ai) aiDead(h);
-    if (h.respawnT <= 0) { const sp = G.practice && h.isPlayer ? { x: W / 2 - 210, y: W / 2 + 210 } : MAP.spawn[h.team]; h.dead = false; h.x = sp.x + (rnd() - .5) * 120; h.y = sp.y + (rnd() - .5) * 120; recalc(h); h.hp = h.maxHp; h.mp = h.maxMp; h.vis = [true, true]; h.lastDmgT = -99; if (h.ai) { h.ai.path = null; h.ai.mode = 'lane'; } fx('ring', h.x, h.y, { c: '#fff', r: 120 }); }
+    if (h.respawnT <= 0) { const sp = G.practice && h.isPlayer ? pracSpot() : MAP.spawn[h.team]; h.dead = false; h.x = sp.x + (rnd() - .5) * 120; h.y = sp.y + (rnd() - .5) * 120; recalc(h); h.hp = h.maxHp; h.mp = h.maxMp; h.vis = [true, true]; h.lastDmgT = -99; if (h.ai) { h.ai.path = null; h.ai.mode = 'lane'; } fx('ring', h.x, h.y, { c: '#fff', r: 120 }); }
     return;
   }
   recalc(h);
@@ -1706,11 +1714,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 35, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 36, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Versions 42 and 43, kit 34)
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Version 44, kit 35)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -1728,7 +1736,7 @@ function simHash() {
 }
 function recNew(opts) {
   return { dt: bufNew(16384), ev: bufNew(8192), chk: [], steps: 0, last: 0, mc: MOVE_NONE, bits: 0, hint: 0, marks: [],
-    opts: Object.assign({ seed: G.seed0, diff: G.diff, roster: opts.roster || HERO_KEYS.length, kit: G.kit, player: Object.assign({ hero: opts.player.hero, spell: opts.player.spell, skin: opts.player.skin | 0, role: opts.player.role | 0 }, POS_KEYS.includes(opts.player.pos) ? { pos: opts.player.pos } : null) }, opts.mode === 'duel' ? { mode: 'duel', foe: opts.foe ? { hero: opts.foe.hero, role: opts.foe.role | 0 } : null } : null) };
+    opts: Object.assign({ seed: G.seed0, diff: G.diff, roster: opts.roster || HERO_KEYS.length, kit: G.kit }, G.kit >= 36 ? { map: G.map } : null, { player: Object.assign({ hero: opts.player.hero, spell: opts.player.spell, skin: opts.player.skin | 0, role: opts.player.role | 0 }, POS_KEYS.includes(opts.player.pos) ? { pos: opts.player.pos } : null) }, opts.mode === 'duel' ? { mode: 'duel', foe: opts.foe ? { hero: opts.foe.hero, role: opts.foe.role | 0 } : null } : null) };
 }
 function recEv(R, k) { bufVar(R.ev, R.steps - R.last); R.last = R.steps; bufPut(R.ev, k); }
 function recMark(R, o) {       // what the timeline of a recording shows
@@ -1820,7 +1828,7 @@ function recTake() {
   return { v: REC_V, sim: SIM_NAME, opts: R.opts, steps: R.steps, t: G.t, dt: R.dt.a.slice(0, R.steps), ev: R.ev.a.slice(0, R.ev.n), chk: Uint32Array.from(R.chk), marks: R.marks.slice(), over: G.over, winner: G.winner };
 }
 function pbOpen(rec) {       // the same match from the start, with the recording in the player's place
-  newGame({ seed: rec.opts.seed, diff: rec.opts.diff, player: rec.opts.player, roster: rec.opts.roster || ROSTER_0, kit: rec.opts.kit || KIT_0, mode: rec.opts.mode, foe: rec.opts.foe || undefined, fx: true });       // (a recording that does not say how many heroes there were is from when there were ROSTER_0)
+  newGame({ seed: rec.opts.seed, diff: rec.opts.diff, player: rec.opts.player, roster: rec.opts.roster || ROSTER_0, kit: rec.opts.kit || KIT_0, map: rec.opts.map, mode: rec.opts.mode, foe: rec.opts.foe || undefined, fx: true });       // (a recording that does not say how many heroes there were is from when there were ROSTER_0)
   G.pb = { rec, i: 0, e: 0, next: -1, at: 0, desync: -1, did: null, doing: false }; pbNext(G.pb);
   return G;
 }

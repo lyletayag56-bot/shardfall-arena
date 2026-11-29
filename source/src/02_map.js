@@ -223,14 +223,15 @@ function bushAt(x, y) {
 /* ---------- nav grid (64u) + A* ---------- */
 const NC = 64, NN = W / NC;
 const nav = new Uint8Array(NN * NN);
-(() => {
+function navBuild() {       // the nav grid, from the fine one (again whenever the walls are other ones: mapSet)
   const k = NC / FC;
   for (let j = 0; j < NN; j++) for (let i = 0; i < NN; i++) {
     let n = 0;
     for (let b = 0; b < k; b++) for (let a = 0; a < k; a++) n += fine[(j * k + b) * FN + i * k + a];
-    if (n >= k * k - 2) nav[j * NN + i] = 1;
+    nav[j * NN + i] = n >= k * k - 2 ? 1 : 0;
   }
-})();
+}
+navBuild();
 const _g = new Float32Array(NN * NN), _par = new Int32Array(NN * NN), _gen = new Uint32Array(NN * NN), _closed = new Uint32Array(NN * NN);
 let _genId = 0;
 function navCell(x, y) {
@@ -319,3 +320,187 @@ function findPath(x0, y0, x1, y1, cost) {
   }
   return out;
 }
+
+/* ---------- the map laid out anew (Version 45, kit 36) ----------
+   Everything above draws the classic layout. A layout is that one with changes, written as a string of them with ';' between
+   (the "edits"; '' is the classic layout itself). Numbers are whole world units; i is the piece's place in the classic lists.
+     k<i>:dx,dy,rot              base i (0 blue, 1 red) moved by so much and turned rot degrees: its ground, and its crystal and fountain about the ground's middle
+     t<i>:x,y                    turret i stands there
+     c<i>:x,y                    camp i is there (and its clearing)
+     p<i>:x,y                    pit i (0 the turtle's, 1 the lord's)
+     g<i>:x,y,r                  tall grass i is there and that big          g<i>:x      it is gone          G:x,y,r      one more
+     w<i>:dx,dy,rot,pct          wall i moved by so much, turned rot degrees about its middle and sized pct percent          w<i>:x      it is gone
+     W:x,y,size,rot,kind         one more wall: kind 0 round (size its radius), 1 a block (half its side), 2 a long bar (half its length),
+                                 10 + i the shape of the classic wall i (size its percent)
+     O:x,y,size,rot,kind         an opening: ground of that shape, whatever was there
+     l<t|m|b>:x,y x,y ...        the bends of the top, middle or bottom lane between the two crystals, from blue's end ("-": none)
+   Turns are in fifteens of a degree. A lane always runs from crystal to crystal. What cannot be read is left out (MAPS.bad counts it).
+   The ground. The classic ground is drawn as roads and clearings, and what is left over is wall: 24 blocks of it, and the rim round
+   the whole. mapWalls0 takes their outlines off the classic collision field (the line where it is 0) and numbers the blocks by where
+   they lie, top row first. As long as the edits only move turrets and grass the classic field stands as it is. Otherwise the ground
+   is made again (mapField), in this order: all is ground inside the rim; the walls are taken out of it; and then the lanes, the two
+   bases, the pits, the camps' clearings (a little ground about a river camp too) and the openings are ground whatever stands there. So a road cuts through a wall that is
+   dragged onto it, and a base or a lane moved out into the rim has its ground. An untouched wall stands where it stood to within a
+   fraction of a unit.
+   MAPS: key, the edits the map stands by now; rev, counts every change of it (whoever keeps something worked out from the map
+   looks at it); remade, whether the ground is from the outlines; base, the classic layout kept; w0, the classic outlines.
+   Only sums, products, quotients and roots are used on the way (and sines from a table): every machine gets the same ground. */
+const MAP_DAY = 'SFM1;t6:3078,3873;t7:3834,3039;g7:724,1075,130;g17:5868,6197,130;g27:1044,715,130;g37:6188,5837,130';       // the layout of the day: what a match is played on that names none (a map update writes it here; this one: patch/p45z_day.py)
+/* What a match is played on that names no layout. In the page: the layout of the day. A test names its own (SF_MAP, set before this
+   runs; the page built for the tests names the classic one). Outside a page, where a tool or a test runs the rules alone, it is the
+   classic layout unless the environment names another: what the tests know of the map stays true whatever the layout of the day. */
+const MAP_NOW = typeof SF_MAP === 'string' ? SF_MAP : typeof document !== 'undefined' ? MAP_DAY : typeof process !== 'undefined' && process.env && typeof process.env.SF_MAP === 'string' ? process.env.SF_MAP : '';
+const MAPS = { key: '', rev: 0, remade: false, bad: 0, w0: null,
+  base: { bushes: MAP.bushes.map(b => [b.x, b.y, b.r]), camps: MAP.camps.map(c => [c.x, c.y]), turrets: MAP.turrets.map(t => [t.x, t.y]), crystal: MAP.crystal.map(c => [c.x, c.y]), spawn: MAP.spawn.map(c => [c.x, c.y]),
+    circles: MAP.circles.map(c => [c.x, c.y]), lanes: { top: MAP.lanes.top.map(p => [p[0], p[1]]), mid: MAP.lanes.mid.map(p => [p[0], p[1]]), bot: MAP.lanes.bot.map(p => [p[0], p[1]]) }, turtle: [MAP.turtle.x, MAP.turtle.y], lord: [MAP.lord.x, MAP.lord.y],
+    campCircle: MAP.camps.map(c => MAP.circles.findIndex(q => q.kind === 'camp' && q.x === c.x && q.y === c.y)), sdg: sdg.slice(), fine: fine.slice(), nav: nav.slice() } };
+const MAP_SIN = [0, 0.25881904510252074, 0.5, 0.7071067811865476, 0.8660254037844386, 0.9659258262890683, 1];
+function mapSin(k) { k = ((k % 24) + 24) % 24; const q = k % 12, v = MAP_SIN[q <= 6 ? q : 12 - q]; return k < 12 ? v : -v; }       // the sine of k fifteen-degree steps, the same number on every machine
+function mapCos(k) { return mapSin(k + 6); }
+/* The lines along which a field F (a number for every fine cell) passes the level L, as closed rings of points: marching squares
+   over the cells' middles, with a ring of `out` laid round the grid so that every line closes. */
+function mapLoops(F, L, out) {
+  const M = FN + 2, P = new Float32Array(M * M).fill(out);
+  for (let j = 0; j < FN; j++) for (let i = 0; i < FN; i++) P[(j + 1) * M + i + 1] = F[j * FN + i];
+  const pt = e => { const k = e >> 1, i = k % M, j = (k / M) | 0, a = P[k], b = P[e & 1 ? k + M : k + 1], t = (L - a) / (b - a); return e & 1 ? [(i - 1) * FC + FC / 2, (j - 1 + t) * FC + FC / 2] : [(i - 1 + t) * FC + FC / 2, (j - 1) * FC + FC / 2]; };
+  const segs = [], at = new Map(), add = (e1, e2) => { const s = segs.length; segs.push([e1, e2, 0]); let l = at.get(e1); if (l) l.push(s); else at.set(e1, [s]); l = at.get(e2); if (l) l.push(s); else at.set(e2, [s]); };
+  for (let j = 0; j < M - 1; j++) for (let i = 0; i < M - 1; i++) {
+    const k = j * M + i, n = (P[k] > L ? 1 : 0) + (P[k + 1] > L ? 2 : 0) + (P[k + M + 1] > L ? 4 : 0) + (P[k + M] > L ? 8 : 0); if (n === 0 || n === 15) continue;
+    const e0 = 2 * k, e1 = 2 * (k + 1) + 1, e2 = 2 * (k + M), e3 = 2 * k + 1;       // the square's four sides: towards j-, i+, j+, i-
+    if (n === 1 || n === 14) add(e0, e3); else if (n === 2 || n === 13) add(e0, e1); else if (n === 4 || n === 11) add(e1, e2); else if (n === 8 || n === 7) add(e2, e3);
+    else if (n === 3 || n === 12) add(e3, e1); else if (n === 6 || n === 9) add(e0, e2);
+    else if ((n === 5) === ((P[k] + P[k + 1] + P[k + M] + P[k + M + 1]) / 4 > L)) { add(e0, e1); add(e2, e3); } else { add(e0, e3); add(e1, e2); }
+  }
+  const loops = [];
+  for (let s0 = 0; s0 < segs.length; s0++) {
+    if (segs[s0][2]) continue; const pts = []; let s = s0, e = segs[s0][0];
+    for (;;) { segs[s][2] = 1; pts.push(pt(e)); const o = segs[s][0] === e ? segs[s][1] : segs[s][0], l = at.get(o), nx = l[0] === s ? l[1] : l[0]; e = o; if (nx === undefined || nx === s0) break; s = nx; }
+    if (pts.length >= 3) loops.push(pts);
+  }
+  return loops;
+}
+function mapThin(p, eps) {       // a ring of points with those left out that lie within eps of the line through their neighbours (Douglas and Peucker's way)
+  const n = p.length; let far = 0, fd = -1; for (let i = 1; i < n; i++) { const d = hyp(p[i][0] - p[0][0], p[i][1] - p[0][1]); if (d > fd) { fd = d; far = i; } }
+  const keep = new Uint8Array(n + 1), q = p.concat([p[0]]), st = [[0, far], [far, n]]; keep[0] = keep[far] = 1;
+  while (st.length) { const ab = st.pop(), a = ab[0], b = ab[1]; let m = -1, md = eps; for (let i = a + 1; i < b; i++) { const d = segDist(q[i][0], q[i][1], q[a][0], q[a][1], q[b][0], q[b][1]); if (d > md) { md = d; m = i; } } if (m >= 0) { keep[m] = 1; st.push([a, m], [m, b]); } }
+  const o = []; for (let i = 0; i < n; i++) if (keep[i]) o.push(p[i]); return o;
+}
+function mapMid(p) {       // a ring's area (signed) and the middle of it
+  let a = 0, cx = 0, cy = 0; for (let i = 0, n = p.length; i < n; i++) { const u = p[i], v = p[(i + 1) % n], c = u[0] * v[1] - v[0] * u[1]; a += c; cx += (u[0] + v[0]) * c; cy += (u[1] + v[1]) * c; }
+  return { a: a / 2, x: cx / (3 * a), y: cy / (3 * a) };
+}
+function mapWalls0() {       // the classic ground's rim and its blocks of wall, worked out once
+  if (MAPS.w0) return MAPS.w0;
+  const all = mapLoops(MAPS.base.sdg, 0, -SDC).map(l => { const pts = mapThin(l, 0.5), m = mapMid(pts); return { pts, x: m.x, y: m.y, a: Math.abs(m.a) }; });
+  let rim = 0; for (let i = 1; i < all.length; i++) if (all[i].a > all[rim].a) rim = i;
+  const walls = all.filter((w, i) => i !== rim).sort((u, v) => Math.round(u.y) - Math.round(v.y) || Math.round(u.x) - Math.round(v.x));
+  return MAPS.w0 = { rim: all[rim].pts, walls };
+}
+function mapShape(kind, size) {       // the outline of a wall or an opening that is not a classic one, about its own middle (kind 10 + i: the shape of the classic wall i, size its percent)
+  if (kind >= 10) { const w = mapWalls0().walls[kind - 10]; if (w) return w.pts.map(p => [(p[0] - w.x) * size / 100, (p[1] - w.y) * size / 100]); }
+  if (kind === 1) return [[-size, -size], [size, -size], [size, size], [-size, size]];
+  if (kind === 2) { const h = Math.max(40, size * 0.28); return [[-size, -h], [size, -h], [size, h], [-size, h]]; }
+  const p = []; for (let k = 0; k < 24; k += 2) p.push([size * mapCos(k), size * mapSin(k)]); return p;
+}
+function mapTurn(pts, cx, cy, rot, pct, x, y) {       // an outline sized and turned about (cx, cy), and its middle then put at (x, y)
+  const k = Math.round(rot / 15), c = mapCos(k) * pct / 100, s = mapSin(k) * pct / 100;
+  return pts.map(p => { const u = p[0] - cx, v = p[1] - cy; return [x + u * c - v * s, y + u * s + v * c]; });
+}
+/* Where anybody can walk, as the classic field has it (for every fine cell how far it is to the nearest wall, below zero inside
+   one, kept within the bounds and within +-SDC), from the rim, the walls and the openings (outlines) and the map's lanes, bases,
+   pits and clearings as they lie now. */
+function mapField(rim, walls, holes) {
+  const BIG = 1e9, SH = 16, S = new Float32Array(FN * FN).fill(BIG), U = new Float32Array(FN * FN), In = new Uint8Array(FN * FN), R = SDC + FC, xs = [];
+  const one = (pts, mode) => {       // mode 0: the rim (ground inside it) · 1: a wall (none inside it) · 2: an opening (ground inside it, whatever was there)
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const n = pts.length;
+    for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+    const i0 = mode ? Math.max(0, Math.floor((x0 - R) / FC)) : 0, i1 = mode ? Math.min(FN - 1, Math.floor((x1 + R) / FC)) : FN - 1, j0 = mode ? Math.max(0, Math.floor((y0 - R) / FC)) : 0, j1 = mode ? Math.min(FN - 1, Math.floor((y1 + R) / FC)) : FN - 1;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { U[j * FN + i] = BIG; In[j * FN + i] = 0; }
+    for (let q = 0; q < n; q++) {
+      const a = pts[q], b = pts[(q + 1) % n];
+      const a0 = Math.max(i0, Math.floor((Math.min(a[0], b[0]) - R) / FC)), a1 = Math.min(i1, Math.floor((Math.max(a[0], b[0]) + R) / FC)), b0 = Math.max(j0, Math.floor((Math.min(a[1], b[1]) - R) / FC)), b1 = Math.min(j1, Math.floor((Math.max(a[1], b[1]) + R) / FC));
+      for (let j = b0; j <= b1; j++) for (let i = a0; i <= a1; i++) { const d = segDist(i * FC + FC / 2, j * FC + FC / 2, a[0], a[1], b[0], b[1]), k = j * FN + i; if (d < U[k]) U[k] = d; }
+    }
+    for (let j = j0; j <= j1; j++) {       // which cells of the row lie inside the ring: between its crossings of the row, in pairs
+      const y = j * FC + FC / 2; xs.length = 0;
+      for (let q = 0; q < n; q++) { const a = pts[q], b = pts[(q + 1) % n]; if ((a[1] <= y) !== (b[1] <= y)) xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])); }
+      xs.sort((u, v) => u - v);
+      for (let q = 0; q + 1 < xs.length; q += 2) { const ia = Math.max(i0, Math.ceil((xs[q] - FC / 2) / FC)), ib = Math.min(i1, Math.ceil((xs[q + 1] - FC / 2) / FC) - 1); for (let i = ia; i <= ib; i++) In[j * FN + i] = 1; }
+    }
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * FN + i, v = (mode === 1) === (In[k] === 1) ? -U[k] : U[k]; if (mode === 2 ? v > S[k] : v < S[k]) S[k] = v; }
+  };
+  one(rim, 0); for (const w of walls) if (w.length >= 3) one(w, 1);
+  const disc = (cx, cy, r) => {       // ground within r of a point, as the classic field has its clearings
+    const i0 = Math.max(0, Math.floor((cx - r - SDC) / FC)), i1 = Math.min(FN - 1, Math.floor((cx + r + SDC) / FC)), j0 = Math.max(0, Math.floor((cy - r - SDC) / FC)), j1 = Math.min(FN - 1, Math.floor((cy + r + SDC) / FC));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * FN + i, v = r - SH - hyp(i * FC + FC / 2 - cx, j * FC + FC / 2 - cy); if (v > S[k]) S[k] = v; }
+  };
+  const road = (pts, w) => {       // ground within w / 2 of a line of points, as the classic field has its roads
+    for (let q = 0; q + 1 < pts.length; q++) {
+      const a = pts[q], b = pts[q + 1], h = w / 2 + SDC;
+      const i0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - h) / FC)), i1 = Math.min(FN - 1, Math.floor((Math.max(a[0], b[0]) + h) / FC)), j0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - h) / FC)), j1 = Math.min(FN - 1, Math.floor((Math.max(a[1], b[1]) + h) / FC));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * FN + i, v = w / 2 - SH - segDist(i * FC + FC / 2, j * FC + FC / 2, a[0], a[1], b[0], b[1]); if (v > S[k]) S[k] = v; }
+    }
+  };
+  for (const c of MAP.corridors) if (c.kind === 'lane') road(c.pts, c.w);
+  for (const c of MAP.circles) if (c.kind === 'base' || c.kind === 'pit' || c.kind === 'camp') disc(c.x, c.y, c.r);
+  for (const c of MAP.camps) if (c.type === 'skitter') disc(c.x, c.y, 200);       // (a river camp has no clearing of its own; it keeps this much ground about it)
+  for (const h of holes) if (h.length >= 3) one(h, 2);
+  const B0 = MAP.bounds[0], B1 = MAP.bounds[1];
+  for (let j = 0; j < FN; j++) for (let i = 0; i < FN; i++) {
+    const x = i * FC + FC / 2, y = j * FC + FC / 2, k = j * FN + i, d = Math.max(-SDC, Math.min(S[k], SDC, x - B0, y - B0, B1 - x, B1 - y)); sdg[k] = d; fine[k] = d > 0 ? 1 : 0;
+  }
+}
+function mapEdit(edits) {       // the classic layout stands; these are its changes
+  const M = MAP, B = MAPS.base, num = s => /^-?\d{1,5}$/.test(s) ? parseInt(s, 10) : NaN, on = v => v < 0 ? 0 : v > W ? W : v, ok = (a, n) => a.length >= n && a.slice(0, n).every(v => v === v), opt = (a, n, d) => a.length > n && a[n] === a[n] ? a[n] : d;
+  const bush = B.bushes.map(b => ({ x: b[0], y: b[1], r: b[2] })), more = [], wl = {}, wadd = [], holes = [], bends = {}; let remade = false, moved = false;
+  for (const op of edits.split(';')) {
+    const c = op.indexOf(':'); if (c < 1) { if (op && op !== 'SFM1') MAPS.bad++; continue; }
+    const head = op.slice(0, c), arg = op.slice(c + 1), k = head[0], i = head.length > 1 ? num(head.slice(1)) : -1, a = arg.split(',').map(num);
+    if (k === 'k' && (i === 0 || i === 1) && ok(a, 2)) {
+      const b0 = B.circles[i], b = M.circles[i], r = Math.round(opt(a, 2, 0) / 15), co = mapCos(r), si = mapSin(r); b.x = on(b0[0] + a[0]); b.y = on(b0[1] + a[1]);
+      for (const q of [[M.crystal[i], B.crystal[i]], [M.spawn[i], B.spawn[i]]]) { const u = q[1][0] - b0[0], v = q[1][1] - b0[1]; q[0].x = b.x + u * co - v * si; q[0].y = b.y + u * si + v * co; }
+      moved = remade = true;
+    }
+    else if (k === 't' && i >= 0 && i < M.turrets.length && ok(a, 2)) { M.turrets[i].x = on(a[0]); M.turrets[i].y = on(a[1]); }
+    else if (k === 'c' && i >= 0 && i < M.camps.length && ok(a, 2)) { M.camps[i].x = on(a[0]); M.camps[i].y = on(a[1]); const q = M.circles[B.campCircle[i]]; if (q) { q.x = on(a[0]); q.y = on(a[1]); remade = true; } }
+    else if (k === 'p' && (i === 0 || i === 1) && ok(a, 2)) { for (const q of [i ? M.lord : M.turtle, M.circles[2 + i]]) { q.x = on(a[0]); q.y = on(a[1]); } remade = true; }
+    else if (k === 'g' && i >= 0 && i < bush.length && arg === 'x') bush[i] = null;
+    else if (k === 'g' && i >= 0 && i < bush.length && ok(a, 3)) bush[i] = { x: on(a[0]), y: on(a[1]), r: clamp(a[2], 50, 300) };
+    else if (head === 'G' && ok(a, 3)) more.push({ x: on(a[0]), y: on(a[1]), r: clamp(a[2], 50, 300) });
+    else if (k === 'w' && i >= 0 && i < 64 && arg === 'x') { wl[i] = null; remade = true; }
+    else if (k === 'w' && i >= 0 && i < 64 && ok(a, 2)) { wl[i] = { dx: a[0], dy: a[1], rot: opt(a, 2, 0), pct: clamp(opt(a, 3, 100), 30, 300) }; remade = true; }
+    else if ((head === 'W' || head === 'O') && ok(a, 3)) { const kind = opt(a, 4, 0), old = kind >= 10; (head === 'W' ? wadd : holes).push(mapTurn(mapShape(kind, clamp(a[2], old ? 30 : 40, old ? 300 : 1500)), 0, 0, opt(a, 3, 0), 100, on(a[0]), on(a[1]))); remade = true; }
+    else if (head === 'lt' || head === 'lm' || head === 'lb') {
+      const pts = []; let good = true; if (arg !== '-') for (const q of arg.split(' ')) { const v = q.split(',').map(num); if (v.length === 2 && ok(v, 2)) pts.push([on(v[0]), on(v[1])]); else good = false; }
+      if (good && pts.length <= 12) { bends[head === 'lt' ? 'top' : head === 'lm' ? 'mid' : 'bot'] = pts; remade = true; } else MAPS.bad++;
+    }
+    else MAPS.bad++;
+  }
+  M.bushes = bush.filter(b => b).concat(more);
+  for (const n of LANE_NAMES) if (bends[n] || moved) {       // a lane runs from crystal to crystal by its bends
+    const L = M.lanes[n], mid = bends[n] || B.lanes[n].slice(1, -1); L.length = 0; L.push([M.crystal[BLUE].x, M.crystal[BLUE].y]); for (const p of mid) L.push([p[0], p[1]]); L.push([M.crystal[RED].x, M.crystal[RED].y]);
+  }
+  if (remade) {
+    const W0 = mapWalls0(), walls = [];
+    W0.walls.forEach((w, i) => { const e = wl[i]; if (e === null) return; walls.push(e ? mapTurn(w.pts, w.x, w.y, e.rot, e.pct, w.x + e.dx, w.y + e.dy) : w.pts); });
+    for (const w of wadd) walls.push(w);
+    mapField(W0.rim, walls, holes); navBuild(); M.walls = walls; M.holes = holes; MAPS.remade = true;
+  }
+}
+/* Make the map stand by a layout. Nothing happens if it stands by it already; else the classic layout is put back and the edits
+   done to it. Returns the edits. Whoever shows the map looks at MAPS.key (the world: worldSide) or MAPS.rev. */
+function mapSet(edits) {
+  edits = edits ? String(edits) : ''; if (edits === MAPS.key) return edits;
+  const M = MAP, B = MAPS.base;
+  M.bushes = B.bushes.map(b => ({ x: b[0], y: b[1], r: b[2] })); M.walls = M.holes = null;
+  M.camps.forEach((c, i) => { c.x = B.camps[i][0]; c.y = B.camps[i][1]; }); M.turrets.forEach((c, i) => { c.x = B.turrets[i][0]; c.y = B.turrets[i][1]; });
+  M.crystal.forEach((c, i) => { c.x = B.crystal[i][0]; c.y = B.crystal[i][1]; }); M.spawn.forEach((c, i) => { c.x = B.spawn[i][0]; c.y = B.spawn[i][1]; }); M.circles.forEach((c, i) => { c.x = B.circles[i][0]; c.y = B.circles[i][1]; });
+  for (const n of LANE_NAMES) { const L = M.lanes[n]; L.length = 0; for (const p of B.lanes[n]) L.push([p[0], p[1]]); }
+  M.turtle.x = B.turtle[0]; M.turtle.y = B.turtle[1]; M.lord.x = B.lord[0]; M.lord.y = B.lord[1];
+  if (MAPS.remade) { sdg.set(B.sdg); fine.set(B.fine); nav.set(B.nav); }
+  MAPS.remade = false; MAPS.bad = 0;
+  if (edits) mapEdit(edits);
+  for (const n of LANE_NAMES) { LANE_PATH[BLUE][n] = makePath(M.lanes[n]); LANE_PATH[RED][n] = makePath(M.lanes[n].slice().reverse()); }
+  MAPS.key = edits; MAPS.rev++; return edits;
+}
+if (MAP_NOW) mapSet(MAP_NOW);

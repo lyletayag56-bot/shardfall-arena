@@ -876,7 +876,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = '6f6707f4';
+const SIM_ID = '7113a043';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -3084,14 +3084,15 @@ function bushAt(x, y) {
 /* ---------- nav grid (64u) + A* ---------- */
 const NC = 64, NN = W / NC;
 const nav = new Uint8Array(NN * NN);
-(() => {
+function navBuild() {       // the nav grid, from the fine one (again whenever the walls are other ones: mapSet)
   const k = NC / FC;
   for (let j = 0; j < NN; j++) for (let i = 0; i < NN; i++) {
     let n = 0;
     for (let b = 0; b < k; b++) for (let a = 0; a < k; a++) n += fine[(j * k + b) * FN + i * k + a];
-    if (n >= k * k - 2) nav[j * NN + i] = 1;
+    nav[j * NN + i] = n >= k * k - 2 ? 1 : 0;
   }
-})();
+}
+navBuild();
 const _g = new Float32Array(NN * NN), _par = new Int32Array(NN * NN), _gen = new Uint32Array(NN * NN), _closed = new Uint32Array(NN * NN);
 let _genId = 0;
 function navCell(x, y) {
@@ -3181,6 +3182,190 @@ function findPath(x0, y0, x1, y1, cost) {
   return out;
 }
 
+/* ---------- the map laid out anew (Version 45, kit 36) ----------
+   Everything above draws the classic layout. A layout is that one with changes, written as a string of them with ';' between
+   (the "edits"; '' is the classic layout itself). Numbers are whole world units; i is the piece's place in the classic lists.
+     k<i>:dx,dy,rot              base i (0 blue, 1 red) moved by so much and turned rot degrees: its ground, and its crystal and fountain about the ground's middle
+     t<i>:x,y                    turret i stands there
+     c<i>:x,y                    camp i is there (and its clearing)
+     p<i>:x,y                    pit i (0 the turtle's, 1 the lord's)
+     g<i>:x,y,r                  tall grass i is there and that big          g<i>:x      it is gone          G:x,y,r      one more
+     w<i>:dx,dy,rot,pct          wall i moved by so much, turned rot degrees about its middle and sized pct percent          w<i>:x      it is gone
+     W:x,y,size,rot,kind         one more wall: kind 0 round (size its radius), 1 a block (half its side), 2 a long bar (half its length),
+                                 10 + i the shape of the classic wall i (size its percent)
+     O:x,y,size,rot,kind         an opening: ground of that shape, whatever was there
+     l<t|m|b>:x,y x,y ...        the bends of the top, middle or bottom lane between the two crystals, from blue's end ("-": none)
+   Turns are in fifteens of a degree. A lane always runs from crystal to crystal. What cannot be read is left out (MAPS.bad counts it).
+   The ground. The classic ground is drawn as roads and clearings, and what is left over is wall: 24 blocks of it, and the rim round
+   the whole. mapWalls0 takes their outlines off the classic collision field (the line where it is 0) and numbers the blocks by where
+   they lie, top row first. As long as the edits only move turrets and grass the classic field stands as it is. Otherwise the ground
+   is made again (mapField), in this order: all is ground inside the rim; the walls are taken out of it; and then the lanes, the two
+   bases, the pits, the camps' clearings (a little ground about a river camp too) and the openings are ground whatever stands there. So a road cuts through a wall that is
+   dragged onto it, and a base or a lane moved out into the rim has its ground. An untouched wall stands where it stood to within a
+   fraction of a unit.
+   MAPS: key, the edits the map stands by now; rev, counts every change of it (whoever keeps something worked out from the map
+   looks at it); remade, whether the ground is from the outlines; base, the classic layout kept; w0, the classic outlines.
+   Only sums, products, quotients and roots are used on the way (and sines from a table): every machine gets the same ground. */
+const MAP_DAY = 'SFM1;t6:3078,3873;t7:3834,3039;g7:724,1075,130;g17:5868,6197,130;g27:1044,715,130;g37:6188,5837,130';       // the layout of the day: what a match is played on that names none (a map update writes it here; this one: patch/p45z_day.py)
+/* What a match is played on that names no layout. In the page: the layout of the day. A test names its own (SF_MAP, set before this
+   runs; the page built for the tests names the classic one). Outside a page, where a tool or a test runs the rules alone, it is the
+   classic layout unless the environment names another: what the tests know of the map stays true whatever the layout of the day. */
+const MAP_NOW = typeof SF_MAP === 'string' ? SF_MAP : typeof document !== 'undefined' ? MAP_DAY : typeof process !== 'undefined' && process.env && typeof process.env.SF_MAP === 'string' ? process.env.SF_MAP : '';
+const MAPS = { key: '', rev: 0, remade: false, bad: 0, w0: null,
+  base: { bushes: MAP.bushes.map(b => [b.x, b.y, b.r]), camps: MAP.camps.map(c => [c.x, c.y]), turrets: MAP.turrets.map(t => [t.x, t.y]), crystal: MAP.crystal.map(c => [c.x, c.y]), spawn: MAP.spawn.map(c => [c.x, c.y]),
+    circles: MAP.circles.map(c => [c.x, c.y]), lanes: { top: MAP.lanes.top.map(p => [p[0], p[1]]), mid: MAP.lanes.mid.map(p => [p[0], p[1]]), bot: MAP.lanes.bot.map(p => [p[0], p[1]]) }, turtle: [MAP.turtle.x, MAP.turtle.y], lord: [MAP.lord.x, MAP.lord.y],
+    campCircle: MAP.camps.map(c => MAP.circles.findIndex(q => q.kind === 'camp' && q.x === c.x && q.y === c.y)), sdg: sdg.slice(), fine: fine.slice(), nav: nav.slice() } };
+const MAP_SIN = [0, 0.25881904510252074, 0.5, 0.7071067811865476, 0.8660254037844386, 0.9659258262890683, 1];
+function mapSin(k) { k = ((k % 24) + 24) % 24; const q = k % 12, v = MAP_SIN[q <= 6 ? q : 12 - q]; return k < 12 ? v : -v; }       // the sine of k fifteen-degree steps, the same number on every machine
+function mapCos(k) { return mapSin(k + 6); }
+/* The lines along which a field F (a number for every fine cell) passes the level L, as closed rings of points: marching squares
+   over the cells' middles, with a ring of `out` laid round the grid so that every line closes. */
+function mapLoops(F, L, out) {
+  const M = FN + 2, P = new Float32Array(M * M).fill(out);
+  for (let j = 0; j < FN; j++) for (let i = 0; i < FN; i++) P[(j + 1) * M + i + 1] = F[j * FN + i];
+  const pt = e => { const k = e >> 1, i = k % M, j = (k / M) | 0, a = P[k], b = P[e & 1 ? k + M : k + 1], t = (L - a) / (b - a); return e & 1 ? [(i - 1) * FC + FC / 2, (j - 1 + t) * FC + FC / 2] : [(i - 1 + t) * FC + FC / 2, (j - 1) * FC + FC / 2]; };
+  const segs = [], at = new Map(), add = (e1, e2) => { const s = segs.length; segs.push([e1, e2, 0]); let l = at.get(e1); if (l) l.push(s); else at.set(e1, [s]); l = at.get(e2); if (l) l.push(s); else at.set(e2, [s]); };
+  for (let j = 0; j < M - 1; j++) for (let i = 0; i < M - 1; i++) {
+    const k = j * M + i, n = (P[k] > L ? 1 : 0) + (P[k + 1] > L ? 2 : 0) + (P[k + M + 1] > L ? 4 : 0) + (P[k + M] > L ? 8 : 0); if (n === 0 || n === 15) continue;
+    const e0 = 2 * k, e1 = 2 * (k + 1) + 1, e2 = 2 * (k + M), e3 = 2 * k + 1;       // the square's four sides: towards j-, i+, j+, i-
+    if (n === 1 || n === 14) add(e0, e3); else if (n === 2 || n === 13) add(e0, e1); else if (n === 4 || n === 11) add(e1, e2); else if (n === 8 || n === 7) add(e2, e3);
+    else if (n === 3 || n === 12) add(e3, e1); else if (n === 6 || n === 9) add(e0, e2);
+    else if ((n === 5) === ((P[k] + P[k + 1] + P[k + M] + P[k + M + 1]) / 4 > L)) { add(e0, e1); add(e2, e3); } else { add(e0, e3); add(e1, e2); }
+  }
+  const loops = [];
+  for (let s0 = 0; s0 < segs.length; s0++) {
+    if (segs[s0][2]) continue; const pts = []; let s = s0, e = segs[s0][0];
+    for (;;) { segs[s][2] = 1; pts.push(pt(e)); const o = segs[s][0] === e ? segs[s][1] : segs[s][0], l = at.get(o), nx = l[0] === s ? l[1] : l[0]; e = o; if (nx === undefined || nx === s0) break; s = nx; }
+    if (pts.length >= 3) loops.push(pts);
+  }
+  return loops;
+}
+function mapThin(p, eps) {       // a ring of points with those left out that lie within eps of the line through their neighbours (Douglas and Peucker's way)
+  const n = p.length; let far = 0, fd = -1; for (let i = 1; i < n; i++) { const d = hyp(p[i][0] - p[0][0], p[i][1] - p[0][1]); if (d > fd) { fd = d; far = i; } }
+  const keep = new Uint8Array(n + 1), q = p.concat([p[0]]), st = [[0, far], [far, n]]; keep[0] = keep[far] = 1;
+  while (st.length) { const ab = st.pop(), a = ab[0], b = ab[1]; let m = -1, md = eps; for (let i = a + 1; i < b; i++) { const d = segDist(q[i][0], q[i][1], q[a][0], q[a][1], q[b][0], q[b][1]); if (d > md) { md = d; m = i; } } if (m >= 0) { keep[m] = 1; st.push([a, m], [m, b]); } }
+  const o = []; for (let i = 0; i < n; i++) if (keep[i]) o.push(p[i]); return o;
+}
+function mapMid(p) {       // a ring's area (signed) and the middle of it
+  let a = 0, cx = 0, cy = 0; for (let i = 0, n = p.length; i < n; i++) { const u = p[i], v = p[(i + 1) % n], c = u[0] * v[1] - v[0] * u[1]; a += c; cx += (u[0] + v[0]) * c; cy += (u[1] + v[1]) * c; }
+  return { a: a / 2, x: cx / (3 * a), y: cy / (3 * a) };
+}
+function mapWalls0() {       // the classic ground's rim and its blocks of wall, worked out once
+  if (MAPS.w0) return MAPS.w0;
+  const all = mapLoops(MAPS.base.sdg, 0, -SDC).map(l => { const pts = mapThin(l, 0.5), m = mapMid(pts); return { pts, x: m.x, y: m.y, a: Math.abs(m.a) }; });
+  let rim = 0; for (let i = 1; i < all.length; i++) if (all[i].a > all[rim].a) rim = i;
+  const walls = all.filter((w, i) => i !== rim).sort((u, v) => Math.round(u.y) - Math.round(v.y) || Math.round(u.x) - Math.round(v.x));
+  return MAPS.w0 = { rim: all[rim].pts, walls };
+}
+function mapShape(kind, size) {       // the outline of a wall or an opening that is not a classic one, about its own middle (kind 10 + i: the shape of the classic wall i, size its percent)
+  if (kind >= 10) { const w = mapWalls0().walls[kind - 10]; if (w) return w.pts.map(p => [(p[0] - w.x) * size / 100, (p[1] - w.y) * size / 100]); }
+  if (kind === 1) return [[-size, -size], [size, -size], [size, size], [-size, size]];
+  if (kind === 2) { const h = Math.max(40, size * 0.28); return [[-size, -h], [size, -h], [size, h], [-size, h]]; }
+  const p = []; for (let k = 0; k < 24; k += 2) p.push([size * mapCos(k), size * mapSin(k)]); return p;
+}
+function mapTurn(pts, cx, cy, rot, pct, x, y) {       // an outline sized and turned about (cx, cy), and its middle then put at (x, y)
+  const k = Math.round(rot / 15), c = mapCos(k) * pct / 100, s = mapSin(k) * pct / 100;
+  return pts.map(p => { const u = p[0] - cx, v = p[1] - cy; return [x + u * c - v * s, y + u * s + v * c]; });
+}
+/* Where anybody can walk, as the classic field has it (for every fine cell how far it is to the nearest wall, below zero inside
+   one, kept within the bounds and within +-SDC), from the rim, the walls and the openings (outlines) and the map's lanes, bases,
+   pits and clearings as they lie now. */
+function mapField(rim, walls, holes) {
+  const BIG = 1e9, SH = 16, S = new Float32Array(FN * FN).fill(BIG), U = new Float32Array(FN * FN), In = new Uint8Array(FN * FN), R = SDC + FC, xs = [];
+  const one = (pts, mode) => {       // mode 0: the rim (ground inside it) · 1: a wall (none inside it) · 2: an opening (ground inside it, whatever was there)
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const n = pts.length;
+    for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+    const i0 = mode ? Math.max(0, Math.floor((x0 - R) / FC)) : 0, i1 = mode ? Math.min(FN - 1, Math.floor((x1 + R) / FC)) : FN - 1, j0 = mode ? Math.max(0, Math.floor((y0 - R) / FC)) : 0, j1 = mode ? Math.min(FN - 1, Math.floor((y1 + R) / FC)) : FN - 1;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { U[j * FN + i] = BIG; In[j * FN + i] = 0; }
+    for (let q = 0; q < n; q++) {
+      const a = pts[q], b = pts[(q + 1) % n];
+      const a0 = Math.max(i0, Math.floor((Math.min(a[0], b[0]) - R) / FC)), a1 = Math.min(i1, Math.floor((Math.max(a[0], b[0]) + R) / FC)), b0 = Math.max(j0, Math.floor((Math.min(a[1], b[1]) - R) / FC)), b1 = Math.min(j1, Math.floor((Math.max(a[1], b[1]) + R) / FC));
+      for (let j = b0; j <= b1; j++) for (let i = a0; i <= a1; i++) { const d = segDist(i * FC + FC / 2, j * FC + FC / 2, a[0], a[1], b[0], b[1]), k = j * FN + i; if (d < U[k]) U[k] = d; }
+    }
+    for (let j = j0; j <= j1; j++) {       // which cells of the row lie inside the ring: between its crossings of the row, in pairs
+      const y = j * FC + FC / 2; xs.length = 0;
+      for (let q = 0; q < n; q++) { const a = pts[q], b = pts[(q + 1) % n]; if ((a[1] <= y) !== (b[1] <= y)) xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])); }
+      xs.sort((u, v) => u - v);
+      for (let q = 0; q + 1 < xs.length; q += 2) { const ia = Math.max(i0, Math.ceil((xs[q] - FC / 2) / FC)), ib = Math.min(i1, Math.ceil((xs[q + 1] - FC / 2) / FC) - 1); for (let i = ia; i <= ib; i++) In[j * FN + i] = 1; }
+    }
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * FN + i, v = (mode === 1) === (In[k] === 1) ? -U[k] : U[k]; if (mode === 2 ? v > S[k] : v < S[k]) S[k] = v; }
+  };
+  one(rim, 0); for (const w of walls) if (w.length >= 3) one(w, 1);
+  const disc = (cx, cy, r) => {       // ground within r of a point, as the classic field has its clearings
+    const i0 = Math.max(0, Math.floor((cx - r - SDC) / FC)), i1 = Math.min(FN - 1, Math.floor((cx + r + SDC) / FC)), j0 = Math.max(0, Math.floor((cy - r - SDC) / FC)), j1 = Math.min(FN - 1, Math.floor((cy + r + SDC) / FC));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * FN + i, v = r - SH - hyp(i * FC + FC / 2 - cx, j * FC + FC / 2 - cy); if (v > S[k]) S[k] = v; }
+  };
+  const road = (pts, w) => {       // ground within w / 2 of a line of points, as the classic field has its roads
+    for (let q = 0; q + 1 < pts.length; q++) {
+      const a = pts[q], b = pts[q + 1], h = w / 2 + SDC;
+      const i0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - h) / FC)), i1 = Math.min(FN - 1, Math.floor((Math.max(a[0], b[0]) + h) / FC)), j0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - h) / FC)), j1 = Math.min(FN - 1, Math.floor((Math.max(a[1], b[1]) + h) / FC));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = j * FN + i, v = w / 2 - SH - segDist(i * FC + FC / 2, j * FC + FC / 2, a[0], a[1], b[0], b[1]); if (v > S[k]) S[k] = v; }
+    }
+  };
+  for (const c of MAP.corridors) if (c.kind === 'lane') road(c.pts, c.w);
+  for (const c of MAP.circles) if (c.kind === 'base' || c.kind === 'pit' || c.kind === 'camp') disc(c.x, c.y, c.r);
+  for (const c of MAP.camps) if (c.type === 'skitter') disc(c.x, c.y, 200);       // (a river camp has no clearing of its own; it keeps this much ground about it)
+  for (const h of holes) if (h.length >= 3) one(h, 2);
+  const B0 = MAP.bounds[0], B1 = MAP.bounds[1];
+  for (let j = 0; j < FN; j++) for (let i = 0; i < FN; i++) {
+    const x = i * FC + FC / 2, y = j * FC + FC / 2, k = j * FN + i, d = Math.max(-SDC, Math.min(S[k], SDC, x - B0, y - B0, B1 - x, B1 - y)); sdg[k] = d; fine[k] = d > 0 ? 1 : 0;
+  }
+}
+function mapEdit(edits) {       // the classic layout stands; these are its changes
+  const M = MAP, B = MAPS.base, num = s => /^-?\d{1,5}$/.test(s) ? parseInt(s, 10) : NaN, on = v => v < 0 ? 0 : v > W ? W : v, ok = (a, n) => a.length >= n && a.slice(0, n).every(v => v === v), opt = (a, n, d) => a.length > n && a[n] === a[n] ? a[n] : d;
+  const bush = B.bushes.map(b => ({ x: b[0], y: b[1], r: b[2] })), more = [], wl = {}, wadd = [], holes = [], bends = {}; let remade = false, moved = false;
+  for (const op of edits.split(';')) {
+    const c = op.indexOf(':'); if (c < 1) { if (op && op !== 'SFM1') MAPS.bad++; continue; }
+    const head = op.slice(0, c), arg = op.slice(c + 1), k = head[0], i = head.length > 1 ? num(head.slice(1)) : -1, a = arg.split(',').map(num);
+    if (k === 'k' && (i === 0 || i === 1) && ok(a, 2)) {
+      const b0 = B.circles[i], b = M.circles[i], r = Math.round(opt(a, 2, 0) / 15), co = mapCos(r), si = mapSin(r); b.x = on(b0[0] + a[0]); b.y = on(b0[1] + a[1]);
+      for (const q of [[M.crystal[i], B.crystal[i]], [M.spawn[i], B.spawn[i]]]) { const u = q[1][0] - b0[0], v = q[1][1] - b0[1]; q[0].x = b.x + u * co - v * si; q[0].y = b.y + u * si + v * co; }
+      moved = remade = true;
+    }
+    else if (k === 't' && i >= 0 && i < M.turrets.length && ok(a, 2)) { M.turrets[i].x = on(a[0]); M.turrets[i].y = on(a[1]); }
+    else if (k === 'c' && i >= 0 && i < M.camps.length && ok(a, 2)) { M.camps[i].x = on(a[0]); M.camps[i].y = on(a[1]); const q = M.circles[B.campCircle[i]]; if (q) { q.x = on(a[0]); q.y = on(a[1]); remade = true; } }
+    else if (k === 'p' && (i === 0 || i === 1) && ok(a, 2)) { for (const q of [i ? M.lord : M.turtle, M.circles[2 + i]]) { q.x = on(a[0]); q.y = on(a[1]); } remade = true; }
+    else if (k === 'g' && i >= 0 && i < bush.length && arg === 'x') bush[i] = null;
+    else if (k === 'g' && i >= 0 && i < bush.length && ok(a, 3)) bush[i] = { x: on(a[0]), y: on(a[1]), r: clamp(a[2], 50, 300) };
+    else if (head === 'G' && ok(a, 3)) more.push({ x: on(a[0]), y: on(a[1]), r: clamp(a[2], 50, 300) });
+    else if (k === 'w' && i >= 0 && i < 64 && arg === 'x') { wl[i] = null; remade = true; }
+    else if (k === 'w' && i >= 0 && i < 64 && ok(a, 2)) { wl[i] = { dx: a[0], dy: a[1], rot: opt(a, 2, 0), pct: clamp(opt(a, 3, 100), 30, 300) }; remade = true; }
+    else if ((head === 'W' || head === 'O') && ok(a, 3)) { const kind = opt(a, 4, 0), old = kind >= 10; (head === 'W' ? wadd : holes).push(mapTurn(mapShape(kind, clamp(a[2], old ? 30 : 40, old ? 300 : 1500)), 0, 0, opt(a, 3, 0), 100, on(a[0]), on(a[1]))); remade = true; }
+    else if (head === 'lt' || head === 'lm' || head === 'lb') {
+      const pts = []; let good = true; if (arg !== '-') for (const q of arg.split(' ')) { const v = q.split(',').map(num); if (v.length === 2 && ok(v, 2)) pts.push([on(v[0]), on(v[1])]); else good = false; }
+      if (good && pts.length <= 12) { bends[head === 'lt' ? 'top' : head === 'lm' ? 'mid' : 'bot'] = pts; remade = true; } else MAPS.bad++;
+    }
+    else MAPS.bad++;
+  }
+  M.bushes = bush.filter(b => b).concat(more);
+  for (const n of LANE_NAMES) if (bends[n] || moved) {       // a lane runs from crystal to crystal by its bends
+    const L = M.lanes[n], mid = bends[n] || B.lanes[n].slice(1, -1); L.length = 0; L.push([M.crystal[BLUE].x, M.crystal[BLUE].y]); for (const p of mid) L.push([p[0], p[1]]); L.push([M.crystal[RED].x, M.crystal[RED].y]);
+  }
+  if (remade) {
+    const W0 = mapWalls0(), walls = [];
+    W0.walls.forEach((w, i) => { const e = wl[i]; if (e === null) return; walls.push(e ? mapTurn(w.pts, w.x, w.y, e.rot, e.pct, w.x + e.dx, w.y + e.dy) : w.pts); });
+    for (const w of wadd) walls.push(w);
+    mapField(W0.rim, walls, holes); navBuild(); M.walls = walls; M.holes = holes; MAPS.remade = true;
+  }
+}
+/* Make the map stand by a layout. Nothing happens if it stands by it already; else the classic layout is put back and the edits
+   done to it. Returns the edits. Whoever shows the map looks at MAPS.key (the world: worldSide) or MAPS.rev. */
+function mapSet(edits) {
+  edits = edits ? String(edits) : ''; if (edits === MAPS.key) return edits;
+  const M = MAP, B = MAPS.base;
+  M.bushes = B.bushes.map(b => ({ x: b[0], y: b[1], r: b[2] })); M.walls = M.holes = null;
+  M.camps.forEach((c, i) => { c.x = B.camps[i][0]; c.y = B.camps[i][1]; }); M.turrets.forEach((c, i) => { c.x = B.turrets[i][0]; c.y = B.turrets[i][1]; });
+  M.crystal.forEach((c, i) => { c.x = B.crystal[i][0]; c.y = B.crystal[i][1]; }); M.spawn.forEach((c, i) => { c.x = B.spawn[i][0]; c.y = B.spawn[i][1]; }); M.circles.forEach((c, i) => { c.x = B.circles[i][0]; c.y = B.circles[i][1]; });
+  for (const n of LANE_NAMES) { const L = M.lanes[n]; L.length = 0; for (const p of B.lanes[n]) L.push([p[0], p[1]]); }
+  M.turtle.x = B.turtle[0]; M.turtle.y = B.turtle[1]; M.lord.x = B.lord[0]; M.lord.y = B.lord[1];
+  if (MAPS.remade) { sdg.set(B.sdg); fine.set(B.fine); nav.set(B.nav); }
+  MAPS.remade = false; MAPS.bad = 0;
+  if (edits) mapEdit(edits);
+  for (const n of LANE_NAMES) { LANE_PATH[BLUE][n] = makePath(M.lanes[n]); LANE_PATH[RED][n] = makePath(M.lanes[n].slice().reverse()); }
+  MAPS.key = edits; MAPS.rev++; return edits;
+}
+if (MAP_NOW) mapSet(MAP_NOW);
+
 /* ============================================================
    simulation core (no DOM). One global match state: G
    ============================================================ */
@@ -3218,6 +3403,7 @@ const xpNeed = lv => 150 + 42 * (lv - 1);
    machine (see mathSet); a networked match always has it. */
 function newGame(opts) {
   const duel = opts.mode === 'duel'; mathSet(!!opts.det);
+  const map = mapSet(opts.map != null ? opts.map : (opts.kit || KIT_V) >= 36 ? MAP_NOW : '');       // the ground it is played on: the layout it names, else the layout of the day (for a match of before kit 36: the classic one)
   G = {
     seed: (opts.seed || 1) >>> 0, seed0: (opts.seed || 1) >>> 0, t: 0, uid: 0, fxOn: opts.fx !== false,
     units: [], heroes: [], turrets: [], crystals: [], projs: [], areas: [], camps: [], cx: null,
@@ -3230,7 +3416,7 @@ function newGame(opts) {
     laneFront: [{}, {}], epic: { turtle: null, lord: null, turtleT: 120, lordT: 480, turtleDone: false },
     alert: [null, null], plateOff: false, plateWarn: false, orgOv: opts.org || null,       // orgOv: [blue, red] team-play levels forced on the bots (tests)
     dull: opts.dull == null ? -1 : opts.dull, aiOff: opts.aiOff | 0,       // (tests) dull: the side whose bots play as they did before kit 34; aiOff: which of the things they have learnt since are left out (the bits of smart)
-    kit: opts.kit || KIT_V, det: !!opts.det, duel, lanes: duel ? DUEL_LANES : LANE_NAMES, lanesM: duel ? DUEL_LANES : LANES_M, humans: null, net: null, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
+    kit: opts.kit || KIT_V, map, det: !!opts.det, duel, lanes: duel ? DUEL_LANES : LANE_NAMES, lanesM: duel ? DUEL_LANES : LANES_M, humans: null, net: null, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
     /* practice: the player alone on the map, no waves unless asked for, crystals sealed. free: no cooldowns, mana never runs out.
        sum/n/t0/last: damage the player has dealt to heroes in the current burst (a burst ends after 3 quiet seconds) */
     practice: opts.practice ? { free: false, waves: false, sum: 0, n: 0, t0: 0, last: -9 } : null,
@@ -4631,6 +4817,13 @@ function pracClear() {       // every enemy hero leaves the map, and every frien
 function pracWaves(on) { G.practice.waves = !!on; G.waveT = on ? 2 : 1e9; if (!on) for (const u of G.units) if (u.kind === 'minion') u.dead = true; }
 function pracCamps() { for (const c of G.camps) if (!c.units.length) c.respT = 0; }
 function pracRefresh(h) { h.cds = [0, 0, 0]; h.chg = [0, 0, 0]; h.chT = [0, 0, 0]; h.spellCd = 0; h.healCd = 0; h.actCd = 0; h.actN = 0; h.hp = h.maxHp; h.mp = h.maxMp; h.stunT = h.rootT = 0; h.tauntT = 0; h.tauntBy = null; }
+/* Where practice is held: a little short of the middle of the middle lane on blue's side, and which way the lane runs there. On the
+   classic layout that is the spot it always was, said outright. */
+function pracSpot() {
+  if (!MAPS.key) return { x: W / 2 - 210, y: W / 2 + 210, dx: Math.SQRT1_2, dy: -Math.SQRT1_2 };
+  const p = LANE_PATH[BLUE].mid, s = Math.max(0, p.len / 2 - 297), a = pointAlong(p, s), b = pointAlong(p, Math.min(p.len, s + 40)), l = hyp(b.x - a.x, b.y - a.y) || 1, q = nearestWalkable(a.x, a.y);
+  return { x: q.x, y: q.y, dx: (b.x - a.x) / l, dy: (b.y - a.y) / l };
+}
 function pracGo(h, x, y) { const p = nearestWalkable(x, y); h.x = p.x; h.y = p.y; h.dash = h.leap = h.disp = h.air = null; h.z = 0; h.recallT = 0; h.atkTarget = null; h.vx = h.vy = 0; }
 function tickHero(h, dt) {
   if (G.practice) {
@@ -4648,7 +4841,7 @@ function tickHero(h, dt) {
   if (h.dead) {
     h.respawnT -= dt;
     if (h.ai) aiDead(h);
-    if (h.respawnT <= 0) { const sp = G.practice && h.isPlayer ? { x: W / 2 - 210, y: W / 2 + 210 } : MAP.spawn[h.team]; h.dead = false; h.x = sp.x + (rnd() - .5) * 120; h.y = sp.y + (rnd() - .5) * 120; recalc(h); h.hp = h.maxHp; h.mp = h.maxMp; h.vis = [true, true]; h.lastDmgT = -99; if (h.ai) { h.ai.path = null; h.ai.mode = 'lane'; } fx('ring', h.x, h.y, { c: '#fff', r: 120 }); }
+    if (h.respawnT <= 0) { const sp = G.practice && h.isPlayer ? pracSpot() : MAP.spawn[h.team]; h.dead = false; h.x = sp.x + (rnd() - .5) * 120; h.y = sp.y + (rnd() - .5) * 120; recalc(h); h.hp = h.maxHp; h.mp = h.maxMp; h.vis = [true, true]; h.lastDmgT = -99; if (h.ai) { h.ai.path = null; h.ai.mode = 'lane'; } fx('ring', h.x, h.y, { c: '#fff', r: 120 }); }
     return;
   }
   recalc(h);
@@ -4889,11 +5082,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 35, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 36, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Versions 42 and 43, kit 34)
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Version 44, kit 35)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -4911,7 +5104,7 @@ function simHash() {
 }
 function recNew(opts) {
   return { dt: bufNew(16384), ev: bufNew(8192), chk: [], steps: 0, last: 0, mc: MOVE_NONE, bits: 0, hint: 0, marks: [],
-    opts: Object.assign({ seed: G.seed0, diff: G.diff, roster: opts.roster || HERO_KEYS.length, kit: G.kit, player: Object.assign({ hero: opts.player.hero, spell: opts.player.spell, skin: opts.player.skin | 0, role: opts.player.role | 0 }, POS_KEYS.includes(opts.player.pos) ? { pos: opts.player.pos } : null) }, opts.mode === 'duel' ? { mode: 'duel', foe: opts.foe ? { hero: opts.foe.hero, role: opts.foe.role | 0 } : null } : null) };
+    opts: Object.assign({ seed: G.seed0, diff: G.diff, roster: opts.roster || HERO_KEYS.length, kit: G.kit }, G.kit >= 36 ? { map: G.map } : null, { player: Object.assign({ hero: opts.player.hero, spell: opts.player.spell, skin: opts.player.skin | 0, role: opts.player.role | 0 }, POS_KEYS.includes(opts.player.pos) ? { pos: opts.player.pos } : null) }, opts.mode === 'duel' ? { mode: 'duel', foe: opts.foe ? { hero: opts.foe.hero, role: opts.foe.role | 0 } : null } : null) };
 }
 function recEv(R, k) { bufVar(R.ev, R.steps - R.last); R.last = R.steps; bufPut(R.ev, k); }
 function recMark(R, o) {       // what the timeline of a recording shows
@@ -5003,7 +5196,7 @@ function recTake() {
   return { v: REC_V, sim: SIM_NAME, opts: R.opts, steps: R.steps, t: G.t, dt: R.dt.a.slice(0, R.steps), ev: R.ev.a.slice(0, R.ev.n), chk: Uint32Array.from(R.chk), marks: R.marks.slice(), over: G.over, winner: G.winner };
 }
 function pbOpen(rec) {       // the same match from the start, with the recording in the player's place
-  newGame({ seed: rec.opts.seed, diff: rec.opts.diff, player: rec.opts.player, roster: rec.opts.roster || ROSTER_0, kit: rec.opts.kit || KIT_0, mode: rec.opts.mode, foe: rec.opts.foe || undefined, fx: true });       // (a recording that does not say how many heroes there were is from when there were ROSTER_0)
+  newGame({ seed: rec.opts.seed, diff: rec.opts.diff, player: rec.opts.player, roster: rec.opts.roster || ROSTER_0, kit: rec.opts.kit || KIT_0, map: rec.opts.map, mode: rec.opts.mode, foe: rec.opts.foe || undefined, fx: true });       // (a recording that does not say how many heroes there were is from when there were ROSTER_0)
   G.pb = { rec, i: 0, e: 0, next: -1, at: 0, desync: -1, did: null, doing: false }; pbNext(G.pb);
   return G;
 }
@@ -5481,8 +5674,8 @@ function aiTick(h, dt) {
 }
 /* Ground a bot of `team` would rather not cross on its way somewhere: what their turrets and crystal watch, and above all their fountain.
    Its paths go round it where there is a way round. Worked out again whenever one of their turrets has fallen. */
-let ROAD_G = null;       // which nav cells are road or base ground (what turrets watch): worked out once, it never changes
-function roadGrid() { if (!ROAD_G) { ROAD_G = new Uint8Array(NN * NN); for (let j = 0; j < NN; j++) for (let i = 0; i < NN; i++) if (laneSd((i + .5) * NC, (j + .5) * NC) > -40) ROAD_G[j * NN + i] = 1; } return ROAD_G; }
+let ROAD_G = null, ROAD_REV = -1;       // which nav cells are road or base ground (what turrets watch): worked out once for a layout of the map (MAPS.rev)
+function roadGrid() { if (!ROAD_G || ROAD_REV !== MAPS.rev) { ROAD_REV = MAPS.rev; ROAD_G = new Uint8Array(NN * NN); for (let j = 0; j < NN; j++) for (let i = 0; i < NN; i++) if (laneSd((i + .5) * NC, (j + .5) * NC) > -40) ROAD_G[j * NN + i] = 1; } return ROAD_G; }
 function aiCost(team) {
   const C = G.aiCost || (G.aiCost = [null, null]), E = 1 - team, R = roadGrid(); let key = G.crystals[E].dead ? 1 : 0;
   for (const s of G.turrets) if (s.team === E) key = key * 2 + (s.dead ? 1 : 0);
@@ -6682,20 +6875,52 @@ const PAL = {
   river: '#2c88a0', river2: '#45adbf', camp: '#8f8a66', pit: '#236a84', stone: '#8d96a0', stone2: '#aab3bc',
   blue: '#46b4ff', red: '#ff5d5d',
 };
-const WORLD = { N: 240, hgt: null, group: null, bushes: [], water: null, skirtY: 0.74, swap: false, gtex: null, sideG: null };
+const WORLD = { N: 240, hgt: null, group: null, bushes: [], water: null, skirtY: 0.74, swap: false, gtex: null, mtex: null, sideG: null, key: '', half: true, far: null, loops: {}, tsize: 2048 };
 const teamHex = t => { if (WORLD.swap && (t === BLUE || t === RED)) t = 1 - t; return t === BLUE ? PAL.blue : t === RED ? PAL.red : '#e8b55a'; };
 /* Which team is shown in the allies' colour. A player on the red team sees their own side blue and the other red, like the bars, the
    minimap and the score on their screen (the map itself is not turned: their base stays at the top right). Nothing is painted again
    for it: the two bases differ only in colour and the map is the same after a half turn, so the ground's paint and the bases'
    ornaments are simply turned half round; the units and buildings are built in the other colour as they come (see unitInstance). */
 function worldSide(swap) {
-  swap = !!swap; if (WORLD.swap === swap) return; WORLD.swap = swap;
+  swap = !!swap;
+  /* The layout the match is played on is another than the one that stands built, or it is one that does not look the same turned
+     half round: the world is built again, for such a one in the colours it is seen in (nothing is turned then). */
+  if (WORLD.key !== MAPS.key || (!WORLD.half && WORLD.swap !== swap)) { worldDrop(); WORLD.swap = worldHalf() ? false : swap; buildWorld(WORLD.tsize); }
+  if (WORLD.swap === swap) return; WORLD.swap = swap;
   if (WORLD.gtex) { WORLD.gtex.center.set(0.5, 0.5); WORLD.gtex.rotation = swap ? Math.PI : 0; WORLD.gtex.updateMatrix(); }
   if (WORLD.sideG) { WORLD.sideG.rotation.y = swap ? Math.PI : 0; WORLD.sideG.position.set(swap ? W * S3 : 0, 0, swap ? W * S3 : 0); WORLD.sideG.updateMatrixWorld(true); }
 }
 
+/* Does the layout look the same turned half round? Then one painting serves both sides, as with the classic layout (worldSide). */
+function worldHalf() {
+  if (!MAPS.key) return true;
+  const n = FN * FN; if (MAPS.remade) for (let k = 0; k < n >> 1; k++) if (Math.abs(sdg[k] - sdg[n - 1 - k]) > 8) return false;
+  const near = (a, b) => Math.abs(a - b) < 5, pair = (A, B, same) => A.length === B.length && A.every(a => B.some(b => near(b.x, W - a.x) && near(b.y, W - a.y) && (!same || same(a, b)))), pts = L => L.map(p => ({ x: p[0], y: p[1] }));
+  return pair(MAP.bushes, MAP.bushes, (a, b) => near(a.r, b.r)) && pair(MAP.circles, MAP.circles, (a, b) => a.kind === b.kind) && pair(MAP.turrets, MAP.turrets) && pair(MAP.crystal, MAP.crystal) && pair(MAP.spawn, MAP.spawn) &&
+    pair(pts(MAP.lanes.top), pts(MAP.lanes.bot)) && pair(pts(MAP.lanes.mid), pts(MAP.lanes.mid));
+}
+/* The ground of a layout whose walls are not the classic ones is not a list of roads and clearings any more, so it is measured off
+   the game's collision field. WORLD.far is, for every fine cell, what sdWalk says there: how far it is to the walkable ground, below
+   zero on it. The field knows that to 96 units; further into the rock the distance is carried on from cell to cell (two sweeps). */
+function worldFar() {
+  const n = FN, F = new Float32Array(n * n), deep = k => sdg[k] <= 0.01 - SDC, a = FC, b = FC * Math.SQRT2;
+  for (let k = 0; k < n * n; k++) F[k] = deep(k) ? 1e6 : -sdg[k] - 16;
+  const pull = (k, q, w) => { const v = F[q] + w; if (v < F[k]) F[k] = v; };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i; if (!deep(k)) continue; if (i) pull(k, k - 1, a); if (j) { pull(k, k - n, a); if (i) pull(k, k - n - 1, b); if (i < n - 1) pull(k, k - n + 1, b); } }
+  for (let j = n - 1; j >= 0; j--) for (let i = n - 1; i >= 0; i--) { const k = j * n + i; if (!deep(k)) continue; if (i < n - 1) pull(k, k + 1, a); if (j < n - 1) { pull(k, k + n, a); if (i < n - 1) pull(k, k + n + 1, b); if (i) pull(k, k + n - 1, b); } }
+  return F;
+}
+function worldDrop() {       // the world as it stands built is taken down (its meshes' buffers and its textures are freed; the materials it shares with others are left)
+  const g = WORLD.group; if (!g) return; GX.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  if (WORLD.gtex) WORLD.gtex.dispose(); if (WORLD.mtex) WORLD.mtex.dispose(); for (const t of WORLD.dtex || []) t.dispose();
+  WORLD.group = WORLD.sideG = WORLD.gtex = WORLD.mtex = WORLD.dtex = WORLD.far = null; WORLD.bushes = []; WORLD.loops = {};
+}
 /* signed distance to the walkable area in sim units: <0 walkable, >0 inside a wall */
 function sdWalk(x, y) {
+  if (WORLD.far) {       // a layout with walls of its own: off the field
+    const fx = clamp(x / FC - 0.5, 0, FN - 1.001), fy = clamp(y / FC - 0.5, 0, FN - 1.001), i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, F = WORLD.far, k = j * FN + i;
+    return Math.max((F[k] * (1 - u) + F[k + 1] * u) * (1 - v) + (F[k + FN] * (1 - u) + F[k + FN + 1] * u) * v, MAP.bounds[0] - x, x - MAP.bounds[1], MAP.bounds[0] - y, y - MAP.bounds[1]);
+  }
   let d = 1e9;
   for (const c of MAP.circles) { const v = Math.hypot(x - c.x, y - c.y) - c.r; if (v < d) d = v; }
   for (const c of MAP.corridors) { const v = polyDist(x, y, c.pts) - c.w / 2; if (v < d) d = v; }
@@ -6718,6 +6943,11 @@ function hAt(x, z) {          // terrain height in metres at world metres
 
 /* ---------- painting (canvas 2D in sim units) ---------- */
 function traceWalk(g, grow) {
+  if (WORLD.far) {       // a layout with walls of its own: the ground as the field has it, grown by so much (its outlines, kept for the next painting)
+    const L = WORLD.loops[grow] || (WORLD.loops[grow] = mapLoops(WORLD.far, grow, 1e6));
+    g.beginPath(); for (const l of L) { g.moveTo(l[0][0], l[0][1]); for (let i = 1; i < l.length; i++) g.lineTo(l[i][0], l[i][1]); g.closePath(); }
+    g.fill('evenodd'); return;
+  }
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (const c of MAP.corridors) { g.lineWidth = c.w + grow * 2; g.beginPath(); c.pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
   for (const c of MAP.circles) { g.beginPath(); g.arc(c.x, c.y, c.r + grow, 0, TAU); g.fill(); }
@@ -6862,7 +7092,7 @@ function buildTerrain(texSize) {
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = i * cell, y = j * cell; H[j * R + i] = heightOf(sdWalk(x, y), x, y); }
   const art = paintWorld(texSize);
   const tex = WORLD.gtex = new THREE.CanvasTexture(art.color); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = GX.maxAniso;
-  const mtex = new THREE.CanvasTexture(art.mask), dA = detailTex('grass'), dB = detailTex('stone');
+  const mtex = WORLD.mtex = new THREE.CanvasTexture(art.mask), dA = detailTex('grass'), dB = detailTex('stone'); WORLD.dtex = [dA, dB];
   const mat = new THREE.MeshLambertMaterial({ map: tex });
   mat.onBeforeCompile = sh => {
     sh.uniforms.uDetA = { value: dA }; sh.uniforms.uDetB = { value: dB }; sh.uniforms.uMask = { value: mtex };
@@ -7029,6 +7259,7 @@ function buildProps() {
   const gm = new THREE.Mesh(glow.geo(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })); gm.matrixAutoUpdate = false; WORLD.group.add(gm);
 }
 function buildWorld(texSize) {
+  WORLD.tsize = texSize; WORLD.key = MAPS.key; WORLD.half = worldHalf(); WORLD.far = MAPS.remade ? worldFar() : null; WORLD.loops = {};       // (which layout it is built for: worldSide)
   WORLD.group = new THREE.Group(); GX.scene.add(WORLD.group);
   buildTerrain(texSize); buildWater(); buildForest(); buildBushes(); buildDecor(); buildProps();
 }
@@ -11215,7 +11446,7 @@ function markersInit() {
 /* The ground a turret guards, as an outline: its range cut off where the lane ends, since it never shoots into the woods. */
 const _guardGeo = new Map();
 function guardGeo(s) {
-  const key = s.x + ',' + s.y; let g = _guardGeo.get(key); if (g) return g;
+  const key = MAPS.rev + ':' + s.x + ',' + s.y; let g = _guardGeo.get(key); if (g) return g;       // (the road is the layout's: MAPS.rev)
   const N = 160, pos = new Float32Array((N + 1) * 6), idx = [];
   for (let i = 0; i <= N; i++) {
     const a = i / N * TAU, cx = Math.cos(a), cy = Math.sin(a); let r = 0;
@@ -11942,8 +12173,11 @@ function laneHint(me) {
 }
 /* ---------------- practice ---------------- */
 /* UI.prac holds what the player has set, so it carries over when they switch hero or come back later. */
-const PRAC_SPOTS = { mid: () => [W / 2 - 210, W / 2 + 210], base: () => [MAP.spawn[BLUE].x, MAP.spawn[BLUE].y], enemy: () => { const t = G.turrets.find(t => t.team === RED && t.lane === 'mid' && !t.dead) || G.crystals[RED]; return [t.x - 480, t.y + 480]; } };
-function pracDummies() { const c = W / 2, k = Math.SQRT1_2; for (const [a, b] of [[170, 0], [330, 150], [330, -150]]) spawnDummy(c + (a - b) * k * 0.9 - 40, c - (a + b) * k * 0.9 + 40); }
+const PRAC_SPOTS = { mid: () => { const s = pracSpot(); return [s.x, s.y]; }, base: () => [MAP.spawn[BLUE].x, MAP.spawn[BLUE].y], enemy: () => { const t = G.turrets.find(t => t.team === RED && t.lane === 'mid' && !t.dead) || G.crystals[RED]; if (!MAPS.key) return [t.x - 480, t.y + 480]; const p = LANE_PATH[BLUE].mid, q = pointAlong(p, Math.max(0, progOf(p, t.x, t.y) - 680)); return [q.x, q.y]; } };       // (in front of it, down the lane)
+function pracDummies() {
+  if (MAPS.key) { const s = pracSpot(); for (const [a, b] of [[170, 0], [330, 150], [330, -150]]) spawnDummy(s.x + s.dx * (a * 0.9 + 240) + s.dy * b * 0.9, s.y + s.dy * (a * 0.9 + 240) - s.dx * b * 0.9); return; }       // (a layout of its own: ahead of the hero down the lane, as on the classic one)
+  const c = W / 2, k = Math.SQRT1_2; for (const [a, b] of [[170, 0], [330, 150], [330, -150]]) spawnDummy(c + (a - b) * k * 0.9 - 40, c - (a + b) * k * 0.9 + 40);
+}
 function startPractice() {
   const P = UI.prac || (UI.prac = { level: 15, gold: 15000, free: false, waves: false });
   newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: UI.diff, practice: true, player: { hero: UI.hero, spell: UI.spell, skin: UI.skins[UI.hero] | 0, role: roleIx(UI.hero) } });

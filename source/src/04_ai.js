@@ -449,8 +449,8 @@ function aiTick(h, dt) {
 }
 /* Ground a bot of `team` would rather not cross on its way somewhere: what their turrets and crystal watch, and above all their fountain.
    Its paths go round it where there is a way round. Worked out again whenever one of their turrets has fallen. */
-let ROAD_G = null;       // which nav cells are road or base ground (what turrets watch): worked out once, it never changes
-function roadGrid() { if (!ROAD_G) { ROAD_G = new Uint8Array(NN * NN); for (let j = 0; j < NN; j++) for (let i = 0; i < NN; i++) if (laneSd((i + .5) * NC, (j + .5) * NC) > -40) ROAD_G[j * NN + i] = 1; } return ROAD_G; }
+let ROAD_G = null, ROAD_REV = -1;       // which nav cells are road or base ground (what turrets watch): worked out once for a layout of the map (MAPS.rev)
+function roadGrid() { if (!ROAD_G || ROAD_REV !== MAPS.rev) { ROAD_REV = MAPS.rev; ROAD_G = new Uint8Array(NN * NN); for (let j = 0; j < NN; j++) for (let i = 0; i < NN; i++) if (laneSd((i + .5) * NC, (j + .5) * NC) > -40) ROAD_G[j * NN + i] = 1; } return ROAD_G; }
 function aiCost(team) {
   const C = G.aiCost || (G.aiCost = [null, null]), E = 1 - team, R = roadGrid(); let key = G.crystals[E].dead ? 1 : 0;
   for (const s of G.turrets) if (s.team === E) key = key * 2 + (s.dead ? 1 : 0);

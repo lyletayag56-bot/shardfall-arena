@@ -524,7 +524,7 @@ function markersInit() {
 /* The ground a turret guards, as an outline: its range cut off where the lane ends, since it never shoots into the woods. */
 const _guardGeo = new Map();
 function guardGeo(s) {
-  const key = s.x + ',' + s.y; let g = _guardGeo.get(key); if (g) return g;
+  const key = MAPS.rev + ':' + s.x + ',' + s.y; let g = _guardGeo.get(key); if (g) return g;       // (the road is the layout's: MAPS.rev)
   const N = 160, pos = new Float32Array((N + 1) * 6), idx = [];
   for (let i = 0; i <= N; i++) {
     const a = i / N * TAU, cx = Math.cos(a), cy = Math.sin(a); let r = 0;
