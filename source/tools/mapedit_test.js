@@ -7,7 +7,7 @@ const same = (label, edits) => {       // the editor's state (E.S) beside the ga
   A.mapSet(edits); ok(A.MAPS.bad === 0, label + ': the game could not read ' + A.MAPS.bad + ' of the edits: ' + edits);
   const S = E.S;
   for (let i = 0; i < 2; i++) { ok(near(E.cry(i), [MAP.crystal[i].x, MAP.crystal[i].y], 1.5), label + ': crystal ' + i + ' ' + E.cry(i) + ' / ' + JSON.stringify(MAP.crystal[i])); ok(near(E.spn(i), [MAP.spawn[i].x, MAP.spawn[i].y], 1.5), label + ': fountain ' + i); ok(near([S.b[i].x, S.b[i].y], [MAP.circles[i].x, MAP.circles[i].y], 1), label + ': base ground ' + i); }
-  for (let i = 0; i < 18; i++) { ok(near(E.tp(i), [MAP.turrets[i].x, MAP.turrets[i].y], 1.5), label + ': turret ' + i + ' ' + E.tp(i).map(Math.round) + ' / ' + Math.round(MAP.turrets[i].x) + ',' + Math.round(MAP.turrets[i].y)); ok(near([S.c[i].x, S.c[i].y], [MAP.camps[i].x, MAP.camps[i].y], 1), label + ': camp ' + i); }
+  for (let i = 0; i < 18; i++) { ok((MAP.turrets[i].range || A.TURRET_RANGE) === S.t[i].r, label + ': turret ' + i + ' shoots ' + MAP.turrets[i].range + ' / ' + S.t[i].r); ok(near(E.tp(i), [MAP.turrets[i].x, MAP.turrets[i].y], 1.5), label + ': turret ' + i + ' ' + E.tp(i).map(Math.round) + ' / ' + Math.round(MAP.turrets[i].x) + ',' + Math.round(MAP.turrets[i].y)); ok(near([S.c[i].x, S.c[i].y], [MAP.camps[i].x, MAP.camps[i].y], 1), label + ': camp ' + i); }
   ok(near([S.p[0].x, S.p[0].y], [MAP.turtle.x, MAP.turtle.y], 1) && near([S.p[1].x, S.p[1].y], [MAP.lord.x, MAP.lord.y], 1), label + ': pits');
   ok(S.g.length === MAP.bushes.length, label + ': ' + S.g.length + ' grass / ' + MAP.bushes.length);
   const gs = S.g.filter(b => b.i >= 0).sort((a, b) => a.i - b.i).concat(S.g.filter(b => b.i < 0));
@@ -39,9 +39,16 @@ S.c[3].x = 2600; S.c[3].y = 3300; S.c[16].x = 3100; S.c[16].y = 3000; S.p[0].x =
 let code = E.code(); console.log('walls and pieces:', code); r = same('pieces', code); console.log('  cells that differ', r.diff, 'problems the editor sees:', r.c.msg.join('; ') || 'none');
 E.load(code); ok(E.code() === code, 'read back: ' + E.code()); same('pieces read back', code);
 E.load(''); const T = E.S; T.b[0].x += 300; T.b[0].y -= 500; T.b[0].a = 45; T.b[1].x -= 300; T.b[1].y += 500; T.b[1].a = 45; T.l.t[0] = [1200, 4600]; T.l.t.splice(2, 0, [1500, 1500]); T.l.m = [[2600, 4000], [4312, 2912]]; T.l.b = [];
-T.t[0] = { s: 0.4, o: -60 }; T.t[7] = { s: 0.6, o: 100 };
+T.t[0] = { s: 0.4, o: -60, r: 540 }; T.t[7] = { s: 0.6, o: 100, r: 660 };
 code = E.code(); console.log('bases and lanes:', code); r = same('bases', code); console.log('  cells that differ', r.diff, 'problems the editor sees:', r.c.msg.join('; ') || 'none');
 E.load(code); ok(E.code() === code, 'read back: ' + E.code() + '\n   was ' + code); same('bases read back', code);
+// 3. a crystal moved on its own, towers off their lanes, towers that shoot further or less far
+E.load(''); { const U = E.S; U.b[0].cx = 260; U.b[0].cy = -180; U.b[1].cx = -260; U.b[1].cy = 180; const a = E.tp(6), b = E.tp(7); U.t[6] = Object.assign(E.proj(E.lp('m'), 2303, 4072), { x: 2303, y: 4072, f: 1, r: 720 }); U.t[7] = Object.assign(E.proj(E.lp('m'), 4609, 2840), { x: 4609, y: 2840, f: 1, r: 720 }); U.t[0].r = 300; U.t[1].r = 300; U.t[16].r = 900;
+  code = E.code(); console.log('crystals and towers:', code); r = same('towers', code); console.log('  problems the editor sees:', r.c.msg.join('; ') || 'none'); ok(r.c.msg.length === 0, 'the editor sees problems in a layout the game can play');
+  ok(/x0:260,-180/.test(code) && /x1:-260,180/.test(code) && /r6:720/.test(code) && /r0:300/.test(code) && /r16:900/.test(code) && !/k0|l[tmb]:/.test(code), 'written: ' + code);
+  ok(near(E.lp('m')[0], [A.MAP.lanes.mid[0][0], A.MAP.lanes.mid[0][1]], 0.01) && A.MAPS.remade === false && Math.hypot(A.MAP.crystal[0].x - A.MAP.lanes.mid[0][0], A.MAP.crystal[0].y - A.MAP.lanes.mid[0][1]) > 300, 'the lanes end where they ended and the ground is the classic ground');
+  E.load(code); ok(E.code() === code && E.S.t[6].f === 1 && !E.S.t[0].f, 'read back: ' + E.code()); same('towers read back', code);
+  const V = E.S, w = E.WP[11]; V.t[6].x = w[0]; V.t[6].y = w[1]; ok(E.check().msg.some(m => /rock/.test(m)), 'a tower in a wall is not seen: ' + E.check().msg.join('; ')); V.t[6].x = 2000; V.t[6].y = 2300; V.t[6].r = 300; ok(E.check().msg.some(m => /too far/.test(m)), 'a tower far from its lane is not seen: ' + E.check().msg.join('; ')); }
 if (process.env.DAY) {       // a layout the game stands by (the layout of the day): the editor reads it, shows what the game has, and writes it back as it was
   const DAY = process.env.DAY; E.load(DAY); ok(E.code() === DAY, 'the layout of the day read and written back: ' + E.code() + '\n   was ' + DAY); r = same('the layout of the day', DAY); ok(r.c.msg.length === 0, 'the editor sees problems in the layout of the day: ' + r.c.msg.join('; ')); console.log('the layout of the day: cells that differ', r.diff);
 }

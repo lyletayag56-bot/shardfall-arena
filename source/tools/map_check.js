@@ -9,7 +9,7 @@ A.mapSet(edits);
 console.log('edits:', edits || '(none: the classic layout)');
 if (MAPS.bad) E(MAPS.bad + ' of the edits cannot be read');
 const kinds = {}; for (const op of edits.split(';')) { if (op.indexOf(':') < 0) continue; const k = op.split(':')[0].replace(/\d+$/, ''); if (k && k !== 'SFM1') kinds[k] = (kinds[k] || 0) + 1; }
-const NAMES = { k: 'bases', t: 'turrets', c: 'camps', p: 'pits', g: 'grass changed', G: 'grass added', w: 'walls changed', W: 'walls added', O: 'openings', lt: 'top lane', lm: 'middle lane', lb: 'bottom lane' };
+const NAMES = { k: 'bases', x: 'crystals moved alone', r: 'turret reach', t: 'turrets', c: 'camps', p: 'pits', g: 'grass changed', G: 'grass added', w: 'walls changed', W: 'walls added', O: 'openings', lt: 'top lane', lm: 'middle lane', lb: 'bottom lane' };
 console.log('changes:', Object.keys(kinds).map(k => (NAMES[k] || k) + ' ' + kinds[k]).join(' · ') || 'none', '| ground made again:', MAPS.remade, '| walkable cells', A.fine.reduce((a, b) => a + b, 0), '(classic 110022)');
 const b0 = MAP.bounds[0], b1 = MAP.bounds[1], inB = p => p.x >= b0 && p.y >= b0 && p.x <= b1 && p.y <= b1, sd = p => A.sdAt(p.x, p.y), T = ['blue', 'red'];
 // 1. the bases
@@ -39,8 +39,14 @@ for (const n of A.LANE_NAMES) for (let t = 0; t < 2; t++) {
   const path = A.LANE_PATH[t][n], ts = MAP.turrets.filter(q => q.team === t && q.lane === n).sort((a, b) => b.tier - a.tier); let last = 0;
   for (const q of ts) {
     const pr = A.progOf(path, q.x, q.y), who = 'the ' + T[t] + ' ' + n + ' turret ' + q.tier + ' at ' + at2(q);
-    if (A.laneSd(q.x, q.y) <= 20) E(who + ' is off the road (it would guard nothing)'); else if (A.polyDist(q.x, q.y, MAP.lanes[n]) > 300) Wn(who + ' stands on another road than its own');
+    const rg = q.range || A.TURRET_RANGE, dl = A.polyDist(q.x, q.y, MAP.lanes[n]), np = A.pointAlong(path, pr);
     if (sd(q) < 40) E(who + ' stands in a wall');
+    else if (A.laneSd(q.x, q.y) <= 20) {       // off its road: it has to reach the road, and the waves have to be able to walk up to it
+      if (dl - 290 > rg - 120) E(who + ' is too far from its lane to guard it (' + R(dl) + ' from the middle of the road, it shoots ' + rg + ')');
+      else if (!A.losWalk(q.x, q.y, np.x, np.y)) E(who + ' is walled off from its lane');
+      else Wn(who + ' stands off the road, ' + R(dl) + ' from its middle');
+    } else if (dl > 300) Wn(who + ' stands on another road than its own');
+    if (rg !== A.TURRET_RANGE) Wn(who + ' shoots ' + rg + ' far (others ' + A.TURRET_RANGE + ')');
     if (pr < last + 200) E(who + ' is out of order or too close to the one behind it (' + R(pr) + ' along, the one behind ' + R(last) + ')'); last = pr;
     if (pr > path.len * 0.5 + 100) Wn(who + ' stands past the middle of its lane');
     for (const c of MAP.crystal) if (A.hyp(c.x - q.x, c.y - q.y) < 240) E(who + ' stands on a crystal');

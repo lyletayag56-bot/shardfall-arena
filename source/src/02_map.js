@@ -325,7 +325,9 @@ function findPath(x0, y0, x1, y1, cost) {
    Everything above draws the classic layout. A layout is that one with changes, written as a string of them with ';' between
    (the "edits"; '' is the classic layout itself). Numbers are whole world units; i is the piece's place in the classic lists.
      k<i>:dx,dy,rot              base i (0 blue, 1 red) moved by so much and turned rot degrees: its ground, and its crystal and fountain about the ground's middle
-     t<i>:x,y                    turret i stands there
+     t<i>:x,y                    turret i stands there (on its road or off it)          r<i>:n      and shoots n far (250 to 900; else as far as turrets do)
+     x<i>:dx,dy                  the crystal of base i stands so far (450 at the most) from where its base has it; nothing of the ground
+                                 follows, and the lanes end where they ended
      c<i>:x,y                    camp i is there (and its clearing)
      p<i>:x,y                    pit i (0 the turtle's, 1 the lord's)
      g<i>:x,y,r                  tall grass i is there and that big          g<i>:x      it is gone          G:x,y,r      one more
@@ -345,7 +347,7 @@ function findPath(x0, y0, x1, y1, cost) {
    MAPS: key, the edits the map stands by now; rev, counts every change of it (whoever keeps something worked out from the map
    looks at it); remade, whether the ground is from the outlines; base, the classic layout kept; w0, the classic outlines.
    Only sums, products, quotients and roots are used on the way (and sines from a table): every machine gets the same ground. */
-const MAP_DAY = 'SFM1;t6:3078,3873;t7:3834,3039;g7:724,1075,130;g17:5868,6197,130;g27:1044,715,130;g37:6188,5837,130';       // the layout of the day: what a match is played on that names none (a map update writes it here; this one: patch/p45z_day.py)
+const MAP_DAY = 'SFM1;t6:3078,3873;r6:450;t7:3834,3039;r7:450;g4:966,1398,124;g7:724,1075,130;g17:5868,6197,130;g27:1044,715,130;g34:5946,5514,124;g37:6188,5837,130;w9:138,457,0,100;w14:-138,-457,0,100';       // the layout of the day: what a match is played on that names none (a map update writes it here; this one: patch/p46z_day.py)
 /* What a match is played on that names no layout. In the page: the layout of the day. A test names its own (SF_MAP, set before this
    runs; the page built for the tests names the classic one). Outside a page, where a tool or a test runs the rules alone, it is the
    classic layout unless the environment names another: what the tests know of the map stays true whatever the layout of the day. */
@@ -452,7 +454,7 @@ function mapField(rim, walls, holes) {
 }
 function mapEdit(edits) {       // the classic layout stands; these are its changes
   const M = MAP, B = MAPS.base, num = s => /^-?\d{1,5}$/.test(s) ? parseInt(s, 10) : NaN, on = v => v < 0 ? 0 : v > W ? W : v, ok = (a, n) => a.length >= n && a.slice(0, n).every(v => v === v), opt = (a, n, d) => a.length > n && a[n] === a[n] ? a[n] : d;
-  const bush = B.bushes.map(b => ({ x: b[0], y: b[1], r: b[2] })), more = [], wl = {}, wadd = [], holes = [], bends = {}; let remade = false, moved = false;
+  const bush = B.bushes.map(b => ({ x: b[0], y: b[1], r: b[2] })), more = [], wl = {}, wadd = [], holes = [], bends = {}, off = [null, null]; let remade = false, moved = false;
   for (const op of edits.split(';')) {
     const c = op.indexOf(':'); if (c < 1) { if (op && op !== 'SFM1') MAPS.bad++; continue; }
     const head = op.slice(0, c), arg = op.slice(c + 1), k = head[0], i = head.length > 1 ? num(head.slice(1)) : -1, a = arg.split(',').map(num);
@@ -462,6 +464,8 @@ function mapEdit(edits) {       // the classic layout stands; these are its chan
       moved = remade = true;
     }
     else if (k === 't' && i >= 0 && i < M.turrets.length && ok(a, 2)) { M.turrets[i].x = on(a[0]); M.turrets[i].y = on(a[1]); }
+    else if (k === 'r' && i >= 0 && i < M.turrets.length && ok(a, 1)) M.turrets[i].range = clamp(a[0], 250, 900);
+    else if (k === 'x' && (i === 0 || i === 1) && ok(a, 2)) off[i] = [a[0], a[1]];
     else if (k === 'c' && i >= 0 && i < M.camps.length && ok(a, 2)) { M.camps[i].x = on(a[0]); M.camps[i].y = on(a[1]); const q = M.circles[B.campCircle[i]]; if (q) { q.x = on(a[0]); q.y = on(a[1]); remade = true; } }
     else if (k === 'p' && (i === 0 || i === 1) && ok(a, 2)) { for (const q of [i ? M.lord : M.turtle, M.circles[2 + i]]) { q.x = on(a[0]); q.y = on(a[1]); } remade = true; }
     else if (k === 'g' && i >= 0 && i < bush.length && arg === 'x') bush[i] = null;
@@ -480,6 +484,7 @@ function mapEdit(edits) {       // the classic layout stands; these are its chan
   for (const n of LANE_NAMES) if (bends[n] || moved) {       // a lane runs from crystal to crystal by its bends
     const L = M.lanes[n], mid = bends[n] || B.lanes[n].slice(1, -1); L.length = 0; L.push([M.crystal[BLUE].x, M.crystal[BLUE].y]); for (const p of mid) L.push([p[0], p[1]]); L.push([M.crystal[RED].x, M.crystal[RED].y]);
   }
+  for (let i = 0; i < 2; i++) if (off[i]) { const l = hyp(off[i][0], off[i][1]), f = l > 450 ? 450 / l : 1, c = M.crystal[i]; c.x = on(c.x + off[i][0] * f); c.y = on(c.y + off[i][1] * f); }       // (after the lanes: they end where the base has its crystal)
   if (remade) {
     const W0 = mapWalls0(), walls = [];
     W0.walls.forEach((w, i) => { const e = wl[i]; if (e === null) return; walls.push(e ? mapTurn(w.pts, w.x, w.y, e.rot, e.pct, w.x + e.dx, w.y + e.dy) : w.pts); });
@@ -493,7 +498,7 @@ function mapSet(edits) {
   edits = edits ? String(edits) : ''; if (edits === MAPS.key) return edits;
   const M = MAP, B = MAPS.base;
   M.bushes = B.bushes.map(b => ({ x: b[0], y: b[1], r: b[2] })); M.walls = M.holes = null;
-  M.camps.forEach((c, i) => { c.x = B.camps[i][0]; c.y = B.camps[i][1]; }); M.turrets.forEach((c, i) => { c.x = B.turrets[i][0]; c.y = B.turrets[i][1]; });
+  M.camps.forEach((c, i) => { c.x = B.camps[i][0]; c.y = B.camps[i][1]; }); M.turrets.forEach((c, i) => { c.x = B.turrets[i][0]; c.y = B.turrets[i][1]; c.range = 0; });
   M.crystal.forEach((c, i) => { c.x = B.crystal[i][0]; c.y = B.crystal[i][1]; }); M.spawn.forEach((c, i) => { c.x = B.spawn[i][0]; c.y = B.spawn[i][1]; }); M.circles.forEach((c, i) => { c.x = B.circles[i][0]; c.y = B.circles[i][1]; });
   for (const n of LANE_NAMES) { const L = M.lanes[n]; L.length = 0; for (const p of B.lanes[n]) L.push([p[0], p[1]]); }
   M.turtle.x = B.turtle[0]; M.turtle.y = B.turtle[1]; M.lord.x = B.lord[0]; M.lord.y = B.lord[1];

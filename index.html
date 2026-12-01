@@ -876,7 +876,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = '7113a043';
+const SIM_ID = '4f03fadd';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -3186,7 +3186,9 @@ function findPath(x0, y0, x1, y1, cost) {
    Everything above draws the classic layout. A layout is that one with changes, written as a string of them with ';' between
    (the "edits"; '' is the classic layout itself). Numbers are whole world units; i is the piece's place in the classic lists.
      k<i>:dx,dy,rot              base i (0 blue, 1 red) moved by so much and turned rot degrees: its ground, and its crystal and fountain about the ground's middle
-     t<i>:x,y                    turret i stands there
+     t<i>:x,y                    turret i stands there (on its road or off it)          r<i>:n      and shoots n far (250 to 900; else as far as turrets do)
+     x<i>:dx,dy                  the crystal of base i stands so far (450 at the most) from where its base has it; nothing of the ground
+                                 follows, and the lanes end where they ended
      c<i>:x,y                    camp i is there (and its clearing)
      p<i>:x,y                    pit i (0 the turtle's, 1 the lord's)
      g<i>:x,y,r                  tall grass i is there and that big          g<i>:x      it is gone          G:x,y,r      one more
@@ -3206,7 +3208,7 @@ function findPath(x0, y0, x1, y1, cost) {
    MAPS: key, the edits the map stands by now; rev, counts every change of it (whoever keeps something worked out from the map
    looks at it); remade, whether the ground is from the outlines; base, the classic layout kept; w0, the classic outlines.
    Only sums, products, quotients and roots are used on the way (and sines from a table): every machine gets the same ground. */
-const MAP_DAY = 'SFM1;t6:3078,3873;t7:3834,3039;g7:724,1075,130;g17:5868,6197,130;g27:1044,715,130;g37:6188,5837,130';       // the layout of the day: what a match is played on that names none (a map update writes it here; this one: patch/p45z_day.py)
+const MAP_DAY = 'SFM1;t6:3078,3873;r6:450;t7:3834,3039;r7:450;g4:966,1398,124;g7:724,1075,130;g17:5868,6197,130;g27:1044,715,130;g34:5946,5514,124;g37:6188,5837,130;w9:138,457,0,100;w14:-138,-457,0,100';       // the layout of the day: what a match is played on that names none (a map update writes it here; this one: patch/p46z_day.py)
 /* What a match is played on that names no layout. In the page: the layout of the day. A test names its own (SF_MAP, set before this
    runs; the page built for the tests names the classic one). Outside a page, where a tool or a test runs the rules alone, it is the
    classic layout unless the environment names another: what the tests know of the map stays true whatever the layout of the day. */
@@ -3313,7 +3315,7 @@ function mapField(rim, walls, holes) {
 }
 function mapEdit(edits) {       // the classic layout stands; these are its changes
   const M = MAP, B = MAPS.base, num = s => /^-?\d{1,5}$/.test(s) ? parseInt(s, 10) : NaN, on = v => v < 0 ? 0 : v > W ? W : v, ok = (a, n) => a.length >= n && a.slice(0, n).every(v => v === v), opt = (a, n, d) => a.length > n && a[n] === a[n] ? a[n] : d;
-  const bush = B.bushes.map(b => ({ x: b[0], y: b[1], r: b[2] })), more = [], wl = {}, wadd = [], holes = [], bends = {}; let remade = false, moved = false;
+  const bush = B.bushes.map(b => ({ x: b[0], y: b[1], r: b[2] })), more = [], wl = {}, wadd = [], holes = [], bends = {}, off = [null, null]; let remade = false, moved = false;
   for (const op of edits.split(';')) {
     const c = op.indexOf(':'); if (c < 1) { if (op && op !== 'SFM1') MAPS.bad++; continue; }
     const head = op.slice(0, c), arg = op.slice(c + 1), k = head[0], i = head.length > 1 ? num(head.slice(1)) : -1, a = arg.split(',').map(num);
@@ -3323,6 +3325,8 @@ function mapEdit(edits) {       // the classic layout stands; these are its chan
       moved = remade = true;
     }
     else if (k === 't' && i >= 0 && i < M.turrets.length && ok(a, 2)) { M.turrets[i].x = on(a[0]); M.turrets[i].y = on(a[1]); }
+    else if (k === 'r' && i >= 0 && i < M.turrets.length && ok(a, 1)) M.turrets[i].range = clamp(a[0], 250, 900);
+    else if (k === 'x' && (i === 0 || i === 1) && ok(a, 2)) off[i] = [a[0], a[1]];
     else if (k === 'c' && i >= 0 && i < M.camps.length && ok(a, 2)) { M.camps[i].x = on(a[0]); M.camps[i].y = on(a[1]); const q = M.circles[B.campCircle[i]]; if (q) { q.x = on(a[0]); q.y = on(a[1]); remade = true; } }
     else if (k === 'p' && (i === 0 || i === 1) && ok(a, 2)) { for (const q of [i ? M.lord : M.turtle, M.circles[2 + i]]) { q.x = on(a[0]); q.y = on(a[1]); } remade = true; }
     else if (k === 'g' && i >= 0 && i < bush.length && arg === 'x') bush[i] = null;
@@ -3341,6 +3345,7 @@ function mapEdit(edits) {       // the classic layout stands; these are its chan
   for (const n of LANE_NAMES) if (bends[n] || moved) {       // a lane runs from crystal to crystal by its bends
     const L = M.lanes[n], mid = bends[n] || B.lanes[n].slice(1, -1); L.length = 0; L.push([M.crystal[BLUE].x, M.crystal[BLUE].y]); for (const p of mid) L.push([p[0], p[1]]); L.push([M.crystal[RED].x, M.crystal[RED].y]);
   }
+  for (let i = 0; i < 2; i++) if (off[i]) { const l = hyp(off[i][0], off[i][1]), f = l > 450 ? 450 / l : 1, c = M.crystal[i]; c.x = on(c.x + off[i][0] * f); c.y = on(c.y + off[i][1] * f); }       // (after the lanes: they end where the base has its crystal)
   if (remade) {
     const W0 = mapWalls0(), walls = [];
     W0.walls.forEach((w, i) => { const e = wl[i]; if (e === null) return; walls.push(e ? mapTurn(w.pts, w.x, w.y, e.rot, e.pct, w.x + e.dx, w.y + e.dy) : w.pts); });
@@ -3354,7 +3359,7 @@ function mapSet(edits) {
   edits = edits ? String(edits) : ''; if (edits === MAPS.key) return edits;
   const M = MAP, B = MAPS.base;
   M.bushes = B.bushes.map(b => ({ x: b[0], y: b[1], r: b[2] })); M.walls = M.holes = null;
-  M.camps.forEach((c, i) => { c.x = B.camps[i][0]; c.y = B.camps[i][1]; }); M.turrets.forEach((c, i) => { c.x = B.turrets[i][0]; c.y = B.turrets[i][1]; });
+  M.camps.forEach((c, i) => { c.x = B.camps[i][0]; c.y = B.camps[i][1]; }); M.turrets.forEach((c, i) => { c.x = B.turrets[i][0]; c.y = B.turrets[i][1]; c.range = 0; });
   M.crystal.forEach((c, i) => { c.x = B.crystal[i][0]; c.y = B.crystal[i][1]; }); M.spawn.forEach((c, i) => { c.x = B.spawn[i][0]; c.y = B.spawn[i][1]; }); M.circles.forEach((c, i) => { c.x = B.circles[i][0]; c.y = B.circles[i][1]; });
   for (const n of LANE_NAMES) { const L = M.lanes[n]; L.length = 0; for (const p of B.lanes[n]) L.push([p[0], p[1]]); }
   M.turtle.x = B.turtle[0]; M.turtle.y = B.turtle[1]; M.lord.x = B.lord[0]; M.lord.y = B.lord[1];
@@ -3426,7 +3431,7 @@ function newGame(opts) {
   // structures
   for (const t of MAP.turrets) {
     if (duel && (t.lane !== 'mid' || t.tier === 2)) continue;       // a duel: the middle lane's outer and inner turrets only
-    const s = newUnit('turret', t.team, t.x, t.y, { r: 62, maxHp: TURRET_HP[t.tier], armor: 45, mr: 45, ad: TURRET_AD[t.tier], range: TURRET_RANGE, asp: 1.0, lane: t.lane, tier: t.tier, ramp: 0, tgt: null });
+    const s = newUnit('turret', t.team, t.x, t.y, { r: 62, maxHp: TURRET_HP[t.tier], armor: 45, mr: 45, ad: TURRET_AD[t.tier], range: t.range || TURRET_RANGE, asp: 1.0, lane: t.lane, tier: t.tier, ramp: 0, tgt: null });
     s.hp = s.maxHp; s.plate = t.tier === 1 ? PLATES * PLATE_HP : 0; G.turrets.push(s);
   }
   for (const team of [BLUE, RED]) {
@@ -5086,7 +5091,7 @@ const KIT_V = 36, KIT_0 = 19;       // which state of the heroes' skills a match
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Version 44, kit 35)
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Version 45, kit 36)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -11447,11 +11452,12 @@ function markersInit() {
 const _guardGeo = new Map();
 function guardGeo(s) {
   const key = MAPS.rev + ':' + s.x + ',' + s.y; let g = _guardGeo.get(key); if (g) return g;       // (the road is the layout's: MAPS.rev)
-  const N = 160, pos = new Float32Array((N + 1) * 6), idx = [];
+  const N = 160, pos = new Float32Array((N + 1) * 6), idx = [], off = laneSd(s.x, s.y) <= 0;
   for (let i = 0; i <= N; i++) {
     const a = i / N * TAU, cx = Math.cos(a), cy = Math.sin(a); let r = 0;
-    for (let d = 16; d <= s.range; d += 16) { if (laneSd(s.x + cx * d, s.y + cy * d) <= 0) break; r = d; }
-    if (r + 16 <= s.range) { let lo = r, hi = r + 16; for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2; if (laneSd(s.x + cx * m, s.y + cy * m) > 0) lo = m; else hi = m; } r = lo; } else r = s.range;
+    if (off) { for (let d = 16; d <= s.range; d += 16) if (laneSd(s.x + cx * d, s.y + cy * d) > 0) r = d; }       // (a turret that stands off the road: as far along this line as there is road in its reach)
+    else for (let d = 16; d <= s.range; d += 16) { if (laneSd(s.x + cx * d, s.y + cy * d) <= 0) break; r = d; }
+    if (off) r = r ? Math.min(s.range, r + 8) : 0; else if (r + 16 <= s.range) { let lo = r, hi = r + 16; for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2; if (laneSd(s.x + cx * m, s.y + cy * m) > 0) lo = m; else hi = m; } r = lo; } else r = s.range;
     const r0 = Math.max(0, r - 18), o = i * 6;
     pos[o] = cx * r0 * S3; pos[o + 2] = cy * r0 * S3; pos[o + 3] = cx * r * S3; pos[o + 5] = cy * r * S3;
     if (i < N) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);

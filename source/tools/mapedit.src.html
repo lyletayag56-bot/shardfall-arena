@@ -16,7 +16,7 @@
 <div class="me">
 <div class="r"><select id="sfmd" aria-label="What a touch can move"><option value="">Move anything</option><option value="w">Walls and openings</option><option value="g">Tall grass</option><option value="t">Towers</option><option value="b">Bases</option><option value="c">Camps and pits</option><option value="l">Lane bends</option></select><select id="sfad" aria-label="Add a piece"><option value="">Add a piece</option><option value="w0">Round wall</option><option value="w1">Block wall</option><option value="w2">Long wall</option><option value="g">Tall grass</option><option value="o0">Round opening</option><option value="o2">Long opening</option><option value="lt">Bend in top lane</option><option value="lm">Bend in middle lane</option><option value="lb">Bend in bottom lane</option></select></div>
 <canvas id="sfcv"></canvas>
-<div class="r"><button id="sfun">Undo</button><button id="sfzo">Zoom out</button><button id="sfzi">Zoom in</button><label><input type="checkbox" id="sfmi" checked>Mirror both sides</label></div>
+<div class="r"><button id="sfun">Undo</button><button id="sfzo">Zoom out</button><button id="sfzi">Zoom in</button><label><input type="checkbox" id="sfmi" checked>Mirror both sides</label><label><input type="checkbox" id="sfra" checked>Towers stay on lanes</label></div>
 <div class="r"><span class="nm" id="sfnm"></span><button id="sfsm">Smaller</button><button id="sfbg">Bigger</button><button id="sftl">Turn left</button><button id="sftr">Turn right</button><button id="sfcp">Copy</button><button id="sfde">Delete</button></div>
 <p id="sfms"></p>
 <div class="r"><button id="sfgo">Apply to game ↗</button><button id="sfrs">Start over</button><button id="sfsc">Show code</button></div>
@@ -43,7 +43,7 @@ for(let i=0,n=RIMF.length;i<n;i++)RIMF.push(mP(RIMF[i]));
 const CKN=[WALL,RIM,CAMP,BUSH,TUR,TOP].flat(9).reduce((h,v)=>(h*31+v)%65521,7);
 let S;
 function fresh(){
-const b=P([600,4520]),k=P([2190,2190]),t=P([1650,1650]),s={b:[{x:b[0],y:b[1],a:0},{x:W-b[0],y:W-b[1],a:0}],c:[],g:[],w:[],o:[],t:[],p:[{x:t[0],y:t[1]},{x:W-t[0],y:W-t[1]}],l:{t:TOP.map(P),m:[],b:TOP.map(P).map(mM)},n:1};
+const b=P([600,4520]),k=P([2190,2190]),t=P([1650,1650]),s={b:[{x:b[0],y:b[1],a:0,cx:0,cy:0},{x:W-b[0],y:W-b[1],a:0,cx:0,cy:0}],c:[],g:[],w:[],o:[],t:[],p:[{x:t[0],y:t[1]},{x:W-t[0],y:W-t[1]}],l:{t:TOP.map(P),m:[],b:TOP.map(P).map(mM)},n:1};
 TR.forEach(f=>{CAMP.forEach(c=>{const q=f(P(c));s.c.push({x:q[0],y:q[1]})});BUSH.forEach(v=>{const q=f(P(v));s.g.push({i:s.g.length,x:q[0],y:q[1],r:v[2]*1.3,u:s.n++})})});
 s.c.push({x:k[0],y:k[1]},{x:W-k[0],y:W-k[1]});
 for(let i=0;i<24;i++)s.w.push({i,k:10+i,x:WP[i][0],y:WP[i][1],a:0,z:100,u:s.n++});
@@ -51,33 +51,34 @@ return s}
 const tur0=i=>{const L=i/6|0;let q=P(TUR[(L==1?3:0)+((i%6)>>1)]);if(L==2)q=mM(q);return i&1?mP(q):q},
 CT=i=>i>15?33-i:i<4?i+12:i<8?i+4:i<12?i-4:i-12,
 bpt=(i,dx,dy)=>{const b=S.b[i],c=Math.cos(b.a*PI/180),n=Math.sin(b.a*PI/180),q=i?-K:K;dx*=q;dy*=q;return[b.x+dx*c-dy*n,b.y+dx*n+dy*c]},
-cry=i=>bpt(i,100,-100),spn=i=>bpt(i,-270,270),lp=n=>[cry(0)].concat(S.l[n],[cry(1)]),
+anc=i=>bpt(i,100,-100),cry=i=>{const a=anc(i);return[a[0]+S.b[i].cx,a[1]+S.b[i].cy]},spn=i=>bpt(i,-270,270),lp=n=>[anc(0)].concat(S.l[n],[anc(1)]),
 plen=p=>{let l=0;for(let i=0;i+1<p.length;i++)l+=H(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);return l},
 sd=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((x-a[0])*dx+(y-a[1])*dy)/l:0;t=t<0?0:t>1?1:t;return H(x-a[0]-dx*t,y-a[1]-dy*t)};
 function proj(p,x,y){let bd=1e18,bs=0,bo=0,acc=0;const len=plen(p)||1;
 for(let i=0;i+1<p.length;i++){const a=p[i],b=p[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=H(dx,dy)||1;let t=((x-a[0])*dx+(y-a[1])*dy)/(l*l);t=t<0?0:t>1?1:t;const qx=a[0]+dx*t,qy=a[1]+dy*t,d=H(x-qx,y-qy);if(d<bd){bd=d;bs=(acc+l*t)/len;bo=((y-qy)*dx-(x-qx)*dy)/l}acc+=l}
 return{s:bs,o:bo}}
 function along(p,s,o){let d=s*plen(p);for(let i=0;i+1<p.length;i++){const a=p[i],b=p[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=H(dx,dy)||1;if(d<=l||i==p.length-2){const t=d/l;return[a[0]+dx*t-dy/l*o,a[1]+dy*t+dx/l*o]}d-=l}}
-const tp=i=>along(lp(TL[i]),S.t[i].s,S.t[i].o);
+const tp=i=>{const t=S.t[i];return t.f?[t.x,t.y]:along(lp(TL[i]),t.s,t.o)};
 function shape(k,z){if(k>9){const c=WP[k-10];return WO[k-10].map(p=>[(p[0]-c[0])*z/100,(p[1]-c[1])*z/100])}if(k==1)return[[-z,-z],[z,-z],[z,z],[-z,z]];if(k==2){const h=Math.max(40,z*.28);return[[-z,-h],[z,-h],[z,h],[-z,h]]}const p=[];for(let a=0;a<12;a++)p.push([z*Math.cos(a*PI/6),z*Math.sin(a*PI/6)]);return p}
 function ol(w){const c=Math.cos(w.a*PI/180),n=Math.sin(w.a*PI/180);return shape(w.k,w.z).map(p=>[w.x+p[0]*c-p[1]*n,w.y+p[0]*n+p[1]*c])}
 function load(str){
-S=fresh();const tq=[];
+S=fresh();const tq=[],rq=[];
 for(const op of(str||'').split(';')){const c=op.indexOf(':');if(c<1)continue;const h=op.slice(0,c),v=op.slice(c+1),a=v.split(',').map(Number),i=+h.slice(1);
 if(h[0]=='k'){const b=S.b[i];b.x+=a[0];b.y+=a[1];b.a=a[2]||0}
-else if(h[0]=='t')tq.push([i,a]);
+else if(h[0]=='t')tq.push([i,a]);else if(h[0]=='r')rq.push([i,a[0]]);else if(h[0]=='x'){S.b[i].cx=a[0];S.b[i].cy=a[1]}
 else if(h[0]=='c'||h[0]=='p'){S[h[0]][i].x=a[0];S[h[0]][i].y=a[1]}
 else if(h[0]=='g'||h[0]=='w'){const A=S[h[0]],o=A.find(o=>o.i==i);if(!o)continue;if(v=='x')A.splice(A.indexOf(o),1);else if(h[0]=='g'){o.x=a[0];o.y=a[1];o.r=a[2]}else{o.x=WP[i][0]+a[0];o.y=WP[i][1]+a[1];o.a=a[2]||0;o.z=a[3]||100}}
 else if(h=='G')S.g.push({i:-1,x:a[0],y:a[1],r:a[2],u:S.n++});
 else if(h=='W'||h=='O')S[h=='W'?'w':'o'].push({i:-1,x:a[0],y:a[1],z:a[2],a:a[3]||0,k:a[4]||0,u:S.n++});
 else if(h[0]=='l')S.l[h[1]]=v=='-'?[]:v.split(' ').map(q=>q.split(',').map(Number))}
 for(let i=0;i<18;i++){const q=tur0(i);S.t[i]=proj(lp(TL[i]),q[0],q[1])}
-for(const q of tq)S.t[q[0]]=proj(lp(TL[q[0]]),q[1][0],q[1][1]);
+for(const q of tq){const i=q[0],x=q[1][0],y=q[1][1],p=lp(TL[i]),j=proj(p,x,y),b=along(p,j.s,j.o);S.t[i]=H(b[0]-x,b[1]-y)>1.5||Math.abs(j.o)>LW[TL[i]]/2-79?{s:j.s,o:j.o,x,y,f:1}:j}
+for(const t of S.t)t.r=540;for(const q of rq)S.t[q[0]].r=q[1];
 for(const A of[S.g,S.w,S.o])for(const o of A){const t=A.find(q=>q!==o&&H(q.x-W+o.x,q.y-W+o.y)<3);o.tw=t?t.u:0}}
 function code(){
 const F=fresh(),o=['SFM1'],d=(a,b)=>R(a)!=R(b),xy=q=>R(q.x)+','+R(q.y);
-S.b.forEach((b,i)=>{const f=F.b[i];if(d(b.x,f.x)||d(b.y,f.y)||b.a)o.push('k'+i+':'+R(b.x-f.x)+','+R(b.y-f.y)+(b.a?','+b.a:''))});
-for(let i=0;i<18;i++){const q=tp(i),f=tur0(i);if(H(q[0]-f[0],q[1]-f[1])>1)o.push('t'+i+':'+R(q[0])+','+R(q[1]))}
+S.b.forEach((b,i)=>{const f=F.b[i];if(d(b.x,f.x)||d(b.y,f.y)||b.a)o.push('k'+i+':'+R(b.x-f.x)+','+R(b.y-f.y)+(b.a?','+b.a:''));if(b.cx||b.cy)o.push('x'+i+':'+b.cx+','+b.cy)});
+for(let i=0;i<18;i++){const q=tp(i),f=tur0(i);if(H(q[0]-f[0],q[1]-f[1])>1)o.push('t'+i+':'+R(q[0])+','+R(q[1]));if(S.t[i].r!=540)o.push('r'+i+':'+S.t[i].r)}
 for(const t of'cp')S[t].forEach((c,i)=>{const f=F[t][i];if(d(c.x,f.x)||d(c.y,f.y))o.push(t+i+':'+xy(c))});
 F.g.forEach(f=>{const b=S.g.find(b=>b.i==f.i);if(!b)o.push('g'+f.i+':x');else if(d(b.x,f.x)||d(b.y,f.y)||d(b.r,f.r))o.push('g'+f.i+':'+xy(b)+','+R(b.r))});
 S.g.forEach(b=>{if(b.i<0)o.push('G:'+xy(b)+','+R(b.r))});
@@ -108,7 +109,10 @@ if(!msg.length&&!(can(spn(1))&&can(cry(0))&&can(cry(1))))msg.push('the red base 
 let n=0;S.c.forEach((c,i)=>{if(!can([c.x,c.y])){n++;bad.push({t:'c',i})}});if(n)msg.push(n+(n>1?' camps are':' camp is')+' cut off');
 S.p.forEach((p,i)=>{if(!can([p.x,p.y])){bad.push({t:'p',i});msg.push((i?'the lord':'the turtle')+' pit is cut off')}});
 for(const n of'tmb'){const p=lp(n);let off=0;for(let s=0;s<=1;s+=.005){const q=along(p,s,0);if(!on(q[0],q[1])||Math.min(q[0],q[1],W-q[0],W-q[1])<170)off=1}if(off)msg.push('the '+LN[n]+' lane runs off the map');else if(plen(p)<3600)msg.push('the '+LN[n]+' lane is too short')}
-if(H(cry(0)[0]-cry(1)[0],cry(0)[1]-cry(1)[1])<3100)msg.push('the bases are too close together');
+if(H(anc(0)[0]-anc(1)[0],anc(0)[1]-anc(1)[1])<3100)msg.push('the bases are too close together');
+const tb=(i,m)=>{bad.push({t:'t',i});if(msg.indexOf(m)<0)msg.push(m)};
+for(const n of'tmb'){const p=lp(n),len=plen(p)||1;let last=-1;for(const i of BEAD[n]){const t=S.t[i],q=tp(i),j=proj(p,q[0],q[1]),e=along(p,j.s,0);if(j.s<last+150/len)tb(i,'the towers of the '+LN[n]+' lane are out of order');last=j.s;if(!t.f)continue;
+if(!on(q[0],q[1])||!ok(ci(q[1])*GN+ci(q[0])))tb(i,'a tower stands in rock');else if(Math.abs(j.o)-LW[n]/2>t.r-120)tb(i,'a tower is too far from its lane to guard it');else for(let k=0;k<=1;k+=.05)if(!on(q[0]+(e[0]-q[0])*k,q[1]+(e[1]-q[1])*k)){tb(i,'a tower is walled off from its lane');break}}}
 if(CKN!=CK)msg.push('the map data did not arrive whole');
 return{bad,msg,A}}
 'UI';
@@ -117,21 +121,22 @@ let z=1,ox=0,oy=0,cw=320,sel=null,und=[],chk={bad:[],msg:[]},ptr=new Map,drag=nu
 const two=()=>{const v=[...ptr.values()],a=v[0],b=v[1];return[H(a[0]-b[0],a[1]-b[1])||1,(a[0]+b[0])/2,(a[1]+b[1])/2]};
 const sc=()=>cw/W*z,wd=(x,y)=>[ox+x/sc(),oy+y/sc()],mir=()=>$('mi').checked,area=t=>t=='g'||t=='w'||t=='o',
 obj=h=>area(h.t)?S[h.t].find(o=>o.u==h.i):S[h.t][h.i],
-pos=h=>{if(h.t=='t')return tp(h.i);if(h.t=='b')return cry(h.i);if(h.t=='l')return S.l[h.n][h.i];const o=obj(h);return[o.x,o.y]},
+pos=h=>{if(h.t=='t')return tp(h.i);if(h.t=='k')return cry(h.i);if(h.t=='b')return spn(h.i);if(h.t=='l')return S.l[h.n][h.i];const o=obj(h);return[o.x,o.y]},
 ltw=(n,i)=>{const m=n=='t'?'b':n=='b'?'t':'m',a=S.l[n],b=S.l[m];if(a.length!=b.length)return null;const k=a.length-1-i;return m==n&&k==i?null:{t:'l',n:m,i:k}},
-twin=h=>{if(h.t=='b'||h.t=='p')return{t:h.t,i:1-h.i};if(h.t=='t')return{t:'t',i:h.i^1};if(h.t=='c')return{t:'c',i:CT(h.i)};if(h.t=='l')return ltw(h.n,h.i);const o=obj(h);return o&&o.tw&&S[h.t].some(q=>q.u==o.tw)?{t:h.t,i:o.tw}:null},
-name=h=>{const i=h.i;return h.t=='b'?(i?'Red':'Blue')+' base':h.t=='t'?(i&1?'Red':'Blue')+' tower, '+LN[TL[i]]+' lane, '+['outer','inner','base'][(i%6)>>1]:h.t=='c'?(i>15?'River camp':['Buff camp','Small camp','Small camp','Warden camp'][i%4]):h.t=='p'?(i?'Lord pit':'Turtle pit'):h.t=='g'?'Tall grass':h.t=='w'?'Wall':h.t=='o'?'Opening':'Bend in the '+LN[h.n]+' lane'};
+twin=h=>{if(h.t=='b'||h.t=='p'||h.t=='k')return{t:h.t,i:1-h.i};if(h.t=='t')return{t:'t',i:h.i^1};if(h.t=='c')return{t:'c',i:CT(h.i)};if(h.t=='l')return ltw(h.n,h.i);const o=obj(h);return o&&o.tw&&S[h.t].some(q=>q.u==o.tw)?{t:h.t,i:o.tw}:null},
+name=h=>{const i=h.i;return h.t=='b'?(i?'Red':'Blue')+' base, all of it':h.t=='k'?(i?'Red':'Blue')+' crystal alone':h.t=='t'?(i&1?'Red':'Blue')+' tower, '+LN[TL[i]]+' lane, '+['outer','inner','base'][(i%6)>>1]+', reach '+S.t[i].r:h.t=='c'?(i>15?'River camp':['Buff camp','Small camp','Small camp','Warden camp'][i%4]):h.t=='p'?(i?'Lord pit':'Turtle pit'):h.t=='g'?'Tall grass':h.t=='w'?'Wall':h.t=='o'?'Opening':'Bend in the '+LN[h.n]+' lane'};
 function view(){const m=W-W/z;ox=Math.max(0,Math.min(m,ox));oy=Math.max(0,Math.min(m,oy))}
 function zoom(f,x,y){const a=wd(x,y);z=Math.max(1,Math.min(8,z*f));ox=a[0]-x/sc();oy=a[1]-y/sc();view();draw()}
 function put(h,x,y){x=R(Math.max(0,Math.min(W,x)));y=R(Math.max(0,Math.min(W,y)));
-if(h.t=='b'){const c=cry(h.i),b=S.b[h.i];b.x=R(b.x+x-c[0]);b.y=R(b.y+y-c[1])}
-else if(h.t=='t'){const n=TL[h.i],p=lp(n),q=proj(p,x,y),B=BEAD[n],k=B.indexOf(h.i),e=280/(plen(p)||1),lo=(k?S.t[B[k-1]].s:0)+e,hi=(k<5?S.t[B[k+1]].s:1)-e,m=LW[n]/2-80;S.t[h.i]={s:Math.max(lo,Math.min(hi,q.s)),o:Math.max(-m,Math.min(m,q.o))}}
+if(h.t=='b'){const c=spn(h.i),b=S.b[h.i];b.x=R(b.x+x-c[0]);b.y=R(b.y+y-c[1])}
+else if(h.t=='k'){const a=anc(h.i),b=S.b[h.i],l=H(x-a[0],y-a[1]),f=l>450?450/l:1;b.cx=R((x-a[0])*f);b.cy=R((y-a[1])*f)}
+else if(h.t=='t'){const n=TL[h.i],p=lp(n),q=proj(p,x,y),B=BEAD[n],k=B.indexOf(h.i),e=280/(plen(p)||1),lo=(k?S.t[B[k-1]].s:0)+e,hi=(k<5?S.t[B[k+1]].s:1)-e,m=LW[n]/2-80;S.t[h.i]=$('ra').checked?{s:Math.max(lo,Math.min(hi,q.s)),o:Math.max(-m,Math.min(m,q.o)),r:S.t[h.i].r}:{s:q.s,o:q.o,x,y,f:1,r:S.t[h.i].r}}
 else if(h.t=='l')S.l[h.n][h.i]=[x,y];else{const o=obj(h);o.x=x;o.y=y}}
-function move(h,x,y){put(h,x,y);const t=mir()&&twin(h);if(!t)return;if(h.t=='t'){const a=S.t[h.i];S.t[t.i]={s:1-a.s,o:-a.o}}else{const p=pos(h);put(t,W-p[0],W-p[1])}}
+function move(h,x,y){put(h,x,y);const t=mir()&&twin(h);if(!t)return;if(h.t=='t'){const a=S.t[h.i],r=S.t[t.i].r;S.t[t.i]=a.f?{s:1-a.s,o:-a.o,x:W-a.x,y:W-a.y,f:1,r}:{s:1-a.s,o:-a.o,r}}else{const p=pos(h);put(t,W-p[0],W-p[1])}}
 function inside(p,x,y){let c=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if((a[1]<=y)!=(b[1]<=y)&&x<a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]))c^=1}return c}
 function hit(x,y){const md=$('md').value,px=1/sc(),can=t=>!md||md==t;let b=null,bd=1,k=.5;const pt=(h,p,r)=>{const d=H(p[0]-x,p[1]-y)/(r*px*k);if(d<bd){bd=d;b=h}},pts=()=>{
 if(can('t'))for(let i=0;i<18;i++)pt({t:'t',i},tp(i),20);
-if(can('b'))for(let i=0;i<2;i++)pt({t:'b',i},cry(i),22);
+if(can('b'))for(let i=0;i<2;i++){pt({t:'k',i},cry(i),22);pt({t:'b',i},spn(i),20)}
 if(can('c')){for(let i=0;i<18;i++)pt({t:'c',i},[S.c[i].x,S.c[i].y],18);for(let i=0;i<2;i++)pt({t:'p',i},[S.p[i].x,S.p[i].y],22)}
 if(can('l'))for(const n of'tmb')S.l[n].forEach((p,i)=>pt({t:'l',n,i},p,16));return b};
 if(pts())return b;
@@ -159,17 +164,17 @@ for(let i=0;i<2;i++){const c=cry(i),f=spn(i),r=10*px;disc(f[0],f[1],8*px,null,TC
 for(let i=0;i<18;i++){const p=tp(i),r=6*px;poly([[p[0]-r,p[1]-r],[p[0]+r,p[1]-r],[p[0]+r,p[1]+r],[p[0]-r,p[1]+r]],TC[i&1],'#fff',1.5)}
 const ring=(h,c,w)=>{if(h.t=='b'){const b=S.b[h.i];disc(b.x,b.y,794,null,c,w)}if(area(h.t)){const o=obj(h);if(!o)return;if(h.t=='g')disc(o.x,o.y,o.r,null,c,w);else poly(ol(o),null,c,w)}else{const p=pos(h);disc(p[0],p[1],13*px,null,c,w)}};
 for(const h of chk.bad)ring(h,'#ff453a',3);
-if(sel){const t=mir()&&twin(sel);for(const h of t?[t,sel]:[sel]){ring(h,'#fff',h==sel?2.5:1.2);if(h.t=='t'){const p=pos(h);disc(p[0],p[1],540,null,'rgba(255,255,255,.6)',1)}}}}
+if(sel){const t=mir()&&twin(sel);for(const h of t?[t,sel]:[sel]){ring(h,'#fff',h==sel?2.5:1.2);if(h.t=='t'){const p=pos(h);disc(p[0],p[1],S.t[h.i].r,null,'rgba(255,255,255,.6)',1)}}}}
 function ui(){
-const T=sel?sel.t:'',c=code(),m=$('ms');$('nm').className=sel?'nm':'nm h';$('nm').textContent=sel?name(sel)+(T=='t'?' (the ring is its reach)':''):'Tap a piece to select it. Drag it to move it.';
-$('sm').hidden=$('bg').hidden=$('cp').hidden=!area(T);$('tl').hidden=$('tr').hidden=!(T=='w'||T=='o'||T=='b');$('de').hidden=!(area(T)||T=='l');
+const T=sel?sel.t:'',c=code(),m=$('ms');$('nm').className=sel?'nm':'nm h';$('nm').textContent=sel?name(sel):'Tap a piece to select it. Drag it to move it.';
+$('sm').hidden=$('bg').hidden=!(area(T)||T=='t');$('cp').hidden=!area(T);$('tl').hidden=$('tr').hidden=!(T=='w'||T=='o'||T=='b');$('de').hidden=!(area(T)||T=='l');
 m.className=chk.msg.length?'bad':'';m.textContent=chk.msg.length?'Fix before applying: '+chk.msg.join('; ')+'.':c==START?'Nothing changed yet.':'Ready. Apply sends this layout to be built into the game.';
 $('go').disabled=!!chk.msg.length||c==START;$('un').disabled=!und.length;if(!$('tx').hidden)$('tx').value=text()}
 const text=()=>'Apply this map layout to the game: '+code(),save=()=>{und.push(JSON.stringify(S));if(und.length>40)und.shift()},done=()=>{chk=check();ui();draw()};
 function act(k){const h=sel;if(!h)return;save();const hs=[h],t=mir()&&twin(h);if(t)hs.push(t);
 if(k=='de'){if(h.t=='l')hs.sort((a,b)=>b.i-a.i).forEach(q=>S.l[q.n].splice(q.i,1));else hs.map(obj).forEach(o=>{const A=S[h.t];A.splice(A.indexOf(o),1)});sel=null}
 else if(k=='cp'){const o=obj(h),c=Object.assign({},o,{i:-1,x:Math.min(W,o.x+160),y:Math.min(W,o.y+160),u:S.n++,tw:0});S[h.t].push(c);if(mir()){const e=Object.assign({},c,{x:W-c.x,y:W-c.y,u:S.n++,tw:c.u});c.tw=e.u;S[h.t].push(e)}sel={t:h.t,i:c.u}}
-else for(const q of hs){const o=obj(q),f=k=='bg'?1.15:1/1.15;if(k=='tl'||k=='tr')o.a=(o.a+(k=='tl'?345:15))%360;else if(q.t=='g')o.r=R(Math.max(50,Math.min(300,o.r*f)));else o.z=R(Math.max(o.k>9?30:40,Math.min(o.k>9?300:1500,o.z*f)))}
+else for(const q of hs){const o=obj(q),f=k=='bg'?1.15:1/1.15;if(k=='tl'||k=='tr')o.a=(o.a+(k=='tl'?345:15))%360;else if(q.t=='t')o.r=Math.max(250,Math.min(900,o.r+(k=='bg'?30:-30)));else if(q.t=='g')o.r=R(Math.max(50,Math.min(300,o.r*f)));else o.z=R(Math.max(o.k>9?30:40,Math.min(o.k>9?300:1500,o.z*f)))}
 done()}
 function bend(n){const p=lp(n),L=S.l[n],len=L.length,m=n=='t'?'b':n=='b'?'t':'m',M=S.l[m],mid=(a,b,t)=>[R(a[0]+(b[0]-a[0])*t),R(a[1]+(b[1]-a[1])*t)];if(len>11)return;let s=0,bl=0;
 for(let i=0;i+1<p.length;i++){const l=H(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);if(l>bl){bl=l;s=i}}

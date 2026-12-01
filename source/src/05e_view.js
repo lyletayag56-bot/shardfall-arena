@@ -525,11 +525,12 @@ function markersInit() {
 const _guardGeo = new Map();
 function guardGeo(s) {
   const key = MAPS.rev + ':' + s.x + ',' + s.y; let g = _guardGeo.get(key); if (g) return g;       // (the road is the layout's: MAPS.rev)
-  const N = 160, pos = new Float32Array((N + 1) * 6), idx = [];
+  const N = 160, pos = new Float32Array((N + 1) * 6), idx = [], off = laneSd(s.x, s.y) <= 0;
   for (let i = 0; i <= N; i++) {
     const a = i / N * TAU, cx = Math.cos(a), cy = Math.sin(a); let r = 0;
-    for (let d = 16; d <= s.range; d += 16) { if (laneSd(s.x + cx * d, s.y + cy * d) <= 0) break; r = d; }
-    if (r + 16 <= s.range) { let lo = r, hi = r + 16; for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2; if (laneSd(s.x + cx * m, s.y + cy * m) > 0) lo = m; else hi = m; } r = lo; } else r = s.range;
+    if (off) { for (let d = 16; d <= s.range; d += 16) if (laneSd(s.x + cx * d, s.y + cy * d) > 0) r = d; }       // (a turret that stands off the road: as far along this line as there is road in its reach)
+    else for (let d = 16; d <= s.range; d += 16) { if (laneSd(s.x + cx * d, s.y + cy * d) <= 0) break; r = d; }
+    if (off) r = r ? Math.min(s.range, r + 8) : 0; else if (r + 16 <= s.range) { let lo = r, hi = r + 16; for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2; if (laneSd(s.x + cx * m, s.y + cy * m) > 0) lo = m; else hi = m; } r = lo; } else r = s.range;
     const r0 = Math.max(0, r - 18), o = i * 6;
     pos[o] = cx * r0 * S3; pos[o + 2] = cy * r0 * S3; pos[o + 3] = cx * r * S3; pos[o + 5] = cy * r * S3;
     if (i < N) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);

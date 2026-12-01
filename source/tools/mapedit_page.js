@@ -49,12 +49,24 @@ button,select{font:inherit;padding:8px 12px;border:1px solid ${dark ? '#555' : '
   await pg.click('#sfzo'); await pg.click('#sfzo'); await pg.click('#sfzo');
   // a turret along its lane, kept between its neighbours and on the road
   const t2 = M.tur0(2); await dragW(t2[0], t2[1], t2[0] + 600, t2[1] - 5000); s = await st(); let S = JSON.parse(s.S);
-  ok(s.name === 'Blue tower, top lane, inner (the ring is its reach)' && s.vis === '' && S.t[2].s < S.t[0].s - 0.02 && S.t[2].s > 0.2 && Math.abs(S.t[2].o) <= 210.01 && Math.abs(S.t[3].s - (1 - S.t[2].s)) < 1e-9, 'turret 2: ' + JSON.stringify([s.name, S.t[2], S.t[0], S.t[3]]));
+  ok(s.name === 'Blue tower, top lane, inner, reach 540' && s.vis === 'sm bg' && S.t[2].s < S.t[0].s - 0.02 && S.t[2].s > 0.2 && Math.abs(S.t[2].o) <= 210.01 && Math.abs(S.t[3].s - (1 - S.t[2].s)) < 1e-9, 'turret 2: ' + JSON.stringify([s.name, S.t[2], S.t[0], S.t[3]]));
   // a camp, a pit
   const c0 = S.c[0]; await dragW(c0.x, c0.y, c0.x + 250, c0.y + 150); s = await st(); { const m = /c0:(\d+),(\d+)/.exec(s.code), n = /c12:(\d+),(\d+)/.exec(s.code); ok(m && n && Math.abs(m[1] - 2005) < 25 && Math.abs(m[2] - 3606) < 25 && +n[1] === W - m[1] && +n[2] === W - m[2] && s.name === 'Buff camp', 'camp: ' + s.code + ' ' + s.name); }
   // a base by its crystal, turned
-  S = JSON.parse(s.S); const cr = await pg.evaluate(() => cry(0)); await dragW(cr[0], cr[1], cr[0] + 200, cr[1] - 300); await pg.click('#sftr'); s = await st();
-  ok(/k0:\d+,-\d+,15/.test(s.code) && /k1:-\d+,\d+,15/.test(s.code) && s.name === 'Blue base' && s.vis === 'tl tr', 'base: ' + s.code + ' ' + s.vis);
+  // a tower's reach, and a tower taken off its lane
+  { const q = await pg.evaluate(() => tp(2)); await tapW(q[0], q[1]); }
+  await pg.click('#sfbg'); await pg.click('#sfbg'); s = await st(); ok(/r2:600/.test(s.code) && /r3:600/.test(s.code) && s.name === 'Blue tower, top lane, inner, reach 600', 'reach: ' + s.code + ' / ' + s.name);
+  await pg.click('#sfsm'); await pg.click('#sfsm'); await pg.click('#sfsm'); s = await st(); ok(/r2:510/.test(s.code) && /r3:510/.test(s.code), 'reach smaller: ' + s.code);
+  await pg.uncheck('#sfra'); { const t6 = await pg.evaluate(() => tp(6)); await dragW(t6[0], t6[1], 2303, 4072); s = await st(); S = JSON.parse(s.S); const m = /t6:(\d+),(\d+)/.exec(s.code), n = /t7:(\d+),(\d+)/.exec(s.code);
+    ok(m && n && Math.abs(m[1] - 2303) < 25 && Math.abs(m[2] - 4072) < 25 && +n[1] === W - m[1] && +n[2] === W - m[2] && S.t[6].f === 1 && S.t[7].f === 1 && !/Fix/.test(s.msg), 'a tower off its lane: ' + s.code + ' | ' + s.msg);
+    const w = M.WP[2]; await dragW(+m[1], +m[2], w[0], w[1]); s = await st(); ok(/^Fix before applying: .*a tower stands in rock/.test(s.msg) && s.go, 'a tower in a wall: ' + s.msg); await pg.click('#sfun'); s = await st(); ok(!/Fix/.test(s.msg), 'undone: ' + s.msg); }
+  await pg.check('#sfra');
+  // a base as a whole by its fountain, turned; and its crystal alone
+  S = JSON.parse(s.S); const fo = await pg.evaluate(() => spn(0)); await dragW(fo[0], fo[1], fo[0] + 200, fo[1] - 300); await pg.click('#sftr'); s = await st();
+  ok(/k0:\d+,-\d+,15/.test(s.code) && /k1:-\d+,\d+,15/.test(s.code) && s.name === 'Blue base, all of it' && s.vis === 'tl tr', 'base: ' + s.code + ' ' + s.vis);
+  { const cr = await pg.evaluate(() => cry(0)), l0 = await pg.evaluate(() => JSON.stringify(lp('m'))); await dragW(cr[0], cr[1], cr[0] + 150, cr[1] - 100); s = await st(); const m = /x0:(-?\d+),(-?\d+)/.exec(s.code), n = /x1:(-?\d+),(-?\d+)/.exec(s.code);
+    ok(m && n && Math.abs(m[1] - 150) < 25 && Math.abs(+m[2] + 100) < 25 && Math.abs(+n[1] + +m[1]) <= 1 && Math.abs(+n[2] + +m[2]) <= 1 && s.name === 'Blue crystal alone' && s.vis === '' && (await pg.evaluate(() => JSON.stringify(lp('m')))) === l0, 'crystal alone: ' + s.code + ' ' + s.name);
+    const c2 = await pg.evaluate(() => cry(0)); await dragW(c2[0], c2[1], c2[0] + 1500, c2[1] - 1500); const off = await pg.evaluate(() => Math.hypot(S.b[0].cx, S.b[0].cy)); ok(off > 440 && off < 452, 'the crystal stays within 450 of its spot: ' + off); }
   // lane bends: add, drag, delete
   await pg.selectOption('#sfad', 'lm'); s = await st(); ok(/lm:\d+,\d+ \d+,\d+/.test(s.code) && s.name === 'Bend in the middle lane' && s.vis === 'de', 'two bends in the middle lane: ' + s.code + ' / ' + s.name);
   S = JSON.parse(s.S); const bm = S.l.m[0]; await dragW(bm[0], bm[1], bm[0] - 300, bm[1] - 300); s = await st(); S = JSON.parse(s.S); ok(Math.abs(S.l.m[0][0] + S.l.m[1][0] - W) < 1 && Math.abs(S.l.m[0][1] + S.l.m[1][1] - W) < 1 && Math.abs(S.l.m[0][0] - (bm[0] - 300)) < 25, 'bend dragged: ' + JSON.stringify(S.l.m));
