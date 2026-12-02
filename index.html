@@ -301,6 +301,18 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .itw.prio { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); } .itw.prio.rec { box-shadow: inset 0 0 0 1px var(--gold), inset 4px 0 0 var(--gold); }
 .items p.note b { color: var(--text); font-weight: 600; }
 #quick.prio small::before { content: '\2605\00a0'; }
+#quick.shut { animation: none; background: rgba(9,20,25,.88); color: var(--mute); box-shadow: inset 0 0 0 1px var(--line); } #quick.shut .ii { color: var(--mute); } #quick.shut small::before { content: ''; }
+.shopshut { margin: 0 0 10px; padding: 7px 12px 6px; font-weight: 600; font-size: 13.5px; color: var(--text); background: rgba(255,93,93,.14); border-left: 3px solid var(--enemy); }
+/* the Brawl sheet: the three heroes dealt, as cards */
+.bwcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bwc { display: grid; justify-items: center; align-content: start; gap: 5px; min-width: 0; padding: 12px 6px 10px; background: var(--panel2); border: 1px solid var(--line); clip-path: var(--cut); }
+.bwc img { width: min(100%, 104px); aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: #0b1418; border: 2px solid var(--line); }
+.bwc b { font: 600 24px/1 var(--f-display); letter-spacing: .05em; text-transform: uppercase; text-align: center; overflow-wrap: anywhere; } .bwc span { color: var(--mute); font-size: 12.5px; text-align: center; }
+.bwc[aria-pressed="true"] { border-color: var(--gold); background: #2b2a1a; } .bwc[aria-pressed="true"] img { border-color: var(--gold); } .bwc[aria-pressed="true"] b { color: var(--gold); }
+.bwgo .btn { flex: 1 1 150px; min-height: 46px; } .bwgo .btn svg { width: 20px; height: 20px; margin: -3px 6px 0 0; vertical-align: middle; } .bwgo .btn:disabled { opacity: .5; }
+.mpbw { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; } .mpbw .chip:disabled { opacity: .5; }
+.mmore .meta + .btn { margin-top: 12px; }
+#app.h460 .bwc { padding: 7px 4px 6px; gap: 3px; } #app.h460 .bwc img { width: 58px; } #app.h460 .bwc b { font-size: 19px; } #app.h460 .bwgo .btn { min-height: 38px; } #app.h460 .mmore { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; } #app.h460 .mmore .meta + .btn { margin-top: 0; }
 #quick.wait { animation: none; background: rgba(9,20,25,.88); color: var(--text); box-shadow: inset 0 0 0 1px var(--brass); } #quick.wait .ii { opacity: .8; } #quick.wait small { color: var(--gold); opacity: 1; }
 .itw.part > .it .ii { width: 34px; height: 34px; } .itw.part > .it { grid-template-columns: 34px minmax(0, 1fr) auto; } .itw.part > .it b { font-size: 17px; }
 .rc { display: grid; gap: 3px; padding: 0 8px 8px; }
@@ -807,6 +819,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
       <aside class="mside">
         <div class="mpan mload"><h2>Your pick</h2><div id="mLoad"></div></div>
         <div class="mpan mmore"><h2>More ways to play</h2>
+          <button class="btn" id="btnBrawl">Brawl</button><p class="meta">One lane, five a side. You are dealt three heroes and take one.</p>
           <button class="btn" id="btnPractice">Practice</button><p class="meta">The map to yourself, with dummies that cannot die and tools to set your level and gold.</p>
         </div>
         <p class="mlead">Five against five. Three lanes, a jungle and a river between two crystals. Push your lane, take the turrets, shatter theirs.</p>
@@ -850,6 +863,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Chat</dt><dd>In a match with other players the speech bubble under the minimap opens the chat: pick <b>Team</b> or <b>All</b>, then tap a ready-made line or <b>Type…</b> your own (on a keyboard: Enter for the team, Shift+Enter for everyone). <b>Mute</b> hides what the others say.</dd>
             <dt>Friends</dt><dd><b>Friends</b> opens a table that everyone who has this page open can join from their own Friends list. Each player picks a side, a hero and says they are ready; the host starts. All on one side is your team against bots; on both sides is friends against friends; bots fill the empty places. Inside Claude everyone must be signed in and have the page shared with them by name; on the open web anyone with the page can join, and a table has an invite link to send. Your own hero answers the stick at once; skills and attacks land a moment after the press, on every screen at the same time. A pressed skill’s button is ringed until it is done, and the small plate at the top says how long that moment is on your device, in thousandths of a second: it is made of your own connection, so one slow connection at a table is one player’s delay, not everyone’s. On the open web the players’ devices connect straight to each other where their networks allow, which makes for the least delay. The match cannot be paused, and if someone looks away for more than a few seconds a bot plays on for them.</dd>
             <dt>1v1</dt><dd><b>1v1</b> is one hero a side on the middle lane: two turrets, then the crystal, no jungle. Fight a bot of the level and hero you choose, or a friend at a 1v1 table. From the sixth minute the turrets and crystals take more and more damage, so it does not drag on.</dd>
+            <dt>Brawl</dt><dd><b>Brawl</b> is five a side on one lane. You are dealt three heroes and take one (one reroll). Everyone starts at level 4 with 800 gold. The shop is open only inside your base circle, before you step out and each time you fall; once out, the base is shut and there is no recall. Mending runes and Reedskitters by the river give health back.</dd>
             <dt>Level up</dt><dd>Tap the gold + over a skill, or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. The ultimate unlocks at levels 4, 8 and 12.</dd>
             <dt>Watch</dt><dd><b>Watch</b>, then <b>Watch bots play</b>, plays a full five-against-five between bots, with nobody at the controls. Each side has a skill level of its own, chosen above the button (Hard against Easy, say, or both the same), and the pause menu changes either side's level while the match is running. A director follows whatever is most worth seeing: a fight, a team gathering for the Shardlord, a base under attack. Tap a portrait at the top, or a hero on the battlefield or the plate at the bottom (it steps to the next hero), to follow someone yourself; drag the battlefield or press the minimap to look around freely; <b>Auto</b> hands the view back to the director. The plate shows the hero's health, mana, items, score and what that bot is doing right now, and the two lines under the minimap say what each team has called. The speed button runs the match at 1, 2 or 4 times. On a keyboard: <kbd>Space</kbd> pauses, <kbd>A</kbd> is Auto, <kbd>1</kbd> to <kbd>5</kbd> follow the blue heroes and <kbd>6</kbd> to <kbd>0</kbd> the red, the arrow keys move the view, <kbd>+</kbd> and <kbd>&minus;</kbd> change the speed.</dd>
             <dt>Replays</dt><dd>Every match you play is recorded. When it ends, <b>Watch replay</b> on the result screen plays it again, and the <b>Watch</b> button on the menu lists your last six matches (kept on this device only). A replay is the match itself happening again, so you can watch it from anywhere: the view starts on your own hero, a tap on a portrait or a hero follows someone else, <b>Auto</b> hands it to the director, and both teams are in sight the whole time, with what each of them called under the minimap. The bar at the bottom shows where you are: your kills and deaths are the tall marks, the other kills the short ones, turrets the squares and the great beasts the diamonds. Tap a mark to go to a few seconds before it, drag along the bar to go anywhere, or use the 15 second buttons (pressed several times in a row, the jumps add up); the speed button goes up to 8 times, and the button between the two pauses the match while you look around. Going back half a minute or so is immediate. A long jump, either way, has to run the match to that moment, so it takes a few seconds, with a plate showing how far it has got. On a keyboard: <kbd>Space</kbd> or <kbd>K</kbd> pauses, <kbd>J</kbd> and <kbd>L</kbd> jump back and forward, <kbd>Home</kbd> goes to the start. A new version of the game cannot play recordings made by an older one.</dd>
@@ -878,7 +892,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     </div>
   </div>
 
-  <div id="shop" class="modal" hidden><div class="sheet"><header><h2>Armory</h2><span id="shopGold" style="font:600 26px var(--f-display);color:var(--gold)"></span><button class="x" data-close="shop" aria-label="Close"></button></header><div class="body"><div class="inv" id="inv"></div><div class="chips" id="cats"></div><div class="items" id="items"></div></div></div></div>
+  <div id="shop" class="modal" hidden><div class="sheet"><header><h2>Armory</h2><span id="shopGold" style="font:600 26px var(--f-display);color:var(--gold)"></span><button class="x" data-close="shop" aria-label="Close"></button></header><div class="body"><p class="shopshut" id="shopShut" hidden>The shop is shut out here. It opens again when you fall and come back.</p><div class="inv" id="inv"></div><div class="chips" id="cats"></div><div class="items" id="items"></div></div></div></div>
   <div id="prac" class="modal" hidden><div class="sheet" style="width:min(100%,680px)"><header><h2>Practice tools</h2><button class="x" data-close="prac" aria-label="Close"></button></header><div class="body pgs">
     <section><h3>Hero</h3><div class="pheroes" id="pHeroes"></div></section>
     <section><h3>Level</h3><div class="row"><button class="chip plain sq" id="pLvDn" aria-label="Level down">&minus;</button><b class="pnum" id="pLv">15</b><button class="chip plain sq" id="pLvUp" aria-label="Level up">+</button><button class="chip plain" data-lv="1">Level 1</button><button class="chip plain" data-lv="4">4</button><button class="chip plain" data-lv="8">8</button><button class="chip plain" data-lv="15">Max 15</button><button class="chip plain" id="pSkReset">Place skill points myself</button></div></section>
@@ -906,6 +920,12 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <div><p class="eyebrow">Bot level</p><div class="chips" id="duelLv"></div></div>
     <p class="meta">One hero each on the middle lane and nothing else: two turrets a side and the crystal behind them. No side lanes, no jungle camps, no great beasts. From the sixth minute on the turrets and crystals take more and more damage, so a duel does not drag on.</p>
   </div></div></div>
+  <div id="brawl" class="modal" hidden><div class="sheet" style="width:min(100%,720px)"><header><h2>Brawl</h2><button class="x" data-close="brawl" aria-label="Close"></button></header><div class="body stack">
+    <div><p class="eyebrow">Your three heroes: take one</p><div class="bwcards" id="bwCards"></div></div>
+    <div class="row bwgo"><button class="btn" id="bwRoll">Reroll all three</button><button class="btn go" id="bwGo">Fight</button><button class="btn" id="bwFriend">With friends</button></div>
+    <div><p class="eyebrow">Bot level</p><div class="chips" id="bwLv"></div></div>
+    <p class="meta">One lane, five a side, two turrets and the crystal. Everyone starts at level 4 with 800 gold, and gold and experience come faster. The shop is open only inside your base circle: before you step out, and again each time you fall. Once you are out the base is shut: no recall, no fountain. By the river in the middle, a Reedskitter gives a little health and mana when it falls, and a mending rune heals everyone of your side near it a moment after one of you steps on it. A hero that has lived long leaves a heartshard where it falls: pick it up.</p>
+  </div></div></div>
   <div id="reps" class="modal" hidden><div class="sheet" style="width:min(100%,720px)"><header><h2>Watch</h2><button class="x" data-close="reps" aria-label="Close"></button></header><div class="body stack">
     <div class="row repbots"><div><p class="eyebrow">Bots</p><div class="wdr" id="wdSheet"></div><p class="meta" id="repBots"></p></div><button class="btn" id="btnWatchBots">Watch bots play</button></div>
     <div><p class="eyebrow">Your matches</p><div id="repList"></div><p class="meta" id="repNote"></p></div>
@@ -916,7 +936,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = 'e631d31b';
+const SIM_ID = 'b27c39e2';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -3258,10 +3278,32 @@ const MAP_DAY = 'SFM1;t6:3078,3873;r6:450;t7:3834,3039;r7:450;g4:966,1398,124;g7
    runs; the page built for the tests names the classic one). Outside a page, where a tool or a test runs the rules alone, it is the
    classic layout unless the environment names another: what the tests know of the map stays true whatever the layout of the day. */
 const MAP_NOW = typeof SF_MAP === 'string' ? SF_MAP : typeof document !== 'undefined' ? MAP_DAY : typeof process !== 'undefined' && process.env && typeof process.env.SF_MAP === 'string' ? process.env.SF_MAP : '';
-const MAPS = { key: '', rev: 0, remade: false, bad: 0, w0: null,
+const MAPS = { key: '', rev: 0, remade: false, brawl: false, bad: 0, w0: null,
   base: { bushes: MAP.bushes.map(b => [b.x, b.y, b.r]), camps: MAP.camps.map(c => [c.x, c.y]), turrets: MAP.turrets.map(t => [t.x, t.y]), crystal: MAP.crystal.map(c => [c.x, c.y]), spawn: MAP.spawn.map(c => [c.x, c.y]),
     circles: MAP.circles.map(c => [c.x, c.y]), lanes: { top: MAP.lanes.top.map(p => [p[0], p[1]]), mid: MAP.lanes.mid.map(p => [p[0], p[1]]), bot: MAP.lanes.bot.map(p => [p[0], p[1]]) }, turtle: [MAP.turtle.x, MAP.turtle.y], lord: [MAP.lord.x, MAP.lord.y],
     campCircle: MAP.camps.map(c => MAP.circles.findIndex(q => q.kind === 'camp' && q.x === c.x && q.y === c.y)), sdg: sdg.slice(), fine: fine.slice(), nav: nav.slice() } };
+MAPS.arr = { corridors: MAP.corridors, circles: MAP.circles, camps: MAP.camps, turrets: MAP.turrets };       // the classic layout's own lists (a brawl's ground has others: mapBrawl)
+/* The ground a brawl is played on: one lane. It is laid out along the middle lane, in steps along it (s, from the middle of the map
+   toward the red base) and across it (w): the two bases stand 700 nearer the middle than the classic ones, a turret a side stands
+   900 from the middle and another 2,000; about the middle the woods open into a pocket 2,000 long and nearly as wide, with a short
+   river across it, a Reedskitter at each end of the river and a mending rune behind each; four blocks of rock stand in the pocket
+   and a clump of grass grows behind each. The pocket is the rim the ground is made inside of (mapField); the lane and the bases are
+   ground as they always are. It looks the same turned half round. */
+const MAP_BRAWL = 'BRAWL';
+function mapBrawl() {
+  const M = MAP, B = MAPS.base, c = W / 2, R2 = 0.7071067811865476, at = (s, w) => [c + (s + w) * R2, c + (w - s) * R2], D = 495;
+  for (let i = 0; i < 2; i++) { const k = i ? -D : D; for (const [q, b] of [[M.crystal[i], B.crystal[i]], [M.spawn[i], B.spawn[i]]]) { q.x = b[0] + k; q.y = b[1] - k; } }
+  const L = M.lanes.mid; L.length = 0; L.push([M.crystal[BLUE].x, M.crystal[BLUE].y], [M.crystal[RED].x, M.crystal[RED].y]);
+  M.corridors = [{ pts: L, w: 620, kind: 'lane' }, { pts: [at(0, -760), at(0, 760)], w: 520, kind: 'river' }];
+  M.circles = [0, 1].map(i => ({ x: B.circles[i][0] + (i ? -D : D), y: B.circles[i][1] - (i ? -D : D), r: 810, kind: 'base', team: i }));
+  M.camps = [600, -600].map(w => { const p = at(0, w); return { x: p[0], y: p[1], type: 'skitter', side: NEUTRAL }; });
+  M.turrets = []; for (const [tier, s] of [[1, 900], [3, 2000]]) for (const team of [BLUE, RED]) { const p = at(team === BLUE ? -s : s, 0); M.turrets.push({ x: p[0], y: p[1], team, lane: 'mid', tier, range: 0 }); }
+  M.bushes = [[-520, 880], [520, -880], [520, 880], [-520, -880]].map(q => { const p = at(q[0], q[1]); return { x: p[0], y: p[1], r: 118 }; });
+  M.runes = [890, -890].map(w => { const p = at(0, w); return { x: p[0], y: p[1] }; });
+  const rim = [[-1000, -320], [-600, -980], [600, -980], [1000, -320], [1000, 320], [600, 980], [-600, 980], [-1000, 320]].map(q => at(q[0], q[1])), walls = [];
+  for (const [s, w] of [[-500, 640], [500, 640], [500, -640], [-500, -640]]) walls.push([[s - 150, w - 130], [s + 150, w - 130], [s + 150, w + 130], [s - 150, w + 130]].map(q => at(q[0], q[1])));
+  mapField(rim, walls, []); navBuild(); M.walls = walls; M.holes = []; MAPS.remade = true; MAPS.brawl = true;
+}
 const MAP_SIN = [0, 0.25881904510252074, 0.5, 0.7071067811865476, 0.8660254037844386, 0.9659258262890683, 1];
 function mapSin(k) { k = ((k % 24) + 24) % 24; const q = k % 12, v = MAP_SIN[q <= 6 ? q : 12 - q]; return k < 12 ? v : -v; }       // the sine of k fifteen-degree steps, the same number on every machine
 function mapCos(k) { return mapSin(k + 6); }
@@ -3403,6 +3445,7 @@ function mapEdit(edits) {       // the classic layout stands; these are its chan
 function mapSet(edits) {
   edits = edits ? String(edits) : ''; if (edits === MAPS.key) return edits;
   const M = MAP, B = MAPS.base;
+  { const A = MAPS.arr; M.corridors = A.corridors; M.circles = A.circles; M.camps = A.camps; M.turrets = A.turrets; M.runes = null; MAPS.brawl = false; }       // (a brawl's ground had lists of its own)
   M.bushes = B.bushes.map(b => ({ x: b[0], y: b[1], r: b[2] })); M.walls = M.holes = null;
   M.camps.forEach((c, i) => { c.x = B.camps[i][0]; c.y = B.camps[i][1]; }); M.turrets.forEach((c, i) => { c.x = B.turrets[i][0]; c.y = B.turrets[i][1]; c.range = 0; });
   M.crystal.forEach((c, i) => { c.x = B.crystal[i][0]; c.y = B.crystal[i][1]; }); M.spawn.forEach((c, i) => { c.x = B.spawn[i][0]; c.y = B.spawn[i][1]; }); M.circles.forEach((c, i) => { c.x = B.circles[i][0]; c.y = B.circles[i][1]; });
@@ -3410,7 +3453,7 @@ function mapSet(edits) {
   M.turtle.x = B.turtle[0]; M.turtle.y = B.turtle[1]; M.lord.x = B.lord[0]; M.lord.y = B.lord[1];
   if (MAPS.remade) { sdg.set(B.sdg); fine.set(B.fine); nav.set(B.nav); }
   MAPS.remade = false; MAPS.bad = 0;
-  if (edits) mapEdit(edits);
+  if (edits === MAP_BRAWL) mapBrawl(); else if (edits) mapEdit(edits);
   for (const n of LANE_NAMES) { LANE_PATH[BLUE][n] = makePath(M.lanes[n]); LANE_PATH[RED][n] = makePath(M.lanes[n].slice().reverse()); }
   MAPS.key = edits; MAPS.rev++; return edits;
 }
@@ -3452,8 +3495,8 @@ const xpNeed = lv => 150 + 42 * (lv - 1);
    machine (which hero the screen follows: nothing in the sim depends on it). opts.det: sines and cosines that are the same on every
    machine (see mathSet); a networked match always has it. */
 function newGame(opts) {
-  const duel = opts.mode === 'duel'; mathSet(!!opts.det);
-  const map = mapSet(opts.map != null ? opts.map : (opts.kit || KIT_V) >= 36 ? MAP_NOW : '');       // the ground it is played on: the layout it names, else the layout of the day (for a match of before kit 36: the classic one)
+  const brawl = opts.mode === 'brawl', duel = opts.mode === 'duel', one = duel || brawl; mathSet(!!opts.det);       // (one: one lane)
+  const map = mapSet(brawl ? MAP_BRAWL : opts.map != null ? opts.map : (opts.kit || KIT_V) >= 36 ? MAP_NOW : '');       // the ground it is played on: the layout it names, else the layout of the day (for a match of before kit 36: the classic one)
   G = {
     seed: (opts.seed || 1) >>> 0, seed0: (opts.seed || 1) >>> 0, t: 0, uid: 0, fxOn: opts.fx !== false,
     units: [], heroes: [], turrets: [], crystals: [], projs: [], areas: [], camps: [], cx: null,
@@ -3466,18 +3509,18 @@ function newGame(opts) {
     laneFront: [{}, {}], epic: { turtle: null, lord: null, turtleT: 120, lordT: 480, turtleDone: false },
     alert: [null, null], plateOff: false, plateWarn: false, orgOv: opts.org || null,       // orgOv: [blue, red] team-play levels forced on the bots (tests)
     dull: opts.dull == null ? -1 : opts.dull, aiOff: opts.aiOff | 0,       // (tests) dull: the side whose bots play as they did before kit 34; aiOff: which of the things they have learnt since are left out (the bits of smart)
-    kit: opts.kit || KIT_V, map, det: !!opts.det, duel, lanes: duel ? DUEL_LANES : LANE_NAMES, lanesM: duel ? DUEL_LANES : LANES_M, humans: null, net: null, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
+    kit: opts.kit || KIT_V, map, det: !!opts.det, duel, brawl, runes: [], glyphs: [], lanes: one ? DUEL_LANES : LANE_NAMES, lanesM: one ? DUEL_LANES : LANES_M, humans: null, net: null, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
     /* practice: the player alone on the map, no waves unless asked for, crystals sealed. free: no cooldowns, mana never runs out.
        sum/n/t0/last: damage the player has dealt to heroes in the current burst (a burst ends after 3 quiet seconds) */
     practice: opts.practice ? { free: false, waves: false, sum: 0, n: 0, t0: 0, last: -9 } : null,
   };
   if (G.practice) G.waveT = 1e9;
-  if (duel) { G.epic.turtleDone = true; G.epic.lordT = 1e12; }       // no great beasts in a duel
+  if (one) { G.epic.turtleDone = true; G.epic.lordT = 1e12; }       // no great beasts in a duel, nor in a brawl
   // structures
   for (const t of MAP.turrets) {
     if (duel && (t.lane !== 'mid' || t.tier === 2)) continue;       // a duel: the middle lane's outer and inner turrets only
     const s = newUnit('turret', t.team, t.x, t.y, { r: 62, maxHp: TURRET_HP[t.tier], armor: 45, mr: 45, ad: TURRET_AD[t.tier], range: t.range || TURRET_RANGE, asp: 1.0, lane: t.lane, tier: t.tier, ramp: 0, tgt: null });
-    s.hp = s.maxHp; s.plate = t.tier === 1 ? PLATES * PLATE_HP : 0; G.turrets.push(s);
+    s.hp = s.maxHp; s.plate = t.tier === 1 && !brawl ? PLATES * PLATE_HP : 0; G.turrets.push(s);
   }
   for (const team of [BLUE, RED]) {
     const c = newUnit('crystal', team, MAP.crystal[team].x, MAP.crystal[team].y, { r: 105, maxHp: CRYSTAL_HP, armor: 50, mr: 50, ad: CRYSTAL_AD, range: CRYSTAL_RANGE, asp: 1.0, ramp: 0, tgt: null });
@@ -3499,20 +3542,20 @@ function newGame(opts) {
   const humans = opts.humans || null; if (humans) G.humans = humans.map(() => null);
   for (const team of [BLUE, RED]) {
     const taken = {}, roster = [];
-    const left = opts.practice ? [] : duel ? ['mid'] : need.slice(), cap = left.length;
+    const left = opts.practice ? [] : duel ? ['mid'] : brawl ? ['mid', 'mid', 'mid', 'mid', 'mid'] : need.slice(), cap = left.length;       // (a brawl: five places, all of them the one lane)
     if (humans) humans.forEach((p, seat) => {       // each takes the place it asked for; one that asked for none, the place its hero is made for, or the first that is free
       if (p.team !== team || roster.length >= cap || taken[p.hero]) return;
-      const def = HEROES[p.hero], ri = roleOf(def, p.role), asked = !duel && need.includes(p.pos) ? p.pos : null, want = duel ? 'mid' : posOf(def, ri), pos = asked || (left.includes(want) ? want : left[0]); taken[def.key] = 1;
+      const def = HEROES[p.hero], ri = roleOf(def, p.role), asked = !one && need.includes(p.pos) ? p.pos : null, want = one ? 'mid' : posOf(def, ri), pos = asked || (left.includes(want) ? want : left[0]); taken[def.key] = 1;
       roster.push({ key: def.key, pos, seat, spell: p.spell, skin: p.skin | 0, role: ri, name: typeof p.name === 'string' && p.name ? p.name.slice(0, 14) : '' }); if (left.includes(pos)) left.splice(left.indexOf(pos), 1);
     });
     else if (team === BLUE && opts.player) {
-      const def = HEROES[opts.player.hero], ri = roleOf(def, opts.player.role), pos = duel ? 'mid' : need.includes(opts.player.pos) ? opts.player.pos : posOf(def, ri); taken[def.key] = 1;
+      const def = HEROES[opts.player.hero], ri = roleOf(def, opts.player.role), pos = one ? 'mid' : need.includes(opts.player.pos) ? opts.player.pos : posOf(def, ri); taken[def.key] = 1;
       roster.push({ key: def.key, pos, player: true, spell: opts.player.spell, role: ri });
       left.splice(left.indexOf(pos), 1);
     }
     if (opts.force && opts.force.team === team) { const def = HEROES[opts.force.key], ri = roleOf(def, opts.force.role), pos = posOf(def, ri); if (left.includes(pos)) { taken[def.key] = 1; roster.push({ key: def.key, pos, role: ri }); left.splice(left.indexOf(pos), 1); } }       // tests: put a given hero on a given side
     while (left.length > Math.max(0, cap - roster.length)) left.splice(left.indexOf(POS_SPARE.find(q => left.includes(q))), 1);       // (two players in one place: fewer bots than places)
-    if (duel) { for (const pos of left) { const pick = opts.foe && team === RED && HEROES[opts.foe.hero] ? opts.foe.hero : null, pool = keys.filter(k => !taken[k]), key = pick || pool[(rnd() * pool.length) | 0]; taken[key] = 1; roster.push({ key, pos, role: pick ? roleOf(HEROES[key], opts.foe.role) : 0 }); } }       // a duel: any hero will do for the other side (or the one asked for)
+    if (one) { for (const pos of left) { const pick = duel && opts.foe && team === RED && HEROES[opts.foe.hero] ? opts.foe.hero : null, pool = keys.filter(k => !taken[k]), key = pick || pool[(rnd() * pool.length) | 0]; taken[key] = 1; roster.push({ key, pos, role: pick ? roleOf(HEROES[key], opts.foe.role) : 0 }); } }       // a duel: any hero will do for the other side (or the one asked for)
     else for (const pos of left) {
       const pool = keys.filter(k => !taken[k] && (fits[pos].includes(HEROES[k].cls) || roleAt(k, pos) >= 0));
       const key = pool[(rnd() * pool.length) | 0] || keys.find(k => !taken[k]);
@@ -3528,15 +3571,16 @@ function newGame(opts) {
       if (r.player) { h.isPlayer = true; h.inp = G.input; h.spell = r.spell || h.def.spell; G.player = h; }
       else if (r.seat != null) { h.isPlayer = true; h.inp = newInput(); h.seat = r.seat; if (r.name) h.name = r.name; h.spell = SPELLS[r.spell] ? r.spell : h.def.spell; h.botDiff = d; G.humans[r.seat] = h; }       // (botDiff: how the bot plays that takes this hero over if its player goes)
       else {
-        h.spell = r.pos === 'jungle' ? 'retribution' : h.def.spell; if (duel && h.spell === 'retribution') h.spell = 'execute';       // (nothing to smite in a duel)
+        h.spell = r.pos === 'jungle' ? 'retribution' : h.def.spell; if (one && h.spell === 'retribution') h.spell = 'execute';       // (nothing to smite in a duel)
         aiInit(h, r.pos, d);
       }
       h.retri = h.spell === 'retribution';
     });
   }
+  if (brawl) { for (const h of G.heroes) { pracLevel(h, BRAWL.level, !!h.ai); h.gold = h.goldEarned = BRAWL.gold; } G.runes = MAP.runes.map(r => ({ x: r.x, y: r.y, upT: BRAWL.rune0, armT: 0, team: -1 })); }       // a brawl: everybody begins at this level, with this much gold
   if (humans) { G.player = opts.me != null && G.humans[opts.me] ? G.humans[opts.me] : null; G.net = { me: opts.me == null ? -1 : opts.me, turn: 0, out: [], hold: {}, gone: false }; }
   // jungle camps
-  if (!duel) MAP.camps.forEach((c, i) => G.camps.push({ id: i, x: c.x, y: c.y, type: c.type, side: c.side, units: [], respT: c.type === 'small' ? 25 : 30 }));
+  if (!duel) MAP.camps.forEach((c, i) => G.camps.push({ id: i, x: c.x, y: c.y, type: c.type, side: c.side, units: [], respT: brawl ? 20 : c.type === 'small' ? 25 : 30 }));
   if (typeof aiCost === 'function') { aiCost(BLUE); aiCost(RED); }       // the bots' map of ground to stay off, made now and not in the middle of a fight
   if (opts.rec && G.player && !G.practice) G.rec = recNew(opts);
   return G;
@@ -3637,6 +3681,7 @@ function itemPrice(h, key) { return recipeUse(h, key).price; }
 function missingParts(h, key) { const it = ITEMS[key], have = h.items.slice(), out = []; for (const c of it.from || []) { const i = have.indexOf(c); if (i >= 0) have.splice(i, 1); else out.push(c); } return out; }
 function canBuy(h, key) {
   const it = ITEMS[key]; if (!it) return false;
+  if (G.brawl && h.out) return false;       // a brawl: the shop is open only in the circle a hero comes to life in
   const u = recipeUse(h, key);
   if (h.gold < u.price || h.items.length - u.used.length >= 6) return false;
   if (!it.part && G.kit < 24 && h.items.includes(key)) return false;       // (before kit 24: one of each complete item. Since then a second of the same may be bought, and a third: what of it counts again is recalcItems's business. Parts could always repeat.)
@@ -3657,7 +3702,7 @@ function nextStep(h) {
   for (const c of miss) if (canBuy(h, c) && (!best || ITEMS[c].cost > ITEMS[best].cost)) best = c;
   return best;
 }
-function sellItem(h, slot) { const k = h.items[slot]; if (!k) return false; h.gold += Math.round(ITEMS[k].cost * 0.6); h.items.splice(slot, 1); recalcItems(h); recalc(h); return true; }
+function sellItem(h, slot) { const k = h.items[slot]; if (!k || (G.brawl && h.out)) return false; h.gold += Math.round(ITEMS[k].cost * 0.6); h.items.splice(slot, 1); recalcItems(h); recalc(h); return true; }
 function nextBuild(h) { for (const k of (h.ai && h.ai.build) || h.bld || h.def.build) if (!h.items.includes(k)) return k; return null; }       // a bot's build answers the other side (aiBuild)
 function giveGold(h, n) { h.gold += n; h.goldEarned += n; }
 function giveXp(h, n) {
@@ -3868,7 +3913,7 @@ function dmg(src, tgt, amt, type, f) {
       if (src.has.ruinblade && !structure && tgt.hp < tgt.maxHp * RUIN_AT) { const rb = hasBuff(src, 'ruin'); if (!rb) { if (f.basic && type === 'phys') a *= 1 + RUIN_K; fx('ruin', src.x, src.y, { id: src.id }); } addBuff(src, { k: 'ruin', t: RUIN_T, adP: RUIN_K }); }       // Blade of Ruin (the blow that wakes it is already the stronger for it, if it is a basic attack)
     }
   }
-  if (G.duel && structure) a *= duelRush();
+  if ((G.duel || G.brawl) && structure) a *= duelRush();
   if (tgt.med && type !== 'true') a *= 1 - (src && (src.kind === 'turret' || src.kind === 'crystal') ? AN_DR_T : AN_DR);       // Odile on her knees (Anneal)
   let left = a;
   if (tgt.shields.length) {
@@ -3965,7 +4010,8 @@ function kill(u, src) {
 }
 function heroDeath(u, kh, src) {
   const vs = u.streak; u.deaths++; u.streak = 0; u.multi = 0; u.locked = false; u.reviveT = 0;
-  u.respawnT = G.practice ? 3 : 4 + u.level * 1.6 + Math.min(G.t / 60, 20) * 0.7;
+  u.respawnT = G.practice ? 3 : G.brawl ? 5 + u.level * 0.9 + Math.min(G.t / 60, 15) : 4 + u.level * 1.6 + Math.min(G.t / 60, 20) * 0.7;
+  if (G.brawl) { if (G.t - (u.bornT || 0) >= BRAWL.glyphLife) { G.glyphs.push({ x: u.x, y: u.y, from: G.t + BRAWL.glyphWait, until: G.t + BRAWL.glyphT }); fx('ring', u.x, u.y, { c: '#ff9fc0', r: 90 }); } u.out = false; }       // it had lived long: a heartshard where it fell. And the shop is open to it again
   const hadBuffs = ['azure', 'crimson'].filter(k => hasBuff(u, k));
   if (u.snipe) snipeEnd(u, true); if (u.camo) u.camo = false;
   if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
@@ -4000,7 +4046,7 @@ function grantJungleBuff(h, type) {
 function monsterDeath(u, kh) {
   const d = MONSTER[u.mtype], sc = 1 + Math.min(G.t / 60, 25) * 0.025;
   fx('poof', u.x, u.y, { c: '#c9d6c0', big: u.r > 40 });
-  if (u.camp) { const c = u.camp; c.units = c.units.filter(m => m !== u); if (!c.units.length) c.respT = c.type === 'small' ? 70 : c.type === 'skitter' ? 75 : 90; }
+  if (u.camp) { const c = u.camp; c.units = c.units.filter(m => m !== u); if (!c.units.length) c.respT = c.type === 'small' ? 70 : c.type === 'skitter' ? (G.brawl ? 45 : 75) : 90; }
   if (!kh) return;
   if (u.mtype === 'turtle' || u.mtype === 'lord') {
     const T = kh.team, big = u.mtype === 'lord';
@@ -4020,7 +4066,7 @@ function monsterDeath(u, kh) {
 /* A duel does not drag on: from its sixth minute the turrets and crystals take more and more damage (twice as much at nine minutes,
    three times at twelve, five times at the most), on both sides alike. */
 const DUEL_RUSH_T = 360, DUEL_RUSH_K = 1 / 180, DUEL_RUSH_MAX = 4;
-function duelRush() { const t = G.t - DUEL_RUSH_T; return t <= 0 ? 1 : 1 + Math.min(t * DUEL_RUSH_K, DUEL_RUSH_MAX); }
+function duelRush() { const t = G.t - (G.brawl ? BRAWL.rushT : DUEL_RUSH_T); return t <= 0 ? 1 : 1 + Math.min(t * (G.brawl ? BRAWL.rushK : DUEL_RUSH_K), DUEL_RUSH_MAX); }
 function updateStructureLocks() {
   for (const team of [BLUE, RED]) {
     let open = false;
@@ -4726,7 +4772,7 @@ function tickMonster(m, dt) {
 const MOOD_GAP = 1;
 function canMood(h) { const ps = h.def.passive; return !!(ps && ps.toggle) && G.kit >= 22 && !h.dead && !(h.reviveT > 0) && !G.over && !(G.t < (h.moodT || 0)); }
 function toggleMood(h) { if (!canMood(h)) return false; h.sting = !h.sting; h.moodT = G.t + MOOD_GAP; fx('mood', h.x, h.y, { id: h.id, m: h.sting ? 1 : 0 }); return true; }
-function startRecall(h) { if (h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.dash || h.leap || h.gw) return false; if (h.med) anEnd(h); h.recallT = 6; h.atkTarget = null; h.windT = 0; fx('recall', h.x, h.y, { id: h.id }); return true; }
+function startRecall(h) { if (G.brawl || h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.dash || h.leap || h.gw) return false; if (h.med) anEnd(h); h.recallT = 6; h.atkTarget = null; h.windT = 0; fx('recall', h.x, h.y, { id: h.id }); return true; }
 /* the second cast skill i is waiting for, if any: within its window, after whatever had to land first, and not while a refreshed
    skill is to be thrown again before its follow-up (more) */
 function recastOf(h, i) { const r = h.re[i]; return r && r.until > G.t && !(r.ready > G.t) && !(r.more && h.cds[i] <= 0 && h.mp >= skillCost(skDef(h, i), h.sk[i])) ? r : null; }
@@ -4891,7 +4937,7 @@ function tickHero(h, dt) {
   if (h.dead) {
     h.respawnT -= dt;
     if (h.ai) aiDead(h);
-    if (h.respawnT <= 0) { const sp = G.practice && h.isPlayer ? pracSpot() : MAP.spawn[h.team]; h.dead = false; h.x = sp.x + (rnd() - .5) * 120; h.y = sp.y + (rnd() - .5) * 120; recalc(h); h.hp = h.maxHp; h.mp = h.maxMp; h.vis = [true, true]; h.lastDmgT = -99; if (h.ai) { h.ai.path = null; h.ai.mode = 'lane'; } fx('ring', h.x, h.y, { c: '#fff', r: 120 }); }
+    if (h.respawnT <= 0) { const sp = G.practice && h.isPlayer ? pracSpot() : MAP.spawn[h.team]; h.dead = false; h.bornT = G.t; h.x = sp.x + (rnd() - .5) * 120; h.y = sp.y + (rnd() - .5) * 120; recalc(h); h.hp = h.maxHp; h.mp = h.maxMp; h.vis = [true, true]; h.lastDmgT = -99; if (h.ai) { h.ai.path = null; h.ai.mode = 'lane'; } fx('ring', h.x, h.y, { c: '#fff', r: 120 }); }
     return;
   }
   recalc(h);
@@ -4917,7 +4963,7 @@ function tickHero(h, dt) {
   const ooc = G.t - h.lastCombatT > 5 ? 2.2 : 1;
   { let rg = h.hpRegen * ooc + (h.has.titan && ooc > 1 ? h.maxHp * 0.015 : 0); if (hasBuff(h, 'wither')) rg *= WITHER_K; h.hp = Math.min(h.maxHp, h.hp + rg * dt); }       // (withered: what he mends by himself too)
   h.mp = Math.min(h.maxMp, h.mp + h.mpRegen * ooc * dt);
-  if (dsp < 430) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.16 * dt); h.mp = Math.min(h.maxMp, h.mp + h.maxMp * 0.16 * dt); }
+  if (dsp < 430 && !(G.brawl && h.out)) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.16 * dt); h.mp = Math.min(h.maxMp, h.mp + h.maxMp * 0.16 * dt); }
   const es = MAP.spawn[1 - h.team];
   if (hyp(h.x - es.x, h.y - es.y) < 520) { h.fountT = (h.fountT || 0) + dt; if (h.fountT > 0.25) { h.fountT = 0; dmg(G.crystals[1 - h.team], h, h.maxHp * 0.06, 'true', {}); if (h.dead) return; } }
   // forced movement
@@ -5082,16 +5128,59 @@ function separate() {
 function nudge(u, dx, dy) { if (u.disp) return; if (wallSlide(u.x, u.y, dx, dy, 0)) { u.x = _wx; u.y = _wy; } }
 
 /* ---------------- main step ---------------- */
+/* ---------------- Brawl ----------------
+   One lane, five a side (newGame, opts.mode 'brawl'; the ground: mapBrawl). What is its own:
+   - level and gold to begin with, and gold and experience that come in by themselves faster than elsewhere (gold1, xp1: a second);
+   - h.out: has this hero left the circle it came to life in? Until it has, and while it is dead, the shop is open to it (canBuy,
+     sellItem); once it has, the shop is shut and the circle is too (brawlWall: the base is shut behind whoever leaves it, and
+     nobody of the other side gets near it at all). There is no going home (startRecall) and no fountain to stand in;
+   - G.runes: a mending rune is up from upT. A hero that steps on it arms it for their side (armT); when that moment comes
+     everybody of that side within reach of it is mended, and the rune is down for a while;
+   - G.glyphs: a hero that had been alive for glyphLife seconds leaves a heartshard where it falls. From a moment after, the first
+     hero to touch it, of either side, is mended a little; left alone it is gone after glyphT seconds;
+   - a brawl does not drag on either: from rushT the turrets and crystals weaken as a duel's do (duelRush). */
+const BRAWL = { level: 4, gold: 800, gold1: 8, xp1: 6, rushT: 420, rushK: 1 / 120, out: 500, wall: 480, keep: 545, rune0: 30, runeT: 45, runeWait: 1.2, runeR: 85, runeHeal: 0.25, runeMp: 0.15, runeReach: 520, glyphLife: 100, glyphT: 25, glyphWait: 1, glyphR: 75, glyphHeal: 0.12 };
+function brawlMend(h, hp, mp) { heal(null, h, h.maxHp * hp); if (!h.def.energy) { const m = Math.min(h.maxMp - h.mp, h.maxMp * mp); if (m > 0.5) { h.mp += m; fx('mana', h.x, h.y, { v: m, tgt: h.id }); } } }
+function brawlTick(dt) {
+  if (G.t > 10) { G.xpAcc = (G.xpAcc || 0) + BRAWL.xp1 * dt; if (G.xpAcc >= 1) { const n = Math.floor(G.xpAcc); G.xpAcc -= n; for (const h of G.heroes) giveXp(h, n); } }
+  for (const r of G.runes) {
+    if (G.t < r.upT) continue;
+    if (!r.armT) { for (const h of G.heroes) if (!h.dead && h.away !== true && !h.gw && hyp(h.x - r.x, h.y - r.y) <= BRAWL.runeR + h.r) { r.armT = G.t + BRAWL.runeWait; r.team = h.team; fx('ring', r.x, r.y, { c: '#7dffb0', r: 160 }); break; } continue; }
+    if (G.t < r.armT) continue;
+    for (const h of G.heroes) if (h.team === r.team && !h.dead && hyp(h.x - r.x, h.y - r.y) <= BRAWL.runeReach) { brawlMend(h, BRAWL.runeHeal, BRAWL.runeMp); fx('ring', h.x, h.y, { c: '#7dffb0', r: 110 }); }
+    fx('ring', r.x, r.y, { c: '#7dffb0', r: BRAWL.runeReach }); sfx('level', r.x, r.y); r.upT = G.t + BRAWL.runeT; r.armT = 0; r.team = -1;
+  }
+  for (let i = G.glyphs.length - 1; i >= 0; i--) {
+    const g = G.glyphs[i]; let got = null;
+    if (G.t < g.until) { if (G.t >= g.from) for (const h of G.heroes) if (!h.dead && h.away !== true && !h.gw && hyp(h.x - g.x, h.y - g.y) <= BRAWL.glyphR + h.r) { got = h; break; } if (!got) continue; brawlMend(got, BRAWL.glyphHeal, BRAWL.glyphHeal); fx('ring', g.x, g.y, { c: '#ff9fc0', r: 120 }); }
+    G.glyphs.splice(i, 1);
+  }
+}
+function brawlWall() {       // the bases are shut: at the end of every step whoever may not be inside a circle is outside it, wherever the step took them
+  for (const h of G.heroes) {
+    if (h.dead) continue;
+    for (let T = 0; T < 2; T++) {
+      const sp = MAP.spawn[T], own = T === h.team; let dx = h.x - sp.x, dy = h.y - sp.y, d = hyp(dx, dy);
+      if (own && !h.out) { if (d > BRAWL.out) h.out = true; continue; }
+      const R = own ? BRAWL.wall : BRAWL.keep; if (d >= R) continue;
+      const cr = MAP.crystal[T], cx = cr.x - sp.x, cy = cr.y - sp.y, cl = hyp(cx, cy);
+      if (d < 1) { dx = cx; dy = cy; d = cl; }
+      let x = sp.x + dx / d * R, y = sp.y + dy / d * R; if (!walkable(x, y)) { x = sp.x + cx / cl * R; y = sp.y + cy / cl * R; }       // (straight out; where that is rock, out toward the crystal)
+      h.x = x; h.y = y;
+    }
+  }
+}
 function step(dt) {
   if (G.over) return;
   if (G.det !== _mathDet) mathSet(G.det);       // (more than one match can be alive at a time: each is stepped with its own arithmetic)
   G.t += dt;
-  if (G.duel && !G.rushSaid && G.t >= DUEL_RUSH_T) { G.rushSaid = true; ev({ t: 'rush' }); }
+  if ((G.duel || G.brawl) && !G.rushSaid && G.t >= (G.brawl ? BRAWL.rushT : DUEL_RUSH_T)) { G.rushSaid = true; ev({ t: 'rush' }); }
   tickSpawns(dt); tickPlating();
   G.visT -= dt; if (G.visT <= 0) { G.visT = 0.2; tickVision(); }
   G.frontT -= dt; if (G.frontT <= 0) { G.frontT = 0.4; tickFronts(); }
   G.teamT = (G.teamT || 0) - dt; if (G.teamT <= 0) { G.teamT = 1; aiTeam(); }
-  if (G.t > 10 && !G.practice) { G.goldAcc = (G.goldAcc || 0) + 2.4 * dt; if (G.goldAcc >= 1) { const g = Math.floor(G.goldAcc); G.goldAcc -= g; for (const h of G.heroes) giveGold(h, g); } }
+  if (G.t > 10 && !G.practice) { G.goldAcc = (G.goldAcc || 0) + (G.brawl ? BRAWL.gold1 : 2.4) * dt; if (G.goldAcc >= 1) { const g = Math.floor(G.goldAcc); G.goldAcc -= g; for (const h of G.heroes) giveGold(h, g); } }
+  if (G.brawl) brawlTick(dt);
   const U = G.units;
   for (let i = 0; i < U.length; i++) {
     const u = U[i];
@@ -5107,6 +5196,7 @@ function step(dt) {
   tickProjs(dt); tickAreas(dt);
   separate();
   if (G.tied.length) tieStep();
+  if (G.brawl) brawlWall();
   // cleanup
   let w = 0;
   for (let i = 0; i < U.length; i++) { const u = U[i]; if (!u.dead || u.kind === 'hero') U[w++] = u; }
@@ -5136,7 +5226,7 @@ const KIT_V = 36, KIT_0 = 19;       // which state of the heroes' skills a match
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Version 46, kit 36)
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Versions 47 to 49, kit 36)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -5154,7 +5244,7 @@ function simHash() {
 }
 function recNew(opts) {
   return { dt: bufNew(16384), ev: bufNew(8192), chk: [], steps: 0, last: 0, mc: MOVE_NONE, bits: 0, hint: 0, marks: [],
-    opts: Object.assign({ seed: G.seed0, diff: G.diff, roster: opts.roster || HERO_KEYS.length, kit: G.kit }, G.kit >= 36 ? { map: G.map } : null, { player: Object.assign({ hero: opts.player.hero, spell: opts.player.spell, skin: opts.player.skin | 0, role: opts.player.role | 0 }, POS_KEYS.includes(opts.player.pos) ? { pos: opts.player.pos } : null) }, opts.mode === 'duel' ? { mode: 'duel', foe: opts.foe ? { hero: opts.foe.hero, role: opts.foe.role | 0 } : null } : null) };
+    opts: Object.assign({ seed: G.seed0, diff: G.diff, roster: opts.roster || HERO_KEYS.length, kit: G.kit }, G.kit >= 36 ? { map: G.map } : null, { player: Object.assign({ hero: opts.player.hero, spell: opts.player.spell, skin: opts.player.skin | 0, role: opts.player.role | 0 }, POS_KEYS.includes(opts.player.pos) ? { pos: opts.player.pos } : null) }, opts.mode === 'duel' ? { mode: 'duel', foe: opts.foe ? { hero: opts.foe.hero, role: opts.foe.role | 0 } : null } : null, opts.mode === 'brawl' ? { mode: 'brawl' } : null) };
 }
 function recEv(R, k) { bufVar(R.ev, R.steps - R.last); R.last = R.steps; bufPut(R.ev, k); }
 function recMark(R, o) {       // what the timeline of a recording shows
@@ -5212,7 +5302,7 @@ function actCan(h, k, a, b, c) {       // would this go through if it were done 
     case A_MEND: return !(h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.gw || h.healCd > 0 || G.over || (h.hp >= h.maxHp - 1 && h.mp >= h.maxMp - 1));
     case A_ITEM: return itemReady(h);
     case A_LEVEL: return canLevel(h, a);
-    case A_RECALL: return !(h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.dash || h.leap || h.gw);
+    case A_RECALL: return !(G.brawl || h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.dash || h.leap || h.gw);
     case A_BUY: return canBuy(h, a);
     case A_SELL: return !!h.items[a];
     case A_MOOD: return canMood(h);
@@ -5339,7 +5429,7 @@ function aiTeam() {
     for (const u of G.units) if (u.kind === 'minion' && u.mtype === 'lord' && u.team === T && !u.dead) { tm.escort = u.lane; tm.escortU = u; }
     tm.org = 0; if (!G.practice) for (const h of mine) if (h.ai && h.ai.org > tm.org) tm.org = h.ai.org;
     if (G.pending.length) tm.healT = G.t + 2;       // a Shardlord has just fallen and will march in a moment: time to go home and come back whole
-    if (tm.org > 0) teamPlan(T, tm); else tm.call = null;
+    if (tm.org > 0 && !G.brawl) teamPlan(T, tm); else tm.call = null;       // (a brawl is one lane and one fight: nothing to call)
   }
 }
 
@@ -5758,6 +5848,16 @@ function aiSteer(h, x, y) {
   if (l > 1) { h.mvx = dx / l; h.mvy = dy / l; }
 }
 
+/* A brawl has no home to go to: a bot that falls back makes for a mending rune that is up and that nobody of theirs stands by, and
+   failing that for the ground just behind its side's foremost turret (the crystal, once the turrets are down), where it fights
+   on with the turret at its back. */
+function aiBrawlBack(h, foes) {
+  const a = h.ai, T = h.team; let best = null, bd = 1700;
+  for (const r of G.runes) { if (G.t < r.upT - 2 || (r.armT && r.team !== T)) continue; const d = hyp(r.x - h.x, r.y - h.y); if (d < bd && !foes.some(e => hyp(e.x - r.x, e.y - r.y) < 520)) { bd = d; best = r; } }
+  if (best) { a.plan = 'Going for the rune'; return { x: best.x, y: best.y }; }
+  const st = nextStructure(T, 'mid'), path = LANE_PATH[T].mid;
+  return st ? pointAlong(path, Math.max(140, progOf(path, st.x, st.y) - 260)) : { x: h.x, y: h.y };
+}
 function aiDecide(h) {
   const a = h.ai, P = a.P, T = h.team, tm = (G.team && G.team[T]) || {}, org = a.org;
   aiShop(h); aiLevel(h);
@@ -5782,9 +5882,10 @@ function aiDecide(h) {
   if (org && a.mode !== 'retreat' && !nf && dHome > 1500 && G.t - h.lastDmgT > 2 && (((tm.lordSoon || tm.lordWait) && (hpF < 0.42 || ((hpF < 0.58 || mpF < 0.25) && (tm.lordWait ? !G.epic.lord : G.epic.lordT > 16)))) || (G.t < (tm.healT || 0) && hpF < 0.6))) a.mode = 'retreat';
 
   // ---- retreat ----
-  if (a.mode === 'retreat') { if (hpF > 0.85 && mpF > 0.55) a.mode = 'lane'; }
+  if (a.mode === 'retreat') { if (G.brawl ? hpF > 0.6 || G.t - (a.backT || 0) > 10 : hpF > 0.85 && mpF > 0.55) { a.mode = 'lane'; if (G.brawl) a.braveT = G.t + 16; } }       // (a brawl: there is no mending to wait for; after a while back it fights on, and falling is how it gets to the shop)
+  else if (G.brawl && G.t < (a.braveT || 0)) { /* it has just been back */ }
   else if (hpF < a.retreatAt + (careful ? 0.1 : 0) || (hpF < 0.45 && fp > mp * 1.5) || (mpF < 0.1 && hpF < 0.6 && !nf)) {
-    if (!(tm.pushAll && hpF > 0.18 && G.crystals[1 - T].hp < G.crystals[1 - T].maxHp * 0.35)) a.mode = 'retreat';
+    if (!(tm.pushAll && hpF > 0.18 && G.crystals[1 - T].hp < G.crystals[1 - T].maxHp * 0.35)) { a.mode = 'retreat'; a.backT = G.t; }
   }
   if (a.mode === 'retreat') {
     a.plan = 'Falling back';
@@ -5793,6 +5894,7 @@ function aiDecide(h) {
     if (nf && nf._d < 520) aiEscape(h, nf);
     else if (nf && h.def.lethal) aiCloak(h);       // (Sorrel: nobody near enough to throw the charge at, but somebody near enough to shoot her: out of their sight)
     if (hpF < 0.4 && G.t - h.lastDmgT < 1.2) aiSpell(h, nf, 'hurt');
+    if (G.brawl) { a.goal = aiBrawlBack(h, foes); if (nf && nf._d < h.range + nf.r + 80) a.tgt = nf; return; }
     if (dHome < 400) { a.goal = home; if (nf && nf._d < h.range + 200) a.tgt = nf; return; }
     if (!nf && G.t - h.lastDmgT > 2.2 && dHome > 1500) { startRecall(h); return; }
     a.goal = home; return;
@@ -5807,7 +5909,7 @@ function aiDecide(h) {
   if (alarm) {
     if (hyp(al.x - h.x, al.y - h.y) > 700) {
       a.plan = 'Defending';
-      if (dHome > 3200 && al.tier >= 4 && !nf && G.t - h.lastDmgT > 2) { startRecall(h); return; }
+      if (!G.brawl && dHome > 3200 && al.tier >= 4 && !nf && G.t - h.lastDmgT > 2) { startRecall(h); return; }
       a.goal = { x: al.x, y: al.y }; if (!nf) return;
     }
   }
@@ -7287,7 +7389,7 @@ function buildProps() {
   // lanterns along the lanes, glowing shard clusters around the two river pits
   const posts = new PB(), glow = new PB();
   for (const lane of LANE_NAMES) {
-    const path = LANE_PATH[BLUE][lane], hw = MAP.corridors.find(c => c.pts === MAP.lanes[lane]).w / 2; let side = 1;
+    const co = MAP.corridors.find(c => c.pts === MAP.lanes[lane]); if (!co) continue; const path = LANE_PATH[BLUE][lane], hw = co.w / 2; let side = 1;
     for (let s = 520; s < path.len - 520; s += 610) {
       const p = pointAlong(path, s), q = pointAlong(path, s + 20), nx = -(q.y - p.y) / 20, ny = (q.x - p.x) / 20; side = -side;
       const x = p.x + nx * side * (hw + 54), y = p.y + ny * side * (hw + 54);
@@ -7298,7 +7400,7 @@ function buildProps() {
       const h = halo('#ffc866', 1.5, 0.5); h.position.set(X, Y + 1.31, Z); WORLD.group.add(h);
     }
   }
-  for (const [pit, hex] of [[MAP.turtle, '#8fe6d6'], [MAP.lord, '#c58aff']]) for (let i = 0; i < 16; i++) {
+  for (const [pit, hex] of MAPS.brawl ? [] : [[MAP.turtle, '#8fe6d6'], [MAP.lord, '#c58aff']]) for (let i = 0; i < 16; i++) {
     const a = i / 16 * TAU + 0.2, x = pit.x + Math.cos(a) * 470, y = pit.y + Math.sin(a) * 470;
     if (sdWalk(x, y) < 55) continue;
     const X = x * S3, Z = y * S3, Y = hAt(X, Z) - 0.05, k = 0.8 + hash2(i, 3, 91) * 0.6;
@@ -11842,7 +11944,7 @@ function renderFrame(dt) {
   V.dark = V.team >= 0 && !!V.me && (G.night[V.team] > G.t || V.me.blindT > G.t);       // (or he himself is blinded: Hana's storm)
   V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
   if (SCV.on) { if (UI.state === 'menu') { scvRender(dt); return; } scaseClose(); }       // the showcase has the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
-  camPlace(dt); ingestFx(); syncViews(t, dt); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
+  camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   GX.r.render(GX.scene, GX.cam);
   drawOverlay(dt);
@@ -11870,6 +11972,7 @@ function drawMinimap() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(V.mmBg, 0, 0);
   if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + (0.62 * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * k, y * k, r * q, 0, TAU); g.fill(); };
+  if (G.brawl) for (const r of G.runes) if (G.t >= r.upT) { dot(r.x, r.y, 3.4, 'rgba(125,255,176,0.35)'); dot(r.x, r.y, 2, '#7dffb0'); }       // a brawl: the runes that are up
   for (const c of G.camps) if (c.units.length) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : '#e9c46a');
   for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); }
   for (const s of G.turrets) { if (s.dead) continue; const c = tcol(s.team, T), w = 3.4 * q, e = s.plate > 0 ? Math.max(1.5, 1.4 * q) : 0; g.fillStyle = e ? '#f2c14e' : '#0b1418'; g.fillRect(s.x * k - w - 1 - e, s.y * k - w - 1 - e, w * 2 + 2 + e * 2, w * 2 + 2 + e * 2); g.fillStyle = c; g.fillRect(s.x * k - w, s.y * k - w, w * 2, w * 2); }
@@ -11946,6 +12049,39 @@ function showcaseRender(dt) {
   const bw = Math.round(cw * pr), bh = Math.round(ch * pr); if (el.width !== bw || el.height !== bh) { el.width = bw; el.height = bh; }
   const c2 = el.getContext('2d'); c2.drawImage(r.domElement, 0, r.domElement.height - bh, bw, bh, 0, 0, bw, bh);
   if (!SHOW.told) { SHOW.told = true; try { const d = c2.getImageData(1, 1, 1, 1).data; el.parentElement.style.setProperty('--stage', `rgb(${d[0]},${d[1]},${d[2]})`); } catch (e) {} }       // the ground of the picture, as it came out: the page lays the same behind it
+}
+/* ---------- a brawl's own things on the ground ----------
+   The two mending runes (a ring on the ground with a green stone turning over it: bright and quick once somebody has stepped on it,
+   only a faint ring while it is down), the heartshards the long-lived leave where they fall, and a ring of light about each of the
+   two bases' circles, which are shut (in the colours the sides are seen in). Made the first time a brawl is on the screen, and out
+   of sight in any other match. */
+const BRV = { g: null, runes: [], shards: [], walls: [] };
+function brawlBuild() {
+  const B = BRV, g = B.g = new THREE.Group(); GX.scene.add(g);
+  const ringG = new THREE.RingGeometry(0.7, 0.86, 44); ringG.rotateX(-HP2); const dotG = new THREE.CircleGeometry(0.34, 6); dotG.rotateX(-HP2); const gemG = new THREE.OctahedronGeometry(0.2);
+  for (let i = 0; i < 2; i++) {
+    const o = new THREE.Group(), ring = new THREE.Mesh(ringG, new THREE.MeshBasicMaterial({ color: lin('#7dffb0'), transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false })), mid = new THREE.Mesh(dotG, new THREE.MeshBasicMaterial({ color: lin('#7dffb0'), transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
+    const gem = new THREE.Mesh(gemG, new THREE.MeshBasicMaterial({ color: lin('#c9ffe0'), toneMapped: false })), h = halo('#7dffb0', 1.7, 0.6); gem.scale.set(1, 1.7, 1); h.position.y = 0.78; ring.renderOrder = mid.renderOrder = 2;
+    o.add(ring, mid, gem, h); g.add(o); B.runes.push({ o, ring, mid, gem, h });
+  }
+  const shardG = new THREE.OctahedronGeometry(0.15), shardM = new THREE.MeshBasicMaterial({ color: lin('#ffc0d8'), toneMapped: false });
+  for (let i = 0; i < 10; i++) { const o = new THREE.Group(), m = new THREE.Mesh(shardG, shardM), h = halo('#ff9fc0', 1.1, 0.55); m.scale.set(1, 1.5, 1); o.add(m, h); o.visible = false; g.add(o); B.shards.push(o); }
+  const R = BRAWL.wall * S3, wallG = new THREE.CylinderGeometry(R, R, 0.55, 72, 1, true); wallG.translate(0, 0.3, 0); const lineG = new THREE.RingGeometry(R - 0.05, R + 0.05, 96); lineG.rotateX(-HP2); lineG.translate(0, 0.04, 0);
+  for (let T = 0; T < 2; T++) {
+    const o = new THREE.Group(); o.add(new THREE.Mesh(wallG, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })), new THREE.Mesh(lineG, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false })));
+    o.children[1].renderOrder = 2; g.add(o); B.walls.push(o);
+  }
+}
+function brawlSync(t) {
+  const B = BRV; if (typeof G === 'undefined' || !G || !G.brawl) { if (B.g) B.g.visible = false; return; }
+  if (!B.g) brawlBuild(); B.g.visible = true;
+  G.runes.forEach((r, i) => {
+    const v = B.runes[i]; if (!v) return; const up = G.t >= r.upT, arm = up && r.armT > 0, x = r.x * S3, z = r.y * S3;
+    v.o.position.set(x, hAt(x, z) + 0.05, z); v.gem.visible = v.h.visible = up; v.gem.position.y = 0.78 + Math.sin(t * 2.2 + i * 2) * 0.08; v.gem.rotation.y = t * (arm ? 10 : 1.3);
+    v.ring.material.opacity = up ? (arm ? 0.65 + 0.35 * Math.sin(t * 24) : 0.8) : 0.16; v.mid.material.opacity = up ? 0.3 : 0.06; v.ring.scale.setScalar(arm ? 1 + 0.1 * Math.sin(t * 24) : 1);
+  });
+  for (let i = 0; i < B.shards.length; i++) { const o = B.shards[i], q = G.glyphs[i]; o.visible = !!q; if (q) { const x = q.x * S3, z = q.y * S3; o.position.set(x, hAt(x, z) + 0.55 + Math.sin(t * 3 + i) * 0.07, z); o.rotation.y = t * 2.2; } }
+  B.walls.forEach((o, T) => { const sp = MAP.spawn[T], x = sp.x * S3, z = sp.y * S3, c = T === V.team || (V.team < 0 && T === BLUE) ? '#6fc2ff' : '#ff6a5a'; o.position.set(x, hAt(x, z), z); if (o.userData.c !== c) { o.userData.c = c; for (const m of o.children) m.material.color.copy(lin(c)); } });
 }
 function showcaseYaw(dt) {       // the turn the player gave the hero on the pedestal: a drag let go while still turning runs down, an arrow key's step comes in over a moment
   if (SHOW.grab == null && SHOW.vel) { SHOW.yaw += SHOW.vel * dt; SHOW.vel *= Math.exp(-3.4 * dt); if (Math.abs(SHOW.vel) < 0.03) SHOW.vel = 0; }
@@ -12141,6 +12277,8 @@ const ICONS = {
   spin: '<path d="M4 12a8 8 0 0 1 14-5.300M20 12a8 8 0 0 1-14 5.300M18 3v4h-4M6 21v-4h4"/>',
   turn: '<path d="M12 3.500v9"/><path d="M7.800 9.300C4.900 10 3 11.300 3 12.800c0 2.400 4 4.300 9 4.300 2.400 0 4.600-.400 6.200-1.200"/><path d="M16.200 9.300c2.900.700 4.800 2 4.800 3.500 0 .500-.200 1-.600 1.400"/><path d="M15.600 13.900l2.800 2-2.200 2.600"/>',
   expand: '<path d="M4 9.500V4h5.500M14.500 4H20v5.500M20 14.500V20h-5.500M9.500 20H4v-5.500"/>',
+  lock: '<path d="M5.500 11h13v9h-13z"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>',
+  dice: '<path d="M4.500 4.500h15v15h-15z"/><path d="M8.500 8.500h.010M15.500 8.500h.010M12 12h.010M8.500 15.500h.010M15.500 15.500h.010"/>',
   cine: '<path d="M3.500 8h10.500v8.500H3.500z"/><path d="M14 11l6.500-3.200v9.400L14 14"/><path d="M6.500 5.500h4.500"/>',
   boot: `<path ${F} d="M7 3h6v9l7 3.500V20H5v-5l2-2z"/>`,
   smite: `<path ${F} d="M13.500 2L4 14h6l-1.500 8L19 10h-6z"/>`,
@@ -12336,10 +12474,10 @@ function skillsHtml(def, lvFn) {
 const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
 const NEWS = [
   { hero: 'hana', tag: 'New hero', title: 'Hana, the Origami Phantom', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
-  { hero: 'sari', tag: 'Hero', title: 'Sari, the Temporal Nomad', text: 'A mage who can play support: gears that slow, a rift that pulls a hero back, and an hourglass that all but stops a fight.' },
+  { go: 'brawl', tag: 'New mode', title: 'Brawl', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
   { hero: 'odile', skin: 3, tag: 'New epic skin', title: 'Nightbloom Duelist', text: 'Odile in the plum and orchid of the night orchard, with a crescent blade. Where her other looks break glass, this one sheds petals.' },
 ];
-function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : ''}</div>`).join(''); }
+function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : n.go ? `<button class="btn" data-go="${n.go}">Play ${esc(n.title)}</button>` : ''}</div>`).join(''); }
 function menuView(v) {
   UI.mview = v; const m = $('menu'); m.dataset.view = v; $('tabPlay').setAttribute('aria-pressed', String(v === 'play')); $('tabHeroes').setAttribute('aria-pressed', String(v === 'heroes'));
   $('how').hidden = v !== 'help'; $('btnHow').setAttribute('aria-expanded', String(v === 'help')); m.scrollTop = 0;
@@ -12450,6 +12588,36 @@ function scaseBind() {
   $('scMoves').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const m = b.dataset.m; scvPlay(/^\d$/.test(m) ? +m : m); snd('ui'); scaseMoves(); });
   $('scSkins').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.skins[UI.hero] = +b.dataset.k; snd('ui'); const im = document.querySelector(`.hc[data-h="${UI.hero}"] img`); if (im) im.src = portrait(UI.hero, UI.skins[UI.hero]); syncMenu(); scaseSync(); });
 }
+/* ---------------- Brawl: the sheet a brawl is begun from ----------------
+   UI.bw is the hand a player has been dealt: three heroes drawn at random, which of them is taken, and whether the one reroll (of
+   all three) is still to be had. A hand is kept until a brawl has been begun with it, so shutting the sheet and opening it again
+   deals nothing new. The same hand is what a player chooses from at a table with friends that is set to Brawl (the lobby). */
+function brawlDraw(not) { const pool = HERO_KEYS.filter(k => !not.includes(k)), out = []; while (out.length < 3 && pool.length) out.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]); return out; }
+function brawlHand() { const B = UI.bw; return B && B.offer.length === 3 && B.offer.every(k => HEROES[k]) ? B : (UI.bw = { offer: brawlDraw([]), rolls: 1, pick: 0 }); }
+function brawlRoll() { const B = brawlHand(); if (B.rolls <= 0) return false; B.rolls--; B.offer = brawlDraw(B.offer); B.pick = 0; return true; }
+function brawlOpen() { auInit(); snd('ui'); brawlRender(); $('brawl').hidden = false; document.querySelectorAll('#brawl .x').forEach(b => b.innerHTML = icon('x')); }
+function brawlRender() {
+  const B = brawlHand();
+  $('bwCards').innerHTML = B.offer.map((k, i) => { const d = HEROES[k]; return `<button class="bwc" data-i="${i}" aria-pressed="${i === B.pick}"><img src="${portrait(k, UI.skins[k] | 0)}" alt=""><b>${esc(d.name)}</b><span>${esc(d.roles ? d.roles.map(r => r.as || r.cls).join(' / ') : d.cls)}</span></button>`; }).join('');
+  const r = $('bwRoll'); r.disabled = B.rolls <= 0; r.innerHTML = icon('dice') + (B.rolls > 0 ? 'Reroll all three' : 'No reroll left');
+  $('bwLv').innerHTML = DIFFS.map((q, i) => `<button class="chip plain" data-d="${i}" aria-pressed="${i === UI.diff}">${q.name}</button>`).join('');
+}
+function startBrawl() {
+  const B = brawlHand(), k = B.offer[B.pick] || B.offer[0]; UI.bw = null; UI.mode = 'brawl';
+  newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: UI.diff, mode: 'brawl', rec: true, player: { hero: k, spell: UI.spell, skin: UI.skins[k] | 0, role: roleIx(k) } });
+  enterPlay(); UI.hints.lv = 1;       // (the first line says it: the points to spend)
+  banner('Brawl', 'One lane · everyone at level 4 · minions march in 10 seconds', '#f2c14e');
+  hint(BRAWL_HINT, 14); snd('horn');
+}
+const BRAWL_HINT = 'Buy now, and spend your four skill points (the gold +): the shop is open only inside this circle. Step out and the base shuts behind you. No recall. You shop again each time you fall.';
+function brawlBind() {
+  $('btnBrawl').addEventListener('click', brawlOpen);
+  $('bwCards').addEventListener('click', e => { const b = e.target.closest('.bwc'); if (!b) return; brawlHand().pick = +b.dataset.i; snd('ui'); brawlRender(); });
+  $('bwRoll').addEventListener('click', () => { if (brawlRoll()) { snd('ui'); brawlRender(); } else snd('deny'); });
+  $('bwLv').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.diff = +b.dataset.d; snd('ui'); syncMenu(); brawlRender(); });
+  $('bwGo').addEventListener('click', () => { auInit(); $('brawl').hidden = true; startBrawl(); });
+  $('bwFriend').addEventListener('click', () => { $('brawl').hidden = true; netOpen(); });
+}
 function buildMenu() {
   $('roster').innerHTML = HERO_KEYS.map(k => { const d = HEROES[k]; return `<button class="hc" data-h="${k}" aria-pressed="false"><img src="${portrait(k, UI.skins[k])}" alt=""><i class="hl"></i><b${d.name.length > 7 ? ' class="long"' : d.name.length > 5 ? ' class="l6"' : ''}>${d.name}</b><small${d.cls2 ? ' class="dual"' : ''}>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</small></button>`; }).join('');
   $('roster').addEventListener('click', e => { const b = e.target.closest('.hc'); if (!b) return; heroSet(b.dataset.h); snd('ui'); syncMenu(); });
@@ -12461,7 +12629,7 @@ function buildMenu() {
   $('diffs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.diff = +b.dataset.d; snd('ui'); syncMenu(); });
   $('skins').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.skins[UI.hero] = +b.dataset.k; snd('ui'); const im = document.querySelector(`.hc[data-h="${UI.hero}"] img`); if (im) im.src = portrait(UI.hero, UI.skins[UI.hero]); syncMenu(); });
   $('dhead').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; roleSet(+b.dataset.r); snd('ui'); syncMenu(); });
-  $('btnStart').addEventListener('click', () => { auInit(); startMatch(); });
+  $('btnStart').addEventListener('click', () => { auInit(); startMatch(); }); brawlBind();
   $('btnWatch').addEventListener('click', () => { auInit(); snd('ui'); openReps(); });
   $('btnWatchBots').addEventListener('click', () => { auInit(); $('reps').hidden = true; startWatch(); });
   $('btnRep').addEventListener('click', () => { if (UI.lastRep) startPlayback(UI.lastRep); });
@@ -12476,7 +12644,7 @@ function buildMenu() {
   showcaseGrip($('show')); scaseBind();
   $('btnLock').addEventListener('click', () => { snd('ui'); menuView('play'); });
   $('mLoad').addEventListener('click', e => { if (e.target.closest('[data-pick]')) { snd('ui'); menuView('heroes'); } });
-  $('mNews').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; heroSet(b.dataset.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; snd('ui'); syncMenu(); menuView('heroes'); });
+  $('mNews').addEventListener('click', e => { if (e.target.closest('[data-go="brawl"]')) { brawlOpen(); return; } const b = e.target.closest('[data-h]'); if (!b) return; heroSet(b.dataset.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; snd('ui'); syncMenu(); menuView('heroes'); });
   $('hcFil').innerHTML = HERO_CLASSES.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="false">${c}</button>`).join('');
   $('hcFil').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.hfil = b.dataset.c; snd('ui'); syncMenu(); });
   $('hcFind').addEventListener('input', e => { UI.hfind = e.target.value.trim().toLowerCase(); syncMenu(); });
@@ -12669,7 +12837,7 @@ const fmtTime = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(
 function mvpScore(h) { return h.kills * 3 + h.assists * 1.5 - h.deaths * 1.5 + h.stats.dmgHero / 2500 + h.stats.dmgTurret / 1200 + h.stats.heal / 4000; }
 function boardHtml(full) {
   let mvp = null; if (full) for (const h of G.heroes) if (h.team === G.winner && (!mvp || mvpScore(h) > mvpScore(mvp))) mvp = h;
-  const T0 = myT(), lanes = !G.duel && !G.practice, row = h => `<tr class="${h.team === T0 ? 'a' : 'e'}${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${lanes && (h.team === T0 || !G.player) && LANES[h.pos] ? `<i class="ln" title="${LANES[h.pos].name}" role="img" aria-label="${LANES[h.pos].name}">${icon(LANES[h.pos].ic, LANES[h.pos].c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : ''}</div></td><td>${h.level}</td><td>${h.kills} / ${h.deaths} / ${h.assists}</td><td>${h.stats.cs}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round(h.stats.dmgHero / 100) / 10}k</td><td>${Math.round(h.stats.dmgTurret / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`;
+  const T0 = myT(), lanes = !G.duel && !G.brawl && !G.practice, row = h => `<tr class="${h.team === T0 ? 'a' : 'e'}${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${lanes && (h.team === T0 || !G.player) && LANES[h.pos] ? `<i class="ln" title="${LANES[h.pos].name}" role="img" aria-label="${LANES[h.pos].name}">${icon(LANES[h.pos].ic, LANES[h.pos].c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : ''}</div></td><td>${h.level}</td><td>${h.kills} / ${h.deaths} / ${h.assists}</td><td>${h.stats.cs}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round(h.stats.dmgHero / 100) / 10}k</td><td>${Math.round(h.stats.dmgTurret / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`;
   const head = `<tr><th>Hero</th><th>Lvl</th><th>K / D / A</th><th>CS</th><th>Gold</th>${full ? '<th>Hero dmg</th><th>Turret dmg</th>' : ''}<th>Items</th></tr>`;
   const n = full ? 8 : 6, wd = !G.player && !G.practice && UI.state === 'watch' && UI.w && UI.w.diffs, lv = T => wd ? ' (' + DIFFS[wd[T]].name + ')' : '';       // bots watched: each side's level beside its name
   return `<table class="tbl">${head}<tr class="sep"><td colspan="${n}" style="color:var(--ally)">${G.player || G.practice ? 'Your team' : 'Blue team' + lv(BLUE)} · ${G.kills[T0]}</td></tr>${G.heroes.filter(h => h.team === T0).map(row).join('')}<tr class="sep"><td colspan="${n}" style="color:var(--enemy)">${G.player || G.practice ? 'Enemy team' : 'Red team' + lv(RED)} · ${G.kills[1 - T0]}</td></tr>${G.heroes.filter(h => h.team === 1 - T0).map(row).join('')}</table>`;
@@ -12711,7 +12879,8 @@ function buildHud() {
   btn('bHl', MEND.ic, MEND.c, 'G', '<span class="cd"></span><span class="cdn"></span>'); $('bHl').setAttribute('aria-label', MEND.name + ': ' + MEND.desc);
   $('bIt').hidden = true; $('bIt').classList.remove('live', 'idle'); UI.last.itk = null;
   const ps = d.passive && d.passive.stacks; $('bAtk').classList.remove('charged');
-  btn('bRc', 'home', '#9fd8ff', 'B'); btn('bAtk', 'sword', '#fff', 'Space', ps ? `<span class="pips stk">${'<i></i>'.repeat(ps)}</span>` : ''); delete UI.last.mood; btn('bMin', 'pawn', '#e8f0ee', 'C'); btn('bTur', 'tower', '#e8f0ee', 'V');
+  btn('bRc', 'home', '#9fd8ff', 'B'); $('bRc').hidden = !!G.brawl;       // (no going home in a brawl)
+  btn('bAtk', 'sword', '#fff', 'Space', ps ? `<span class="pips stk">${'<i></i>'.repeat(ps)}</span>` : ''); delete UI.last.mood; btn('bMin', 'pawn', '#e8f0ee', 'C'); btn('bTur', 'tower', '#e8f0ee', 'V');
   $('btnBoard').innerHTML = icon('list'); $('btnPause').innerHTML = icon('pause'); $('btnPrac').innerHTML = icon('target') + '<span>Practice</span>'; $('coin').innerHTML = icon('coin', '#f2c14e');
   document.querySelectorAll('.x').forEach(b => b.innerHTML = icon('x'));
   $('stItems').innerHTML = '<div class="slot"></div>'.repeat(6);
@@ -12808,11 +12977,13 @@ function updateHud(dt) {
     }
   }
   // quick buy
-  const pk = prioItem(me), nb = pk ? stepTo(me, pk) : nextStep(me), can = !!nb, wait = !can && pk ? prioWait(me, pk) : '', qk = can ? nb + ':' + itemPrice(me, nb) + (pk ? '*' : '') : wait ? pk + '|' + wait : '';       // towards the item the player put first, if any
-  if (UI.last.qk !== qk) { UI.last.qk = qk; const q = $('quick'); q.hidden = !can && !wait; q.classList.toggle('wait', !can && !!wait); q.classList.toggle('prio', !!pk); q.dataset.k = can ? nb : '';
-    if (can) { const it = ITEMS[nb], pr = itemPrice(me, nb); q.innerHTML = `<span class="ii">${icon(it.ic, it.c)}</span><span>${esc(it.name)}<br><small>${it.part ? 'Part' : pr < it.cost ? 'Forge' : 'Buy'} · ${pr}g</small></span>`; q.setAttribute('aria-label', `Buy ${it.name} for ${pr} gold`); }
+  const pk = prioItem(me), nb = pk ? stepTo(me, pk) : nextStep(me), can = !!nb, wait = !can && pk ? prioWait(me, pk) : '', shut = !!G.brawl && !!me.out, qk = shut ? 'shut' : can ? nb + ':' + itemPrice(me, nb) + (pk ? '*' : '') : wait ? pk + '|' + wait : '';       // towards the item the player put first, if any
+  if (UI.last.qk !== qk) { UI.last.qk = qk; const q = $('quick'); q.hidden = !can && !wait && !shut; q.classList.toggle('shut', shut); q.classList.toggle('wait', !shut && !can && !!wait); q.classList.toggle('prio', !!pk); q.dataset.k = can ? nb : '';
+    if (shut) { q.innerHTML = `<span class="ii">${icon('lock')}</span><span>Shop shut<br><small>opens when you fall</small></span>`; q.setAttribute('aria-label', 'The shop is shut out here. It opens again when you fall. Opens the shop to look'); }
+    else if (can) { const it = ITEMS[nb], pr = itemPrice(me, nb); q.innerHTML = `<span class="ii">${icon(it.ic, it.c)}</span><span>${esc(it.name)}<br><small>${it.part ? 'Part' : pr < it.cost ? 'Forge' : 'Buy'} · ${pr}g</small></span>`; q.setAttribute('aria-label', `Buy ${it.name} for ${pr} gold`); }
     else if (wait) { const it = ITEMS[pk]; q.innerHTML = `<span class="ii">${icon(it.ic, it.c)}</span><span>${esc(it.name)}<br><small>${wait}</small></span>`; q.setAttribute('aria-label', `${it.name}, your priority: ${wait}. Opens the shop`); } }
-  if (can && !UI.hints.buy && !(UI.hintT > 0)) { UI.hints.buy = 1; hint('You can afford ' + ITEMS[nb].name + (nb !== wantItem(me) ? ', a part of ' + ITEMS[wantItem(me)].name : '') + '. Tap the gold chip under your purse to buy it.', 7); }       // (said once, when nothing else is being said: the first thing a match says is where to go)
+  if (G.brawl) { const st = me.dead ? 2 : me.out ? 1 : 0, was = UI.last.bw; if (was !== st && !(st === 0 && UI.last.dead)) { UI.last.bw = st; if (was === 2 && st === 0) hint('The shop is open until you step out of the circle.', 5); else if (was === 0 && st === 1 && !UI.hints.bwOut) { UI.hints.bwOut = 1; hint('The base is shut behind you, and the shop with it. Both open again when you fall.', 6); } } }
+  if (can && !shut && !UI.hints.buy && !(UI.hintT > 0)) { UI.hints.buy = 1; hint('You can afford ' + ITEMS[nb].name + (nb !== wantItem(me) ? ', a part of ' + ITEMS[wantItem(me)].name : '') + '. Tap the gold chip under your purse to buy it.', 7); }       // (said once, when nothing else is being said: the first thing a match says is where to go)
   if (!UI.hints.mood && !(UI.hintT > 0) && G.t > 12 && !$('bMd').hidden) { UI.hints.mood = 1; hint(`${me.def.passive.name}: the temper is yours to choose. The round button above your ultimate (or the X key) changes between Tending, for stronger heals and shields, and Stinging, for stronger damage.`, 10); }       // (once a match, like the one above)
   // team portraits: health and respawn timers (enemy health only while they are in sight)
   for (const p of UI.tps) {
@@ -13014,6 +13185,7 @@ function renderShop() {
   syncShop();
 }
 function syncShop() {
+  { const s = $('shopShut'), on = !!G.brawl && !!G.player.out; if (s.hidden === on) s.hidden = !on; }
   const me = G.player, nb = wantItem(me), ns = wantStep(me), pk = prioItem(me); setTxt('shopGold', Math.floor(me.gold) + ' gold');
   document.querySelectorAll('#items .itw').forEach(w => {
     const k = w.dataset.k, it = ITEMS[k], held = it.part ? 0 : heldOf(me, k), own = held > 0, done = own && !!it.boots, can = canBuy(me, k), price = itemPrice(me, k), b = w.firstChild, pr = b.querySelector('.pr');       // (own: a complete item of which one at least is in the bag; it can be bought again all the same)
@@ -13213,7 +13385,7 @@ function bindInput() {
   // keyboard
   window.addEventListener('keydown', e => {
     if (UI.state === 'watch') { watchKey(e, e.key.length === 1 ? e.key.toLowerCase() : e.key); return; }
-    if (UI.state === 'menu') { if (SCV.on) { scaseKey(e); return; } if (e.key === 'Escape') { if (!$('reps').hidden) closeModal('reps'); else if (!$('duel').hidden) $('duel').hidden = true; } return; }
+    if (UI.state === 'menu') { if (SCV.on) { scaseKey(e); return; } if (e.key === 'Escape') { if (!$('reps').hidden) closeModal('reps'); else if (!$('duel').hidden) $('duel').hidden = true; else if (!$('brawl').hidden) $('brawl').hidden = true; } return; }
     if (UI.state !== 'play') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (e.target && e.target.tagName === 'INPUT') return;       // (typing a line to the others)
     if (k === 'Enter' && chatOn() && !UI.ended && !RP.on && !e.repeat) { e.preventDefault(); chatType(e.shiftKey ? 1 : 0); return; }       // Enter: a line to the team (with Shift: to everyone)
@@ -13385,7 +13557,7 @@ function bindInput() {
   cv.addEventListener('wheel', e => { if (UI.state === 'menu' || UI.paused) return; V.zoomK = clamp(V.zoomK * (e.deltaY > 0 ? 1.07 : 0.935), 0.78, 1.3); viewResize(cv); }, { passive: true });
   $('btnFull').addEventListener('click', () => { try { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else { const p = d.documentElement.requestFullscreen && d.documentElement.requestFullscreen(); if (p && p.then) p.then(() => { const o = screen.orientation; if (o && o.lock) { const q = o.lock('landscape'); if (q && q.catch) q.catch(() => { /* not lockable here: the turned frame covers it */ }); } }, () => { $('btnFull').textContent = 'Full screen unavailable'; }); else if (!p) $('btnFull').textContent = 'Full screen unavailable'; } } catch (e) { $('btnFull').textContent = 'Full screen unavailable'; } });
   $('btnFlip').addEventListener('click', () => { LAND.flip = !LAND.flip; prefs(true); layoutApp(); viewResize(cv); snd('ui'); });
-  $('btnQuit').addEventListener('click', toMenu); $('btnMenu').addEventListener('click', toMenu); $('btnAgain').addEventListener('click', () => { if (NET.M) netStop(''); else if (UI.state !== 'watch') { if (UI.mode === 'duel') startDuel(); else startMatch(); } else if (UI.pb) startPlayback(UI.pb.e); else startWatch(); });
+  $('btnQuit').addEventListener('click', toMenu); $('btnMenu').addEventListener('click', toMenu); $('btnAgain').addEventListener('click', () => { if (NET.M) netStop(''); else if (UI.state !== 'watch') { if (UI.mode === 'duel') startDuel(); else if (UI.mode === 'brawl') { toMenu(); brawlOpen(); } else startMatch(); } else if (UI.pb) startPlayback(UI.pb.e); else startWatch(); });
   $('cats').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.shopCat = b.dataset.c; renderShop(); });
   $('items').addEventListener('click', e => {
     const p = e.target.closest('button.pri'); if (p) { prioToggle(p.dataset.p); return; }
@@ -13658,7 +13830,7 @@ function repsDel(id) { const i = REPS.list.findIndex(e => e.id === id); if (i < 
 function keepMatch(left) {
   const rec = recTake(); if (!rec) return null; G.rec = null;
   if (rec.steps < 600 || (left && G.t < 45)) return null;       // nothing worth keeping
-  const me = G.player, now = Date.now(), e = { id: REPS.list.some(q => q.id === now) ? now + 1 : now, when: now, hero: me.key, skin: me.skin, role: me.role, duel: G.duel ? 1 : undefined, diff: G.diff, win: left ? null : G.winner === BLUE, t: G.t, k: me.kills, d: me.deaths, a: me.assists, sim: rec.sim, rec };
+  const me = G.player, now = Date.now(), e = { id: REPS.list.some(q => q.id === now) ? now + 1 : now, when: now, hero: me.key, skin: me.skin, role: me.role, duel: G.duel ? 1 : undefined, brawl: G.brawl ? 1 : undefined, diff: G.diff, win: left ? null : G.winner === BLUE, t: G.t, k: me.kills, d: me.deaths, a: me.assists, sim: rec.sim, rec };
   repsPut(e); return e;
 }
 function repWhen(t) { try { const d = new Date(t); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } }
@@ -13666,7 +13838,7 @@ function repsShow() {
   if ($('reps').hidden) return;
   $('repList').innerHTML = REPS.list.length ? REPS.list.map(e => {
     const d = HEROES[e.hero], can = simPlays(e.sim), ro = d.roles && d.roles[e.role | 0], res = e.win == null ? 'Left at ' + fmtTime(e.t) : e.win ? 'Victory' : 'Defeat';
-    return `<div class="rep${can ? '' : ' old'}" data-id="${e.id}"><img src="${portrait(e.hero, e.skin)}" alt=""><div class="rt"><b class="${e.win == null ? '' : e.win ? 'w' : 'l'}">${res}</b><span>${e.duel ? '1v1 · ' : ''}${esc(d.name)}${ro ? ' (' + (ro.as || ro.cls) + ')' : ''} · ${e.k} / ${e.d} / ${e.a} · ${fmtTime(e.t)} · ${DIFFS[e.diff] ? DIFFS[e.diff].name : ''}</span><small>${esc(repWhen(e.when))}${can ? '' : ' · from an older version of the game: it cannot be played any more'}</small></div><button class="btn sm" data-w="${e.id}"${can ? '' : ' disabled'}>Watch</button><button class="del" data-x="${e.id}" aria-label="Delete this recording">${icon('x')}</button></div>`;
+    return `<div class="rep${can ? '' : ' old'}" data-id="${e.id}"><img src="${portrait(e.hero, e.skin)}" alt=""><div class="rt"><b class="${e.win == null ? '' : e.win ? 'w' : 'l'}">${res}</b><span>${e.duel ? '1v1 · ' : e.brawl ? 'Brawl · ' : ''}${esc(d.name)}${ro ? ' (' + (ro.as || ro.cls) + ')' : ''} · ${e.k} / ${e.d} / ${e.a} · ${fmtTime(e.t)} · ${DIFFS[e.diff] ? DIFFS[e.diff].name : ''}</span><small>${esc(repWhen(e.when))}${can ? '' : ' · from an older version of the game: it cannot be played any more'}</small></div><button class="btn sm" data-w="${e.id}"${can ? '' : ' disabled'}>Watch</button><button class="del" data-x="${e.id}" aria-label="Delete this recording">${icon('x')}</button></div>`;
   }).join('') : '<div class="repempty">No matches yet. Play one and it is kept here to watch again: where you went, what the enemy was doing where you could not see, how each fight went.</div>';
   $('repNote').textContent = REPS.list.length ? `The last ${REPS.max} matches are kept${REPS.state === 1 ? ', on this device only' : REPS.state === 2 ? ' until this page is closed (this browser is not letting the page keep anything)' : ''}.` : '';
   $('repBots').textContent = 'Five against five, each side at the level given it here. A director follows the action.'; wdShow();
@@ -14297,7 +14469,7 @@ function netLobbyPeers(peers) {
     const L = p.presence && p.presence.L; if (!L || typeof L !== 'object' || typeof L.tb !== 'string' || !/^[a-z0-9]{3,8}$/.test(L.tb)) continue;
     if (L.tb === NET.code && L.sh === 1 && !p.sameTab) share = true;
     let t = T.get(L.tb); if (!t) T.set(L.tb, t = { code: L.tb, n: 0, host: '', md: 'team', st: 0, ok: true }); t.n++; if (L.st === 1) t.st = 1;
-    if (L.hs === 1) { t.host = netNick(L.nm) || 'Someone'; t.md = L.md === 'duel' ? 'duel' : 'team'; t.ok = L.v === NETV && L.sim === SIM_NAME; }
+    if (L.hs === 1) { t.host = netNick(L.nm) || 'Someone'; t.md = netMd(L.md); t.ok = L.v === NETV && L.sim === SIM_NAME; }
   }
   NET.here = here; NET.tables = [...T.values()].filter(t => t.host).sort((a, b) => a.code < b.code ? -1 : 1);
   if (share && NET.chan && NET.named && !NET.M && !NET.busy) netShareNow();       // someone at this table cannot use a room of its own: the whole table moves to the lobby
@@ -14338,7 +14510,7 @@ async function netSit(code, host, md) {
   if (!ch && err && err !== 'not_permitted') { NET.note = 'The table could not be opened just now. Try again in a moment.'; netRender(true); return; }
   NET.named = !!ch; if (!ch) ch = netShare(NET.room);
   NET.chan = ch; NET.code = code; NET.hs = host ? 1 : 0; NET.ht = host ? Date.now() : 0; NET.ready = false; NET.pt = Date.now(); NET.prev = new Map(); NET.P = []; NET.go = null; NET.lastN = NET.seen && NET.seen.code === code ? NET.seen.n : 0; NET.quitN = 0; NET.M = null; NET.host = host ? NET.me : null; NET.hostT = performance.now();       // (a table come back to: the matches already seen there are not begun again)
-  if (host) NET.cfg = { md: md === 'duel' ? 'duel' : 'team', df: [1, DIFFS[UI.diff] ? UI.diff : 1] };
+  if (host) NET.cfg = { md: netMd(md), df: [1, DIFFS[UI.diff] ? UI.diff : 1] };
   netListen(ch); netSay(); netLobbySay(); netHashSet(code); netRender(true);
 }
 function netShareNow() {
@@ -14411,7 +14583,7 @@ function netTablePeers(peers) {
   if (host) NET.hostT = now;
   if (host && !host.me && NET.hs) { NET.hs = 0; NET.go = null; netSay(); netLobbySay(); }       // two hosts: the earlier keeps the table
   NET.host = host ? host.peer : NET.hs ? NET.me : null;
-  if (host && !host.me) { const c = host.T.cfg, df = c && Array.isArray(c.df) ? c.df : []; if (c && typeof c === 'object') { const md = c.md === 'duel' ? 'duel' : 'team'; if (md !== NET.cfg.md) { NET.cfg = { md, df: NET.cfg.df }; netLobbySay(); } NET.cfg = { md, df: [DIFFS[df[0]] ? df[0] : 1, DIFFS[df[1]] ? df[1] : 1] }; } }
+  if (host && !host.me) { const c = host.T.cfg, df = c && Array.isArray(c.df) ? c.df : []; if (c && typeof c === 'object') { const md = netMd(c.md); if (md !== NET.cfg.md) { NET.cfg = { md, df: NET.cfg.df }; netLobbySay(); } NET.cfg = { md, df: [DIFFS[df[0]] ? df[0] : 1, DIFFS[df[1]] ? df[1] : 1] }; } }
   const go = host && host.T.go; if (go && typeof go === 'object' && (go.n | 0) > NET.lastN && !NET.M) netGo(go);
   const M = NET.M;
   if (M) { for (let s = 0; s < M.seats; s++) { if (s === M.me) continue; const p = P.find(q => q.peer === NET.seats[s]); if (p && NET.prev.get(p.peer) !== p.raw) { NET.prev.set(p.peer, p.raw); if (p.T.m) ncIn(M, s, p.T.m, now); if (p.T.ch) chatIn(s, p.T.ch); } } }
@@ -14423,6 +14595,7 @@ function netSeats() {
   for (const p of NET.P) { const side = S[p.tm]; p.clash = side.some(q => q.h === p.h); if (side.length < cap && p.ok) side.push(p); else { p.clash = false; out.push(p); } }
   return { S, out, cap };
 }
+function netMd(x) { return x === 'duel' ? 'duel' : x === 'brawl' ? 'brawl' : 'team'; }       // the kinds of match a table can be set to
 function netCanStart() {
   const { S } = netSeats(), all = S[0].concat(S[1]);
   if (!all.length) return 'Nobody is seated.';
@@ -14453,7 +14626,7 @@ function netHostStart() {
 }
 /* ---------------- a match ---------------- */
 function netGo(go) {
-  const n = go.n | 0, duel = go.md === 'duel', seats = Array.isArray(go.seats) ? go.seats : [], humans = [], peers = [], cnt = [0, 0], taken = [{}, {}];
+  const n = go.n | 0, duel = go.md === 'duel', brawl = go.md === 'brawl', seats = Array.isArray(go.seats) ? go.seats : [], humans = [], peers = [], cnt = [0, 0], taken = [{}, {}];
   if (n <= NET.lastN) return; NET.lastN = n; NET.seen = { code: NET.code, n };
   if (UI.state !== 'menu') { netSay(); return; }       // (something else is on this screen: the others will play on without this page)
   let ok = seats.length > 0 && seats.length <= (duel ? 2 : 10);
@@ -14466,15 +14639,16 @@ function netGo(go) {
   const me = peers.indexOf(NET.me);
   if (me < 0) { NET.note = 'A match has just started at this table. You can join the next one.'; netSay(); netRender(true); return; }
   const df = [DIFFS[go.df && go.df[0]] ? go.df[0] : 1, DIFFS[go.df && go.df[1]] ? go.df[1] : 1];
-  newGame({ seed: (go.seed >>> 0) || 1, fx: true, det: true, mode: duel ? 'duel' : undefined, diff: df[1], diffs: df, humans, me });
+  newGame({ seed: (go.seed >>> 0) || 1, fx: true, det: true, mode: duel ? 'duel' : brawl ? 'brawl' : undefined, diff: df[1], diffs: df, humans, me });
+  if (brawl) UI.bw = null;       // (the hand this brawl was begun with is played: the next one is dealt anew)
   if (!G.player) { NET.note = 'This page could not be seated in the match.'; startDemo(); netSay(); netRender(true); return; }
   const mine = humans.filter(h => h.team === humans[me].team).length, foes = humans.length - mine;
   netMatchLeave(); NET.seats = peers; NET.M = ncNew(n, humans.length, me, performance.now(), go.ts === 1 ? 1 : 2); netMatchRoom(n);       // (ts 1: a match of quick turns, the host having found everyone joined by direct lines)
   if (NET.web) { const M = NET.M; let ms = 0, all = peers.length > 1; for (const q of peers) if (q !== NET.me) { const v = linkInfo(q); if (!v.direct) all = false; if (v.ms > ms) ms = v.ms; } if (all && ms > 0) M.D = Math.min(NC_D0 * M.k, Math.max(NC_DMIN, Math.ceil((ms / 2 + 25) / M.turn) + 1)); }       // (with a direct line to everyone, how short the road is, is known already: no need to begin a turn further ahead than it takes)
-  NET.abs = humans.map(() => 0); NET.prev = new Map(); NET.ready = false; NET.quitN = 0; NET.note = ''; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; NET.via = null; NP.fill(null); NET.waitShown = false; NET.offT = 0; NET.say = { duel, df, n: humans.length, foes };
+  NET.abs = humans.map(() => 0); NET.prev = new Map(); NET.ready = false; NET.quitN = 0; NET.note = ''; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; NET.via = null; NP.fill(null); NET.waitShown = false; NET.offT = 0; NET.say = { duel, brawl, df, n: humans.length, foes };
   UI.mode = 'net'; $('mp').hidden = true; enterPlay();
-  banner(duel ? '1v1 · Mid lane' : foes ? 'Friends against friends' : 'Playing together', duel ? (foes ? 'Against ' + humans[1 - me].name : 'Break their turrets, then the crystal') : `${LANES[G.player.pos].name} · ${humans.length} ${humans.length === 1 ? 'player' : 'players'} · bots fill the other places`, '#f2c14e');
-  hint((G.player.team === RED ? 'Your side starts at the top right this time: your own team is still the blue one on your screen. ' : '') + (duel ? 'One lane, two turrets and the crystal. ' : mine > 1 ? 'Your friends are on your side. ' : '') + 'Your hero answers the stick at once. Skills and attacks land a moment after the press, on every screen at the same time: that is what keeps everyone in the same match.', 11);
+  banner(duel ? '1v1 · Mid lane' : brawl ? 'Brawl' : foes ? 'Friends against friends' : 'Playing together', duel ? (foes ? 'Against ' + humans[1 - me].name : 'Break their turrets, then the crystal') : `${LANES[G.player.pos].name} · ${humans.length} ${humans.length === 1 ? 'player' : 'players'} · bots fill the other places`, '#f2c14e');
+  hint((G.player.team === RED ? 'Your side starts at the top right this time: your own team is still the blue one on your screen. ' : '') + (duel ? 'One lane, two turrets and the crystal. ' : brawl ? 'Brawl: buy before you step out of the circle. The base shuts behind you, and the shop opens again each time you fall. ' : mine > 1 ? 'Your friends are on your side. ' : '') + 'Your hero answers the stick at once. Skills and attacks land a moment after the press, on every screen at the same time: that is what keeps everyone in the same match.', 11);
   snd('horn'); chatReset(); netSay(); netLobbySay();
 }
 function netEndSay() { const s = NET.M && NET.say; return !s ? '' : s.duel ? (s.foes ? '1v1 against a friend' : '1v1') : `${s.n} ${s.n === 1 ? 'player' : 'players'}, ${wdSay(s.df)}`; }
@@ -14617,9 +14791,10 @@ function netOpen(quiet) {
   if (NET.ok === 0) netConnect(); else netLobbySay(); netRender(true);
 }
 /* ---------------- the sheet ---------------- */
-const NET_MD = { team: '5v5', duel: '1v1 · Mid lane' };
+const NET_MD = { team: '5v5', duel: '1v1 · Mid lane', brawl: 'Brawl · one lane, five a side' };
 function netRender(force) {
   const el = $('mpBody'); if (!el || $('mp').hidden) return;
+  if (NET.chan && NET.cfg && NET.cfg.md === 'brawl' && !NET.M && !brawlHand().offer.includes(UI.hero)) { heroSet(brawlHand().offer[0]); NET.ready = false; syncMenu(); netSay(); }       // a table set to Brawl: the hero is one of the three this player was dealt
   let h = ''; const note = NET.note ? `<p class="mpnote">${esc(NET.note)}</p>` : '';
   const site = NET_SITE ? `<a href="${esc(NET_SITE)}" target="_blank" rel="noopener">${esc(NET_SITE.replace(/^https:\/\//, '').replace(/\/$/, ''))}</a>` : '';
   if (NET.ok === -1) h = note + (NET.web
@@ -14633,11 +14808,11 @@ function netRender(force) {
     h = `<div class="mpme"><label for="mpNick">Your name</label><input id="mpNick" maxlength="14" value="${esc(NET.nick)}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>` + note + netFdNote(site) + down
       + `<div><p class="eyebrow">Tables open now</p><div class="mptables">${T.length ? T.map(t => `<div class="mpt"><div><b>${esc(t.host)}’s table</b><span>${NET_MD[t.md]} · ${t.n} ${t.n === 1 ? 'player' : 'players'}${t.st ? ' · playing now' : ''}${t.ok ? '' : ' · another version of the page'}</span></div><button class="btn sm go" data-join="${t.code}"${t.ok ? '' : ' disabled'}>Join</button></div>`).join('') : `<p class="meta">${NET.look ? 'Looking for open tables…' : `None yet. Host one, and it shows here for everyone who has this page open and has pressed Friends (${oth <= 0 ? 'nobody else has the page open right now' : oth === 1 ? 'one other person has the page open right now' : oth + ' other people have the page open right now'}).`}</p>`}</div></div>`
       + (NET.web && T.some(t => !t.ok) ? `<p class="mpnote">A table here is on another copy of the page than yours: one of the two is older. <button class="btn sm" data-fresh>Get the newest page</button></p>` : '')
-      + `<div class="row"><button class="btn go" data-host="team">Host a 5v5</button><button class="btn" data-host="duel">Host a 1v1</button></div>`
+      + `<div class="row"><button class="btn go" data-host="team">Host a 5v5</button><button class="btn" data-host="duel">Host a 1v1</button><button class="btn" data-host="brawl">Host a Brawl</button></div>`
       + `<p class="meta">In a 5v5 each player picks a side: all on one side is your team against bots, on both sides is friends against friends, and bots fill whatever places are left. A 1v1 is two players on the middle lane. ${NET.web ? 'Anyone who opens this page and presses Friends sees the open tables. To bring your friends straight to yours, send them the invite link you get at the table.' : 'Your friends need this page shared with them by name and to be signed in; a public link is not enough.' + (site ? ' On the open page nobody needs to sign in, and the players’ devices connect straight to each other where their networks allow, which makes for the least delay: ' + site + '.' : '')}</p>`
       + (NET.web ? `<div class="mpdir"><button class="chip plain" data-direct aria-pressed="${UI.direct !== false}">Direct lines: ${UI.direct !== false ? 'on' : 'off'}</button><span class="meta">Players at one table connect their devices straight to each other where they can, which is what makes a match quick. It lets those devices see each other’s network address. Off: everything goes through the relay, slower.</span></div>` : '');
   } else {
-    const { S, out } = netSeats(), host = NET.P.find(p => p.peer === NET.host), duel = NET.cfg.md === 'duel', why = netCanStart(), hs = !!NET.hs;
+    const { S, out } = netSeats(), host = NET.P.find(p => p.peer === NET.host), duel = NET.cfg.md === 'duel', brawl = NET.cfg.md === 'brawl', why = netCanStart(), hs = !!NET.hs;
     const lv = t => hs ? `<div class="mplv" role="group" aria-label="${t ? 'Red' : 'Blue'} bots">${DIFFS.map((d, i) => `<button class="chip plain" data-df="${t}" data-d="${i}" aria-pressed="${NET.cfg.df[t] === i}">${d.name}</button>`).join('')}</div>` : `<small>${DIFFS[NET.cfg.df[t]].name}</small>`;
     const via = p => { if (!NET.web || p.me) return ''; const v = linkInfo(p.peer), ms = v.ms > 0 ? ' ' + Math.max(10, Math.round(v.ms / 10) * 10) + ' ms' : ''; return v.direct ? ' · direct' + ms : ' · relay' + (ms ? ' ~' + ms.trim() : ''); };
     const seat = p => `<div class="mps${p.me ? ' me' : ''}${p.rd ? ' rd' : ''}${p.clash ? ' bad' : ''}"><img src="${portrait(p.h, Math.min(Math.max(p.k, 0), SKINS[p.h].length - 1))}" alt=""><div><b>${esc(netName(p))}${p.peer === NET.host ? '<em>Host</em>' : ''}</b><span>${esc(HEROES[p.h].name)}${HEROES[p.h].roles ? ' · ' + (q => q.as || q.cls)(HEROES[p.h].roles[Math.min(Math.max(p.r, 0), HEROES[p.h].roles.length - 1)]) : ''}${!duel && POS_KEYS[p.ps] ? ' · ' + LANES[POS_KEYS[p.ps]].name : ''}${p.clash ? ' · taken on this side' : ''}${via(p)}</span></div><i>${p.st ? 'Playing' : p.rd && p.peer !== NET.host ? 'Ready' : ''}</i></div>`;
@@ -14647,15 +14822,15 @@ function netRender(force) {
       const none = []; while (left.length > 5 - S[t].length) none.push(left.splice(left.indexOf(POS_SPARE.find(q => left.includes(q))), 1)[0]);
       return `<p class="meta mpdup">${dup.map(k => LANES[k].name).join(' and ')} taken more than once${none.length ? ': nobody takes the ' + none.map(k => LANES[k].name).join(' or the ') : ''}.</p>`; };
     const side = (t, nm) => `<div class="mptm ${t ? 'e' : 'a'}"><h3>${nm}</h3>${S[t].map(seat).join('')}${bots(t)}${twice(t)}</div>`;
-    h = `<div class="mphead"><div><b>${host ? esc(host.me ? 'Your table' : host.nm + '’s table') : 'Table'}</b><span>${NET_MD[NET.cfg.md]} · ${NET.web ? 'send your friends the link below' : 'your friends find it under Friends'}</span></div>${hs ? `<div class="chips" role="group" aria-label="Kind of match">${['team', 'duel'].map(k => `<button class="chip plain" data-md="${k}" aria-pressed="${NET.cfg.md === k}">${k === 'team' ? '5v5' : '1v1'}</button>`).join('')}</div>` : ''}</div>` + note + netFdNote(site) + (NET.down ? `<p class="mpnote">The connection has dropped. Trying to get it back…</p>` : '')
+    h = `<div class="mphead"><div><b>${host ? esc(host.me ? 'Your table' : host.nm + '’s table') : 'Table'}</b><span>${NET_MD[NET.cfg.md]} · ${NET.web ? 'send your friends the link below' : 'your friends find it under Friends'}</span></div>${hs ? `<div class="chips" role="group" aria-label="Kind of match">${['team', 'duel', 'brawl'].map(k => `<button class="chip plain" data-md="${k}" aria-pressed="${NET.cfg.md === k}">${k === 'team' ? '5v5' : k === 'brawl' ? 'Brawl' : '1v1'}</button>`).join('')}</div>` : ''}</div>` + note + netFdNote(site) + (NET.down ? `<p class="mpnote">The connection has dropped. Trying to get it back…</p>` : '')
       + (NET.web ? `<div class="mplink"><span>Invite link</span><code id="mpLink">${esc(netLink(NET.code))}</code><button class="btn sm" data-copy>${NET.copied ? 'Copied' : 'Copy'}</button>${typeof navigator.share === 'function' ? '<button class="btn sm" data-share>Share</button>' : ''}</div>` : '')
       + `<div class="mpteams">${side(0, 'Blue')}${side(1, 'Red')}</div>`
       + (out.length ? `<p class="meta">Not seated: ${out.map(p => esc(netName(p)) + (p.ok ? '' : ' (another version of the page)')).join(', ')}. ${duel ? 'A 1v1 has one seat a side.' : 'A side has five seats.'}</p>` : '')
       + (NET.web && NET.P.some(p => !p.ok) ? `<p class="mpnote">Not everyone here has the same copy of the page, and only the same copies can play together. Whoever has the older one should get the newest. <button class="btn sm" data-fresh>Get the newest page</button></p>` : '')
       + `<div class="row mpgo"><div class="chips" role="group" aria-label="Your side">${[0, 1].map(t => `<button class="chip plain ${t ? 'e' : 'a'}" data-tm="${t}" aria-pressed="${NET.team === t}">${t ? 'Red' : 'Blue'}</button>`).join('')}</div>${hs ? `<button class="btn go" data-start${why ? ' disabled' : ''}>Start the match</button>` : `<button class="btn${NET.ready ? ' on' : ' go'}" data-ready aria-pressed="${NET.ready}">${NET.ready ? 'Ready ✓' : 'I am ready'}</button>`}<span class="meta" role="status">${esc(hs ? (why || (NET.P.length > 1 ? 'Everyone is ready.' : 'Start alone against bots, or wait for your friends.')) : why ? (host ? host.nm : 'The host') + ' starts the match when everyone is ready. ' + why : 'Everyone is ready: ' + (host ? host.nm : 'the host') + ' can start the match.')}</span></div>`
-      + `<div class="mpmine"><p class="eyebrow">Your hero</p><div class="pheroes mph">${HERO_KEYS.map(k => `<button data-hero="${k}" aria-pressed="${k === UI.hero}"${S[NET.team].some(p => !p.me && p.h === k) ? ' class="tk"' : ''}><img src="${portrait(k, UI.skins[k] | 0)}" alt="">${esc(HEROES[k].name)}</button>`).join('')}</div>`
+      + `<div class="mpmine"><p class="eyebrow">${brawl ? 'Your three heroes' : 'Your hero'}</p>${brawl ? `<p class="meta mpbw">Dealt at random: take one of the three.<button class="chip plain" data-reroll${brawlHand().rolls > 0 ? '' : ' disabled'}>${brawlHand().rolls > 0 ? 'Reroll all three' : 'No reroll left'}</button></p>` : ''}<div class="pheroes mph">${(brawl ? brawlHand().offer : HERO_KEYS).map(k => `<button data-hero="${k}" aria-pressed="${k === UI.hero}"${S[NET.team].some(p => !p.me && p.h === k) ? ' class="tk"' : ''}><img src="${portrait(k, UI.skins[k] | 0)}" alt="">${esc(HEROES[k].name)}</button>`).join('')}</div>`
       + (HEROES[UI.hero].roles ? `<div class="roles" role="group" aria-label="Role to play ${HEROES[UI.hero].name} in"><span>Play as</span>${HEROES[UI.hero].roles.map((r, i) => `<button class="chip plain" data-role="${i}" aria-pressed="${i === roleIx(UI.hero)}">${r.as || r.cls}</button>`).join('')}</div>` : '')
-      + (duel ? '' : `<div class="chips lanes mpln" role="group" aria-label="The lane you take">${POS_KEYS.map(k => `<button class="chip${k === laneOwn(UI.hero) ? ' own' : ''}" data-lane="${k}" aria-pressed="${k === laneOf(UI.hero)}"><span class="ii">${icon(LANES[k].ic, LANES[k].c)}</span>${LANES[k].name}</button>`).join('')}</div>`)
+      + (duel || brawl ? '' : `<div class="chips lanes mpln" role="group" aria-label="The lane you take">${POS_KEYS.map(k => `<button class="chip${k === laneOwn(UI.hero) ? ' own' : ''}" data-lane="${k}" aria-pressed="${k === laneOf(UI.hero)}"><span class="ii">${icon(LANES[k].ic, LANES[k].c)}</span>${LANES[k].name}</button>`).join('')}</div>`)
       + `<div class="mpopt"><div class="chips" role="group" aria-label="Skin">${SKINS[UI.hero].map((k, i) => `<button class="chip plain" data-skin="${i}" aria-pressed="${i === (UI.skins[UI.hero] | 0)}">${esc(k.name)}</button>`).join('')}</div><div class="chips" role="group" aria-label="Battle spell">${Object.keys(SPELLS).map(k => `<button class="chip plain" data-spell="${k}" aria-pressed="${k === UI.spell}">${esc(SPELLS[k].name)}</button>`).join('')}</div></div></div>`
       + `<div class="row"><button class="btn" data-leave>Leave the table</button><span class="meta">Closing this sheet leaves the table too.</span></div>`;
   }
@@ -14685,13 +14860,14 @@ function bindNet() {
     else if (d.join) { snd('ui'); netSit(d.join, false); }
     else if (d.leave != null) { snd('ui'); netLeaveTable(); }
     else if (d.tm) { NET.team = +d.tm ? 1 : 0; NET.pt = Date.now(); NET.ready = false; snd('ui'); netSay(); netRender(true); }
-    else if (d.hero) { if (HEROES[d.hero]) { heroSet(d.hero); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); } }
+    else if (d.reroll != null) { if (NET.cfg.md === 'brawl' && brawlRoll()) { heroSet(brawlHand().offer[0]); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); } else snd('deny'); }
+    else if (d.hero) { if (HEROES[d.hero] && (NET.cfg.md !== 'brawl' || brawlHand().offer.includes(d.hero))) { heroSet(d.hero); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); } }
     else if (d.role) { roleSet(+d.role); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); }
     else if (d.lane) { laneSet(d.lane); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); }
     else if (d.skin) { if (SKINS[UI.hero][+d.skin]) { UI.skins[UI.hero] = +d.skin; const im = document.querySelector(`.hc[data-h="${UI.hero}"] img`); if (im) im.src = portrait(UI.hero, UI.skins[UI.hero]); snd('ui'); syncMenu(); netSay(); netRender(true); } }
     else if (d.spell) { if (SPELLS[d.spell]) { UI.spell = d.spell; snd('ui'); syncMenu(); netSay(); netRender(true); } }
     else if (d.ready != null) { netMine(); netSeats(); const me = NET.P.find(p => p.me); if (me && me.clash && !NET.ready) { snd('deny'); return; } NET.ready = !NET.ready; snd('ui'); netSay(); netRender(true); }
-    else if (d.md && NET.hs) { NET.cfg = { md: d.md === 'duel' ? 'duel' : 'team', df: NET.cfg.df }; snd('ui'); netSay(); netLobbySay(); netRender(true); }
+    else if (d.md && NET.hs) { NET.cfg = { md: netMd(d.md), df: NET.cfg.df }; snd('ui'); netSay(); netLobbySay(); netRender(true); }
     else if (d.df && NET.hs) { const df = NET.cfg.df.slice(); df[+d.df ? 1 : 0] = DIFFS[+d.d] ? +d.d : 1; NET.cfg = { md: NET.cfg.md, df }; snd('ui'); netSay(); netRender(true); }
     else if (d.start != null && NET.hs) { if (netCanStart()) snd('deny'); else netHostStart(); }
     else if (d.diag != null) { NET.diag = !NET.diag; snd('ui'); netRender(true); }

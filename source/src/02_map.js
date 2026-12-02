@@ -352,10 +352,32 @@ const MAP_DAY = 'SFM1;t6:3078,3873;r6:450;t7:3834,3039;r7:450;g4:966,1398,124;g7
    runs; the page built for the tests names the classic one). Outside a page, where a tool or a test runs the rules alone, it is the
    classic layout unless the environment names another: what the tests know of the map stays true whatever the layout of the day. */
 const MAP_NOW = typeof SF_MAP === 'string' ? SF_MAP : typeof document !== 'undefined' ? MAP_DAY : typeof process !== 'undefined' && process.env && typeof process.env.SF_MAP === 'string' ? process.env.SF_MAP : '';
-const MAPS = { key: '', rev: 0, remade: false, bad: 0, w0: null,
+const MAPS = { key: '', rev: 0, remade: false, brawl: false, bad: 0, w0: null,
   base: { bushes: MAP.bushes.map(b => [b.x, b.y, b.r]), camps: MAP.camps.map(c => [c.x, c.y]), turrets: MAP.turrets.map(t => [t.x, t.y]), crystal: MAP.crystal.map(c => [c.x, c.y]), spawn: MAP.spawn.map(c => [c.x, c.y]),
     circles: MAP.circles.map(c => [c.x, c.y]), lanes: { top: MAP.lanes.top.map(p => [p[0], p[1]]), mid: MAP.lanes.mid.map(p => [p[0], p[1]]), bot: MAP.lanes.bot.map(p => [p[0], p[1]]) }, turtle: [MAP.turtle.x, MAP.turtle.y], lord: [MAP.lord.x, MAP.lord.y],
     campCircle: MAP.camps.map(c => MAP.circles.findIndex(q => q.kind === 'camp' && q.x === c.x && q.y === c.y)), sdg: sdg.slice(), fine: fine.slice(), nav: nav.slice() } };
+MAPS.arr = { corridors: MAP.corridors, circles: MAP.circles, camps: MAP.camps, turrets: MAP.turrets };       // the classic layout's own lists (a brawl's ground has others: mapBrawl)
+/* The ground a brawl is played on: one lane. It is laid out along the middle lane, in steps along it (s, from the middle of the map
+   toward the red base) and across it (w): the two bases stand 700 nearer the middle than the classic ones, a turret a side stands
+   900 from the middle and another 2,000; about the middle the woods open into a pocket 2,000 long and nearly as wide, with a short
+   river across it, a Reedskitter at each end of the river and a mending rune behind each; four blocks of rock stand in the pocket
+   and a clump of grass grows behind each. The pocket is the rim the ground is made inside of (mapField); the lane and the bases are
+   ground as they always are. It looks the same turned half round. */
+const MAP_BRAWL = 'BRAWL';
+function mapBrawl() {
+  const M = MAP, B = MAPS.base, c = W / 2, R2 = 0.7071067811865476, at = (s, w) => [c + (s + w) * R2, c + (w - s) * R2], D = 495;
+  for (let i = 0; i < 2; i++) { const k = i ? -D : D; for (const [q, b] of [[M.crystal[i], B.crystal[i]], [M.spawn[i], B.spawn[i]]]) { q.x = b[0] + k; q.y = b[1] - k; } }
+  const L = M.lanes.mid; L.length = 0; L.push([M.crystal[BLUE].x, M.crystal[BLUE].y], [M.crystal[RED].x, M.crystal[RED].y]);
+  M.corridors = [{ pts: L, w: 620, kind: 'lane' }, { pts: [at(0, -760), at(0, 760)], w: 520, kind: 'river' }];
+  M.circles = [0, 1].map(i => ({ x: B.circles[i][0] + (i ? -D : D), y: B.circles[i][1] - (i ? -D : D), r: 810, kind: 'base', team: i }));
+  M.camps = [600, -600].map(w => { const p = at(0, w); return { x: p[0], y: p[1], type: 'skitter', side: NEUTRAL }; });
+  M.turrets = []; for (const [tier, s] of [[1, 900], [3, 2000]]) for (const team of [BLUE, RED]) { const p = at(team === BLUE ? -s : s, 0); M.turrets.push({ x: p[0], y: p[1], team, lane: 'mid', tier, range: 0 }); }
+  M.bushes = [[-520, 880], [520, -880], [520, 880], [-520, -880]].map(q => { const p = at(q[0], q[1]); return { x: p[0], y: p[1], r: 118 }; });
+  M.runes = [890, -890].map(w => { const p = at(0, w); return { x: p[0], y: p[1] }; });
+  const rim = [[-1000, -320], [-600, -980], [600, -980], [1000, -320], [1000, 320], [600, 980], [-600, 980], [-1000, 320]].map(q => at(q[0], q[1])), walls = [];
+  for (const [s, w] of [[-500, 640], [500, 640], [500, -640], [-500, -640]]) walls.push([[s - 150, w - 130], [s + 150, w - 130], [s + 150, w + 130], [s - 150, w + 130]].map(q => at(q[0], q[1])));
+  mapField(rim, walls, []); navBuild(); M.walls = walls; M.holes = []; MAPS.remade = true; MAPS.brawl = true;
+}
 const MAP_SIN = [0, 0.25881904510252074, 0.5, 0.7071067811865476, 0.8660254037844386, 0.9659258262890683, 1];
 function mapSin(k) { k = ((k % 24) + 24) % 24; const q = k % 12, v = MAP_SIN[q <= 6 ? q : 12 - q]; return k < 12 ? v : -v; }       // the sine of k fifteen-degree steps, the same number on every machine
 function mapCos(k) { return mapSin(k + 6); }
@@ -497,6 +519,7 @@ function mapEdit(edits) {       // the classic layout stands; these are its chan
 function mapSet(edits) {
   edits = edits ? String(edits) : ''; if (edits === MAPS.key) return edits;
   const M = MAP, B = MAPS.base;
+  { const A = MAPS.arr; M.corridors = A.corridors; M.circles = A.circles; M.camps = A.camps; M.turrets = A.turrets; M.runes = null; MAPS.brawl = false; }       // (a brawl's ground had lists of its own)
   M.bushes = B.bushes.map(b => ({ x: b[0], y: b[1], r: b[2] })); M.walls = M.holes = null;
   M.camps.forEach((c, i) => { c.x = B.camps[i][0]; c.y = B.camps[i][1]; }); M.turrets.forEach((c, i) => { c.x = B.turrets[i][0]; c.y = B.turrets[i][1]; c.range = 0; });
   M.crystal.forEach((c, i) => { c.x = B.crystal[i][0]; c.y = B.crystal[i][1]; }); M.spawn.forEach((c, i) => { c.x = B.spawn[i][0]; c.y = B.spawn[i][1]; }); M.circles.forEach((c, i) => { c.x = B.circles[i][0]; c.y = B.circles[i][1]; });
@@ -504,7 +527,7 @@ function mapSet(edits) {
   M.turtle.x = B.turtle[0]; M.turtle.y = B.turtle[1]; M.lord.x = B.lord[0]; M.lord.y = B.lord[1];
   if (MAPS.remade) { sdg.set(B.sdg); fine.set(B.fine); nav.set(B.nav); }
   MAPS.remade = false; MAPS.bad = 0;
-  if (edits) mapEdit(edits);
+  if (edits === MAP_BRAWL) mapBrawl(); else if (edits) mapEdit(edits);
   for (const n of LANE_NAMES) { LANE_PATH[BLUE][n] = makePath(M.lanes[n]); LANE_PATH[RED][n] = makePath(M.lanes[n].slice().reverse()); }
   MAPS.key = edits; MAPS.rev++; return edits;
 }

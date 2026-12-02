@@ -64,7 +64,7 @@ function aiTeam() {
     for (const u of G.units) if (u.kind === 'minion' && u.mtype === 'lord' && u.team === T && !u.dead) { tm.escort = u.lane; tm.escortU = u; }
     tm.org = 0; if (!G.practice) for (const h of mine) if (h.ai && h.ai.org > tm.org) tm.org = h.ai.org;
     if (G.pending.length) tm.healT = G.t + 2;       // a Shardlord has just fallen and will march in a moment: time to go home and come back whole
-    if (tm.org > 0) teamPlan(T, tm); else tm.call = null;
+    if (tm.org > 0 && !G.brawl) teamPlan(T, tm); else tm.call = null;       // (a brawl is one lane and one fight: nothing to call)
   }
 }
 
@@ -483,6 +483,16 @@ function aiSteer(h, x, y) {
   if (l > 1) { h.mvx = dx / l; h.mvy = dy / l; }
 }
 
+/* A brawl has no home to go to: a bot that falls back makes for a mending rune that is up and that nobody of theirs stands by, and
+   failing that for the ground just behind its side's foremost turret (the crystal, once the turrets are down), where it fights
+   on with the turret at its back. */
+function aiBrawlBack(h, foes) {
+  const a = h.ai, T = h.team; let best = null, bd = 1700;
+  for (const r of G.runes) { if (G.t < r.upT - 2 || (r.armT && r.team !== T)) continue; const d = hyp(r.x - h.x, r.y - h.y); if (d < bd && !foes.some(e => hyp(e.x - r.x, e.y - r.y) < 520)) { bd = d; best = r; } }
+  if (best) { a.plan = 'Going for the rune'; return { x: best.x, y: best.y }; }
+  const st = nextStructure(T, 'mid'), path = LANE_PATH[T].mid;
+  return st ? pointAlong(path, Math.max(140, progOf(path, st.x, st.y) - 260)) : { x: h.x, y: h.y };
+}
 function aiDecide(h) {
   const a = h.ai, P = a.P, T = h.team, tm = (G.team && G.team[T]) || {}, org = a.org;
   aiShop(h); aiLevel(h);
@@ -507,9 +517,10 @@ function aiDecide(h) {
   if (org && a.mode !== 'retreat' && !nf && dHome > 1500 && G.t - h.lastDmgT > 2 && (((tm.lordSoon || tm.lordWait) && (hpF < 0.42 || ((hpF < 0.58 || mpF < 0.25) && (tm.lordWait ? !G.epic.lord : G.epic.lordT > 16)))) || (G.t < (tm.healT || 0) && hpF < 0.6))) a.mode = 'retreat';
 
   // ---- retreat ----
-  if (a.mode === 'retreat') { if (hpF > 0.85 && mpF > 0.55) a.mode = 'lane'; }
+  if (a.mode === 'retreat') { if (G.brawl ? hpF > 0.6 || G.t - (a.backT || 0) > 10 : hpF > 0.85 && mpF > 0.55) { a.mode = 'lane'; if (G.brawl) a.braveT = G.t + 16; } }       // (a brawl: there is no mending to wait for; after a while back it fights on, and falling is how it gets to the shop)
+  else if (G.brawl && G.t < (a.braveT || 0)) { /* it has just been back */ }
   else if (hpF < a.retreatAt + (careful ? 0.1 : 0) || (hpF < 0.45 && fp > mp * 1.5) || (mpF < 0.1 && hpF < 0.6 && !nf)) {
-    if (!(tm.pushAll && hpF > 0.18 && G.crystals[1 - T].hp < G.crystals[1 - T].maxHp * 0.35)) a.mode = 'retreat';
+    if (!(tm.pushAll && hpF > 0.18 && G.crystals[1 - T].hp < G.crystals[1 - T].maxHp * 0.35)) { a.mode = 'retreat'; a.backT = G.t; }
   }
   if (a.mode === 'retreat') {
     a.plan = 'Falling back';
@@ -518,6 +529,7 @@ function aiDecide(h) {
     if (nf && nf._d < 520) aiEscape(h, nf);
     else if (nf && h.def.lethal) aiCloak(h);       // (Sorrel: nobody near enough to throw the charge at, but somebody near enough to shoot her: out of their sight)
     if (hpF < 0.4 && G.t - h.lastDmgT < 1.2) aiSpell(h, nf, 'hurt');
+    if (G.brawl) { a.goal = aiBrawlBack(h, foes); if (nf && nf._d < h.range + nf.r + 80) a.tgt = nf; return; }
     if (dHome < 400) { a.goal = home; if (nf && nf._d < h.range + 200) a.tgt = nf; return; }
     if (!nf && G.t - h.lastDmgT > 2.2 && dHome > 1500) { startRecall(h); return; }
     a.goal = home; return;
@@ -532,7 +544,7 @@ function aiDecide(h) {
   if (alarm) {
     if (hyp(al.x - h.x, al.y - h.y) > 700) {
       a.plan = 'Defending';
-      if (dHome > 3200 && al.tier >= 4 && !nf && G.t - h.lastDmgT > 2) { startRecall(h); return; }
+      if (!G.brawl && dHome > 3200 && al.tier >= 4 && !nf && G.t - h.lastDmgT > 2) { startRecall(h); return; }
       a.goal = { x: al.x, y: al.y }; if (!nf) return;
     }
   }

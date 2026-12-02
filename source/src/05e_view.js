@@ -811,7 +811,7 @@ function renderFrame(dt) {
   V.dark = V.team >= 0 && !!V.me && (G.night[V.team] > G.t || V.me.blindT > G.t);       // (or he himself is blinded: Hana's storm)
   V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
   if (SCV.on) { if (UI.state === 'menu') { scvRender(dt); return; } scaseClose(); }       // the showcase has the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
-  camPlace(dt); ingestFx(); syncViews(t, dt); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
+  camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   GX.r.render(GX.scene, GX.cam);
   drawOverlay(dt);
@@ -839,6 +839,7 @@ function drawMinimap() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(V.mmBg, 0, 0);
   if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + (0.62 * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * k, y * k, r * q, 0, TAU); g.fill(); };
+  if (G.brawl) for (const r of G.runes) if (G.t >= r.upT) { dot(r.x, r.y, 3.4, 'rgba(125,255,176,0.35)'); dot(r.x, r.y, 2, '#7dffb0'); }       // a brawl: the runes that are up
   for (const c of G.camps) if (c.units.length) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : '#e9c46a');
   for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); }
   for (const s of G.turrets) { if (s.dead) continue; const c = tcol(s.team, T), w = 3.4 * q, e = s.plate > 0 ? Math.max(1.5, 1.4 * q) : 0; g.fillStyle = e ? '#f2c14e' : '#0b1418'; g.fillRect(s.x * k - w - 1 - e, s.y * k - w - 1 - e, w * 2 + 2 + e * 2, w * 2 + 2 + e * 2); g.fillStyle = c; g.fillRect(s.x * k - w, s.y * k - w, w * 2, w * 2); }
@@ -915,6 +916,39 @@ function showcaseRender(dt) {
   const bw = Math.round(cw * pr), bh = Math.round(ch * pr); if (el.width !== bw || el.height !== bh) { el.width = bw; el.height = bh; }
   const c2 = el.getContext('2d'); c2.drawImage(r.domElement, 0, r.domElement.height - bh, bw, bh, 0, 0, bw, bh);
   if (!SHOW.told) { SHOW.told = true; try { const d = c2.getImageData(1, 1, 1, 1).data; el.parentElement.style.setProperty('--stage', `rgb(${d[0]},${d[1]},${d[2]})`); } catch (e) {} }       // the ground of the picture, as it came out: the page lays the same behind it
+}
+/* ---------- a brawl's own things on the ground ----------
+   The two mending runes (a ring on the ground with a green stone turning over it: bright and quick once somebody has stepped on it,
+   only a faint ring while it is down), the heartshards the long-lived leave where they fall, and a ring of light about each of the
+   two bases' circles, which are shut (in the colours the sides are seen in). Made the first time a brawl is on the screen, and out
+   of sight in any other match. */
+const BRV = { g: null, runes: [], shards: [], walls: [] };
+function brawlBuild() {
+  const B = BRV, g = B.g = new THREE.Group(); GX.scene.add(g);
+  const ringG = new THREE.RingGeometry(0.7, 0.86, 44); ringG.rotateX(-HP2); const dotG = new THREE.CircleGeometry(0.34, 6); dotG.rotateX(-HP2); const gemG = new THREE.OctahedronGeometry(0.2);
+  for (let i = 0; i < 2; i++) {
+    const o = new THREE.Group(), ring = new THREE.Mesh(ringG, new THREE.MeshBasicMaterial({ color: lin('#7dffb0'), transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false })), mid = new THREE.Mesh(dotG, new THREE.MeshBasicMaterial({ color: lin('#7dffb0'), transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
+    const gem = new THREE.Mesh(gemG, new THREE.MeshBasicMaterial({ color: lin('#c9ffe0'), toneMapped: false })), h = halo('#7dffb0', 1.7, 0.6); gem.scale.set(1, 1.7, 1); h.position.y = 0.78; ring.renderOrder = mid.renderOrder = 2;
+    o.add(ring, mid, gem, h); g.add(o); B.runes.push({ o, ring, mid, gem, h });
+  }
+  const shardG = new THREE.OctahedronGeometry(0.15), shardM = new THREE.MeshBasicMaterial({ color: lin('#ffc0d8'), toneMapped: false });
+  for (let i = 0; i < 10; i++) { const o = new THREE.Group(), m = new THREE.Mesh(shardG, shardM), h = halo('#ff9fc0', 1.1, 0.55); m.scale.set(1, 1.5, 1); o.add(m, h); o.visible = false; g.add(o); B.shards.push(o); }
+  const R = BRAWL.wall * S3, wallG = new THREE.CylinderGeometry(R, R, 0.55, 72, 1, true); wallG.translate(0, 0.3, 0); const lineG = new THREE.RingGeometry(R - 0.05, R + 0.05, 96); lineG.rotateX(-HP2); lineG.translate(0, 0.04, 0);
+  for (let T = 0; T < 2; T++) {
+    const o = new THREE.Group(); o.add(new THREE.Mesh(wallG, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })), new THREE.Mesh(lineG, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false })));
+    o.children[1].renderOrder = 2; g.add(o); B.walls.push(o);
+  }
+}
+function brawlSync(t) {
+  const B = BRV; if (typeof G === 'undefined' || !G || !G.brawl) { if (B.g) B.g.visible = false; return; }
+  if (!B.g) brawlBuild(); B.g.visible = true;
+  G.runes.forEach((r, i) => {
+    const v = B.runes[i]; if (!v) return; const up = G.t >= r.upT, arm = up && r.armT > 0, x = r.x * S3, z = r.y * S3;
+    v.o.position.set(x, hAt(x, z) + 0.05, z); v.gem.visible = v.h.visible = up; v.gem.position.y = 0.78 + Math.sin(t * 2.2 + i * 2) * 0.08; v.gem.rotation.y = t * (arm ? 10 : 1.3);
+    v.ring.material.opacity = up ? (arm ? 0.65 + 0.35 * Math.sin(t * 24) : 0.8) : 0.16; v.mid.material.opacity = up ? 0.3 : 0.06; v.ring.scale.setScalar(arm ? 1 + 0.1 * Math.sin(t * 24) : 1);
+  });
+  for (let i = 0; i < B.shards.length; i++) { const o = B.shards[i], q = G.glyphs[i]; o.visible = !!q; if (q) { const x = q.x * S3, z = q.y * S3; o.position.set(x, hAt(x, z) + 0.55 + Math.sin(t * 3 + i) * 0.07, z); o.rotation.y = t * 2.2; } }
+  B.walls.forEach((o, T) => { const sp = MAP.spawn[T], x = sp.x * S3, z = sp.y * S3, c = T === V.team || (V.team < 0 && T === BLUE) ? '#6fc2ff' : '#ff6a5a'; o.position.set(x, hAt(x, z), z); if (o.userData.c !== c) { o.userData.c = c; for (const m of o.children) m.material.color.copy(lin(c)); } });
 }
 function showcaseYaw(dt) {       // the turn the player gave the hero on the pedestal: a drag let go while still turning runs down, an arrow key's step comes in over a moment
   if (SHOW.grab == null && SHOW.vel) { SHOW.yaw += SHOW.vel * dt; SHOW.vel *= Math.exp(-3.4 * dt); if (Math.abs(SHOW.vel) < 0.03) SHOW.vel = 0; }

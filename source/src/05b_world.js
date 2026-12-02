@@ -371,7 +371,7 @@ function buildProps() {
   // lanterns along the lanes, glowing shard clusters around the two river pits
   const posts = new PB(), glow = new PB();
   for (const lane of LANE_NAMES) {
-    const path = LANE_PATH[BLUE][lane], hw = MAP.corridors.find(c => c.pts === MAP.lanes[lane]).w / 2; let side = 1;
+    const co = MAP.corridors.find(c => c.pts === MAP.lanes[lane]); if (!co) continue; const path = LANE_PATH[BLUE][lane], hw = co.w / 2; let side = 1;
     for (let s = 520; s < path.len - 520; s += 610) {
       const p = pointAlong(path, s), q = pointAlong(path, s + 20), nx = -(q.y - p.y) / 20, ny = (q.x - p.x) / 20; side = -side;
       const x = p.x + nx * side * (hw + 54), y = p.y + ny * side * (hw + 54);
@@ -382,7 +382,7 @@ function buildProps() {
       const h = halo('#ffc866', 1.5, 0.5); h.position.set(X, Y + 1.31, Z); WORLD.group.add(h);
     }
   }
-  for (const [pit, hex] of [[MAP.turtle, '#8fe6d6'], [MAP.lord, '#c58aff']]) for (let i = 0; i < 16; i++) {
+  for (const [pit, hex] of MAPS.brawl ? [] : [[MAP.turtle, '#8fe6d6'], [MAP.lord, '#c58aff']]) for (let i = 0; i < 16; i++) {
     const a = i / 16 * TAU + 0.2, x = pit.x + Math.cos(a) * 470, y = pit.y + Math.sin(a) * 470;
     if (sdWalk(x, y) < 55) continue;
     const X = x * S3, Z = y * S3, Y = hAt(X, Z) - 0.05, k = 0.8 + hash2(i, 3, 91) * 0.6;

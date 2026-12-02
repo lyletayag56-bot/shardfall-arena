@@ -42,6 +42,8 @@ const ICONS = {
   spin: '<path d="M4 12a8 8 0 0 1 14-5.300M20 12a8 8 0 0 1-14 5.300M18 3v4h-4M6 21v-4h4"/>',
   turn: '<path d="M12 3.500v9"/><path d="M7.800 9.300C4.900 10 3 11.300 3 12.800c0 2.400 4 4.300 9 4.300 2.400 0 4.600-.400 6.200-1.200"/><path d="M16.200 9.300c2.900.700 4.800 2 4.800 3.500 0 .500-.200 1-.600 1.400"/><path d="M15.600 13.900l2.800 2-2.200 2.600"/>',
   expand: '<path d="M4 9.500V4h5.500M14.500 4H20v5.500M20 14.500V20h-5.500M9.500 20H4v-5.500"/>',
+  lock: '<path d="M5.500 11h13v9h-13z"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>',
+  dice: '<path d="M4.500 4.500h15v15h-15z"/><path d="M8.500 8.500h.010M15.500 8.500h.010M12 12h.010M8.500 15.500h.010M15.500 15.500h.010"/>',
   cine: '<path d="M3.500 8h10.500v8.500H3.500z"/><path d="M14 11l6.500-3.200v9.400L14 14"/><path d="M6.500 5.500h4.500"/>',
   boot: `<path ${F} d="M7 3h6v9l7 3.500V20H5v-5l2-2z"/>`,
   smite: `<path ${F} d="M13.500 2L4 14h6l-1.500 8L19 10h-6z"/>`,
@@ -237,10 +239,10 @@ function skillsHtml(def, lvFn) {
 const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
 const NEWS = [
   { hero: 'hana', tag: 'New hero', title: 'Hana, the Origami Phantom', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
-  { hero: 'sari', tag: 'Hero', title: 'Sari, the Temporal Nomad', text: 'A mage who can play support: gears that slow, a rift that pulls a hero back, and an hourglass that all but stops a fight.' },
+  { go: 'brawl', tag: 'New mode', title: 'Brawl', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
   { hero: 'odile', skin: 3, tag: 'New epic skin', title: 'Nightbloom Duelist', text: 'Odile in the plum and orchid of the night orchard, with a crescent blade. Where her other looks break glass, this one sheds petals.' },
 ];
-function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : ''}</div>`).join(''); }
+function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : n.go ? `<button class="btn" data-go="${n.go}">Play ${esc(n.title)}</button>` : ''}</div>`).join(''); }
 function menuView(v) {
   UI.mview = v; const m = $('menu'); m.dataset.view = v; $('tabPlay').setAttribute('aria-pressed', String(v === 'play')); $('tabHeroes').setAttribute('aria-pressed', String(v === 'heroes'));
   $('how').hidden = v !== 'help'; $('btnHow').setAttribute('aria-expanded', String(v === 'help')); m.scrollTop = 0;
@@ -351,6 +353,36 @@ function scaseBind() {
   $('scMoves').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const m = b.dataset.m; scvPlay(/^\d$/.test(m) ? +m : m); snd('ui'); scaseMoves(); });
   $('scSkins').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.skins[UI.hero] = +b.dataset.k; snd('ui'); const im = document.querySelector(`.hc[data-h="${UI.hero}"] img`); if (im) im.src = portrait(UI.hero, UI.skins[UI.hero]); syncMenu(); scaseSync(); });
 }
+/* ---------------- Brawl: the sheet a brawl is begun from ----------------
+   UI.bw is the hand a player has been dealt: three heroes drawn at random, which of them is taken, and whether the one reroll (of
+   all three) is still to be had. A hand is kept until a brawl has been begun with it, so shutting the sheet and opening it again
+   deals nothing new. The same hand is what a player chooses from at a table with friends that is set to Brawl (the lobby). */
+function brawlDraw(not) { const pool = HERO_KEYS.filter(k => !not.includes(k)), out = []; while (out.length < 3 && pool.length) out.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]); return out; }
+function brawlHand() { const B = UI.bw; return B && B.offer.length === 3 && B.offer.every(k => HEROES[k]) ? B : (UI.bw = { offer: brawlDraw([]), rolls: 1, pick: 0 }); }
+function brawlRoll() { const B = brawlHand(); if (B.rolls <= 0) return false; B.rolls--; B.offer = brawlDraw(B.offer); B.pick = 0; return true; }
+function brawlOpen() { auInit(); snd('ui'); brawlRender(); $('brawl').hidden = false; document.querySelectorAll('#brawl .x').forEach(b => b.innerHTML = icon('x')); }
+function brawlRender() {
+  const B = brawlHand();
+  $('bwCards').innerHTML = B.offer.map((k, i) => { const d = HEROES[k]; return `<button class="bwc" data-i="${i}" aria-pressed="${i === B.pick}"><img src="${portrait(k, UI.skins[k] | 0)}" alt=""><b>${esc(d.name)}</b><span>${esc(d.roles ? d.roles.map(r => r.as || r.cls).join(' / ') : d.cls)}</span></button>`; }).join('');
+  const r = $('bwRoll'); r.disabled = B.rolls <= 0; r.innerHTML = icon('dice') + (B.rolls > 0 ? 'Reroll all three' : 'No reroll left');
+  $('bwLv').innerHTML = DIFFS.map((q, i) => `<button class="chip plain" data-d="${i}" aria-pressed="${i === UI.diff}">${q.name}</button>`).join('');
+}
+function startBrawl() {
+  const B = brawlHand(), k = B.offer[B.pick] || B.offer[0]; UI.bw = null; UI.mode = 'brawl';
+  newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: UI.diff, mode: 'brawl', rec: true, player: { hero: k, spell: UI.spell, skin: UI.skins[k] | 0, role: roleIx(k) } });
+  enterPlay(); UI.hints.lv = 1;       // (the first line says it: the points to spend)
+  banner('Brawl', 'One lane · everyone at level 4 · minions march in 10 seconds', '#f2c14e');
+  hint(BRAWL_HINT, 14); snd('horn');
+}
+const BRAWL_HINT = 'Buy now, and spend your four skill points (the gold +): the shop is open only inside this circle. Step out and the base shuts behind you. No recall. You shop again each time you fall.';
+function brawlBind() {
+  $('btnBrawl').addEventListener('click', brawlOpen);
+  $('bwCards').addEventListener('click', e => { const b = e.target.closest('.bwc'); if (!b) return; brawlHand().pick = +b.dataset.i; snd('ui'); brawlRender(); });
+  $('bwRoll').addEventListener('click', () => { if (brawlRoll()) { snd('ui'); brawlRender(); } else snd('deny'); });
+  $('bwLv').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.diff = +b.dataset.d; snd('ui'); syncMenu(); brawlRender(); });
+  $('bwGo').addEventListener('click', () => { auInit(); $('brawl').hidden = true; startBrawl(); });
+  $('bwFriend').addEventListener('click', () => { $('brawl').hidden = true; netOpen(); });
+}
 function buildMenu() {
   $('roster').innerHTML = HERO_KEYS.map(k => { const d = HEROES[k]; return `<button class="hc" data-h="${k}" aria-pressed="false"><img src="${portrait(k, UI.skins[k])}" alt=""><i class="hl"></i><b${d.name.length > 7 ? ' class="long"' : d.name.length > 5 ? ' class="l6"' : ''}>${d.name}</b><small${d.cls2 ? ' class="dual"' : ''}>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</small></button>`; }).join('');
   $('roster').addEventListener('click', e => { const b = e.target.closest('.hc'); if (!b) return; heroSet(b.dataset.h); snd('ui'); syncMenu(); });
@@ -362,7 +394,7 @@ function buildMenu() {
   $('diffs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.diff = +b.dataset.d; snd('ui'); syncMenu(); });
   $('skins').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.skins[UI.hero] = +b.dataset.k; snd('ui'); const im = document.querySelector(`.hc[data-h="${UI.hero}"] img`); if (im) im.src = portrait(UI.hero, UI.skins[UI.hero]); syncMenu(); });
   $('dhead').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; roleSet(+b.dataset.r); snd('ui'); syncMenu(); });
-  $('btnStart').addEventListener('click', () => { auInit(); startMatch(); });
+  $('btnStart').addEventListener('click', () => { auInit(); startMatch(); }); brawlBind();
   $('btnWatch').addEventListener('click', () => { auInit(); snd('ui'); openReps(); });
   $('btnWatchBots').addEventListener('click', () => { auInit(); $('reps').hidden = true; startWatch(); });
   $('btnRep').addEventListener('click', () => { if (UI.lastRep) startPlayback(UI.lastRep); });
@@ -377,7 +409,7 @@ function buildMenu() {
   showcaseGrip($('show')); scaseBind();
   $('btnLock').addEventListener('click', () => { snd('ui'); menuView('play'); });
   $('mLoad').addEventListener('click', e => { if (e.target.closest('[data-pick]')) { snd('ui'); menuView('heroes'); } });
-  $('mNews').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; heroSet(b.dataset.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; snd('ui'); syncMenu(); menuView('heroes'); });
+  $('mNews').addEventListener('click', e => { if (e.target.closest('[data-go="brawl"]')) { brawlOpen(); return; } const b = e.target.closest('[data-h]'); if (!b) return; heroSet(b.dataset.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; snd('ui'); syncMenu(); menuView('heroes'); });
   $('hcFil').innerHTML = HERO_CLASSES.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="false">${c}</button>`).join('');
   $('hcFil').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.hfil = b.dataset.c; snd('ui'); syncMenu(); });
   $('hcFind').addEventListener('input', e => { UI.hfind = e.target.value.trim().toLowerCase(); syncMenu(); });
@@ -570,7 +602,7 @@ const fmtTime = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(
 function mvpScore(h) { return h.kills * 3 + h.assists * 1.5 - h.deaths * 1.5 + h.stats.dmgHero / 2500 + h.stats.dmgTurret / 1200 + h.stats.heal / 4000; }
 function boardHtml(full) {
   let mvp = null; if (full) for (const h of G.heroes) if (h.team === G.winner && (!mvp || mvpScore(h) > mvpScore(mvp))) mvp = h;
-  const T0 = myT(), lanes = !G.duel && !G.practice, row = h => `<tr class="${h.team === T0 ? 'a' : 'e'}${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${lanes && (h.team === T0 || !G.player) && LANES[h.pos] ? `<i class="ln" title="${LANES[h.pos].name}" role="img" aria-label="${LANES[h.pos].name}">${icon(LANES[h.pos].ic, LANES[h.pos].c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : ''}</div></td><td>${h.level}</td><td>${h.kills} / ${h.deaths} / ${h.assists}</td><td>${h.stats.cs}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round(h.stats.dmgHero / 100) / 10}k</td><td>${Math.round(h.stats.dmgTurret / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`;
+  const T0 = myT(), lanes = !G.duel && !G.brawl && !G.practice, row = h => `<tr class="${h.team === T0 ? 'a' : 'e'}${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${lanes && (h.team === T0 || !G.player) && LANES[h.pos] ? `<i class="ln" title="${LANES[h.pos].name}" role="img" aria-label="${LANES[h.pos].name}">${icon(LANES[h.pos].ic, LANES[h.pos].c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : ''}</div></td><td>${h.level}</td><td>${h.kills} / ${h.deaths} / ${h.assists}</td><td>${h.stats.cs}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round(h.stats.dmgHero / 100) / 10}k</td><td>${Math.round(h.stats.dmgTurret / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`;
   const head = `<tr><th>Hero</th><th>Lvl</th><th>K / D / A</th><th>CS</th><th>Gold</th>${full ? '<th>Hero dmg</th><th>Turret dmg</th>' : ''}<th>Items</th></tr>`;
   const n = full ? 8 : 6, wd = !G.player && !G.practice && UI.state === 'watch' && UI.w && UI.w.diffs, lv = T => wd ? ' (' + DIFFS[wd[T]].name + ')' : '';       // bots watched: each side's level beside its name
   return `<table class="tbl">${head}<tr class="sep"><td colspan="${n}" style="color:var(--ally)">${G.player || G.practice ? 'Your team' : 'Blue team' + lv(BLUE)} · ${G.kills[T0]}</td></tr>${G.heroes.filter(h => h.team === T0).map(row).join('')}<tr class="sep"><td colspan="${n}" style="color:var(--enemy)">${G.player || G.practice ? 'Enemy team' : 'Red team' + lv(RED)} · ${G.kills[1 - T0]}</td></tr>${G.heroes.filter(h => h.team === 1 - T0).map(row).join('')}</table>`;
@@ -612,7 +644,8 @@ function buildHud() {
   btn('bHl', MEND.ic, MEND.c, 'G', '<span class="cd"></span><span class="cdn"></span>'); $('bHl').setAttribute('aria-label', MEND.name + ': ' + MEND.desc);
   $('bIt').hidden = true; $('bIt').classList.remove('live', 'idle'); UI.last.itk = null;
   const ps = d.passive && d.passive.stacks; $('bAtk').classList.remove('charged');
-  btn('bRc', 'home', '#9fd8ff', 'B'); btn('bAtk', 'sword', '#fff', 'Space', ps ? `<span class="pips stk">${'<i></i>'.repeat(ps)}</span>` : ''); delete UI.last.mood; btn('bMin', 'pawn', '#e8f0ee', 'C'); btn('bTur', 'tower', '#e8f0ee', 'V');
+  btn('bRc', 'home', '#9fd8ff', 'B'); $('bRc').hidden = !!G.brawl;       // (no going home in a brawl)
+  btn('bAtk', 'sword', '#fff', 'Space', ps ? `<span class="pips stk">${'<i></i>'.repeat(ps)}</span>` : ''); delete UI.last.mood; btn('bMin', 'pawn', '#e8f0ee', 'C'); btn('bTur', 'tower', '#e8f0ee', 'V');
   $('btnBoard').innerHTML = icon('list'); $('btnPause').innerHTML = icon('pause'); $('btnPrac').innerHTML = icon('target') + '<span>Practice</span>'; $('coin').innerHTML = icon('coin', '#f2c14e');
   document.querySelectorAll('.x').forEach(b => b.innerHTML = icon('x'));
   $('stItems').innerHTML = '<div class="slot"></div>'.repeat(6);
@@ -709,11 +742,13 @@ function updateHud(dt) {
     }
   }
   // quick buy
-  const pk = prioItem(me), nb = pk ? stepTo(me, pk) : nextStep(me), can = !!nb, wait = !can && pk ? prioWait(me, pk) : '', qk = can ? nb + ':' + itemPrice(me, nb) + (pk ? '*' : '') : wait ? pk + '|' + wait : '';       // towards the item the player put first, if any
-  if (UI.last.qk !== qk) { UI.last.qk = qk; const q = $('quick'); q.hidden = !can && !wait; q.classList.toggle('wait', !can && !!wait); q.classList.toggle('prio', !!pk); q.dataset.k = can ? nb : '';
-    if (can) { const it = ITEMS[nb], pr = itemPrice(me, nb); q.innerHTML = `<span class="ii">${icon(it.ic, it.c)}</span><span>${esc(it.name)}<br><small>${it.part ? 'Part' : pr < it.cost ? 'Forge' : 'Buy'} · ${pr}g</small></span>`; q.setAttribute('aria-label', `Buy ${it.name} for ${pr} gold`); }
+  const pk = prioItem(me), nb = pk ? stepTo(me, pk) : nextStep(me), can = !!nb, wait = !can && pk ? prioWait(me, pk) : '', shut = !!G.brawl && !!me.out, qk = shut ? 'shut' : can ? nb + ':' + itemPrice(me, nb) + (pk ? '*' : '') : wait ? pk + '|' + wait : '';       // towards the item the player put first, if any
+  if (UI.last.qk !== qk) { UI.last.qk = qk; const q = $('quick'); q.hidden = !can && !wait && !shut; q.classList.toggle('shut', shut); q.classList.toggle('wait', !shut && !can && !!wait); q.classList.toggle('prio', !!pk); q.dataset.k = can ? nb : '';
+    if (shut) { q.innerHTML = `<span class="ii">${icon('lock')}</span><span>Shop shut<br><small>opens when you fall</small></span>`; q.setAttribute('aria-label', 'The shop is shut out here. It opens again when you fall. Opens the shop to look'); }
+    else if (can) { const it = ITEMS[nb], pr = itemPrice(me, nb); q.innerHTML = `<span class="ii">${icon(it.ic, it.c)}</span><span>${esc(it.name)}<br><small>${it.part ? 'Part' : pr < it.cost ? 'Forge' : 'Buy'} · ${pr}g</small></span>`; q.setAttribute('aria-label', `Buy ${it.name} for ${pr} gold`); }
     else if (wait) { const it = ITEMS[pk]; q.innerHTML = `<span class="ii">${icon(it.ic, it.c)}</span><span>${esc(it.name)}<br><small>${wait}</small></span>`; q.setAttribute('aria-label', `${it.name}, your priority: ${wait}. Opens the shop`); } }
-  if (can && !UI.hints.buy && !(UI.hintT > 0)) { UI.hints.buy = 1; hint('You can afford ' + ITEMS[nb].name + (nb !== wantItem(me) ? ', a part of ' + ITEMS[wantItem(me)].name : '') + '. Tap the gold chip under your purse to buy it.', 7); }       // (said once, when nothing else is being said: the first thing a match says is where to go)
+  if (G.brawl) { const st = me.dead ? 2 : me.out ? 1 : 0, was = UI.last.bw; if (was !== st && !(st === 0 && UI.last.dead)) { UI.last.bw = st; if (was === 2 && st === 0) hint('The shop is open until you step out of the circle.', 5); else if (was === 0 && st === 1 && !UI.hints.bwOut) { UI.hints.bwOut = 1; hint('The base is shut behind you, and the shop with it. Both open again when you fall.', 6); } } }
+  if (can && !shut && !UI.hints.buy && !(UI.hintT > 0)) { UI.hints.buy = 1; hint('You can afford ' + ITEMS[nb].name + (nb !== wantItem(me) ? ', a part of ' + ITEMS[wantItem(me)].name : '') + '. Tap the gold chip under your purse to buy it.', 7); }       // (said once, when nothing else is being said: the first thing a match says is where to go)
   if (!UI.hints.mood && !(UI.hintT > 0) && G.t > 12 && !$('bMd').hidden) { UI.hints.mood = 1; hint(`${me.def.passive.name}: the temper is yours to choose. The round button above your ultimate (or the X key) changes between Tending, for stronger heals and shields, and Stinging, for stronger damage.`, 10); }       // (once a match, like the one above)
   // team portraits: health and respawn timers (enemy health only while they are in sight)
   for (const p of UI.tps) {
@@ -915,6 +950,7 @@ function renderShop() {
   syncShop();
 }
 function syncShop() {
+  { const s = $('shopShut'), on = !!G.brawl && !!G.player.out; if (s.hidden === on) s.hidden = !on; }
   const me = G.player, nb = wantItem(me), ns = wantStep(me), pk = prioItem(me); setTxt('shopGold', Math.floor(me.gold) + ' gold');
   document.querySelectorAll('#items .itw').forEach(w => {
     const k = w.dataset.k, it = ITEMS[k], held = it.part ? 0 : heldOf(me, k), own = held > 0, done = own && !!it.boots, can = canBuy(me, k), price = itemPrice(me, k), b = w.firstChild, pr = b.querySelector('.pr');       // (own: a complete item of which one at least is in the bag; it can be bought again all the same)
@@ -1114,7 +1150,7 @@ function bindInput() {
   // keyboard
   window.addEventListener('keydown', e => {
     if (UI.state === 'watch') { watchKey(e, e.key.length === 1 ? e.key.toLowerCase() : e.key); return; }
-    if (UI.state === 'menu') { if (SCV.on) { scaseKey(e); return; } if (e.key === 'Escape') { if (!$('reps').hidden) closeModal('reps'); else if (!$('duel').hidden) $('duel').hidden = true; } return; }
+    if (UI.state === 'menu') { if (SCV.on) { scaseKey(e); return; } if (e.key === 'Escape') { if (!$('reps').hidden) closeModal('reps'); else if (!$('duel').hidden) $('duel').hidden = true; else if (!$('brawl').hidden) $('brawl').hidden = true; } return; }
     if (UI.state !== 'play') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (e.target && e.target.tagName === 'INPUT') return;       // (typing a line to the others)
     if (k === 'Enter' && chatOn() && !UI.ended && !RP.on && !e.repeat) { e.preventDefault(); chatType(e.shiftKey ? 1 : 0); return; }       // Enter: a line to the team (with Shift: to everyone)
@@ -1286,7 +1322,7 @@ function bindInput() {
   cv.addEventListener('wheel', e => { if (UI.state === 'menu' || UI.paused) return; V.zoomK = clamp(V.zoomK * (e.deltaY > 0 ? 1.07 : 0.935), 0.78, 1.3); viewResize(cv); }, { passive: true });
   $('btnFull').addEventListener('click', () => { try { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else { const p = d.documentElement.requestFullscreen && d.documentElement.requestFullscreen(); if (p && p.then) p.then(() => { const o = screen.orientation; if (o && o.lock) { const q = o.lock('landscape'); if (q && q.catch) q.catch(() => { /* not lockable here: the turned frame covers it */ }); } }, () => { $('btnFull').textContent = 'Full screen unavailable'; }); else if (!p) $('btnFull').textContent = 'Full screen unavailable'; } } catch (e) { $('btnFull').textContent = 'Full screen unavailable'; } });
   $('btnFlip').addEventListener('click', () => { LAND.flip = !LAND.flip; prefs(true); layoutApp(); viewResize(cv); snd('ui'); });
-  $('btnQuit').addEventListener('click', toMenu); $('btnMenu').addEventListener('click', toMenu); $('btnAgain').addEventListener('click', () => { if (NET.M) netStop(''); else if (UI.state !== 'watch') { if (UI.mode === 'duel') startDuel(); else startMatch(); } else if (UI.pb) startPlayback(UI.pb.e); else startWatch(); });
+  $('btnQuit').addEventListener('click', toMenu); $('btnMenu').addEventListener('click', toMenu); $('btnAgain').addEventListener('click', () => { if (NET.M) netStop(''); else if (UI.state !== 'watch') { if (UI.mode === 'duel') startDuel(); else if (UI.mode === 'brawl') { toMenu(); brawlOpen(); } else startMatch(); } else if (UI.pb) startPlayback(UI.pb.e); else startWatch(); });
   $('cats').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.shopCat = b.dataset.c; renderShop(); });
   $('items').addEventListener('click', e => {
     const p = e.target.closest('button.pri'); if (p) { prioToggle(p.dataset.p); return; }
@@ -1559,7 +1595,7 @@ function repsDel(id) { const i = REPS.list.findIndex(e => e.id === id); if (i < 
 function keepMatch(left) {
   const rec = recTake(); if (!rec) return null; G.rec = null;
   if (rec.steps < 600 || (left && G.t < 45)) return null;       // nothing worth keeping
-  const me = G.player, now = Date.now(), e = { id: REPS.list.some(q => q.id === now) ? now + 1 : now, when: now, hero: me.key, skin: me.skin, role: me.role, duel: G.duel ? 1 : undefined, diff: G.diff, win: left ? null : G.winner === BLUE, t: G.t, k: me.kills, d: me.deaths, a: me.assists, sim: rec.sim, rec };
+  const me = G.player, now = Date.now(), e = { id: REPS.list.some(q => q.id === now) ? now + 1 : now, when: now, hero: me.key, skin: me.skin, role: me.role, duel: G.duel ? 1 : undefined, brawl: G.brawl ? 1 : undefined, diff: G.diff, win: left ? null : G.winner === BLUE, t: G.t, k: me.kills, d: me.deaths, a: me.assists, sim: rec.sim, rec };
   repsPut(e); return e;
 }
 function repWhen(t) { try { const d = new Date(t); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } }
@@ -1567,7 +1603,7 @@ function repsShow() {
   if ($('reps').hidden) return;
   $('repList').innerHTML = REPS.list.length ? REPS.list.map(e => {
     const d = HEROES[e.hero], can = simPlays(e.sim), ro = d.roles && d.roles[e.role | 0], res = e.win == null ? 'Left at ' + fmtTime(e.t) : e.win ? 'Victory' : 'Defeat';
-    return `<div class="rep${can ? '' : ' old'}" data-id="${e.id}"><img src="${portrait(e.hero, e.skin)}" alt=""><div class="rt"><b class="${e.win == null ? '' : e.win ? 'w' : 'l'}">${res}</b><span>${e.duel ? '1v1 · ' : ''}${esc(d.name)}${ro ? ' (' + (ro.as || ro.cls) + ')' : ''} · ${e.k} / ${e.d} / ${e.a} · ${fmtTime(e.t)} · ${DIFFS[e.diff] ? DIFFS[e.diff].name : ''}</span><small>${esc(repWhen(e.when))}${can ? '' : ' · from an older version of the game: it cannot be played any more'}</small></div><button class="btn sm" data-w="${e.id}"${can ? '' : ' disabled'}>Watch</button><button class="del" data-x="${e.id}" aria-label="Delete this recording">${icon('x')}</button></div>`;
+    return `<div class="rep${can ? '' : ' old'}" data-id="${e.id}"><img src="${portrait(e.hero, e.skin)}" alt=""><div class="rt"><b class="${e.win == null ? '' : e.win ? 'w' : 'l'}">${res}</b><span>${e.duel ? '1v1 · ' : e.brawl ? 'Brawl · ' : ''}${esc(d.name)}${ro ? ' (' + (ro.as || ro.cls) + ')' : ''} · ${e.k} / ${e.d} / ${e.a} · ${fmtTime(e.t)} · ${DIFFS[e.diff] ? DIFFS[e.diff].name : ''}</span><small>${esc(repWhen(e.when))}${can ? '' : ' · from an older version of the game: it cannot be played any more'}</small></div><button class="btn sm" data-w="${e.id}"${can ? '' : ' disabled'}>Watch</button><button class="del" data-x="${e.id}" aria-label="Delete this recording">${icon('x')}</button></div>`;
   }).join('') : '<div class="repempty">No matches yet. Play one and it is kept here to watch again: where you went, what the enemy was doing where you could not see, how each fight went.</div>';
   $('repNote').textContent = REPS.list.length ? `The last ${REPS.max} matches are kept${REPS.state === 1 ? ', on this device only' : REPS.state === 2 ? ' until this page is closed (this browser is not letting the page keep anything)' : ''}.` : '';
   $('repBots').textContent = 'Five against five, each side at the level given it here. A director follows the action.'; wdShow();

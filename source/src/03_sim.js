@@ -34,8 +34,8 @@ const xpNeed = lv => 150 + 42 * (lv - 1);
    machine (which hero the screen follows: nothing in the sim depends on it). opts.det: sines and cosines that are the same on every
    machine (see mathSet); a networked match always has it. */
 function newGame(opts) {
-  const duel = opts.mode === 'duel'; mathSet(!!opts.det);
-  const map = mapSet(opts.map != null ? opts.map : (opts.kit || KIT_V) >= 36 ? MAP_NOW : '');       // the ground it is played on: the layout it names, else the layout of the day (for a match of before kit 36: the classic one)
+  const brawl = opts.mode === 'brawl', duel = opts.mode === 'duel', one = duel || brawl; mathSet(!!opts.det);       // (one: one lane)
+  const map = mapSet(brawl ? MAP_BRAWL : opts.map != null ? opts.map : (opts.kit || KIT_V) >= 36 ? MAP_NOW : '');       // the ground it is played on: the layout it names, else the layout of the day (for a match of before kit 36: the classic one)
   G = {
     seed: (opts.seed || 1) >>> 0, seed0: (opts.seed || 1) >>> 0, t: 0, uid: 0, fxOn: opts.fx !== false,
     units: [], heroes: [], turrets: [], crystals: [], projs: [], areas: [], camps: [], cx: null,
@@ -48,18 +48,18 @@ function newGame(opts) {
     laneFront: [{}, {}], epic: { turtle: null, lord: null, turtleT: 120, lordT: 480, turtleDone: false },
     alert: [null, null], plateOff: false, plateWarn: false, orgOv: opts.org || null,       // orgOv: [blue, red] team-play levels forced on the bots (tests)
     dull: opts.dull == null ? -1 : opts.dull, aiOff: opts.aiOff | 0,       // (tests) dull: the side whose bots play as they did before kit 34; aiOff: which of the things they have learnt since are left out (the bits of smart)
-    kit: opts.kit || KIT_V, map, det: !!opts.det, duel, lanes: duel ? DUEL_LANES : LANE_NAMES, lanesM: duel ? DUEL_LANES : LANES_M, humans: null, net: null, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
+    kit: opts.kit || KIT_V, map, det: !!opts.det, duel, brawl, runes: [], glyphs: [], lanes: one ? DUEL_LANES : LANE_NAMES, lanesM: one ? DUEL_LANES : LANES_M, humans: null, net: null, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
     /* practice: the player alone on the map, no waves unless asked for, crystals sealed. free: no cooldowns, mana never runs out.
        sum/n/t0/last: damage the player has dealt to heroes in the current burst (a burst ends after 3 quiet seconds) */
     practice: opts.practice ? { free: false, waves: false, sum: 0, n: 0, t0: 0, last: -9 } : null,
   };
   if (G.practice) G.waveT = 1e9;
-  if (duel) { G.epic.turtleDone = true; G.epic.lordT = 1e12; }       // no great beasts in a duel
+  if (one) { G.epic.turtleDone = true; G.epic.lordT = 1e12; }       // no great beasts in a duel, nor in a brawl
   // structures
   for (const t of MAP.turrets) {
     if (duel && (t.lane !== 'mid' || t.tier === 2)) continue;       // a duel: the middle lane's outer and inner turrets only
     const s = newUnit('turret', t.team, t.x, t.y, { r: 62, maxHp: TURRET_HP[t.tier], armor: 45, mr: 45, ad: TURRET_AD[t.tier], range: t.range || TURRET_RANGE, asp: 1.0, lane: t.lane, tier: t.tier, ramp: 0, tgt: null });
-    s.hp = s.maxHp; s.plate = t.tier === 1 ? PLATES * PLATE_HP : 0; G.turrets.push(s);
+    s.hp = s.maxHp; s.plate = t.tier === 1 && !brawl ? PLATES * PLATE_HP : 0; G.turrets.push(s);
   }
   for (const team of [BLUE, RED]) {
     const c = newUnit('crystal', team, MAP.crystal[team].x, MAP.crystal[team].y, { r: 105, maxHp: CRYSTAL_HP, armor: 50, mr: 50, ad: CRYSTAL_AD, range: CRYSTAL_RANGE, asp: 1.0, ramp: 0, tgt: null });
@@ -81,20 +81,20 @@ function newGame(opts) {
   const humans = opts.humans || null; if (humans) G.humans = humans.map(() => null);
   for (const team of [BLUE, RED]) {
     const taken = {}, roster = [];
-    const left = opts.practice ? [] : duel ? ['mid'] : need.slice(), cap = left.length;
+    const left = opts.practice ? [] : duel ? ['mid'] : brawl ? ['mid', 'mid', 'mid', 'mid', 'mid'] : need.slice(), cap = left.length;       // (a brawl: five places, all of them the one lane)
     if (humans) humans.forEach((p, seat) => {       // each takes the place it asked for; one that asked for none, the place its hero is made for, or the first that is free
       if (p.team !== team || roster.length >= cap || taken[p.hero]) return;
-      const def = HEROES[p.hero], ri = roleOf(def, p.role), asked = !duel && need.includes(p.pos) ? p.pos : null, want = duel ? 'mid' : posOf(def, ri), pos = asked || (left.includes(want) ? want : left[0]); taken[def.key] = 1;
+      const def = HEROES[p.hero], ri = roleOf(def, p.role), asked = !one && need.includes(p.pos) ? p.pos : null, want = one ? 'mid' : posOf(def, ri), pos = asked || (left.includes(want) ? want : left[0]); taken[def.key] = 1;
       roster.push({ key: def.key, pos, seat, spell: p.spell, skin: p.skin | 0, role: ri, name: typeof p.name === 'string' && p.name ? p.name.slice(0, 14) : '' }); if (left.includes(pos)) left.splice(left.indexOf(pos), 1);
     });
     else if (team === BLUE && opts.player) {
-      const def = HEROES[opts.player.hero], ri = roleOf(def, opts.player.role), pos = duel ? 'mid' : need.includes(opts.player.pos) ? opts.player.pos : posOf(def, ri); taken[def.key] = 1;
+      const def = HEROES[opts.player.hero], ri = roleOf(def, opts.player.role), pos = one ? 'mid' : need.includes(opts.player.pos) ? opts.player.pos : posOf(def, ri); taken[def.key] = 1;
       roster.push({ key: def.key, pos, player: true, spell: opts.player.spell, role: ri });
       left.splice(left.indexOf(pos), 1);
     }
     if (opts.force && opts.force.team === team) { const def = HEROES[opts.force.key], ri = roleOf(def, opts.force.role), pos = posOf(def, ri); if (left.includes(pos)) { taken[def.key] = 1; roster.push({ key: def.key, pos, role: ri }); left.splice(left.indexOf(pos), 1); } }       // tests: put a given hero on a given side
     while (left.length > Math.max(0, cap - roster.length)) left.splice(left.indexOf(POS_SPARE.find(q => left.includes(q))), 1);       // (two players in one place: fewer bots than places)
-    if (duel) { for (const pos of left) { const pick = opts.foe && team === RED && HEROES[opts.foe.hero] ? opts.foe.hero : null, pool = keys.filter(k => !taken[k]), key = pick || pool[(rnd() * pool.length) | 0]; taken[key] = 1; roster.push({ key, pos, role: pick ? roleOf(HEROES[key], opts.foe.role) : 0 }); } }       // a duel: any hero will do for the other side (or the one asked for)
+    if (one) { for (const pos of left) { const pick = duel && opts.foe && team === RED && HEROES[opts.foe.hero] ? opts.foe.hero : null, pool = keys.filter(k => !taken[k]), key = pick || pool[(rnd() * pool.length) | 0]; taken[key] = 1; roster.push({ key, pos, role: pick ? roleOf(HEROES[key], opts.foe.role) : 0 }); } }       // a duel: any hero will do for the other side (or the one asked for)
     else for (const pos of left) {
       const pool = keys.filter(k => !taken[k] && (fits[pos].includes(HEROES[k].cls) || roleAt(k, pos) >= 0));
       const key = pool[(rnd() * pool.length) | 0] || keys.find(k => !taken[k]);
@@ -110,15 +110,16 @@ function newGame(opts) {
       if (r.player) { h.isPlayer = true; h.inp = G.input; h.spell = r.spell || h.def.spell; G.player = h; }
       else if (r.seat != null) { h.isPlayer = true; h.inp = newInput(); h.seat = r.seat; if (r.name) h.name = r.name; h.spell = SPELLS[r.spell] ? r.spell : h.def.spell; h.botDiff = d; G.humans[r.seat] = h; }       // (botDiff: how the bot plays that takes this hero over if its player goes)
       else {
-        h.spell = r.pos === 'jungle' ? 'retribution' : h.def.spell; if (duel && h.spell === 'retribution') h.spell = 'execute';       // (nothing to smite in a duel)
+        h.spell = r.pos === 'jungle' ? 'retribution' : h.def.spell; if (one && h.spell === 'retribution') h.spell = 'execute';       // (nothing to smite in a duel)
         aiInit(h, r.pos, d);
       }
       h.retri = h.spell === 'retribution';
     });
   }
+  if (brawl) { for (const h of G.heroes) { pracLevel(h, BRAWL.level, !!h.ai); h.gold = h.goldEarned = BRAWL.gold; } G.runes = MAP.runes.map(r => ({ x: r.x, y: r.y, upT: BRAWL.rune0, armT: 0, team: -1 })); }       // a brawl: everybody begins at this level, with this much gold
   if (humans) { G.player = opts.me != null && G.humans[opts.me] ? G.humans[opts.me] : null; G.net = { me: opts.me == null ? -1 : opts.me, turn: 0, out: [], hold: {}, gone: false }; }
   // jungle camps
-  if (!duel) MAP.camps.forEach((c, i) => G.camps.push({ id: i, x: c.x, y: c.y, type: c.type, side: c.side, units: [], respT: c.type === 'small' ? 25 : 30 }));
+  if (!duel) MAP.camps.forEach((c, i) => G.camps.push({ id: i, x: c.x, y: c.y, type: c.type, side: c.side, units: [], respT: brawl ? 20 : c.type === 'small' ? 25 : 30 }));
   if (typeof aiCost === 'function') { aiCost(BLUE); aiCost(RED); }       // the bots' map of ground to stay off, made now and not in the middle of a fight
   if (opts.rec && G.player && !G.practice) G.rec = recNew(opts);
   return G;
@@ -219,6 +220,7 @@ function itemPrice(h, key) { return recipeUse(h, key).price; }
 function missingParts(h, key) { const it = ITEMS[key], have = h.items.slice(), out = []; for (const c of it.from || []) { const i = have.indexOf(c); if (i >= 0) have.splice(i, 1); else out.push(c); } return out; }
 function canBuy(h, key) {
   const it = ITEMS[key]; if (!it) return false;
+  if (G.brawl && h.out) return false;       // a brawl: the shop is open only in the circle a hero comes to life in
   const u = recipeUse(h, key);
   if (h.gold < u.price || h.items.length - u.used.length >= 6) return false;
   if (!it.part && G.kit < 24 && h.items.includes(key)) return false;       // (before kit 24: one of each complete item. Since then a second of the same may be bought, and a third: what of it counts again is recalcItems's business. Parts could always repeat.)
@@ -239,7 +241,7 @@ function nextStep(h) {
   for (const c of miss) if (canBuy(h, c) && (!best || ITEMS[c].cost > ITEMS[best].cost)) best = c;
   return best;
 }
-function sellItem(h, slot) { const k = h.items[slot]; if (!k) return false; h.gold += Math.round(ITEMS[k].cost * 0.6); h.items.splice(slot, 1); recalcItems(h); recalc(h); return true; }
+function sellItem(h, slot) { const k = h.items[slot]; if (!k || (G.brawl && h.out)) return false; h.gold += Math.round(ITEMS[k].cost * 0.6); h.items.splice(slot, 1); recalcItems(h); recalc(h); return true; }
 function nextBuild(h) { for (const k of (h.ai && h.ai.build) || h.bld || h.def.build) if (!h.items.includes(k)) return k; return null; }       // a bot's build answers the other side (aiBuild)
 function giveGold(h, n) { h.gold += n; h.goldEarned += n; }
 function giveXp(h, n) {
@@ -450,7 +452,7 @@ function dmg(src, tgt, amt, type, f) {
       if (src.has.ruinblade && !structure && tgt.hp < tgt.maxHp * RUIN_AT) { const rb = hasBuff(src, 'ruin'); if (!rb) { if (f.basic && type === 'phys') a *= 1 + RUIN_K; fx('ruin', src.x, src.y, { id: src.id }); } addBuff(src, { k: 'ruin', t: RUIN_T, adP: RUIN_K }); }       // Blade of Ruin (the blow that wakes it is already the stronger for it, if it is a basic attack)
     }
   }
-  if (G.duel && structure) a *= duelRush();
+  if ((G.duel || G.brawl) && structure) a *= duelRush();
   if (tgt.med && type !== 'true') a *= 1 - (src && (src.kind === 'turret' || src.kind === 'crystal') ? AN_DR_T : AN_DR);       // Odile on her knees (Anneal)
   let left = a;
   if (tgt.shields.length) {
@@ -547,7 +549,8 @@ function kill(u, src) {
 }
 function heroDeath(u, kh, src) {
   const vs = u.streak; u.deaths++; u.streak = 0; u.multi = 0; u.locked = false; u.reviveT = 0;
-  u.respawnT = G.practice ? 3 : 4 + u.level * 1.6 + Math.min(G.t / 60, 20) * 0.7;
+  u.respawnT = G.practice ? 3 : G.brawl ? 5 + u.level * 0.9 + Math.min(G.t / 60, 15) : 4 + u.level * 1.6 + Math.min(G.t / 60, 20) * 0.7;
+  if (G.brawl) { if (G.t - (u.bornT || 0) >= BRAWL.glyphLife) { G.glyphs.push({ x: u.x, y: u.y, from: G.t + BRAWL.glyphWait, until: G.t + BRAWL.glyphT }); fx('ring', u.x, u.y, { c: '#ff9fc0', r: 90 }); } u.out = false; }       // it had lived long: a heartshard where it fell. And the shop is open to it again
   const hadBuffs = ['azure', 'crimson'].filter(k => hasBuff(u, k));
   if (u.snipe) snipeEnd(u, true); if (u.camo) u.camo = false;
   if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
@@ -582,7 +585,7 @@ function grantJungleBuff(h, type) {
 function monsterDeath(u, kh) {
   const d = MONSTER[u.mtype], sc = 1 + Math.min(G.t / 60, 25) * 0.025;
   fx('poof', u.x, u.y, { c: '#c9d6c0', big: u.r > 40 });
-  if (u.camp) { const c = u.camp; c.units = c.units.filter(m => m !== u); if (!c.units.length) c.respT = c.type === 'small' ? 70 : c.type === 'skitter' ? 75 : 90; }
+  if (u.camp) { const c = u.camp; c.units = c.units.filter(m => m !== u); if (!c.units.length) c.respT = c.type === 'small' ? 70 : c.type === 'skitter' ? (G.brawl ? 45 : 75) : 90; }
   if (!kh) return;
   if (u.mtype === 'turtle' || u.mtype === 'lord') {
     const T = kh.team, big = u.mtype === 'lord';
@@ -602,7 +605,7 @@ function monsterDeath(u, kh) {
 /* A duel does not drag on: from its sixth minute the turrets and crystals take more and more damage (twice as much at nine minutes,
    three times at twelve, five times at the most), on both sides alike. */
 const DUEL_RUSH_T = 360, DUEL_RUSH_K = 1 / 180, DUEL_RUSH_MAX = 4;
-function duelRush() { const t = G.t - DUEL_RUSH_T; return t <= 0 ? 1 : 1 + Math.min(t * DUEL_RUSH_K, DUEL_RUSH_MAX); }
+function duelRush() { const t = G.t - (G.brawl ? BRAWL.rushT : DUEL_RUSH_T); return t <= 0 ? 1 : 1 + Math.min(t * (G.brawl ? BRAWL.rushK : DUEL_RUSH_K), DUEL_RUSH_MAX); }
 function updateStructureLocks() {
   for (const team of [BLUE, RED]) {
     let open = false;
@@ -1308,7 +1311,7 @@ function tickMonster(m, dt) {
 const MOOD_GAP = 1;
 function canMood(h) { const ps = h.def.passive; return !!(ps && ps.toggle) && G.kit >= 22 && !h.dead && !(h.reviveT > 0) && !G.over && !(G.t < (h.moodT || 0)); }
 function toggleMood(h) { if (!canMood(h)) return false; h.sting = !h.sting; h.moodT = G.t + MOOD_GAP; fx('mood', h.x, h.y, { id: h.id, m: h.sting ? 1 : 0 }); return true; }
-function startRecall(h) { if (h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.dash || h.leap || h.gw) return false; if (h.med) anEnd(h); h.recallT = 6; h.atkTarget = null; h.windT = 0; fx('recall', h.x, h.y, { id: h.id }); return true; }
+function startRecall(h) { if (G.brawl || h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.dash || h.leap || h.gw) return false; if (h.med) anEnd(h); h.recallT = 6; h.atkTarget = null; h.windT = 0; fx('recall', h.x, h.y, { id: h.id }); return true; }
 /* the second cast skill i is waiting for, if any: within its window, after whatever had to land first, and not while a refreshed
    skill is to be thrown again before its follow-up (more) */
 function recastOf(h, i) { const r = h.re[i]; return r && r.until > G.t && !(r.ready > G.t) && !(r.more && h.cds[i] <= 0 && h.mp >= skillCost(skDef(h, i), h.sk[i])) ? r : null; }
@@ -1473,7 +1476,7 @@ function tickHero(h, dt) {
   if (h.dead) {
     h.respawnT -= dt;
     if (h.ai) aiDead(h);
-    if (h.respawnT <= 0) { const sp = G.practice && h.isPlayer ? pracSpot() : MAP.spawn[h.team]; h.dead = false; h.x = sp.x + (rnd() - .5) * 120; h.y = sp.y + (rnd() - .5) * 120; recalc(h); h.hp = h.maxHp; h.mp = h.maxMp; h.vis = [true, true]; h.lastDmgT = -99; if (h.ai) { h.ai.path = null; h.ai.mode = 'lane'; } fx('ring', h.x, h.y, { c: '#fff', r: 120 }); }
+    if (h.respawnT <= 0) { const sp = G.practice && h.isPlayer ? pracSpot() : MAP.spawn[h.team]; h.dead = false; h.bornT = G.t; h.x = sp.x + (rnd() - .5) * 120; h.y = sp.y + (rnd() - .5) * 120; recalc(h); h.hp = h.maxHp; h.mp = h.maxMp; h.vis = [true, true]; h.lastDmgT = -99; if (h.ai) { h.ai.path = null; h.ai.mode = 'lane'; } fx('ring', h.x, h.y, { c: '#fff', r: 120 }); }
     return;
   }
   recalc(h);
@@ -1499,7 +1502,7 @@ function tickHero(h, dt) {
   const ooc = G.t - h.lastCombatT > 5 ? 2.2 : 1;
   { let rg = h.hpRegen * ooc + (h.has.titan && ooc > 1 ? h.maxHp * 0.015 : 0); if (hasBuff(h, 'wither')) rg *= WITHER_K; h.hp = Math.min(h.maxHp, h.hp + rg * dt); }       // (withered: what he mends by himself too)
   h.mp = Math.min(h.maxMp, h.mp + h.mpRegen * ooc * dt);
-  if (dsp < 430) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.16 * dt); h.mp = Math.min(h.maxMp, h.mp + h.maxMp * 0.16 * dt); }
+  if (dsp < 430 && !(G.brawl && h.out)) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.16 * dt); h.mp = Math.min(h.maxMp, h.mp + h.maxMp * 0.16 * dt); }
   const es = MAP.spawn[1 - h.team];
   if (hyp(h.x - es.x, h.y - es.y) < 520) { h.fountT = (h.fountT || 0) + dt; if (h.fountT > 0.25) { h.fountT = 0; dmg(G.crystals[1 - h.team], h, h.maxHp * 0.06, 'true', {}); if (h.dead) return; } }
   // forced movement
@@ -1664,16 +1667,59 @@ function separate() {
 function nudge(u, dx, dy) { if (u.disp) return; if (wallSlide(u.x, u.y, dx, dy, 0)) { u.x = _wx; u.y = _wy; } }
 
 /* ---------------- main step ---------------- */
+/* ---------------- Brawl ----------------
+   One lane, five a side (newGame, opts.mode 'brawl'; the ground: mapBrawl). What is its own:
+   - level and gold to begin with, and gold and experience that come in by themselves faster than elsewhere (gold1, xp1: a second);
+   - h.out: has this hero left the circle it came to life in? Until it has, and while it is dead, the shop is open to it (canBuy,
+     sellItem); once it has, the shop is shut and the circle is too (brawlWall: the base is shut behind whoever leaves it, and
+     nobody of the other side gets near it at all). There is no going home (startRecall) and no fountain to stand in;
+   - G.runes: a mending rune is up from upT. A hero that steps on it arms it for their side (armT); when that moment comes
+     everybody of that side within reach of it is mended, and the rune is down for a while;
+   - G.glyphs: a hero that had been alive for glyphLife seconds leaves a heartshard where it falls. From a moment after, the first
+     hero to touch it, of either side, is mended a little; left alone it is gone after glyphT seconds;
+   - a brawl does not drag on either: from rushT the turrets and crystals weaken as a duel's do (duelRush). */
+const BRAWL = { level: 4, gold: 800, gold1: 8, xp1: 6, rushT: 420, rushK: 1 / 120, out: 500, wall: 480, keep: 545, rune0: 30, runeT: 45, runeWait: 1.2, runeR: 85, runeHeal: 0.25, runeMp: 0.15, runeReach: 520, glyphLife: 100, glyphT: 25, glyphWait: 1, glyphR: 75, glyphHeal: 0.12 };
+function brawlMend(h, hp, mp) { heal(null, h, h.maxHp * hp); if (!h.def.energy) { const m = Math.min(h.maxMp - h.mp, h.maxMp * mp); if (m > 0.5) { h.mp += m; fx('mana', h.x, h.y, { v: m, tgt: h.id }); } } }
+function brawlTick(dt) {
+  if (G.t > 10) { G.xpAcc = (G.xpAcc || 0) + BRAWL.xp1 * dt; if (G.xpAcc >= 1) { const n = Math.floor(G.xpAcc); G.xpAcc -= n; for (const h of G.heroes) giveXp(h, n); } }
+  for (const r of G.runes) {
+    if (G.t < r.upT) continue;
+    if (!r.armT) { for (const h of G.heroes) if (!h.dead && h.away !== true && !h.gw && hyp(h.x - r.x, h.y - r.y) <= BRAWL.runeR + h.r) { r.armT = G.t + BRAWL.runeWait; r.team = h.team; fx('ring', r.x, r.y, { c: '#7dffb0', r: 160 }); break; } continue; }
+    if (G.t < r.armT) continue;
+    for (const h of G.heroes) if (h.team === r.team && !h.dead && hyp(h.x - r.x, h.y - r.y) <= BRAWL.runeReach) { brawlMend(h, BRAWL.runeHeal, BRAWL.runeMp); fx('ring', h.x, h.y, { c: '#7dffb0', r: 110 }); }
+    fx('ring', r.x, r.y, { c: '#7dffb0', r: BRAWL.runeReach }); sfx('level', r.x, r.y); r.upT = G.t + BRAWL.runeT; r.armT = 0; r.team = -1;
+  }
+  for (let i = G.glyphs.length - 1; i >= 0; i--) {
+    const g = G.glyphs[i]; let got = null;
+    if (G.t < g.until) { if (G.t >= g.from) for (const h of G.heroes) if (!h.dead && h.away !== true && !h.gw && hyp(h.x - g.x, h.y - g.y) <= BRAWL.glyphR + h.r) { got = h; break; } if (!got) continue; brawlMend(got, BRAWL.glyphHeal, BRAWL.glyphHeal); fx('ring', g.x, g.y, { c: '#ff9fc0', r: 120 }); }
+    G.glyphs.splice(i, 1);
+  }
+}
+function brawlWall() {       // the bases are shut: at the end of every step whoever may not be inside a circle is outside it, wherever the step took them
+  for (const h of G.heroes) {
+    if (h.dead) continue;
+    for (let T = 0; T < 2; T++) {
+      const sp = MAP.spawn[T], own = T === h.team; let dx = h.x - sp.x, dy = h.y - sp.y, d = hyp(dx, dy);
+      if (own && !h.out) { if (d > BRAWL.out) h.out = true; continue; }
+      const R = own ? BRAWL.wall : BRAWL.keep; if (d >= R) continue;
+      const cr = MAP.crystal[T], cx = cr.x - sp.x, cy = cr.y - sp.y, cl = hyp(cx, cy);
+      if (d < 1) { dx = cx; dy = cy; d = cl; }
+      let x = sp.x + dx / d * R, y = sp.y + dy / d * R; if (!walkable(x, y)) { x = sp.x + cx / cl * R; y = sp.y + cy / cl * R; }       // (straight out; where that is rock, out toward the crystal)
+      h.x = x; h.y = y;
+    }
+  }
+}
 function step(dt) {
   if (G.over) return;
   if (G.det !== _mathDet) mathSet(G.det);       // (more than one match can be alive at a time: each is stepped with its own arithmetic)
   G.t += dt;
-  if (G.duel && !G.rushSaid && G.t >= DUEL_RUSH_T) { G.rushSaid = true; ev({ t: 'rush' }); }
+  if ((G.duel || G.brawl) && !G.rushSaid && G.t >= (G.brawl ? BRAWL.rushT : DUEL_RUSH_T)) { G.rushSaid = true; ev({ t: 'rush' }); }
   tickSpawns(dt); tickPlating();
   G.visT -= dt; if (G.visT <= 0) { G.visT = 0.2; tickVision(); }
   G.frontT -= dt; if (G.frontT <= 0) { G.frontT = 0.4; tickFronts(); }
   G.teamT = (G.teamT || 0) - dt; if (G.teamT <= 0) { G.teamT = 1; aiTeam(); }
-  if (G.t > 10 && !G.practice) { G.goldAcc = (G.goldAcc || 0) + 2.4 * dt; if (G.goldAcc >= 1) { const g = Math.floor(G.goldAcc); G.goldAcc -= g; for (const h of G.heroes) giveGold(h, g); } }
+  if (G.t > 10 && !G.practice) { G.goldAcc = (G.goldAcc || 0) + (G.brawl ? BRAWL.gold1 : 2.4) * dt; if (G.goldAcc >= 1) { const g = Math.floor(G.goldAcc); G.goldAcc -= g; for (const h of G.heroes) giveGold(h, g); } }
+  if (G.brawl) brawlTick(dt);
   const U = G.units;
   for (let i = 0; i < U.length; i++) {
     const u = U[i];
@@ -1689,6 +1735,7 @@ function step(dt) {
   tickProjs(dt); tickAreas(dt);
   separate();
   if (G.tied.length) tieStep();
+  if (G.brawl) brawlWall();
   // cleanup
   let w = 0;
   for (let i = 0; i < U.length; i++) { const u = U[i]; if (!u.dead || u.kind === 'hero') U[w++] = u; }
@@ -1718,7 +1765,7 @@ const KIT_V = 36, KIT_0 = 19;       // which state of the heroes' skills a match
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Version 46, kit 36)
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Versions 47 to 49, kit 36)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -1736,7 +1783,7 @@ function simHash() {
 }
 function recNew(opts) {
   return { dt: bufNew(16384), ev: bufNew(8192), chk: [], steps: 0, last: 0, mc: MOVE_NONE, bits: 0, hint: 0, marks: [],
-    opts: Object.assign({ seed: G.seed0, diff: G.diff, roster: opts.roster || HERO_KEYS.length, kit: G.kit }, G.kit >= 36 ? { map: G.map } : null, { player: Object.assign({ hero: opts.player.hero, spell: opts.player.spell, skin: opts.player.skin | 0, role: opts.player.role | 0 }, POS_KEYS.includes(opts.player.pos) ? { pos: opts.player.pos } : null) }, opts.mode === 'duel' ? { mode: 'duel', foe: opts.foe ? { hero: opts.foe.hero, role: opts.foe.role | 0 } : null } : null) };
+    opts: Object.assign({ seed: G.seed0, diff: G.diff, roster: opts.roster || HERO_KEYS.length, kit: G.kit }, G.kit >= 36 ? { map: G.map } : null, { player: Object.assign({ hero: opts.player.hero, spell: opts.player.spell, skin: opts.player.skin | 0, role: opts.player.role | 0 }, POS_KEYS.includes(opts.player.pos) ? { pos: opts.player.pos } : null) }, opts.mode === 'duel' ? { mode: 'duel', foe: opts.foe ? { hero: opts.foe.hero, role: opts.foe.role | 0 } : null } : null, opts.mode === 'brawl' ? { mode: 'brawl' } : null) };
 }
 function recEv(R, k) { bufVar(R.ev, R.steps - R.last); R.last = R.steps; bufPut(R.ev, k); }
 function recMark(R, o) {       // what the timeline of a recording shows
@@ -1794,7 +1841,7 @@ function actCan(h, k, a, b, c) {       // would this go through if it were done 
     case A_MEND: return !(h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.gw || h.healCd > 0 || G.over || (h.hp >= h.maxHp - 1 && h.mp >= h.maxMp - 1));
     case A_ITEM: return itemReady(h);
     case A_LEVEL: return canLevel(h, a);
-    case A_RECALL: return !(h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.dash || h.leap || h.gw);
+    case A_RECALL: return !(G.brawl || h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.dash || h.leap || h.gw);
     case A_BUY: return canBuy(h, a);
     case A_SELL: return !!h.items[a];
     case A_MOOD: return canMood(h);
