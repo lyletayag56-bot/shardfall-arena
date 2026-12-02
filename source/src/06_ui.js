@@ -235,9 +235,9 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
 const NEWS = [
   { hero: 'hana', tag: 'New hero', title: 'Hana, the Origami Phantom', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
   { hero: 'sari', tag: 'Hero', title: 'Sari, the Temporal Nomad', text: 'A mage who can play support: gears that slow, a rift that pulls a hero back, and an hourglass that all but stops a fight.' },
-  { tag: 'Bots', title: 'They come in after you', text: 'Bots now follow a hero into tall grass, step out of the way of shots, and are a little sharper at every level.' },
+  { hero: 'odile', skin: 3, tag: 'New epic skin', title: 'Nightbloom Duelist', text: 'Odile in the plum and orchid of the night orchard, with a crescent blade. Where her other looks break glass, this one sheds petals.' },
 ];
-function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : ''}</div>`).join(''); }
+function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : ''}</div>`).join(''); }
 function menuView(v) {
   UI.mview = v; const m = $('menu'); m.dataset.view = v; $('tabPlay').setAttribute('aria-pressed', String(v === 'play')); $('tabHeroes').setAttribute('aria-pressed', String(v === 'heroes'));
   $('how').hidden = v !== 'help'; $('btnHow').setAttribute('aria-expanded', String(v === 'help')); m.scrollTop = 0;

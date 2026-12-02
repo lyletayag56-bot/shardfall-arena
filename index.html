@@ -876,7 +876,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = '4f03fadd';
+const SIM_ID = 'e631d31b';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -2791,6 +2791,11 @@ const SKINS = {
       sk: ['#ffb45a', '#ffe8c8', '#ffd08a'], parts: ['scarf'], aura: '#ffb45a' },
     { name: 'Seaglass Duelist', look: { body: '#2a6068', trim: '#e6f4ef', hair: '#f0f4f2', glow: '#7ff0d0', blade: '#d9fff2', mirror: '#bfe8de', pants: '#1c4046', boot: '#102528', acc: '#7ff0d0', sash: '#3fb89c' },
       sk: ['#7ff0d0', '#effff9', '#b8ffe8'], parts: ['gem'], aura: '#7ff0d0' },
+    /* epic: a duellist of the night orchard. Her hair is let down in one long tail, her sleeves are wide, her blade is a broad
+       crescent (look.bloom); and where the other three break glass, this one sheds petals: its own effect for every skill, for her
+       blows and her death, lights that rise while she kneels and petals that fall about her (fx 'B'). */
+    { name: 'Nightbloom Duelist', epic: true, look: { body: '#5b2170', trim: '#eadcf7', hair: '#2b1742', glow: '#c46bff', blade: '#f0dcff', mirror: '#c9aef0', pants: '#2c1b47', boot: '#1b1030', acc: '#5fe3c8', sash: '#c23aa2', bloom: 1 },
+      sk: ['#b855ff', '#5fe8d0', '#ff6fd0'], parts: ['bloomtail', 'bloomrobe'], aura: '#e9b0ff', fx: 'B' },
   ],
   senka: [
     { name: 'Nightsilk Moth' },
@@ -5091,7 +5096,7 @@ const KIT_V = 36, KIT_0 = 19;       // which state of the heroes' skills a match
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Version 45, kit 36)
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Version 46, kit 36)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -7840,8 +7845,17 @@ const HERO_BUILD = {
     W.cyl(0.022, 0.024, 0.38, '#20242c', { y: -0.1 }, 6).cyl(0.028, 0.028, 0.03, L.trim, { y: -0.2 }, 6).sph(0.04, L.trim, { y: -0.31, sy: 1.25 }, 6, 5);      // a grip long enough for both her hands, bound once in silver, and its pommel
     W.box(0.3, 0.03, 0.04, L.trim, { y: 0.1 }).tor(0.062, 0.012, L.trim, { y: 0.1, rx: HP2 }, 5, 14);      // the guard: a straight bar, and the ring it has always had
     for (const k of [-1, 1]) W.box(0.06, 0.03, 0.04, L.trim, { x: k * 0.165, y: 0.118, rz: k * 0.55 });      // (the ends of the bar turned up toward the blade)
+    if (L.bloom) {       // the Nightbloom's blade: a broad crescent of lilac glass that leans back toward its point, light along its edge, a flower for a guard, two rings on its back
+      const bl = L.blade || '#f0dcff';
+      for (let i = 0; i < 10; i++) { const q = i / 9, y = 0.2 + i * 0.118, x = -0.16 * q * q, w = 0.075 + 0.07 * Math.sin(q * Math.PI * 0.85), rz = 0.04 + 0.3 * q;
+        W.box(w, 0.17, 0.012, bl, { x, y, rz, c2: '#ffffff', sh: 1 }); glowPart(R, 'wpnR', new THREE.BoxGeometry(0.012, 0.16, 0.018), glow, x + w * 0.5 - 0.004, y, 0, 0).rotation.z = rz; }
+      W.cone(0.05, 0.2, bl, { x: -0.215, y: 1.37, sz: 0.2, rz: 0.42 }, 4);
+      for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; W.sph(0.046, L.sash || glow, { x: Math.cos(a) * 0.06, y: 0.1, z: Math.sin(a) * 0.06, sy: 0.42 }, 6, 5); }
+      for (const y of [0.52, 0.76]) W.tor(0.04, 0.009, L.acc || L.trim, { x: -0.07 - 0.16 * ((y - 0.26) / 0.93) * ((y - 0.26) / 0.93) - 0.05, y, ry: HP2 }, 4, 10);
+    } else {
     W.box(0.056, 1.06, 0.012, L.blade || '#ffd9ea', { y: 0.66, c2: '#ffffff', sh: 1 }).cone(0.04, 0.17, L.blade || '#ffd9ea', { y: 1.275, sz: 0.24, ry: Math.PI / 4 }, 4);      // the blade: long, slender, of glass
     glowPart(R, 'wpnR', new THREE.BoxGeometry(0.012, 1.1, 0.018), glow, 0, 0.67, 0, 0);                       // the light held in it,
+    }
     glowPart(R, 'wpnR', new THREE.OctahedronGeometry(0.03, 0), glow, 0, -0.31, 0, 0.2);                       // and a bead of it in the pommel
     return { style: 'long' };
   },
@@ -8257,6 +8271,19 @@ const SKIN_PARTS = {
   banner(R, L) { const T = R.P('spine'), c = L.cape || L.body, z = -0.14 * R.b - 0.07;
     T.cyl(0.018, 0.018, 1.1, '#3a2a1c', { y: 0.82, z }, 5).sph(0.04, L.trim, { y: 1.39, z }, 6, 5).box(0.32, 0.5, 0.02, c, { x: 0.17, y: 1.1, z, c2: shade(c, 0.3), sh: 0.7 }).box(0.32, 0.05, 0.026, L.trim, { x: 0.17, y: 1.33, z }).oct(0.07, L.trim, { x: 0.17, y: 1.08, z: z + 0.012, sz: 0.25 }); },
   gem(R, L) { glowPart(R, 'spine', new THREE.OctahedronGeometry(0.068, 0), L.glow || L.trim, 0, 0.33, 0.165 * R.b + 0.035, 0.5); },
+  bloomtail(R, L) {       // the Nightbloom: her hair let down from its knot in one long tail that pales toward its end, a comb with a green stone in the knot, two blossoms by her ear
+    const H = R.P('head'), hc = L.hair, a = L.acc || L.glow, pet = L.sash || L.glow;
+    R.nb('pony', 0, 0.6, -0.27, R.B.head); strip(R, 'pony', 0.17, 1.0, 0.075, hc, { c2: shade(hc, 0.3), sh: 0.8 }); strip(R, 'pony', 0.11, 0.42, 0.06, shade(L.glow, -0.25), { y0: 0.72, c2: L.glow, sh: 0.9 });
+    H.box(0.26, 0.045, 0.035, L.trim, { y: 0.66, z: -0.14, rx: 0.5 }); for (const k of [-1, 1]) H.cyl(0.009, 0.009, 0.17, L.trim, { x: k * 0.15, y: 0.7, z: -0.16, rz: -k * 1.0 }, 5); glowPart(R, 'head', new THREE.OctahedronGeometry(0.05, 0), a, 0, 0.7, -0.1, 0.45);
+    for (const [x, y, z, s] of [[-0.265, 0.42, 0.1, 1], [-0.275, 0.31, 0.01, 0.72]]) { for (let i = 0; i < 5; i++) { const q = i / 5 * TAU; H.sph(0.034 * s, pet, { x, y: y + Math.cos(q) * 0.04 * s, z: z + Math.sin(q) * 0.04 * s, sx: 0.4, c2: '#ffe3f4' }, 6, 5); } H.sph(0.018 * s, '#ffe9a8', { x: x - 0.012, y, z }, 6, 5); }
+  },
+  bloomrobe(R, L) {       // and her dress: sleeves that hang wide from her forearms with a pale hem, a clasp of green stone at her collar, a cord of beads at her sash, a blossom on her pauldron
+    const a = L.acc || L.glow, b = R.b, pet = L.sash || L.glow, Hp = R.P('hips');
+    for (const s of ['L', 'R']) R.P('fore' + s).box(0.03, 0.34, 0.2, pet, { y: -0.13, z: -0.12, rx: 0.3, c2: shade(pet, 0.25) }).box(0.036, 0.04, 0.21, L.trim, { y: -0.3, z: -0.172, rx: 0.3 });
+    glowPart(R, 'spine', new THREE.OctahedronGeometry(0.045, 0), a, 0, 0.47, 0.15 * b + 0.03, 0.4);
+    Hp.cyl(0.01, 0.01, 0.3, a, { x: 0.15 * b, y: -0.13, z: 0.1 * b, rz: -0.08 }, 5).sph(0.034, a, { x: 0.146 * b, y: -0.02, z: 0.1 * b }, 6, 5).sph(0.028, a, { x: 0.16 * b, y: -0.2, z: 0.1 * b }, 6, 5).cone(0.035, 0.14, pet, { x: 0.163 * b, y: -0.34, z: 0.1 * b, rx: Math.PI }, 6);
+    { const T = R.P('spine'), x = 0.3 * b, y = 0.58; for (let i = 0; i < 5; i++) { const q = i / 5 * TAU; T.sph(0.036, pet, { x: x + Math.cos(q) * 0.045, y, z: Math.sin(q) * 0.045, sy: 0.4, c2: '#ffe3f4' }, 6, 5); } T.sph(0.02, '#ffe9a8', { x, y: y + 0.012 }, 6, 5); }
+  },
   scarf(R, L) { const c = L.acc || L.trim; R.P('spine').tor(0.13, 0.05, c, { y: 0.53, rx: HP2 }, 5, 10); R.nb('scarf', 0.07, 0.52, -0.125 * R.b - 0.03, R.B.spine);
     strip(R, 'scarf', 0.15, 0.5, 0.03, c, { c2: shade(c, 0.3), sh: 0.75 }); strip(R, 'scarf', 0.13, 0.34, 0.028, shade(c, -0.15), { x: 0.02, rz: 0.08, y0: 0.47 }); },
   halo(R, L) { const c = L.glow || L.trim; glowPart(R, 'head', new THREE.TorusGeometry(0.37, 0.02, 5, 28), c, 0, 0.34, -0.22, 1.3);
@@ -10119,6 +10146,27 @@ const SKFX = {
     ring3(x, z, 3.4, 0.25, 0.5, c, 0.7); ring3(x, z, 2.2, 0.2, 0.42, '#ffffff', 0.35, true); pillar3(x, z, 0.5, 3.2, 0.5, c, 0.25); flash3(x, 2.3, z, 1.6, 0.16, '#fff3c4');
     later(0.42, () => { flash3(x, 2.3, z, 0.5, 0.1, c); smoke(x, 2.3, z, 5, '#3a3350', 0.34, 0.9, 0.25); sparks(x, 2.3, z, 6, '#ffb347', 1.2, 0.07, 0.5, 0.3, 3); });
   },
+  /* the Nightbloom (fx 'B'): what is glass in her other looks is blossom here */
+  odile0B(e, x, z, c) { const tx = e.tx * S3, tz = e.ty * S3; flash3(x, 1.0, z, 2.2, 0.16, '#ffffff'); petals3(x, 1.0, z, 16, 0.9, BLOOM_P, BLOOM_L, 3.4); ring3(x, z, 0.9, 0.15, 0.22, c, 0.8, true); glint3(x, 1.25, z, 1.5, 0.25, '#ffffff'); trail3(x, z, tx, tz, 0.55, 0.26, c, 0.9, 0.7); trail3(x, z, tx, tz, 0.16, 0.32, '#ffffff', 0.92, 0.8); glassDoor(e.id, x, z, c); },
+  odile0hB(e, x, z, c) {       // a cut: a stroke of violet through them, her shape beside them for an instant, and petals off the stroke
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, a = e.ang, k = e.again ? 0.62 : 1, ca = Math.cos(a), sa = Math.sin(a), rot = (e.ix % 2 ? 0.75 : -0.75) + (Math.random() - .5) * 0.4, v = V.views.get(e.id);
+    if (e.ix > 0) trail3(x0, z0, x, z, 0.3 * k, 0.24, c, 1.0, 0.55);
+    cut3(x, 1.05, z, 3.3 * k, rot, c, 0.28, 0.4 * k); cut3(x, 1.05, z, 2.7 * k, rot, '#ffffff', 0.2, 0.15 * k); flash3(x, 1.0, z, 1.8 * k, 0.14, c); petals3(x, 1.05, z, e.again ? 5 : 12, 0.9, BLOOM_P, BLOOM_L, 2.8); blossom3(x, 1.5, z, 0.42 * k, 0.5); glint3(x - ca * 0.8, 1.25, z - sa * 0.8, 1.1 * k, 0.2, '#ffffff');
+    if (v) { if (!v.root.visible) { longSnap(v, e.again ? 2 : e.ix % 2); v.face = HP2 - a; v.o.rotation.y = v.face; } ghost3(v, c, 0.34, 0.6, x - ca * 0.95, z - sa * 0.95, true); }
+    FX.shake = Math.max(FX.shake, 0.08 * k); },
+  odile0xB(e, x, z, c) { ring3(x, z, 0.2, 1.3, 0.26, c, 0.8, true); flash3(x, 1.0, z, 1.7, 0.14, '#ffffff'); petals3(x, 0.9, z, 9, 0.9, BLOOM_P, BLOOM_L, 2.4); glint3(x, 1.3, z, 1.3, 0.22, '#ffffff');
+    const v = V.views.get(e.id); if (v && v.lg) { if (e.back) { longSnap(v, 2); lgSet(v.lg.c, LONG.guard); longSolve(v, 1); }
+      else { longSnap(v, 1); v.lg.out = 0.36; later(0.02, () => { bladeTrail(v, c, 0.2, 0.24); bladeTrail(v, '#ffffff', 0.2, 0.13, { y0: 1.24, op: 0.5 }); }); } } },
+  odile1B(e, x, z, c) { ring3(x, z, 1.8, 0.5, 0.5, c, 0.6, true); later(0.12, () => ring3(x, z, 0.3, 1.3, 0.4, BLOOM_P, 0.45, true)); petals3(x, 0.3, z, 10, 1.3, BLOOM_P, BLOOM_L, 1.6, true); glint3(x, 0.4, z, 1.0, 0.3, '#ffffff'); },       // Anneal: she kneels among petals (the lights that rise while she kneels: bloomExtras)
+  odile1xB(e, x, z, c) { flash3(x, 1.2, z, 2.0, 0.18, '#ffffff'); ring3(x, z, 0.3, 1.5, 0.3, c, 0.8); glint3(x, 1.7, z, 1.9, 0.3, '#ffffff'); petals3(x, 0.6, z, 12, 1.0, BLOOM_P, BLOOM_L, 3.0, true);
+    const v = V.views.get(e.id); if (v && v.lg) later(0.1, () => { if (v.clip && v.clipX === 4) { bladeTrail(v, c, 0.13, 0.26); bladeTrail(v, '#ffffff', 0.13, 0.14, { y0: 1.24, op: 0.5 }); } }); },
+  odile2B(e, x, z, c) {       // Quicksilver: a ring of the orchard's pink bursts from her, green fire runs out along the ground between violet lines, and the air is full of petals
+    ring3(x, z, 0.4, 2.7, 0.42, c, 0.9); ring3(x, z, 0.3, 1.8, 0.3, '#ffffff', 0.7, true); flash3(x, 1.2, z, 3.2, 0.24, '#ffffff'); pillar3(x, z, 0.9, 3.2, 0.45, BLOOM_V, 0.4);
+    for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.3; streak3(x + Math.cos(a) * 0.5, z + Math.sin(a) * 0.5, x + Math.cos(a) * 2.8, z + Math.sin(a) * 2.8, 0.24, 0.34, i % 2 ? BLOOM_G : BLOOM_V, 0.3, 0.6); }
+    petals3(x, 1.2, z, 34, 1.4, BLOOM_P, BLOOM_L, 4.2); for (let i = 0; i < 3; i++) later(i * 0.1, () => blossom3(x + (Math.random() - .5) * 1.6, 1.2 + Math.random() * 1.2, z + (Math.random() - .5) * 1.6, 0.4, 0.6)); FX.shake = Math.max(FX.shake, 0.16);
+    const v = V.views.get(e.id); if (v && v.lg) { later(0.2, () => { if (v.root.visible) { v.b.wpnR.updateWorldMatrix(true, false); v.b.wpnR.localToWorld(_bt.set(0, 1.3, 0)); glint3(_bt.x, _bt.y, _bt.z, 1.5, 0.3, '#ffffff'); } }); later(0.5, () => { bladeTrail(v, BLOOM_G, 0.19, 0.28); bladeTrail(v, '#ffffff', 0.19, 0.14, { y0: 1.24, op: 0.5 }); }); } },
+  hitB(e, x, z, c) { cut3(x, 1.0, z, e.big ? 2.7 : 1.9, (Math.random() < 0.5 ? 1 : -1) * (0.4 + Math.random() * 0.5), c, 0.24); cut3(x, 1.0, z, 1.3, 0.2, '#ffffff', 0.18, 0.08); flash3(x, 1, z, e.big ? 1.8 : 1.1, 0.16, c); petals3(x, 1.0, z, e.big ? 9 : 4, 0.7, BLOOM_P, BLOOM_L, 2.2); if (e.big) blossom3(x, 1.5, z, 0.36, 0.45); },
+  deathB(e, x, z, c) { petals3(x, 1.0, z, 34, 1.6, BLOOM_P, BLOOM_L, 3.0, true); ring3(x, z, 0.3, 2.2, 0.5, c, 0.7, true); later(0.3, () => { flash3(x, 1.2, z, 2.8, 0.34, '#ffffff'); pillar3(x, z, 0.6, 3.4, 0.6, c, 0.35); }); },
   odile0(e, x, z, c) {       // into the glass: she breaks up where she stood, and a line of light runs to the one she goes for
     const tx = e.tx * S3, tz = e.ty * S3; flash3(x, 1.0, z, 2.4, 0.16, '#ffffff'); shards3(x, 1.0, z, 12, c, 4.2, 0.5); ring3(x, z, 0.9, 0.15, 0.22, c, 0.8, true); glint3(x, 1.25, z, 1.7, 0.25, '#ffffff'); trail3(x, z, tx, tz, 0.5, 0.24, c, 0.9, 0.7); trail3(x, z, tx, tz, 0.16, 0.3, '#ffffff', 0.92, 0.8); glassDoor(e.id, x, z, c); },
   odile0b(e, x, z, c) {       // Glasswalk pressed again in the glass: where she went in answers, for her own side (the other is not told which way she will come)
@@ -10705,6 +10753,22 @@ function craneObj(c, s) {
   g.scale.setScalar(s); g.userData.w = W; return g;
 }
 function craneFlap(g, u) { const W = g.userData.w; if (!W) return; const a = 0.25 + u * 0.55; W[0].rotation.z = a; W[1].rotation.z = -a; }
+/* Petals: small leaves of colour flung from a point, that tumble, drift sideways as they go and settle (up: lifted first). The
+   Nightbloom's, in the orchard's pink and the pale of her trim. */
+const BLOOM_P = '#ff8fd6', BLOOM_L = '#f6e4ff', BLOOM_V = '#b44cff', BLOOM_G = '#5fe8d0';
+function petals3(x, y, z, n, dur, c, c2, sp, up) {
+  const g = new THREE.Group(), P = [], geo = FG.petal || (FG.petal = new THREE.CircleGeometry(1, 7).scale(0.6, 1, 1)); g.position.set(x, 0, z); g.renderOrder = 4;
+  for (let i = 0; i < n; i++) { const m = shared(new THREE.Mesh(geo, paperMat(i % 3 ? c : c2))), q = Math.random() * TAU, s = (sp || 2.6) * (0.3 + Math.random() * 0.8); g.add(m);
+    P.push({ m, s0: 0.1 + Math.random() * 0.1, vx: Math.cos(q) * s, vz: Math.sin(q) * s, vy: up ? 1.3 + Math.random() * 1.8 : 0.4 + Math.random() * 1.7, y: y + (Math.random() - .5) * 0.5, tx: Math.random() * 6, tz: Math.random() * 6, ph: Math.random() * 6 }); }
+  fxAdd(g, dur, k => { const t = k * dur, sh = Math.max(0.001, k > 0.6 ? (1 - k) / 0.4 : Math.min(1, k * 8)), dr = 1 - 0.5 * k;
+    for (const p of P) { p.m.position.set(p.vx * t * dr + Math.sin(t * 3 + p.ph) * 0.14, Math.max(0.05, p.y + p.vy * t - (up ? 0.6 : 1.5) * t * t), p.vz * t * dr + Math.cos(t * 2.6 + p.ph) * 0.14); p.m.scale.setScalar(p.s0 * sh); p.m.rotation.set(p.tx + t * 5, t * 3, p.tz + t * 4); } });
+}
+function blossom3(x, y, z, size, dur) {       // a blossom of five petals that opens toward whoever is looking, turns a little and closes
+  const g = new THREE.Group(), geo = FG.petal || (FG.petal = new THREE.CircleGeometry(1, 7).scale(0.6, 1, 1)); g.position.set(x, y, z); g.renderOrder = 5;
+  for (let i = 0; i < 5; i++) { const m = shared(new THREE.Mesh(geo, paperMat(i % 2 ? BLOOM_P : '#ffb3e4'))), a = i / 5 * TAU; m.position.set(Math.sin(a) * 0.62, Math.cos(a) * 0.62, 0); m.rotation.z = -a; m.scale.setScalar(0.62); g.add(m); }
+  { const m = shared(new THREE.Mesh(geo, paperMat('#fff0b8'))); m.scale.set(0.42, 0.25, 1); m.position.z = 0.01; g.add(m); }
+  const r0 = Math.random() * TAU; fxAdd(g, dur, k => { const s = size * (k < 0.25 ? k / 0.25 : k > 0.7 ? Math.max(0.001, (1 - k) / 0.3) : 1); g.scale.setScalar(Math.max(0.001, s)); g.quaternion.copy(GX.cam.quaternion); g.rotateZ(r0 + k * 1.2); });
+}
 function paperBurst(x, y, z, n, dur, c, c2, sp, ang, spread, up) {
   const g = new THREE.Group(), P = []; g.position.set(x, 0, z);
   for (let i = 0; i < n; i++) { const cr = i % 3 === 0, col = i % 2 ? c2 : c, m = cr ? craneObj(col, 0.13 + Math.random() * 0.1) : shared(new THREE.Mesh(FG.sheet || (FG.sheet = sheetGeo()), paperMat(col)));
@@ -11103,6 +11167,13 @@ function starherdExtras(v, u, t, dt, ux, uz, c) {       // the Starherd: a patch
   if ((u.moving || u.leap || u.dash) && Math.random() < dt * (u.form ? 30 : 18)) FX.add.emit(ux + (Math.random() - .5) * 0.6 * big, 0.15 + Math.random() * (u.form ? 0.6 : 1.2), uz + (Math.random() - .5) * 0.6 * big, -(u.vx || 0) * S3 * 0.2, 0.3, -(u.vy || 0) * S3 * 0.2, 0.7, 0.13, 0.02, Math.random() < 0.3 ? '#ffffff' : Math.random() < 0.5 ? STAR_S : c, 0.9, -0.1, 0.6);
   if (Math.random() < dt * 1.6) glint3(ux + (Math.random() - .5) * 1.1 * big, 0.5 + Math.random() * 1.6, uz + (Math.random() - .5) * 1.1 * big, 0.45 + Math.random() * 0.4, 0.4, '#ffffff');
 }
+function bloomExtras(v, u, t, dt, ux, uz, c) {       // the Nightbloom: a petal falls by her now and then, more as she runs and most while Quicksilver is on her; while she kneels they circle her and warm lights rise like lanterns let go
+  if (u.gw) return;       // (in the glass there is nobody there)
+  const qk = hasBuff(u, 'quick'), rate = u.med ? 5 : qk ? (u.moving ? 9 : 4) : u.moving ? 3.5 : 1.2;
+  if (Math.random() < dt * rate) { const a = u.med ? t * 2.4 + Math.random() * 0.8 : Math.random() * TAU, d = u.med ? 1.25 : 0.2 + Math.random() * 0.5; petals3(ux + Math.cos(a) * d, u.med ? 0.5 : 1.3 + Math.random() * 0.5, uz + Math.sin(a) * d, 1, u.med ? 1.1 : 1.5, Math.random() < 0.7 ? BLOOM_P : BLOOM_L, BLOOM_L, 0.5, u.med); }
+  if (u.med && Math.random() < dt * 5) { const a = Math.random() * TAU, d = 0.5 + Math.random() * 1.0; FX.add.emit(ux + Math.cos(a) * d, 0.2, uz + Math.sin(a) * d, 0, 0.7 + Math.random() * 0.5, 0, 1.6, 0.2, 0.05, Math.random() < 0.5 ? '#ffc37a' : '#ffe2a8', 0.95, 0, 0.2); }
+  if (qk && u.moving && Math.random() < dt * 20) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.2 + Math.random() * 1.3, uz + (Math.random() - .5) * 0.5, -(u.vx || 0) * S3 * 0.3, 0.3, -(u.vy || 0) * S3 * 0.3, 0.45, 0.13, 0.02, Math.random() < 0.5 ? BLOOM_G : c, 0.9, 0, 0.4);
+}
 function cometRecall(v, u, t, dt, on, c, c2) {       // (c2: the second colour of whichever skin of the stars this is)
   c2 = c2 || STAR2;
   const g = lazyFx(v, 'rc', () => { const q = new THREE.Group(), m = new THREE.Mesh(FG.plane, fxMat(c, 0.9, { map: GX.tex.starmap })), b = new THREE.Mesh(FG.cyl, fxMat(c, 0.3, { map: GX.tex.pillar })), r = new THREE.Mesh(FG.ringThin, fxMat(c2, 0.8)); m.position.y = 0.056; r.position.y = 0.06; q.add(m); q.add(b); q.add(r); return q; });
@@ -11187,7 +11258,7 @@ function heroExtras(v, u, t, dt) {
   if (ps && ps.moods) moodExtras(v, u, ps, t, dt, ux, uz);
   if (ps && ps.quiet) { const rdy = (u.pv.n || 0) >= ps.stacks && !u.snipe && !u.camo; if (rdy || v.lsG) { let h = v.lsG; if (!h) { h = v.lsG = halo(skinColor(u.key, u.skin, 2), 0.6, 0.9); h.position.set(0, 0.125, 0.37); v.b.wpnR.add(h); } h.visible = rdy; if (rdy) h.scale.setScalar(0.5 + 0.14 * Math.sin(t * 7)); } }       // a Long Shot ready: a light in the glass of her gun
   else if (ps && ps.stacks && (u.pv.n || 0) >= ps.stacks) { aura = ps.c; if (Math.random() < dt * 18) { const a = Math.random() * TAU; FX.add.emit(ux + Math.cos(a) * 0.35, 0.9 + Math.random() * 0.5, uz + Math.sin(a) * 0.35, Math.cos(a) * 0.5, 0.9, Math.sin(a) * 0.5, 0.5, 0.14, 0.03, Math.random() < 0.4 ? '#ffffff' : ps.c, 0.95, 0, 1); } }       // a passive that is charged shows
-  if (skn.fx === 'E') eclipseExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'C') cometExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'S') starherdExtras(v, u, t, dt, ux, uz, skn.sk[0]);
+  if (skn.fx === 'E') eclipseExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'C') cometExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'S') starherdExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'B') bloomExtras(v, u, t, dt, ux, uz, skn.sk[0]);
   { const rg = hasBuff(u, 'rage'); if (rg || v.wg) rageWings(v, u, rg, t, dt, ux, uz); }
   if (u.def.kneel) { const a2 = odileExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (u.def.needle && u.kind === 'hero') { const a2 = senkaExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
@@ -12043,9 +12114,9 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
 const NEWS = [
   { hero: 'hana', tag: 'New hero', title: 'Hana, the Origami Phantom', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
   { hero: 'sari', tag: 'Hero', title: 'Sari, the Temporal Nomad', text: 'A mage who can play support: gears that slow, a rift that pulls a hero back, and an hourglass that all but stops a fight.' },
-  { tag: 'Bots', title: 'They come in after you', text: 'Bots now follow a hero into tall grass, step out of the way of shots, and are a little sharper at every level.' },
+  { hero: 'odile', skin: 3, tag: 'New epic skin', title: 'Nightbloom Duelist', text: 'Odile in the plum and orchid of the night orchard, with a crescent blade. Where her other looks break glass, this one sheds petals.' },
 ];
-function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : ''}</div>`).join(''); }
+function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : ''}</div>`).join(''); }
 function menuView(v) {
   UI.mview = v; const m = $('menu'); m.dataset.view = v; $('tabPlay').setAttribute('aria-pressed', String(v === 'play')); $('tabHeroes').setAttribute('aria-pressed', String(v === 'heroes'));
   $('how').hidden = v !== 'help'; $('btnHow').setAttribute('aria-expanded', String(v === 'help')); m.scrollTop = 0;

@@ -1910,6 +1910,11 @@ const SKINS = {
       sk: ['#ffb45a', '#ffe8c8', '#ffd08a'], parts: ['scarf'], aura: '#ffb45a' },
     { name: 'Seaglass Duelist', look: { body: '#2a6068', trim: '#e6f4ef', hair: '#f0f4f2', glow: '#7ff0d0', blade: '#d9fff2', mirror: '#bfe8de', pants: '#1c4046', boot: '#102528', acc: '#7ff0d0', sash: '#3fb89c' },
       sk: ['#7ff0d0', '#effff9', '#b8ffe8'], parts: ['gem'], aura: '#7ff0d0' },
+    /* epic: a duellist of the night orchard. Her hair is let down in one long tail, her sleeves are wide, her blade is a broad
+       crescent (look.bloom); and where the other three break glass, this one sheds petals: its own effect for every skill, for her
+       blows and her death, lights that rise while she kneels and petals that fall about her (fx 'B'). */
+    { name: 'Nightbloom Duelist', epic: true, look: { body: '#5b2170', trim: '#eadcf7', hair: '#2b1742', glow: '#c46bff', blade: '#f0dcff', mirror: '#c9aef0', pants: '#2c1b47', boot: '#1b1030', acc: '#5fe3c8', sash: '#c23aa2', bloom: 1 },
+      sk: ['#b855ff', '#5fe8d0', '#ff6fd0'], parts: ['bloomtail', 'bloomrobe'], aura: '#e9b0ff', fx: 'B' },
   ],
   senka: [
     { name: 'Nightsilk Moth' },

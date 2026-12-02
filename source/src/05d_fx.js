@@ -806,6 +806,27 @@ const SKFX = {
     ring3(x, z, 3.4, 0.25, 0.5, c, 0.7); ring3(x, z, 2.2, 0.2, 0.42, '#ffffff', 0.35, true); pillar3(x, z, 0.5, 3.2, 0.5, c, 0.25); flash3(x, 2.3, z, 1.6, 0.16, '#fff3c4');
     later(0.42, () => { flash3(x, 2.3, z, 0.5, 0.1, c); smoke(x, 2.3, z, 5, '#3a3350', 0.34, 0.9, 0.25); sparks(x, 2.3, z, 6, '#ffb347', 1.2, 0.07, 0.5, 0.3, 3); });
   },
+  /* the Nightbloom (fx 'B'): what is glass in her other looks is blossom here */
+  odile0B(e, x, z, c) { const tx = e.tx * S3, tz = e.ty * S3; flash3(x, 1.0, z, 2.2, 0.16, '#ffffff'); petals3(x, 1.0, z, 16, 0.9, BLOOM_P, BLOOM_L, 3.4); ring3(x, z, 0.9, 0.15, 0.22, c, 0.8, true); glint3(x, 1.25, z, 1.5, 0.25, '#ffffff'); trail3(x, z, tx, tz, 0.55, 0.26, c, 0.9, 0.7); trail3(x, z, tx, tz, 0.16, 0.32, '#ffffff', 0.92, 0.8); glassDoor(e.id, x, z, c); },
+  odile0hB(e, x, z, c) {       // a cut: a stroke of violet through them, her shape beside them for an instant, and petals off the stroke
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, a = e.ang, k = e.again ? 0.62 : 1, ca = Math.cos(a), sa = Math.sin(a), rot = (e.ix % 2 ? 0.75 : -0.75) + (Math.random() - .5) * 0.4, v = V.views.get(e.id);
+    if (e.ix > 0) trail3(x0, z0, x, z, 0.3 * k, 0.24, c, 1.0, 0.55);
+    cut3(x, 1.05, z, 3.3 * k, rot, c, 0.28, 0.4 * k); cut3(x, 1.05, z, 2.7 * k, rot, '#ffffff', 0.2, 0.15 * k); flash3(x, 1.0, z, 1.8 * k, 0.14, c); petals3(x, 1.05, z, e.again ? 5 : 12, 0.9, BLOOM_P, BLOOM_L, 2.8); blossom3(x, 1.5, z, 0.42 * k, 0.5); glint3(x - ca * 0.8, 1.25, z - sa * 0.8, 1.1 * k, 0.2, '#ffffff');
+    if (v) { if (!v.root.visible) { longSnap(v, e.again ? 2 : e.ix % 2); v.face = HP2 - a; v.o.rotation.y = v.face; } ghost3(v, c, 0.34, 0.6, x - ca * 0.95, z - sa * 0.95, true); }
+    FX.shake = Math.max(FX.shake, 0.08 * k); },
+  odile0xB(e, x, z, c) { ring3(x, z, 0.2, 1.3, 0.26, c, 0.8, true); flash3(x, 1.0, z, 1.7, 0.14, '#ffffff'); petals3(x, 0.9, z, 9, 0.9, BLOOM_P, BLOOM_L, 2.4); glint3(x, 1.3, z, 1.3, 0.22, '#ffffff');
+    const v = V.views.get(e.id); if (v && v.lg) { if (e.back) { longSnap(v, 2); lgSet(v.lg.c, LONG.guard); longSolve(v, 1); }
+      else { longSnap(v, 1); v.lg.out = 0.36; later(0.02, () => { bladeTrail(v, c, 0.2, 0.24); bladeTrail(v, '#ffffff', 0.2, 0.13, { y0: 1.24, op: 0.5 }); }); } } },
+  odile1B(e, x, z, c) { ring3(x, z, 1.8, 0.5, 0.5, c, 0.6, true); later(0.12, () => ring3(x, z, 0.3, 1.3, 0.4, BLOOM_P, 0.45, true)); petals3(x, 0.3, z, 10, 1.3, BLOOM_P, BLOOM_L, 1.6, true); glint3(x, 0.4, z, 1.0, 0.3, '#ffffff'); },       // Anneal: she kneels among petals (the lights that rise while she kneels: bloomExtras)
+  odile1xB(e, x, z, c) { flash3(x, 1.2, z, 2.0, 0.18, '#ffffff'); ring3(x, z, 0.3, 1.5, 0.3, c, 0.8); glint3(x, 1.7, z, 1.9, 0.3, '#ffffff'); petals3(x, 0.6, z, 12, 1.0, BLOOM_P, BLOOM_L, 3.0, true);
+    const v = V.views.get(e.id); if (v && v.lg) later(0.1, () => { if (v.clip && v.clipX === 4) { bladeTrail(v, c, 0.13, 0.26); bladeTrail(v, '#ffffff', 0.13, 0.14, { y0: 1.24, op: 0.5 }); } }); },
+  odile2B(e, x, z, c) {       // Quicksilver: a ring of the orchard's pink bursts from her, green fire runs out along the ground between violet lines, and the air is full of petals
+    ring3(x, z, 0.4, 2.7, 0.42, c, 0.9); ring3(x, z, 0.3, 1.8, 0.3, '#ffffff', 0.7, true); flash3(x, 1.2, z, 3.2, 0.24, '#ffffff'); pillar3(x, z, 0.9, 3.2, 0.45, BLOOM_V, 0.4);
+    for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.3; streak3(x + Math.cos(a) * 0.5, z + Math.sin(a) * 0.5, x + Math.cos(a) * 2.8, z + Math.sin(a) * 2.8, 0.24, 0.34, i % 2 ? BLOOM_G : BLOOM_V, 0.3, 0.6); }
+    petals3(x, 1.2, z, 34, 1.4, BLOOM_P, BLOOM_L, 4.2); for (let i = 0; i < 3; i++) later(i * 0.1, () => blossom3(x + (Math.random() - .5) * 1.6, 1.2 + Math.random() * 1.2, z + (Math.random() - .5) * 1.6, 0.4, 0.6)); FX.shake = Math.max(FX.shake, 0.16);
+    const v = V.views.get(e.id); if (v && v.lg) { later(0.2, () => { if (v.root.visible) { v.b.wpnR.updateWorldMatrix(true, false); v.b.wpnR.localToWorld(_bt.set(0, 1.3, 0)); glint3(_bt.x, _bt.y, _bt.z, 1.5, 0.3, '#ffffff'); } }); later(0.5, () => { bladeTrail(v, BLOOM_G, 0.19, 0.28); bladeTrail(v, '#ffffff', 0.19, 0.14, { y0: 1.24, op: 0.5 }); }); } },
+  hitB(e, x, z, c) { cut3(x, 1.0, z, e.big ? 2.7 : 1.9, (Math.random() < 0.5 ? 1 : -1) * (0.4 + Math.random() * 0.5), c, 0.24); cut3(x, 1.0, z, 1.3, 0.2, '#ffffff', 0.18, 0.08); flash3(x, 1, z, e.big ? 1.8 : 1.1, 0.16, c); petals3(x, 1.0, z, e.big ? 9 : 4, 0.7, BLOOM_P, BLOOM_L, 2.2); if (e.big) blossom3(x, 1.5, z, 0.36, 0.45); },
+  deathB(e, x, z, c) { petals3(x, 1.0, z, 34, 1.6, BLOOM_P, BLOOM_L, 3.0, true); ring3(x, z, 0.3, 2.2, 0.5, c, 0.7, true); later(0.3, () => { flash3(x, 1.2, z, 2.8, 0.34, '#ffffff'); pillar3(x, z, 0.6, 3.4, 0.6, c, 0.35); }); },
   odile0(e, x, z, c) {       // into the glass: she breaks up where she stood, and a line of light runs to the one she goes for
     const tx = e.tx * S3, tz = e.ty * S3; flash3(x, 1.0, z, 2.4, 0.16, '#ffffff'); shards3(x, 1.0, z, 12, c, 4.2, 0.5); ring3(x, z, 0.9, 0.15, 0.22, c, 0.8, true); glint3(x, 1.25, z, 1.7, 0.25, '#ffffff'); trail3(x, z, tx, tz, 0.5, 0.24, c, 0.9, 0.7); trail3(x, z, tx, tz, 0.16, 0.3, '#ffffff', 0.92, 0.8); glassDoor(e.id, x, z, c); },
   odile0b(e, x, z, c) {       // Glasswalk pressed again in the glass: where she went in answers, for her own side (the other is not told which way she will come)
@@ -1392,6 +1413,22 @@ function craneObj(c, s) {
   g.scale.setScalar(s); g.userData.w = W; return g;
 }
 function craneFlap(g, u) { const W = g.userData.w; if (!W) return; const a = 0.25 + u * 0.55; W[0].rotation.z = a; W[1].rotation.z = -a; }
+/* Petals: small leaves of colour flung from a point, that tumble, drift sideways as they go and settle (up: lifted first). The
+   Nightbloom's, in the orchard's pink and the pale of her trim. */
+const BLOOM_P = '#ff8fd6', BLOOM_L = '#f6e4ff', BLOOM_V = '#b44cff', BLOOM_G = '#5fe8d0';
+function petals3(x, y, z, n, dur, c, c2, sp, up) {
+  const g = new THREE.Group(), P = [], geo = FG.petal || (FG.petal = new THREE.CircleGeometry(1, 7).scale(0.6, 1, 1)); g.position.set(x, 0, z); g.renderOrder = 4;
+  for (let i = 0; i < n; i++) { const m = shared(new THREE.Mesh(geo, paperMat(i % 3 ? c : c2))), q = Math.random() * TAU, s = (sp || 2.6) * (0.3 + Math.random() * 0.8); g.add(m);
+    P.push({ m, s0: 0.1 + Math.random() * 0.1, vx: Math.cos(q) * s, vz: Math.sin(q) * s, vy: up ? 1.3 + Math.random() * 1.8 : 0.4 + Math.random() * 1.7, y: y + (Math.random() - .5) * 0.5, tx: Math.random() * 6, tz: Math.random() * 6, ph: Math.random() * 6 }); }
+  fxAdd(g, dur, k => { const t = k * dur, sh = Math.max(0.001, k > 0.6 ? (1 - k) / 0.4 : Math.min(1, k * 8)), dr = 1 - 0.5 * k;
+    for (const p of P) { p.m.position.set(p.vx * t * dr + Math.sin(t * 3 + p.ph) * 0.14, Math.max(0.05, p.y + p.vy * t - (up ? 0.6 : 1.5) * t * t), p.vz * t * dr + Math.cos(t * 2.6 + p.ph) * 0.14); p.m.scale.setScalar(p.s0 * sh); p.m.rotation.set(p.tx + t * 5, t * 3, p.tz + t * 4); } });
+}
+function blossom3(x, y, z, size, dur) {       // a blossom of five petals that opens toward whoever is looking, turns a little and closes
+  const g = new THREE.Group(), geo = FG.petal || (FG.petal = new THREE.CircleGeometry(1, 7).scale(0.6, 1, 1)); g.position.set(x, y, z); g.renderOrder = 5;
+  for (let i = 0; i < 5; i++) { const m = shared(new THREE.Mesh(geo, paperMat(i % 2 ? BLOOM_P : '#ffb3e4'))), a = i / 5 * TAU; m.position.set(Math.sin(a) * 0.62, Math.cos(a) * 0.62, 0); m.rotation.z = -a; m.scale.setScalar(0.62); g.add(m); }
+  { const m = shared(new THREE.Mesh(geo, paperMat('#fff0b8'))); m.scale.set(0.42, 0.25, 1); m.position.z = 0.01; g.add(m); }
+  const r0 = Math.random() * TAU; fxAdd(g, dur, k => { const s = size * (k < 0.25 ? k / 0.25 : k > 0.7 ? Math.max(0.001, (1 - k) / 0.3) : 1); g.scale.setScalar(Math.max(0.001, s)); g.quaternion.copy(GX.cam.quaternion); g.rotateZ(r0 + k * 1.2); });
+}
 function paperBurst(x, y, z, n, dur, c, c2, sp, ang, spread, up) {
   const g = new THREE.Group(), P = []; g.position.set(x, 0, z);
   for (let i = 0; i < n; i++) { const cr = i % 3 === 0, col = i % 2 ? c2 : c, m = cr ? craneObj(col, 0.13 + Math.random() * 0.1) : shared(new THREE.Mesh(FG.sheet || (FG.sheet = sheetGeo()), paperMat(col)));

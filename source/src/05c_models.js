@@ -569,8 +569,17 @@ const HERO_BUILD = {
     W.cyl(0.022, 0.024, 0.38, '#20242c', { y: -0.1 }, 6).cyl(0.028, 0.028, 0.03, L.trim, { y: -0.2 }, 6).sph(0.04, L.trim, { y: -0.31, sy: 1.25 }, 6, 5);      // a grip long enough for both her hands, bound once in silver, and its pommel
     W.box(0.3, 0.03, 0.04, L.trim, { y: 0.1 }).tor(0.062, 0.012, L.trim, { y: 0.1, rx: HP2 }, 5, 14);      // the guard: a straight bar, and the ring it has always had
     for (const k of [-1, 1]) W.box(0.06, 0.03, 0.04, L.trim, { x: k * 0.165, y: 0.118, rz: k * 0.55 });      // (the ends of the bar turned up toward the blade)
+    if (L.bloom) {       // the Nightbloom's blade: a broad crescent of lilac glass that leans back toward its point, light along its edge, a flower for a guard, two rings on its back
+      const bl = L.blade || '#f0dcff';
+      for (let i = 0; i < 10; i++) { const q = i / 9, y = 0.2 + i * 0.118, x = -0.16 * q * q, w = 0.075 + 0.07 * Math.sin(q * Math.PI * 0.85), rz = 0.04 + 0.3 * q;
+        W.box(w, 0.17, 0.012, bl, { x, y, rz, c2: '#ffffff', sh: 1 }); glowPart(R, 'wpnR', new THREE.BoxGeometry(0.012, 0.16, 0.018), glow, x + w * 0.5 - 0.004, y, 0, 0).rotation.z = rz; }
+      W.cone(0.05, 0.2, bl, { x: -0.215, y: 1.37, sz: 0.2, rz: 0.42 }, 4);
+      for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; W.sph(0.046, L.sash || glow, { x: Math.cos(a) * 0.06, y: 0.1, z: Math.sin(a) * 0.06, sy: 0.42 }, 6, 5); }
+      for (const y of [0.52, 0.76]) W.tor(0.04, 0.009, L.acc || L.trim, { x: -0.07 - 0.16 * ((y - 0.26) / 0.93) * ((y - 0.26) / 0.93) - 0.05, y, ry: HP2 }, 4, 10);
+    } else {
     W.box(0.056, 1.06, 0.012, L.blade || '#ffd9ea', { y: 0.66, c2: '#ffffff', sh: 1 }).cone(0.04, 0.17, L.blade || '#ffd9ea', { y: 1.275, sz: 0.24, ry: Math.PI / 4 }, 4);      // the blade: long, slender, of glass
     glowPart(R, 'wpnR', new THREE.BoxGeometry(0.012, 1.1, 0.018), glow, 0, 0.67, 0, 0);                       // the light held in it,
+    }
     glowPart(R, 'wpnR', new THREE.OctahedronGeometry(0.03, 0), glow, 0, -0.31, 0, 0.2);                       // and a bead of it in the pommel
     return { style: 'long' };
   },
@@ -986,6 +995,19 @@ const SKIN_PARTS = {
   banner(R, L) { const T = R.P('spine'), c = L.cape || L.body, z = -0.14 * R.b - 0.07;
     T.cyl(0.018, 0.018, 1.1, '#3a2a1c', { y: 0.82, z }, 5).sph(0.04, L.trim, { y: 1.39, z }, 6, 5).box(0.32, 0.5, 0.02, c, { x: 0.17, y: 1.1, z, c2: shade(c, 0.3), sh: 0.7 }).box(0.32, 0.05, 0.026, L.trim, { x: 0.17, y: 1.33, z }).oct(0.07, L.trim, { x: 0.17, y: 1.08, z: z + 0.012, sz: 0.25 }); },
   gem(R, L) { glowPart(R, 'spine', new THREE.OctahedronGeometry(0.068, 0), L.glow || L.trim, 0, 0.33, 0.165 * R.b + 0.035, 0.5); },
+  bloomtail(R, L) {       // the Nightbloom: her hair let down from its knot in one long tail that pales toward its end, a comb with a green stone in the knot, two blossoms by her ear
+    const H = R.P('head'), hc = L.hair, a = L.acc || L.glow, pet = L.sash || L.glow;
+    R.nb('pony', 0, 0.6, -0.27, R.B.head); strip(R, 'pony', 0.17, 1.0, 0.075, hc, { c2: shade(hc, 0.3), sh: 0.8 }); strip(R, 'pony', 0.11, 0.42, 0.06, shade(L.glow, -0.25), { y0: 0.72, c2: L.glow, sh: 0.9 });
+    H.box(0.26, 0.045, 0.035, L.trim, { y: 0.66, z: -0.14, rx: 0.5 }); for (const k of [-1, 1]) H.cyl(0.009, 0.009, 0.17, L.trim, { x: k * 0.15, y: 0.7, z: -0.16, rz: -k * 1.0 }, 5); glowPart(R, 'head', new THREE.OctahedronGeometry(0.05, 0), a, 0, 0.7, -0.1, 0.45);
+    for (const [x, y, z, s] of [[-0.265, 0.42, 0.1, 1], [-0.275, 0.31, 0.01, 0.72]]) { for (let i = 0; i < 5; i++) { const q = i / 5 * TAU; H.sph(0.034 * s, pet, { x, y: y + Math.cos(q) * 0.04 * s, z: z + Math.sin(q) * 0.04 * s, sx: 0.4, c2: '#ffe3f4' }, 6, 5); } H.sph(0.018 * s, '#ffe9a8', { x: x - 0.012, y, z }, 6, 5); }
+  },
+  bloomrobe(R, L) {       // and her dress: sleeves that hang wide from her forearms with a pale hem, a clasp of green stone at her collar, a cord of beads at her sash, a blossom on her pauldron
+    const a = L.acc || L.glow, b = R.b, pet = L.sash || L.glow, Hp = R.P('hips');
+    for (const s of ['L', 'R']) R.P('fore' + s).box(0.03, 0.34, 0.2, pet, { y: -0.13, z: -0.12, rx: 0.3, c2: shade(pet, 0.25) }).box(0.036, 0.04, 0.21, L.trim, { y: -0.3, z: -0.172, rx: 0.3 });
+    glowPart(R, 'spine', new THREE.OctahedronGeometry(0.045, 0), a, 0, 0.47, 0.15 * b + 0.03, 0.4);
+    Hp.cyl(0.01, 0.01, 0.3, a, { x: 0.15 * b, y: -0.13, z: 0.1 * b, rz: -0.08 }, 5).sph(0.034, a, { x: 0.146 * b, y: -0.02, z: 0.1 * b }, 6, 5).sph(0.028, a, { x: 0.16 * b, y: -0.2, z: 0.1 * b }, 6, 5).cone(0.035, 0.14, pet, { x: 0.163 * b, y: -0.34, z: 0.1 * b, rx: Math.PI }, 6);
+    { const T = R.P('spine'), x = 0.3 * b, y = 0.58; for (let i = 0; i < 5; i++) { const q = i / 5 * TAU; T.sph(0.036, pet, { x: x + Math.cos(q) * 0.045, y, z: Math.sin(q) * 0.045, sy: 0.4, c2: '#ffe3f4' }, 6, 5); } T.sph(0.02, '#ffe9a8', { x, y: y + 0.012 }, 6, 5); }
+  },
   scarf(R, L) { const c = L.acc || L.trim; R.P('spine').tor(0.13, 0.05, c, { y: 0.53, rx: HP2 }, 5, 10); R.nb('scarf', 0.07, 0.52, -0.125 * R.b - 0.03, R.B.spine);
     strip(R, 'scarf', 0.15, 0.5, 0.03, c, { c2: shade(c, 0.3), sh: 0.75 }); strip(R, 'scarf', 0.13, 0.34, 0.028, shade(c, -0.15), { x: 0.02, rz: 0.08, y0: 0.47 }); },
   halo(R, L) { const c = L.glow || L.trim; glowPart(R, 'head', new THREE.TorusGeometry(0.37, 0.02, 5, 28), c, 0, 0.34, -0.22, 1.3);

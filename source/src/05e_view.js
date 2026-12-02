@@ -176,6 +176,13 @@ function starherdExtras(v, u, t, dt, ux, uz, c) {       // the Starherd: a patch
   if ((u.moving || u.leap || u.dash) && Math.random() < dt * (u.form ? 30 : 18)) FX.add.emit(ux + (Math.random() - .5) * 0.6 * big, 0.15 + Math.random() * (u.form ? 0.6 : 1.2), uz + (Math.random() - .5) * 0.6 * big, -(u.vx || 0) * S3 * 0.2, 0.3, -(u.vy || 0) * S3 * 0.2, 0.7, 0.13, 0.02, Math.random() < 0.3 ? '#ffffff' : Math.random() < 0.5 ? STAR_S : c, 0.9, -0.1, 0.6);
   if (Math.random() < dt * 1.6) glint3(ux + (Math.random() - .5) * 1.1 * big, 0.5 + Math.random() * 1.6, uz + (Math.random() - .5) * 1.1 * big, 0.45 + Math.random() * 0.4, 0.4, '#ffffff');
 }
+function bloomExtras(v, u, t, dt, ux, uz, c) {       // the Nightbloom: a petal falls by her now and then, more as she runs and most while Quicksilver is on her; while she kneels they circle her and warm lights rise like lanterns let go
+  if (u.gw) return;       // (in the glass there is nobody there)
+  const qk = hasBuff(u, 'quick'), rate = u.med ? 5 : qk ? (u.moving ? 9 : 4) : u.moving ? 3.5 : 1.2;
+  if (Math.random() < dt * rate) { const a = u.med ? t * 2.4 + Math.random() * 0.8 : Math.random() * TAU, d = u.med ? 1.25 : 0.2 + Math.random() * 0.5; petals3(ux + Math.cos(a) * d, u.med ? 0.5 : 1.3 + Math.random() * 0.5, uz + Math.sin(a) * d, 1, u.med ? 1.1 : 1.5, Math.random() < 0.7 ? BLOOM_P : BLOOM_L, BLOOM_L, 0.5, u.med); }
+  if (u.med && Math.random() < dt * 5) { const a = Math.random() * TAU, d = 0.5 + Math.random() * 1.0; FX.add.emit(ux + Math.cos(a) * d, 0.2, uz + Math.sin(a) * d, 0, 0.7 + Math.random() * 0.5, 0, 1.6, 0.2, 0.05, Math.random() < 0.5 ? '#ffc37a' : '#ffe2a8', 0.95, 0, 0.2); }
+  if (qk && u.moving && Math.random() < dt * 20) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.2 + Math.random() * 1.3, uz + (Math.random() - .5) * 0.5, -(u.vx || 0) * S3 * 0.3, 0.3, -(u.vy || 0) * S3 * 0.3, 0.45, 0.13, 0.02, Math.random() < 0.5 ? BLOOM_G : c, 0.9, 0, 0.4);
+}
 function cometRecall(v, u, t, dt, on, c, c2) {       // (c2: the second colour of whichever skin of the stars this is)
   c2 = c2 || STAR2;
   const g = lazyFx(v, 'rc', () => { const q = new THREE.Group(), m = new THREE.Mesh(FG.plane, fxMat(c, 0.9, { map: GX.tex.starmap })), b = new THREE.Mesh(FG.cyl, fxMat(c, 0.3, { map: GX.tex.pillar })), r = new THREE.Mesh(FG.ringThin, fxMat(c2, 0.8)); m.position.y = 0.056; r.position.y = 0.06; q.add(m); q.add(b); q.add(r); return q; });
@@ -260,7 +267,7 @@ function heroExtras(v, u, t, dt) {
   if (ps && ps.moods) moodExtras(v, u, ps, t, dt, ux, uz);
   if (ps && ps.quiet) { const rdy = (u.pv.n || 0) >= ps.stacks && !u.snipe && !u.camo; if (rdy || v.lsG) { let h = v.lsG; if (!h) { h = v.lsG = halo(skinColor(u.key, u.skin, 2), 0.6, 0.9); h.position.set(0, 0.125, 0.37); v.b.wpnR.add(h); } h.visible = rdy; if (rdy) h.scale.setScalar(0.5 + 0.14 * Math.sin(t * 7)); } }       // a Long Shot ready: a light in the glass of her gun
   else if (ps && ps.stacks && (u.pv.n || 0) >= ps.stacks) { aura = ps.c; if (Math.random() < dt * 18) { const a = Math.random() * TAU; FX.add.emit(ux + Math.cos(a) * 0.35, 0.9 + Math.random() * 0.5, uz + Math.sin(a) * 0.35, Math.cos(a) * 0.5, 0.9, Math.sin(a) * 0.5, 0.5, 0.14, 0.03, Math.random() < 0.4 ? '#ffffff' : ps.c, 0.95, 0, 1); } }       // a passive that is charged shows
-  if (skn.fx === 'E') eclipseExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'C') cometExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'S') starherdExtras(v, u, t, dt, ux, uz, skn.sk[0]);
+  if (skn.fx === 'E') eclipseExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'C') cometExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'S') starherdExtras(v, u, t, dt, ux, uz, skn.sk[0]); else if (skn.fx === 'B') bloomExtras(v, u, t, dt, ux, uz, skn.sk[0]);
   { const rg = hasBuff(u, 'rage'); if (rg || v.wg) rageWings(v, u, rg, t, dt, ux, uz); }
   if (u.def.kneel) { const a2 = odileExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (u.def.needle && u.kind === 'hero') { const a2 = senkaExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
