@@ -597,6 +597,35 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
   mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 92%, transparent); mask-composite: intersect; }
 .marr { flex: none; position: relative; width: 48px; height: 76px; } .marr::before { content: ""; position: absolute; inset: 14px 12px; background: var(--brass); clip-path: polygon(100% 0, 100% 100%, 0 50%); opacity: .75; } .marr.nx::before { clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .marr:hover::before { background: var(--gold); opacity: 1; }
+/* the hero on the pedestal turns under a drag: the hint under its feet goes once a hero has been turned (and shows, in gold, while the
+   pedestal has the keys). The showcase opens from a plate on the front of the pedestal */
+#show { cursor: grab; touch-action: pan-y; } #show.grab { cursor: grabbing; } #show:focus-visible { outline: none; } #app.land #show { touch-action: none; }
+.mturn { position: absolute; z-index: 1; left: 50%; bottom: calc(var(--vh) * 1.6 + 44px); transform: translateX(-50%); margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; letter-spacing: .03em; color: var(--text); text-shadow: 0 1px 3px #000; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.mturn svg { width: 20px; height: 20px; color: var(--brass); } .mturn.on { opacity: .85; } .mped:has(#show:focus-visible) .mturn { opacity: 1; color: var(--gold); }
+.mbig { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); bottom: calc(var(--vh) * 1.2); display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 12px 0 10px; font: 600 19px/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); background: rgba(9,20,25,.72); border: 1px solid rgba(201,164,90,.5); clip-path: var(--cut); }
+.mbig svg { width: 18px; height: 18px; margin-top: -3px; } .mbig:hover, .mbig:focus-visible { color: var(--gold); border-color: var(--gold); }
+#app.h460 .mbig { min-height: 32px; padding: 2px 8px 0; font-size: 16px; } #app.h460 .mturn { bottom: 38px; font-size: 12px; }
+/* the showcase: the hero alone on the screen. What rides over the picture keeps to the edges: who it is in one top corner, the way
+   back in the other, the looks and the moves along the bottom; the rest is the hero's, and a drag anywhere on it moves the camera */
+#app.scase #menu, #app.scase #ov { visibility: hidden; }
+#scase { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; animation: scIn .4s ease-out; } @keyframes scIn { from { opacity: 0; } }
+#scGrab { position: absolute; inset: 0; pointer-events: auto; touch-action: none; cursor: grab; } #scGrab.grab { cursor: grabbing; }
+.sctop, .scbar { position: relative; display: flex; gap: 12px; padding-left: var(--gl); padding-right: var(--gr); } .sctop > *, .scbar > *, #scase .marr { pointer-events: auto; } .sctop > .scwho { pointer-events: none; }
+.sctop { align-items: flex-start; justify-content: space-between; padding-block: max(14px, env(safe-area-inset-top, 0px)) 40px; background: linear-gradient(180deg, rgba(4,10,13,.72), rgba(4,10,13,0)); }
+.scwho { min-width: 0; } .scwho h2 { margin: 0; font: 700 clamp(46px, calc(var(--vh) * 10.5), 96px)/.8 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 30px rgba(242,193,78,.25); }
+.scwho p { margin: 6px 0 0; font-weight: 600; font-size: 14px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+.scwho .scskin { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 15px; letter-spacing: .02em; text-transform: none; color: var(--text); }
+.scskin em { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 2px 6px; color: #1a1005; background: linear-gradient(180deg, #ffe08a, #e09a2a); }
+#scBack svg { width: 18px; height: 18px; margin-top: -3px; }
+.scbar { flex-direction: column; align-items: center; gap: 8px; padding-block: 44px max(14px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(4,10,13,.8), rgba(4,10,13,0)); }
+.scrow { flex-wrap: nowrap; max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; } .scrow::-webkit-scrollbar { display: none; } .scrow > :first-child { margin-left: auto; } .scrow > :last-child { margin-right: auto; }
+.scrow2 { display: flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; } .scbar .chip { white-space: nowrap; flex: none; }
+#scMoves .chip.mv { padding-left: 6px; } #scMoves .chip.mv .ii { display: grid; place-items: center; width: 26px; height: 26px; color: var(--c); background: rgba(0,0,0,.3); } #scMoves .chip.mv .ii svg { width: 17px; height: 17px; }
+#scase .marr { position: absolute; top: 50%; margin-top: -38px; } #scPrev { left: var(--gl); } #scNext { right: var(--gr); }
+.schint { position: absolute; left: 50%; bottom: calc(100% - 34px); transform: translateX(-50%); margin: 0; padding: 7px 14px 5px; font-weight: 600; font-size: 14px; color: var(--text); background: rgba(9,20,25,.62); clip-path: var(--cut); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .5s; }
+.schint.on { opacity: 1; } #app.ts .schint .nt, #app:not(.ts) .schint .tt { display: none; }
+#app.h460 .scwho h2 { font-size: 44px; } #app.h460 .scwho .scskin { margin-top: 6px; } #app.h460 .sctop { padding-bottom: 20px; } #app.h460 .scbar { flex-direction: row; justify-content: center; gap: 10px; padding-top: 26px; } #app.h460 .scbar .chip { min-height: 36px; font-size: 13px; }
+#app.h460 #scSkins { flex: none; } #app.h460 #scSkins .chip { font-size: 0; gap: 0; padding: 4px; } #app.h460 #scSkins .chip em { display: none; } #app.h460 .scrow2 { flex: 0 1 auto; }
 .mstage .skinrow { display: flex; align-items: center; justify-content: center; margin-top: 4px; } .mstage .skinrow .eyebrow { display: none; } .mstage .skinrow .chips { justify-content: center; }
 .mgo { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; width: 100%; margin-top: 14px; container-type: inline-size; }       /* (the row under it takes its sizes from the width there is: cqi) */
 .mdiff { display: flex; align-items: center; gap: 10px; } .mdiff > span { color: var(--mute); font-weight: 600; font-size: 14px; } .mdiff .chips { gap: 0; }
@@ -734,6 +763,12 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <div id="tip" class="plate" hidden></div>
   </div>
 
+  <div id="scase" hidden role="dialog" aria-modal="true" aria-labelledby="scName">
+    <div id="scGrab"></div>
+    <header class="sctop"><div class="scwho"><h2 id="scName"></h2><p id="scTitle"></p><p class="scskin" id="scSkin"></p></div><button class="btn sm" id="scBack">Back</button></header>
+    <button class="marr" id="scPrev" aria-label="Previous hero"></button><button class="marr nx" id="scNext" aria-label="Next hero"></button>
+    <footer class="scbar"><p class="schint" id="scHint" aria-hidden="true"><span class="nt">Drag to look around. Scroll to zoom.</span><span class="tt">Drag to look around. Pinch to zoom.</span></p><div class="chips scrow" id="scSkins" role="group" aria-label="Skin"></div><div class="scrow2"><div class="chips scrow" id="scMoves" role="group" aria-label="Show a move"></div><button class="chip plain" id="scSpin" aria-pressed="true">Turntable</button></div></footer>
+  </div>
   <div id="menu" hidden data-view="play">
     <header class="mtop">
       <div class="brand"><h1>Shard<em>fall</em> Arena</h1></div>
@@ -752,7 +787,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
       </aside>
       <section class="mstage" aria-label="Your hero">
         <div class="mname" id="mName"></div>
-        <div class="mped"><button class="marr" id="heroPrev" aria-label="Previous hero"></button><canvas id="show" width="2" height="2" aria-hidden="true"></canvas><button class="marr nx" id="heroNext" aria-label="Next hero"></button></div>
+        <div class="mped"><button class="marr" id="heroPrev" aria-label="Previous hero"></button><canvas id="show" width="2" height="2" tabindex="0" role="img" aria-label="Your hero on the pedestal. Drag, or use the left and right arrow keys, to turn them. Enter opens the showcase."></canvas><button class="marr nx" id="heroNext" aria-label="Next hero"></button><p class="mturn" id="mTurn" aria-hidden="true">Drag to turn</p><button class="mbig" id="btnShowcase" aria-label="Showcase"><span>Showcase</span></button></div>
         <div class="skinrow"><p class="eyebrow">Skin</p><div class="chips" id="skins" role="group" aria-label="Skin"></div></div>
         <div class="mgo">
           <div class="mdiff"><span>Bots</span><div class="chips" id="diffs" role="group" aria-label="How good the bots are"></div></div>

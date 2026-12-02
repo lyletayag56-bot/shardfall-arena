@@ -40,6 +40,8 @@ const ICONS = {
   hook: '<path stroke-width="2.500" d="M14 2v12a5 5 0 0 1-10 0v-1l-2 2M14 2h4"/>',
   cry: `<path ${F} d="M3 9v6h3l7 5V4L6 9z"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19.500 5.500a9 9 0 0 1 0 13"/>`,
   spin: '<path d="M4 12a8 8 0 0 1 14-5.300M20 12a8 8 0 0 1-14 5.300M18 3v4h-4M6 21v-4h4"/>',
+  turn: '<path d="M12 3.500v9"/><path d="M7.800 9.300C4.900 10 3 11.300 3 12.800c0 2.400 4 4.300 9 4.300 2.400 0 4.600-.400 6.200-1.200"/><path d="M16.200 9.300c2.900.700 4.800 2 4.800 3.500 0 .500-.200 1-.600 1.400"/><path d="M15.600 13.900l2.800 2-2.200 2.600"/>',
+  expand: '<path d="M4 9.500V4h5.500M14.500 4H20v5.500M20 14.500V20h-5.500M9.500 20H4v-5.500"/>',
   boot: `<path ${F} d="M7 3h6v9l7 3.500V20H5v-5l2-2z"/>`,
   smite: `<path ${F} d="M13.500 2L4 14h6l-1.500 8L19 10h-6z"/>`,
   sword: `<path ${F} d="M20.500 3.500l-1 5.500-9 9-4-4 9-9z"/><path d="M4 20l3-3M5 14l5 5"/>`,
@@ -144,8 +146,8 @@ const UI = { state: 'menu', mview: 'play', hfil: 'All', hfind: '', paused: false
 const PAN_MIN = 0.5, PAN_MAX = 6, PAN_STEP = 0.25;
 function prefs(save) {
   try {
-    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, zoom: V.zoomK, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined }));
-    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
+    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, zoom: V.zoomK, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined, turned: UI.turned || undefined }));
+    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.turned) UI.turned = true; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
       if (p.roles && typeof p.roles === 'object') for (const k of HERO_KEYS) { const n = p.roles[k] | 0, rs = HEROES[k].roles; if (rs && n > 0 && n < rs.length) UI.roles[k] = n; }
       if (p.lanes && typeof p.lanes === 'object') for (const k of HERO_KEYS) if (POS_KEYS.includes(p.lanes[k])) UI.lanes[k] = p.lanes[k]; }
   } catch (e) { /* storage unavailable: defaults are fine */ }
@@ -251,6 +253,103 @@ function heroStep(dir) {
   const L = UI.mview === 'heroes' ? HERO_KEYS.filter(heroShown) : HERO_KEYS; if (!L.length) return;
   const i = L.indexOf(UI.hero); heroSet(L[i < 0 ? 0 : (i + dir + L.length) % L.length]); snd('ui'); syncMenu();
 }
+/* the hero on the pedestal turns under a drag (a mouse, a finger or a pen) or the arrow keys, and Enter opens the showcase. A finger
+   drawn up or down is left to the menu to scroll by (or, with the frame turned on a phone, scrolls it from here) */
+function showcaseGrip(el) {
+  const P = { x: 0, y: 0 }; let x0 = 0, y0 = 0, lx = 0, ly = 0, lt = 0, ax = 0;       // ax: 0 not known yet, 1 turning, 2 scrolling
+  const take = () => { if (!SHOW.man && SHOW.v) { SHOW.man = true; SHOW.yaw = SHOW.v.o.rotation.y; SHOW.kick = 0; } };
+  const end = e => { if (SHOW.grab !== e.pointerId) return; SHOW.grab = null; el.classList.remove('grab'); if (ax !== 1 || e.type === 'pointercancel' || performance.now() - lt > 80) SHOW.vel = 0; };
+  el.addEventListener('pointerdown', e => {
+    if (e.button > 0 || !SHOW.v || SHOW.grab != null) return;
+    lpt(e.clientX, e.clientY, P); x0 = lx = P.x; y0 = ly = P.y; lt = performance.now(); ax = 0; SHOW.grab = e.pointerId; SHOW.vel = 0;
+    try { el.setPointerCapture(e.pointerId); } catch (x) {}
+    if (e.pointerType === 'mouse') { e.preventDefault(); el.classList.add('grab'); }
+  });
+  el.addEventListener('pointermove', e => {
+    if (SHOW.grab !== e.pointerId) return; lpt(e.clientX, e.clientY, P);
+    if (!ax) { const dx = Math.abs(P.x - x0), dy = Math.abs(P.y - y0); if (Math.max(dx, dy) < 6) return; ax = dx >= dy ? 1 : 2; if (ax === 1) { take(); el.classList.add('grab'); pedTurned(); } }
+    const now = performance.now(), dt = Math.max(0.008, (now - lt) / 1000);
+    if (ax === 1) { const d = (P.x - lx) / Math.max(120, el.clientWidth) * 5.5; SHOW.man = true; SHOW.yaw += d; SHOW.vel = clamp(SHOW.vel * 0.5 + d / dt * 0.5, -14, 14); }
+    else if (e.pointerType !== 'mouse') $('menu').scrollTop -= P.y - ly;
+    lx = P.x; ly = P.y; lt = now;
+  });
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+  el.addEventListener('keydown', e => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (d && SHOW.v) { e.preventDefault(); take(); SHOW.vel = 0; SHOW.kick += d * Math.PI / 6; pedTurned(); }
+    else if (e.key === 'Home' && SHOW.man) { e.preventDefault(); SHOW.man = false; SHOW.vel = SHOW.kick = 0; }
+    else if (e.key === 'Enter') { e.preventDefault(); scaseOpen(); }
+  });
+}
+function pedTurned() { if (UI.turned) return; UI.turned = true; $('mTurn').classList.remove('on'); prefs(true); }       // the hint under the pedestal goes for good once a hero has been turned
+
+/* ---------------- the showcase (SCV, in the view): the hero alone on the whole screen ----------------
+   Opened from the pedestal. A drag goes round the hero and up and down, and let go it keeps going a little; the wheel, or two fingers
+   drawn apart or together, come in and go out; a double click or a double tap puts the camera back where it began. Along the bottom:
+   the hero's looks, and the moves it can be shown in (standing, running, its basic attacks, each skill's motion), with the turntable
+   that takes the camera slowly round by itself until the picture is touched. The arrows at the sides bring the next hero. */
+function scaseOpen() {
+  if (UI.state !== 'menu' || SCV.on || !scvOpen(UI.hero, UI.skins[UI.hero] | 0)) return;
+  $('app').classList.add('scase'); $('scase').hidden = false; $('scHint').classList.add('on'); scaseSync(); snd('ui');
+  $('scBack').focus({ preventScroll: true });
+}
+function scaseClose() {
+  if (!SCV.on) return; scvOff(); $('app').classList.remove('scase'); $('scase').hidden = true;
+  if (UI.state === 'menu') $('btnShowcase').focus({ preventScroll: true });
+}
+function scaseSync() {       // the name, the title and the look in the corner, the looks and the moves along the bottom, for the hero there now
+  const k = UI.hero, d = HEROES[k], sk = UI.skins[k] | 0, s = SKINS[k][sk];
+  if (SCV.key !== k || SCV.skin !== sk) scvSet(k, sk);
+  $('scName').textContent = d.name; $('scTitle').textContent = d.title; $('scSkin').innerHTML = s.name === d.title ? '' : esc(s.name) + (s.epic ? '<em>Epic</em>' : '');       // (a first look named as the hero's title says nothing more)
+  $('scSkins').innerHTML = SKINS[k].map((q, i) => { const L = heroLook(k, i); return `<button class="chip${q.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="${i === sk}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span>${esc(q.name)}${q.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
+  $('scMoves').innerHTML = [['idle', 'Stand'], ['run', 'Run'], ['atk', 'Attacks']].map(([m, n]) => `<button class="chip plain" data-m="${m}">${n}</button>`).join('')
+    + d.skills.map((q, i) => `<button class="chip mv" data-m="${i}" style="--c:${skinColor(k, sk, i)}"><span class="ii">${icon(q.ic)}</span>${esc(q.name)}</button>`).join('');
+  scaseMoves();
+}
+function scaseMoves() {       // which move is lit, and whether the turntable is on
+  UI.scM = SCV.mode; const m = String(SCV.mode);
+  document.querySelectorAll('#scMoves .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+  $('scSpin').setAttribute('aria-pressed', String(SCV.auto));
+}
+function scaseKey(e) {       // Escape goes back; the arrows go round and up and down, + and - come in and go out, Home puts the camera back
+  const k = e.key, B = SCV; if (k === 'Escape') { scaseClose(); return; }
+  let hit = true;
+  if (k === 'ArrowLeft') B.gy -= 0.35; else if (k === 'ArrowRight') B.gy += 0.35; else if (k === 'ArrowUp') B.gp += 0.12; else if (k === 'ArrowDown') B.gp -= 0.12;
+  else if (k === '+' || k === '=') B.gd *= 0.85; else if (k === '-' || k === '_') B.gd /= 0.85; else if (k === 'Home') scvHome(); else hit = false;
+  if (hit) { e.preventDefault(); if (k !== 'Home') { B.auto = false; B.vy = 0; scaseMoves(); } $('scHint').classList.remove('on'); }
+}
+function scaseBind() {
+  const g = $('scGrab'), pts = new Map(), P = { x: 0, y: 0 }; let pinch = 0, lt = 0, t0 = 0, x0 = 0, y0 = 0, tapT = 0, moved = false;
+  const span = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  const touched = () => { SCV.auto = false; SCV.vy = 0; scaseMoves(); $('scHint').classList.remove('on'); };
+  g.addEventListener('pointerdown', e => {
+    if (e.button > 0 || !SCV.on) return; e.preventDefault(); lpt(e.clientX, e.clientY, P); pts.set(e.pointerId, { x: P.x, y: P.y });
+    try { g.setPointerCapture(e.pointerId); } catch (x) {}
+    lt = performance.now(); t0 = e.timeStamp; if (pts.size === 1) { x0 = P.x; y0 = P.y; moved = false; } else { pinch = span(); moved = true; }
+    g.classList.add('grab'); touched();
+  });
+  g.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p) return; lpt(e.clientX, e.clientY, P); const dx = P.x - p.x, dy = P.y - p.y; p.x = P.x; p.y = P.y;
+    if (Math.hypot(P.x - x0, P.y - y0) > 6) moved = true;
+    if (pts.size >= 2) { const s = span(); if (pinch > 0 && s > 0) SCV.gd = clamp(SCV.gd * pinch / s, SCV_D[0], SCV_D[1]); pinch = s; return; }
+    const H = Math.max(240, LAND.h || V.vh), now = performance.now(), dt = Math.max(0.008, (now - lt) / 1000), a = -dx / H * TAU * 0.7; lt = now;
+    SCV.gy += a; SCV.gp = clamp(SCV.gp + dy / H * TAU * 0.35, SCV_P[0], SCV_P[1]); SCV.vy = clamp(SCV.vy * 0.5 + a / dt * 0.5, -8, 8);
+  });
+  const up = e => {
+    if (!pts.delete(e.pointerId)) return; if (pts.size < 2) pinch = 0; if (pts.size) return;
+    g.classList.remove('grab'); const now = performance.now(); if (e.type === 'pointercancel' || now - lt > 80) SCV.vy = 0;
+    if (!moved && e.timeStamp - t0 < 320 && e.pointerType !== 'mouse') { if (e.timeStamp - tapT < 400) { scvHome(); tapT = 0; } else tapT = e.timeStamp; }       // (a double tap, as a mouse's double click: timed by when the fingers came and went, not by when the page got round to them)
+  };
+  g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  g.addEventListener('dblclick', () => scvHome());
+  g.addEventListener('wheel', e => { e.preventDefault(); SCV.gd = clamp(SCV.gd * Math.exp(clamp(e.deltaY, -120, 120) * 0.0012), SCV_D[0], SCV_D[1]); touched(); }, { passive: false });
+  $('mTurn').insertAdjacentHTML('afterbegin', icon('turn')); $('btnShowcase').insertAdjacentHTML('afterbegin', icon('expand')); $('scBack').insertAdjacentHTML('afterbegin', icon('x'));
+  $('btnShowcase').addEventListener('click', scaseOpen); $('scBack').addEventListener('click', () => { snd('ui'); scaseClose(); });
+  $('scPrev').addEventListener('click', () => { heroStep(-1); scaseSync(); }); $('scNext').addEventListener('click', () => { heroStep(1); scaseSync(); });
+  $('scSpin').addEventListener('click', () => { SCV.auto = !SCV.auto; SCV.vy = 0; snd('ui'); scaseMoves(); });
+  $('scMoves').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const m = b.dataset.m; scvPlay(/^\d$/.test(m) ? +m : m); snd('ui'); scaseMoves(); });
+  $('scSkins').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.skins[UI.hero] = +b.dataset.k; snd('ui'); const im = document.querySelector(`.hc[data-h="${UI.hero}"] img`); if (im) im.src = portrait(UI.hero, UI.skins[UI.hero]); syncMenu(); scaseSync(); });
+}
 function buildMenu() {
   $('roster').innerHTML = HERO_KEYS.map(k => { const d = HEROES[k]; return `<button class="hc" data-h="${k}" aria-pressed="false"><img src="${portrait(k, UI.skins[k])}" alt=""><i class="hl"></i><b${d.name.length > 7 ? ' class="long"' : d.name.length > 5 ? ' class="l6"' : ''}>${d.name}</b><small${d.cls2 ? ' class="dual"' : ''}>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</small></button>`; }).join('');
   $('roster').addEventListener('click', e => { const b = e.target.closest('.hc'); if (!b) return; heroSet(b.dataset.h); snd('ui'); syncMenu(); });
@@ -274,6 +373,7 @@ function buildMenu() {
   $('btnHow').addEventListener('click', () => { snd('ui'); menuView(UI.mview === 'help' ? 'play' : 'help'); });
   $('tabPlay').addEventListener('click', () => { snd('ui'); menuView('play'); }); $('tabHeroes').addEventListener('click', () => { snd('ui'); menuView('heroes'); });
   $('heroPrev').addEventListener('click', () => heroStep(-1)); $('heroNext').addEventListener('click', () => heroStep(1));
+  showcaseGrip($('show')); scaseBind();
   $('btnLock').addEventListener('click', () => { snd('ui'); menuView('play'); });
   $('mLoad').addEventListener('click', e => { if (e.target.closest('[data-pick]')) { snd('ui'); menuView('heroes'); } });
   $('mNews').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; heroSet(b.dataset.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; snd('ui'); syncMenu(); menuView('heroes'); });
@@ -322,7 +422,7 @@ function syncMenu() {
   $('spellDesc').textContent = SPELLS[UI.spell].desc + ' ' + SPELLS[UI.spell].cd + 's cooldown.';
   const R4 = ['Durability', 'Offense', 'Control', 'Mobility'];
   const sk = UI.skins[UI.hero] | 0;
-  showcaseSet(UI.hero, sk);
+  showcaseSet(UI.hero, sk); $('mTurn').classList.toggle('on', !UI.turned); $('btnShowcase').setAttribute('aria-label', 'Showcase: ' + d.name + ' on the whole screen');
   { let n = 0; document.querySelectorAll('.hc').forEach(b => { const on = heroShown(b.dataset.h); b.hidden = !on; if (on) n++; }); $('hcNone').hidden = n > 0; document.querySelectorAll('#hcFil .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === UI.hfil))); }       // the roster, as narrowed
   $('mName').innerHTML = `<h2>${d.name}</h2><p>${esc(d.title)}</p>`; $('mMe').innerHTML = UI.nick ? `Playing as <b>${esc(UI.nick)}</b>` : '';
   $('skins').innerHTML = SKINS[UI.hero].map((s, i) => { const L = heroLook(UI.hero, i); return `<button class="chip${s.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="${i === sk}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span>${esc(s.name)}${s.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
@@ -997,7 +1097,7 @@ function bindInput() {
   // keyboard
   window.addEventListener('keydown', e => {
     if (UI.state === 'watch') { watchKey(e, e.key.length === 1 ? e.key.toLowerCase() : e.key); return; }
-    if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('reps').hidden) closeModal('reps'); else if (!$('duel').hidden) $('duel').hidden = true; } return; }
+    if (UI.state === 'menu') { if (SCV.on) { scaseKey(e); return; } if (e.key === 'Escape') { if (!$('reps').hidden) closeModal('reps'); else if (!$('duel').hidden) $('duel').hidden = true; } return; }
     if (UI.state !== 'play') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (e.target && e.target.tagName === 'INPUT') return;       // (typing a line to the others)
     if (k === 'Enter' && chatOn() && !UI.ended && !RP.on && !e.repeat) { e.preventDefault(); chatType(e.shiftKey ? 1 : 0); return; }       // Enter: a line to the team (with Shift: to everyone)
@@ -1615,6 +1715,7 @@ function frameStep(dt) {       // one turn of the game, dt seconds long: the sim
     if (UI.ended && UI.endT > 0) { UI.endT -= dt; if (UI.endT <= 0) showEnd(); }
   } else if (UI.state === 'watch') watchFrame(dt);
   else {
+    if (SCV.on) { if (UI.scM !== SCV.mode) scaseMoves(); SCV.oy = $('scase').lastElementChild.offsetHeight * 0.5; renderFrame(dt); return; }       // the showcase: the match behind the menu waits for it
     simulate(dt);
     UI.demoT -= dt;
     if (UI.demoT <= 0 || !UI.demoFocus || UI.demoFocus.dead) { let b = null; for (const h of G.heroes) if (!h.dead && (!b || h.lastCombatT > b.lastCombatT)) b = h; UI.demoFocus = b || G.heroes[0]; UI.demoT = 7; }
