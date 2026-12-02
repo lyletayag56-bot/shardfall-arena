@@ -42,6 +42,7 @@ const ICONS = {
   spin: '<path d="M4 12a8 8 0 0 1 14-5.300M20 12a8 8 0 0 1-14 5.300M18 3v4h-4M6 21v-4h4"/>',
   turn: '<path d="M12 3.500v9"/><path d="M7.800 9.300C4.900 10 3 11.300 3 12.800c0 2.400 4 4.300 9 4.300 2.400 0 4.600-.400 6.200-1.200"/><path d="M16.200 9.300c2.900.700 4.800 2 4.800 3.500 0 .500-.200 1-.600 1.400"/><path d="M15.600 13.900l2.800 2-2.200 2.600"/>',
   expand: '<path d="M4 9.500V4h5.500M14.500 4H20v5.500M20 14.500V20h-5.500M9.500 20H4v-5.500"/>',
+  cine: '<path d="M3.500 8h10.500v8.500H3.500z"/><path d="M14 11l6.500-3.200v9.400L14 14"/><path d="M6.500 5.500h4.500"/>',
   boot: `<path ${F} d="M7 3h6v9l7 3.500V20H5v-5l2-2z"/>`,
   smite: `<path ${F} d="M13.500 2L4 14h6l-1.500 8L19 10h-6z"/>`,
   sword: `<path ${F} d="M20.500 3.500l-1 5.500-9 9-4-4 9-9z"/><path d="M4 20l3-3M5 14l5 5"/>`,
@@ -315,7 +316,7 @@ function scaseKey(e) {       // Escape goes back; the arrows go round and up and
   const k = e.key, B = SCV; if (k === 'Escape') { scaseClose(); return; }
   let hit = true;
   if (k === 'ArrowLeft') B.gy -= 0.35; else if (k === 'ArrowRight') B.gy += 0.35; else if (k === 'ArrowUp') B.gp += 0.12; else if (k === 'ArrowDown') B.gp -= 0.12;
-  else if (k === '+' || k === '=') B.gd *= 0.85; else if (k === '-' || k === '_') B.gd /= 0.85; else if (k === 'Home') scvHome(); else hit = false;
+  else if (k === '+' || k === '=') { B.gd *= 0.85; B.home = false; } else if (k === '-' || k === '_') { B.gd /= 0.85; B.home = false; } else if (k === 'Home') scvHome(); else hit = false;
   if (hit) { e.preventDefault(); if (k !== 'Home') { B.auto = false; B.vy = 0; scaseMoves(); } $('scHint').classList.remove('on'); }
 }
 function scaseBind() {
@@ -331,7 +332,7 @@ function scaseBind() {
   g.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId); if (!p) return; lpt(e.clientX, e.clientY, P); const dx = P.x - p.x, dy = P.y - p.y; p.x = P.x; p.y = P.y;
     if (Math.hypot(P.x - x0, P.y - y0) > 6) moved = true;
-    if (pts.size >= 2) { const s = span(); if (pinch > 0 && s > 0) SCV.gd = clamp(SCV.gd * pinch / s, SCV_D[0], SCV_D[1]); pinch = s; return; }
+    if (pts.size >= 2) { const s = span(); if (pinch > 0 && s > 0) { SCV.gd = clamp(SCV.gd * pinch / s, SCV_D[0], SCV_D[1]); SCV.home = false; } pinch = s; return; }
     const H = Math.max(240, LAND.h || V.vh), now = performance.now(), dt = Math.max(0.008, (now - lt) / 1000), a = -dx / H * TAU * 0.7; lt = now;
     SCV.gy += a; SCV.gp = clamp(SCV.gp + dy / H * TAU * 0.35, SCV_P[0], SCV_P[1]); SCV.vy = clamp(SCV.vy * 0.5 + a / dt * 0.5, -8, 8);
   });
@@ -342,9 +343,9 @@ function scaseBind() {
   };
   g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
   g.addEventListener('dblclick', () => scvHome());
-  g.addEventListener('wheel', e => { e.preventDefault(); SCV.gd = clamp(SCV.gd * Math.exp(clamp(e.deltaY, -120, 120) * 0.0012), SCV_D[0], SCV_D[1]); touched(); }, { passive: false });
+  g.addEventListener('wheel', e => { e.preventDefault(); SCV.gd = clamp(SCV.gd * Math.exp(clamp(e.deltaY, -120, 120) * 0.0012), SCV_D[0], SCV_D[1]); SCV.home = false; touched(); }, { passive: false });
   $('mTurn').insertAdjacentHTML('afterbegin', icon('turn')); $('btnShowcase').insertAdjacentHTML('afterbegin', icon('expand')); $('scBack').insertAdjacentHTML('afterbegin', icon('x'));
-  $('btnShowcase').addEventListener('click', scaseOpen); $('scBack').addEventListener('click', () => { snd('ui'); scaseClose(); });
+  $('btnShowcase').addEventListener('click', scaseOpen); $('stShow').insertAdjacentHTML('afterbegin', icon('cine')); $('stShow').addEventListener('click', cineToggle); cineShow(); $('scBack').addEventListener('click', () => { snd('ui'); scaseClose(); });
   $('scPrev').addEventListener('click', () => { heroStep(-1); scaseSync(); }); $('scNext').addEventListener('click', () => { heroStep(1); scaseSync(); });
   $('scSpin').addEventListener('click', () => { SCV.auto = !SCV.auto; SCV.vy = 0; snd('ui'); scaseMoves(); });
   $('scMoves').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const m = b.dataset.m; scvPlay(/^\d$/.test(m) ? +m : m); snd('ui'); scaseMoves(); });
@@ -543,7 +544,23 @@ function showEnd() {
   $('endTbl').innerHTML = boardHtml(true); $('end').hidden = false;
   for (const id of ['shop', 'board', 'pause']) $(id).hidden = true;
 }
+/* the showcase camera (CINE, in the view): the button beside the portrait on the plate at the bottom, or O, takes the match's camera
+   down beside the hero and back. While it is down the battlefield dragged turns it about the hero (see the pan, in bindInput), the
+   wheel and the camera's distance in the settings bring it in and out, and the stick, the keys and a skill's aim go by where it
+   looks (camDir). Watching, it also goes slowly round by itself until it is dragged. */
+function cineToggle() {
+  if (!(UI.state === 'play' || UI.state === 'watch') || UI.ended || RP.on) return;
+  const on = !CINE.on, w = UI.state === 'watch'; cineSet(on, w); cineShow(); snd('ui');
+  if (on && !UI.hints.cine) { UI.hints.cine = 1; hint(HAS_TOUCH ? 'Showcase camera. Drag the battlefield to look around. Tap the button again for the usual view.' : w ? 'Showcase camera. Drag to look around, scroll to zoom. O, or the button again, for the usual view.' : 'Showcase camera. Scroll to zoom, drag with the middle mouse button to look around. O, or the button again, for the usual view.', 6); }
+}
+function cineShow() { const b = $('stShow'); b.setAttribute('aria-pressed', String(CINE.on)); b.setAttribute('aria-label', CINE.on ? 'Showcase camera: on. Back to the usual view' : 'Showcase camera: close beside the hero'); }
+function camDir(x, y, tilt) {       // a direction on the screen (x to the right, y down) as one on the ground: under the usual camera as it stands (up the screen is up the map, foreshortened by the tilt), under the showcase camera turned to where it looks
+  if (CINE.k > 0.5) { const c = Math.cos(CINE.yaw), s = Math.sin(CINE.yaw); _cd.x = x * c + y * s; _cd.y = y * c - x * s; } else { _cd.x = x; _cd.y = tilt ? y / TILT : y; }
+  return _cd;
+}
+const _cd = { x: 0, y: 0 };
 function toMenu() {
+  if (CINE.on) { cineSet(false); cineShow(); }
   if (NET.M) { netLeaveMatch(); setTimeout(() => { if (!NET.M && NET.chan && $('mp').hidden) { netOff(); netLobbySay(); } }, 700); }       // a networked match is left for good: the others are told, a bot takes the hero, and the seat at the table is given up
   if (UI.state === 'play' && G && G.rec && !G.over) keepMatch(true);       // a match that is left is kept as far as it went
   endReplay(); watchOff(); UI.state = 'menu'; UI.paused = false; $('hud').hidden = true; $('menu').hidden = false; menuView('play'); for (const id of ['shop', 'board', 'pause', 'end', 'prac', 'recap', 'reps', 'duel']) $(id).hidden = true;
@@ -963,7 +980,7 @@ function bindTaps() {
   const canScroll = (e, ax) => { const cs = getComputedStyle(e); return ax ? /auto|scroll/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 2 : /auto|scroll/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 2; };
   const scrollers = t => { let sy = null, sx = null; for (let e = t; e && e.id !== 'app' && e.nodeType === 1; e = e.parentElement) { if (!sy && canScroll(e, 0)) sy = e; if (!sx && canScroll(e, 1)) sx = e; } return sy || sx ? { sy, sx } : null; };
   document.addEventListener('touchstart', e => {
-    for (const t of e.changedTouches) { const sc = e.target.closest && e.target.closest('.sl') ? null : scrollers(e.target); T.set(t.identifier, { el: e.target, x0: t.clientX, y0: t.clientY, moved: false, sc, l: lpt(t.clientX, t.clientY, {}), t: performance.now(), vx: 0, vy: 0 }); if (sc) cancelAnimationFrame(glide); }
+    for (const t of e.changedTouches) { const sc = e.target.closest && e.target.closest('.sl, #show') ? null : scrollers(e.target); T.set(t.identifier, { el: e.target, x0: t.clientX, y0: t.clientY, moved: false, sc, l: lpt(t.clientX, t.clientY, {}), t: performance.now(), vx: 0, vy: 0 }); if (sc) cancelAnimationFrame(glide); }
     if (e.cancelable) e.preventDefault();       // no browser gesture (zoom, page scroll, long-press menu) may start from inside the game
   }, { passive: false, capture: true });
   document.addEventListener('touchmove', e => {
@@ -1081,7 +1098,7 @@ function runQueue() {
   if (act(A_CAST, q.i, x, y)) { UI.q = null; $('tip').hidden = true; netPressed(q.i); }
 }
 function aimFromDrag(p) {
-  const me = G.player, s = p.s, rng = s.range || 300; let wx = p.ux, wy = p.uy / TILT; const l = hyp(wx, wy) || 1; wx /= l; wy /= l;
+  const me = G.player, s = p.s, rng = s.range || 300; const q = camDir(p.ux, p.uy, true); let wx = q.x, wy = q.y; const l = hyp(wx, wy) || 1; wx /= l; wy /= l;
   const k = s.cast === 'point' ? Math.max(0.12, p.k) : 1; return { x: myX(me) + wx * rng * k, y: myY(me) + wy * rng * k };
 }
 function showTip(i) {
@@ -1117,6 +1134,7 @@ function bindInput() {
     if (k === 'b') { act(A_RECALL); return; }
     if (k === 'g') { doMend(); return; }
     if (k === 'z') { doItem(); return; }
+    if (k === 'o' && !e.repeat) { cineToggle(); return; }
     if (k === 'x') { doMood(); return; }
     if (k === ' ') { e.preventDefault(); G.input.fresh = true; G.input.atkMode = 0; }
     if (k === 'c') { G.input.fresh = true; G.input.atkMode = 1; } if (k === 'v') { G.input.fresh = true; G.input.atkMode = 2; }
@@ -1226,6 +1244,10 @@ function bindInput() {
     },
     move(p) {
       const P = UI.pan; if (!P || P.id !== p.id) return;
+      if (CINE.k > 0 && CINE.on && (P.cine || !P.on)) {       // under the showcase camera a drag turns it about the hero, and takes it up and down
+        if (!P.cine) { if (hyp(p.x - P.x0, p.y - P.y0) < 9) return; P.on = P.cine = true; P.lx = p.x; P.ly = p.y; CINE.auto = false; }
+        const H = Math.max(240, V.vh); CINE.gy -= (p.x - P.lx) / H * 4.4; CINE.gp = clamp(CINE.gp + (p.y - P.ly) / H * 2.2, CINE_P[0], CINE_P[1]); P.lx = p.x; P.ly = p.y; return;
+      }
       if (!P.on) { if (hyp(p.x - P.x0, p.y - P.y0) < 9) return; P.on = true; P.x0 = p.x; P.y0 = p.y; if (P.w) { const w = UI.w; P.cx = V.cam.x; P.cy = V.cam.y; w.mode = 'free'; watchButtons(); } }       // a finger that only rests there moves nothing
       const k = UI.panK / V.z; P.ox = (p.x - P.x0) * k; P.oy = (p.y - P.y0) * k / TILT;       // screen travel to ground travel: V.z pixels to a unit across, TILT of that up the screen
       if (P.w) { const w = UI.w; w.x = clamp(P.cx + P.ox, 0, W); w.y = clamp(P.cy + P.oy, 0, W); }       // watching: the view stays where it is dragged to
@@ -1283,7 +1305,7 @@ function bindInput() {
 function readInput() {
   const I = G.input, K = UI.keys, J = UI.joy;
   let x = (K.d || K.ArrowRight ? 1 : 0) - (K.a || K.ArrowLeft ? 1 : 0), y = (K.s || K.ArrowDown ? 1 : 0) - (K.w || K.ArrowUp ? 1 : 0);
-  if (J.x || J.y) { x = J.x; y = J.y / TILT; }
+  if (J.x || J.y) { const q = camDir(J.x, J.y, true); x = q.x; y = q.y; } else if (x || y) { const q = camDir(x, y, false); x = q.x; y = q.y; }       // (the stick, or the keys: by where the camera looks)
   const me = G.player;
   I.atk = !!(UI.atkPtr || UI.mouseAtk || K[' '] || K.c || K.v);
   if (x || y || I.atk || I.fresh || me.dead || me.recallT > 0) UI.nav = null;
@@ -1488,6 +1510,7 @@ function watchKey(e, k) {       // the keyboard while watching
   if (k === 'Tab') { e.preventDefault(); if (!UI.boardHold && !UI.ended) { UI.boardHold = true; openModal('board'); } return; }
   if (k === 'Escape') { for (const m of ['board', 'pause']) if (!$(m).hidden) { closeModal(m); return; } if (!UI.ended) openModal('pause'); return; }
   if (UI.ended) return;
+  if (k === 'o' && !e.repeat) { cineToggle(); return; }
   const B = UI.pb;
   if (B && !UI.paused && !e.repeat && (k === ' ' || k === 'k')) { e.preventDefault(); pbHold(); snd('ui'); return; }       // a recording: Space stops it where it is, to look around
   if (k === ' ') { e.preventDefault(); if (e.repeat) return; if (UI.paused) closeModal('pause'); else openModal('pause'); return; }
@@ -1695,6 +1718,7 @@ function frame(now) {
   frameStep(dt);
 }
 function frameStep(dt) {       // one turn of the game, dt seconds long: the sim, then whatever is on screen (the live game or a recording), then the HUD
+  UI.fdt = dt;       // (the length of this frame, for what moves on the screen while what it shows is held: the showcase camera)
   AH.on = false;       // (only a networked match in progress has a forecast of the player's hero: see netAhead, below)
   if (UI.state === 'play') {
     const me = G.player;

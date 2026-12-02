@@ -41,16 +41,44 @@ function viewResize(cv) {
   camPlace(0);
 }
 function setQuality(q, manual) { V.q = clamp(q, 0, 2); if (manual) V.auto = false; applyQuality(); }
+/* ---------- the showcase camera in a match ----------
+   The match's own camera, taken down beside whoever it follows (V.cam: the player's hero, or the hero being watched): close, low,
+   and about the hero at an angle the player gives it (yaw: 0 looks the way the usual camera does, so that up on the stick is still
+   away from the eye). k goes from 0 (the usual view from above) to 1 (the showcase) over most of a second, and back; it is the usual
+   view whenever a death is being played again, a match is over, or the minimap is held to look elsewhere. Seen from so low there
+   is a sky, which the usual view never sees: a dome about the camera, there only while this is. The camera keeps over the ground
+   and over the trees of the walls it is taken across (lift). */
+const CINE = { on: false, k: 0, yaw: 0, pit: 0.36, gy: 0, gp: 0.36, d: 7.6, lift: 0, auto: false, sky: null }, CINE_P = [0.1, 1.05];
+function cineSet(on, auto) { const C = CINE; C.on = !!on; if (on) { C.auto = !!auto; if (C.k <= 0) { C.yaw = C.gy = 0; C.pit = C.gp = 0.36; C.lift = 0; } } }
+function cineSky() {
+  const g = new THREE.SphereGeometry(125, 32, 16), P = g.attributes.position, C = new Float32Array(P.count * 3), c = new THREE.Color();
+  const zen = new THREE.Color('#4f93d2'), mid = new THREE.Color('#9fd0e6'), hor = new THREE.Color('#dff0e6'), low = new THREE.Color('#1e4a30');
+  for (let i = 0; i < P.count; i++) { const y = P.getY(i) / 125; if (y < 0) c.copy(hor).lerp(low, smooth(-y * 9)); else c.copy(hor).lerp(mid, smooth(y * 5)).lerp(zen, smooth(y * 1.5)); c.convertSRGBToLinear(); C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false })); m.renderOrder = -10; m.frustumCulled = false; m.visible = false; GX.scene.add(m); return m;
+}
 function camPlace(dt) {
-  const d = V.dist; let ox = 0, oy = 0;
+  const d = V.dist, C = CINE; let ox = 0, oy = 0;
   if (FX.shake > 0.004) { ox = (Math.random() - .5) * FX.shake; oy = (Math.random() - .5) * FX.shake; FX.shake *= Math.pow(0.002, dt); } else FX.shake = 0;
-  const tx = V.cam.x * S3 + ox, tz = V.cam.y * S3;
-  GX.cam.position.set(tx, 0.8 + d * 0.8 + oy, tz + d * 0.6); GX.cam.lookAt(tx, 0.8 + oy, tz); GX.cam.updateMatrixWorld();
+  const tx = V.cam.x * S3 + ox, tz = V.cam.y * S3, px = tx, py = 0.8 + d * 0.8 + oy, pz = tz + d * 0.6;
+  const rdt = (typeof UI !== 'undefined' && UI.fdt) || dt, live = typeof UI !== 'undefined' && (UI.state === 'play' || UI.state === 'watch') && !UI.ended;       // (the camera moves by the clock of the screen, also while what it shows is held)
+  const want = C.on && live && !RP.on && !V.peek ? 1 : 0;
+  if (C.k !== want) C.k = clamp(C.k + (want ? rdt : -rdt) / 0.75, 0, 1);
+  if (C.k > 0) {
+    if (C.auto && want) C.gy += rdt * 0.07;
+    const e = 1 - Math.exp(-rdt * 10); C.yaw += (C.gy - C.yaw) * e; C.pit += (C.gp - C.pit) * e;
+    const s = smooth(C.k), dd = C.d * (V.zoomK || 1), cp = Math.cos(C.pit), f = V.focus || V.me, hy = 1.5 + (f && f.def && f.def.hover ? 0.3 : 0);
+    const cx = tx + Math.sin(C.yaw) * cp * dd, cz = tz + Math.cos(C.yaw) * cp * dd, gh = hAt(cx, cz); let cy = hy + Math.sin(C.pit) * dd;
+    C.lift += (Math.max(0, gh + (gh > 0.3 ? 3.0 : 0.9) - cy) - C.lift) * (1 - Math.exp(-rdt * 5)); cy += C.lift + oy;
+    GX.cam.position.set(px + (cx - px) * s, py + (cy - py) * s, pz + (cz - pz) * s); GX.cam.lookAt(tx, 0.8 + oy + (hy - 0.8) * s, tz);
+    const sky = C.sky || (C.sky = cineSky()); sky.visible = true; sky.position.copy(GX.cam.position);
+  } else { GX.cam.position.set(px, py, pz); GX.cam.lookAt(tx, 0.8 + oy, tz); if (C.sky) C.sky.visible = false; }
+  GX.cam.updateMatrixWorld();
   sunFollow(tx, tz - 1.2);
 }
 function s2w(px, py) {
   const c = GX.cam; _v3.set(px / V.vw * 2 - 1, -(py / V.vh) * 2 + 1, 0.5).unproject(c);
-  const o = c.position, dx = _v3.x - o.x, dy = _v3.y - o.y, dz = _v3.z - o.z, k = dy < -1e-6 ? -o.y / dy : 0;
+  const o = c.position, dx = _v3.x - o.x, dz = _v3.z - o.z, dy = Math.min(_v3.y - o.y, -0.03 * Math.hypot(dx, _v3.y - o.y, dz)), k = dy < -1e-6 ? -o.y / dy : 0;       // (a point of the screen that looks over the horizon, as the showcase camera's can, is taken for the ground far off that way)
   return { x: (o.x + dx * k) / S3, y: (o.z + dz * k) / S3 };
 }
 function w2s(x, h, z, out) { _v3.set(x, h, z).project(GX.cam); out.x = (_v3.x * 0.5 + 0.5) * V.vw; out.y = (-_v3.y * 0.5 + 0.5) * V.vh; return _v3.z < 1; }
@@ -622,6 +650,7 @@ function drawOverlay(dt) {
     if (!w2s(v.root.position.x, v.top + (u.z || 0) * S3, v.root.position.z, p)) continue;       // (over the figure as it is drawn: in a networked match that glides a little behind the unit itself)
     const px = p.x, by = p.y, col = tcol(u.team, V.team);
     if (px < -80 || px > V.vw + 80 || by < -60 || by > V.vh + 60) continue;
+    if (CINE.k > 0.5 && GX.cam.position.distanceToSquared(v.root.position) > 784) continue;       // the showcase camera sees across the map: no bars and names for what is far off
     if (u.tauntT > 0) { const r = (8.5 + Math.sin(t * 14) * 1.2) * us, cx = px + 3 * us, cy = by - (u.kind === 'hero' ? 39 : 20) * us;       // taunted: a red mark over the head for as long as it lasts
       g.fillStyle = TAUNT_C; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,0.6)'; g.stroke();
       g.fillStyle = '#fff'; g.fillRect(cx - 1.4 * us, cy - 5 * us, 2.8 * us, 6.2 * us); g.beginPath(); g.arc(cx, cy + 3.9 * us, 1.6 * us, 0, TAU); g.fill(); }
@@ -983,7 +1012,7 @@ function scvOpen(key, skin) {
   B.yaw = SCV_HOME[0] + 0.55; B.pit = SCV_HOME[1] + 0.1; B.dist = B.gd = 10; B.gy = SCV_HOME[0]; B.gp = SCV_HOME[1]; B.fresh = true;       // it opens with the camera coming in round the hero (to hd, once the hero has been measured)
   return true;
 }
-function scvHome() { const B = SCV; B.gy = SCV_HOME[0] + Math.round((B.yaw - SCV_HOME[0]) / TAU) * TAU; B.gp = SCV_HOME[1]; B.gd = B.hd; B.vy = 0; }
+function scvHome() { const B = SCV; B.gy = SCV_HOME[0] + Math.round((B.yaw - SCV_HOME[0]) / TAU) * TAU; B.gp = SCV_HOME[1]; B.gd = B.hd; B.home = true; B.vy = 0; }
 function scvOff() {
   const B = SCV; if (!B.on) return; B.on = false;
   if (B.v) { B.scene.remove(B.v.o); B.v.mat.dispose(); if (B.v.wg) { wingsDrop(B.v.wg); B.v.wg = null; } B.v = null; B.key = null; }
@@ -1013,12 +1042,14 @@ function scvRender(dt) {
   const pr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (V.vw * V.vh))));       // one hero and a glade: drawn as sharp as the screen allows, whatever the battlefield is drawn at
   if (Math.abs(GX.r.getPixelRatio() - pr) > 0.01) GX.r.setPixelRatio(pr);
   scvPose(v, dt);
-  if (B.hy == null) {       // the hero measured: where its head is, and how high it reaches (with whatever it holds up)
-    const p = new THREE.Vector3(), bx = new THREE.Box3(); v.o.updateMatrixWorld(true); (v.b.head || v.o).getWorldPosition(p); bx.setFromObject(v.o);
-    B.hy = clamp(p.y, SCV_TOP + 0.9, SCV_TOP + 3.2); B.top = clamp(bx.max.y, B.hy + 0.3, SCV_TOP + 4.2);
+  if (B.hy == null) {       // the hero measured: where its head is, and (over its first seconds, as it settles into its stance and what it does standing) how high it reaches with whatever it holds up
+    const p = new THREE.Vector3(); v.o.updateMatrixWorld(true); (v.b.head || v.o).getWorldPosition(p);
+    B.hy = clamp(p.y, SCV_TOP + 0.9, SCV_TOP + 3.2); B.top = B.hy + 0.3; B.mt0 = 0;
   }
-  B.hd = clamp((B.top - SCV_TOP) / (0.86 * Math.max(0.5, 1 - 2 * B.oy / V.vh)) / (2 * Math.tan(15 * Math.PI / 180)), 4.2, 9.5);       // how far off the whole hero fills most of what the bar along the bottom leaves of the screen
-  if (B.fresh) { B.gd = B.hd; B.fresh = false; }       // (the camera goes there when a hero comes, not for another look)
+  if (B.mt0 < 6) { B.mt0 += dt; v.o.updateMatrixWorld(true); B.top = Math.max(B.top, Math.min(SCV_TOP + 4.2, (B.bx || (B.bx = new THREE.Box3())).setFromObject(v.o).max.y)); }
+  B.hd = clamp((B.top - SCV_TOP) / (0.84 * Math.max(0.5, 1 - 2 * B.oy / V.vh)) / (2 * Math.tan(15 * Math.PI / 180)), 4.2, 9.5);       // how far off the whole hero fills most of what the bar along the bottom leaves of the screen
+  if (B.fresh) { B.home = true; B.fresh = false; }       // (the camera goes there when a hero comes, not for another look)
+  if (B.home) B.gd = B.hd;       // and keeps to it as the hero is measured, until it is taken in or out
   if (B.auto) B.gy += dt * 0.2;
   if (B.vy) { B.gy += B.vy * dt; B.vy *= Math.exp(-3.2 * dt); if (Math.abs(B.vy) < 0.01) B.vy = 0; }
   B.gp = clamp(B.gp, SCV_P[0], SCV_P[1]); B.gd = clamp(B.gd, SCV_D[0], SCV_D[1]);

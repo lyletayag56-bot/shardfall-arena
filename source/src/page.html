@@ -608,6 +608,10 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 /* the showcase: the hero alone on the screen. What rides over the picture keeps to the edges: who it is in one top corner, the way
    back in the other, the looks and the moves along the bottom; the rest is the hero's, and a drag anywhere on it moves the camera */
 #app.scase #menu, #app.scase #ov { visibility: hidden; }
+/* in a match, played or watched: the button beside the portrait on the plate at the bottom takes the camera down beside the hero */
+#stShow { position: relative; flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: rgba(9,20,25,.9); border: 1.5px solid rgba(201,164,90,.6); color: var(--gold); pointer-events: auto; cursor: pointer; }
+#stShow::after { content: ""; position: absolute; inset: -6px; } #stShow svg { width: 20px; height: 20px; } #stShow:hover { border-color: var(--gold); }
+#stShow[aria-pressed="true"] { background: var(--gold); border-color: #fff3c4; color: #1c1403; box-shadow: 0 0 10px rgba(242,193,78,.6); }
 #scase { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; animation: scIn .4s ease-out; } @keyframes scIn { from { opacity: 0; } }
 #scGrab { position: absolute; inset: 0; pointer-events: auto; touch-action: none; cursor: grab; } #scGrab.grab { cursor: grabbing; }
 .sctop, .scbar { position: relative; display: flex; gap: 12px; padding-left: var(--gl); padding-right: var(--gr); } .sctop > *, .scbar > *, #scase .marr { pointer-events: auto; } .sctop > .scwho { pointer-events: none; }
@@ -734,6 +738,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <div id="chatLog" aria-live="polite" hidden></div>
     <div id="chatBox" class="plate" hidden></div>
     <div id="status" class="plate">
+      <button id="stShow" aria-pressed="false" aria-label="Showcase camera"></button>
       <div id="stPort"><img id="stImg" alt=""><div id="stLv">1</div><div id="stMood" role="img" hidden></div></div>
       <div class="bars">
         <div class="bar" id="stHp"><i></i><span></span></div>
