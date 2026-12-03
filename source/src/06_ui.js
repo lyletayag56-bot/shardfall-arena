@@ -139,6 +139,8 @@ const ICONS = {
   scope: `<circle cx="12" cy="12" r="7.500"/><path d="M12 2v5.500M12 16.500V22M2 12h5.500M16.500 12H22"/><circle ${F} cx="12" cy="12" r="1.700"/>`,
   gong: `<path d="M3 3h18M7.5 3l1.6 3.4M16.5 3l-1.6 3.4"/><circle ${F} cx="12" cy="13.6" r="7.9"/><circle cx="12" cy="13.6" r="3.5" stroke="#0d1b21" stroke-width="1.7"/>`,
   linked: `<path d="M2.6 16.5a9.4 9.4 0 0 1 18.8 0"/><circle ${F} cx="12" cy="13.6" r="2.7"/><circle ${F} cx="6.3" cy="17.3" r="2.1"/><circle ${F} cx="17.7" cy="17.3" r="2.1"/><path d="M2.6 21.4h18.8"/>`,
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 4.2 5.6 4.2 9s-1.4 6.4-4.2 9c-2.8-2.6-4.2-5.6-4.2-9s1.4-6.4 4.2-9z"/>',
+  swords: '<path d="M4 4l11.5 11.5M4 4v3.6M4 4h3.6M12.6 17.4l4.8-4.8M16 16l4 4"/><path d="M20 4L8.5 15.5M20 4v3.6M20 4h-3.6M11.4 17.4l-4.8-4.8M8 16l-4 4"/>',
   lnExp: `<path ${F} d="M12 2.6l7.4 7.6h-4.6v4.6H9.2v-4.6H4.6z"/><path d="M7 18.2h10M9.2 21.6h5.6"/>`,
   lnJungle: `<path ${F} d="M12 2.4l5.6 6.8h-2.8l4.8 6.2H4.4l4.8-6.2H6.4z"/><path d="M12 15.4v6.2"/>`,
   lnMid: `<rect x="3.4" y="3.4" width="17.2" height="17.2" rx="2.6"/><path d="M6.4 17.6L17.6 6.4"/><circle ${F} cx="12" cy="12" r="2.7"/>`,
@@ -245,15 +247,32 @@ function skillsHtml(def, lvFn) {
 /* The menu has three views (UI.mview; #menu[data-view] lays each out): 'play', the lobby; 'heroes', choosing a hero and what it
    takes into a match; 'help'. menuView puts one up. The roster in 'heroes' can be narrowed to a class (UI.hfil) and by a word in a
    hero's name or title (UI.hfind): heroShown says whether a hero is among those shown, and heroStep goes to the next or the
-   previous of them (in the lobby: of all of them). NEWS: what the lobby says is new, latest first; newsShow writes it. */
+   previous of them (in the lobby: of all of them). */
 const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
+/* What is new, latest first: NEWS. It is told on a sheet of its own (#news), which is up when the page is opened (not when it was
+   opened by a table's link: that goes straight to the table) and comes back from News in the bar. The first of them is told in
+   full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
+   Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
-  { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
-  { go: 'online', tag: 'New', title: 'Quick match', btn: 'Find a match', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online. Nobody needs a link, and bots take the places left.' },
-  { hero: 'hana', tag: 'Hero', title: 'Hana, the Origami Phantom', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
-  { go: 'brawl', tag: 'New mode', title: 'Brawl', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
+  { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', line: 'A marksman who lays siege from further off than anyone reaches.', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
+  { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1 with whoever is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online. Nobody needs a link, and bots take the places left.' },
+  { hero: 'hana', tag: 'Hero', title: 'Hana, the Origami Phantom', line: 'An assassin of the jungle: paper marks, cranes and a killing leap.', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
+  { go: 'brawl', ic: 'swords', tag: 'Mode', title: 'Brawl', line: 'One lane, five a side, three heroes dealt to choose from.', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
 ];
-function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : n.go ? `<button class="btn" data-go="${n.go}">${esc(n.btn || 'Play ' + n.title)}</button>` : ''}</div>`).join(''); }
+function newsShow() {
+  const f = NEWS[0], rest = NEWS.slice(1), tt = f.title.split(', '), to = n => n.hero ? `data-h="${n.hero}"` : `data-go="${n.go}"`;
+  $('nwTop').innerHTML = `<p class="eyebrow">${esc(f.tag)}</p><h2 id="nwH">${esc(tt[0])}${tt[1] ? `<span>${esc(tt[1])}</span>` : ''}</h2><p class="nwtext">${esc(f.text)}</p><div class="nwacts"><button class="btn go" ${to(f)}>${esc(f.hero ? 'See ' + HEROES[f.hero].name : f.btn || 'Play ' + f.title)}</button><button class="btn quiet" data-nx>Close</button></div>`;
+  $('nwAlso').hidden = !rest.length;
+  $('nwList').innerHTML = rest.map(n => `<button class="nwi" ${to(n)}>${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : `<span class="ii">${icon(n.ic || 'star')}</span>`}<b>${esc(n.title.split(', ')[0])}<em>${esc(n.tag)}</em></b><small>${esc(n.line || n.text)}</small></button>`).join('');
+}
+function newsOpen(auto) {       // auto: put up by the page itself, as it opens (so nothing is waiting to have the keyboard back when it shuts)
+  const el = $('news'), sh = el.querySelector('.nws'), art = $('nwArt'), f = NEWS[0]; newsShow(); UI.newsAuto = !!auto;
+  el.querySelector('.x').innerHTML = icon('x'); sh.classList.remove('noart'); el.hidden = false;       // (up before its picture is made: that is drawn to the size of its place)
+  const cv = f.hero ? heroPoster(f.hero, f.skin || 0, art.clientWidth, art.clientHeight) : null;
+  art.textContent = ''; if (cv) { art.appendChild(cv); art.style.setProperty('--nwbg', cv.dataset.bg); } else sh.classList.add('noart');
+  el.querySelector('.nwmain').scrollTop = 0; sh.focus({ preventScroll: true });
+}
+function newsClose(on) { const el = $('news'); if (el.hidden) return; el.hidden = true; if (!on && !UI.newsAuto) $('btnNews').focus({ preventScroll: true }); }       // on: something else is opening in its place
 function menuView(v) {
   UI.mview = v; const m = $('menu'); m.dataset.view = v; $('tabPlay').setAttribute('aria-pressed', String(v === 'play')); $('tabHeroes').setAttribute('aria-pressed', String(v === 'heroes'));
   $('how').hidden = v !== 'help'; $('btnHow').setAttribute('aria-expanded', String(v === 'help')); m.scrollTop = 0;
@@ -457,12 +476,17 @@ function buildMenu() {
   $('heroPrev').addEventListener('click', () => heroStep(-1)); $('heroNext').addEventListener('click', () => heroStep(1));
   showcaseGrip($('show')); scaseBind();
   $('btnLock').addEventListener('click', () => { snd('ui'); menuView('play'); });
-  $('mLoad').addEventListener('click', e => { if (e.target.closest('[data-pick]')) { snd('ui'); menuView('heroes'); } });
-  $('mNews').addEventListener('click', e => { if (e.target.closest('[data-go="brawl"]')) { brawlOpen(); return; } if (e.target.closest('[data-go="online"]')) { netOpen(); return; } const b = e.target.closest('[data-h]'); if (!b) return; heroSet(b.dataset.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; snd('ui'); syncMenu(); menuView('heroes'); });
+  $('mLoad').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; if (b.dataset.pick) UI.hTab = b.dataset.pick; snd('ui'); menuView('heroes'); });       // the lane and the spell lead to where each is chosen
+  $('btnNews').addEventListener('click', () => { snd('ui'); newsOpen(false); });
+  $('news').addEventListener('click', e => {       // a press beside the sheet, on its cross or on Close shuts it; anything else in it leads to what it is about
+    const b = e.target.closest('[data-h], [data-go], [data-nx]'); if (!b) return; const D = b.dataset; newsClose(!!(D.h || D.go));
+    if (D.go === 'brawl') brawlOpen(); else if (D.go === 'online') netOpen();
+    else { snd('ui'); if (D.h) { heroSet(D.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; syncMenu(); menuView('heroes'); } }
+  });
   $('hcFil').innerHTML = HERO_CLASSES.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="false">${c}</button>`).join('');
   $('hcFil').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.hfil = b.dataset.c; snd('ui'); syncMenu(); });
   $('hcFind').addEventListener('input', e => { UI.hfind = e.target.value.trim().toLowerCase(); syncMenu(); });
-  newsShow(); menuView(UI.mview);
+  menuView(UI.mview);
   syncMenu();
 }
 /* The five places of a side, as the menu and the table offer them (in the order of POS_KEYS). where: the ground it is played on;
@@ -506,12 +530,13 @@ function syncMenu() {
   const sk = UI.skins[UI.hero] | 0;
   showcaseSet(UI.hero, sk); $('mTurn').classList.toggle('on', !UI.turned);
   { let n = 0; document.querySelectorAll('.hc').forEach(b => { const on = heroShown(b.dataset.h); b.hidden = !on; if (on) n++; }); $('hcNone').hidden = n > 0; document.querySelectorAll('#hcFil .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === UI.hfil))); }       // the roster, as narrowed
-  $('mName').innerHTML = `<h2>${d.name}</h2><p>${esc(d.title)}</p>`; $('mMe').innerHTML = UI.nick ? `Playing as <b>${esc(UI.nick)}</b>` : '';
+  $('mMe').innerHTML = UI.nick ? `Playing as <b>${esc(UI.nick)}</b>` : '';
   $('skins').innerHTML = SKINS[UI.hero].map((s, i) => { const L = heroLook(UI.hero, i); return `<button class="chip${s.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="${i === sk}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span>${esc(s.name)}${s.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
   const ri = roleIx(UI.hero), ro = d.roles && d.roles[ri];       // a hero with two roles: which to play is chosen here, and decides the lane and the build
   $('dhead').innerHTML = `<h3>${d.name}</h3><p class="ttl">${esc(d.title)}</p>` + (ro ? `<div class="roles" role="group" aria-label="Role to play ${d.name} in"><span>Play as</span>${d.roles.map((r, i) => `<button class="chip plain" data-r="${i}" aria-pressed="${i === ri}">${r.as || r.cls}</button>`).join('')}</div><p><b>${ro.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p><p class="does">${esc(ro.does)}</p>`
     : `<p><b>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p>`);
-  $('mLoad').innerHTML = `<div class="mlwho"><img src="${portrait(UI.hero, sk)}" alt=""><div><b>${d.name}</b><span>${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}, ${LANES[laneOf(UI.hero)].name}</span></div></div><dl><dt>Battle spell</dt><dd>${SPELLS[UI.spell].name}</dd><dt>Skin</dt><dd>${esc(SKINS[UI.hero][sk].name)}</dd></dl><button class="btn" data-pick>Change pick</button>`;
+  { const nm = $('mName'), h = `<p class="ey">${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls} · ${LANES[laneOf(UI.hero)].name}</p><h2 style="--n:${Math.max(4, d.name.length)}">${d.name}</h2><p class="ttl">${esc(sk ? SKINS[UI.hero][sk].name : d.title)}${SKINS[UI.hero][sk].epic ? '<em>Epic</em>' : ''}</p>`; if (nm._h !== h) { nm._h = h; nm.classList.toggle('in', nm._k !== UI.hero); nm._k = UI.hero; nm.innerHTML = h; } }       // the lobby's head: class and lane, the name as large as its column lets it be (--n: how many letters), and its title, or the name of the look it wears if that is not its own. in: another hero has come (the name comes in from the side)
+  { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('mLoad').innerHTML = `<div class="mld"><button class="mlc" data-pick="ln"><span class="ii">${icon(L.ic, L.c)}</span><span><small>Lane</small><b>${L.name}</b></span></button><button class="mlc" data-pick="sp"><span class="ii">${icon(S.ic, S.c)}</span><span><small>Battle spell</small><b>${S.name}</b></span></button></div><button class="mchg" data-pick>Change hero</button>`; }
   { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('hTabLn').innerHTML = icon(L.ic, L.c); $('hTabSp').innerHTML = icon(S.ic, S.c); $('hTabLn').parentNode.setAttribute('aria-label', 'Lane: ' + L.name); $('hTabSp').parentNode.setAttribute('aria-label', 'Battle spell: ' + S.name); }       // (the tabs say what is chosen)
   $('hRates').innerHTML = R4.map((n, i) => `<div class="rate"><span>${n}</span><i style="--v:${d.rate[i]}"></i></div>`).join('');
   scaseSync();       // the Heroes view: the hero in the glade, its looks, moves and skills
@@ -532,7 +557,7 @@ function enterPlay() {       // the screen side of starting any kind of match
   const me = G.player; V.team = me.team; V.me = me; V.aim = null; V.cam.x = me.x; V.cam.y = me.y; V.peek = null; if (GX.ok) worldSide(me.team === RED);       // a player on the red team sees their own side in the allies' colour
   UI.state = 'play'; UI.paused = false; UI.ended = false; UI.last = {}; UI.banners = []; UI.bannerT = 0; UI.hints = {}; UI.sk = null; UI.q = null; UI.aimKey = -1; UI.keys = {}; UI.mouseAtk = false; UI.nav = null; UI.prio = null; UI.tap2 = null;
   $('menu').hidden = true; $('end').hidden = true; $('hud').hidden = false; $('feed').innerHTML = ''; $('announce').innerHTML = '';
-  for (const id of ['shop', 'board', 'pause', 'prac', 'recap']) $(id).hidden = true;
+  for (const id of ['shop', 'board', 'pause', 'prac', 'recap', 'news']) $(id).hidden = true;
   endReplay(); recReset(); UI.pan = null; $('btnLastRecap').hidden = true; UI.lastRep = null;
   $('vig').className = ''; $('btnPrac').hidden = !G.practice; $('pracInfo').hidden = !G.practice;
   buildHud(); viewResize($('cv')); mmInit($('mm')); fitTop();
@@ -1045,6 +1070,7 @@ function layoutApp() {
   if (on) { st.position = 'fixed'; st.left = st.top = '0'; st.width = H0 + 'px'; st.height = W0 + 'px'; st.transformOrigin = '0 0'; st.transform = LAND.flip ? `translate(0,${H0}px) rotate(-90deg)` : `translate(${W0}px,0) rotate(90deg)`; }
   else st.position = st.left = st.top = st.width = st.height = st.transformOrigin = st.transform = '';
   st.setProperty('--vw', LAND.w / 100 + 'px'); st.setProperty('--vh', LAND.h / 100 + 'px');
+  const mk = Math.min(1.6, LAND.w / 1500, LAND.h / 800); st.setProperty('--mk', (mk > 1.05 ? mk : 1).toFixed(3)); app.classList.toggle('xl', mk > 1.05);       // a screen larger than a laptop's: the lobby is made that much larger (see .xl)
   const c = app.classList; c.toggle('land', on); c.toggle('flip', on && LAND.flip); c.toggle('ts', HAS_TOUCH); c.toggle('ph', isPhone()); if ($('btnFlip')) $('btnFlip').hidden = !on; c.toggle('w940', LAND.w <= 940); c.toggle('w820', LAND.w <= 820); c.toggle('w720', LAND.w <= 720); c.toggle('h460', LAND.h <= 460); c.toggle('h680', LAND.h <= 680); c.toggle('h340', LAND.h <= 340); c.toggle('port', LAND.h > LAND.w);
 }
 function lpt(cx, cy, out) { if (!LAND.on) { out.x = cx; out.y = cy; } else if (LAND.flip) { out.x = LAND.H0 - cy; out.y = cx; } else { out.x = cy; out.y = LAND.W0 - cx; } return out; }      // screen point -> game frame
@@ -1216,7 +1242,7 @@ function bindInput() {
   // keyboard
   window.addEventListener('keydown', e => {
     if (UI.state === 'watch') { watchKey(e, e.key.length === 1 ? e.key.toLowerCase() : e.key); return; }
-    if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('reps').hidden) { closeModal('reps'); return; } if (!$('duel').hidden) { $('duel').hidden = true; return; } if (!$('brawl').hidden) { $('brawl').hidden = true; return; } } if (SCV.on && !document.querySelector('.modal:not([hidden])')) scaseKey(e); return; }       // (the Heroes view: the glade has the keys while no sheet is over it)
+    if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('news').hidden) { newsClose(); return; } if (!$('reps').hidden) { closeModal('reps'); return; } if (!$('duel').hidden) { $('duel').hidden = true; return; } if (!$('brawl').hidden) { $('brawl').hidden = true; return; } } if (SCV.on && !document.querySelector('.modal:not([hidden])')) scaseKey(e); return; }       // (the Heroes view: the glade has the keys while no sheet is over it)
     if (UI.state !== 'play') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (e.target && e.target.tagName === 'INPUT') return;       // (typing a line to the others)
     if (k === 'Enter' && chatOn() && !UI.ended && !RP.on && !e.repeat) { e.preventDefault(); chatType(e.shiftKey ? 1 : 0); return; }       // Enter: a line to the team (with Shift: to everyone)
@@ -1469,7 +1495,7 @@ function watchEnter(me) {       // the screen side of starting to watch: me is t
   UI.w = { mode: me ? 'hero' : 'auto', focus: me, x: V.cam.x, y: V.cam.y, speed: me ? 1 : UI.w && WATCH_SPEEDS.includes(UI.w.speed) ? UI.w.speed : 1, pickT: 0, heldT: 0, hold: 0, diffs: null };
   endReplay(); const cl = $('app').classList; cl.add('watch'); cl.toggle('pb', !!me); cl.remove('seek');
   $('menu').hidden = true; $('end').hidden = true; $('hud').hidden = false; $('feed').innerHTML = ''; $('announce').innerHTML = ''; $('hint').hidden = true; $('vig').className = '';
-  for (const id of ['shop', 'board', 'pause', 'prac', 'recap', 'reps']) $(id).hidden = true;
+  for (const id of ['shop', 'board', 'pause', 'prac', 'recap', 'reps', 'news']) $(id).hidden = true;
   for (const id of ['btnAuto', 'btnSpeed', 'wCalls', 'wInfo']) $(id).hidden = false; $('pbBar').hidden = !me; $('pbWait').hidden = true;
   $('btnPause').innerHTML = icon('pause'); document.querySelectorAll('.x').forEach(b => b.innerHTML = icon('x'));
   $('btnAuto').innerHTML = icon('eye') + '<span>Auto</span>'; $('stItems').innerHTML = '<div class="slot"></div>'.repeat(6);
@@ -1867,7 +1893,7 @@ function boot() {
   let ok = false; try { ok = viewInit($('cv')); } catch (e) { ok = false; if (window.console) console.error(e); }
   $('loading').hidden = true;
   if (!ok) { $('nogl').hidden = false; return; }
-  viewResize($('cv')); buildMenu(); bindInput(); bindPractice(); bindPlayback(); bindWd(); bindNet(); repsOpen(); startDemo(); $('menu').hidden = false;
+  viewResize($('cv')); buildMenu(); bindInput(); bindPractice(); bindPlayback(); bindWd(); bindNet(); repsOpen(); startDemo(); $('menu').hidden = false; if (!netHash()) newsOpen(true);       // what is new, over the lobby
   UI.lastT = performance.now(); requestAnimationFrame(frame);
   setTimeout(netFromLink, 200);       // (opened by a table's invite link: straight to that table)
 }

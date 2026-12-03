@@ -318,9 +318,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .bwc[aria-pressed="true"] { border-color: var(--gold); background: #2b2a1a; } .bwc[aria-pressed="true"] img { border-color: var(--gold); } .bwc[aria-pressed="true"] b { color: var(--gold); }
 .bwgo .btn { flex: 1 1 150px; min-height: 46px; } .bwgo .btn svg { width: 20px; height: 20px; margin: -3px 6px 0 0; vertical-align: middle; } .bwgo .btn:disabled { opacity: .5; }
 .mpbw { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; } .mpbw .chip:disabled { opacity: .5; }
-.mmore .meta + .btn { margin-top: 12px; }
-#app.h460 .bwc { padding: 7px 4px 6px; gap: 3px; } #app.h460 .bwc img { width: 58px; } #app.h460 .bwc b { font-size: 19px; } #app.h460 .bwgo .btn { min-height: 38px; } #app.h460 .mmore { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; } #app.h460 .mmore .meta + .btn { margin-top: 0; } #app.h460 .mmore #btnOnline { grid-column: 1 / -1; }
-#app.h680:not(.h460) .mmore .meta { display: none; } #app.h340 .mload dl { display: none; }       /* (a short frame: the lobby's side keeps to the screen) */
+#app.h460 .bwc { padding: 7px 4px 6px; gap: 3px; } #app.h460 .bwc img { width: 58px; } #app.h460 .bwc b { font-size: 19px; } #app.h460 .bwgo .btn { min-height: 38px; }
 #quick.wait { animation: none; background: rgba(9,20,25,.88); color: var(--text); box-shadow: inset 0 0 0 1px var(--brass); } #quick.wait .ii { opacity: .8; } #quick.wait small { color: var(--gold); opacity: 1; }
 .itw.part > .it .ii { width: 34px; height: 34px; } .itw.part > .it { grid-template-columns: 34px minmax(0, 1fr) auto; } .itw.part > .it b { font-size: 17px; }
 .rc { display: grid; gap: 3px; padding: 0 8px 8px; }
@@ -578,51 +576,55 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 #app.h460 .roles { margin: 4px 0 2px; gap: 5px; } #app.h460 .roles .chip { min-height: 32px; min-width: 58px; padding: 3px 11px; font-size: 13px; } #app.h460 .dhead p.does { font-size: 12px; line-height: 1.3; }
 #app.h460.w820 .roles > span { display: none; } #app.h460.w820 .roles .chip { padding: 3px 9px; }       /* (the narrowest panel: the two chips and nothing else) */
 #app.h460.w820 .rate span { font-size: 9px; letter-spacing: .04em; }
-/* The menu (Version 43): three views of one screen under a bar of tabs, told apart by #menu[data-view]. play: what is new | the hero
-   on its pedestal, and the way into a match under it | what you have picked. heroes: what the hero is | the pedestal | the roster,
-   the lane and the spell. help: the help alone. On a short screen (a phone on its side) the lobby is the pedestal beside the
-   pick, with the news under them; on a narrow tall one everything is one column. */
-#menu { position: absolute; inset: 0; z-index: 4; overflow: auto; touch-action: pan-y; display: flex; flex-direction: column; padding-block: 0 18px; padding-left: var(--gl); padding-right: var(--gr);
-  background: radial-gradient(120% 95% at 50% 40%, rgba(9,22,27,.86) 0%, rgba(6,14,18,.94) 52%, rgba(3,8,11,.98) 100%); }
-.mtop { position: sticky; top: 0; z-index: 3; flex: none; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 16px; min-height: 58px; margin: 0 calc(-1 * var(--gr)) 16px calc(-1 * var(--gl)); padding: 0 var(--gr) 0 var(--gl);
-  background: linear-gradient(180deg, rgba(4,10,13,.97), rgba(6,15,19,.9)); border-bottom: 1px solid rgba(201,164,90,.4); }
-.brand { display: flex; align-items: center; min-width: 0; }
-.brand h1 { margin: 0; padding-top: 5px; font: 700 34px/.9 var(--f-display); letter-spacing: .05em; text-transform: uppercase; color: #fff; white-space: nowrap; } .brand h1 em { font-style: normal; color: var(--gold); }
-.mtabs { display: flex; align-items: stretch; }
-.mtab { position: relative; display: flex; align-items: center; padding: 7px 22px 0; font: 600 25px/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); white-space: nowrap; } .mtab .sm { display: none; }
-.mtab:hover { color: var(--text); } .mtab[aria-pressed="true"], .mtab[aria-expanded="true"] { color: var(--gold); background: linear-gradient(180deg, rgba(242,193,78,0) 30%, rgba(242,193,78,.1)); }
-.mtab[aria-pressed="true"]::after, .mtab[aria-expanded="true"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 4px; background: var(--gold); clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 100%, 0 100%); }
+/* The menu (Version 54): three views of one screen under a bar of tabs, told apart by #menu[data-view]. play, the lobby: who you
+   play at the left (the hero's name, its looks, the spell and the lane it takes), the hero on its pedestal in the middle, the ways
+   into a match at the right, the great one last. heroes: the roster | the glade | what the hero does. help: the help alone. What is
+   new is not on the page: it is a sheet of its own (#news), up when the page is opened. On a screen taller than it is wide the
+   lobby is one column. */
+#menu { position: absolute; inset: 0; z-index: 4; overflow: auto; touch-action: pan-y; display: flex; flex-direction: column; padding-block: 0 18px; padding-left: var(--gl); padding-right: var(--gr); --hair: rgba(255,255,255,.1);
+  background: radial-gradient(110% 90% at 50% 44%, rgba(8,19,24,.88) 0%, rgba(5,12,16,.95) 55%, rgba(2,6,9,.985) 100%); }
+.mtop { position: sticky; top: 0; z-index: 3; flex: none; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 18px; min-height: 56px; margin: 0 calc(-1 * var(--gr)) 16px calc(-1 * var(--gl)); padding: 0 var(--gr) 0 var(--gl);
+  background: rgba(3,8,11,.95); border-bottom: 1px solid rgba(255,255,255,.07); }
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand::before { content: ""; flex: none; width: 14px; height: 20px; background: linear-gradient(160deg, #fff1bf 0%, #f2c14e 45%, #a8741a 100%); clip-path: polygon(56% 0, 100% 36%, 60% 100%, 0 60%); }       /* the shard */
+.brand h1 { margin: 0; padding-top: 4px; font: 600 27px/1 var(--f-display); letter-spacing: .13em; text-transform: uppercase; color: #fff; white-space: nowrap; } .brand h1 em { font-style: normal; color: var(--gold); }
+.mtabs { display: flex; align-items: stretch; gap: 4px; }
+.mtab { position: relative; display: flex; align-items: center; padding: 5px calc(18px - .15em) 0 18px; font: 500 21px/1 var(--f-display); letter-spacing: .15em; text-transform: uppercase; color: var(--mute); white-space: nowrap; transition: color .15s; } .mtab .sm { display: none; }
+.mtab::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: -1px; height: 2px; background: var(--gold); transform: scaleX(0); transition: transform .22s cubic-bezier(.2,.7,.2,1); }
+.mtab:hover { color: var(--text); } .mtab[aria-pressed="true"], .mtab[aria-expanded="true"] { color: #fff; }
+.mtab[aria-pressed="true"]::after, .mtab[aria-expanded="true"]::after { transform: scaleX(1); }
 .mtab:focus-visible { outline-offset: -3px; }
-.mme { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; color: var(--mute); font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; } .mme b { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
-.mwrap { flex: 1 0 auto; width: 100%; max-width: 1340px; margin: 0 auto; display: grid; gap: 16px 22px; align-items: start; grid-template-columns: minmax(190px, .85fr) minmax(0, 2fr) minmax(190px, .85fr); grid-template-areas: "news stage side"; }
-#app #menu[data-view="help"] .mwrap { max-width: 980px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "how"; }
-.mnews { grid-area: news; } .mstage { grid-area: stage; } .mside { grid-area: side; } .minfo { grid-area: info; } .mpick { grid-area: pick; } #how { grid-area: how; }
-#menu[data-view="play"] :is(.minfo, .mpick), #menu[data-view="heroes"] :is(.mnews, .mside), #menu[data-view="help"] :is(.mnews, .mside, .mstage, .minfo, .mpick) { display: none; }
-.mpan { background: rgba(12,24,29,.9); border: 1px solid rgba(201,164,90,.38); clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); padding: 13px 16px 16px; min-width: 0; }
-.mpan h2 { margin: 0 0 10px; padding-bottom: 5px; font: 600 25px/1 var(--f-display); letter-spacing: .07em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid rgba(201,164,90,.28); }
-/* what is new: the latest first and largest, each with the hero it is about where there is one */
-#mNews { display: grid; gap: 12px; }
-.nw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; text-align: left; } .nw + .nw { padding-top: 12px; border-top: 1px solid var(--line); }
-.nw.pic { grid-template-columns: 76px minmax(0, 1fr); gap: 4px 12px; align-items: start; } .nw img { grid-row: span 3; width: 76px; height: 76px; object-fit: cover; clip-path: var(--cut); background: var(--panel2); }
-.nw small { color: var(--brass); font-weight: 600; font-size: 12.5px; } .nw b { font: 600 24px/1 var(--f-display); letter-spacing: .03em; color: #fff; }
-.nw p { margin: 0; grid-column: 1 / -1; font-size: 13.5px; line-height: 1.4; color: #c4d2d2; } .nw .btn { grid-column: 1 / -1; justify-self: start; min-height: 36px; padding: 3px 16px 0; font-size: 19px; }
-.mlead { margin: 2px 4px 0; color: var(--mute); font-size: 13px; line-height: 1.4; }
-/* the pedestal: the hero's name over it, the hero on it between the two arrows, its looks under it; and then, in the lobby, the bots'
-   level and the three ways into a match: the great one in the middle. The picture is drawn on a ground of the hero's own colour, dark
-   (--stage, which the page takes from the picture itself); the same colour lies behind it as a pool that fades out all round, so that
-   the picture has no edge to see: the hero stands in its own light. */
-.mstage { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.mname { position: relative; z-index: 1; text-align: center; margin-bottom: calc(var(--vh) * -4.5); pointer-events: none; }
-.mname h2 { margin: 0; font: 700 clamp(54px, calc(var(--vh) * 12), 108px)/.8 var(--f-display); letter-spacing: .07em; text-transform: uppercase; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 38px rgba(242,193,78,.28); }
-.mname p { margin: 4px 0 0; font-weight: 600; font-size: 14px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
-.mped { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-width: 0; }
-.mped::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; height: 190%; aspect-ratio: 1; max-width: 100%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, var(--stage, #0d1a20) 74%, transparent 100%); pointer-events: none; }
-.mstage > :is(.skinrow, .mgo), .mnews, .mside { position: relative; z-index: 1; }
-#show { display: block; flex: none; width: min(calc(100% - 110px), clamp(170px, calc(var(--vh) * 53), 540px)); height: auto; aspect-ratio: 1;
+.mtools { display: flex; align-items: center; justify-content: flex-end; gap: 16px; min-width: 0; }
+.mme { min-width: 0; color: var(--mute); font-weight: 500; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mme b { color: var(--text); font-weight: 600; }
+.mnb { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px calc(14px - .14em) 0 12px; font: 500 19px/1 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--text); border: 1px solid rgba(255,255,255,.18); transition: border-color .15s, color .15s; }
+.mnb i { width: 6px; height: 6px; margin-top: -4px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(242,193,78,.8); }
+.mnb:hover { border-color: var(--gold); color: var(--gold); }
+.mwrap { flex: 1 0 auto; width: 100%; max-width: 1340px; margin: 0 auto; display: grid; gap: 16px 22px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+#app #menu[data-view="help"] .mwrap { max-width: 980px; grid-template-areas: "how"; }
+.mhero { grid-area: hero; } .mstage { grid-area: stage; } .mside { grid-area: side; } .minfo { grid-area: info; } .mpick { grid-area: pick; } #how { grid-area: how; }
+#menu[data-view="play"] :is(.minfo, .mpick), #menu[data-view="heroes"] :is(.mhero, .mside), #menu[data-view="help"] :is(.mhero, .mside, .mstage, .minfo, .mpick) { display: none; }
+.mpan { background: rgba(9,18,23,.9); border: 1px solid rgba(255,255,255,.11); clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); padding: 13px 16px 16px; min-width: 0; }
+.mpan h2 { margin: 0 0 10px; padding-bottom: 6px; font: 500 23px/1 var(--f-display); letter-spacing: .13em; text-transform: uppercase; color: var(--text); border-bottom: 1px solid var(--hair); }
+/* the lobby: three columns that fill the screen under the bar, each in the middle of its height. The frame cuts off what runs out
+   of it (the pedestal's pool of light), and reaches to the foot of the screen so that nothing is seen of the cut. */
+#menu[data-view="play"] { padding-bottom: 0; background: radial-gradient(120% 100% at 50% 50%, rgba(7,16,20,.945) 0%, rgba(4,10,13,.968) 60%, rgba(2,6,9,.99) 100%); } #menu[data-view="play"] .mtop { margin-bottom: 0; }       /* (the match behind the lobby: hardly more than a stir in the dark) */
+#menu[data-view="play"] .mwrap { box-sizing: border-box; max-width: 1480px; overflow: hidden; align-items: center; gap: 18px clamp(14px, calc(var(--vw) * 2.6), 44px); padding: 14px clamp(3px, calc(var(--vw) * 2.2), 40px) 28px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) minmax(0, 1fr); grid-template-areas: "hero stage side"; }
+.mhero, .mside { position: relative; z-index: 1; }
+@keyframes mIn { from { opacity: 0; transform: translateY(12px); } }
+#menu[data-view="play"] .mhero { animation: mIn .5s cubic-bezier(.2,.7,.2,1) both; } #menu[data-view="play"] .mside { animation: mIn .5s cubic-bezier(.2,.7,.2,1) .07s both; }
+/* the pedestal: the hero on it, between the two arrows. The picture is drawn on a ground of the hero's own colour, dark (--stg: its
+   red, green and blue, which the page takes from the picture itself); the same colour lies behind it as a pool, wider than it is
+   tall, that is whole as far as the picture reaches and fades out before the bar above and the foot of the screen: the picture
+   has no edge to see, and the middle of the lobby takes the hero's colour. */
+.mstage { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
+.mped { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; }
+.mped::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 210%; height: 150%; transform: translate(-50%, -50%); --c: var(--stg, 13,26,32); background: radial-gradient(closest-side, rgb(var(--c)) 0, rgb(var(--c)) 66%, rgba(var(--c), .7) 77%, rgba(var(--c), .3) 88%, rgba(var(--c), 0) 100%); pointer-events: none; }
+#show { display: block; flex: none; width: min(100%, clamp(190px, calc(var(--vh) * 64), 640px)); height: auto; aspect-ratio: 1;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 92%, transparent); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 92%, transparent); mask-composite: intersect; }
-.marr { flex: none; position: relative; width: 48px; height: 76px; } .marr::before { content: ""; position: absolute; inset: 14px 12px; background: var(--brass); clip-path: polygon(100% 0, 100% 100%, 0 50%); opacity: .75; } .marr.nx::before { clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.marr:hover::before { background: var(--gold); opacity: 1; }
+.marr { position: absolute; z-index: 2; top: 50%; width: 46px; height: 76px; margin-top: -38px; color: var(--mute); transition: color .15s; } .marr:not(.nx) { left: 0; } .marr.nx { right: 0; }
+.marr::before { content: ""; position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; border: solid currentColor; border-width: 0 0 2px 2px; transform: translate(-28%, -50%) rotate(45deg); transition: transform .18s; } .marr.nx::before { transform: translate(-72%, -50%) rotate(-135deg); }
+.marr:hover { color: var(--gold); } .marr:not(.nx):hover::before { transform: translate(-52%, -50%) rotate(45deg); } .marr.nx:hover::before { transform: translate(-48%, -50%) rotate(-135deg); }
 /* the hero on the pedestal turns under a drag: the hint under its feet goes once a hero has been turned (and shows, in gold, while the
    pedestal has the keys). A tap on it opens the Heroes view, where a hero is chosen */
 #show { cursor: grab; touch-action: pan-y; } #show.grab { cursor: grabbing; } #show:focus-visible { outline: none; } #app.land #show { touch-action: none; }
@@ -634,65 +636,151 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 #stShow[aria-pressed="true"] { background: var(--gold); border-color: #fff3c4; color: #1c1403; box-shadow: 0 0 10px rgba(242,193,78,.6); }
 .stz { position: relative; flex: none; width: 34px; height: 34px; display: grid; place-items: center; margin: 0 -3px; border-radius: 50%; background: rgba(9,20,25,.9); border: 1.5px solid rgba(201,164,90,.6); color: var(--gold); pointer-events: auto; cursor: pointer; }       /* the showcase camera's zoom, either side of its button while it is on */
 .stz::after { content: ""; position: absolute; inset: -5px; } .stz svg { width: 18px; height: 18px; } .stz:hover { border-color: var(--gold); } .stz:active { background: #2a2615; }
-.mstage .skinrow { display: flex; align-items: center; justify-content: center; margin-top: 4px; } .mstage .skinrow .eyebrow { display: none; } .mstage .skinrow .chips { justify-content: center; }
-.mgo { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; width: 100%; margin-top: 14px; container-type: inline-size; }       /* (the row under it takes its sizes from the width there is: cqi) */
-.mdiff { display: flex; align-items: center; gap: 10px; } .mdiff > span { color: var(--mute); font-weight: 600; font-size: 14px; } .mdiff .chips { gap: 0; }
-.mdiff .chip { min-height: 34px; padding: 3px 18px; justify-content: center; } .mdiff .chip + .chip { margin-left: -1px; }
-.startrow { display: flex; align-items: center; justify-content: center; width: min(100%, 660px); }
-.startrow .btn.go, #btnLock { min-height: 70px; padding: 7px 34px 0; font-size: 42px; letter-spacing: .1em; white-space: nowrap; clip-path: polygon(28px 0, calc(100% - 28px) 0, 100% 50%, calc(100% - 28px) 100%, 28px 100%, 0 50%); background: linear-gradient(180deg, #ffe596 0%, #f2c14e 46%, #b57e1c 100%); }
-.startrow .btn.go { flex: 1 1 auto; min-width: 0; overflow: hidden; margin: 0 -10px; z-index: 1; min-height: clamp(50px, 11.5cqi, 70px); padding-inline: clamp(16px, 5.4cqi, 34px); font-size: clamp(26px, 6.8cqi, 42px); }
-.startrow .btn:not(.go) { flex: 0 0 150px; flex-basis: clamp(84px, 24cqi, 150px); min-width: 0; overflow: hidden; min-height: 50px; font-size: 25px; font-size: clamp(17px, 4cqi, 25px); background: rgba(18,36,42,.95); border-color: rgba(201,164,90,.5); }
-#btnDuel { padding: 4px 30px 0 16px; clip-path: polygon(12px 0, 100% 0, calc(100% - 22px) 100%, 0 100%, 0 12px); } #btnFriends { padding: 4px 16px 0 30px; clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
-.startrow .btn:not(.go):hover { color: var(--gold); }
-#btnLock { margin-top: 14px; min-height: 60px; font-size: 38px; }
-/* what you have picked, and the other ways to play */
-.mside { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
-.mlwho { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; } .mlwho img { width: 64px; height: 64px; object-fit: cover; clip-path: var(--cut); }
-.mlwho b { display: block; font: 600 32px/.9 var(--f-display); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mlwho span { display: block; margin-top: 3px; color: var(--mute); font-weight: 600; font-size: 13px; }
-.mload dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; margin: 12px 0; font-size: 14px; } .mload dt { color: var(--mute); } .mload dd { margin: 0; font-weight: 600; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mload .btn, .mmore .btn { width: 100%; min-height: 42px; font-size: 22px; } .mmore .meta { margin: 8px 0 0; }
+/* who you play, at the left: the class and the lane over the name (which is as large as its column lets it be: --n, its letters),
+   the look worn under it, the looks as swatches, and then what the hero takes into the match and the way to another hero */
+.mhero { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.mname { width: 100%; min-width: 0; container-type: inline-size; }       /* (the name is sized to the width it is given: see its h2) */
+.mname .ey { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--brass); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mname h2 { margin: 0 0 0 -.02em; font: 700 min(calc(var(--vh) * 18), calc(100cqi / (var(--n, 5) * .59)), 136px)/.8 var(--f-display); letter-spacing: .02em; text-transform: uppercase; color: #fff; white-space: nowrap; text-shadow: 0 3px 0 rgba(0,0,0,.35); }
+.mname .ttl { margin: 7px 0 0; font-weight: 500; font-size: 15px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mname .ttl em { margin-left: 10px; padding: 2px 6px 1px; font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .12em; color: #1a1005; background: linear-gradient(180deg, #ffe08a, #e09a2a); vertical-align: 1px; }
+.mname.in h2 { animation: mNm .34s cubic-bezier(.2,.7,.2,1) both; } @keyframes mNm { from { opacity: 0; transform: translateX(-14px); } }
+.mhero .skinrow { margin-top: 18px; max-width: 100%; } .mhero .skinrow .chips { gap: 6px; }
+.mhero .skinrow .chip { flex: none; min-height: 0; padding: 3px; gap: 0; font-size: 0; background: none; border: 1px solid transparent; border-radius: 99px; box-shadow: none; transition: border-color .15s; }
+.mhero .skinrow .chip .sw { width: 24px; height: 24px; border-width: 1.5px; } .mhero .skinrow .chip em { display: none; }
+.mhero .skinrow .chip:hover { border-color: rgba(255,255,255,.35); } .mhero .skinrow .chip[aria-pressed="true"] { border-color: var(--gold); }
+.mload { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--hair); }
+.mld { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.mlc { display: flex; align-items: center; gap: 11px; min-width: 0; text-align: left; }
+.mlc .ii { flex: none; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.15); transition: border-color .15s; } .mlc .ii svg { width: 58%; height: 58%; }
+.mlc small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+.mlc b { display: block; margin-top: 1px; font-weight: 600; font-size: 15.5px; color: var(--text); white-space: nowrap; transition: color .15s; }
+.mlc:hover .ii { border-color: var(--gold); } .mlc:hover b { color: var(--gold); }
+.mchg { display: inline-flex; align-items: center; gap: 12px; min-height: 42px; padding: 4px 16px 0 18px; font: 500 20px/1 var(--f-display); letter-spacing: .15em; text-transform: uppercase; color: var(--text); border: 1px solid rgba(255,255,255,.2); transition: border-color .15s, color .15s, background-color .15s; }
+.mchg::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform .18s; }
+.mchg:hover { border-color: var(--gold); color: var(--gold); background: rgba(242,193,78,.06); } .mchg:hover::after { transform: translateX(3px) rotate(45deg); }
+/* the ways into a match, at the right: the others as a list, and under them the bots' level and the great one */
+.mside { display: flex; flex-direction: column; min-width: 0; }
+.mmodes { display: grid; grid-template-columns: minmax(0, 1fr); }
+.mmode { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: 13px 36px 11px 4px; text-align: left; border-top: 1px solid var(--hair); transition: background-color .15s; } .mmode:last-child { border-bottom: 1px solid var(--hair); }
+.mmode b { font: 600 26px/1 var(--f-display); letter-spacing: .09em; text-transform: uppercase; color: var(--text); white-space: nowrap; transition: color .15s; }
+.mmode small { margin-top: 1px; font-size: 13px; font-weight: 500; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mmode::after { content: ""; position: absolute; right: 14px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border: solid var(--mute); border-width: 2px 2px 0 0; opacity: .55; transform: rotate(45deg); transition: transform .18s, opacity .15s, border-color .15s; }
+.mmode:hover { background: linear-gradient(90deg, rgba(242,193,78,.1), rgba(242,193,78,0) 88%); } .mmode:hover b { color: var(--gold); } .mmode:hover::after { border-color: var(--gold); opacity: 1; transform: translateX(4px) rotate(45deg); }
+.mmode:active { background: rgba(242,193,78,.16); } .mmode:focus-visible { outline-offset: -2px; }
+.mgo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 22px; }
+.mdiff { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .mdiff > span { font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); }
+.mdiff .chips { gap: 2px; flex-wrap: nowrap; }
+.mdiff .chip { min-height: 32px; padding: 3px 13px 2px; justify-content: center; background: none; border: 0; box-shadow: none; font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); transition: color .15s; }
+.mdiff .chip:hover { color: var(--text); } .mdiff .chip[aria-pressed="true"] { color: var(--gold); background: rgba(242,193,78,.08); box-shadow: inset 0 -2px 0 var(--gold); }
+#btnStart, #btnLock { background: linear-gradient(180deg, #ffe9a6 0%, #f2c14e 44%, #bf8a22 100%); clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); white-space: nowrap; }
+#btnStart { position: relative; overflow: hidden; width: 100%; flex-direction: column; gap: 2px; min-height: 78px; padding: 12px 20px 8px; transition: filter .15s, transform .1s; }
+#btnStart b { font: 600 40px/.86 var(--f-display); letter-spacing: .12em; margin-right: -.12em; } #btnStart small { font: 700 10.5px/1 var(--f-ui); letter-spacing: .26em; margin-right: -.26em; text-transform: uppercase; opacity: .62; }
+#btnStart::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.5) 50%, transparent 58%); transform: translateX(-100%); animation: goSheen 6s ease-in-out infinite; pointer-events: none; }       /* a light goes over it now and then */
+@keyframes goSheen { 0%, 64% { transform: translateX(-100%); } 84%, 100% { transform: translateX(100%); } }
+#btnStart:active { transform: translateY(1px); filter: brightness(.94); }
+#btnLock { margin-top: 14px; min-height: 60px; padding: 7px 34px 0; font-size: 36px; letter-spacing: .12em; }
 /* choosing: what the hero is and does on the left (it scrolls by itself, so that the pedestal stays in sight); the roster on the right */
 .minfo, .mpick { min-width: 0; }
 .mpick { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-content: start; }
-.mpickh { display: flex; align-items: center; gap: 12px; padding-bottom: 5px; border-bottom: 1px solid rgba(201,164,90,.28); } .mpickh h2 { flex: 1 1 auto; margin: 0; padding: 0; border: 0; white-space: nowrap; }
+.mpickh { display: flex; align-items: center; gap: 12px; padding-bottom: 5px; border-bottom: 1px solid var(--hair); } .mpickh h2 { flex: 1 1 auto; margin: 0; padding: 0; border: 0; white-space: nowrap; }
 #hcFind { flex: 0 1 150px; min-width: 0; min-height: 34px; padding: 4px 10px; background: #0a171c; border: 1px solid var(--line); color: var(--text); font: 500 14px var(--f-ui); -webkit-user-select: text; user-select: text; border-radius: 0; -webkit-appearance: none; appearance: none; }
 #hcFind:focus { outline: none; border-color: var(--gold); } #hcFind::placeholder { color: var(--mute); }
 .mfil { gap: 5px; } .mfil .chip { min-height: 32px; padding: 3px 11px; font-size: 13px; }
 .roster { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
 .hc b { font-size: 17px; }
 .opts { display: grid; gap: 12px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
-#menu[data-view="help"] #how { clip-path: none; }
-/* a narrower screen: the side columns give way first */
+#menu[data-view="help"] #how { clip-path: none; border-color: rgba(255,255,255,.11); background: rgba(9,18,23,.9); }
+/* a narrower screen: the bar closes up */
+/* a large screen (xl, from layoutApp, with --mk: how much larger than a laptop's, 1.05 to 1.6): the lobby grows with it */
+#app.xl #menu[data-view="play"] .mwrap { max-width: calc(1480px * var(--mk)); column-gap: calc(44px * var(--mk)); padding-inline: calc(40px * var(--mk)); } #app.xl #show { width: min(100%, calc(var(--vh) * 66)); } #app.xl .marr::before { width: 18px; height: 18px; }
+#app.xl .mname .ey { margin-bottom: calc(10px * var(--mk)); font-size: calc(12px * var(--mk)); } #app.xl .mname h2 { font-size: min(calc(var(--vh) * 18), calc(100cqi / (var(--n, 5) * .59)), calc(136px * var(--mk))); } #app.xl .mname .ttl { margin-top: calc(7px * var(--mk)); font-size: calc(15px * var(--mk)); }
+#app.xl .mhero .skinrow { margin-top: calc(18px * var(--mk)); } #app.xl .mhero .skinrow .chip .sw { width: calc(24px * var(--mk)); height: calc(24px * var(--mk)); } #app.xl .mload { gap: calc(22px * var(--mk)); margin-top: calc(22px * var(--mk)); padding-top: calc(22px * var(--mk)); }
+#app.xl .mld { gap: 12px calc(28px * var(--mk)); } #app.xl .mlc .ii { width: calc(38px * var(--mk)); height: calc(38px * var(--mk)); } #app.xl .mlc small { font-size: calc(10.5px * var(--mk)); } #app.xl .mlc b { font-size: calc(15.5px * var(--mk)); }
+#app.xl .mchg { min-height: calc(42px * var(--mk)); padding: 4px calc(16px * var(--mk)) 0 calc(18px * var(--mk)); font-size: calc(20px * var(--mk)); }
+#app.xl .mmode { padding: calc(13px * var(--mk)) 40px calc(11px * var(--mk)) 4px; } #app.xl .mmode b { font-size: calc(26px * var(--mk)); } #app.xl .mmode small { font-size: calc(13px * var(--mk)); } #app.xl .mmode::after { width: 11px; height: 11px; margin-top: -6px; }
+#app.xl .mgo { gap: calc(10px * var(--mk)); margin-top: calc(22px * var(--mk)); } #app.xl .mdiff > span { font-size: calc(11px * var(--mk)); } #app.xl .mdiff .chip { min-height: calc(32px * var(--mk)); padding-inline: calc(13px * var(--mk)); font-size: calc(12.5px * var(--mk)); }
+#app.xl #btnStart { min-height: calc(78px * var(--mk)); } #app.xl #btnStart b { font-size: calc(40px * var(--mk)); } #app.xl #btnStart small { font-size: calc(10.5px * var(--mk)); }
 #app.w940 .mwrap { gap: 14px 16px; }
 #app.w940 .roster { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; } #app.w940 .hc b { font-size: 15px; padding: 4px 5px 0; } #app.w940 .hc small { font-size: 9px; padding: 0 5px 5px; letter-spacing: .02em; }
-#app.w940 .mtab { padding: 7px 14px 0; font-size: 22px; } #app.w940 .brand h1 { font-size: 28px; }
-/* narrow and tall: one column, in the order one reads it */
-#app.w820 .mwrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "side" "news"; }
-
-#app.w820 .mtop { grid-template-columns: auto minmax(0, 1fr); } #app.w820 .mme { display: none; } #app.w820 .mtabs { justify-content: flex-end; } #app.w820 .mtab { padding: 6px 10px 0; font-size: 20px; }
-#app.w720 .mtab .lg { display: none; } #app.w720 .mtab .sm { display: inline; } #app.w720 .brand h1 { font-size: 24px; }
-/* short: a phone on its side. The lobby is the pedestal with the way in under it, beside the pick; the news comes after */
-#app.h460 .mtop { min-height: 40px; margin-bottom: 8px; gap: 10px; } #app.h460 .brand h1 { font-size: 24px; padding-top: 3px; } #app.h460 .mtab { padding: 5px 12px 0; font-size: 18px; } #app.h460 .mtab .lg { display: none; } #app.h460 .mtab .sm { display: inline; }
-#app.h460 #menu { padding-bottom: 12px; }
-#app.h460 .mwrap, #app.h460.w820 .mwrap { gap: 10px 14px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: "stage side" "news news"; }
+#app.w940 .mtop { gap: 12px; } #app.w940 .brand h1 { font-size: 23px; letter-spacing: .11em; } #app.w940 .mtab { padding: 5px calc(12px - .12em) 0 12px; font-size: 19px; letter-spacing: .12em; } #app.w940 .mtab::after { left: 12px; right: 12px; } #app.w940 .mtools { gap: 10px; }
+#app.w820 .mtop { grid-template-columns: auto minmax(0, 1fr) auto; } #app.w820 .mme { display: none; } #app.w820 .mtabs { justify-content: center; gap: 0; } #app.w820 .mtab { padding: 5px calc(10px - .1em) 0 10px; font-size: 18px; letter-spacing: .1em; } #app.w820 .mtab::after { left: 10px; right: 10px; }
+#app.w720 .mtab .lg { display: none; } #app.w720 .mtab .sm { display: inline; } #app.w720 .brand h1 { font-size: 20px; letter-spacing: .09em; } #app.w720 .brand { gap: 8px; }
+/* not so tall: the lobby's two columns of words close up */
+#app.h680 .mmode { padding: 10px 36px 8px 4px; } #app.h680 .mmode b { font-size: 24px; } #app.h680 .mgo { margin-top: 16px; } #app.h680 #btnStart { min-height: 70px; padding: 10px 20px 7px; } #app.h680 #btnStart b { font-size: 36px; }
+#app.h680 .mload { gap: 18px; margin-top: 18px; padding-top: 18px; } #app.h680 .mhero .skinrow { margin-top: 14px; }
+/* taller than it is wide: one column, in the order one reads it. The bar is two rows: the name and the news, then the tabs */
+#app.port .mtop { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand tools" "tabs tabs"; row-gap: 0; padding-top: 8px; } #app.port .brand { grid-area: brand; } #app.port .mtools { grid-area: tools; } #app.port .mtabs { grid-area: tabs; min-height: 44px; justify-content: space-between; }
+#app.port #menu[data-view="play"] .mwrap { max-width: none; width: auto; margin: 0 calc(-1 * var(--gr)) 0 calc(-1 * var(--gl)); align-items: start; align-content: start; justify-items: center; gap: 0; padding: 20px calc(var(--gr) + 4px) 34px calc(var(--gl) + 4px); grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
+#app.port #menu[data-view="play"] :is(.mhero, .mside) { display: contents; }       /* (their parts are laid out one by one: the name, the hero, its looks, the way in, the other ways, what it takes with it) */
+#app.port #menu[data-view="play"] :is(.mname, .mstage, .skinrow, .mgo, .mmodes, .mload) { grid-area: auto; width: min(100%, 520px); } #app.port #menu[data-view="play"] :is(.mname, .skinrow, .mgo, .mmodes, .mload) { position: relative; z-index: 1; }
+#app.port .mname { order: 1; text-align: center; } #app.port .mname h2 { margin-left: 0; font-size: min(calc(100cqi / (var(--n, 5) * .59)), 116px); } #app.port .mstage { order: 2; margin-top: -4px; } #app.port #show { width: min(100%, 440px, calc(var(--vh) * 46)); }
+#app.port .mhero .skinrow { order: 3; margin-top: 4px; } #app.port .mhero .skinrow .chips { justify-content: center; } #app.port .mgo { order: 4; margin-top: 20px; } #app.port .mmodes { order: 5; margin-top: 28px; } #app.port .mload { order: 6; margin-top: 28px; }
+#app.port .mload { align-items: center; } #app.port .mld { justify-content: center; }
+/* short: a phone on its side. The same three columns, closer together; the ways into a match by their names alone */
+#app.h460 .mtop { min-height: 40px; margin-bottom: 8px; gap: 10px; } #app.h460 .brand { gap: 8px; } #app.h460 .brand::before { width: 11px; height: 15px; } #app.h460 .brand h1 { font-size: 19px; padding-top: 3px; letter-spacing: .1em; }
+#app.h460 .mtab { padding: 4px calc(11px - .1em) 0 11px; font-size: 17px; letter-spacing: .1em; } #app.h460 .mtab::after { left: 11px; right: 11px; } #app.h460 .mtab .lg { display: none; } #app.h460 .mtab .sm { display: inline; }
+#app.h460 .mnb { min-height: 26px; padding: 3px calc(10px - .1em) 0 9px; gap: 6px; font-size: 16px; letter-spacing: .1em; } #app.h460 .mnb i { width: 5px; height: 5px; margin-top: -3px; }
+#app.h460 #menu { padding-bottom: 12px; } #app.h460 #menu[data-view="play"] { padding-bottom: 0; } #app.h460 #menu[data-view="play"] .mtop { margin-bottom: 0; }
+#app.h460 #menu[data-view="play"] .mwrap { gap: 8px clamp(8px, calc(var(--vw) * 1.8), 20px); padding: 6px clamp(3px, calc(var(--vw) * 1.2), 14px) 14px; grid-template-columns: minmax(0, .94fr) minmax(0, 1fr) minmax(0, 1.06fr); }
 #app.h460 #menu[data-view="help"] .mwrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "how"; }
-#app.h460 .mname { margin-bottom: -10px; } #app.h460 .mname h2 { font-size: 42px; } #app.h460 .mname p { margin-top: 2px; font-size: 10.5px; letter-spacing: .18em; }
-#app.h460 #show { width: min(calc(100% - 76px), clamp(118px, calc(var(--vh) * 46), 240px)); } #app.h460 .marr { width: 36px; height: 60px; } #app.h460 .marr::before { inset: 12px 9px; }
-#app.h460 #menu[data-view="play"] .skinrow { display: none; } #app.h460 .mstage .skinrow .chip { min-height: 32px; padding: 3px 9px 3px 5px; font-size: 12.5px; } #app.h460 .mstage .skinrow .chip .sw { width: 20px; height: 20px; }
-#app.h460 .mstage .skinrow .chips { flex-wrap: nowrap; } #app.h460 .mstage .skinrow .chip { white-space: nowrap; } #app.h460 .mstage .skinrow .chip[aria-pressed="false"] { font-size: 0; gap: 0; padding: 3px 7px; } #app.h460 .mstage .skinrow .chip[aria-pressed="false"] em { display: none; }       /* a short screen: the looks in one row, the one worn by its name and the others by their colours */
-#app.h460 .mgo { gap: 6px; margin-top: 4px; } #app.h460 .mdiff .chip { min-height: 30px; padding: 2px 13px; font-size: 13px; } #app.h460 .mdiff > span { font-size: 12.5px; }
-#app.h460 .startrow .btn.go { min-height: 48px; padding: 4px 26px 0; font-size: 27px; letter-spacing: .06em; clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0 50%); margin: 0 -7px; }
-#app.h460 .startrow .btn:not(.go) { flex-basis: 92px; min-height: 38px; font-size: 17px; letter-spacing: .04em; } #app.h460 #btnDuel { padding: 3px 20px 0 12px; clip-path: polygon(8px 0, 100% 0, calc(100% - 14px) 100%, 0 100%, 0 8px); } #app.h460 #btnFriends { padding: 3px 12px 0 20px; clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
-#app.h460 #btnLock { min-height: 44px; margin-top: 8px; padding: 4px 30px 0; font-size: 25px; clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0 50%); }
-#app.h460 .mpan { padding: 9px 12px 12px; } #app.h460 .mpan h2 { margin-bottom: 7px; font-size: 20px; } #app.h460 .mside { gap: 8px; }
-#app.h460 .mlwho { grid-template-columns: 46px minmax(0, 1fr); gap: 10px; } #app.h460 .mlwho img { width: 46px; height: 46px; } #app.h460 .mlwho b { font-size: 25px; } #app.h460 .mlwho span { font-size: 12px; margin-top: 1px; }
-#app.h460 .mload dl { margin: 7px 0; gap: 2px 10px; font-size: 12.5px; } #app.h460 .mload .btn, #app.h460 .mmore .btn { min-height: 36px; font-size: 18px; } #app.h460 .mmore .meta { display: none; } #app.h460 .mmore h2 { display: none; }
-#app.h460 #mNews { grid-template-columns: repeat(3, minmax(0, 1fr)); } #app.h460 .nw + .nw { padding-top: 0; border-top: 0; } #app.h460 .mlead { display: none; } #app.h460 .nw { align-content: start; }
+#app.h460 .mname .ey { margin-bottom: 5px; font-size: 10px; letter-spacing: .2em; } #app.h460 .mname .ttl { margin-top: 4px; font-size: 11px; letter-spacing: .24em; }
+#app.h460 .mhero .skinrow { margin-top: 9px; } #app.h460 .mname .ttl em { margin-left: 7px; padding: 1px 4px; font-size: 8.5px; } #app.h460 .mhero .skinrow .chips { gap: 4px; } #app.h460 .mhero .skinrow .chip { padding: 2px; } #app.h460 .mhero .skinrow .chip .sw { width: 20px; height: 20px; }
+#app.h460 .mload { gap: 11px; margin-top: 11px; padding-top: 12px; } #app.h460 .mld { gap: 8px 16px; } #app.h460 .mlc { gap: 8px; } #app.h460 .mlc .ii { width: 30px; height: 30px; } #app.h460 .mlc small { font-size: 9px; letter-spacing: .12em; } #app.h460 .mlc b { margin-top: 0; font-size: 13px; }
+#app.h460 .mchg { min-height: 32px; padding: 3px 12px 0 13px; gap: 9px; font-size: 16px; letter-spacing: .12em; } #app.h460 .mchg::after { width: 6px; height: 6px; margin-top: -3px; }
+#app.h460 .marr { width: 34px; height: 60px; margin-top: -30px; } #app.h460 .marr::before { width: 12px; height: 12px; }
+#app.h460 .mmode { padding: 8px 30px 6px 3px; } #app.h460 .mmode b { font-size: 20px; letter-spacing: .08em; } #app.h460 .mmode small { display: none; } #app.h460 .mmode::after { right: 10px; width: 7px; height: 7px; margin-top: -4px; }
+#app.h460 .mgo { gap: 6px; margin-top: 10px; } #app.h460 .mdiff > span { font-size: 9.5px; letter-spacing: .16em; } #app.h460 .mdiff .chip { min-height: 26px; padding: 2px 9px 1px; font-size: 11px; letter-spacing: .1em; }
+#app.h460 #btnStart { min-height: 52px; gap: 1px; padding: 8px 12px 5px; clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px); } #app.h460 #btnStart b { font-size: 27px; letter-spacing: .1em; margin-right: -.1em; } #app.h460 #btnStart small { font-size: 8.5px; letter-spacing: .2em; margin-right: -.2em; }
+#app.h460 #btnLock { min-height: 44px; margin-top: 8px; padding: 4px 30px 0; font-size: 25px; clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px); }
+#app.h460 .mpan { padding: 9px 12px 12px; } #app.h460 .mpan h2 { margin-bottom: 7px; font-size: 19px; }
 #app.h460 .roster { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 5px; } #app.h460 .hc b { font-size: 14.5px; padding: 3px 5px 0; } #app.h460 .hc small { font-size: 8px; padding: 0 5px 4px; letter-spacing: 0; }
 #app.h460 .dhead h3 { font-size: 34px; } #app.h460 .detail { padding: 12px 14px 14px; gap: 10px; } #app.h460 .mfil .chip { min-height: 30px; padding: 2px 9px; font-size: 12px; } #app.h460 .mpickh h2 { font-size: 20px; } #app.h460 #hcFind { min-height: 30px; flex-basis: 110px; }
-#app.h460.w720 .brand h1 { font-size: 20px; } #app.h460.w720 .mtab { padding: 5px 9px 0; font-size: 17px; } #app.h460.w720 .startrow .btn.go { font-size: 21px; padding: 4px 14px 0; letter-spacing: .04em; } #app.h460.w720 .startrow .btn:not(.go) { flex-basis: 70px; font-size: 15px; } #app.h460.w720 #btnDuel { padding: 3px 14px 0 8px; } #app.h460.w720 #btnFriends { padding: 3px 8px 0 14px; } #app.h460.w720 .mname h2 { font-size: 36px; }
+#app.h460.w720 .brand h1 { font-size: 17px; letter-spacing: .07em; } #app.h460.w720 .mtab { padding: 4px calc(8px - .08em) 0 8px; font-size: 16px; letter-spacing: .08em; } #app.h460.w720 .mtab::after { left: 8px; right: 8px; } #app.h460.w720 .mnb { padding: 3px 7px 0; }
+#app.h460.w720 #btnStart b { font-size: 23px; } #app.h460.w720 .mmode b { font-size: 18px; }
 #app.h460.w820 .dhead h3 { font-size: 28px; }
+/* the shortest: what the hero takes is left to the Heroes view */
+#app.h340 .mtop { min-height: 36px; } #app.h340 .mld { display: none; } #app.h340 .mload { margin-top: 8px; padding-top: 9px; } #app.h340 .mmode { padding: 6px 30px 4px 3px; } #app.h340 .mmode b { font-size: 18px; } #app.h340 .mgo { margin-top: 7px; gap: 4px; } #app.h340 #btnStart { min-height: 46px; padding: 6px 12px 4px; } #app.h340 #btnStart b { font-size: 24px; } #app.h340 #menu[data-view="play"] .mwrap { padding-top: 4px; padding-bottom: 10px; }
 #app.h460 #announce { top: 14%; } #app.h460 #stItems { grid-template-columns: repeat(6, 22px); } #app.h460 #stItems .slot { width: 22px; height: 22px; }
+/* What is new (Version 54): a sheet over the lobby, up when the page is opened and from News in the bar. The newest thing large,
+   beside a picture of the hero it is about where there is one (drawn for it: heroPoster, in the view); the rest in a list under
+   it, each a way to what it is about. A press outside it (.nwbk, a button that lies under the sheet), its cross, Not now or Escape
+   shuts it. */
+#news { z-index: 6; background: rgba(2,6,9,.8); animation: nwFade .25s ease both; }
+.nwbk { position: absolute; inset: 0; cursor: default; } .nwbk:focus-visible { outline: none; }
+.nws { position: relative; flex-direction: row; width: min(100%, 920px); height: min(100%, 584px); overflow: hidden; background: #0a151a; border: 1px solid rgba(255,255,255,.13); clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px); animation: nwIn .42s cubic-bezier(.2,.8,.2,1) both; }
+.nws:focus { outline: none; }
+@keyframes nwFade { from { opacity: 0; } } @keyframes nwIn { from { opacity: 0; transform: translateY(16px) scale(.985); } }
+.nwart { position: relative; flex: 0 0 42%; min-width: 0; overflow: hidden; background: var(--nwbg, #10202a); }
+.nwart canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.nwart::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,21,26,0) 50%, #0a151a 100%), linear-gradient(0deg, rgba(10,21,26,.75), rgba(10,21,26,0) 32%); pointer-events: none; }
+.nws.noart .nwart { display: none; }
+.nwmain { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; overflow: auto; padding: 34px 32px 24px 12px; touch-action: pan-y; scrollbar-width: thin; } .nws.noart .nwmain { padding-left: 32px; }
+.nws > .x { position: absolute; z-index: 2; top: 10px; right: 10px; margin: 0; border-color: transparent; color: var(--mute); transition: color .15s; } .nws > .x:hover { color: #fff; } .nws > .x svg { width: 18px; height: 18px; }
+.nwtop .eyebrow { margin: 0 0 12px; font-size: 12px; letter-spacing: .26em; color: var(--gold); }
+.nwtop h2 { margin: 0; font: 700 clamp(40px, calc(var(--vh) * 9.6), 68px)/.82 var(--f-display); letter-spacing: .03em; text-transform: uppercase; color: #fff; }
+.nwtop h2 span { display: block; margin-top: 8px; font-weight: 500; font-size: .4em; line-height: 1; letter-spacing: .22em; color: var(--brass); }
+.nwtext { margin: 16px 0 0; max-width: 46ch; font-size: 14.5px; line-height: 1.5; color: #c2d0d0; }
+.nwacts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.nwacts .btn { min-height: 46px; padding: 5px calc(24px - .12em) 0 24px; font-size: 24px; letter-spacing: .12em; }
+.nwacts .btn.go { background: linear-gradient(180deg, #ffe9a6 0%, #f2c14e 44%, #bf8a22 100%); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.nwacts .btn.quiet { background: none; border-color: rgba(255,255,255,.2); clip-path: none; color: var(--text); font-weight: 500; transition: border-color .15s, color .15s; } .nwacts .btn.quiet:hover { border-color: var(--gold); color: var(--gold); }
+.nwalso { margin: auto 0 0; padding-top: 24px; color: var(--mute); }       /* (the list keeps to the foot of the sheet) */
+.nwlist { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
+.nwi { position: relative; display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 13px; align-items: center; padding: 8px 32px 8px 2px; text-align: left; border-top: 1px solid rgba(255,255,255,.09); transition: background-color .15s; }
+.nwi img, .nwi .ii { grid-row: 1 / span 2; width: 42px; height: 42px; object-fit: cover; } .nwi .ii { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.12); color: var(--brass); } .nwi .ii svg { width: 52%; height: 52%; }
+.nwi b { align-self: end; font: 600 21px/1 var(--f-display); letter-spacing: .07em; text-transform: uppercase; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; } .nwi b em { margin-left: 9px; font: 700 10px/1 var(--f-ui); font-style: normal; letter-spacing: .16em; color: var(--brass); vertical-align: 3px; }
+.nwi small { align-self: start; margin-top: 2px; font-size: 12.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nwi::after { content: ""; position: absolute; right: 12px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border: solid var(--mute); border-width: 2px 2px 0 0; opacity: .55; transform: rotate(45deg); transition: transform .18s, opacity .15s, border-color .15s; }
+.nwi:hover { background: linear-gradient(90deg, rgba(242,193,78,.09), rgba(242,193,78,0) 90%); } .nwi:hover b { color: var(--gold); } .nwi:hover::after { border-color: var(--gold); opacity: 1; transform: translateX(3px) rotate(45deg); } .nwi:focus-visible { outline-offset: -2px; }
+#app.h680 .nwmain { padding-top: 26px; padding-bottom: 16px; } #app.h680 .nwtop h2 { font-size: 54px; } #app.h680 .nwtext { margin-top: 12px; } #app.h680 .nwacts { margin-top: 15px; } #app.h680 .nwalso { padding-top: 14px; } #app.h680 .nwi { padding-block: 6px; }
+#app.h460 .nws { height: 100%; clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); } #app.h460 .nwart { flex-basis: 34%; } #app.h460 .nwmain { padding: 18px 22px 10px 8px; }
+#app.h460 .nws > .x { top: 4px; right: 4px; } #app.h460 .nwtop .eyebrow { margin-bottom: 7px; font-size: 10px; } #app.h460 .nwtop h2 { font-size: 40px; } #app.h460 .nwtop h2 span { margin-top: 5px; }
+#app.h460 .nwtext { margin-top: 9px; max-width: none; font-size: 12.5px; line-height: 1.4; } #app.h460 .nwacts { margin-top: 11px; gap: 8px; } #app.h460 .nwacts .btn { min-height: 36px; padding: 3px calc(16px - .1em) 0 16px; font-size: 19px; letter-spacing: .1em; }
+#app.h460 .nwalso { padding-top: 10px; font-size: 9.5px; margin-bottom: 0; } #app.h460 .nwlist { margin-top: 3px; } #app.h460 .nwi { grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px; padding: 4px 28px 4px 2px; } #app.h460 .nwi img, #app.h460 .nwi .ii { grid-row: auto; width: 26px; height: 26px; }
+#app.h460 .nwi b { align-self: center; font-size: 17px; padding-top: 2px; } #app.h460 .nwi small { display: none; }
+#app.port .nws { flex-direction: column; height: auto; max-height: 100%; width: min(100%, 520px); } #app.port .nwart { flex: 0 0 auto; height: min(calc(var(--vh) * 38), 300px); } #app.port .nwart::after { background: linear-gradient(0deg, #0a151a 2%, rgba(10,21,26,0) 46%); } #app.port .nwmain { flex: 0 1 auto; padding: 6px 22px 20px; } #app.port .nwtop h2 { font-size: 46px; }
+@media (prefers-reduced-motion: reduce) { #news, .nws, #menu[data-view="play"] .mhero, #menu[data-view="play"] .mside, .mname.in h2, #btnStart::after { animation: none; } .mtab::after, .mmode::after, .nwi::after, .mchg::after, .marr::before { transition: none; } }
 /* Version 52: the Heroes view is the showcase. The glade (SCV, in the view) is drawn on the whole screen behind the menu with the hero
    in it; over it, the roster at the left and what the hero does and takes into a match at the right (each a panel of its own that
    scrolls by itself), who it is at the top of the middle and its looks over its moves at the foot; a drag on the glade itself
@@ -772,7 +860,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 #app.h460 .minfo .lanes .chip { min-height: 30px; padding: 2px 7px 2px 3px; font-size: 11.5px; gap: 4px; } #app.h460 .minfo .lanes .chip .ii { width: 20px; height: 20px; } #app.h460 .minfo #spells .chip { min-height: 30px; padding: 2px 7px 2px 3px; font-size: 11.5px; gap: 4px; } #app.h460 .minfo #spells .chip .ii { width: 20px; height: 20px; }
 #app.h460 .lanedesc, #app.h460 .spelldesc { font-size: 11.5px; margin-top: 5px; } #app.h460 .spellnote { font-size: 11px; }
 .mturn { bottom: calc(var(--vh) * 1.6); opacity: .6; } #app.h460 .mturn { bottom: 2px; font-size: 12px; } #app.ts .mturn .nt, #app:not(.ts) .mturn .tt { display: none; }       /* (the hint under the pedestal's hero, always there now that it also says a tap opens the Heroes view: nothing stands under it) */
-#app.h460 #menu[data-view="heroes"] #btnLock { min-height: 40px; font-size: 24px; padding: 3px 18px 0; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); }
+#app.h460 #menu[data-view="heroes"] #btnLock { min-height: 40px; font-size: 24px; padding: 3px 18px 0; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
 @media (prefers-reduced-motion: reduce) { #quick, .up, .rb.armed { animation: none; } #announce .big { animation: none; } }
 </style>
 
@@ -860,34 +948,29 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
         <button class="mtab" id="btnWatch" aria-label="Watch: one of your own matches again, or a match between bots">Watch</button>
         <button class="mtab" id="btnHow" aria-expanded="false" aria-label="How to play"><span class="lg">How to play</span><span class="sm">Help</span></button>
       </nav>
-      <div class="mme" id="mMe"></div>
+      <div class="mtools"><div class="mme" id="mMe"></div><button class="mnb" id="btnNews" aria-haspopup="dialog" aria-label="News: what is new in the game"><i aria-hidden="true"></i>News</button></div>
     </header>
     <div class="mwrap">
-      <aside class="mnews mpan" aria-label="What is new">
-        <h2>What is new</h2>
-        <div id="mNews"></div>
-      </aside>
-      <section class="mstage" aria-label="Your hero">
+      <section class="mhero" aria-label="Your pick">
         <div class="mname" id="mName"></div>
+        <div class="skinrow"><div class="chips" id="skins" role="group" aria-label="Skin"></div></div>
+        <div class="mload" id="mLoad"></div>
+      </section>
+      <section class="mstage" aria-label="Your hero">
         <div class="mped"><button class="marr" id="heroPrev" aria-label="Previous hero"></button><canvas id="show" width="2" height="2" tabindex="0" role="img" aria-label="Your hero on the pedestal. Tap, or press Enter, for their skills, looks, lane and spell. Drag, or use the left and right arrow keys, to turn them."></canvas><button class="marr nx" id="heroNext" aria-label="Next hero"></button><p class="mturn" id="mTurn" aria-hidden="true"><span><span class="nt">Click</span><span class="tt">Tap</span> for skills · drag to turn</span></p></div>
-        <div class="skinrow"><p class="eyebrow">Skin</p><div class="chips" id="skins" role="group" aria-label="Skin"></div></div>
+      </section>
+      <aside class="mside" aria-label="Play">
+        <div class="mmodes" role="group" aria-label="Ways to play">
+          <button class="mmode" id="btnOnline"><b>Quick match</b><small>Online, with whoever is playing</small></button>
+          <button class="mmode" id="btnBrawl"><b>Brawl</b><small>One lane, five a side</small></button>
+          <button class="mmode" id="btnDuel"><b>1v1</b><small>A duel on the mid lane</small></button>
+          <button class="mmode" id="btnFriends"><b>Friends</b><small>A table of your own, by link</small></button>
+          <button class="mmode" id="btnPractice"><b>Practice</b><small>The map to yourself</small></button>
+        </div>
         <div class="mgo">
           <div class="mdiff"><span>Bots</span><div class="chips" id="diffs" role="group" aria-label="How good the bots are"></div></div>
-          <div class="startrow">
-            <button class="btn" id="btnDuel" aria-label="1v1 on the mid lane, against a bot or a friend">1v1</button>
-            <button class="btn go" id="btnStart">Enter battle</button>
-            <button class="btn" id="btnFriends" aria-label="Play together with friends">Friends</button>
-          </div>
+          <button class="btn go" id="btnStart"><b>Enter battle</b><small>5v5 against bots</small></button>
         </div>
-      </section>
-      <aside class="mside">
-        <div class="mpan mload"><h2>Your pick</h2><div id="mLoad"></div></div>
-        <div class="mpan mmore"><h2>More ways to play</h2>
-          <button class="btn" id="btnOnline">Quick match</button><p class="meta">Queue for a 5v5, a Brawl or a 1v1 with whoever is online. No link needed.</p>
-          <button class="btn" id="btnBrawl">Brawl</button><p class="meta">One lane, five a side. You are dealt three heroes and take one.</p>
-          <button class="btn" id="btnPractice">Practice</button><p class="meta">The map to yourself, with dummies that cannot die and tools to set your level and gold.</p>
-        </div>
-        <p class="mlead">Five against five. Three lanes, a jungle and a river between two crystals. Push your lane, take the turrets, shatter theirs.</p>
       </aside>
       <section class="mscene" id="mscene" aria-label="Your hero">
         <div class="dhead"><div id="dhead"></div></div>
@@ -1002,6 +1085,11 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <div class="row repbots"><div><p class="eyebrow">Bots</p><div class="wdr" id="wdSheet"></div><p class="meta" id="repBots"></p></div><button class="btn" id="btnWatchBots">Watch bots play</button></div>
     <div><p class="eyebrow">Your matches</p><div id="repList"></div><p class="meta" id="repNote"></p></div>
   </div></div></div>
+  <div id="news" class="modal" hidden><button class="nwbk" data-nx tabindex="-1" aria-label="Close"></button><div class="sheet nws" role="dialog" aria-modal="true" aria-labelledby="nwH" tabindex="-1">
+    <div class="nwart" id="nwArt" aria-hidden="true"></div>
+    <button class="x" data-nx aria-label="Close"></button>
+    <div class="nwmain"><div class="nwtop" id="nwTop"></div><p class="eyebrow nwalso" id="nwAlso">Also new</p><div class="nwlist" id="nwList"></div></div>
+  </div></div>
   <div id="end" class="modal" hidden><div class="sheet"><div class="body stack"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 id="endT"></h2><p class="meta" id="endM" style="margin:2px 0 0"></p></div><div class="row"><button class="btn go" id="btnAgain">Play again</button><button class="btn" id="btnRep" hidden>Watch replay</button><button class="btn" id="btnMenu">Change hero</button></div></div><div class="tblwrap" id="endTbl"></div></div></div></div>
 </div>
 <div id="chatBar" hidden><button id="chatTo" class="team" aria-label="Who hears it: tap to change">Team</button><input id="chatIn" maxlength="80" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" aria-label="Your line"><button id="chatSend">Send</button><button id="chatX" aria-label="Close">✕</button></div>
@@ -12679,12 +12767,38 @@ function makePortraits() {
 }
 function portrait(key, skin) { return PORT[key + (skin | 0)] || PORT[key + 0] || ''; }
 
+/* ---------- a picture of a hero, for the news sheet ----------
+   The hero as it stands, close and from a little below, lit from the front and edged with its own colour from behind, on the dark
+   of its own colour: drawn once, to the size of the place it is shown in (w by h, in the page's own measure), in a corner of the
+   game's own picture (which the next frame draws over) and copied out of it, as the pedestal is. Kept for the next time it is
+   asked for. bg (on the canvas, as data): the colour of its ground as it came out, for the page to lay behind it. */
+const POSTER = {};
+function heroPoster(key, skin, w, h) {
+  skin |= 0; if (!GX.ok || !HEROES[key] || !(w >= 8) || !(h >= 8)) return null;
+  const r = GX.r, pr = r.getPixelRatio(), cw = Math.min(Math.round(w), V.vw), ch = Math.min(Math.round(h), V.vh), id = key + skin + ':' + cw + 'x' + ch + '@' + pr;
+  if (POSTER[id]) return POSTER[id];
+  const sc = new THREE.Scene(), a = cw / ch, cam = new THREE.PerspectiveCamera(24, a, 0.1, 40), L = heroLook(key, skin), v = heroInstance(key, skin), gc = L.glow || L.trim;
+  sc.add(new THREE.HemisphereLight(lin('#eef4ff'), lin('#6c7482'), 0.74)); const dl = new THREE.DirectionalLight(lin('#fff0d6'), 0.95); dl.position.set(-3.5, 4.5, 5); sc.add(dl);
+  const rim = new THREE.DirectionalLight(lin(gc), 0.7); rim.position.set(4.5, 2.5, -4); sc.add(rim);
+  for (let i = 0; i < 40; i++) animHero(v, { moving: false, speed: 2, atk: -1, cast: 0, busy: true }, i * 0.03, 0.03);
+  v.o.rotation.y = -0.5; sc.add(v.o); sc.background = new THREE.Color(shade(L.body, -0.7));
+  const glow = halo(gc, 8, 0.5); glow.position.set(0.3, 1.5 + v.hover, -2); sc.add(glow);
+  const span = a < 0.95 ? 2.2 : a < 1.5 ? 1.7 : 1.15, top = 2.3 + v.hover, cy = top - span / 2, d = span / (2 * Math.tan(12 * Math.PI / 180));       // a tall place has most of the figure, a wide one its head and shoulders
+  cam.position.set(0.5, cy - 0.25, d); cam.lookAt(0.02, cy, 0); cam.updateProjectionMatrix();
+  r.setViewport(0, 0, cw, ch); r.setScissor(0, 0, cw, ch); r.setScissorTest(true); r.render(sc, cam); r.setScissorTest(false); r.setViewport(0, 0, V.vw, V.vh);
+  const bw = Math.round(cw * pr), bh = Math.round(ch * pr), cv = document.createElement('canvas'); cv.width = bw; cv.height = bh;
+  const g = cv.getContext('2d'); g.drawImage(r.domElement, 0, r.domElement.height - bh, bw, bh, 0, 0, bw, bh);
+  sc.remove(v.o); v.mat.dispose();
+  let bg = '#10202a'; try { const p = g.getImageData(1, 1, 1, 1).data; bg = `rgb(${p[0]},${p[1]},${p[2]})`; } catch (e) { /* the page's own dark stands behind it */ }
+  cv.dataset.bg = bg; return POSTER[id] = cv;
+}
+
 /* ---------- menu: rotating hero showcase drawn into its own small canvas ---------- */
 function showcaseInit() {
   const sc = SHOW.scene = new THREE.Scene(); SHOW.cam = new THREE.PerspectiveCamera(30, 0.8, 0.1, 30);
   sc.add(new THREE.HemisphereLight(lin('#eef4ff'), lin('#7f8794'), 0.8)); const dl = new THREE.DirectionalLight(lin('#fff0d6'), 0.85); dl.position.set(-3, 5, 4); sc.add(dl);
   const ped = new PB().cyl(1.06, 1.14, 0.12, '#3b4650', { y: -0.24, c2: '#56616c' }, 28).cyl(0.84, 0.94, 0.18, '#59636e', { y: -0.09, c2: '#8a949f' }, 28).cyl(0.72, 0.74, 0.04, '#f2c14e', { y: 0.012 }, 28).cyl(0.63, 0.63, 0.04, '#6a7581', { y: 0.02, c2: '#7d8894' }, 28).mesh(GX.mat.vc, false); sc.add(ped);
-  SHOW.glow = halo('#ffffff', 6, 0.5); SHOW.glow.position.set(0, 1.3, -1.6); sc.add(SHOW.glow);
+  SHOW.glow = halo('#ffffff', 4.5, 0.5); SHOW.glow.position.set(0, 1.15, -1.6); sc.add(SHOW.glow);       // (a light behind the hero that is spent before the picture's edge: the picture is laid on a pool of its own ground, and must not show where it ends)
   SHOW.root = new THREE.Group(); sc.add(SHOW.root); sc.background = new THREE.Color('#0d1a20');
 }
 function showcaseSet(key, skin) {
@@ -12713,7 +12827,7 @@ function showcaseRender(dt) {
   r.setViewport(0, 0, cw, ch); r.setScissor(0, 0, cw, ch); r.setScissorTest(true); r.render(SHOW.scene, SHOW.cam); r.setScissorTest(false); r.setViewport(0, 0, V.vw, V.vh);
   const bw = Math.round(cw * pr), bh = Math.round(ch * pr); if (el.width !== bw || el.height !== bh) { el.width = bw; el.height = bh; }
   const c2 = el.getContext('2d'); c2.drawImage(r.domElement, 0, r.domElement.height - bh, bw, bh, 0, 0, bw, bh);
-  if (!SHOW.told) { SHOW.told = true; try { const d = c2.getImageData(1, 1, 1, 1).data; el.parentElement.style.setProperty('--stage', `rgb(${d[0]},${d[1]},${d[2]})`); } catch (e) {} }       // the ground of the picture, as it came out: the page lays the same behind it
+  if (!SHOW.told) { SHOW.told = true; try { const d = c2.getImageData(1, 1, 1, 1).data; el.parentElement.style.setProperty('--stg', d[0] + ',' + d[1] + ',' + d[2]); } catch (e) {} }       // the ground of the picture, as it came out: the page lays the same behind it
 }
 /* ---------- a brawl's own things on the ground ----------
    The two mending runes (a ring on the ground with a green stone turning over it: bright and quick once somebody has stepped on it,
@@ -13042,6 +13156,8 @@ const ICONS = {
   scope: `<circle cx="12" cy="12" r="7.500"/><path d="M12 2v5.500M12 16.500V22M2 12h5.500M16.500 12H22"/><circle ${F} cx="12" cy="12" r="1.700"/>`,
   gong: `<path d="M3 3h18M7.5 3l1.6 3.4M16.5 3l-1.6 3.4"/><circle ${F} cx="12" cy="13.6" r="7.9"/><circle cx="12" cy="13.6" r="3.5" stroke="#0d1b21" stroke-width="1.7"/>`,
   linked: `<path d="M2.6 16.5a9.4 9.4 0 0 1 18.8 0"/><circle ${F} cx="12" cy="13.6" r="2.7"/><circle ${F} cx="6.3" cy="17.3" r="2.1"/><circle ${F} cx="17.7" cy="17.3" r="2.1"/><path d="M2.6 21.4h18.8"/>`,
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 4.2 5.6 4.2 9s-1.4 6.4-4.2 9c-2.8-2.6-4.2-5.6-4.2-9s1.4-6.4 4.2-9z"/>',
+  swords: '<path d="M4 4l11.5 11.5M4 4v3.6M4 4h3.6M12.6 17.4l4.8-4.8M16 16l4 4"/><path d="M20 4L8.5 15.5M20 4v3.6M20 4h-3.6M11.4 17.4l-4.8-4.8M8 16l-4 4"/>',
   lnExp: `<path ${F} d="M12 2.6l7.4 7.6h-4.6v4.6H9.2v-4.6H4.6z"/><path d="M7 18.2h10M9.2 21.6h5.6"/>`,
   lnJungle: `<path ${F} d="M12 2.4l5.6 6.8h-2.8l4.8 6.2H4.4l4.8-6.2H6.4z"/><path d="M12 15.4v6.2"/>`,
   lnMid: `<rect x="3.4" y="3.4" width="17.2" height="17.2" rx="2.6"/><path d="M6.4 17.6L17.6 6.4"/><circle ${F} cx="12" cy="12" r="2.7"/>`,
@@ -13148,15 +13264,32 @@ function skillsHtml(def, lvFn) {
 /* The menu has three views (UI.mview; #menu[data-view] lays each out): 'play', the lobby; 'heroes', choosing a hero and what it
    takes into a match; 'help'. menuView puts one up. The roster in 'heroes' can be narrowed to a class (UI.hfil) and by a word in a
    hero's name or title (UI.hfind): heroShown says whether a hero is among those shown, and heroStep goes to the next or the
-   previous of them (in the lobby: of all of them). NEWS: what the lobby says is new, latest first; newsShow writes it. */
+   previous of them (in the lobby: of all of them). */
 const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
+/* What is new, latest first: NEWS. It is told on a sheet of its own (#news), which is up when the page is opened (not when it was
+   opened by a table's link: that goes straight to the table) and comes back from News in the bar. The first of them is told in
+   full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
+   Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
-  { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
-  { go: 'online', tag: 'New', title: 'Quick match', btn: 'Find a match', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online. Nobody needs a link, and bots take the places left.' },
-  { hero: 'hana', tag: 'Hero', title: 'Hana, the Origami Phantom', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
-  { go: 'brawl', tag: 'New mode', title: 'Brawl', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
+  { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', line: 'A marksman who lays siege from further off than anyone reaches.', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
+  { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1 with whoever is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online. Nobody needs a link, and bots take the places left.' },
+  { hero: 'hana', tag: 'Hero', title: 'Hana, the Origami Phantom', line: 'An assassin of the jungle: paper marks, cranes and a killing leap.', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
+  { go: 'brawl', ic: 'swords', tag: 'Mode', title: 'Brawl', line: 'One lane, five a side, three heroes dealt to choose from.', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
 ];
-function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : n.go ? `<button class="btn" data-go="${n.go}">${esc(n.btn || 'Play ' + n.title)}</button>` : ''}</div>`).join(''); }
+function newsShow() {
+  const f = NEWS[0], rest = NEWS.slice(1), tt = f.title.split(', '), to = n => n.hero ? `data-h="${n.hero}"` : `data-go="${n.go}"`;
+  $('nwTop').innerHTML = `<p class="eyebrow">${esc(f.tag)}</p><h2 id="nwH">${esc(tt[0])}${tt[1] ? `<span>${esc(tt[1])}</span>` : ''}</h2><p class="nwtext">${esc(f.text)}</p><div class="nwacts"><button class="btn go" ${to(f)}>${esc(f.hero ? 'See ' + HEROES[f.hero].name : f.btn || 'Play ' + f.title)}</button><button class="btn quiet" data-nx>Close</button></div>`;
+  $('nwAlso').hidden = !rest.length;
+  $('nwList').innerHTML = rest.map(n => `<button class="nwi" ${to(n)}>${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : `<span class="ii">${icon(n.ic || 'star')}</span>`}<b>${esc(n.title.split(', ')[0])}<em>${esc(n.tag)}</em></b><small>${esc(n.line || n.text)}</small></button>`).join('');
+}
+function newsOpen(auto) {       // auto: put up by the page itself, as it opens (so nothing is waiting to have the keyboard back when it shuts)
+  const el = $('news'), sh = el.querySelector('.nws'), art = $('nwArt'), f = NEWS[0]; newsShow(); UI.newsAuto = !!auto;
+  el.querySelector('.x').innerHTML = icon('x'); sh.classList.remove('noart'); el.hidden = false;       // (up before its picture is made: that is drawn to the size of its place)
+  const cv = f.hero ? heroPoster(f.hero, f.skin || 0, art.clientWidth, art.clientHeight) : null;
+  art.textContent = ''; if (cv) { art.appendChild(cv); art.style.setProperty('--nwbg', cv.dataset.bg); } else sh.classList.add('noart');
+  el.querySelector('.nwmain').scrollTop = 0; sh.focus({ preventScroll: true });
+}
+function newsClose(on) { const el = $('news'); if (el.hidden) return; el.hidden = true; if (!on && !UI.newsAuto) $('btnNews').focus({ preventScroll: true }); }       // on: something else is opening in its place
 function menuView(v) {
   UI.mview = v; const m = $('menu'); m.dataset.view = v; $('tabPlay').setAttribute('aria-pressed', String(v === 'play')); $('tabHeroes').setAttribute('aria-pressed', String(v === 'heroes'));
   $('how').hidden = v !== 'help'; $('btnHow').setAttribute('aria-expanded', String(v === 'help')); m.scrollTop = 0;
@@ -13360,12 +13493,17 @@ function buildMenu() {
   $('heroPrev').addEventListener('click', () => heroStep(-1)); $('heroNext').addEventListener('click', () => heroStep(1));
   showcaseGrip($('show')); scaseBind();
   $('btnLock').addEventListener('click', () => { snd('ui'); menuView('play'); });
-  $('mLoad').addEventListener('click', e => { if (e.target.closest('[data-pick]')) { snd('ui'); menuView('heroes'); } });
-  $('mNews').addEventListener('click', e => { if (e.target.closest('[data-go="brawl"]')) { brawlOpen(); return; } if (e.target.closest('[data-go="online"]')) { netOpen(); return; } const b = e.target.closest('[data-h]'); if (!b) return; heroSet(b.dataset.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; snd('ui'); syncMenu(); menuView('heroes'); });
+  $('mLoad').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; if (b.dataset.pick) UI.hTab = b.dataset.pick; snd('ui'); menuView('heroes'); });       // the lane and the spell lead to where each is chosen
+  $('btnNews').addEventListener('click', () => { snd('ui'); newsOpen(false); });
+  $('news').addEventListener('click', e => {       // a press beside the sheet, on its cross or on Close shuts it; anything else in it leads to what it is about
+    const b = e.target.closest('[data-h], [data-go], [data-nx]'); if (!b) return; const D = b.dataset; newsClose(!!(D.h || D.go));
+    if (D.go === 'brawl') brawlOpen(); else if (D.go === 'online') netOpen();
+    else { snd('ui'); if (D.h) { heroSet(D.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; syncMenu(); menuView('heroes'); } }
+  });
   $('hcFil').innerHTML = HERO_CLASSES.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="false">${c}</button>`).join('');
   $('hcFil').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.hfil = b.dataset.c; snd('ui'); syncMenu(); });
   $('hcFind').addEventListener('input', e => { UI.hfind = e.target.value.trim().toLowerCase(); syncMenu(); });
-  newsShow(); menuView(UI.mview);
+  menuView(UI.mview);
   syncMenu();
 }
 /* The five places of a side, as the menu and the table offer them (in the order of POS_KEYS). where: the ground it is played on;
@@ -13409,12 +13547,13 @@ function syncMenu() {
   const sk = UI.skins[UI.hero] | 0;
   showcaseSet(UI.hero, sk); $('mTurn').classList.toggle('on', !UI.turned);
   { let n = 0; document.querySelectorAll('.hc').forEach(b => { const on = heroShown(b.dataset.h); b.hidden = !on; if (on) n++; }); $('hcNone').hidden = n > 0; document.querySelectorAll('#hcFil .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === UI.hfil))); }       // the roster, as narrowed
-  $('mName').innerHTML = `<h2>${d.name}</h2><p>${esc(d.title)}</p>`; $('mMe').innerHTML = UI.nick ? `Playing as <b>${esc(UI.nick)}</b>` : '';
+  $('mMe').innerHTML = UI.nick ? `Playing as <b>${esc(UI.nick)}</b>` : '';
   $('skins').innerHTML = SKINS[UI.hero].map((s, i) => { const L = heroLook(UI.hero, i); return `<button class="chip${s.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="${i === sk}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span>${esc(s.name)}${s.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
   const ri = roleIx(UI.hero), ro = d.roles && d.roles[ri];       // a hero with two roles: which to play is chosen here, and decides the lane and the build
   $('dhead').innerHTML = `<h3>${d.name}</h3><p class="ttl">${esc(d.title)}</p>` + (ro ? `<div class="roles" role="group" aria-label="Role to play ${d.name} in"><span>Play as</span>${d.roles.map((r, i) => `<button class="chip plain" data-r="${i}" aria-pressed="${i === ri}">${r.as || r.cls}</button>`).join('')}</div><p><b>${ro.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p><p class="does">${esc(ro.does)}</p>`
     : `<p><b>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p>`);
-  $('mLoad').innerHTML = `<div class="mlwho"><img src="${portrait(UI.hero, sk)}" alt=""><div><b>${d.name}</b><span>${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}, ${LANES[laneOf(UI.hero)].name}</span></div></div><dl><dt>Battle spell</dt><dd>${SPELLS[UI.spell].name}</dd><dt>Skin</dt><dd>${esc(SKINS[UI.hero][sk].name)}</dd></dl><button class="btn" data-pick>Change pick</button>`;
+  { const nm = $('mName'), h = `<p class="ey">${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls} · ${LANES[laneOf(UI.hero)].name}</p><h2 style="--n:${Math.max(4, d.name.length)}">${d.name}</h2><p class="ttl">${esc(sk ? SKINS[UI.hero][sk].name : d.title)}${SKINS[UI.hero][sk].epic ? '<em>Epic</em>' : ''}</p>`; if (nm._h !== h) { nm._h = h; nm.classList.toggle('in', nm._k !== UI.hero); nm._k = UI.hero; nm.innerHTML = h; } }       // the lobby's head: class and lane, the name as large as its column lets it be (--n: how many letters), and its title, or the name of the look it wears if that is not its own. in: another hero has come (the name comes in from the side)
+  { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('mLoad').innerHTML = `<div class="mld"><button class="mlc" data-pick="ln"><span class="ii">${icon(L.ic, L.c)}</span><span><small>Lane</small><b>${L.name}</b></span></button><button class="mlc" data-pick="sp"><span class="ii">${icon(S.ic, S.c)}</span><span><small>Battle spell</small><b>${S.name}</b></span></button></div><button class="mchg" data-pick>Change hero</button>`; }
   { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('hTabLn').innerHTML = icon(L.ic, L.c); $('hTabSp').innerHTML = icon(S.ic, S.c); $('hTabLn').parentNode.setAttribute('aria-label', 'Lane: ' + L.name); $('hTabSp').parentNode.setAttribute('aria-label', 'Battle spell: ' + S.name); }       // (the tabs say what is chosen)
   $('hRates').innerHTML = R4.map((n, i) => `<div class="rate"><span>${n}</span><i style="--v:${d.rate[i]}"></i></div>`).join('');
   scaseSync();       // the Heroes view: the hero in the glade, its looks, moves and skills
@@ -13435,7 +13574,7 @@ function enterPlay() {       // the screen side of starting any kind of match
   const me = G.player; V.team = me.team; V.me = me; V.aim = null; V.cam.x = me.x; V.cam.y = me.y; V.peek = null; if (GX.ok) worldSide(me.team === RED);       // a player on the red team sees their own side in the allies' colour
   UI.state = 'play'; UI.paused = false; UI.ended = false; UI.last = {}; UI.banners = []; UI.bannerT = 0; UI.hints = {}; UI.sk = null; UI.q = null; UI.aimKey = -1; UI.keys = {}; UI.mouseAtk = false; UI.nav = null; UI.prio = null; UI.tap2 = null;
   $('menu').hidden = true; $('end').hidden = true; $('hud').hidden = false; $('feed').innerHTML = ''; $('announce').innerHTML = '';
-  for (const id of ['shop', 'board', 'pause', 'prac', 'recap']) $(id).hidden = true;
+  for (const id of ['shop', 'board', 'pause', 'prac', 'recap', 'news']) $(id).hidden = true;
   endReplay(); recReset(); UI.pan = null; $('btnLastRecap').hidden = true; UI.lastRep = null;
   $('vig').className = ''; $('btnPrac').hidden = !G.practice; $('pracInfo').hidden = !G.practice;
   buildHud(); viewResize($('cv')); mmInit($('mm')); fitTop();
@@ -13948,6 +14087,7 @@ function layoutApp() {
   if (on) { st.position = 'fixed'; st.left = st.top = '0'; st.width = H0 + 'px'; st.height = W0 + 'px'; st.transformOrigin = '0 0'; st.transform = LAND.flip ? `translate(0,${H0}px) rotate(-90deg)` : `translate(${W0}px,0) rotate(90deg)`; }
   else st.position = st.left = st.top = st.width = st.height = st.transformOrigin = st.transform = '';
   st.setProperty('--vw', LAND.w / 100 + 'px'); st.setProperty('--vh', LAND.h / 100 + 'px');
+  const mk = Math.min(1.6, LAND.w / 1500, LAND.h / 800); st.setProperty('--mk', (mk > 1.05 ? mk : 1).toFixed(3)); app.classList.toggle('xl', mk > 1.05);       // a screen larger than a laptop's: the lobby is made that much larger (see .xl)
   const c = app.classList; c.toggle('land', on); c.toggle('flip', on && LAND.flip); c.toggle('ts', HAS_TOUCH); c.toggle('ph', isPhone()); if ($('btnFlip')) $('btnFlip').hidden = !on; c.toggle('w940', LAND.w <= 940); c.toggle('w820', LAND.w <= 820); c.toggle('w720', LAND.w <= 720); c.toggle('h460', LAND.h <= 460); c.toggle('h680', LAND.h <= 680); c.toggle('h340', LAND.h <= 340); c.toggle('port', LAND.h > LAND.w);
 }
 function lpt(cx, cy, out) { if (!LAND.on) { out.x = cx; out.y = cy; } else if (LAND.flip) { out.x = LAND.H0 - cy; out.y = cx; } else { out.x = cy; out.y = LAND.W0 - cx; } return out; }      // screen point -> game frame
@@ -14119,7 +14259,7 @@ function bindInput() {
   // keyboard
   window.addEventListener('keydown', e => {
     if (UI.state === 'watch') { watchKey(e, e.key.length === 1 ? e.key.toLowerCase() : e.key); return; }
-    if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('reps').hidden) { closeModal('reps'); return; } if (!$('duel').hidden) { $('duel').hidden = true; return; } if (!$('brawl').hidden) { $('brawl').hidden = true; return; } } if (SCV.on && !document.querySelector('.modal:not([hidden])')) scaseKey(e); return; }       // (the Heroes view: the glade has the keys while no sheet is over it)
+    if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('news').hidden) { newsClose(); return; } if (!$('reps').hidden) { closeModal('reps'); return; } if (!$('duel').hidden) { $('duel').hidden = true; return; } if (!$('brawl').hidden) { $('brawl').hidden = true; return; } } if (SCV.on && !document.querySelector('.modal:not([hidden])')) scaseKey(e); return; }       // (the Heroes view: the glade has the keys while no sheet is over it)
     if (UI.state !== 'play') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (e.target && e.target.tagName === 'INPUT') return;       // (typing a line to the others)
     if (k === 'Enter' && chatOn() && !UI.ended && !RP.on && !e.repeat) { e.preventDefault(); chatType(e.shiftKey ? 1 : 0); return; }       // Enter: a line to the team (with Shift: to everyone)
@@ -14372,7 +14512,7 @@ function watchEnter(me) {       // the screen side of starting to watch: me is t
   UI.w = { mode: me ? 'hero' : 'auto', focus: me, x: V.cam.x, y: V.cam.y, speed: me ? 1 : UI.w && WATCH_SPEEDS.includes(UI.w.speed) ? UI.w.speed : 1, pickT: 0, heldT: 0, hold: 0, diffs: null };
   endReplay(); const cl = $('app').classList; cl.add('watch'); cl.toggle('pb', !!me); cl.remove('seek');
   $('menu').hidden = true; $('end').hidden = true; $('hud').hidden = false; $('feed').innerHTML = ''; $('announce').innerHTML = ''; $('hint').hidden = true; $('vig').className = '';
-  for (const id of ['shop', 'board', 'pause', 'prac', 'recap', 'reps']) $(id).hidden = true;
+  for (const id of ['shop', 'board', 'pause', 'prac', 'recap', 'reps', 'news']) $(id).hidden = true;
   for (const id of ['btnAuto', 'btnSpeed', 'wCalls', 'wInfo']) $(id).hidden = false; $('pbBar').hidden = !me; $('pbWait').hidden = true;
   $('btnPause').innerHTML = icon('pause'); document.querySelectorAll('.x').forEach(b => b.innerHTML = icon('x'));
   $('btnAuto').innerHTML = icon('eye') + '<span>Auto</span>'; $('stItems').innerHTML = '<div class="slot"></div>'.repeat(6);
@@ -14770,7 +14910,7 @@ function boot() {
   let ok = false; try { ok = viewInit($('cv')); } catch (e) { ok = false; if (window.console) console.error(e); }
   $('loading').hidden = true;
   if (!ok) { $('nogl').hidden = false; return; }
-  viewResize($('cv')); buildMenu(); bindInput(); bindPractice(); bindPlayback(); bindWd(); bindNet(); repsOpen(); startDemo(); $('menu').hidden = false;
+  viewResize($('cv')); buildMenu(); bindInput(); bindPractice(); bindPlayback(); bindWd(); bindNet(); repsOpen(); startDemo(); $('menu').hidden = false; if (!netHash()) newsOpen(true);       // what is new, over the lobby
   UI.lastT = performance.now(); requestAnimationFrame(frame);
   setTimeout(netFromLink, 200);       // (opened by a table's invite link: straight to that table)
 }

@@ -933,12 +933,38 @@ function makePortraits() {
 }
 function portrait(key, skin) { return PORT[key + (skin | 0)] || PORT[key + 0] || ''; }
 
+/* ---------- a picture of a hero, for the news sheet ----------
+   The hero as it stands, close and from a little below, lit from the front and edged with its own colour from behind, on the dark
+   of its own colour: drawn once, to the size of the place it is shown in (w by h, in the page's own measure), in a corner of the
+   game's own picture (which the next frame draws over) and copied out of it, as the pedestal is. Kept for the next time it is
+   asked for. bg (on the canvas, as data): the colour of its ground as it came out, for the page to lay behind it. */
+const POSTER = {};
+function heroPoster(key, skin, w, h) {
+  skin |= 0; if (!GX.ok || !HEROES[key] || !(w >= 8) || !(h >= 8)) return null;
+  const r = GX.r, pr = r.getPixelRatio(), cw = Math.min(Math.round(w), V.vw), ch = Math.min(Math.round(h), V.vh), id = key + skin + ':' + cw + 'x' + ch + '@' + pr;
+  if (POSTER[id]) return POSTER[id];
+  const sc = new THREE.Scene(), a = cw / ch, cam = new THREE.PerspectiveCamera(24, a, 0.1, 40), L = heroLook(key, skin), v = heroInstance(key, skin), gc = L.glow || L.trim;
+  sc.add(new THREE.HemisphereLight(lin('#eef4ff'), lin('#6c7482'), 0.74)); const dl = new THREE.DirectionalLight(lin('#fff0d6'), 0.95); dl.position.set(-3.5, 4.5, 5); sc.add(dl);
+  const rim = new THREE.DirectionalLight(lin(gc), 0.7); rim.position.set(4.5, 2.5, -4); sc.add(rim);
+  for (let i = 0; i < 40; i++) animHero(v, { moving: false, speed: 2, atk: -1, cast: 0, busy: true }, i * 0.03, 0.03);
+  v.o.rotation.y = -0.5; sc.add(v.o); sc.background = new THREE.Color(shade(L.body, -0.7));
+  const glow = halo(gc, 8, 0.5); glow.position.set(0.3, 1.5 + v.hover, -2); sc.add(glow);
+  const span = a < 0.95 ? 2.2 : a < 1.5 ? 1.7 : 1.15, top = 2.3 + v.hover, cy = top - span / 2, d = span / (2 * Math.tan(12 * Math.PI / 180));       // a tall place has most of the figure, a wide one its head and shoulders
+  cam.position.set(0.5, cy - 0.25, d); cam.lookAt(0.02, cy, 0); cam.updateProjectionMatrix();
+  r.setViewport(0, 0, cw, ch); r.setScissor(0, 0, cw, ch); r.setScissorTest(true); r.render(sc, cam); r.setScissorTest(false); r.setViewport(0, 0, V.vw, V.vh);
+  const bw = Math.round(cw * pr), bh = Math.round(ch * pr), cv = document.createElement('canvas'); cv.width = bw; cv.height = bh;
+  const g = cv.getContext('2d'); g.drawImage(r.domElement, 0, r.domElement.height - bh, bw, bh, 0, 0, bw, bh);
+  sc.remove(v.o); v.mat.dispose();
+  let bg = '#10202a'; try { const p = g.getImageData(1, 1, 1, 1).data; bg = `rgb(${p[0]},${p[1]},${p[2]})`; } catch (e) { /* the page's own dark stands behind it */ }
+  cv.dataset.bg = bg; return POSTER[id] = cv;
+}
+
 /* ---------- menu: rotating hero showcase drawn into its own small canvas ---------- */
 function showcaseInit() {
   const sc = SHOW.scene = new THREE.Scene(); SHOW.cam = new THREE.PerspectiveCamera(30, 0.8, 0.1, 30);
   sc.add(new THREE.HemisphereLight(lin('#eef4ff'), lin('#7f8794'), 0.8)); const dl = new THREE.DirectionalLight(lin('#fff0d6'), 0.85); dl.position.set(-3, 5, 4); sc.add(dl);
   const ped = new PB().cyl(1.06, 1.14, 0.12, '#3b4650', { y: -0.24, c2: '#56616c' }, 28).cyl(0.84, 0.94, 0.18, '#59636e', { y: -0.09, c2: '#8a949f' }, 28).cyl(0.72, 0.74, 0.04, '#f2c14e', { y: 0.012 }, 28).cyl(0.63, 0.63, 0.04, '#6a7581', { y: 0.02, c2: '#7d8894' }, 28).mesh(GX.mat.vc, false); sc.add(ped);
-  SHOW.glow = halo('#ffffff', 6, 0.5); SHOW.glow.position.set(0, 1.3, -1.6); sc.add(SHOW.glow);
+  SHOW.glow = halo('#ffffff', 4.5, 0.5); SHOW.glow.position.set(0, 1.15, -1.6); sc.add(SHOW.glow);       // (a light behind the hero that is spent before the picture's edge: the picture is laid on a pool of its own ground, and must not show where it ends)
   SHOW.root = new THREE.Group(); sc.add(SHOW.root); sc.background = new THREE.Color('#0d1a20');
 }
 function showcaseSet(key, skin) {
@@ -967,7 +993,7 @@ function showcaseRender(dt) {
   r.setViewport(0, 0, cw, ch); r.setScissor(0, 0, cw, ch); r.setScissorTest(true); r.render(SHOW.scene, SHOW.cam); r.setScissorTest(false); r.setViewport(0, 0, V.vw, V.vh);
   const bw = Math.round(cw * pr), bh = Math.round(ch * pr); if (el.width !== bw || el.height !== bh) { el.width = bw; el.height = bh; }
   const c2 = el.getContext('2d'); c2.drawImage(r.domElement, 0, r.domElement.height - bh, bw, bh, 0, 0, bw, bh);
-  if (!SHOW.told) { SHOW.told = true; try { const d = c2.getImageData(1, 1, 1, 1).data; el.parentElement.style.setProperty('--stage', `rgb(${d[0]},${d[1]},${d[2]})`); } catch (e) {} }       // the ground of the picture, as it came out: the page lays the same behind it
+  if (!SHOW.told) { SHOW.told = true; try { const d = c2.getImageData(1, 1, 1, 1).data; el.parentElement.style.setProperty('--stg', d[0] + ',' + d[1] + ',' + d[2]); } catch (e) {} }       // the ground of the picture, as it came out: the page lays the same behind it
 }
 /* ---------- a brawl's own things on the ground ----------
    The two mending runes (a ring on the ground with a green stone turning over it: bright and quick once somebody has stepped on it,
