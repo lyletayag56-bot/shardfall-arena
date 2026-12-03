@@ -238,11 +238,12 @@ function skillsHtml(def, lvFn) {
    previous of them (in the lobby: of all of them). NEWS: what the lobby says is new, latest first; newsShow writes it. */
 const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
 const NEWS = [
+  { go: 'online', tag: 'New', title: 'Quick match', btn: 'Find a match', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online. Nobody needs a link, and bots take the places left.' },
   { hero: 'hana', tag: 'New hero', title: 'Hana, the Origami Phantom', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
   { go: 'brawl', tag: 'New mode', title: 'Brawl', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
   { hero: 'odile', skin: 3, tag: 'New epic skin', title: 'Nightbloom Duelist', text: 'Odile in the plum and orchid of the night orchard, with a crescent blade. Where her other looks break glass, this one sheds petals.' },
 ];
-function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : n.go ? `<button class="btn" data-go="${n.go}">Play ${esc(n.title)}</button>` : ''}</div>`).join(''); }
+function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : n.go ? `<button class="btn" data-go="${n.go}">${esc(n.btn || 'Play ' + n.title)}</button>` : ''}</div>`).join(''); }
 function menuView(v) {
   UI.mview = v; const m = $('menu'); m.dataset.view = v; $('tabPlay').setAttribute('aria-pressed', String(v === 'play')); $('tabHeroes').setAttribute('aria-pressed', String(v === 'heroes'));
   $('how').hidden = v !== 'help'; $('btnHow').setAttribute('aria-expanded', String(v === 'help')); m.scrollTop = 0;
@@ -409,7 +410,7 @@ function buildMenu() {
   showcaseGrip($('show')); scaseBind();
   $('btnLock').addEventListener('click', () => { snd('ui'); menuView('play'); });
   $('mLoad').addEventListener('click', e => { if (e.target.closest('[data-pick]')) { snd('ui'); menuView('heroes'); } });
-  $('mNews').addEventListener('click', e => { if (e.target.closest('[data-go="brawl"]')) { brawlOpen(); return; } const b = e.target.closest('[data-h]'); if (!b) return; heroSet(b.dataset.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; snd('ui'); syncMenu(); menuView('heroes'); });
+  $('mNews').addEventListener('click', e => { if (e.target.closest('[data-go="brawl"]')) { brawlOpen(); return; } if (e.target.closest('[data-go="online"]')) { netOpen(); return; } const b = e.target.closest('[data-h]'); if (!b) return; heroSet(b.dataset.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; snd('ui'); syncMenu(); menuView('heroes'); });
   $('hcFil').innerHTML = HERO_CLASSES.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="false">${c}</button>`).join('');
   $('hcFil').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.hfil = b.dataset.c; snd('ui'); syncMenu(); });
   $('hcFind').addEventListener('input', e => { UI.hfind = e.target.value.trim().toLowerCase(); syncMenu(); });

@@ -450,6 +450,12 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .mplog { margin: 0; padding: 8px 10px; background: var(--ink); border: 1px solid var(--line); font: 11.5px/1.45 ui-monospace, Menlo, Consolas, monospace; color: var(--mute); white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
 .mptables { display: grid; gap: 6px; } .mpt { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--panel2); border: 1px solid var(--line); }
 .mpt > div { flex: 1; min-width: 0; display: grid; gap: 1px; } .mpt b { font-size: 15px; } .mpt span { color: var(--mute); font-size: 13px; }
+.mpq { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--panel2); border: 1px solid var(--gold); } .mpq > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.mpq b { font: 600 20px/1.1 var(--f-display); letter-spacing: .05em; text-transform: uppercase; } .mpq span { color: var(--mute); font-size: 13px; } .mpq em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--text); }
+.mpq i { flex: none; width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--gold); border-radius: 50%; animation: mpqturn 1s linear infinite; } @keyframes mpqturn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mpq i { animation: none; } }
+#mp .mpqs + .meta { margin-top: 8px; } .mpqs .btn { flex: 1 1 120px; display: grid; gap: 1px; justify-items: center; } .mpqs .btn small { font: 600 11.5px/1.2 var(--f-ui); letter-spacing: .04em; text-transform: none; opacity: .8; }
+.mpcount { display: flex; align-items: baseline; gap: 3px; padding: 2px 12px; border: 1px solid var(--gold); background: #2b2a1a; } .mpcount b { font: 600 26px/1.1 var(--f-display); color: var(--gold); min-width: 1.3em; text-align: right; font-variant-numeric: tabular-nums; } .mpcount span { color: var(--mute); font-size: 13px; }
 .mphead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; } .mphead > div:first-child { display: grid; gap: 2px; min-width: 0; }
 .mphead b { font: 600 22px/1.1 var(--f-display); letter-spacing: .05em; text-transform: uppercase; } .mphead span { color: var(--mute); font-size: 13px; }
 .mpteams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -819,6 +825,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
       <aside class="mside">
         <div class="mpan mload"><h2>Your pick</h2><div id="mLoad"></div></div>
         <div class="mpan mmore"><h2>More ways to play</h2>
+          <button class="btn" id="btnOnline">Quick match</button><p class="meta">Queue for a 5v5, a Brawl or a 1v1 with whoever is online. No link needed.</p>
           <button class="btn" id="btnBrawl">Brawl</button><p class="meta">One lane, five a side. You are dealt three heroes and take one.</p>
           <button class="btn" id="btnPractice">Practice</button><p class="meta">The map to yourself, with dummies that cannot die and tools to set your level and gold.</p>
         </div>
@@ -12473,11 +12480,12 @@ function skillsHtml(def, lvFn) {
    previous of them (in the lobby: of all of them). NEWS: what the lobby says is new, latest first; newsShow writes it. */
 const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
 const NEWS = [
+  { go: 'online', tag: 'New', title: 'Quick match', btn: 'Find a match', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online. Nobody needs a link, and bots take the places left.' },
   { hero: 'hana', tag: 'New hero', title: 'Hana, the Origami Phantom', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
   { go: 'brawl', tag: 'New mode', title: 'Brawl', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
   { hero: 'odile', skin: 3, tag: 'New epic skin', title: 'Nightbloom Duelist', text: 'Odile in the plum and orchid of the night orchard, with a crescent blade. Where her other looks break glass, this one sheds petals.' },
 ];
-function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : n.go ? `<button class="btn" data-go="${n.go}">Play ${esc(n.title)}</button>` : ''}</div>`).join(''); }
+function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : n.go ? `<button class="btn" data-go="${n.go}">${esc(n.btn || 'Play ' + n.title)}</button>` : ''}</div>`).join(''); }
 function menuView(v) {
   UI.mview = v; const m = $('menu'); m.dataset.view = v; $('tabPlay').setAttribute('aria-pressed', String(v === 'play')); $('tabHeroes').setAttribute('aria-pressed', String(v === 'heroes'));
   $('how').hidden = v !== 'help'; $('btnHow').setAttribute('aria-expanded', String(v === 'help')); m.scrollTop = 0;
@@ -12644,7 +12652,7 @@ function buildMenu() {
   showcaseGrip($('show')); scaseBind();
   $('btnLock').addEventListener('click', () => { snd('ui'); menuView('play'); });
   $('mLoad').addEventListener('click', e => { if (e.target.closest('[data-pick]')) { snd('ui'); menuView('heroes'); } });
-  $('mNews').addEventListener('click', e => { if (e.target.closest('[data-go="brawl"]')) { brawlOpen(); return; } const b = e.target.closest('[data-h]'); if (!b) return; heroSet(b.dataset.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; snd('ui'); syncMenu(); menuView('heroes'); });
+  $('mNews').addEventListener('click', e => { if (e.target.closest('[data-go="brawl"]')) { brawlOpen(); return; } if (e.target.closest('[data-go="online"]')) { netOpen(); return; } const b = e.target.closest('[data-h]'); if (!b) return; heroSet(b.dataset.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; snd('ui'); syncMenu(); menuView('heroes'); });
   $('hcFil').innerHTML = HERO_CLASSES.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="false">${c}</button>`).join('');
   $('hcFil').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.hfil = b.dataset.c; snd('ui'); syncMenu(); });
   $('hcFind').addEventListener('input', e => { UI.hfind = e.target.value.trim().toLowerCase(); syncMenu(); });
@@ -14419,16 +14427,37 @@ function linkAsk(name) { const R = LK.rooms.get(name); if (R && !R.left) lkAsk(R
    What the others say is never trusted, only read: names are stripped to letters and digits, heroes and levels are looked up, and a
    frame that cannot be read is no frame.
 
+   A quick match is a table nobody had to send a link for. A page that asks for one says so in the room (L.q: the kind of match,
+   L.qt: since when), and so everyone who waits for the same kind sees everyone else. Whoever has waited longest calls the match:
+   at once when there are enough for every seat (ten; two for a 1v1), and otherwise, in a 5v5 or a Brawl, when it has waited
+   NET_Q_FILL and at least one other is there, the empty places going to bots. Calling it is hosting a table and naming in the
+   room those it is for (L.qg): each of them sits down at it, on the side its place in that list gives it. Nothing else is new
+   about such a table except that it starts itself: NET_Q_PICK seconds after it was opened (the host says how many are left,
+   T.ql), or NET_Q_QUICK after everyone there has said they are ready; a hero two players of a side both chose goes to whoever
+   sat down first; and whoever finds itself alone at it when it should start goes back to waiting. When its match is over the
+   table is left. Should whoever has waited longest not call the match when it is time (its page asleep in a pocket, say), the
+   next in line does, NET_Q_NEXT later for each place down the line; a table that does not start when it should is left for
+   the queue again, and a table once left this way or by hand is not sat down at a second time (qNo). (NET.q: waiting, for what and since when · qm: the table this page is at was called this way · qg: those it
+   was called for, at the host · qe: when it starts, by the host's clock · ql: seconds left, as the host says · qQ: those
+   waiting for the same as this page · qc: how many others wait for each kind · qCall: a table this page has been called to.)
+
    NET.ok: 0 not asked yet, 1 connected, -1 this view cannot connect. chan: the table (null: not at one). P: the pages at the table,
    as read. hs: this page hosts. go: what the host started. M: the match in progress, as the turn exchange holds it (ncNew).
    ============================================================ */
-const NETV = 14;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
+const NETV = 15;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
 const NET_AWAY = 6000;        // ms the page of a seat may be missing from the table during a match before the seat counts as gone (connections are refreshed now and then, and that is no leaving)
 const NET_GO_MS = 15000;      // ms the host keeps saying how a match started
 const NET_BYTES = 3900;       // the most a page may keep in a room is 4 KiB
+const NET_Q_FILL = 30000;     // ms whoever has waited longest for a quick match waits for every seat to be taken, before the match is called with those who are there
+const NET_Q_SETTLE = 2500;    // ms a page waits before it may call a match (until then it may not have heard of everyone who waits)
+const NET_Q_PICK = 20, NET_Q_QUICK = 3;       // seconds a quick match's table stands before the match starts · and once everyone at it is ready
+const NET_Q_NEXT = 4000;      // ms after a match should have been called that the next in line calls it instead, and so on down the line
+const NET_Q_LATE = 15000;     // ms past the time a quick match's table should have started that those at it wait before they leave it for the queue again
+const NET_Q_CAP = { team: 10, brawl: 10, duel: 2 };
 const NET = { ok: 0, busy: false, room: null, chan: null, named: false, code: null, me: null, nick: '', team: 0, ready: false, pt: 0, hs: 0, ht: 0, cfg: { md: 'team', df: [1, 1] },
   go: null, goT: 0, lastN: 0, quitN: 0, P: [], host: null, hostT: 0, tables: [], here: 0, since: 0, M: null, seats: null, abs: [], prev: new Map(), pubT: 0, note: '', off: [], sig: '', lsig: '',
-  waitShown: false, offT: 0, warned: false, timer: 0, say: null, look: true, web: false, want: null, down: false, dnT: 0, pingT: 0, via: null, last: null, fdSum: 0, fdN: 0, fdRelay: 0, mch: null, moff: null, mprev: null, min: null, mT: 0, mSayT: 0, tsig: '', tT: 0 };
+  waitShown: false, offT: 0, warned: false, timer: 0, say: null, look: true, web: false, want: null, down: false, dnT: 0, pingT: 0, via: null, last: null, fdSum: 0, fdN: 0, fdRelay: 0, mch: null, moff: null, mprev: null, min: null, mT: 0, mSayT: 0, tsig: '', tT: 0,
+  q: null, qm: false, qg: null, qe: 0, ql: -1, qAt: 0, qQ: [], qc: { team: 0, brawl: 0, duel: 0 }, qCall: null, qWas: null, qNo: '' };
 const NET_SITE = typeof SITE_URL === 'string' && /^https:\/\//.test(SITE_URL) ? SITE_URL : '';       // where the page lives on the open web, if it does (said to those whom Claude's room does not take)
 const netNick = s => (typeof s === 'string' ? s : '').replace(/[^\p{L}\p{N} _.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 const netCode = () => { const A = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 5; i++) s += A[(Math.random() * A.length) | 0]; return s; };
@@ -14454,26 +14483,91 @@ function netConnect() {
   }, () => { NET.busy = false; NET.ok = -1; NET.want = null; netRender(true); });
 }
 function netLost() {       // this view has been cut off for good (until the page is opened again)
-  if (NET.ok === -1) return; NET.ok = -1;
+  if (NET.ok === -1) return; NET.ok = -1; NET.q = null; NET.qCall = null;
   if (NET.M) netStop('The connection was lost, and the match goes on without this device.', 2); else { netOff(true); netRender(true); }
 }
 function netLobbySay() {       // what everyone with the page open sees of this one: only while the sheet is open or a table is held
   if (!NET.room || NET.ok !== 1) return; const on = NET.chan || !$('mp').hidden;
-  const L = on ? { v: NETV, sim: SIM_NAME, nm: NET.nick, tb: NET.code || '', sh: NET.chan && !NET.named ? 1 : 0, hs: NET.chan && NET.hs ? 1 : 0, md: NET.cfg.md, st: NET.M ? 1 : 0 } : null, sig = JSON.stringify(L);
+  const L = on ? { v: NETV, sim: SIM_NAME, nm: NET.nick, tb: NET.code || '', sh: NET.chan && !NET.named ? 1 : 0, hs: NET.chan && NET.hs ? 1 : 0, md: NET.cfg.md, st: NET.M ? 1 : 0 } : null;
+  if (L && NET.q && !NET.chan) { L.q = NET.q.md; L.qt = NET.q.t; }       // waiting for a quick match
+  if (L && NET.chan && NET.qm) { L.qm = 1; if (NET.hs && !NET.M && NET.qg) L.qg = NET.qg; }       // at a quick match's table (the host: and whom it is for)
+  const sig = JSON.stringify(L);
   if (sig === NET.lsig) return; NET.lsig = sig; netPut(NET.room, { L });
 }
 function netLobbyPeers(peers) {
-  let here = 0, share = false; const T = new Map();
+  let here = 0, share = false, call = null; const T = new Map(), Q = [], qc = { team: 0, brawl: 0, duel: 0 }, code = /^[a-z0-9]{3,8}$/;
+  for (const p of peers) if (p && p.sameTab) NET.me = p.peer;
+  const alone = NET.qm && NET.hs && NET.chan && !NET.M && !NET.busy && NET.P.filter(p => p.ok).length <= 1;       // (this page has called a match and nobody has come yet)
   for (const p of peers) {
-    if (!p || p.kind === 'agent') continue; here++; if (p.sameTab) NET.me = p.peer;
-    const L = p.presence && p.presence.L; if (!L || typeof L !== 'object' || typeof L.tb !== 'string' || !/^[a-z0-9]{3,8}$/.test(L.tb)) continue;
+    if (!p || p.kind === 'agent') continue; here++;
+    const L = p.presence && p.presence.L; if (!L || typeof L !== 'object') continue;
+    if (L.v === NETV && L.sim === SIM_NAME && typeof p.peer === 'string' && p.peer.length <= 80 && !p.sameTab) {
+      if (qc[L.q] >= 0 && typeof L.qt === 'number' && L.qt > 0) { qc[L.q]++; if (NET.q && L.q === NET.q.md) Q.push({ peer: p.peer, t: L.qt, me: false }); }
+      if ((NET.q || (alone && p.peer < NET.me)) && L.hs === 1 && L.st !== 1 && L.qm === 1 && typeof L.tb === 'string' && code.test(L.tb) && L.tb !== NET.qNo && (!NET.q || netMd(L.md) === NET.q.md) && Array.isArray(L.qg) && L.qg.length <= 10 && L.qg.includes(NET.me) && (!call || p.peer < call.by))
+        call = { by: p.peer, code: L.tb, md: netMd(L.md), ix: L.qg.indexOf(NET.me) };       // called to a match (by two at once: the lower name's)
+    }
+    if (typeof L.tb !== 'string' || !code.test(L.tb)) continue;
     if (L.tb === NET.code && L.sh === 1 && !p.sameTab) share = true;
-    let t = T.get(L.tb); if (!t) T.set(L.tb, t = { code: L.tb, n: 0, host: '', md: 'team', st: 0, ok: true }); t.n++; if (L.st === 1) t.st = 1;
+    let t = T.get(L.tb); if (!t) T.set(L.tb, t = { code: L.tb, n: 0, host: '', md: 'team', st: 0, ok: true, qm: false }); t.n++; if (L.st === 1) t.st = 1; if (L.qm === 1) t.qm = true;
     if (L.hs === 1) { t.host = netNick(L.nm) || 'Someone'; t.md = netMd(L.md); t.ok = L.v === NETV && L.sim === SIM_NAME; }
   }
-  NET.here = here; NET.tables = [...T.values()].filter(t => t.host).sort((a, b) => a.code < b.code ? -1 : 1);
+  NET.here = here; NET.tables = [...T.values()].filter(t => t.host && !t.qm).sort((a, b) => a.code < b.code ? -1 : 1);       // (a quick match's table is for those it was called for: it is not on the list)
+  NET.qQ = Q; NET.qc = qc; NET.qCall = call;
   if (share && NET.chan && NET.named && !NET.M && !NET.busy) netShareNow();       // someone at this table cannot use a room of its own: the whole table moves to the lobby
+  netQueueStep();
   if (!NET.chan) netRender();
+}
+/* ---------------- a quick match ---------------- */
+function netQueue(md) {       // this page waits for a match of this kind (null: no longer)
+  if (md && (NET.ok !== 1 || NET.chan || NET.busy || NET.M)) return;
+  NET.q = md ? { md: netMd(md), t: Date.now(), at: performance.now() } : null; NET.qCall = null; NET.qWas = null; NET.note = '';
+  netLobbySay(); netRender(true);
+}
+function netQueueStep() {       // a table this page has been called to is sat down at; and whoever has waited longest calls the match, when there is one to call
+  const q = NET.q, now = performance.now(), c = NET.qCall;
+  if (NET.ok !== 1 || NET.busy || NET.M || !NET.me) return;
+  if (c && (q || (NET.qm && NET.hs && NET.chan && NET.P.filter(p => p.ok).length <= 1))) {
+    NET.qCall = null; const was = q || NET.qWas; if (NET.chan) netOff();       // (a table of its own that nobody came to is given up for the one it has been called to)
+    netQueueSit(c.code, false, c.md, c.ix, null, was); return;
+  }
+  if (!q || NET.chan || now - q.at < NET_Q_SETTLE) return;
+  const Q = NET.qQ.concat([{ peer: NET.me, t: q.t, me: true }]).sort((a, b) => a.t - b.t || (a.peer < b.peer ? -1 : 1)), cap = NET_Q_CAP[q.md], full = Q.length >= cap, place = Q.findIndex(x => x.me);
+  if (!full) q.full = 0; else if (!q.full) q.full = now;       // (since when there have been enough for every seat)
+  if (Q.length < 2 || (!full && q.md === 'duel')) return;
+  if (now < (full ? q.full : q.at + NET_Q_FILL) + place * NET_Q_NEXT) return;       // (the first in line calls it when it is time; the others only if those before them have not)
+  const g = Q.slice(0, cap); if (place >= cap) g[cap - 1] = Q[place];       // (those who have waited longest, and whoever calls it among them)
+  netQueueSit(netCode(), true, q.md, g.findIndex(x => x.me), g.map(x => x.peer), q);
+}
+async function netQueueSit(code, host, md, ix, group, was) {
+  NET.q = null; NET.qm = true; NET.qg = group; NET.qWas = was; NET.team = ix % 2 ? 1 : 0; NET.ql = NET_Q_PICK; NET.qAt = performance.now(); NET.qe = NET.qAt + NET_Q_PICK * 1000;
+  if (!host) NET.cfg = { md: netMd(md), df: [1, 1] };
+  await netSit(code, host, md);
+  if (!NET.chan) { NET.qm = false; NET.qg = null; if (NET.ok === 1 && !NET.q) netQueueBack(''); return; }       // (the table could not be had: waiting goes on)
+  if (host) { NET.cfg = { md: NET.cfg.md, df: [1, 1] }; netSay(); }
+  NET.note = ''; snd('horn'); netRender(true);
+}
+function netQueueBack(note) {       // from a table that came to nothing, back to waiting (since when it waited is kept)
+  const was = NET.qWas, md = was ? was.md : NET.cfg.md; if (NET.chan) { NET.qNo = NET.code || ''; netOff(); } NET.qm = false; NET.qg = null;
+  NET.q = { md: netMd(md), t: was ? was.t : Date.now(), at: was ? was.at : performance.now() }; NET.qWas = null; NET.qCall = null; NET.note = note || '';
+  netLobbySay(); netRender(true);
+}
+function netQueueHero() {       // at a quick match's table: this page's hero has been taken on its side by someone who sat down first, and another is taken
+  netMine(); const { S } = netSeats(), me = NET.P.find(p => p.me); if (!me || !me.clash) return;       // (its own row as it stands now, not as the room last sent it back)
+  const tk = {}; for (const p of S[NET.team]) if (!p.me) tk[p.h] = 1;
+  const pool = (NET.cfg.md === 'brawl' ? brawlHand().offer : HERO_KEYS).filter(k => !tk[k]), same = pool.filter(k => HEROES[k].cls === HEROES[UI.hero].cls), from = same.length ? same : pool;
+  if (!from.length) return;       // (a brawl's three all taken: the host deals another when the match starts)
+  const was = HEROES[UI.hero].name; heroSet(from[(Math.random() * from.length) | 0]); NET.note = `${was} was taken on your side first, so you have ${HEROES[UI.hero].name}. Pick another if you like.`;
+  syncMenu(); netSay(); netRender(true);
+}
+function netQueueTable(now) {       // once a second at a quick match's table: the host counts down and starts the match
+  if (!NET.hs) { if (now - NET.qAt > NET_Q_PICK * 1000 + NET_Q_LATE) netQueueBack('That match did not start. Looking again…'); return; }       // (the host is there and does not start it)
+  const { S } = netSeats(), all = S[0].concat(S[1]), want = NET.qg ? NET.qg.length : 0;
+  if (all.length >= 2 && all.every(p => p.rd) && (all.length >= want || now - NET.qAt > 6000) && NET.qe - now > NET_Q_QUICK * 1000) NET.qe = now + NET_Q_QUICK * 1000;
+  const left = Math.max(0, Math.ceil((NET.qe - now) / 1000)); if (left !== NET.ql) { NET.ql = left; netSay(); netRender(); }
+  if (left > 0) return;
+  if (all.length < 2) { netQueueBack('The others did not come to the match. Looking again…'); return; }
+  if (NET.P.some(p => p.st)) return;       // (cannot be at a table that has had no match; if it is, the start waits for it)
+  netHostStart(true);
 }
 function netTick() {       // once a second: what depends on time passing
   const now = performance.now();
@@ -14483,8 +14577,10 @@ function netTick() {       // once a second: what depends on time passing
   }
   if (NET.chan && !NET.M && !NET.hs && !NET.busy && now - NET.hostT > 3000) {       // the host has gone: the first of those left takes the table over
     const ok = NET.P.filter(p => p.ok);
-    if (ok.some(p => p.me) && !ok.some(p => p.hs)) { const first = ok.reduce((a, b) => a.peer < b.peer ? a : b); if (first.me) { NET.hs = 1; NET.ht = Date.now(); NET.go = null; netSay(); netLobbySay(); netRender(true); } }
+    if (ok.some(p => p.me) && !ok.some(p => p.hs)) { const first = ok.reduce((a, b) => a.peer < b.peer ? a : b); if (first.me) { NET.hs = 1; NET.ht = Date.now(); NET.go = null; if (NET.qm) { NET.qg = null; NET.qe = now + Math.max(NET.ql, 5) * 1000; } netSay(); netLobbySay(); netRender(true); } }       // (a quick match's table: the count goes on from where the host that left had it)
   }
+  if (NET.qm && NET.chan && !NET.M && !NET.busy) netQueueTable(now);
+  if (NET.q) { netQueueStep(); netRender(); }       // (waiting: whether it is time to call the match, and how long it has been)
 }
 /* ---------------- a table ---------------- */
 /* On the open web a table has a link of its own (the page's address and '#t-' and the table's code): whoever opens it sits down at
@@ -14500,7 +14596,7 @@ function netFromLink() {
 function netShare(room) { return { shared: true, presence: p => room.presence(p), peers: () => room.peers(), onPeers: (f, e) => room.onPeers(f, e), connected: () => room.connected(), leave: () => room.presence({ T: null }) }; }
 function netListen(ch) { try { NET.off.push(ch.onPeers(c => netTablePeers(c && c.peers || []), () => { if (NET.chan === ch && !ch.shared) netTableLost(); })); } catch (e) { /* the lobby says so, if it is that */ } }
 async function netSit(code, host, md) {
-  if (NET.chan || NET.busy || NET.ok !== 1) return; NET.busy = true; NET.note = ''; netRender(true);
+  if (NET.chan || NET.busy || NET.ok !== 1) return; NET.busy = true; NET.note = ''; NET.q = null; NET.qCall = null; netRender(true);       // (whoever sits down at a table no longer waits for a quick match)
   let ch = null, err = '';
   if (typeof NET.room.join === 'function') for (let k = 0; k < 2 && !ch; k++) {       // (a join that fails for now is tried once more; one that is not allowed, never)
     try { ch = await NET.room.join('t-' + code); } catch (e) { ch = null; err = e && e.code || 'upstream_error'; if (err !== 'upstream_error' && err !== 'limit_reached') break; if (k === 0) await new Promise(r => setTimeout(r, 700)); }
@@ -14511,7 +14607,7 @@ async function netSit(code, host, md) {
   NET.named = !!ch; if (!ch) ch = netShare(NET.room);
   NET.chan = ch; NET.code = code; NET.hs = host ? 1 : 0; NET.ht = host ? Date.now() : 0; NET.ready = false; NET.pt = Date.now(); NET.prev = new Map(); NET.P = []; NET.go = null; NET.lastN = NET.seen && NET.seen.code === code ? NET.seen.n : 0; NET.quitN = 0; NET.M = null; NET.host = host ? NET.me : null; NET.hostT = performance.now();       // (a table come back to: the matches already seen there are not begun again)
   if (host) NET.cfg = { md: netMd(md), df: [1, DIFFS[UI.diff] ? UI.diff : 1] };
-  netListen(ch); netSay(); netLobbySay(); netHashSet(code); netRender(true);
+  netListen(ch); netSay(); netLobbySay(); netHashSet(NET.qm ? '' : code); netRender(true);       // (a quick match's table has no link to send)
 }
 function netShareNow() {
   const ch = NET.chan; for (const f of NET.off.splice(0)) try { f(); } catch (e) { /* gone already */ }
@@ -14529,6 +14625,7 @@ function netSay() {       // this page's place at the table, and during a match 
   if (!NET.chan) return; const h = UI.hero, M = NET.M, now = performance.now(); if (!M) netMine();
   const T = { v: NETV, sim: SIM_NAME, c: NET.code, nm: NET.nick, tm: NET.team, h, k: UI.skins[h] | 0, sp: UI.spell, r: roleIx(h), ps: POS_KEYS.indexOf(laneOf(h)), rd: NET.ready ? 1 : 0, pt: NET.pt, st: M ? 1 : 0, ln: NET.lastN };
   if (NET.web) T.dl = NET.dlSaid = netLines();
+  if (NET.qm) { T.qm = 1; if (NET.hs && !M) T.ql = NET.ql; }
   if (NET.hs) { T.hs = 1; T.ht = NET.ht; T.cfg = NET.cfg; if (NET.go && now - NET.goT < NET_GO_MS) T.go = NET.go; }
   if (M) {
     const m = ncOut(M); let apart = !!NET.mch;       // apart: the turn exchange is said in the match's own room, and need not be said at the table
@@ -14584,7 +14681,9 @@ function netTablePeers(peers) {
   if (host && !host.me && NET.hs) { NET.hs = 0; NET.go = null; netSay(); netLobbySay(); }       // two hosts: the earlier keeps the table
   NET.host = host ? host.peer : NET.hs ? NET.me : null;
   if (host && !host.me) { const c = host.T.cfg, df = c && Array.isArray(c.df) ? c.df : []; if (c && typeof c === 'object') { const md = netMd(c.md); if (md !== NET.cfg.md) { NET.cfg = { md, df: NET.cfg.df }; netLobbySay(); } NET.cfg = { md, df: [DIFFS[df[0]] ? df[0] : 1, DIFFS[df[1]] ? df[1] : 1] }; } }
+  if (NET.qm && host && !host.me && host.T.ql >= 0 && host.T.ql <= NET_Q_PICK) NET.ql = host.T.ql | 0;
   const go = host && host.T.go; if (go && typeof go === 'object' && (go.n | 0) > NET.lastN && !NET.M) netGo(go);
+  if (NET.qm && !NET.M) netQueueHero();
   const M = NET.M;
   if (M) { for (let s = 0; s < M.seats; s++) { if (s === M.me) continue; const p = P.find(q => q.peer === NET.seats[s]); if (p && NET.prev.get(p.peer) !== p.raw) { NET.prev.set(p.peer, p.raw); if (p.T.m) ncIn(M, s, p.T.m, now); if (p.T.ch) chatIn(s, p.T.ch); } } }
   else netRender();
@@ -14616,11 +14715,18 @@ function netQuick(all) {
   for (const p of all) { if (p.me) { if (netLines() < all.length - 1) return false; continue; } const v = linkInfo(p.peer); if (!v.open || !(v.rtt > 0 && v.rtt <= 110) || (p.T.dl | 0) < all.length - 1) return false; }
   return true;
 }
-function netHostStart() {
-  if (!NET.hs || NET.M || netCanStart()) return; const { S } = netSeats(), seats = [];
-  for (const p of S[0].concat(S[1])) seats.push([p.peer, p.tm, p.h, Math.min(Math.max(p.k, 0), SKINS[p.h].length - 1), p.sp || HEROES[p.h].spell, p.r, p.nm, p.ps]);
+function netHostStart(quick) {       // quick: a quick match's table starts itself, ready or not; the sides are evened out and a hero taken twice on a side is dealt anew
+  if (!NET.hs || NET.M || (quick ? !NET.qm : netCanStart())) return; const { S } = netSeats(), seats = [];
+  if (quick) for (let t = 0; t < 2; t++) while (S[t].length - S[1 - t].length >= 2) { const p = S[t].pop(); p.tm = 1 - t; S[1 - t].push(p); }
+  for (const side of S) {
+    const tk = {};
+    for (const p of side) {
+      let h = p.h; if (tk[h]) { const pool = HERO_KEYS.filter(k => !tk[k]), same = pool.filter(k => HEROES[k].cls === HEROES[h].cls), from = same.length ? same : pool; h = from[(Math.random() * from.length) | 0]; }
+      tk[h] = 1; seats.push(h === p.h ? [p.peer, p.tm, h, Math.min(Math.max(p.k, 0), SKINS[h].length - 1), p.sp || HEROES[h].spell, p.r, p.nm, p.ps] : [p.peer, p.tm, h, 0, p.sp || HEROES[h].spell, 0, p.nm, p.ps]);
+    }
+  }
   let n = NET.lastN; for (const p of NET.P) if (p.ln > n) n = p.ln;       // (a number no page at the table has seen: whoever hosts)
-  const go = NET.go = { n: n + 1, seed: ((Math.random() * 2147483646) | 0) + 1, md: NET.cfg.md, df: NET.cfg.df.slice(), ts: netQuick(S[0].concat(S[1])) ? 1 : 2, seats }; NET.goT = performance.now();
+  const go = NET.go = { n: n + 1, seed: ((Math.random() * 2147483646) | 0) + 1, md: NET.cfg.md, df: NET.cfg.df.slice(), ts: netQuick(S[0].concat(S[1])) ? 1 : 2, seats }; if (NET.qm) go.qm = 1; NET.goT = performance.now();
   setTimeout(() => { if (NET.go === go) { NET.go = null; if (NET.chan && !NET.M) netSay(); } }, NET_GO_MS + 200);
   netSay(); netGo(go);
 }
@@ -14645,13 +14751,13 @@ function netGo(go) {
   const mine = humans.filter(h => h.team === humans[me].team).length, foes = humans.length - mine;
   netMatchLeave(); NET.seats = peers; NET.M = ncNew(n, humans.length, me, performance.now(), go.ts === 1 ? 1 : 2); netMatchRoom(n);       // (ts 1: a match of quick turns, the host having found everyone joined by direct lines)
   if (NET.web) { const M = NET.M; let ms = 0, all = peers.length > 1; for (const q of peers) if (q !== NET.me) { const v = linkInfo(q); if (!v.direct) all = false; if (v.ms > ms) ms = v.ms; } if (all && ms > 0) M.D = Math.min(NC_D0 * M.k, Math.max(NC_DMIN, Math.ceil((ms / 2 + 25) / M.turn) + 1)); }       // (with a direct line to everyone, how short the road is, is known already: no need to begin a turn further ahead than it takes)
-  NET.abs = humans.map(() => 0); NET.prev = new Map(); NET.ready = false; NET.quitN = 0; NET.note = ''; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; NET.via = null; NP.fill(null); NET.waitShown = false; NET.offT = 0; NET.say = { duel, brawl, df, n: humans.length, foes };
+  NET.abs = humans.map(() => 0); NET.prev = new Map(); NET.ready = false; NET.quitN = 0; NET.note = ''; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; NET.via = null; NP.fill(null); NET.waitShown = false; NET.offT = 0; NET.say = { duel, brawl, df, n: humans.length, foes, qm: go.qm === 1 };
   UI.mode = 'net'; $('mp').hidden = true; enterPlay();
-  banner(duel ? '1v1 · Mid lane' : brawl ? 'Brawl' : foes ? 'Friends against friends' : 'Playing together', duel ? (foes ? 'Against ' + humans[1 - me].name : 'Break their turrets, then the crystal') : `${LANES[G.player.pos].name} · ${humans.length} ${humans.length === 1 ? 'player' : 'players'} · bots fill the other places`, '#f2c14e');
-  hint((G.player.team === RED ? 'Your side starts at the top right this time: your own team is still the blue one on your screen. ' : '') + (duel ? 'One lane, two turrets and the crystal. ' : brawl ? 'Brawl: buy before you step out of the circle. The base shuts behind you, and the shop opens again each time you fall. ' : mine > 1 ? 'Your friends are on your side. ' : '') + 'Your hero answers the stick at once. Skills and attacks land a moment after the press, on every screen at the same time: that is what keeps everyone in the same match.', 11);
+  banner(duel ? '1v1 · Mid lane' : brawl ? 'Brawl' : go.qm === 1 ? 'Quick match' : foes ? 'Friends against friends' : 'Playing together', duel ? (foes ? 'Against ' + humans[1 - me].name : 'Break their turrets, then the crystal') : `${LANES[G.player.pos].name} · ${humans.length} ${humans.length === 1 ? 'player' : 'players'} · bots fill the other places`, '#f2c14e');
+  hint((G.player.team === RED ? 'Your side starts at the top right this time: your own team is still the blue one on your screen. ' : '') + (duel ? 'One lane, two turrets and the crystal. ' : brawl ? 'Brawl: buy before you step out of the circle. The base shuts behind you, and the shop opens again each time you fall. ' : mine > 1 && go.qm !== 1 ? 'Your friends are on your side. ' : '') + 'Your hero answers the stick at once. Skills and attacks land a moment after the press, on every screen at the same time: that is what keeps everyone in the same match.', 11);
   snd('horn'); chatReset(); netSay(); netLobbySay();
 }
-function netEndSay() { const s = NET.M && NET.say; return !s ? '' : s.duel ? (s.foes ? '1v1 against a friend' : '1v1') : `${s.n} ${s.n === 1 ? 'player' : 'players'}, ${wdSay(s.df)}`; }
+function netEndSay() { const s = NET.M && NET.say; return !s ? '' : s.duel ? (s.foes ? (s.qm ? '1v1 quick match' : '1v1 against a friend') : '1v1') : `${s.n} ${s.n === 1 ? 'player' : 'players'}, ${wdSay(s.df)}`; }
 /* Where this player's own hero is about to be.
    In a networked match what a player does is done some turns later, on every machine at once, and a hero that only starts to walk a
    third of a second after the stick is pushed feels like wading. So this player's own hero is not drawn where the match has it now
@@ -14771,20 +14877,21 @@ function netPending(i) {
 }
 /* the match is over for this page (it ended, was left, or cannot go on): back to the menu, with the table open if it is still held */
 function netStop(msg, gone) {
-  const M = NET.M; NET.M = null; netFdKeep(); netMatchLeave(gone === 2); $('netWait').hidden = true; NET.waitShown = false; $('netPing').hidden = true; UI.last.np = ''; chatReset(); if (M && !G.over) NET.quitN = M.n; NET.ready = false; NET.note = msg || '';
+  const M = NET.M; NET.M = null; netFdKeep(); netMatchLeave(gone === 2); $('netWait').hidden = true; NET.waitShown = false; $('netPing').hidden = true; UI.last.np = ''; chatReset(); if (M && !G.over) NET.quitN = M.n; NET.ready = false; NET.note = msg || ''; const qm = NET.qm;
+  if (qm && !gone) gone = 1;       // (a quick match's table is done with when its match is)
   if (gone) netOff(gone === 2); else netSay();       // (2: the table's room has ended by itself, there is nothing left to say in it)
   netLobbySay(); if (UI.state === 'play') toMenu();
-  if (msg || (NET.ok === 1 && NET.chan)) { $('mp').hidden = false; document.querySelectorAll('#mp .x').forEach(b => b.innerHTML = icon('x')); netRender(true); netLobbySay(); }
+  if (msg || (NET.ok === 1 && (NET.chan || qm))) { $('mp').hidden = false; document.querySelectorAll('#mp .x').forEach(b => b.innerHTML = icon('x')); netRender(true); netLobbySay(); }
 }
 function netLeaveMatch() { const M = NET.M; if (!M) return; if (!G.over) NET.quitN = M.n; NET.M = null; netFdKeep(); netMatchLeave(); $('netWait').hidden = true; NET.waitShown = false; $('netPing').hidden = true; UI.last.np = ''; chatReset(); NET.ready = false; netSay(); netLobbySay(); }       // (what it says from here on: that it has left that match)
 function netOff(dead) {
   netMatchLeave(dead); for (const f of NET.off.splice(0)) try { f(); } catch (e) { /* gone already */ }
-  const ch = NET.chan; NET.chan = null; NET.code = null; NET.P = []; NET.hs = 0; NET.go = null; NET.ready = false; NET.host = null; NET.M = null; NET.quitN = 0; netHashSet('');
+  const ch = NET.chan; NET.chan = null; NET.code = null; NET.P = []; NET.hs = 0; NET.go = null; NET.ready = false; NET.host = null; NET.M = null; NET.quitN = 0; NET.qm = false; NET.qg = null; NET.ql = -1; netHashSet('');
   if (ch && !(dead && !ch.shared)) try { netPut(ch, { T: null }); if (!ch.shared) { const p = ch.leave(); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* gone already */ }
 }
-function netAway() { if (NET.chan && !NET.M) { netOff(); NET.note = ''; netLobbySay(); } if (!NET.M) $('mp').hidden = true; }       // something else is started on this page: its seat at a table is given up
-function netLeaveTable() { if (NET.M) netLeaveMatch(); netOff(); NET.note = ''; netLobbySay(); netRender(true); }
-function netClose() { if (NET.chan && !NET.M) netOff(); NET.note = ''; $('mp').hidden = true; netLobbySay(); }
+function netAway() { if (NET.q) { NET.q = null; netLobbySay(); } if (NET.chan && !NET.M) { netOff(); NET.note = ''; netLobbySay(); } if (!NET.M) $('mp').hidden = true; }       // something else is started on this page: its seat at a table is given up
+function netLeaveTable() { if (NET.M) netLeaveMatch(); if (NET.qm) NET.qNo = NET.code || ''; netOff(); NET.note = ''; netLobbySay(); netRender(true); }
+function netClose() { NET.q = null; NET.qCall = null; if (NET.chan && !NET.M) netOff(); NET.note = ''; $('mp').hidden = true; netLobbySay(); }
 function netOpen(quiet) {
   if (!quiet) { auInit(); snd('ui'); } if (!NET.nick) NET.nick = netNick(UI.nick) || 'Player ' + (10 + ((Math.random() * 90) | 0));
   $('duel').hidden = true; $('mp').hidden = false; document.querySelectorAll('#mp .x').forEach(b => b.innerHTML = icon('x'));
@@ -14805,48 +14912,57 @@ function netRender(force) {
   else if (!NET.chan) {
     const T = NET.tables, oth = NET.here - 1;
     const down = NET.down ? `<p class="mpnote">The connection has dropped. Trying to get it back…</p>` : '';
-    h = `<div class="mpme"><label for="mpNick">Your name</label><input id="mpNick" maxlength="14" value="${esc(NET.nick)}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>` + note + netFdNote(site) + down
+    const q = NET.q, qn = q ? NET.qQ.length : 0, me = `<div class="mpme"><label for="mpNick">Your name</label><input id="mpNick" maxlength="14" value="${esc(NET.nick)}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></div>`;
+    if (q) h = me + note + down       // waiting for a quick match: nothing else is offered meanwhile
+      + `<div class="mpq"><i></i><div><b>Looking for players…</b><span>${NET_MD[q.md]} · <em data-live>${fmtTime(Math.max(0, (performance.now() - q.at) / 1000))}</em> · ${qn === 0 ? 'nobody else is waiting yet' : qn === 1 ? 'one other player is waiting' : qn + ' other players are waiting'}</span></div><button class="btn" data-unq>Cancel</button></div>`
+      + `<div class="mpyou"><img src="${portrait(UI.hero, UI.skins[UI.hero] | 0)}" alt=""><div><b>${esc(HEROES[UI.hero].name)}</b><span>${q.md === 'brawl' ? 'In a Brawl you take one of the three heroes you are dealt, once the match is found' : 'Your hero, as chosen on the menu. You can still change it once the match is found'}</span></div></div>`
+      + `<p class="meta">${q.md === 'duel' ? 'The match begins as soon as one other player is looking for a 1v1.' : 'With ten players waiting the match begins at once. With fewer, it begins after half a minute with those who are here, shared out over both sides, and bots take the places left.'} Keep this sheet open: closing it stops the search.</p>`;
+    else h = me + note + netFdNote(site) + down
+      + `<div><p class="eyebrow">Quick match</p><div class="row mpqs">${['team', 'brawl', 'duel'].map(k => `<button class="btn${k === 'team' ? ' go' : ''}" data-q="${k}">${k === 'team' ? '5v5' : k === 'brawl' ? 'Brawl' : '1v1'}<small>${NET.qc[k] ? NET.qc[k] + ' waiting' : 'find a match'}</small></button>`).join('')}</div><p class="meta">Play with whoever is online: pick a kind of match and wait for the others. Nobody needs a link. A 5v5 or a Brawl that is not full after half a minute begins with those who are there, and bots take the places left.</p></div>`
       + `<div><p class="eyebrow">Tables open now</p><div class="mptables">${T.length ? T.map(t => `<div class="mpt"><div><b>${esc(t.host)}’s table</b><span>${NET_MD[t.md]} · ${t.n} ${t.n === 1 ? 'player' : 'players'}${t.st ? ' · playing now' : ''}${t.ok ? '' : ' · another version of the page'}</span></div><button class="btn sm go" data-join="${t.code}"${t.ok ? '' : ' disabled'}>Join</button></div>`).join('') : `<p class="meta">${NET.look ? 'Looking for open tables…' : `None yet. Host one, and it shows here for everyone who has this page open and has pressed Friends (${oth <= 0 ? 'nobody else has the page open right now' : oth === 1 ? 'one other person has the page open right now' : oth + ' other people have the page open right now'}).`}</p>`}</div></div>`
       + (NET.web && T.some(t => !t.ok) ? `<p class="mpnote">A table here is on another copy of the page than yours: one of the two is older. <button class="btn sm" data-fresh>Get the newest page</button></p>` : '')
       + `<div class="row"><button class="btn go" data-host="team">Host a 5v5</button><button class="btn" data-host="duel">Host a 1v1</button><button class="btn" data-host="brawl">Host a Brawl</button></div>`
       + `<p class="meta">In a 5v5 each player picks a side: all on one side is your team against bots, on both sides is friends against friends, and bots fill whatever places are left. A 1v1 is two players on the middle lane. ${NET.web ? 'Anyone who opens this page and presses Friends sees the open tables. To bring your friends straight to yours, send them the invite link you get at the table.' : 'Your friends need this page shared with them by name and to be signed in; a public link is not enough.' + (site ? ' On the open page nobody needs to sign in, and the players’ devices connect straight to each other where their networks allow, which makes for the least delay: ' + site + '.' : '')}</p>`
       + (NET.web ? `<div class="mpdir"><button class="chip plain" data-direct aria-pressed="${UI.direct !== false}">Direct lines: ${UI.direct !== false ? 'on' : 'off'}</button><span class="meta">Players at one table connect their devices straight to each other where they can, which is what makes a match quick. It lets those devices see each other’s network address. Off: everything goes through the relay, slower.</span></div>` : '');
   } else {
-    const { S, out } = netSeats(), host = NET.P.find(p => p.peer === NET.host), duel = NET.cfg.md === 'duel', brawl = NET.cfg.md === 'brawl', why = netCanStart(), hs = !!NET.hs;
-    const lv = t => hs ? `<div class="mplv" role="group" aria-label="${t ? 'Red' : 'Blue'} bots">${DIFFS.map((d, i) => `<button class="chip plain" data-df="${t}" data-d="${i}" aria-pressed="${NET.cfg.df[t] === i}">${d.name}</button>`).join('')}</div>` : `<small>${DIFFS[NET.cfg.df[t]].name}</small>`;
+    const { S, out } = netSeats(), host = NET.P.find(p => p.peer === NET.host), duel = NET.cfg.md === 'duel', brawl = NET.cfg.md === 'brawl', why = netCanStart(), hs = !!NET.hs, qm = NET.qm, ql = Math.max(0, NET.ql | 0);
+    const lv = t => hs && !qm ? `<div class="mplv" role="group" aria-label="${t ? 'Red' : 'Blue'} bots">${DIFFS.map((d, i) => `<button class="chip plain" data-df="${t}" data-d="${i}" aria-pressed="${NET.cfg.df[t] === i}">${d.name}</button>`).join('')}</div>` : `<small>${DIFFS[NET.cfg.df[t]].name}</small>`;
     const via = p => { if (!NET.web || p.me) return ''; const v = linkInfo(p.peer), ms = v.ms > 0 ? ' ' + Math.max(10, Math.round(v.ms / 10) * 10) + ' ms' : ''; return v.direct ? ' · direct' + ms : ' · relay' + (ms ? ' ~' + ms.trim() : ''); };
-    const seat = p => `<div class="mps${p.me ? ' me' : ''}${p.rd ? ' rd' : ''}${p.clash ? ' bad' : ''}"><img src="${portrait(p.h, Math.min(Math.max(p.k, 0), SKINS[p.h].length - 1))}" alt=""><div><b>${esc(netName(p))}${p.peer === NET.host ? '<em>Host</em>' : ''}</b><span>${esc(HEROES[p.h].name)}${HEROES[p.h].roles ? ' · ' + (q => q.as || q.cls)(HEROES[p.h].roles[Math.min(Math.max(p.r, 0), HEROES[p.h].roles.length - 1)]) : ''}${!duel && POS_KEYS[p.ps] ? ' · ' + LANES[POS_KEYS[p.ps]].name : ''}${p.clash ? ' · taken on this side' : ''}${via(p)}</span></div><i>${p.st ? 'Playing' : p.rd && p.peer !== NET.host ? 'Ready' : ''}</i></div>`;
+    const seat = p => `<div class="mps${p.me ? ' me' : ''}${p.rd ? ' rd' : ''}${p.clash ? ' bad' : ''}"><img src="${portrait(p.h, Math.min(Math.max(p.k, 0), SKINS[p.h].length - 1))}" alt=""><div><b>${esc(netName(p))}${p.peer === NET.host ? '<em>Host</em>' : ''}</b><span>${esc(HEROES[p.h].name)}${HEROES[p.h].roles ? ' · ' + (q => q.as || q.cls)(HEROES[p.h].roles[Math.min(Math.max(p.r, 0), HEROES[p.h].roles.length - 1)]) : ''}${!duel && POS_KEYS[p.ps] ? ' · ' + LANES[POS_KEYS[p.ps]].name : ''}${p.clash ? ' · taken on this side' : ''}${via(p)}</span></div><i>${p.st ? 'Playing' : p.rd && (qm || p.peer !== NET.host) ? 'Ready' : ''}</i></div>`;
     const bots = t => duel ? (S[t].length ? '' : S[1 - t].length ? `<div class="mps bot"><div><b>A bot</b><span>plays this side</span></div>${lv(t)}</div>` : `<div class="mps bot"><div><b>Empty</b></div></div>`) : `<div class="mps bot"><div><b>${5 - S[t].length} ${5 - S[t].length === 1 ? 'bot' : 'bots'}</b></div>${S[t].length < 5 ? lv(t) : ''}</div>`;
     const twice = t => {       // two of a side in one lane: which lanes nobody takes then (as the match will have it)
       if (duel) return ''; const got = S[t].map(p => POS_KEYS[p.ps]).filter(Boolean), left = POS_KEYS.filter(k => !got.includes(k)), dup = POS_KEYS.filter(k => got.filter(g => g === k).length > 1); if (!dup.length) return '';
       const none = []; while (left.length > 5 - S[t].length) none.push(left.splice(left.indexOf(POS_SPARE.find(q => left.includes(q))), 1)[0]);
       return `<p class="meta mpdup">${dup.map(k => LANES[k].name).join(' and ')} taken more than once${none.length ? ': nobody takes the ' + none.map(k => LANES[k].name).join(' or the ') : ''}.</p>`; };
     const side = (t, nm) => `<div class="mptm ${t ? 'e' : 'a'}"><h3>${nm}</h3>${S[t].map(seat).join('')}${bots(t)}${twice(t)}</div>`;
-    h = `<div class="mphead"><div><b>${host ? esc(host.me ? 'Your table' : host.nm + '’s table') : 'Table'}</b><span>${NET_MD[NET.cfg.md]} · ${NET.web ? 'send your friends the link below' : 'your friends find it under Friends'}</span></div>${hs ? `<div class="chips" role="group" aria-label="Kind of match">${['team', 'duel', 'brawl'].map(k => `<button class="chip plain" data-md="${k}" aria-pressed="${NET.cfg.md === k}">${k === 'team' ? '5v5' : k === 'brawl' ? 'Brawl' : '1v1'}</button>`).join('')}</div>` : ''}</div>` + note + netFdNote(site) + (NET.down ? `<p class="mpnote">The connection has dropped. Trying to get it back…</p>` : '')
-      + (NET.web ? `<div class="mplink"><span>Invite link</span><code id="mpLink">${esc(netLink(NET.code))}</code><button class="btn sm" data-copy>${NET.copied ? 'Copied' : 'Copy'}</button>${typeof navigator.share === 'function' ? '<button class="btn sm" data-share>Share</button>' : ''}</div>` : '')
+    h = `<div class="mphead"><div><b>${qm ? 'Match found' : host ? esc(host.me ? 'Your table' : host.nm + '’s table') : 'Table'}</b><span>${NET_MD[NET.cfg.md]} · ${qm ? 'pick your hero' : NET.web ? 'send your friends the link below' : 'your friends find it under Friends'}</span></div>${qm ? `<div class="mpcount" role="timer" aria-label="Seconds until the match starts"><b data-live>${ql}</b><span>s</span></div>` : hs ? `<div class="chips" role="group" aria-label="Kind of match">${['team', 'duel', 'brawl'].map(k => `<button class="chip plain" data-md="${k}" aria-pressed="${NET.cfg.md === k}">${k === 'team' ? '5v5' : k === 'brawl' ? 'Brawl' : '1v1'}</button>`).join('')}</div>` : ''}</div>` + note + netFdNote(site) + (NET.down ? `<p class="mpnote">The connection has dropped. Trying to get it back…</p>` : '')
+      + (NET.web && !qm ? `<div class="mplink"><span>Invite link</span><code id="mpLink">${esc(netLink(NET.code))}</code><button class="btn sm" data-copy>${NET.copied ? 'Copied' : 'Copy'}</button>${typeof navigator.share === 'function' ? '<button class="btn sm" data-share>Share</button>' : ''}</div>` : '')
       + `<div class="mpteams">${side(0, 'Blue')}${side(1, 'Red')}</div>`
       + (out.length ? `<p class="meta">Not seated: ${out.map(p => esc(netName(p)) + (p.ok ? '' : ' (another version of the page)')).join(', ')}. ${duel ? 'A 1v1 has one seat a side.' : 'A side has five seats.'}</p>` : '')
       + (NET.web && NET.P.some(p => !p.ok) ? `<p class="mpnote">Not everyone here has the same copy of the page, and only the same copies can play together. Whoever has the older one should get the newest. <button class="btn sm" data-fresh>Get the newest page</button></p>` : '')
-      + `<div class="row mpgo"><div class="chips" role="group" aria-label="Your side">${[0, 1].map(t => `<button class="chip plain ${t ? 'e' : 'a'}" data-tm="${t}" aria-pressed="${NET.team === t}">${t ? 'Red' : 'Blue'}</button>`).join('')}</div>${hs ? `<button class="btn go" data-start${why ? ' disabled' : ''}>Start the match</button>` : `<button class="btn${NET.ready ? ' on' : ' go'}" data-ready aria-pressed="${NET.ready}">${NET.ready ? 'Ready ✓' : 'I am ready'}</button>`}<span class="meta" role="status">${esc(hs ? (why || (NET.P.length > 1 ? 'Everyone is ready.' : 'Start alone against bots, or wait for your friends.')) : why ? (host ? host.nm : 'The host') + ' starts the match when everyone is ready. ' + why : 'Everyone is ready: ' + (host ? host.nm : 'the host') + ' can start the match.')}</span></div>`
+      + (qm ? `<div class="row mpgo"><button class="btn${NET.ready ? ' on' : ' go'}" data-ready aria-pressed="${NET.ready}">${NET.ready ? 'Ready ✓' : 'I am ready'}</button><span class="meta" role="status">You are on the ${NET.team ? 'red' : 'blue'} side. The match starts when the count runs out, or sooner once everyone is ready.</span></div>` : '')
+      + (qm ? '' : `<div class="row mpgo"><div class="chips" role="group" aria-label="Your side">${[0, 1].map(t => `<button class="chip plain ${t ? 'e' : 'a'}" data-tm="${t}" aria-pressed="${NET.team === t}">${t ? 'Red' : 'Blue'}</button>`).join('')}</div>${hs ? `<button class="btn go" data-start${why ? ' disabled' : ''}>Start the match</button>` : `<button class="btn${NET.ready ? ' on' : ' go'}" data-ready aria-pressed="${NET.ready}">${NET.ready ? 'Ready ✓' : 'I am ready'}</button>`}<span class="meta" role="status">${esc(hs ? (why || (NET.P.length > 1 ? 'Everyone is ready.' : 'Start alone against bots, or wait for your friends.')) : why ? (host ? host.nm : 'The host') + ' starts the match when everyone is ready. ' + why : 'Everyone is ready: ' + (host ? host.nm : 'the host') + ' can start the match.')}</span></div>`)
       + `<div class="mpmine"><p class="eyebrow">${brawl ? 'Your three heroes' : 'Your hero'}</p>${brawl ? `<p class="meta mpbw">Dealt at random: take one of the three.<button class="chip plain" data-reroll${brawlHand().rolls > 0 ? '' : ' disabled'}>${brawlHand().rolls > 0 ? 'Reroll all three' : 'No reroll left'}</button></p>` : ''}<div class="pheroes mph">${(brawl ? brawlHand().offer : HERO_KEYS).map(k => `<button data-hero="${k}" aria-pressed="${k === UI.hero}"${S[NET.team].some(p => !p.me && p.h === k) ? ' class="tk"' : ''}><img src="${portrait(k, UI.skins[k] | 0)}" alt="">${esc(HEROES[k].name)}</button>`).join('')}</div>`
       + (HEROES[UI.hero].roles ? `<div class="roles" role="group" aria-label="Role to play ${HEROES[UI.hero].name} in"><span>Play as</span>${HEROES[UI.hero].roles.map((r, i) => `<button class="chip plain" data-role="${i}" aria-pressed="${i === roleIx(UI.hero)}">${r.as || r.cls}</button>`).join('')}</div>` : '')
       + (duel || brawl ? '' : `<div class="chips lanes mpln" role="group" aria-label="The lane you take">${POS_KEYS.map(k => `<button class="chip${k === laneOwn(UI.hero) ? ' own' : ''}" data-lane="${k}" aria-pressed="${k === laneOf(UI.hero)}"><span class="ii">${icon(LANES[k].ic, LANES[k].c)}</span>${LANES[k].name}</button>`).join('')}</div>`)
       + `<div class="mpopt"><div class="chips" role="group" aria-label="Skin">${SKINS[UI.hero].map((k, i) => `<button class="chip plain" data-skin="${i}" aria-pressed="${i === (UI.skins[UI.hero] | 0)}">${esc(k.name)}</button>`).join('')}</div><div class="chips" role="group" aria-label="Battle spell">${Object.keys(SPELLS).map(k => `<button class="chip plain" data-spell="${k}" aria-pressed="${k === UI.spell}">${esc(SPELLS[k].name)}</button>`).join('')}</div></div></div>`
-      + `<div class="row"><button class="btn" data-leave>Leave the table</button><span class="meta">Closing this sheet leaves the table too.</span></div>`;
+      + `<div class="row"><button class="btn" data-leave>${qm ? 'Leave the match' : 'Leave the table'}</button><span class="meta">Closing this sheet leaves ${qm ? 'it' : 'the table'} too.</span></div>`;
   }
   if (NET.web && NET.ok === 1) {       // how this page is connected, in a line; and for whoever needs to find out why it misbehaves, the last things that happened
     const q = linkStatus(), up = q.relays.filter(r => r.up), ms = up.filter(r => r.ms > 0).map(r => r.ms + ' ms').join(', ');
     h += `<div class="mpconn"><span class="meta">Relays reached: ${up.length} of ${q.relays.length}${ms ? ' (' + ms + ')' : ''}${NET.chan && q.lines.length ? ' · direct lines: ' + q.lines.filter(l => l.state === 'direct').length + ' of ' + q.lines.length : ''}</span><button class="chip plain" data-diag aria-pressed="${!!NET.diag}">Details</button></div>`
       + (NET.diag ? `<pre class="mplog">${esc(`page ${q.me.slice(1, 5)} · ${SIM_NAME} · v${NETV} · direct lines ${q.direct ? 'on' : 'off'}${q.rtc ? '' : ' (this browser has none)'}\nrelays ${q.relays.map((r, i) => (i + 1) + (r.spare ? ' spare' : '') + ': ' + (r.up ? 'up' + (r.ms ? ' ' + r.ms + ' ms' : '') : 'down')).join(' · ')}\n${q.lines.map(l => 'line to ' + l.peer.slice(1, 5) + ': ' + l.state + (l.ms ? ' ' + l.ms + ' ms' : '') + (l.tries ? ' (tries ' + l.tries + ')' : '')).join('\n')}${q.lines.length ? '\n' : ''}sent ${q.stat.rout} by relay, ${q.stat.dout} direct · got ${q.stat.rin} by relay, ${q.stat.din} direct · dropped ${q.stat.skip}\n${q.log.slice(-22).join('\n')}`)}</pre>` : '');
   }
-  if (!force && h === NET.sig) return; NET.sig = h;
+  const live = h.replace(/( data-live>)[^<]*/, '$1');       // (a count that runs, of seconds waited or seconds left, is written into the sheet as it stands: redrawing it all every second would take a press that was under way with it)
+  if (!force && live === NET.sig) { const a = el.querySelector('[data-live]'), m = / data-live>([^<]*)/.exec(h); if (a && m && a.textContent !== m[1]) a.textContent = m[1]; return; }
+  NET.sig = live;
   const f = document.activeElement, typing = f && f.id === 'mpNick', pos = typing ? f.selectionStart : 0, sc = el.scrollTop;
   if (typing && !force) return;       // (the list under a name being typed is redrawn when the typing is done)
   el.innerHTML = h; el.scrollTop = sc;
   if (typing) { const n = $('mpNick'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* fine */ } } }
 }
 function bindNet() {
-  $('btnFriends').addEventListener('click', () => netOpen());
+  $('btnFriends').addEventListener('click', () => netOpen()); $('btnOnline').addEventListener('click', () => netOpen());
   $('btnDuel').addEventListener('click', () => { auInit(); snd('ui'); duelRender(); $('duel').hidden = false; document.querySelectorAll('#duel .x').forEach(b => b.innerHTML = icon('x')); });
   $('mpX').addEventListener('click', netClose);
   window.addEventListener('hashchange', netFromLink); bindChat();
@@ -14856,20 +14972,22 @@ function bindNet() {
   el.addEventListener('focusout', e => { if (e.target.id === 'mpNick') setTimeout(() => netRender(true), 0); });
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
-    if (d.host) { snd('ui'); netSit(netCode(), true, d.host); }
+    if (d.q) { snd('ui'); netQueue(d.q); }
+    else if (d.unq != null) { snd('ui'); netQueue(null); }
+    else if (d.host) { snd('ui'); netSit(netCode(), true, d.host); }
     else if (d.join) { snd('ui'); netSit(d.join, false); }
     else if (d.leave != null) { snd('ui'); netLeaveTable(); }
-    else if (d.tm) { NET.team = +d.tm ? 1 : 0; NET.pt = Date.now(); NET.ready = false; snd('ui'); netSay(); netRender(true); }
+    else if (d.tm && !NET.qm) { NET.team = +d.tm ? 1 : 0; NET.pt = Date.now(); NET.ready = false; snd('ui'); netSay(); netRender(true); }
     else if (d.reroll != null) { if (NET.cfg.md === 'brawl' && brawlRoll()) { heroSet(brawlHand().offer[0]); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); } else snd('deny'); }
-    else if (d.hero) { if (HEROES[d.hero] && (NET.cfg.md !== 'brawl' || brawlHand().offer.includes(d.hero))) { heroSet(d.hero); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); } }
+    else if (d.hero) { if (NET.qm && netSeats().S[NET.team].some(p => !p.me && p.h === d.hero)) snd('deny'); else if (HEROES[d.hero] && (NET.cfg.md !== 'brawl' || brawlHand().offer.includes(d.hero))) { heroSet(d.hero); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); } }
     else if (d.role) { roleSet(+d.role); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); }
     else if (d.lane) { laneSet(d.lane); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); }
     else if (d.skin) { if (SKINS[UI.hero][+d.skin]) { UI.skins[UI.hero] = +d.skin; const im = document.querySelector(`.hc[data-h="${UI.hero}"] img`); if (im) im.src = portrait(UI.hero, UI.skins[UI.hero]); snd('ui'); syncMenu(); netSay(); netRender(true); } }
     else if (d.spell) { if (SPELLS[d.spell]) { UI.spell = d.spell; snd('ui'); syncMenu(); netSay(); netRender(true); } }
     else if (d.ready != null) { netMine(); netSeats(); const me = NET.P.find(p => p.me); if (me && me.clash && !NET.ready) { snd('deny'); return; } NET.ready = !NET.ready; snd('ui'); netSay(); netRender(true); }
-    else if (d.md && NET.hs) { NET.cfg = { md: netMd(d.md), df: NET.cfg.df }; snd('ui'); netSay(); netLobbySay(); netRender(true); }
-    else if (d.df && NET.hs) { const df = NET.cfg.df.slice(); df[+d.df ? 1 : 0] = DIFFS[+d.d] ? +d.d : 1; NET.cfg = { md: NET.cfg.md, df }; snd('ui'); netSay(); netRender(true); }
-    else if (d.start != null && NET.hs) { if (netCanStart()) snd('deny'); else netHostStart(); }
+    else if (d.md && NET.hs && !NET.qm) { NET.cfg = { md: netMd(d.md), df: NET.cfg.df }; snd('ui'); netSay(); netLobbySay(); netRender(true); }
+    else if (d.df && NET.hs && !NET.qm) { const df = NET.cfg.df.slice(); df[+d.df ? 1 : 0] = DIFFS[+d.d] ? +d.d : 1; NET.cfg = { md: NET.cfg.md, df }; snd('ui'); netSay(); netRender(true); }
+    else if (d.start != null && NET.hs && !NET.qm) { if (netCanStart()) snd('deny'); else netHostStart(); }
     else if (d.diag != null) { NET.diag = !NET.diag; snd('ui'); netRender(true); }
     else if (d.fresh != null) { try { location.replace(location.href.split('#')[0].split('?')[0] + '?r=' + Date.now().toString(36) + (location.hash || '')); } catch (e1) { location.reload(); } }       // (asked for under a new name, so that no stale copy is handed back; the table's link is kept)
     else if (d.retry != null) { snd('ui'); if (NET.ok === -1) { NET.ok = 0; netConnect(); netRender(true); } }

@@ -450,6 +450,12 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .mplog { margin: 0; padding: 8px 10px; background: var(--ink); border: 1px solid var(--line); font: 11.5px/1.45 ui-monospace, Menlo, Consolas, monospace; color: var(--mute); white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
 .mptables { display: grid; gap: 6px; } .mpt { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--panel2); border: 1px solid var(--line); }
 .mpt > div { flex: 1; min-width: 0; display: grid; gap: 1px; } .mpt b { font-size: 15px; } .mpt span { color: var(--mute); font-size: 13px; }
+.mpq { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--panel2); border: 1px solid var(--gold); } .mpq > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.mpq b { font: 600 20px/1.1 var(--f-display); letter-spacing: .05em; text-transform: uppercase; } .mpq span { color: var(--mute); font-size: 13px; } .mpq em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--text); }
+.mpq i { flex: none; width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--gold); border-radius: 50%; animation: mpqturn 1s linear infinite; } @keyframes mpqturn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mpq i { animation: none; } }
+#mp .mpqs + .meta { margin-top: 8px; } .mpqs .btn { flex: 1 1 120px; display: grid; gap: 1px; justify-items: center; } .mpqs .btn small { font: 600 11.5px/1.2 var(--f-ui); letter-spacing: .04em; text-transform: none; opacity: .8; }
+.mpcount { display: flex; align-items: baseline; gap: 3px; padding: 2px 12px; border: 1px solid var(--gold); background: #2b2a1a; } .mpcount b { font: 600 26px/1.1 var(--f-display); color: var(--gold); min-width: 1.3em; text-align: right; font-variant-numeric: tabular-nums; } .mpcount span { color: var(--mute); font-size: 13px; }
 .mphead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; } .mphead > div:first-child { display: grid; gap: 2px; min-width: 0; }
 .mphead b { font: 600 22px/1.1 var(--f-display); letter-spacing: .05em; text-transform: uppercase; } .mphead span { color: var(--mute); font-size: 13px; }
 .mpteams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -819,6 +825,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
       <aside class="mside">
         <div class="mpan mload"><h2>Your pick</h2><div id="mLoad"></div></div>
         <div class="mpan mmore"><h2>More ways to play</h2>
+          <button class="btn" id="btnOnline">Quick match</button><p class="meta">Queue for a 5v5, a Brawl or a 1v1 with whoever is online. No link needed.</p>
           <button class="btn" id="btnBrawl">Brawl</button><p class="meta">One lane, five a side. You are dealt three heroes and take one.</p>
           <button class="btn" id="btnPractice">Practice</button><p class="meta">The map to yourself, with dummies that cannot die and tools to set your level and gold.</p>
         </div>
