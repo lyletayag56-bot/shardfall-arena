@@ -5,6 +5,12 @@ const $ = id => document.getElementById(id);
 const F = 'fill="currentColor" stroke="none"';
 const ICONS = {
   dash: '<path d="M4 6l6 6-6 6M12 6l6 6-6 6"/>',
+  pressure: `<path d="M4.6 17a8.4 8.4 0 1 1 14.8 0"/><path d="M12 13.5l4.2-5.2"/><circle ${F} cx="12" cy="13.5" r="1.7"/><path d="M7.5 20.5h9M4.3 9.6l1.6.8M12 5v1.8M19.7 9.6l-1.6.8"/>`,       // Vance: a dial, its needle well over
+  siegeblast: `<path ${F} d="M2 6.5h5.5v4.2H2zM2 13.3h5.5v4.2H2z"/><path ${F} d="M9.5 9.2L22 12 9.5 14.8z"/><path d="M11 5.5l8 2.2M11 18.5l8-2.2"/>`,       // the two mouths, and the blast out of them
+  canister: `<rect x="7.5" y="7" width="9" height="14" rx="2"/><path d="M10 7V3.8h4V7M7.5 11.5h9"/><path ${F} d="M12 13.4c1.7 1.6 2.3 2.6 2.3 3.7a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2.1 2.3-3.7z"/>`,
+  recoilvent: `<path d="M9.5 12H2.500M2.500 12l3.200-3.200M2.500 12l3.200 3.200"/><path ${F} d="M11.5 12l10-6.2v12.4z"/>`,       // thrown back one way, the blast the other
+  siegebarrage: `<path d="M3 21h10"/><path stroke-width="4.4" d="M6.4 17.6l5-6.800"/><path d="M8 21l1.500-3.500"/><path stroke-dasharray="0.1 3.4" d="M14.4 6.6c3-2.4 6.2-.7 6.900 3.700"/><path ${F} d="M21.3 13.200l-1.300 2.300 2.300 1.300-2.600.4.3 2.600-1.900-1.900-1.900 1.900.3-2.600-2.600-.4 2.300-1.300-1.300-2.300 2.400 1.100.8-2.500.8 2.500z"/>`,       // a mortar, the shell's way, where it lands
+  standdown: `<path d="M4 21h16M7.5 21l4.500-7.500 4.500 7.500"/><path d="M12 10V3M9.200 5.800L12 3l2.800 2.800"/>`,       // the braces lifted
   bee: `<ellipse ${F} cx="12" cy="14.5" rx="4" ry="5.5"/><path stroke="#0d1b21" stroke-width="1.7" d="M8.4 13h7.2M8.6 16.2h6.8"/><circle ${F} cx="12" cy="6.7" r="2"/><path d="M12 20v2M10.6 5l-1.300-2M13.4 5l1.300-2"/><path d="M8.5 11C5 11.500 2.500 10 2.500 8s3-2.500 6 .5M15.500 11c3.500.5 6-1 6-3s-3-2.500-6 .5"/>`,
   sting: `<path ${F} d="M21.500 2.500l-4.300 10.700-6.400-6.400z"/><circle ${F} cx="9.6" cy="14.4" r="1.900"/><circle ${F} cx="5.800" cy="18.200" r="1.500"/><circle ${F} cx="13" cy="19" r="1.300"/><circle ${F} cx="4" cy="12.500" r="1.100"/>`,
   comb: `<path ${F} d="M12 4.300l3.800 2.200v4.400L12 13.100l-3.800-2.200V6.500z"/><path d="M8.200 10.900l3.800 2.200v4.400l-3.800 2.200-3.800-2.200v-4.400zM15.800 10.900l3.800 2.200v4.400l-3.800 2.200-3.800-2.200v-4.400z"/>`,
@@ -207,13 +213,16 @@ const SND = {
   arrow: v => { tone(920, 300, 0.13, 'triangle', 0.2 * v); noise(0.09, 0.26 * v, 2800, 2); },
   rifle: v => { noise(0.07, 0.42 * v, 1500, 0.9); tone(240, 70, 0.09, 'triangle', 0.3 * v); },       // the long gun: a flat crack
   shot: v => { noise(0.05, 0.6 * v, 2600, 1.2); noise(0.28, 0.3 * v, 500, 0.6, 0.02); tone(170, 46, 0.16, 'sine', 0.5 * v); tone(1500, 420, 0.06, 'triangle', 0.1 * v); },       // a Long Shot, or one of the four rounds: the crack, and the roll of it after
+  cannon: v => { noise(0.07, 0.5 * v, 1000, 0.8); tone(150, 46, 0.17, 'sine', 0.55 * v); noise(0.22, 0.2 * v, 320, 0.6, 0.02); tone(900, 300, 0.05, 'triangle', 0.08 * v); },       // Vance's siege gun: a thump with a crack on it
+  mortar: v => { tone(230, 62, 0.24, 'sine', 0.55 * v); noise(0.12, 0.42 * v, 420, 0.8); noise(0.3, 0.12 * v, 1700, 0.7, 0.04); tone(820, 1500, 0.34, 'sine', 0.035 * v, 0.1); },       // a shell out of it: hollow, and the whistle of it going up
+  hiss: v => { noise(0.5, 0.34 * v, 5200, 0.7); noise(0.32, 0.3 * v, 2300, 0.8); tone(150, 48, 0.22, 'sine', 0.45 * v); },       // the boiler let go all at once
   cock: v => { noise(0.03, 0.3 * v, 3400, 3); noise(0.035, 0.34 * v, 2200, 3, 0.09); tone(620, 480, 0.03, 'square', 0.05 * v, 0.09); },       // a round put up: two clicks
   eclipse: v => { tone(74, 44, 0.6, 'sine', 0.4 * v); tone(880, 1480, 0.32, 'triangle', 0.07 * v, 0.04); tone(1320, 660, 0.4, 'sine', 0.05 * v, 0.1); noise(0.45, 0.16 * v, 5200, 4, 0.02); },
   gong: v => { tone(98, 92, 1.1, 'sine', 0.5 * v); tone(147, 141, 0.9, 'sine', 0.22 * v); tone(261, 247, 0.7, 'triangle', 0.12 * v); tone(392, 370, 0.5, 'sine', 0.06 * v, 0.01); noise(0.09, 0.3 * v, 900, 0.8); noise(0.5, 0.08 * v, 3200, 3); },       // a low note that hangs, its overtones a little flat, and the knock of the beater
   win: v => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.4, 'triangle', 0.25 * v, i * 0.13)); },
   lose: v => { [392, 349, 311, 262].forEach((f, i) => tone(f, f, 0.5, 'triangle', 0.25 * v, i * 0.2)); },
 };
-const SND_GAP = { coin: 0.07, plate: 0.1, eclipse: 0.08, hit: 0.05, tick: 0.09, shoot: 0.06, zap: 0.1, skill: 0.05, boom: 0.08, thud: 0.08, whoosh: 0.05, slash: 0.05, slam: 0.06, arrow: 0.05, wind: 0.08, chain: 0.06, dark: 0.05, bolt: 0.05, ice: 0.06, holy: 0.06, buzz: 0.08, gong: 0.12, rifle: 0.05, shot: 0.07 };
+const SND_GAP = { coin: 0.07, plate: 0.1, eclipse: 0.08, hit: 0.05, tick: 0.09, shoot: 0.06, zap: 0.1, skill: 0.05, boom: 0.08, thud: 0.08, whoosh: 0.05, slash: 0.05, slam: 0.06, arrow: 0.05, wind: 0.08, chain: 0.06, dark: 0.05, bolt: 0.05, ice: 0.06, holy: 0.06, buzz: 0.08, gong: 0.12, rifle: 0.05, shot: 0.07, cannon: 0.06, mortar: 0.08, hiss: 0.1 };
 function snd(n, v) {
   if (UI.mute || !AU.ctx || AU.ctx.state !== 'running' || !SND[n]) return;
   const now = AU.ctx.currentTime; if (now - (AU.last[n] || -9) < (SND_GAP[n] || 0.02)) return; AU.last[n] = now;
@@ -239,10 +248,10 @@ function skillsHtml(def, lvFn) {
    previous of them (in the lobby: of all of them). NEWS: what the lobby says is new, latest first; newsShow writes it. */
 const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
 const NEWS = [
+  { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
   { go: 'online', tag: 'New', title: 'Quick match', btn: 'Find a match', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online. Nobody needs a link, and bots take the places left.' },
-  { hero: 'hana', tag: 'New hero', title: 'Hana, the Origami Phantom', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
+  { hero: 'hana', tag: 'Hero', title: 'Hana, the Origami Phantom', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
   { go: 'brawl', tag: 'New mode', title: 'Brawl', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
-  { hero: 'odile', skin: 3, tag: 'New epic skin', title: 'Nightbloom Duelist', text: 'Odile in the plum and orchid of the night orchard, with a crescent blade. Where her other looks break glass, this one sheds petals.' },
 ];
 function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : n.go ? `<button class="btn" data-go="${n.go}">${esc(n.btn || 'Play ' + n.title)}</button>` : ''}</div>`).join(''); }
 function menuView(v) {
@@ -697,6 +706,15 @@ function buildHud() {
   $('stItems').innerHTML = '<div class="slot"></div>'.repeat(6);
   buildTeams();
 }
+/* A passive with a gauge of its own (Vance's Pressure): a third bar on the plate, between the mana and the experience, in the colour of
+   his look, lit when it is full. */
+function gaugeBar(h) {
+  const g = h.def.passive && h.def.passive.gauge, el = $('stPr');
+  if (!g) { if (UI.last.prOn !== 0) { UI.last.prOn = 0; el.hidden = true; } return; }
+  if (UI.last.prOn !== h.id + 1) { UI.last.prOn = h.id + 1; el.hidden = false; el.style.setProperty('--c', skinColor(h.key, h.skin, 0)); UI.last.prK = -1; }
+  const v = h.dead ? 0 : Math.min(g, h.pv.pr || 0), k = Math.round(v / g * 250);
+  if (UI.last.prK !== k) { UI.last.prK = k; el.firstChild.style.transform = `scaleX(${(k / 250).toFixed(3)})`; el.classList.toggle('full', v >= g); }
+}
 function setTxt(id, v) { if (UI.last[id] !== v) { UI.last[id] = v; $(id).textContent = v; } }
 /* The top row sorts itself out by measuring, whatever the screen, the fonts and the figures: the scoreboard sits in the middle when there is room
    between the minimap and the buttons at the right; if not it slides towards the freer side, then gives up size (small tiles), then the team
@@ -725,7 +743,7 @@ function updateHud(dt) {
   const tk = kda.length * 100 + ('' + G.kills[BLUE]).length * 10 + ('' + G.kills[RED]).length; if (UI.last.tk !== tk && !RP.on) { UI.last.tk = tk; fitTop(); }       // a figure gained a digit: the top row is measured again
   const hp = Math.max(0, me.hp), hpF = hp / me.maxHp;
   $('stHp').firstChild.style.transform = `scaleX(${hpF.toFixed(3)})`; $('stMp').firstChild.style.transform = `scaleX(${(me.mp / me.maxMp).toFixed(3)})`;
-  $('stXp').firstChild.style.transform = `scaleX(${me.level >= 15 ? 1 : (me.xp / xpNeed(me.level)).toFixed(3)})`;
+  $('stXp').firstChild.style.transform = `scaleX(${me.level >= 15 ? 1 : (me.xp / xpNeed(me.level)).toFixed(3)})`; gaugeBar(me);
   const hs = Math.ceil(hp) + ' / ' + Math.round(me.maxHp), ms = Math.floor(me.mp) + ' / ' + Math.round(me.maxMp);
   if (UI.last.hs !== hs) { UI.last.hs = hs; $('stHp').lastChild.textContent = hs; } if (UI.last.ms !== ms) { UI.last.ms = ms; $('stMp').lastChild.textContent = ms; }
   const ik = me.items.join(',');
@@ -739,7 +757,7 @@ function updateHud(dt) {
     const ram = !sp && i === 2 && me.form && me.def.forms.beast && me.pv.sky ? { t: Math.max(0, me.pv.bt - G.t) } : null;       // the Stormhorn with its leap spent: the button shows how long he is the ram yet
     const qs = !sp && i === 2 && me.def.kneel ? hasBuff(me, 'quick') : null;       // Quicksilver running: the button shows how long of it is left, and only then its cooldown
     const lp = !sp && i === 2 && me.def.needle ? hasBuff(me, 'lampless') : null;       // the lamps are out: the button shows how long of it is left, and only then its cooldown
-    const hold = ram || qs || lp || (!sp && i === 0 && me.camo ? hasBuff(me, 'camo') : null);       // under her cape: the button shows how long of that is left, and only then its cooldown
+    const hold = ram || qs || lp || (!sp && i === 0 && me.def.lethal && me.camo ? hasBuff(me, 'camo') : null);       // under her cape: the button shows how long of that is left, and only then its cooldown
     const cd = hold ? hold.t : re ? 0 : sp ? me.spellCd : me.cds[i], full = ram ? BEAST_T : qs ? Math.max(QS_T, qs.t) : lp ? NIGHT_T : hold ? CAMO_T : sp ? s.cd : skillCd(s, Math.max(1, lv)) * (1 - me.cdr);
     if (!sp && i === 2 && me.def.kneel) setCls(b, 'on', !!qs, 'on' + i);
     if (!sp && i === 2 && me.def.needle) setCls(b, 'on', !!lp, 'on' + i);
@@ -772,6 +790,7 @@ function updateHud(dt) {
     const ps = me.def.passive && me.def.passive.stacks;
     moodTag(me);
     if (ps) { const k = me.dead ? 0 : Math.min(ps, me.pv.n || 0); if (UI.last.stk !== k) { UI.last.stk = k; const pp = $('bAtk').querySelector('.stk').children; for (let j = 0; j < pp.length; j++) pp[j].className = j < k ? 'f' : ''; $('bAtk').classList.toggle('charged', k >= ps); } }
+    else if (me.def.passive && me.def.passive.gauge) { const k = !me.dead && (me.pv.pr || 0) >= me.def.passive.gauge; if (UI.last.stk !== k) { UI.last.stk = k; $('bAtk').classList.toggle('charged', k); } }       // a full gauge: the next attack is the one that spends it
   }
   {       // the pressed item: its button is only there while one is in the bag
     const k = activeItem(me), b = $('bIt');
@@ -1151,7 +1170,7 @@ function doItem() { if (UI.paused || UI.ended || !G.player) return; if (act(A_IT
 /* where the player's hero is for aiming and for the view: in a networked match, where it is about to be (see netAhead) */
 const myX = me => (AH.on && me === G.player ? AH.x : me.x), myY = me => (AH.on && me === G.player ? AH.y : me.y);
 function autoTarget(i) {
-  const me = G.player, s = skillOf(i), rng = s.range || 300;
+  const me = G.player, s = skillOf(i), rng = reachOf(s, me) || 300;
   if (s.cast === 'self') return { x: myX(me), y: myY(me) };
   if (s.ai && s.ai.t === 'heal') { let b = me, bf = me.hp / me.maxHp; for (const p of G.heroes) if (p.team === me.team && !p.dead && hyp(p.x - me.x, p.y - me.y) < rng + 120) { const f = p.hp / p.maxHp; if (f < bf) { bf = f; b = p; } } return { x: b.x, y: b.y }; }
   if (s.ai && s.ai.t === 'comb') { let b = null, bf = 0.68; for (const p of G.heroes) if (p.team === me.team && !p.dead && hyp(p.x - me.x, p.y - me.y) < rng + 120) { const f = p.hp / p.maxHp; if (f < bf) { bf = f; b = p; } } if (b) return { x: b.x, y: b.y }; }       // ground that mends friends and hurts foes: under whoever of hers is hurt most, if anyone is; else on the enemy, as below
@@ -1181,7 +1200,7 @@ function runQueue() {
   if (act(A_CAST, q.i, x, y)) { UI.q = null; $('tip').hidden = true; netPressed(q.i); }
 }
 function aimFromDrag(p) {
-  const me = G.player, s = p.s, rng = s.range || 300; const q = camDir(p.ux, p.uy, true); let wx = q.x, wy = q.y; const l = hyp(wx, wy) || 1; wx /= l; wy /= l;
+  const me = G.player, s = p.s, rng = reachOf(s, me) || 300; const q = camDir(p.ux, p.uy, true); let wx = q.x, wy = q.y; const l = hyp(wx, wy) || 1; wx /= l; wy /= l;
   const k = s.cast === 'point' ? Math.max(0.12, p.k) : 1; return { x: myX(me) + wx * rng * k, y: myY(me) + wy * rng * k };
 }
 function showTip(i) {
@@ -1561,7 +1580,7 @@ function watchHud(dt) {
     setTxt('stLv', f.level); moodTag(f);
     const hp = f.dead ? 0 : Math.max(0, f.hp), mp = f.dead ? 0 : f.mp;
     $('stHp').firstChild.style.transform = `scaleX(${(hp / f.maxHp).toFixed(3)})`; $('stMp').firstChild.style.transform = `scaleX(${(mp / f.maxMp).toFixed(3)})`;
-    $('stXp').firstChild.style.transform = `scaleX(${f.level >= 15 ? 1 : (f.xp / xpNeed(f.level)).toFixed(3)})`;
+    $('stXp').firstChild.style.transform = `scaleX(${f.level >= 15 ? 1 : (f.xp / xpNeed(f.level)).toFixed(3)})`; gaugeBar(f);
     const hs = Math.ceil(hp) + ' / ' + Math.round(f.maxHp), ms = Math.floor(mp) + ' / ' + Math.round(f.maxMp);
     if (UI.last.hs !== hs) { UI.last.hs = hs; $('stHp').lastChild.textContent = hs; } if (UI.last.ms !== ms) { UI.last.ms = ms; $('stMp').lastChild.textContent = ms; }
     const ik = f.items.join(',');

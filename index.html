@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Shardfall Arena 3D</title><meta name="description" content="A 5v5 arena battle that runs in your browser: twenty-two heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:type" content="website"><meta property="og:title" content="Shardfall Arena 3D"><meta property="og:description" content="A 5v5 arena battle that runs in your browser: twenty-two heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:url" content="https://lyletayag56-bot.github.io/shardfall-arena/"><meta property="og:image" content="https://lyletayag56-bot.github.io/shardfall-arena/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#081216"><link rel="canonical" href="https://lyletayag56-bot.github.io/shardfall-arena/"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shardfall"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#081216;color:#e8f0ee}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Shardfall Arena 3D</title><meta name="description" content="A 5v5 arena battle that runs in your browser: twenty-three heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:type" content="website"><meta property="og:title" content="Shardfall Arena 3D"><meta property="og:description" content="A 5v5 arena battle that runs in your browser: twenty-three heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:url" content="https://lyletayag56-bot.github.io/shardfall-arena/"><meta property="og:image" content="https://lyletayag56-bot.github.io/shardfall-arena/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#081216"><link rel="canonical" href="https://lyletayag56-bot.github.io/shardfall-arena/"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shardfall"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#081216;color:#e8f0ee}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
 <style>
@@ -130,6 +130,9 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--gold);
 .bar span { position: absolute; inset: 0; font: 700 11px/14px var(--f-ui); text-align: center; text-shadow: 0 1px 2px #000; }
 #stMp { height: 10px; } #stMp i { background: var(--mana); } #stMp span { font-size: 9px; line-height: 10px; } #stMp.focus i { background: #e9a23b; }
 #stXp { height: 3px; } #stXp i { background: var(--gold); }
+#stPr { height: 6px; } #stPr i { background: var(--c, #ff8a2a); } #stPr::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #0d1b21 calc(25% - 1px) 25%); }       /* a passive's own gauge (Vance's Pressure), marked off in quarters */
+#stPr.full i { animation: prFull .45s ease-in-out infinite alternate; } @keyframes prFull { from { background: var(--c, #ff8a2a); } to { background: #fff6dc; } }
+@media (prefers-reduced-motion: reduce) { #stPr.full i { animation: none; background: #fff6dc; } }
 #stItems { display: grid; grid-template-columns: repeat(6, 26px); gap: 3px; }
 #stItems .slot { width: 26px; height: 26px; background: #14242b; border: 1px solid var(--line); }
 .ii { display: grid; place-items: center; background: #14242b; border: 1px solid var(--line); }
@@ -821,6 +824,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
       <div class="bars">
         <div class="bar" id="stHp"><i></i><span></span></div>
         <div class="bar" id="stMp"><i></i><span></span></div>
+        <div class="bar" id="stPr" title="Pressure" hidden><i></i></div>
         <div class="bar" id="stXp"><i></i></div>
       </div>
       <div id="stItems"></div>
@@ -920,6 +924,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Halvar</dt><dd>Halvar, the Stormhorn Drover, is a fighter with two shapes. As a man he has <b>Echoes</b>: two echoes of himself for 8 seconds, who hit whatever he is fighting, can be hit and killed themselves, and look just like him to the other side (as they appear the three change places, so nobody can be sure which is him; to his own side they are paler and named Echo). <b>Stormknuckle</b> is a lunge that knocks back the first enemy it meets, and every echo near enough follows with a blow of its own. His ultimate, <b>Stormhorn</b>, makes him a great ram for 12 seconds: more health, armour and speed, blows that strike everyone in front of him, and three skills of the ram's own. <b>Headlong</b> is a charge that throws whoever is in the way into the air, <b>Thunderbleat</b> a bellow that hurts and slows everyone in front of him, and <b>Skybreaker</b>, once each time, a leap that stuns where it lands. The bar under his health shows how long he is the ram yet; his own two skills go on cooling meanwhile, and the ultimate's cooldown starts when he is a man again. His blood mends a little of the health he is missing all the time.</dd>
             <dt>Teleport</dt><dd>A battle spell for getting across the map. Press it and a map opens with every place you can arrive at marked: your side's turrets, your crystal and your minions. Choose one, stand still for 3 seconds, and you are beside it, running 60% faster for a moment. What you are coming to cannot be hurt until you are there, and both sides can see the light where you will arrive. Moving, or being stunned, taunted or thrown, breaks it off and gives back 30 seconds of its 75-second cooldown.</dd>
             <dt>Four more items</dt><dd><b>Squallsong</b> (Attack): attack speed, speed and crit; every few seconds a basic attack lets a squall loose that strikes its target and two more enemies near it with magic damage. <b>Dawnshard Blade</b> (Attack): Attack, attack speed and lifesteal; when a blow leaves you under 30% of your health you get a shield, armour, magic resist and speed for 3 seconds, once a minute. <b>Blade of Ruin</b> (Attack): the most Attack of any item, and a quarter more of it for 2 seconds whenever you hurt somebody who is under half their health. <b>Wellspring Charm</b> (Magic): Magic Power, health and 20% cooldown reduction; it gives back 15% of your mana every 10 seconds and lets cooldown reduction reach 45%.</dd>
+            <dt>A boiler, a gauge and a siege gun</dt><dd><b>Vance</b> is a marksman who lays siege: slow on his feet, and hard to stand in front of. His passive, <b>Overpressure Rounds</b>, is the gauge under his mana. A basic attack adds 8 Pressure (12 if it strikes critically), a skill 15 and a shell of his barrage 20, up to 100. On a full gauge his next basic attack spends it all on a blast through everything in its way: each enemy takes the attack and more on top, and burns for 2% of its max health over three seconds. Left alone for five seconds the boiler vents: the Pressure falls away, and he is 15% quicker while it does. <b>Overpressure Siege Blast</b> fires a molten blast down a line, through everything, a tenth weaker for each enemy it has already gone through (never under half). Cast on a full gauge it spends it: the blast reaches further, goes through a quarter of their armour, and leaves a scorched path that burns whoever stands on it and shows them. <b>Cinder Canister</b> sets the ground alight for four seconds: enemies on it burn and are slowed. An Overpressure Round or a full-gauge Siege Blast fired through that ground sets it off: everybody on it is struck and rooted where he stands. For five seconds after the throw the same button is <b>Recoil Vent</b>: a blast in a cone in front of him that throws enemies back a little and slows them, and throws him the other way. It is the one way he has of getting out; on a full gauge he is thrown further and his own smoke hides him for a second (the Pressure is kept). <b>Siege Barrage</b> drives his braces in for up to six seconds: he reaches further, fires faster and takes 35% less damage, but cannot walk, and his basic attacks are shells that come down a moment later where the target stood, on everybody near it, and leave a crater that burns. A turret or a crystal he shells takes the whole of it. Move, vent or cast it again and he stands down. A whole of it: the canister under them, shots until the gauge is full, and the round through the fire.</dd>
             <dt>Paper, cranes and a pair of shears</dt><dd><b>Hana</b> is an assassin of the jungle: she marks somebody, closes on him and ends it. Her passive, <b>Paper Mark</b>, is what the rest is built on. Each basic attack of hers that lands, and each of her skills once for every enemy it strikes, lays a mark: a small paper crane over his head, with a point of gold under it for each mark he wears. They last six seconds from the newest. The third sets them alight, and the paper bleeds him for three seconds. <b>Crane Dart</b> throws three cranes in a narrow fan, through everything in their way. For four seconds after, the same button takes her to wherever the furthest crane is (a ring on the ground shows the place; cast again while they are still flying and she goes less far), cutting and marking everybody on the way. Throw them at him to follow, or the other way to leave. <b>Paper Storm</b> goes where she goes for two and a half seconds: it cuts everybody near her, takes the other side's shots out of the air (a turret's or a crystal's it does not), and blinds an enemy hero who is in it. Blinded, he sees and can single out nothing further off than a few steps, until a second after he is out of it. <b>Thousand Fold</b> can only be cast at somebody who wears her mark or has worn one in the last six seconds: she leaps at him and cuts him with both blades, and if that leaves him under 15% of his health he dies of it. Everybody else near him takes half the blow and is slowed. A whole of it: cranes for the first mark, the step after them for the second, the storm for the third, and the leap.</dd>
             <dt>Sand, a rift and an hourglass</dt><dd><b>Sari</b> is a mage who can also be played as a support, and what she does to a fight is change its timing. <b>Chrono-Shards</b> throws three gears in a narrow fan, through everything in their way; whatever one strikes is hurt and loses 35% of both its move speed and its attack speed for two seconds. Up close all three strike the same enemy, the second and third for less. <b>Recall Rift</b> marks the hero nearest the place you cast it, friend or foe (herself, if you cast it at her own feet or where nobody is). A clock's face is left on the ground where they stood, and three seconds later they are brought back to exactly that spot, wherever they have got to: an ally is healed, and given back 40% of the health lost in between; an enemy is hurt. Mark a friend before they go in, and they come back out; mark an enemy who is running, and he is back in front of you. The Ironwill Totem keeps the mark off. <b>Hourglass Stasis</b> throws the great hourglass from her back. Where it lands a dome stands for five seconds: enemies in it move and attack 80% slower, their turrets fire that much slower, and their shots crawl through it at a fifth of their speed, while the skills of her own side in it come back three times as fast. Throw it on a turret to go under it, or on a fight to decide it. Her passive, <b>Time Anchor</b>, leaves a remnant of sand a few steps in front of her once every six seconds when she casts; walking through one gives her mana back and a short burst of speed.</dd>
             <dt>Glass, mirrors and a storm of it</dt><dd><b>Caelen</b> is a mage for the middle lane who sets his damage up before he does it. His basic attacks, <b>Prism Spike</b> and <b>Crystal Storm</b> leave a <b>Mirror Mark</b> (a many-coloured body of glass turning over the enemy's head); the next of his skills to strike a marked enemy spends the mark for bonus damage and gives him a short shield. He also leaves glass lying about, and everything else he does is done with it: each basic attack drops a shard by its target (up to eight, nine seconds each), and Prism Spike leaves three behind the first enemy it strikes and spikes in that enemy for six seconds, which count as a piece of glass wherever the enemy goes (the rest of the cascade goes on a little way past him: half the damage, and a mark, for whoever stands there). <b>Shattering Reflection</b> raises a row of mirrors for 2.5 seconds: every piece of his glass within reach throws a beam of light to them, and enemies on a beam or at the mirrors are hurt four times a second and slowed. An enemy with spikes in him is on a beam of his own. <b>Crystal Storm</b> bursts, half a second after it is cast, everything of his glass inside its circle: enemies there are pulled to the middle and stunned, and the damage is the greater for every piece that burst, up to six (spikes and mirrors count as two). So: Prism Spike, then the mirrors on top of them, then the storm.</dd>
@@ -1003,7 +1008,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = 'b27c39e2';
+const SIM_ID = '2fa0e37b';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -1745,6 +1750,154 @@ function foldLand(h, t, lv) {
     if (!t.dead) { paperOnce(h, t); if (!t.epic && t.hp <= t.maxHp * TFD_EXEC) { skfx(h, 'hana2x', t.x, t.y, { tid: t.id }); dmg(h, t, (t.hp + shieldOf(t)) * 4 + 1, 'true', { skill: true }); } }
   }
   for (const e of enemiesIn(h.team, x, y, TFD_R)) { if (e === t) continue; dmg(h, e, tfdDmg(h, lv) * TFD_SIDE, 'phys', { skill: true }); if (!e.dead) { slow(e, TFD_SLOW, TFD_SLOW_T); paperOnce(h, e); } }
+}
+/* Vance (KIT_V 37). PR_*: Pressure, the gauge on his boiler (h.pv.pr, 0 to PR_MAX): what a basic attack gives it (HIT; CRIT: one that
+   strikes critically), what a skill gives it (CAST) and a shell of his barrage (SHELL); with no shot and no cast for PR_IDLE seconds
+   it falls by PR_DECAY a second, and he is PR_MS the quicker while it does. OVP_*: the Overpressure Round, the basic attack a full
+   gauge is spent on: how far from him the blast reaches and how wide it is, what share of an enemy's max health it burns away (BURN)
+   over BURN_T seconds, a part every BURN_GAP (BURN_CAP in all at the most to anything but a hero).
+   SB_*: Siege Blast: its reach and (FAR) its reach on a full gauge, its width and speed, how much weaker it is for each enemy it has
+   been through (LESS) and the least it comes down to (MIN), the share of armour a full gauge goes through (PEN), and the scorched
+   path a full gauge leaves: how long it lies (PATH_T), how wide, how often it burns whoever is on it (PATH_TICK) and for how long
+   whoever it burns is shown (SEE). CZ_*: Cinder Canister: reach, the canister's flight, how wide the burning ground is, how long it
+   burns, how often, and how long whoever is caught when it is set off is held (ROOT). RV_*: Recoil Vent, the canister's second
+   cast: for how long it is his to cast (T) and from when (ARM), the blast's reach and half its angle, how far it throws them (PUSH),
+   its slow and for how long, how far it throws him back (HOP; HOP2 on a full gauge) and for how long the smoke of a full gauge
+   hides him (HIDE). SG_*: Siege Barrage: how long he stays anchored at the most (T), how long the braces take to go in (SET), the
+   share of every blow that does not reach him (DR), the reach each level adds (RANGE), the attack speed (AS), how long a shell is in
+   the air (DELAY), how wide it bursts (R), its crater: how wide, how long it burns and how often; and how far he can be moved
+   before the braces give (SLIP). */
+const PR_MAX = 100, PR_HIT = 8, PR_CRIT = 12, PR_CAST = 15, PR_SHELL = 20, PR_IDLE = 5, PR_DECAY = 15, PR_MS = 0.15,
+  OVP_LEN = 720, OVP_W = 100, OVP_BURN = 0.02, OVP_BURN_T = 3, OVP_BURN_GAP = 0.5, OVP_BURN_CAP = 150,
+  SB_RANGE = 860, SB_FAR = 1100, SB_W = 90, SB_SPEED = 2600, SB_LESS = 0.1, SB_MIN = 0.5, SB_PEN = 0.25, SB_PATH_T = 2.5, SB_PATH_W = 120, SB_PATH_TICK = 0.5, SB_SEE = 2,
+  CZ_RANGE = 700, CZ_FLY = 0.45, CZ_R = 250, CZ_T = 4, CZ_TICK = 0.5, CZ_ROOT = 0.8,
+  RV_T = 5, RV_ARM = 0.25, RV_R = 400, RV_A = 0.55, RV_PUSH = 110, RV_SLOW = 0.4, RV_SLOW_T = 1.5, RV_HOP = 300, RV_HOP2 = 430, RV_HIDE = 1,
+  SG_T = 6, SG_SET = 0.45, SG_DR = 0.35, SG_RANGE = [110, 180, 250], SG_AS = 25, SG_DELAY = 0.6, SG_R = 150, SG_PIT_R = 110, SG_PIT_T = 2, SG_PIT_TICK = 0.5, SG_SLIP = 40;
+const ovpDmg = h => 50 + 12 * h.level + 0.25 * h.ad,
+  sbDmg = (h, lv) => L(lv, 190, 44) + 0.85 * h.ad, sbBurn = (h, lv) => L(lv, 16, 5) + 0.06 * h.ad,
+  czDmg = (h, lv) => (L(lv, 200, 48) + 1.0 * h.ap) / Math.round(CZ_T / CZ_TICK), czSlow = lv => 0.25 + 0.04 * (lv - 1), czBoom = (h, lv) => L(lv, 130, 36) + 0.5 * h.ad,
+  rvDmg = (h, lv) => L(lv, 140, 36) + 0.5 * h.ad,
+  sgDmg = (h, lv) => L(lv, 110, 60) + 1.0 * h.ad, sgBurn = (h, lv) => L(lv, 14, 8) + 0.05 * h.ad, sgRange = lv => SG_RANGE[clamp(lv, 1, SG_RANGE.length) - 1];
+/* Pressure. prAdd: so much more of it (and the boiler is busy: h.pv.act, the moment of his last shot or cast, from which the wait
+   for it to vent is counted). prFull: the gauge is full. */
+function prAdd(h, n) { const p = h.pv.pr || 0, q = Math.min(PR_MAX, p + n); h.pv.pr = q; h.pv.act = G.t; if (q >= PR_MAX && p < PR_MAX) skfx(h, 'vanceF', h.x, h.y, { id: h.id }); }
+function prFull(h) { return (h.pv.pr || 0) >= PR_MAX; }
+/* The Overpressure Round. The blast is there at once: from him through whoever he shot at and on to OVP_LEN, through everybody in
+   its way. Each of them takes the attack itself (apply: all that a basic attack of his does), the round's own damage on top, and is
+   left burning (cinderBurn). A Cinder Zone of his that the blast goes through goes up (cinderLit). */
+function overRound(h, t, apply) {
+  const ang = fatan2(t.y - h.y, t.x - h.x), x0 = h.x, y0 = h.y, x1 = x0 + fcos(ang) * OVP_LEN, y1 = y0 + fsin(ang) * OVP_LEN;
+  skfx(h, 'vanceP', x0, y0, { ang, len: OVP_LEN, id: h.id }); sfx('cannon', x0, y0);
+  for (const e of enemiesIn(h.team, (x0 + x1) / 2, (y0 + y1) / 2, OVP_LEN / 2 + OVP_W)) {
+    if (e !== t && segDist(e.x, e.y, x0, y0, x1, y1) > OVP_W / 2 + e.r * 0.6) continue;
+    apply(e);
+    if (!e.dead) dmg(h, e, ovpDmg(h), 'phys', { n: 'Overpressure Round', ic: 'pressure' });
+    if (!e.dead) cinderBurn(h, e);
+  }
+  for (const a of G.areas) if (a.cz && a.src === h && a.t > 0 && segDist(a.x, a.y, x0, y0, x1, y1) <= a.r) cinderBoom(h, a);
+}
+/* Alight from an Overpressure Round. e.cb = { by: whose, left: how many parts are to come, next: when, amt: each part }. cinderTick:
+   every step, for whoever burns. */
+function cinderBurn(h, e) {
+  if (e.kind === 'turret' || e.kind === 'crystal' || e.away === true) return;
+  let a = e.maxHp * OVP_BURN; if (e.kind !== 'hero' && a > OVP_BURN_CAP) a = OVP_BURN_CAP;
+  const n = Math.round(OVP_BURN_T / OVP_BURN_GAP);
+  e.cb = { by: h.id, left: n, next: G.t + OVP_BURN_GAP, amt: a / n }; skfx(h, 'vanceB', e.x, e.y, { tid: e.id, dur: OVP_BURN_T });
+}
+function cinderTick(u) {
+  const s = u.cb; if (u.dead) { u.cb = null; return; }
+  if (G.t >= s.next) { s.next += OVP_BURN_GAP; s.left--; const h = unitById(s.by); if (h) dmg(h, u, s.amt, 'magic', { n: 'Overpressure Round', ic: 'pressure', dot: true, noVamp: true }); }
+  if (u.cb === s && (u.dead || s.left <= 0)) u.cb = null;
+}
+/* Siege Blast. On a full gauge (over) it spends the gauge: it goes further, through a part of their armour, shows whoever it
+   strikes, sets off his Cinder Zones on its way, and leaves a scorched path behind it: an area whose ground is the line from where
+   he fired (x0, y0) to where the blast has got to (x1, y1), which burns and shows whoever stands on it (scorchTick). */
+function siegeBlast(h, lv, ang) {
+  const over = prFull(h), len = over ? SB_FAR : SB_RANGE, base = sbDmg(h, lv); let z = null, n = 0;
+  if (over) {
+    h.pv.pr = 0;
+    z = zone(h, h.x, h.y, { dur: SB_PATH_T, r: 0, tick: SB_PATH_TICK, look: 'scorch', c: '#ff8a2a', ci: 0, hit() {}, each(a) { scorchTick(h, a, lv); } });
+    z.x0 = z.x1 = h.x; z.y0 = z.y1 = h.y; z.w = SB_PATH_W;
+  }
+  skfx(h, 'vance0', h.x, h.y, { ang, len, over: over ? 1 : 0, id: h.id });
+  lineProj(h, ang, { speed: SB_SPEED, range: len, w: SB_W, pierce: true, look: over ? 'moltenx' : 'molten', c: '#ff8a2a', ci: 0,
+    step(p) { if (z) { z.x1 = p.x; z.y1 = p.y; cinderLit(h, p.x, p.y); } },
+    hit(e) {
+      dmg(h, e, base * Math.max(SB_MIN, 1 - SB_LESS * n), 'phys', over ? { skill: true, penP: SB_PEN } : { skill: true }); n++;
+      if (over && !e.dead) e.revealT = Math.max(e.revealT || 0, G.t + SB_SEE);
+    } });
+}
+function scorchTick(h, a, lv) {
+  for (const e of enemiesIn(h.team, (a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2, hyp(a.x1 - a.x0, a.y1 - a.y0) / 2 + a.w)) {
+    if (segDist(e.x, e.y, a.x0, a.y0, a.x1, a.y1) > a.w / 2 + e.r * 0.6) continue;
+    dmg(h, e, sbBurn(h, lv), 'magic', { skill: true }); if (!e.dead) e.revealT = Math.max(e.revealT || 0, G.t + SB_SEE);
+  }
+}
+/* Cinder Canister. The canister comes down and the ground burns (a.cz: a Cinder Zone, a.lv: the level it was thrown at): enemies on
+   it are burnt and slowed. Thermal Reaction: an Overpressure Round or a Siege Blast on a full gauge that goes through it sets it
+   off (cinderLit: any of his that this point lies on; cinderBoom: this one), which is the end of the zone: everybody on it is
+   struck and held where he stands. */
+function cinderZone(h, x, y, lv) {
+  const a = zone(h, x, y, { dur: CZ_T, r: CZ_R, tick: CZ_TICK, look: 'cinder', c: '#ffb347', ci: 1, hit(e) { dmg(h, e, czDmg(h, lv), 'magic', { skill: true }); if (!e.dead) slow(e, czSlow(lv), CZ_TICK + 0.25); } });
+  a.cz = true; a.lv = lv; return a;
+}
+function cinderLit(h, x, y) { for (const a of G.areas) if (a.cz && a.src === h && a.t > 0 && hyp(a.x - x, a.y - y) <= a.r) cinderBoom(h, a); }
+function cinderBoom(h, a) {
+  a.t = 0; const pc = G.cx; G.cx = a.cx || pc; skfx(h, 'vance1x', a.x, a.y, { r: a.r });
+  for (const e of enemiesIn(h.team, a.x, a.y, a.r)) { dmg(h, e, czBoom(h, a.lv), 'phys', { skill: true }); if (!e.dead) root(e, CZ_ROOT); }
+  G.cx = pc;
+}
+/* Recoil Vent: the blast in front of him throws them back a little and slows them, and throws him back the other way (not while
+   he is held fast). On a full gauge it throws him further and the smoke of it hides him (smokeOn: the cloak Sorrel's cape is, for
+   RV_HIDE seconds; a shot, a cast or a blow that lands shows him again). The gauge is not spent on it. Anchored, it pulls his
+   braces up. */
+function smokeOn(h) { addBuff(h, { k: 'camo', t: RV_HIDE }); h.camo = true; h.revealT = 0; h.vis[1 - h.team] = false; fx('camo', h.x, h.y, { id: h.id, on: 1 }); }
+function recoilVent(h, lv, ang) {
+  const over = prFull(h), c = fcos(ang), s = fsin(ang), hop = over ? RV_HOP2 : RV_HOP;
+  if (h.siege) siegeEnd(h);
+  skfx(h, 'vance1v', h.x, h.y, { ang, r: RV_R, hop, over: over ? 1 : 0, id: h.id });
+  for (const e of enemiesInCone(h.team, h.x, h.y, RV_R, ang, RV_A)) {
+    dmg(h, e, rvDmg(h, lv), 'phys', { skill: true }); if (e.dead) continue;
+    slow(e, RV_SLOW, RV_SLOW_T);
+    if (!e.epic) { const dx = e.x - h.x, dy = e.y - h.y, d = hyp(dx, dy) || 1; pullTo(e, e.x + dx / d * RV_PUSH, e.y + dy / d * RV_PUSH, 0.2); }
+  }
+  if (h.rootT <= 0) { leapTo(h, h.x - c * hop, h.y - s * hop, 0.32, () => {}); h.leap.h = 60; }
+  if (over) smokeOn(h); else h.revealT = G.t + 1.2;
+}
+/* Siege Barrage. h.siege = { until, set: when the braces are in, lv, x y: where he anchored, free: he has let go of the stick since }.
+   Anchored he reaches further, fires faster and is the harder to hurt (dmg), and stays where he is: a basic attack of his is a
+   shell (siegeShell, from the sim's fireBasic) that comes down where his target stood, on everybody there, and leaves a crater that
+   burns. A turret or a crystal shot at takes the shell whole. It ends with its time, when he moves (siegeHold: the stick, once he
+   has let go of it and the braces are in), when he is called out or moved more than SG_SLIP from his anchor, with his Recoil Vent,
+   or when the skill is cast again. */
+function siegeOn(h, lv) {
+  h.siege = { until: G.t + SG_T, set: G.t + SG_SET, lv, x: h.x, y: h.y, free: false };
+  addBuff(h, { k: 'siege', t: SG_T + 0.3, range: sgRange(lv), as: SG_AS });
+  h.castLock = SG_SET; h.atkTarget = null; h.windT = 0;
+  h.re[2] = { until: G.t + SG_T, ready: G.t + SG_SET + 0.25 };
+  skfx(h, 'vance2a', h.x, h.y, { id: h.id, dur: SG_T, set: SG_SET });
+}
+function siegeEnd(h) {
+  if (!h.siege) return; h.siege = null; h.buffs = h.buffs.filter(b => b.k !== 'siege'); h.re[2] = null; h.windT = 0;
+  if (!h.dead) skfx(h, 'vance2z', h.x, h.y, { id: h.id });
+}
+function siegeHold(h) {
+  const S = h.siege; if (h.tauntT > 0) { siegeEnd(h); return; }
+  if (h.mvx || h.mvy) { if (S.free && G.t >= S.set) { siegeEnd(h); return; } h.mvx = h.mvy = 0; } else if (G.t >= S.set) S.free = true;
+  h.chase = false;
+}
+function siegeShell(h, t) {
+  const S = h.siege, lv = S.lv, x = t.x, y = t.y, wall = t.kind === 'turret' || t.kind === 'crystal', def = h.def.skills[2], pc = G.cx;
+  if (h.camo) camoOff(h); prAdd(h, PR_SHELL);
+  G.cx = { h, n: def.name, ic: def.ic, c: def.c };
+  skfx(h, 'vance2s', h.x, h.y, { x1: x, y1: y, t: SG_DELAY, id: h.id }); sfx('mortar', h.x, h.y);
+  delayAoE(h, x, y, { delay: SG_DELAY, r: SG_R, c: '#ff8a2a', ci: 2, n: 'vance2', look: 'shell',
+    hit(e) { dmg(h, e, sgDmg(h, lv), 'phys', { skill: true }); },
+    done() {
+      if (wall && !t.dead) dmg(h, t, sgDmg(h, lv), 'phys', { basic: true });
+      const z = zone(h, x, y, { dur: SG_PIT_T, r: SG_PIT_R, tick: SG_PIT_TICK, look: 'crater', c: '#ff8a2a', ci: 2, hit(e) { dmg(h, e, sgBurn(h, lv), 'magic', { skill: true }); } }); z.acc = 0;
+    } });
+  G.cx = pc;
 }
 const HEROES = {
   bram: {
@@ -2655,6 +2808,41 @@ const HEROES = {
         } },
     ],
   },
+  vance: {
+    /* an alchemist with a gun (KIT_V 37): a singed leather trench coat, a wide hat with brass goggles on its band, a bandolier of
+       vials, a brass gauntlet, a boiler on his back that smokes, and a twin-barrelled cannon fed from it. A marksman who lays
+       siege. What he does builds Pressure (prAdd), and a full gauge is spent on the next thing: an Overpressure Round (the sim's
+       fireBasic, overRound) or a Siege Blast that reaches further (siegeBlast). Cinder Canister burns the ground, and what a
+       full gauge fires through it sets it off (cinderBoom); cast again it is his Recoil Vent, the one way he has of getting
+       away (recoilVent). Siege Barrage anchors him where he stands and makes shells of his shots (siegeOn, siegeShell). */
+    name: 'Vance', title: 'Cinder-Shot', cls: 'Marksman', spell: 'flicker', melee: false, rate: [4, 9, 6, 7], cannon: true,
+    base: Object.assign({}, CLASS_BASE.Marksman, { hp: 2350, hpG: 152, mp: 420, mpG: 32, ad: 114, adG: 10.5, armor: 17, armorG: 2.7, as: 0.9, asG: 2.2, range: 560, ms: 240 }),
+    look: { body: '#40302a', trim: '#c9923c', skin: '#d8a580', hair: '#3a302b', hat: 'brim', weapon: 'cannon', cape: null, glow: '#ff8a2a', coat2: '#271c17', hatc: '#33251e', scarf: '#6e3b27', brass: '#c9923c', steel: '#5c6067', dark: '#1f1a18', vial: '#ff9a3c', lens: '#ffb347', strap: '#5a3d28', pants: '#2c2622', boot: '#251c17', smoke: '#8a8580' },
+    skills: [
+      { name: 'Overpressure Siege Blast', ic: 'siegeblast', c: '#ff8a2a', max: 6, cd: [9, 5], cost: [50, 70], range: SB_RANGE, cast: 'dir', reach: h => prFull(h) ? SB_FAR : SB_RANGE,
+        ind: { t: 'line', w: SB_W }, ai: { t: 'line', speed: SB_SPEED, wave: true },
+        desc: lv => `Fire a molten blast in a line ${SB_RANGE} long, through everything in its way: ${L(lv, 190, 44)} (+85% Attack) damage, ${Math.round(SB_LESS * 100)}% less for each enemy it has already gone through (never under ${Math.round(SB_MIN * 100)}%). On full Pressure it spends it all: the blast reaches ${SB_FAR}, goes through ${Math.round(SB_PEN * 100)}% of their armour, sets off a Cinder Zone in its way, and leaves a scorched path for ${SB_PATH_T}s that burns whoever stands on it for ${L(lv, 16, 5)} (+6% Attack) every ${SB_PATH_TICK}s and shows them for ${SB_SEE}s.`,
+        fn(h, lv, tx, ty, ang) { siegeBlast(h, lv, ang); } },
+      { name: 'Cinder Canister', ic: 'canister', c: '#ffb347', max: 6, cd: [14, 10], cost: [65, 85], range: CZ_RANGE, cast: 'point',
+        ind: { t: 'circle', r: CZ_R }, ai: { t: 'point', r: CZ_R, delay: CZ_FLY, keep: true },       // (keep: not thrown for a poke: it is the way to his Recoil Vent)
+        desc: lv => `Throw a canister. Where it lands the ground burns for ${CZ_T}s, ${CZ_R} wide: enemies on it take ${L(lv, 200, 48)} (+100% Magic) damage over its length and are slowed by ${Math.round(czSlow(lv) * 100)}%. An Overpressure Round or a Siege Blast on full Pressure fired through it sets it off: ${L(lv, 130, 36)} (+50% Attack) damage to everybody on it, and they are rooted for ${CZ_ROOT}s. For ${RV_T}s, cast again for Recoil Vent: a blast in front of him that throws him back the other way.`,
+        fn(h, lv, tx, ty) {
+          skfx(h, 'vance1c', tx, ty, { x0: h.x, y0: h.y, t: CZ_FLY, id: h.id });
+          delayAoE(h, tx, ty, { delay: CZ_FLY, r: CZ_R, c: '#ffb347', ci: 1, n: 'vance1', look: 'canister', hit() {}, done() { cinderZone(h, tx, ty, lv); } });
+          h.re[1] = { until: G.t + RV_T, ready: G.t + RV_ARM };
+        },
+        two: { name: 'Recoil Vent', ic: 'recoilvent', cast: 'dir', range: RV_R, hush: true, ind: { t: 'cone', a: RV_A }, ai: { t: 'vent' },
+          desc: lv => `Vent the boiler through the barrels: a blast in a cone ${RV_R} long for ${L(lv, 140, 36)} (+50% Attack) damage that throws enemies back a little and slows them by ${Math.round(RV_SLOW * 100)}% for ${RV_SLOW_T}s, while the recoil throws him ${RV_HOP} the other way. On full Pressure he is thrown ${RV_HOP2} and the smoke hides him for ${RV_HIDE}s, until he shoots, casts or is struck (the Pressure is kept).`,
+          fn(h, lv, tx, ty, ang) { recoilVent(h, lv, ang); } } },
+      { name: 'Siege Barrage', ic: 'siegebarrage', c: '#ff8a2a', max: 3, cd: [100, 70], cost: [100, 100], range: 0, cast: 'self', ult: true,
+        ind: { t: 'self', r: 0 }, ai: { t: 'siege', ult: true },
+        desc: lv => `Drive the braces in and stand anchored for up to ${SG_T}s: ${sgRange(lv)} more reach, ${SG_AS}% attack speed and ${Math.round(SG_DR * 100)}% less damage taken, but he cannot walk. His basic attacks are shells that come down after ${SG_DELAY}s where the target stood: ${L(lv, 110, 60)} (+100% Attack) damage to every enemy within ${SG_R}, a crater that burns for ${SG_PIT_T}s, and ${PR_SHELL} Pressure. A turret or a crystal he shells takes the whole of it. Moving, Recoil Vent or a second cast ends it.`,
+        fn(h, lv) { siegeOn(h, lv); },
+        two: { name: 'Stand Down', ic: 'standdown', quiet: true, ind: { t: 'self', r: 0 }, ai: { t: 'stand' },
+          desc: () => `Lift the braces and walk again.`,
+          fn(h) { siegeEnd(h); } } },
+    ],
+  },
 };
 /* passives: small hooks the sim calls (basic, cast, hit, hurt, dmgMul, takedown, healMul, healed; tick: every step he is alive) */
 const PASSIVES = {
@@ -2751,6 +2939,18 @@ const PASSIVES = {
   hana: { name: 'Paper Mark', ic: 'papermark', c: '#ff5a4a',
     desc: `Her basic attacks, and each of her skills once for every enemy it strikes, lay a Paper Mark (${PMK_T}s). The third mark sets them alight: the paper bleeds him for 58 (+15 a level, +50% Attack) damage over ${PMK_TICKS * PMK_GAP}s (${Math.round(PMK_PVE * 100)}% to minions and monsters), and the count starts over. Thousand Fold can only be cast at somebody marked.`,
     basic(h, t, ctx) { ctx.after = tgt => { paperMark(h, tgt); }; } },
+  vance: { name: 'Overpressure Rounds', ic: 'pressure', c: '#ff8a2a', gauge: PR_MAX,       // (gauge: it shows as a bar of its own under his mana, and on his boiler)
+    desc: `His boiler holds Pressure, up to ${PR_MAX}: a basic attack adds ${PR_HIT} (${PR_CRIT} if it strikes critically), a skill ${PR_CAST}, a shell of his barrage ${PR_SHELL}. On a full gauge his next basic attack spends it all on an Overpressure Round, a blast ${OVP_LEN} long through everything in its way: each enemy takes the attack and 62 (+12 a level, +25% Attack) more, and burns for ${OVP_BURN * 100}% of its max health over ${OVP_BURN_T}s. After ${PR_IDLE}s without a shot or a cast the boiler vents: Pressure falls by ${PR_DECAY} a second, and he is ${Math.round(PR_MS * 100)}% quicker while it does.`,
+    cast(h) { prAdd(h, PR_CAST); },
+    basic(h, t, ctx) {
+      if (h.camo) camoOff(h); h.pv.act = G.t;
+      if (prFull(h)) { h.pv.pr = 0; ctx.shot = apply => overRound(h, t, apply); } else prAdd(h, ctx.crit ? PR_CRIT : PR_HIT);       // (shot: the round is his own to fire, in place of the attack's shot: fireBasic)
+    },
+    tick(h, dt) {
+      if (h.camo && !hasBuff(h, 'camo')) camoOff(h);       // the smoke of a Recoil Vent has thinned
+      const S = h.siege; if (S && (G.t >= S.until || hyp(h.x - S.x, h.y - S.y) > SG_SLIP)) siegeEnd(h);
+      const p = h.pv.pr || 0; if (p > 0 && G.t - (h.pv.act || 0) >= PR_IDLE) { h.pv.pr = Math.max(0, p - PR_DECAY * dt); addBuff(h, { k: 'vent', t: 0.25, msMul: 1 + PR_MS }); }
+    } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -2959,13 +3159,20 @@ const SKINS = {
     { name: 'Jade Lantern', look: { body: '#1f6b4f', trim: '#e8c15a', hair: '#141a16', glow: '#6fe0a8', robe: '#10231c', obi: '#0c1a15', mask: '#f1ead8', lip: '#2f8f6a', blade: '#2fa878', steel: '#ffe9a8', crane: '#6fe0a8', crane2: '#ffe08a', boot: '#0f1a15', pants: '#10231c' },
       sk: ['#6fe0a8', '#ffe08a', '#6fe0a8'], aura: '#6fe0a8' },
   ],
+  vance: [
+    { name: 'Cinder-Shot' },
+    { name: 'Frostline Engineer', look: { body: '#e4e9ee', trim: '#9aa7b6', hair: '#d8dde4', glow: '#7fd8ff', coat2: '#aab6c4', hatc: '#3a4658', scarf: '#3f6f9a', brass: '#aeb9c6', steel: '#46505e', dark: '#243040', vial: '#9fe4ff', lens: '#bfeeff', strap: '#5f6f84', pants: '#33405a', boot: '#232c3c', smoke: '#cfe6f2' },
+      sk: ['#7fd8ff', '#bfeeff', '#7fd8ff'], aura: '#7fd8ff' },
+    { name: 'Verdigris Alchemist', look: { body: '#243a30', trim: '#b7a04a', hair: '#1a1f1a', glow: '#7dff9a', coat2: '#16261f', hatc: '#1b2a24', scarf: '#6a5a2a', brass: '#b7a04a', steel: '#4f5a55', dark: '#121c18', vial: '#8dffa8', lens: '#c8ff9a', strap: '#4a4028', pants: '#1f2a25', boot: '#161f1b', smoke: '#9fb8a4' },
+      sk: ['#7dff9a', '#c8ff9a', '#7dff9a'], aura: '#7dff9a' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
 function skinColor(key, skin, i) { const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'] };
+  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k of HERO_KEYS) {
   const d = HEROES[k]; d.key = k; d.base = d.base || CLASS_BASE[d.cls]; d.build = d.build || BUILDS[d.cls]; d.pos = POS_OF[d.cls];       // (build: a hero's own, where the class's would not suit: Odile's is all speed of hand)
@@ -3963,7 +4170,7 @@ function dmg(src, tgt, amt, type, f) {
   const structure = tgt.kind === 'turret' || tgt.kind === 'crystal';
   if (structure && !f.basic) return 0;
   let a = amt;
-  if (type === 'phys') { let ar = tgt.armor; if (src) ar = ar * (1 - (src.ppenP || 0)) - (src.ppen || 0); if (f.pen) ar -= f.pen; a *= 100 / (100 + Math.max(0, ar)); }       // (pen: armour this one blow goes through: Inspire's)
+  if (type === 'phys') { let ar = tgt.armor; if (f.penP) ar *= 1 - f.penP; if (src) ar = ar * (1 - (src.ppenP || 0)) - (src.ppen || 0); if (f.pen) ar -= f.pen; a *= 100 / (100 + Math.max(0, ar)); }       // (pen: armour this one blow goes through: Inspire's; penP: a share of it: Vance's Siege Blast on a full gauge)
   else if (type === 'magic') { let mr = tgt.mr; if (src) mr = mr * (1 - (src.mpenP || 0)) - (src.mpen || 0); a *= 100 / (100 + Math.max(0, mr)); const im = immuneOf(tgt); if (im && im.mres) a *= 1 - im.mres; }
   if (structure && src && minionsNear(src.team, tgt.x, tgt.y, tgt.range + 60) === 0) a *= 0.4;         // backdoor protection
   if (structure && src) { tgt.hitBy = src; tgt.hitT = G.t; }
@@ -3982,6 +4189,7 @@ function dmg(src, tgt, amt, type, f) {
   }
   if ((G.duel || G.brawl) && structure) a *= duelRush();
   if (tgt.med && type !== 'true') a *= 1 - (src && (src.kind === 'turret' || src.kind === 'crystal') ? AN_DR_T : AN_DR);       // Odile on her knees (Anneal)
+  if (tgt.siege && type !== 'true') a *= 1 - SG_DR;       // Vance at anchor (Siege Barrage)
   let left = a;
   if (tgt.shields.length) {
     if (tgt.kind === 'hero' && hasBuff(tgt, 'wither')) { for (const s of tgt.shields) { const use = Math.min(s.v * WITHER_K, left); s.v -= use / WITHER_K; left -= use; if (left <= 0) break; } }       // withered: a shield is worth WITHER_K as much
@@ -4084,7 +4292,7 @@ function heroDeath(u, kh, src) {
   if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
   u.buffs = []; u.shields = []; u.stunT = u.rootT = 0; u.tauntT = 0; u.tauntBy = null; u.dash = u.leap = u.disp = u.air = null; u.recallT = 0; u.windT = 0; u.atkTarget = null; u.mvx = u.mvy = 0; u.z = 0;
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
-  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; u.pm = null; u.pb = null; u.blindT = 0; endFlurry(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
+  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; u.pm = null; u.pb = null; u.cb = null; u.blindT = 0; endFlurry(u); if (u.def.cannon) { u.siege = null; u.pv.pr = 0; } if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
   const E = 1 - u.team; G.kills[E]++;
   const assists = [];
   for (const h of G.heroes) if (h.team === E && h !== kh && G.t - (u.dmgLog[h.id] || -99) < 10) assists.push(h);
@@ -4386,11 +4594,12 @@ function attackStep(u, t) {
 }
 function fireBasic(u, t) {
   u.revealT = G.t + 1.2;
+  if (u.siege) { siegeShell(u, t); return; }       // Vance at anchor: a shell, which comes down where the target stands (nothing else of an attack goes with it)
   const structure = t.kind === 'turret' || t.kind === 'crystal';
   let amt = u.ad, crit = false, type = 'phys';
   const ls = u.kind === 'hero' && !!u.def.lethal && !structure && lethalReady(u);       // a Long Shot (Sorrel)
   if (u.kind === 'hero') {
-    if (structure) amt = Math.max(u.ad, u.def.base.ad + u.def.base.adG * (u.level - 1) + u.ap * 0.6);
+    if (structure) { amt = Math.max(u.ad, u.def.base.ad + u.def.base.adG * (u.level - 1) + u.ap * 0.6); if (u.def.cannon) { if (u.camo) camoOff(u); prAdd(u, PR_HIT); } }       // (Vance: a shot at a wall builds Pressure too; the round a full gauge holds is kept for something alive)
     else if (ls ? rnd() < u.crit + LETHAL_CRIT : u.crit > 0 && rnd() < u.crit) { crit = true; amt *= u.critDmg; }
   } else if (u.kind === 'minion') { if (structure) amt *= (u.mtype === 'siege' ? 2.4 : u.mtype === 'lord' ? 2.0 : 1.0); }
   else if (u.kind === 'clone') { if (structure) amt *= 0.5; }
@@ -4400,7 +4609,7 @@ function fireBasic(u, t) {
   }
   let ctx = null;
   if (u.kind === 'hero' && !structure) {
-    ctx = { amt, magic: 0, heal: 0, slow: null, big: false, ls }; const pv = u.def.passive; if (pv && pv.basic) pv.basic(u, t, ctx); if (ctx.type) type = ctx.type;
+    ctx = { amt, magic: 0, heal: 0, slow: null, big: false, ls, crit }; const pv = u.def.passive; if (pv && pv.basic) pv.basic(u, t, ctx); if (ctx.type) type = ctx.type;
     if (u.has.galebow) ctx.magic += 30 + 4 * u.level;
     if (u.has.quickblade) { u.pv.qb = (u.pv.qb || 0) + 1; if (u.pv.qb % 4 === 0) { ctx.amt *= 1.8; ctx.big = true; } }
     if (u.has.squallsong) { if (G.t >= Math.max(u.sqAt || 0, u.sqMin || 0)) { ctx.squall = true; u.sqAt = G.t + SQUALL_CD0; u.sqMin = G.t + SQUALL_CD1; } else u.sqAt -= SQUALL_STEP; }
@@ -4422,11 +4631,14 @@ function fireBasic(u, t) {
   if (u.range <= 260) {
     if (hyp(t.x - u.x, t.y - u.y) <= u.range + t.r + 110) { apply(t); fx('hit', t.x, t.y, { c: u.kind === 'hero' || u.kind === 'clone' ? (u.look.glow || u.look.trim) : '#ffffff', big: !!crit, ax: u.x, ay: u.y, hero: u.kind === 'hero' || u.epic, id: u.kind === 'hero' ? u.id : 0 }); sfx(u.kind === 'hero' ? 'hit' : 'tick', t.x, t.y); }
   } else {
-    const sp = u.kind === 'hero' ? (ls ? 2300 : u.look.weapon === 'rifle' ? 1900 : 1500) : u.kind === 'minion' ? 1000 : 1500;
-    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : u.look.weapon === 'lance' ? 'glass' : u.look.weapon === 'cogstaff' ? 'cog' : 'shot') : 'pellet';
+    const sp = u.kind === 'hero' ? (ls ? 2300 : u.look.weapon === 'rifle' ? 1900 : u.look.weapon === 'cannon' ? 1750 : 1500) : u.kind === 'minion' ? 1000 : 1500;
+    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : u.look.weapon === 'lance' ? 'glass' : u.look.weapon === 'cogstaff' ? 'cog' : u.look.weapon === 'cannon' ? 'cinder' : 'shot') : 'pellet';
     const c = u.kind === 'hero' ? (u.look.glow || u.look.trim) : u.team === BLUE ? '#7ac8ff' : '#ff8a7a';
-    homingProj(u, t, sp, apply, look, c);
-    sfx(u.kind === 'hero' ? (u.look.weapon === 'rifle' ? (ls ? 'shot' : 'rifle') : 'shoot') : u.kind === 'minion' ? 'tick' : 'zap', u.x, u.y);
+    if (ctx && ctx.shot) ctx.shot(apply);       // (an Overpressure Round: Vance's own to fire, through everything in its way)
+    else {
+      homingProj(u, t, sp, apply, look, c);
+      sfx(u.kind === 'hero' ? (u.look.weapon === 'rifle' ? (ls ? 'shot' : 'rifle') : u.look.weapon === 'cannon' ? 'cannon' : 'shoot') : u.kind === 'minion' ? 'tick' : 'zap', u.x, u.y);
+    }
   }
   G.cx = pc;
 }
@@ -4738,6 +4950,7 @@ function tickCommon(u, dt) {
   if (u.sg) stingTick(u);
   if (u.pb) paperBleed(u);
   if (u.sear) searTick(u);
+  if (u.cb) cinderTick(u);
   if (u.buffs.length) { let ch = false; for (const b of u.buffs) { b.t -= dt; if (b.sh && !(b.sh.v > 0.5 && b.sh.t > 0)) b.t = 0; if (b.t <= 0) ch = true; } if (ch) u.buffs = u.buffs.filter(b => b.t > 0); }       // sh: gone with the shield it came with
   if (u.kind !== 'hero' && u.msBase) { let m = 1; for (const b of u.buffs) if (b.msMul && b.msMul < m) m = b.msMul; u.ms = u.msBase * m; }
   if (u.disp) {
@@ -4998,7 +5211,7 @@ function tickHero(h, dt) {
     } else if (h.dummy && G.t - h.lastDmgT > 3 && h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + h.maxHp * dt * 1.5);
   }
   const ck = G.kit >= 33 && h.buffs.length && !h.dead ? cdRate(h) : 1;       // (in Sari's dome, on her side of it)
-  for (let i = 0; i < 3; i++) if (h.cds[i] > 0 && !chainHold(h, i) && !(i === 0 && h.camo)) h.cds[i] -= dt * ck;       // cooldowns never stop (a fallen hero comes back with its skills as rested as the wait allowed), except that a chain's only starts once the chain is over
+  for (let i = 0; i < 3; i++) if (h.cds[i] > 0 && !chainHold(h, i) && !(i === 0 && h.camo && h.def.lethal)) h.cds[i] -= dt * ck;       // cooldowns never stop (a fallen hero comes back with its skills as rested as the wait allowed), except that a chain's only starts once the chain is over
   for (let i = 0; i < 3; i++) if (h.chg[i] > 0) { h.chT[i] -= dt * ck; if (h.chT[i] <= 0) { h.chg[i]--; if (h.chg[i] > 0) h.chT[i] += skillCd(skDef(h, i), h.sk[i]) * (1 - h.cdr); else h.chT[i] = 0; } }       // a cast that was spent comes back; the next one's wait starts then
   if (h.spellCd > 0) h.spellCd -= dt; if (h.healCd > 0) h.healCd -= dt; if (h.actCd > 0) h.actCd -= dt;
   if (h.dead) {
@@ -5047,6 +5260,7 @@ function tickHero(h, dt) {
   if (h.tauntT > 0) { h.mvx = h.mvy = 0; h.atkTarget = h.tauntBy; h.chase = true; }       // called out: at whoever did it, and nothing else (a player's stick and a bot's plans wait)
   else if (h.isPlayer) playerControl(h); else if (h.ai) aiTick(h, dt); else { h.mvx = h.mvy = 0; h.atkTarget = null; }       // a dummy just stands there
   if (h.dead) return;
+  if (h.siege) siegeHold(h);       // Vance at anchor: he stays where he is, until he moves of his own accord
   if (h.castLock > 0) return;
   if (h.tp && tpTick(h, dt)) return;       // on his way by Teleport: he stands where he is
   if (h.med && anTick(h, dt)) return;       // Odile on her knees
@@ -5289,11 +5503,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 36, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 37, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Versions 47 to 49, kit 36)
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (the last of them: Versions 50 to 52, kit 36)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -5781,6 +5995,31 @@ function aiSnipe(h) {
   const s1 = skDef(h, 1), l1 = h.sk[1]; if (l1 && h.cds[1] <= 0 && h.mp >= skillCost(s1, l1)) { castSkill(h, 1, e.x, e.y); return; }
   const s0 = skDef(h, 0), l0 = h.sk[0]; if (l0 && h.cds[0] <= 0 && !h.camo && h.mp >= skillCost(s0, l0)) castSkill(h, 0, h.x, h.y);
 }
+/* Vance at anchor (Siege Barrage). He stays where he is and shells what his shells reach: the hero worst off, else a wall of theirs
+   that the wave is at, else the nearest of their minions. His other skills are his to cast as ever (aiCombat). He lifts the braces
+   when somebody is at his elbow, when he is hurt and under fire, or when there has been nothing to shell for a moment. */
+function aiSiege(h, dt) {
+  const a = h.ai, T = h.team; a.think -= dt;
+  if (a.think <= 0) {
+    a.think = a.P.think * (0.75 + rnd() * 0.5); aiLevel(h); a.tgt = null; a.kite = null; a.goal = null; a.plan = 'Shelling';
+    const foes = aiFoes(h, 1100), hpF = h.hp / h.maxHp, near = foes.find(e => e._d - e.r < (e.melee ? 300 : 190));
+    if ((near && (near.melee || hpF < 0.7)) || (hpF < a.retreatAt + 0.1 && G.t - h.lastDmgT < 2) || (hpF < 0.6 && turretThreat(T, h.x, h.y, 0, h))) { siegeEnd(h); a.think = 0; return; }
+    let t = null, bs = 1e9;
+    for (const e of foes) { const d = e._d - e.r; if (d > h.range - 4 || !canTarget(h, e)) continue; const s = e.hp / e.maxHp * 500 + d * 0.3; if (s < bs) { bs = s; t = e; } }
+    if (!t) for (const st of G.turrets) { if (st.team === T || st.dead || st.locked) continue; const d = hyp(st.x - h.x, st.y - h.y) - st.r; if (d <= h.range - 4 && d < bs && minionsNear(T, st.x, st.y, st.range) >= 1) { bs = d; t = st; } }
+    if (!t) { const c = G.crystals[1 - T]; if (!c.dead && !c.locked && hyp(c.x - h.x, c.y - h.y) - c.r <= h.range - 4 && minionsNear(T, c.x, c.y, c.range) >= 1) t = c; }
+    if (!t) for (const u of G.units) { if (u.kind !== 'minion' || u.team === T || u.dead || !u.vis[T]) continue; const d = hyp(u.x - h.x, u.y - h.y) - u.r; if (d <= h.range - 4 && d < bs) { bs = d; t = u; } }
+    if (t) { a.tgt = t; a.sgT = G.t; if (t.kind === 'hero') aiCombat(h, t, foes); if (!h.siege) { a.think = 0; return; } }
+    else if (G.t - (a.sgT || 0) > 1.2 && G.t >= h.siege.set + 0.8) { siegeEnd(h); a.think = 0; return; }
+  }
+  const t = a.tgt; if (t && canTarget(h, t) && hyp(t.x - h.x, t.y - h.y) - t.r <= reachTo(h, t) + (h.windT > 0 ? 70 : 0)) h.atkTarget = t;
+}
+function aiAnchor(h, st, tanking) {       // a wall of theirs with the wave at it and nobody of theirs about: the braces go in as soon as his shells would reach it
+  const s = skDef(h, 2), lv = h.sk[2]; if (!lv || h.siege || h.cds[2] > 0 || h.castLock > 0 || h.mp < skillCost(s, lv) || tanking < 2 || rnd() > h.ai.P.skill) return;
+  const d = hyp(st.x - h.x, st.y - h.y) - st.r; if (d > h.range + sgRange(lv) - 30 || st.hp + (st.plate || 0) < sgDmg(h, lv) * 2) return;
+  if (aiFoes(h, 900).length || turretThreat(h.team, h.x, h.y, 40, h)) return;
+  castSkill(h, 2, h.x, h.y);
+}
 /* ---------------- what the bots have learnt since (KIT_V 34) ----------------
    smart(h, bit): does this bot do the thing `bit` stands for? In a match of kit 34 or later, unless a test has told its side to
    play as before (G.dull) or left that thing out (G.aiOff). The bits: 1 it looks for a hero it has lost sight of; 2 and sends a
@@ -5853,6 +6092,7 @@ function aiTick(h, dt) {
   const a = h.ai; h.mvx = h.mvy = 0; h.atkTarget = null; h.chase = false;
   if (h.med && h.hp < h.maxHp * 0.94 && !aiRise(h)) return;       // Odile on her knees: there she stays until she is nearly whole or its time is up (a step would end it), unless it is time to be up and away
   if (h.snipe) { aiSnipe(h); return; }
+  if (h.siege) { aiSiege(h, dt); return; }
   a.think -= dt;
   if (a.think <= 0) { a.think = a.P.think * (0.75 + rnd() * 0.5); aiDecide(h); if (h.dead) return; if (h.med) return; }       // (she has just knelt: no step)
   if (h.recallT > 0 || h.dash || h.leap) return;
@@ -6078,7 +6318,7 @@ function aiLane(h, hpF, mpF, call) {
   if (call && call.type === 'defend') { const m = call.unit; if (!m.dead && hyp(m.x - h.x, m.y - h.y) < 820 && hyp(m.x - call.x, m.y - call.y) < 1000) { a.tgt = m; aiPve(h, m); return; } }
   if (st && !st.locked && cap > 1e8 && tanking >= 1 && hyp(st.x - h.x, st.y - h.y) < 1500 && (tanking >= 2 || hpF > 0.5 || st.hp < st.maxHp * 0.25)) {
     // clear minions only if they are on top of us; otherwise hit the structure
-    a.tgt = st; return;
+    a.tgt = st; if (h.def.cannon) aiAnchor(h, st, tanking); return;
   }
   let best = null, bs = 1e9;
   for (const u of G.units) {
@@ -6160,6 +6400,13 @@ function aiRecast(h, t, foes, only) {
     } else if (A.t === 'heave') {       // whatever the charge swept along is in front of him now: up it goes (at a hero if there is one, at anything as the chance runs out)
       let best = null, bd = 1e9; for (const e of enemiesIn(h.team, h.x, h.y, A.r)) { const d = hyp(e.x - h.x, e.y - h.y) - (e.kind === 'hero' ? 400 : 0) - (e === t ? 200 : 0); if (d < bd) { bd = d; best = e; } }
       if (best && (best.kind === 'hero' || re.until - G.t < 1.2) && castSkill(h, i, best.x, best.y)) return true;
+    } else if (A.t === 'vent') {       // (Vance: the blast at whoever is at his elbow, which throws him clear of them; or at somebody in front of him whom it will finish. Not if it throws him into the fire of one of their turrets)
+      let e = null; for (const q of foes) if (q._d - q.r < (q.melee ? 250 : 160) && h.hp / h.maxHp < 0.9) { e = q; break; }
+      if (!e && t && t.kind === 'hero' && hyp(t.x - h.x, t.y - h.y) - t.r < RV_R * 0.8 && t.hp + shieldOf(t) < rvDmg(h, h.sk[i]) * 0.8) e = t;
+      if (!e) continue;
+      const d = hyp(e.x - h.x, e.y - h.y) || 1, hop = prFull(h) ? RV_HOP2 : RV_HOP;
+      if (h.rootT <= 0 && turretThreat(h.team, h.x - (e.x - h.x) / d * hop, h.y - (e.y - h.y) / d * hop, 40, h) && !turretThreat(h.team, h.x, h.y, 40, h)) continue;
+      if (castSkill(h, i, e.x, e.y)) return true;
     } else if (A.t === 'gap2' && t && t.kind === 'hero') {
       const d = hyp(t.x - h.x, t.y - h.y);
       if (d > h.range + 110 && d <= s.range + h.range && t.hp / t.maxHp < 0.45 && hpF > 0.35 && h.rootT <= 0 && !turretThreat(h.team, t.x, t.y, 40, h) && castSkill(h, i, t.x, t.y)) return true;
@@ -6177,7 +6424,7 @@ function aiCombat(h, t, foes) {
     if (A.ok && !A.ok(h, t)) continue;       // (ok: a skill with a say of its own in whether it is worth casting: Senka's needles)
     if (A.ult && !(tF < 0.8 || foes.length >= 2 || hpF < 0.5)) continue;
     switch (A.t) {
-      case 'line': if (d <= (A.r || s.range) * (A.far ? 0.72 : 0.9)) { c = aiAim(h, t, A.speed, 0); if (A.far && (!shotClear(h, c) || (d > 640 && t.moving && !(t.stunT > 0 || t.rootT > 0 || t.ms < t.msBase * 0.7)))) c = null; } break;       // a very long shot is only worth it at something standing still or slowed
+      case 'line': if (d <= (A.r || (s.reach ? s.reach(h) : s.range)) * (A.far ? 0.72 : 0.9)) { c = aiAim(h, t, A.speed, 0); if (A.far && (!shotClear(h, c) || (d > 640 && t.moving && !(t.stunT > 0 || t.rootT > 0 || t.ms < t.msBase * 0.7)))) c = null; } break;       // a very long shot is only worth it at something standing still or slowed
       case 'point': if (d <= s.range + A.r * 0.4) c = aiAim(h, t, 0, A.delay * 0.6); break;
       case 'near': if (d <= A.r + t.r * 0.5 && !(A.step && h.rootT <= 0 && stepsIntoFire(h, t.x, t.y, A.step)) && !(A.peel && !((t.melee && d < 300) || d < 220 || hpF < 0.5 || t.hp < A.peel(h, lv) * 0.7))) c = { x: t.x, y: t.y }; break;       // (peel: a skill kept for whoever is on top of her, for when she is hurt, or for a kill)
       case 'self': if (d <= A.r * 0.85) c = { x: h.x, y: h.y }; break;
@@ -6197,6 +6444,9 @@ function aiCombat(h, t, foes) {
       case 'camo': if (!h.camo && !lethalReady(h) && d <= h.range + 240) c = { x: h.x, y: h.y }; break;       // under the cloak for the next Long Shot, whenever one is not ready
       case 'snipe': if (t.kind === 'hero' && d > (t.melee ? 450 : 330) && d <= s.range * 0.8 && (tF < 0.6 || t.stunT > 0.3 || t.rootT > 0.3) && !foes.some(e => e !== t && e._d < 420)
         && (d - t.r > h.range + 40 || 4 * snipeDmg(h, lv, t) > 2.2 * h.ad * h.asp * (1 + h.crit * (h.critDmg - 1)))) c = { x: t.x, y: t.y }; break;       // four rounds for somebody hurt or held, from where nobody is on top of her; and only at somebody her gun cannot reach anyway, or while they come to more than the shots she would fire in their place
+      case 'siege':       // (Vance: the braces go in for somebody his shells would reach from where he stands: not with one of theirs at his elbow, not hurt, and not in the fire of one of their turrets)
+        if (!h.siege && t.kind === 'hero' && d - t.r > 300 && d - t.r <= h.range + sgRange(lv) - 70 && hpF > 0.45 && !foes.some(e => e._d < (e.melee ? 430 : 300)) && !turretThreat(h.team, h.x, h.y, 40, h)) c = { x: h.x, y: h.y };
+        break;
       case 'shield': if (d <= A.r || (hpF < 0.6 && d < 650)) c = { x: h.x, y: h.y }; break;
       case 'allyAoE':       // (rally: a shield for the whole side, raised as the fight is joined: a friend within its reach, two of theirs at hand, and somebody already hurt)
         if (A.rally && d <= 620 && foes.length >= 2) { let fr = 0, hurt = hpF < 0.8; for (const p of G.heroes) if (p !== h && p.team === h.team && !p.dead && hyp(p.x - h.x, p.y - h.y) <= A.r) { fr++; if (p.hp / p.maxHp < 0.8) hurt = true; } if (fr >= 1 && hurt) c = { x: h.x, y: h.y }; }
@@ -6326,7 +6576,7 @@ function aiPoke(h, t, foes) {
   for (const i of [0, 1]) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, t))) continue;
     if (A.t === 'line' && s.range >= 700 && d <= s.range * (A.far ? 0.72 : 0.9)) { const c = aiAim(h, t, A.speed, 0); if (A.far && !shotClear(h, c)) continue; if (castSkill(h, i, c.x, c.y)) return; }
-    if (A.t === 'point' && s.range >= 600 && d <= s.range + A.r * 0.3) { const c = aiAim(h, t, 0, A.delay * 0.6); if (castSkill(h, i, c.x, c.y)) return; }
+    if (A.t === 'point' && !A.keep && s.range >= 600 && d <= s.range + A.r * 0.3) { const c = aiAim(h, t, 0, A.delay * 0.6); if (castSkill(h, i, c.x, c.y)) return; }
   }
 }
 function aiSupport(h) {
@@ -6382,6 +6632,11 @@ function aiEscape(h, foe) {
   let ax = home.x - h.x, ay = home.y - h.y; const l = hyp(ax, ay) || 1; ax /= l; ay /= l;
   if (h.ai.path && h.ai.path[h.ai.pi]) { const p = h.ai.path[h.ai.pi], pl = hyp(p.x - h.x, p.y - h.y); if (pl > 30) { ax = (p.x - h.x) / pl; ay = (p.y - h.y) / pl; } }
   { const re = recastOf(h, 0); if (re && re.cr && h.rootT <= 0) { const q = craneFar(re.cr); if (q && (q.x - h.x) * ax + (q.y - h.y) * ay > 220 && !turretThreat(h.team, q.x, q.y, 40, h) && castSkill(h, 0, q.x, q.y)) return; } }       // (Hana: cranes thrown the way she is going take her there)
+  if (h.def.cannon && h.rootT <= 0 && h.sk[1] > 0 && foe) {       // (Vance: the vent at whoever is after him throws him the other way; with none ready the canister comes first, at the pursuer's feet, and the vent is his a moment later)
+    const fd = hyp(foe.x - h.x, foe.y - h.y);
+    if (recastOf(h, 1)) { if (fd < RV_R + 200 && castSkill(h, 1, h.x - ax * 200, h.y - ay * 200)) return; }
+    else if (!h.re[1] && fd < 480 && h.cds[1] <= 0 && h.mp >= skillCost(skDef(h, 1), h.sk[1]) && castSkill(h, 1, foe.x, foe.y)) return;
+  }
   const u = skDef(h, 2);       // an ultimate that is a leap gets a hero out as well as in
   if (u.ai.esc2 && h.rootT <= 0 && h.sk[2] > 0 && h.hp / h.maxHp < 0.4 && (recastOf(h, 2) || (h.cds[2] <= 0 && h.mp >= skillCost(u, h.sk[2]))) && castSkill(h, 2, h.x + ax * u.range, h.y + ay * u.range)) return;
   if (h.rootT <= 0) for (const i of h.def.lethal ? [1, 0] : [0, 1]) {       // (Sorrel: the charge first, then the cape; the other way about the charge would only bring her out from under it)
@@ -7580,6 +7835,7 @@ const FIGURE = {
   zephyrus: { m: 1.5 },
   orin:     { m: 1 },
   tavi:     { m: 0, bi: 0.6 },      // a runner: lean, and his bare arms wiry
+  vance:    { m: 1 },               // (Version 53) broad enough under the coat to carry a boiler and a cannon all day
 };
 function baseBody(R, o) {
   const b = R.b, T = R.P('spine'), Hp = R.P('hips'), Hd = R.P('head');
@@ -8379,6 +8635,102 @@ const HERO_BUILD = {
     for (const k of [-1, 1]) H.box(0.085, 0.022, 0.03, shade(L.hair, -0.2), { x: k * 0.1, y: 0.375, z: 0.25, rz: -k * 0.22 });
     return { style: 'brawl' };
   },
+  vance(R, L) {       // an alchemist with a siege gun: a wide hat curled up at either side, his goggles on its band; greying hair to the collar, a jaw gone unshaved; a scarf to the chin inside the turned-up collar of a long singed coat, open below the belt (ctL, ctR: its two fronts, lifted by his knees; tails: its back: animHero); a bandolier across it, four vials of his brew alight at the shoulder end; a brass gauntlet on his right arm; high on his back, over his left shoulder, a boiler with a grate of fire in it and two pipes (boil; pipe0, pipe1: where they smoke); tall buckled boots with a piston at each ankle; and in both hands a twin-barrelled cannon, its stock under his right arm (fill: the brew in its glass, as much of it as he has Pressure: the view)
+    const b = R.b, zf = 0.158 * b, coat = L.body, coatD = L.coat2 || shade(coat, -0.3), coatL = shade(coat, 0.16), brass = L.brass || L.trim, br2 = shade(brass, 0.4), brD = shade(brass, -0.32), steel = L.steel || '#5c6067', st2 = shade(steel, 0.35), dark = L.dark || '#1f1a18', lea = L.strap || '#5a3d28', lea2 = shade(lea, 0.25),
+      scarf = L.scarf || '#7a4a2c', hatc = L.hatc || shade(coat, -0.25), glow = L.glow, vial = L.vial || glow, lens = L.lens || glow, wood = L.wood || '#4a3020', stub = shade(L.skin, -0.2), Gs = {}, GP = (bn, c) => Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB());       // (GP: what is alight on a bone, in one colour, as one piece)
+    baseBody(R, { body: coat, body2: shade(coat, 0.14), trim: lea, skin: L.skin, sleeve: coat, fore: shade(coat, -0.12), glove: dark, pants: L.pants, boot: L.boot });
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
+    // the coat on his chest: a dark waistcoat where it stands open, a broad lapel either side of that; its shoulders square, a tab of hide buttoned down on each
+    T.box(0.105, 0.38, 0.02, coatD, { y: 0.25, z: zf + 0.002, c2: shade(coatD, 0.2) });
+    for (const k of [-1, 1]) T.box(0.066, 0.4, 0.022, shade(coat, 0.1), { x: k * 0.09, y: 0.26, z: zf + 0.008, rz: -k * 0.15, c2: shade(coat, 0.28) }).sph(0.118 * b, coat, { x: k * 0.245 * b, y: 0.475, sy: 0.5, sz: 0.95, c2: coatL, sh: 0.85 }, 8, 5)
+      .box(0.13, 0.022, 0.07, lea, { x: k * 0.235 * b, y: 0.54, c2: lea2 }).sph(0.016, brass, { x: k * 0.29 * b, y: 0.552 }, 5, 4);
+    // the scarf: a thick roll of it to his chin, a fold of it on his chest and its two ragged ends hanging there
+    T.tor(0.118, 0.056, scarf, { y: 0.548, rx: HP2, c2: shade(scarf, 0.25), sh: 0.8 }, 6, 12).sph(0.125, scarf, { y: 0.478, z: 0.072 * b, sx: 1.1, sy: 0.5, sz: 0.85, c2: shade(scarf, 0.2), sh: 0.8 }, 8, 6)
+      .cone(0.06, 0.2, shade(scarf, -0.12), { x: 0.05, y: 0.385, z: zf + 0.016, rx: Math.PI, rz: 0.12, sz: 0.4, c2: scarf }, 4).cone(0.05, 0.15, scarf, { x: -0.02, y: 0.4, z: zf + 0.022, rx: Math.PI, rz: -0.15, sz: 0.4, c2: shade(scarf, 0.2) }, 4);
+    // the coat's collar, turned up: behind his neck, and standing at either side of his jaw
+    T.box(0.34, 0.18, 0.03, coat, { y: 0.61, z: -0.17, rx: -0.2, c2: coatL });
+    for (const k of [-1, 1]) T.box(0.03, 0.18, 0.2, coat, { x: k * 0.195, y: 0.6, z: -0.07, rz: -k * 0.2, ry: k * 0.28, c2: coatL }).box(0.028, 0.14, 0.12, shade(coat, 0.08), { x: k * 0.18, y: 0.575, z: 0.07, rz: -k * 0.3, ry: -k * 0.45, c2: coatL });
+    // the bandolier: from his right shoulder to his left hip and round behind; four vials of what he brews in loops along the upper end of it, each capped with brass
+    T.box(0.085, 0.58, 0.03, lea, { y: 0.26, z: zf + 0.012, rz: 0.72, c2: lea2 }).box(0.085, 0.56, 0.03, lea, { y: 0.26, z: -zf - 0.02, rz: -0.72 }).box(0.05, 0.05, 0.03, brass, { x: 0.12, y: 0.125, z: zf + 0.02, rz: 0.72, c2: br2 });
+    for (let i = 0; i < 4; i++) { const q = -0.03 + i * 0.082, x = -q * Math.sin(0.72), y = 0.26 + q * Math.cos(0.72), z = zf + 0.046 - i * 0.008, ax = Math.cos(0.72), ay = Math.sin(0.72);       // (ax, ay: the way a vial lies, across the strap)
+      GP('spine', vial).cyl(0.022, 0.022, 0.07, vial, { x, y, z, rz: 0.72 - HP2 }, 6);
+      T.cyl(0.027, 0.027, 0.022, brass, { x: x + ax * 0.045, y: y + ay * 0.045, z, rz: 0.72 - HP2, c2: br2 }, 6).cyl(0.025, 0.025, 0.012, brD, { x: x - ax * 0.038, y: y - ay * 0.038, z, rz: 0.72 - HP2 }, 6).box(0.082, 0.02, 0.012, lea2, { x, y, z: z + 0.02, rz: 0.72 }); }
+    { const h = halo(vial, 0.42, 0.55); h.position.set(-0.07, 0.34, zf + 0.07); R.B.spine.add(h); }
+    // the boiler's harness: a strap over his left shoulder, buckled on his chest, and a plate of hide on his back that the boiler is bolted to; a hose from under it round his right side, to where the cannon's stock is
+    T.box(0.06, 0.32, 0.026, lea, { x: 0.15 * b, y: 0.37, z: zf - 0.016, rz: -0.1, rx: -0.14, c2: lea2 }).box(0.076, 0.05, 0.03, brass, { x: 0.153 * b, y: 0.33, z: zf, c2: br2 }).box(0.06, 0.05, 0.3, lea, { x: 0.168 * b, y: 0.538, z: -0.01 }).box(0.06, 0.4, 0.026, lea, { x: 0.15 * b, y: 0.33, z: -zf + 0.004, rz: -0.1 })
+      .box(0.3, 0.32, 0.03, dark, { x: 0.09, y: 0.33, z: -zf - 0.014, c2: shade(dark, 0.3) }).tor(0.215 * b, 0.02, dark, { y: 0.1, rx: HP2, rz: 2.3, sy: 0.82, c2: shade(dark, 0.45) }, 5, 12, 2.5);
+    { const bn = R.nb('boil', 0.175, 0.39, -zf - 0.15, R.B.spine), P = R.P('boil'); bn.rotation.z = -0.1;
+      P.cyl(0.135, 0.135, 0.33, brass, { c2: br2, sh: 0.72 }, 12).dome(0.135, brass, { y: 0.165, sy: 0.72, c2: br2, sh: 0.85 }).cyl(0.14, 0.112, 0.055, brD, { y: -0.19 }, 12).cyl(0.142, 0.142, 0.026, brD, { y: 0.115 }, 12).cyl(0.142, 0.142, 0.026, brD, { y: -0.11 }, 12)
+        .cyl(0.014, 0.014, 0.05, steel, { y: 0.28 }, 5).tor(0.04, 0.009, steel, { y: 0.31, rx: HP2, c2: st2 }, 4, 10).tor(0.08, 0.021, brD, { x: -0.03, y: -0.235, rx: HP2, c2: brass }, 5, 12).tor(0.065, 0.019, brD, { x: -0.03, y: -0.27, rx: HP2, c2: brass }, 5, 10);       // (a wheel to shut it off on top; the hose coiled under it)
+      for (let i = 0; i < 6; i++) { const a = -1.15 + i * 0.63, sn = Math.sin(a), cs = Math.cos(a);       // the grate: six slots round the back and the outer side of it, the fire seen through them
+        P.box(0.044, 0.17, 0.012, dark, { x: sn * 0.132, z: -cs * 0.132, ry: Math.PI - a }); GP('boil', glow).box(0.022, 0.145, 0.012, glow, { x: sn * 0.138, z: -cs * 0.138, ry: Math.PI - a }); }
+      for (const [i, k, hg] of [[0, 1, 0.24], [1, -1, 0.15]]) { const x = k * 0.07, y0 = 0.19, y1 = y0 + hg, dx = k * 0.644, dy = 0.671, dz = -0.367;       // the two pipes: up out of its shoulders, and bent out and back (dx, dy, dz: the way the bent length goes)
+        P.cyl(0.031, 0.034, hg, steel, { x, y: y0 + hg / 2, z: -0.02, c2: st2 }, 7).sph(0.035, steel, { x, y: y1, z: -0.02 }, 6, 5).cyl(0.031, 0.031, 0.11, steel, { x: x + dx * 0.055, y: y1 + dy * 0.055, z: -0.02 + dz * 0.055, rz: -k * 0.7, rx: -0.5, c2: st2 }, 7)
+          .cyl(0.045, 0.034, 0.04, brD, { x: x + dx * 0.125, y: y1 + dy * 0.125, z: -0.02 + dz * 0.125, rz: -k * 0.7, rx: -0.5, c2: brass }, 7);
+        R.nb('pipe' + i, x + dx * 0.15, y1 + dy * 0.15, -0.02 + dz * 0.15, bn); }
+      const h = halo(glow, 0.8, 0.7); h.position.set(0.05, 0, -0.12); bn.add(h); }
+    // his arms: on the right one a strap above the elbow, a cop of brass on the elbow and the gauntlet below it, banded, a bead of the brew on the back of the wrist; on the left a buckled strap and a cuff of hide
+    R.P('armR').cyl(0.092 * b, 0.092 * b, 0.03, lea, { y: -0.14 }, 8);
+    R.P('foreR').sph(0.092 * b, brass, { y: 0.0, z: -0.02, c2: br2, sh: 0.85 }, 8, 6).cyl(0.1 * b, 0.086 * b, 0.07, brass, { y: -0.05, c2: br2 }, 8).cyl(0.086 * b, 0.078 * b, 0.19, brass, { y: -0.16, c2: brD, sh: 0.85 }, 8).cyl(0.09 * b, 0.09 * b, 0.022, br2, { y: -0.12 }, 8).cyl(0.084 * b, 0.084 * b, 0.022, br2, { y: -0.21 }, 8).box(0.13 * b, 0.05, 0.1 * b, brD, { y: -0.3 });
+    GP('foreR', vial).sph(0.026, vial, { x: -0.075 * b, y: -0.165, sx: 0.6 }, 6, 5);
+    R.P('armL').cyl(0.092 * b, 0.092 * b, 0.03, lea, { y: -0.12 }, 8).box(0.034, 0.036, 0.02, brass, { x: 0.085 * b, y: -0.12 });
+    R.P('foreL').cyl(0.082 * b, 0.076 * b, 0.1, lea, { y: -0.19, c2: lea2 }, 8).box(0.03, 0.03, 0.016, brass, { x: 0.07 * b, y: -0.17 });
+    // his belt, its buckle of brass; a pouch at his left hip, and a spare canister hung behind his right; the coat under it, as far as his hips
+    Hp.cyl(0.2 * b, 0.207 * b, 0.08, lea, { y: 0.03, sz: 0.84, c2: lea2 }, 12).box(0.08, 0.068, 0.03, brass, { y: 0.03, z: 0.172 * b + 0.008, c2: br2 }).box(0.04, 0.03, 0.034, brD, { y: 0.03, z: 0.172 * b + 0.01 })
+      .cyl(0.203 * b, 0.236 * b, 0.13, coat, { y: -0.07, sz: 0.84, c2: coatL, sh: 0.78 }, 12)
+      .box(0.1, 0.11, 0.07, lea, { x: 0.19 * b, y: -0.055, z: 0.085, ry: 0.5, c2: lea2 }).box(0.106, 0.045, 0.076, lea2, { x: 0.19 * b, y: -0.012, z: 0.085, ry: 0.5 }).box(0.03, 0.03, 0.014, brass, { x: 0.207 * b, y: -0.035, z: 0.118, ry: 0.5 })
+      .cyl(0.052, 0.052, 0.14, brass, { x: -0.17 * b, y: -0.075, z: -0.13, rz: 0.15, c2: br2 }, 8).cyl(0.057, 0.057, 0.022, brD, { x: -0.17 * b - 0.01, y: -0.005, z: -0.13, rz: 0.15 }, 8).cyl(0.02, 0.02, 0.03, steel, { x: -0.17 * b - 0.014, y: 0.02, z: -0.13 }, 6);
+    GP('hips', glow).cyl(0.055, 0.055, 0.03, glow, { x: -0.17 * b + 0.004, y: -0.09, z: -0.13, rz: 0.15 }, 8);
+    // the coat below his belt: its two fronts, each a length before the thigh and one outside it, their inner edges turned back; and its back in three lengths. All of it wider at the hem, ragged there and singed
+    for (const [n, k] of [['ctL', 1], ['ctR', -1]]) { R.nb(n, k * 0.115 * b, -0.1, 0, R.B.hips); const P = R.P(n);
+      P.box(0.21 * b, 0.47, 0.028, coat, { x: k * 0.04, y: -0.23, z: 0.172 * b, ry: k * 0.36, rx: -0.08, rz: k * 0.06, c2: coatD, sh: 0.74 }).box(0.028, 0.47, 0.23 * b, coat, { x: k * 0.168 * b, y: -0.23, z: 0.006, rz: k * 0.13, c2: coatD, sh: 0.74 })
+        .box(0.036, 0.47, 0.036, coatL, { x: -k * 0.058, y: -0.23, z: 0.207 * b, rx: -0.08, c2: shade(coat, -0.1), sh: 0.8 });
+      for (let i = 0; i < 5; i++) P.cone(0.038, 0.07 + (i % 2) * 0.05, coatD, { x: k * (-0.045 + i * 0.05), y: -0.48 - (i % 2) * 0.02, z: 0.215 * b - i * 0.014, rx: Math.PI, sz: 0.45 }, 4);
+      for (let i = 0; i < 3; i++) P.cone(0.038, 0.08 + (i % 2) * 0.04, coatD, { x: k * 0.215 * b, y: -0.485, z: 0.09 - i * 0.075, rx: Math.PI, sx: 0.45 }, 4); }
+    R.nb('tails', 0, -0.1, -0.172 * b, R.B.hips);
+    strip(R, 'tails', 0.21, 0.5, 0.028, coat, { x: -0.122, rz: -0.13, c2: coatD, sh: 0.7 }); strip(R, 'tails', 0.21, 0.46, 0.028, coat, { x: 0.122, rz: 0.13, c2: coatD, sh: 0.7 }); strip(R, 'tails', 0.12, 0.4, 0.024, shade(coat, -0.14), { z: 0.014, c2: coatD, sh: 0.7 });
+    { const [Q, y] = onStrip(R, 'tails', 0.5); for (let i = 0; i < 3; i++) Q.cone(0.042, 0.09 + (i % 2) * 0.05, coatD, { x: -0.23 + i * 0.06, y: y - 0.04, rx: Math.PI, sz: 0.4 }, 4);
+      const [Q2, y2] = onStrip(R, 'tails', 0.46); for (let i = 0; i < 3; i++) Q2.cone(0.042, 0.1 - (i % 2) * 0.04, coatD, { x: 0.11 + i * 0.06, y: y2 - 0.04, rx: Math.PI, sz: 0.4 }, 4); }
+    // his legs: two buckled straps on the left thigh, a pocket on the right, a plate of steel on the right knee; tall boots turned down at the top, two buckles on each, steel at the toe, and at the outside of each ankle a piston
+    R.P('legL').cyl(0.127 * b, 0.124 * b, 0.028, lea, { y: -0.1 }, 8).cyl(0.121 * b, 0.118 * b, 0.028, lea, { y: -0.2 }, 8).box(0.034, 0.036, 0.02, brass, { y: -0.1, z: 0.125 * b }).box(0.034, 0.036, 0.02, brass, { y: -0.2, z: 0.119 * b });
+    R.P('legR').box(0.05, 0.12, 0.085, lea, { x: -0.118 * b, y: -0.15, c2: lea2 }).box(0.055, 0.04, 0.09, lea2, { x: -0.12 * b, y: -0.1 });
+    R.P('shinR').sph(0.082, steel, { y: -0.012, z: 0.072, sy: 1.15, sz: 0.5, c2: st2 }, 7, 5);
+    for (const [s, k] of [['L', 1], ['R', -1]]) { const px = k * 0.11 * b;
+      R.P('shin' + s).cyl(0.108 * b, 0.103 * b, 0.07, shade(L.boot, 0.3), { y: -0.07, c2: shade(L.boot, 0.5) }, 8)
+        .cyl(0.099 * b, 0.097 * b, 0.022, lea, { y: -0.16 }, 8).box(0.036, 0.032, 0.02, brass, { y: -0.16, z: 0.098 * b, c2: br2 }).cyl(0.096 * b, 0.094 * b, 0.022, lea, { y: -0.24 }, 8).box(0.036, 0.032, 0.02, brass, { y: -0.24, z: 0.094 * b, c2: br2 })
+        .box(0.196 * b, 0.07, 0.1, steel, { y: -0.384, z: 0.165, c2: st2 })
+        .sph(0.026, brD, { x: px, y: -0.115, z: -0.035 }, 6, 5).cyl(0.023, 0.023, 0.1, steel, { x: px, y: -0.17, z: -0.035, c2: st2 }, 6).cyl(0.012, 0.012, 0.15, brass, { x: px, y: -0.26, z: -0.035, c2: br2 }, 5).sph(0.03, brass, { x: px, y: -0.33, z: -0.035, c2: br2 }, 6, 5); }
+    // his head: greying hair to the collar and a lock or two of it on his brow, a jaw gone unshaved, heavy brows drawn down, a scar on his left cheek
+    { const hi = shade(L.hair, 0.3);
+      hairCap(H, L.hair, Math.PI * 0.6, -0.5); H.sph(0.215, L.hair, { y: 0.19, z: -0.12, sx: 1.14, sy: 1.1, sz: 0.8, c2: hi }, 10, 8).dome(0.278, stub, { y: 0.3, rx: Math.PI - 0.6, sh: 0.95 }, Math.PI * 0.22).box(0.012, 0.08, 0.012, shade(L.skin, 0.16), { x: 0.14, y: 0.25, z: 0.224, rz: 0.3, ry: 0.5 });
+      for (const k of [-1, 1]) H.sph(0.062, L.hair, { x: k * 0.234, y: 0.24, z: 0.06, sy: 2.0, sz: 0.7, c2: hi }, 6, 5).box(0.094, 0.026, 0.03, shade(L.hair, -0.35), { x: k * 0.1, y: 0.378, z: 0.248, rz: k * 0.16 });
+      H.cone(0.05, 0.13, L.hair, { x: 0.13, y: 0.42, z: 0.215, rx: Math.PI - 0.3, rz: 0.4, sz: 0.6, c2: hi }, 4).cone(0.045, 0.11, L.hair, { x: -0.15, y: 0.425, z: 0.2, rx: Math.PI - 0.3, rz: -0.5, sz: 0.6, c2: hi }, 4).cone(0.04, 0.1, L.hair, { x: 0.02, y: 0.44, z: 0.25, rx: Math.PI - 0.35, rz: 0.1, sz: 0.6, c2: hi }, 4); }
+    // the hat (a bone of its own, tipped forward): a wide brim, dipped before and behind and curled up at either side; a tall crown, a band; and his goggles pushed up on the band: two rings of brass with a lens of the brew's colour in each
+    { const hb = R.nb('hat', 0, 0.445, 0, R.B.head), P = R.P('hat'), hat2 = shade(hatc, 0.4), g = new THREE.CylinderGeometry(0.47, 0.47, 0.026, 20, 1), q = g.attributes.position; hb.rotation.x = 0.1;
+      for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), u = Math.abs(x) / 0.47, w = u * u; q.setXYZ(i, x * (1 - 0.2 * w), q.getY(i) + 0.16 * w * Math.sqrt(u) - 0.035 * (z / 0.47) * (z / 0.47), z * 1.04); }       // (a disc, its rim lifted by how far it is to the side)
+      P.add(g, hatc, { flat: true, c2: hat2, sh: 0.82 }).cyl(0.268, 0.3, 0.05, lea, { y: 0.04, c2: lea2 }, 14).cyl(0.222, 0.264, 0.2, hatc, { y: 0.16, c2: hat2, sh: 0.8 }, 14).sph(0.224, hatc, { y: 0.255, sy: 0.3, c2: hat2 }, 12, 6).box(0.2, 0.03, 0.34, shade(hatc, -0.2), { y: 0.29 });
+      for (const k of [-1, 1]) { P.cyl(0.066, 0.07, 0.05, brass, { x: k * 0.085, y: 0.088, z: 0.262, rx: HP2 - 0.12, c2: br2 }, 10).cyl(0.075, 0.075, 0.018, brD, { x: k * 0.085, y: 0.085, z: 0.243, rx: HP2 - 0.12 }, 10); GP('hat', lens).cyl(0.052, 0.052, 0.012, lens, { x: k * 0.085, y: 0.091, z: 0.287, rx: HP2 - 0.12 }, 10); }
+      P.box(0.05, 0.03, 0.03, brass, { y: 0.088, z: 0.258 }); }
+    // the cannon, along his hand's own z: a stock of dark wood shod with brass; a body of steel with brass cheeks, a dial on top of it and one on its side, a row of lamps, a valve to turn; under it a glass of the brew caged in brass; and two barrels, one over the other and a little aside, banded and clamped, their mouths shrouded and pierced, a grip of wood in the crook of them for his other hand
+    const W = R.P('wpnR'), BA = [0.04, 0.095, -0.5, 0.87], BB = [-0.04, -0.015, -0.75, 0.66];       // (each barrel: where its middle is, and which way across it its glow shows)
+    W.box(0.07, 0.125, 0.3, wood, { y: -0.05, z: -0.25, rx: -0.14, c2: shade(wood, 0.25), sh: 0.8 }).box(0.08, 0.15, 0.03, brass, { y: -0.071, z: -0.4, rx: -0.14, c2: br2 }).box(0.056, 0.13, 0.056, wood, { y: -0.08, z: -0.02, rx: 0.3 }).box(0.02, 0.05, 0.1, brass, { y: -0.055, z: 0.07 })
+      .box(0.17, 0.16, 0.4, steel, { y: 0.04, z: 0.14, c2: st2, sh: 0.82 }).box(0.182, 0.09, 0.22, brass, { y: 0.04, z: 0.1, c2: br2 }).cyl(0.138, 0.138, 0.075, brD, { y: 0.04, z: 0.355, rx: HP2, sx: 0.92, c2: brass }, 10)
+      .cyl(0.012, 0.012, 0.07, brass, { y: 0.15, z: 0.26 }, 5).box(0.1, 0.02, 0.02, brass, { y: 0.19, z: 0.26, c2: br2 })
+      .cyl(0.04, 0.04, 0.17, '#4a3524', { y: -0.088, z: 0.215, rx: HP2, c2: '#6a4a30' }, 8).cyl(0.058, 0.058, 0.03, brass, { y: -0.088, z: 0.125, rx: HP2, c2: br2 }, 8).cyl(0.058, 0.058, 0.03, brass, { y: -0.088, z: 0.305, rx: HP2, c2: br2 }, 8).box(0.01, 0.01, 0.17, brD, { y: -0.142, z: 0.215 })
+      .box(0.27, 0.14, 0.03, brD, { y: 0.04, z: 0.6, rz: 0.94, c2: brass }).box(0.26, 0.135, 0.03, brD, { y: 0.04, z: 0.79, rz: 0.94, c2: brass }).box(0.08, 0.08, 0.17, wood, { x: 0.064, y: -0.01, z: 0.44, c2: shade(wood, 0.25) });
+    for (const k of [-1, 1]) W.box(0.01, 0.01, 0.17, brD, { x: k * 0.052, y: -0.088, z: 0.215 });
+    W.cyl(0.042, 0.042, 0.03, brass, { y: 0.128, z: 0.02, rx: -0.5, c2: br2 }, 10).cyl(0.033, 0.033, 0.034, '#efe3c2', { y: 0.13, z: 0.019, rx: -0.5 }, 10).box(0.006, 0.004, 0.03, '#b3261e', { y: 0.146, z: 0.01, rx: -0.5, ry: 0.6 })
+      .cyl(0.042, 0.042, 0.03, brass, { x: -0.093, y: 0.045, z: 0.2, rz: HP2, c2: br2 }, 10).cyl(0.033, 0.033, 0.034, '#efe3c2', { x: -0.094, y: 0.045, z: 0.2, rz: HP2 }, 10).box(0.004, 0.03, 0.006, '#b3261e', { x: -0.112, y: 0.052, z: 0.2, rx: 0.7 });
+    for (let i = 0; i < 4; i++) GP('wpnR', glow).sph(0.014, glow, { x: -0.066, y: 0.124, z: 0.08 + i * 0.04 }, 5, 4);
+    for (const [x, y, ux, uy] of [BA, BB]) { W.cyl(0.054, 0.058, 0.56, steel, { x, y, z: 0.66, rx: HP2, c2: st2 }, 8).cyl(0.066, 0.066, 0.04, brass, { x, y, z: 0.5, rx: HP2, c2: br2 }, 8).cyl(0.064, 0.064, 0.04, brass, { x, y, z: 0.7, rx: HP2, c2: br2 }, 8)
+        .cyl(0.074, 0.072, 0.12, dark, { x, y, z: 0.88, rx: HP2, c2: shade(dark, 0.5) }, 8).cyl(0.079, 0.077, 0.024, brass, { x, y, z: 0.945, rx: HP2, c2: br2 }, 8);
+      GP('wpnR', glow).box(0.018, 0.018, 0.13, glow, { x: x + ux * 0.053, y: y + uy * 0.053, z: 0.6 }).cyl(0.042, 0.042, 0.006, glow, { x, y, z: 0.958, rx: HP2 }, 8);
+      for (let i = 0; i < 3; i++) GP('wpnR', glow).box(0.02, 0.02, 0.02, glow, { x: x + ux * 0.068, y: y + uy * 0.068, z: 0.845 + i * 0.035 }); }       // (the holes in the shrouds, lit from inside)
+    R.nb('fill', 0, -0.088, 0.135, R.B.wpnR); GP('fill', vial).cyl(0.048, 0.048, 0.16, vial, { z: 0.08, rx: HP2 }, 8);
+    { const h = halo(vial, 0.45, 0.6); h.position.set(0, -0.088, 0.215); R.B.wpnR.add(h); }
+    for (const key in Gs) { const q = key.split('|'); glowPart(R, q[0], Gs[key].geo(), q[1], 0, 0, 0, 0); }
+    return { style: 'cannon' };
+  },
 };
 /* ---------- the Stormhorn: Halvar's second form, a ram the size of a cart ----------
    A rig of its own (rbody, rneck, rhead, rtail, four legs each with a shin), built from his look like the man is and drawn with the
@@ -8467,7 +8819,7 @@ function ramSwap(v, f) {
 }
 /* where the long gun's muzzle is in the world right now (a hero whose weapon lies along its hand's z) */
 const _mz = new THREE.Vector3();
-function muzzleOf(v) { return v.b.wpnR.localToWorld(_mz.set(0, 0.04, 1.16)); }
+function muzzleOf(v) { return v.b.wpnR.localToWorld(_mz.set(0, 0.04, v.style === 'cannon' ? 1.0 : 1.16)); }       // (Vance's cannon is the shorter: between its two mouths)
 /* ---------- skins: extra pieces bolted onto the rig ---------- */
 const SKIN_PARTS = {
   pauldrons(R, L) { const T = R.P('spine'), sx = 0.235 * R.b + 0.1, c = L.trim, c2 = shade(c, 0.4);
@@ -8568,7 +8920,7 @@ function wglow(R, key, c) {      // a glowing edge on the hero's weapon
   else if (key === 'mira') { const hf = 0.6; glowPart(R, 'wpnL', new THREE.BoxGeometry(0.016, hf * 2.04, 0.016), c, 0, 0, -0.21, 0); for (const k of [-1, 1]) aura('wpnL', k * hf * 1.02, 0.45, -0.21); }
 }
 function buildHeroTemplate(key, skin) {
-  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94 }[key] || 1;
+  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04 }[key] || 1;
   const R = mkRig(bulk); R.look = L; R.fig = FIGURE[key] || null; const info = HERO_BUILD[key](R, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
@@ -8762,6 +9114,7 @@ const STANCE = {   // idle arm pose: [armL.x, foreL.x, armL.z, armR.x, foreR.x, 
   fold: [-0.3, -0.95, 0.34, -0.2, -0.45, -0.3],       // Hana: the shears held up before her in her left hand, the great blade low at her right side, its point down and back
   chrono: [-0.38, -1.12, 0.1, -0.2, -0.7, -0.2],       // Sari: her staff upright in her left hand, the gauntlet held a little before her, half closed
   weave: [-0.7, -0.95, -0.12, -0.3, -1.1, -0.18],       // Caelen: his crystal hand held up before him, open; the lance upright at his right side
+  cannon: [-0.95, -0.5, -0.55, 0.5, -1.94, -0.5],       // Vance: the cannon at his hip and across him, his right hand at its grip (his left is put under its barrels wherever they are: animHero)
   glaive: [-0.84, -1.01, -0.63, -0.42, -0.78, 0.15],       // Zephyrus: the glaive across his body in both hands, its upper blade over his left shoulder: the right hand low before his hip, the left higher on the shaft
 };
 /* the colours of Caelen's stained glass: his shards, the pane in his coat, his mirrors and his storm are made of these */
@@ -8770,6 +9123,14 @@ const GLASS_D = ['#ff4f8b', '#ffbe1f', '#16cfb2', '#9a5cff', '#3d8bff'];       /
 /* how Zephyrus' glaive lies in his right hand, as turns of it about the grip (x, then z): across his body, for that stance; and
    upright, for the arm he rests on it with when he stands idle */
 const GLAIVE_X = 1.448, GLAIVE_Z = -0.929, GLAIVE_UP_X = 1.413, GLAIVE_UP_Z = 0.619;
+/* Vance and his cannon. He stands side-on behind it, his left shoulder leading. hy: how far his hips are turned so, standing (hyA:
+   firing; hyS: at anchor), and tw: his chest on top of that (twR: running, when his hips face the way he goes). psi, wy: how far
+   the forearm that holds the cannon is turned in at the shoulder, and the cannon in that hand, so that it lies across him. aim:
+   how far in all he has to be turned for the cannon to point where he faces (aimS: with its barrels up, at anchor). grip: where
+   on the cannon his left hand goes, in the cannon's own frame, and valve: where it goes to give the valve a turn; sh: how far
+   that shoulder is brought in and forward to reach */
+const VN = { hy: -0.25, hyA: -0.5, hyS: -0.42, tw: 0.2, twR: 0.4, psi: 0.5, wy: 0.2, aim: 0.84, aimS: 1.0, grip: [0.092, -0.06, 0.43], valve: [0, 0.215, 0.26], sh: [0.01, 0.05] };
+const _vnM = new THREE.Matrix4(), _vnV = new THREE.Vector3();
 function tri(u, a, b, c) {       // stance -> wind-up -> strike (lands at 0.6) -> recover
   if (u < 0.42) return lerp(a, b, smooth(u / 0.42));
   if (u < 0.6) return lerp(b, c, smooth((u - 0.42) / 0.18));
@@ -8849,6 +9210,12 @@ const CLIPS = {
   wspike:  { d: 0.45, aLx: [0, -0.4, 0.2, -0.3, 0.38, -1.55, 1, -1.3], fLx: [0, -2.0, 0.2, -2.1, 0.38, -0.05, 1, -0.3], aLz: [0, -0.2, 0.38, 0.05], spRy: [0, 0.5, 0.2, 0.55, 0.38, -0.5, 1, -0.1], hipRx: [0, -0.08, 0.2, -0.1, 0.38, 0.22, 1, 0.05], aRx: [0, -0.15], headRy: [0, 0.2, 0.38, -0.15, 1, 0], lLx: [0, 0.1, 0.38, -0.4, 1, 0], lRx: [0, 0, 0.38, 0.25, 1, 0] },
   wmirror: { d: 0.6, aRx: [0, -2.6, 0.3, -2.8, 0.55, -1.2, 1, -0.9], fRx: [0, -0.4, 0.55, -0.3], aRz: [0, -0.6, 0.3, -0.7, 0.55, 0.5, 1, 0.2], aLx: [0, -1.4, 0.55, -1.7], aLz: [0, 0.4, 0.55, 0.7], fLx: [0, -0.6], spRy: [0, -0.4, 0.3, -0.45, 0.55, 0.4, 1, 0.1], headRx: [0, -0.2], hipRx: [0, -0.06, 0.55, 0.1] },
   wstorm:  { d: 0.95, hop: 0.1, aRx: [0, -2.7, 0.35, -2.95, 0.5, -1.0, 0.85, -1.0, 1, -0.6], aLx: [0, -2.5, 0.35, -2.8, 0.5, -1.15, 0.85, -1.15, 1, -0.8], fRx: [0, -0.4, 0.35, -0.3, 0.5, -0.9, 0.85, -0.9, 1, -1.0], fLx: [0, -0.5, 0.35, -0.4, 0.5, -1.0, 0.85, -1.0, 1, -0.9], aRz: [0, 0.1, 0.5, 0.25], aLz: [0, -0.2, 0.5, -0.45], hipRx: [0, -0.2, 0.35, -0.25, 0.5, 0.4, 0.85, 0.36, 1, 0.1], hipY: [0, 0.03, 0.35, 0.05, 0.5, -0.14, 0.85, -0.12, 1, 0], headRx: [0, -0.4, 0.35, -0.4, 0.5, 0.3, 0.85, 0.25, 1, 0], lLx: [0, 0, 0.5, -0.5, 0.85, -0.5, 1, 0], sLx: [0, 0, 0.5, 0.6, 0.85, 0.6, 1, 0], lRx: [0, 0, 0.5, 0.3, 0.85, 0.3, 1, 0] },
+  /* Vance's: the Siege Blast, braced behind the cannon and driven back on his heels by it; Recoil Vent, the cannon thrown open before
+     him as it throws him back, his feet leading (the sim lifts him); and the anchor: down on one knee, the barrels brought up (the
+     pose he then holds: s.siege). His left hand, and how the cannon lies in his right: animHero */
+  vblast:  { d: 0.55, snap: 1, aRx: [0, 0.5, 0.1, 0.82, 0.5, 0.6, 1, 0.5], fRx: [0, -1.94, 0.1, -2.14, 0.5, -1.98, 1, -1.94], aRz: [0, -0.5], hipRx: [0, 0.12, 0.1, -0.2, 0.5, -0.04, 1, 0], hipY: [0, -0.07, 0.5, -0.05, 1, 0], hipRy: [0, -0.5], spRy: [0, -0.35], headRy: [0, 0], headRx: [0, 0.05, 0.1, -0.12, 0.5, 0], lLx: [0, -0.42], sLx: [0, 0.42], lRx: [0, 0.4, 0.1, 0.52, 1, 0.3], sRx: [0, 0.25] },
+  vvent:   { d: 0.5, snap: 1, aRx: [0, 0.4, 0.5, 0.52], fRx: [0, -1.7, 0.5, -1.92], aRz: [0, -0.5], hipRx: [0, -0.4, 0.6, -0.2, 1, 0], hipRy: [0, -0.5], spRy: [0, -0.35], headRy: [0, 0], headRx: [0, 0.22], lLx: [0, -0.95, 0.6, -0.6, 1, 0], sLx: [0, 0.5, 0.6, 0.6, 1, 0], lRx: [0, -0.6, 0.6, -0.3, 1, 0], sRx: [0, 0.8, 0.6, 0.7, 1, 0] },
+  vanchor: { d: 1.0, lLx: [0, 0, 0.3, -1.4], sLx: [0, 0, 0.3, 1.4], lRx: [0, 0, 0.3, 0.15], sRx: [0, 0, 0.3, 1.5], hipY: [0, 0, 0.3, -0.34], hipRx: [0, 0.22, 0.3, 0.06], hipRy: [0, -0.3, 0.3, -0.42], aRx: [0, 0.5, 0.3, 0.35], fRx: [0, -1.94, 0.3, -2.4], aRz: [0, -0.5], spRy: [0, -0.3, 0.3, -0.58], headRx: [0, 0.16, 0.3, -0.14], headRy: [0, 0] },
   lrise: { d: 0.44, hipRx: [0, 0.26, 0.46, 0.02, 1, 0], hipY: [0, -0.06, 0.46, 0.04, 1, 0], spRy: [0, 0.5, 0.2, 0.55, 0.46, -0.45, 1, 0], headRx: [0, 0.15, 0.46, -0.12, 1, 0] },
 };
 const CLIP_CH = ['aLx', 'fLx', 'aLz', 'aRx', 'fRx', 'aRz', 'lLx', 'lRx', 'sLx', 'sRx', 'hipRx', 'spRy', 'headRx', 'headRy'];
@@ -8861,7 +9228,8 @@ const HERO_CLIPS = { bram: ['rush', 'guard', 'leap', null, 'heave'], thorn: ['th
   halvar: ['raise', 'lunge', 'roar', null, null, null, null, null, null],
   odile: ['lthrust', null, 'lsalute', null, 'lrise'],
   senka: ['nfling', 'mothleap', 'snuff'],
-  zephyrus: ['zdash', 'zgale', 'zcrash'], caelen: ['wspike', 'wmirror', 'wstorm'], sari: ['cgears', 'crift', 'cglass'], hana: ['hcrane', 'hstorm', 'hfold', null, 'hstep'] };       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (6..8 are the ram's: it has motions of its own, see animRam)       // (sorrel 5: each round of the four)
+  zephyrus: ['zdash', 'zgale', 'zcrash'], caelen: ['wspike', 'wmirror', 'wstorm'], sari: ['cgears', 'crift', 'cglass'], hana: ['hcrane', 'hstorm', 'hfold', null, 'hstep'],
+  vance: ['vblast', 'lobL', 'vanchor', null, 'vvent', null] };       // (vance 1: the canister, lobbed with his left hand; 4: Recoil Vent)       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (6..8 are the ram's: it has motions of its own, see animRam)       // (sorrel 5: each round of the four)
 function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i += 2) if (u <= a[i]) return lerp(a[i - 1], a[i + 1], smooth((u - a[i - 2]) / (a[i] - a[i - 2]))); return a[a.length - 1]; }
 /* which mask is over the face: the worn one sits on the face, the other is slung behind the head */
 function kiriMasks(B, f) {
@@ -8980,6 +9348,10 @@ const RECALL = {
     const u = smooth(seg01(k, 0.82, 0.94)), f = T * 4.2;
     p.aLx = lerp(-0.85, -1.4, u); p.fLx = lerp(-0.95, -0.2, u); p.aLz = lerp(-0.1, 0.2, u); p.aRx = lerp(-1.1 + Math.sin(f) * 0.22, -2.6, u); p.fRx = lerp(-1.35 + Math.cos(f) * 0.2, -0.3, u); p.aRz = lerp(0.35 + Math.cos(f) * 0.14, -0.25, u);
     p.headRx = lerp(0.14, -0.4, u); p.headRy = lerp(-0.16, 0, u); p.hipRx = lerp(0.04, -0.08, u); R.y = u * 0.05; },
+  vance(p, R, T, k) {      // the cannon up on his shoulder and his other hand on his hip; he looks the sky over while the boiler blows off what it holds (the steam: the view). At the last he straightens and his face lifts
+    const u = smooth(seg01(k, 0.82, 0.94));
+    p.aRx = -1.0; p.fRx = -2.4 + Math.sin(T * 1.3) * 0.03; p.aRz = -0.1; p.aLx = 0.3; p.fLx = -1.5; p.aLz = 0.62; p.spRy = 0.08; p.lLx = p.sLx = p.lRx = p.sRx = 0; p.hipY += 0.012;
+    p.headRx = lerp(-0.12, -0.42, u); p.headRy = Math.sin(T * 0.8) * 0.3 * (1 - u); p.hipRx = lerp(0.0, -0.08, u); R.y = u * 0.05; },
   caelen(p, R, T, k) {      // his lance stood on the ground before him, his crystal hand lifted, palm up, the shards going round over it; at the last he lifts it higher and his face after it
     const u = smooth(seg01(k, 0.8, 0.94));
     p.aRx = -0.75; p.fRx = -0.85; p.aRz = 0.1; R.wp = 0.03; p.aLx = lerp(-1.25, -2.5, u) + Math.sin(T * 1.7) * 0.04; p.fLx = lerp(-1.1, -0.35, u); p.aLz = lerp(0.2, 0.35, u);
@@ -9208,6 +9580,9 @@ const IDLE = {
     p.aRx = lerp(p.aRx, -1.2, look); p.fRx = lerp(p.fRx, -1.45 + 0.1 * fl, look); p.aRz = lerp(p.aRz, 0.3 + 0.1 * fl, look);
     p.headRy = -0.26 * look + 0.12 * tap; p.headRx = 0.1 * look; Q.hz = 0.06 * look * fl;
     p.aLx = lerp(p.aLx, -0.62 + 0.16 * tp, tap); p.fLx = lerp(p.fLx, -0.95, tap); Q.y = -0.012 * tap * (1 - tp); p.hipY += 0.012 * I; v.cgI = look; },
+  vance(p, Q, T, I, v) {       // the cannon let down a little while he looks its dials over; then his hand off its barrels to give the valve on top a turn or two (v.vnI: animHero puts the hand there)
+    const u = (T % 7.6) / 7.6, look = I * win(u, 0.1, 0.82, 0.07), turn = win(u, 0.32, 0.72, 0.06);
+    p.fRx += 0.12 * I; p.headRx = 0.32 * look; p.headRy = -0.3 * look; p.hipRx += 0.03 * look; p.hipY += 0.008 * I; v.vnI = turn; },
   caelen(p, Q, T, I, v) {       // he turns his crystal hand over before his eyes and watches the shards go round above it; then stands his lance on its foot and rolls it once between his fingers
     const u = (T % 8) / 8, hand = I * win(u, 0.06, 0.6, 0.07), turn = Math.sin(seg01(u, 0.14, 0.56) * TAU * 1.5), roll = win(u, 0.7, 0.92, 0.05);
     p.aLx = lerp(p.aLx, -1.3, hand); p.fLx = lerp(p.fLx, -1.3 + 0.12 * turn, hand); p.aLz = lerp(p.aLz, -0.25 + 0.15 * turn, hand);
@@ -9226,12 +9601,14 @@ function animHero(v, s, t, dt) {
   p.hipY = v.hipY + Math.abs(cw) * 0.045 * rk + Math.sin(t * 2.2 + v.seed) * 0.012; p.hipRx = 0.13 * rk; p.spRy = sw * 0.12 * rk; p.headRx = 0; p.headRy = 0;
   if (v.style === 'claw') { p.hipRx += 0.2; p.headRx = -0.16; }       // the Tiger stalks: leaning in, chin up
   if (v.style === 'long') { const q = 1 - rk; p.lLx -= 0.24 * q; p.sLx += 0.12 * q; p.lRx += 0.2 * q; p.sRx += 0.16 * q; p.hipY -= 0.03 * q; p.spRy += 0.14 * q; }       // Odile stands to her guard: one foot before the other, her knees a little bent, her left shoulder leading
+  let hipRy = 0;       // (his hips turned from the way he faces: Vance's alone)
+  if (v.style === 'cannon') { const q = 1 - rk; hipRy = VN.hy * q; p.spRy -= lerp(VN.twR, VN.tw, q); p.lLx -= 0.14 * q; p.sLx += 0.1 * q; p.lRx += 0.16 * q; p.sRx += 0.12 * q; p.hipY -= 0.012 * q; }       // Vance carries the cannon across him, his left shoulder leading; standing, a foot before the other under its weight
   let headRz = 0, bodyRx = 0, bodyY = 0, spin = 0, orb = 0, atkSpin = -1, flare = 0, gx = 0, gz = GLAIVE_Z;       // flare: a gust in the clothes from what the body is doing, on top of the wind of moving
-  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' ? 0.12 : v.style === 'weave' ? 0.3 : v.style === 'chrono' ? 0.2 : 1;
-  p.aLx += sw * 0.55 * rk * light; p.aRx += -sw * 0.45 * rk * (v.style === 'bow' ? 1 : v.style === 'glaive' ? 0.12 : 0.4);
+  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' || v.style === 'cannon' ? 0.12 : v.style === 'weave' ? 0.3 : v.style === 'chrono' ? 0.2 : 1;
+  p.aLx += sw * 0.55 * rk * light; p.aRx += -sw * 0.45 * rk * (v.style === 'bow' ? 1 : v.style === 'glaive' || v.style === 'cannon' ? 0.12 : 0.4);
   if (v.hover) { p.hipY += v.hover + Math.sin(t * 2.4 + v.seed) * 0.05; p.lLx = 0.12 + rk * 0.25; p.lRx = -0.1 + rk * 0.3; p.sLx = 0.4; p.sRx = 0.55; }
   /* at rest: nothing asked of it for a moment, and from then on what this hero does with time on its hands (IDLE) */
-  const rest = !s.moving && !(s.atk >= 0) && !v.clip && !(s.cast > 0) && !s.stun && !(s.air > 0) && !(s.dead > 0) && !(s.recall > 0) && !(s.kneel > 0) && !s.dash && !s.leap && !(s.arrive > 0) && !s.spin && !s.busy;
+  const rest = !s.moving && !(s.atk >= 0) && !v.clip && !(s.cast > 0) && !s.stun && !(s.air > 0) && !(s.dead > 0) && !(s.recall > 0) && !(s.kneel > 0) && !(s.siege > 0) && !s.dash && !s.leap && !(s.arrive > 0) && !s.spin && !s.busy;
   v.idle = rest ? (v.idle || 0) + dt : 0;
   const I = v.idle > IDLE_AT ? smooth(Math.min(1, (v.idle - IDLE_AT) / 0.7)) : 0, Q = _iq; v.idW = I; Q.y = Q.rx = Q.hz = Q.spin = Q.wp = Q.wps = Q.wys = Q.wo = Q.orb = 0; Q.gz = null;
   if (I > 0) { const fn = IDLE[v.key]; if (fn) fn(p, Q, v.idle - IDLE_AT, I, v); headRz += Q.hz; bodyY += Q.y; bodyRx += Q.rx; }
@@ -9311,6 +9688,15 @@ function animHero(v, s, t, dt) {
         if (av === 2) { const kn = e * clamp((v.clipDur - 0.24) / 0.2, 0.35, 1); p.hipRx += 0.1 * kn; p.lLx = lerp(p.lLx, -1.45, kn); p.sLx = lerp(p.sLx, 1.55, kn); p.lRx = lerp(p.lRx, 0.2, kn); p.sRx = lerp(p.sRx, 1.45, kn); p.hipY += footed(p) - 0.78; p.headRx += 0.08 * e; }       // (leaning into the stock)
         break;
       }
+      case 'cannon': {       // Vance, all from the hip: squared up to it; a long step into it; and down low behind it. His chest comes round until the cannon points where he faces, it kicks as the shot leaves (0.6), and he rides it back. (At anchor the pose is s.siege's, below, and the kick with it)
+        const e = smooth(seg01(A, 0, 0.3)) * (1 - smooth(seg01(A, 0.86, 1))), kick = A >= 0.6 ? 1 - smooth(seg01(A, 0.6, 0.9)) : 0;
+        hipRy = lerp(hipRy, VN.hyA, e); p.spRy = lerp(p.spRy, -VN.aim - VN.hyA, e); p.aRx += 0.2 * kick * e; p.fRx -= 0.1 * kick * e; p.hipRx -= (0.05 + 0.11 * kick) * e; p.headRx = -0.08 * kick * e;
+        if (s.siege > 0) break;
+        if (av === 1) { p.lLx = lerp(p.lLx, -0.5, e); p.sLx = lerp(p.sLx, 0.4, e); p.lRx = lerp(p.lRx, 0.42, e); p.sRx = lerp(p.sRx, 0.25, e); }
+        else if (av === 2) { p.lLx = lerp(p.lLx, -0.75, e); p.sLx = lerp(p.sLx, 0.95, e); p.lRx = lerp(p.lRx, 0.05, e); p.sRx = lerp(p.sRx, 0.75, e); p.hipRx += 0.12 * e; }
+        if (av) p.hipY += footed(p) - 0.78;
+        break;
+      }
       case 'hurl':       // an overarm throw; a low sidearm one from the right; and a backhand from across his body. The leaf leaves his hand as the arm comes through (see below: it is gone from the hand until he has a fresh one)
         if (av === 1) { p.aRx = tri(A, p.aRx, -0.75, -1.3); p.fRx = tri(A, p.fRx, -1.0, -0.05); p.aRz = tri(A, p.aRz, -1.3, 0.35); p.spRy = tri(A, p.spRy, -0.9, 0.7); p.aLx = tri(A, p.aLx, -0.9, 0.3); p.hipRx += tri(A, 0, 0.1, 0.3); p.hipY += tri(A, 0, -0.06, -0.08); }
         else if (av === 2) { p.aRx = tri(A, p.aRx, -1.0, -1.4); p.fRx = tri(A, p.fRx, -1.9, -0.05); p.aRz = tri(A, p.aRz, 1.0, -0.35); p.spRy = tri(A, p.spRy, 0.75, -0.5); p.aLx = tri(A, p.aLx, 0.3, -0.6); p.hipRx += tri(A, 0, 0.05, 0.2); }
@@ -9357,6 +9743,7 @@ function animHero(v, s, t, dt) {
     const w = (C.snap ? 1 : Math.min(1, cu / 0.1)) * (1 - smooth(seg01(cu, 0.78, 1)));
     for (const ch of CLIP_CH) { const a = C[ch]; if (a) p[ch] = lerp(p[ch], KF(cu, a), w); }
     if (C.hipY) p.hipY += KF(cu, C.hipY) * w;
+    if (C.hipRy) hipRy = lerp(hipRy, KF(cu, C.hipRy), w);
     if (C.orb) orb = lerp(orb, KF(cu, C.orb), w);
     if (C.hop) bodyY += C.hop * Math.sin(Math.min(1, cu / 0.62) * Math.PI);
     flare = Math.max(flare, 0.55 * w);
@@ -9367,7 +9754,12 @@ function animHero(v, s, t, dt) {
     p.lLx = lerp(p.lLx, -1.5, k); p.sLx = lerp(p.sLx, 1.5, k); p.lRx = lerp(p.lRx, 0.12, k); p.sRx = lerp(p.sRx, 1.6, k);
     p.aRx = lerp(p.aRx, -1.05, k); p.fRx = lerp(p.fRx, -0.75, k); p.aRz = lerp(p.aRz, 0.12, k); p.aLx = lerp(p.aLx, -0.55, k); p.fLx = lerp(p.fLx, -1.25, k); p.aLz = lerp(p.aLz, -0.2, k); p.headRx = lerp(p.headRx, 0.32, k);
   }
-  if (s.stun) { p.hipRx = 0.14 + Math.sin(t * 9) * 0.04; p.headRx = 0.35; headRz = Math.sin(t * 6) * 0.3; p.aLx = p.aRx = 0.1; p.fLx = p.fRx = -0.2; }
+  if (s.siege > 0) {       // Vance at anchor: down on his right knee, his left foot planted before him, the cannon's barrels up to lob over what is between; each shell kicks it back down the line of them
+    const k = smooth(s.siege), kick = A >= 0.6 ? 1 - smooth(seg01(A, 0.6, 0.9)) : 0;
+    p.hipY = lerp(p.hipY, v.hipY - 0.34 - 0.03 * kick + Math.sin(t * 2.4) * 0.006, k); p.lLx = lerp(p.lLx, -1.4, k); p.sLx = lerp(p.sLx, 1.4, k); p.lRx = lerp(p.lRx, 0.15, k); p.sRx = lerp(p.sRx, 1.5, k); p.hipRx = lerp(p.hipRx, 0.06 - 0.1 * kick, k);
+    p.aRx = lerp(p.aRx, 0.35 + 0.2 * kick, k); p.fRx = lerp(p.fRx, -2.4 + 0.12 * kick, k); p.aRz = lerp(p.aRz, -0.5, k); hipRy = lerp(hipRy, VN.hyS, k); p.spRy = lerp(p.spRy, -VN.aimS - VN.hyS, k); p.headRy = lerp(p.headRy, 0, k); p.headRx = lerp(p.headRx, -0.14 - 0.06 * kick, k);
+  }
+  if (s.stun) { p.hipRx = 0.14 + Math.sin(t * 9) * 0.04; p.headRx = 0.35; headRz = Math.sin(t * 6) * 0.3; p.aLx = p.aRx = 0.1; p.fLx = p.fRx = -0.2; if (v.style === 'cannon') { p.aRx = 0.4; p.fRx = -1.55; } }       // (Vance does not let go of the cannon: it sags in his hands)
   let rYaw = null, rSpin = I > 0 ? Q.spin : 0, lift = 0, wpT = I > 0 ? Q.wp : 0, airRx = 0;
   if (s.air > 0) {       // thrown into the air: flung back, arms and legs trailing; gathered in again on the way down
     const e = Math.min(1, s.air * 7) * (1 - smooth(seg01(s.air, 0.82, 1))), w = Math.sin(t * 13 + v.seed) * 0.12; airRx = -0.62 * e;
@@ -9384,12 +9776,14 @@ function animHero(v, s, t, dt) {
   if (s.arrive > 0.55) { const a = Math.sin(seg01(s.arrive, 0.55, 1) * Math.PI); p.hipY -= 0.16 * a; p.lLx -= 0.5 * a; p.lRx -= 0.5 * a; p.sLx += 0.9 * a; p.sRx += 0.9 * a; p.hipRx += 0.15 * a; }
   bodyY += lift * 1.5;
   if (s.dead > 0 && v.style === 'reap') { const d = smooth(Math.min(1, s.dead * 1.5)); bodyY = 0.95 * d; spin = 1; p.aLz = 1.5; p.aRz = -1.5; p.aLx = p.aRx = -0.2; p.fLx = p.fRx = -0.1; p.headRx = -0.7 * d; p.lLx = 0.2; p.lRx = -0.15; p.sLx = p.sRx = 0.6; }       // it does not fall: it is lifted, turning, arms wide, into its own eclipse
-  else if (s.dead > 0) { const d = smooth(Math.min(1, s.dead * 2.2)); airRx = 0; bodyRx = -1.5 * d; bodyY = 0.14 * d; p.aLz = lerp(p.aLz, 1.2, d); p.aRz = lerp(p.aRz, -1.2, d); p.aLx = p.aRx = 0; p.lLx = -0.2 * d; p.lRx = 0.15 * d; p.hipY = v.hipY; }
+  else if (s.dead > 0) { const d = smooth(Math.min(1, s.dead * 2.2)); airRx = 0; bodyRx = -1.5 * d; bodyY = 0.14 * d; p.aLz = lerp(p.aLz, 1.2, d); p.aRz = lerp(p.aRz, -1.2, d); p.aLx = p.aRx = 0; p.lLx = -0.2 * d; p.lRx = 0.15 * d; p.hipY = v.hipY; if (v.style === 'cannon') p.fRx = lerp(p.fRx, -0.3, d); }       // (Vance's cannon down beside him, not stood on its stock)
   const k = Math.min(1, dt * (A >= 0 || C || s.dash || s.leap ? 38 : 16)), set = (o, ax, val) => { o.rotation[ax] += (val - o.rotation[ax]) * k; };
   if (v.lg) { const F = v.lg.fk; B.armL.rotation.set(F[0], 0, F[1]); B.foreL.rotation.set(F[2], 0, 0); B.armR.rotation.set(F[3], 0, F[4]); B.foreR.rotation.set(F[5], 0, 0); }       // (Odile: her arms as they would be without her sword to lead them, before it does)
+  else if (v.vk) { const F = v.vk; B.armL.rotation.set(F[0], 0, F[1]); B.foreL.rotation.set(F[2], 0, 0); }       // (and Vance's left, before it is put on his cannon)
   set(B.armL, 'x', p.aLx); set(B.foreL, 'x', p.fLx); set(B.armL, 'z', p.aLz); set(B.armR, 'x', p.aRx); set(B.foreR, 'x', p.fRx); set(B.armR, 'z', p.aRz);
   set(B.legL, 'x', p.lLx); set(B.legR, 'x', p.lRx); set(B.shinL, 'x', p.sLx); set(B.shinR, 'x', p.sRx);
   B.hips.position.y += (p.hipY - B.hips.position.y) * k; set(B.hips, 'x', p.hipRx); set(B.spine, 'y', p.spRy);
+  if (v.style === 'cannon') { if (s.dead > 0 || s.air > 0 || s.recall > 0) hipRy = 0; set(B.hips, 'y', hipRy); p.headRy -= (hipRy + 0.3 * p.spRy) * 0.9; }       // (Vance's head stays on what he faces, however the rest of him is turned)
   set(B.head, 'x', p.headRx); set(B.head, 'y', p.headRy - p.spRy * 0.7); set(B.head, 'z', headRz);
   if (v.style === 'long') longStep(v, s, t, dt, A, C, cu, k);
   if (C && C.roll) { const a = TAU * C.roll * cu, h = 0.8, ca = Math.cos(a); B.body.rotation.x = a; B.body.position.y = h - h * ca + (0.21 + (C.lift || 0) * 0.5) * (1 - ca); B.body.position.z = -h * Math.sin(a); }      // somersault about the hips, lifted so the head (and whatever it wears) clears the ground
@@ -9487,6 +9881,20 @@ function animHero(v, s, t, dt) {
     const fw = Math.max(0, -p.lLx, -p.lRx), bw = Math.max(0, p.lLx, p.lRx), kk = Math.min(1, dt * 16), sway = Math.sin(t * 2.2 + v.seed) * 0.025;
     B.tabF.rotation.x += (-0.05 - fw * 0.95 + sway - B.tabF.rotation.x) * kk; B.tabB.rotation.x += (0.05 + bw * 0.95 + sway - B.tabB.rotation.x) * kk;
     const g = B.glass; if (v.hgOut) { if (g.visible) g.visible = false; v.hgK = 0; } else { if (!g.visible) { g.visible = true; v.hgK = 0.001; } if (v.hgK > 0) { v.hgK = Math.min(1, v.hgK + dt * 5); const q = v.hgK, e = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2); g.scale.setScalar(0.3 + 0.7 * e); if (q >= 1) { v.hgK = 0; g.scale.setScalar(1); } } }
+  }
+  if (B.boil) {       // Vance. The cannon lies across him: the forearm that holds it turned in at the shoulder, and it a little in that hand (not when it is up on his shoulder for a recall, and less when he is thrown). His left hand is put under its barrels wherever they are, but for when he lobs a canister with it, or is thrown, or has fallen; standing idle it goes to the valve on top and turns it (v.vnI). Each front of his coat is lifted by the knee under it. And the boiler shakes with what it holds (v.vnP, 0..1: the view says)
+    const F = v.vk || (v.vk = [0, 0, 0]), free = s.air > 0 || s.dead > 0, up = s.recall > 0, kk = Math.min(1, dt * 12), ac = up ? 0 : free ? 0.4 : 1;
+    F[0] = B.armL.rotation.x; F[1] = B.armL.rotation.z; F[2] = B.foreL.rotation.x;
+    B.armR.rotation.y += (VN.psi * ac - B.armR.rotation.y) * kk; B.wpnR.rotation.y += (VN.wy * ac - B.wpnR.rotation.y) * kk;
+    const gw = free || up || (!!C && v.clipX === 1 && cu < 0.8) ? 0 : 1, g0 = v.vnG == null ? 1 : v.vnG, g = v.vnG = Math.abs(gw - g0) < 0.004 ? gw : g0 + (gw - g0) * Math.min(1, dt * (gw ? 9 : 18));
+    if (v.vnX == null) { v.vnX = B.armL.position.x; v.vnY = B.boil.position.y; } B.armL.position.x = v.vnX - VN.sh[0] * g; B.armL.position.z = VN.sh[1] * g;
+    if (g > 0) { const vi = I > 0 ? (v.vnI || 0) : 0, a = VN.grip, b = VN.valve;
+      B.armR.updateMatrix(); B.foreR.updateMatrix(); B.handR.updateMatrix(); B.wpnR.updateMatrix(); _vnM.copy(B.armR.matrix).multiply(B.foreR.matrix).multiply(B.handR.matrix).multiply(B.wpnR.matrix);
+      _vnV.set(lerp(a[0], b[0], vi) + Math.sin(t * 7) * 0.03 * vi, lerp(a[1], b[1], vi), lerp(a[2], b[2], vi) + Math.cos(t * 7) * 0.03 * vi).applyMatrix4(_vnM);
+      armReach(B.armL, B.foreL, _vnV.x, _vnV.y, _vnV.z, 0.6, -0.7, -0.25, 0.28, g); }
+    const ck = Math.min(1, dt * 16), sway = Math.sin(t * 2.2 + v.seed) * 0.02;
+    B.ctL.rotation.x += (-0.02 - Math.max(0, -p.lLx) * 0.92 + sway - B.ctL.rotation.x) * ck; B.ctR.rotation.x += (-0.02 - Math.max(0, -p.lRx) * 0.92 - sway - B.ctR.rotation.x) * ck;
+    const pr = v.vnP || 0, sh = pr * pr * 0.014; B.boil.rotation.x = Math.sin(t * 33 + v.seed) * sh; B.boil.position.y = v.vnY + Math.sin(t * 41 + v.seed) * sh * 0.3;
   }
   if (B.bust) bustSpring(v, B, s, dt);
 }
@@ -10121,6 +10529,47 @@ function totemFx(e, x, z, c) {       // the totem wakes: light runs up its beare
 }
 
 /* ---------- one function per skill effect; c is the caster's skin colour for that skill ---------- */
+/* Vance's fire. The game's lights add to what is behind them, so on pale ground they come out white; what burns of his has a body
+   too, which does not. vnSmoke: the smoke his boiler makes (his skin's). vnFire: n gouts of fire about a point. fireBeam: a bar of it
+   from one point to another (grow: the seconds its far end takes to get there; then it thins away over dur). charLine: the ground
+   burnt black along a line. fireBurst: something of his goes off (a shell, a Cinder Zone): a ball of fire, a ring along the ground,
+   burning bits thrown out, smoke, and a scorch. coalsTex, charTex: a bed of coals and the black round it, for what he leaves burning. */
+function vnSmoke(h) { const L = h && h.look; return (L && L.smoke) || '#8a8580'; }
+function vnFire(x, y, z, n, c, spread, up, size, life) {
+  const deep = shade(c, -0.3);
+  for (let i = 0; i < n; i++) { const q = Math.random() * TAU, d = Math.random() * spread; FX.alpha.emit(x + Math.cos(q) * d, y + Math.random() * 0.25, z + Math.sin(q) * d, Math.cos(q) * d * 1.3, up * (0.5 + Math.random() * 0.9), Math.sin(q) * d * 1.3, life * (0.7 + Math.random() * 0.6), size * (0.7 + Math.random() * 0.5), size * 0.2, i % 3 === 2 ? deep : c, 0.9, -0.3, 1.4); }
+}
+function fireBeam(x0, y0, z0, x1, y1, z1, w, dur, c, grow) {
+  const len = Math.hypot(x1 - x0, y1 - y0, z1 - z0); if (len < 0.05) return;
+  const g = new THREE.Group(), glow = new THREE.Mesh(FG.beam, fxMat(c, 0.4)), body = new THREE.Mesh(FG.beam, fxMat(shade(c, -0.1), 0.9, { blending: THREE.NormalBlending })), core = new THREE.Mesh(FG.beam, fxMat(lite(c, 0.72), 0.95, { blending: THREE.NormalBlending }));
+  g.add(glow); g.add(body); g.add(core); g.position.set(x0, y0, z0); g.lookAt(x1, y1, z1); g.renderOrder = 4;
+  const T = grow || 0, D = T + dur;
+  fxAdd(g, D, k => { const tt = k * D, d = T > 0 ? len * Math.min(1, tt / T) : len, f = tt < T ? 1 : 1 - (tt - T) / dur, q = f * (0.9 + 0.1 * Math.sin(tt * 70));
+    glow.scale.set(w * 1.9 * q, w * 1.9 * q, d); body.scale.set(w * q, w * q, d); core.scale.set(w * 0.42 * q, w * 0.42 * q, d); glow.position.z = body.position.z = core.position.z = d / 2;
+    glow.material.opacity = 0.4 * Math.min(1, f * 1.6); body.material.opacity = 0.9 * Math.min(1, f * 1.6); core.material.opacity = 0.95 * Math.min(1, f * 1.6); });
+}
+function charLine(x0, z0, x1, z1, w, dur, op) {
+  const len = Math.hypot(x1 - x0, z1 - z0); if (len < 0.05) return; op = op || 0.6;
+  const m = flat(FG.plane, '#000000', op, (x0 + x1) / 2, 0.0565, (z0 + z1) / 2, { map: GX.tex.band, blending: THREE.NormalBlending }); m.rotation.y = -Math.atan2(z1 - z0, x1 - x0); m.scale.set(len, 1, w); m.renderOrder = 2;
+  fxAdd(m, dur, k => { m.material.opacity = op * Math.min(1, (1 - k) / 0.5); });
+}
+function fireBurst(x, z, r, c, h, pw) {
+  const hot = lite(c, 0.55); pw = pw || 1;
+  flash3(x, 0.6, z, r * 2.0, 0.24, c); flash3(x, 0.6, z, r * 1.0, 0.14, hot); ring3(x, z, r * 0.2, r * 1.03, 0.4, c, 0.9); ring3(x, z, r * 0.1, r * 0.8, 0.5, hot, 0.3, true); disc3(x, z, r * 0.4, r, 0.45, c, 0.3, true);
+  vnFire(x, 0.25, z, Math.round(10 * pw), c, r * 0.6, 2.2 + pw, r * 0.6 + 0.4, 0.5); later(0.1, () => vnFire(x, 0.6, z, Math.round(5 * pw), shade(c, -0.25), r * 0.4, 2.6 + pw, r * 0.5 + 0.35, 0.55));
+  pillar3(x, z, r * 0.5, 1.6 + pw, 0.4, c, 0.5); sparks(x, 0.4, z, Math.round(14 * pw), c, r * 2.6 + 1, 0.16, 0.55, 1.6); sparks(x, 0.4, z, Math.round(6 * pw), hot, r * 1.6 + 1, 0.12, 0.4, 2.2);
+  debris(x, 0.1, z, Math.round(7 * pw), '#5a5048', r * 1.6 + 1, 0.16, 0.7); later(0.16, () => smoke(x, 0.5, z, Math.round(7 * pw), '#3d3632', Math.min(0.9, r * 0.3 + 0.3), 1.0, r * 0.5)); scorch3(x, z, r * 0.95, 3);
+}
+function coalsTex() {
+  return canvasTex(128, 128, g => { let s = 11; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 110; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * 56, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, r = 2.5 + rnd() * 9 * (1 - d / 80), q = g.createRadialGradient(x, y, 0, x, y, r);
+      q.addColorStop(0, 'rgba(255,255,255,' + (0.6 + rnd() * 0.4).toFixed(2) + ')'); q.addColorStop(0.5, 'rgba(255,255,255,0.45)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } });
+}
+function charTex() {
+  return canvasTex(128, 128, g => { let s = 5; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, q = g.createRadialGradient(64, 64, 0, 64, 64, 60);
+    q.addColorStop(0, 'rgba(0,0,0,0.9)'); q.addColorStop(0.6, 'rgba(0,0,0,0.8)'); q.addColorStop(0.86, 'rgba(0,0,0,0.42)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 26; i++) { const a = rnd() * TAU, d = 44 + rnd() * 14, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, r = 4 + rnd() * 7, w = g.createRadialGradient(x, y, 0, x, y, r); w.addColorStop(0, 'rgba(0,0,0,0.6)'); w.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = w; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } });       // (a ragged edge to it)
+}
 const SKFX = {
   /* battle spells */
   spF(e, x, z, c) { const x0 = e.x0 * S3, z0 = e.y0 * S3; flash3(x0, 1, z0, 2.2, 0.3, c); smoke(x0, 0.3, z0, 5, '#fff3c8', 0.5, 0.5, 0.3); ring3(x0, z0, 0.9, 0.15, 0.3, c, 0.8, true);
@@ -10588,6 +11037,69 @@ const SKFX = {
   hesta2x(e, x, z, c) { const r = e.r * S3; ring3(x, z, r * 0.9, r * 1.12, 0.4, '#ffffff', 0.8, true); shards3(x, 1.2, z, 14, c, 4.5, 0.7); flash3(x, 1.2, z, 3.5, 0.3, c); },       // worn through
   hestaR(e, x, z, c) { ring3(x, z, 1.0, 0.3, 0.4, c, 0.9, true, 1.0); glint3(x, 2.2, z, 1.3, 0.45, c); },       // the gong is full
   hestaP(e, x, z, c) { const r = e.r * S3; flash3(x, 1.1, z, 3.2, 0.28, c); decal3(GX.tex.rings, x, z, r, 0.55, c, 0.7, { r0: r * 0.2, gk: 0.5, rot: 0 }); for (let i = 0; i < 3; i++) later(i * 0.07, () => ring3(x, z, r * 0.2, r * (1 - i * 0.1), 0.42, i ? '#ffffff' : c, 0.85 - i * 0.2, i > 0, 0.08 + i * 0.3)); sparks(x, 1.0, z, 12, c, r * 2.6, 0.14, 0.4, 0.9); FX.shake = Math.max(FX.shake, 0.1); },       // and let out
+  /* Vance. What burns is the brew's colour (c: by his skin), what is hottest nearly white; the smoke is his boiler's. What flies and
+     what stays on the ground are the shots' and the areas' own looks (cinder, molten; scorch, cinder, shell, crater) */
+  vanceF(e, x, z, c, h) {       // the gauge is full: the boiler blows a ring of steam, and whoever plays him is told
+    ring3(x, z, 0.3, 1.5, 0.4, c, 0.8, true); flash3(x, 1.3, z, 1.8, 0.22, c); sparks(x, 1.6, z, 10, lite(c, 0.4), 2.6, 0.13, 0.5, 1.6); smoke(x, 1.8, z, 5, vnSmoke(h), 0.4, 0.7, 0.25);
+    if (V.me && e.id === V.me.id) text3(x, 3.1, z, 'OVERPRESSURE', c, false, 0.9); },
+  vanceP(e, x, z, c, h) {       // an Overpressure Round: the blast is there at once, from his cannon through all of them
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), L = e.len * S3, x0 = x + ca * 0.9, z0 = z + sa * 0.9, x1 = x + ca * L, z1 = z + sa * L, hot = lite(c, 0.55);
+    fireBeam(x0, 1.0, z0, x1, 1.0, z1, 0.27, 0.3, c); streak3(x0, z0, x1, z1, 1.1, 0.5, c, 0.09, 0.4); flash3(x0, 1.0, z0, 2.6, 0.2, c); flash3(x0, 1.0, z0, 1.3, 0.12, hot); flash3(x1, 1.0, z1, 1.6, 0.25, c); vnFire(x0, 0.9, z0, 4, c, 0.15, 0.8, 0.5, 0.25);
+    for (let i = 0; i < 5; i++) { const q = (i + 0.5) / 5; later(i * 0.02, () => vring3(lerp(x0, x1, q), 1.0, lerp(z0, z1, q), a, 0.25, 0.9, 0.32, c, 0.7)); }
+    for (let i = 0; i < 12; i++) { const q = Math.random(); sparks(lerp(x0, x1, q), 0.95, lerp(z0, z1, q), 1, i % 3 ? c : hot, 2.2, 0.13, 0.45, 1.3); }
+    smoke(x - ca * 0.3, 1.0, z - sa * 0.3, 4, vnSmoke(h), 0.4, 0.6, 0.3); charLine(x0, z0, x1, z1, 0.7, 1.8); shake(0.14); },
+  vanceB(e, x, z, c) {       // alight from it: flames on him for as long as he burns (the last to set him alight has the say)
+    const tok = {}, g = new THREE.Group(); let acc = 0; { const v = V.views.get(e.tid); if (v) v.vnB = tok; }
+    fxAdd(g, e.dur + 0.1, () => { const v = V.views.get(e.tid); if (!v || v.vnB !== tok || !v.u || v.u.dead || !v.u.cb || !v.root.visible) return; const u = v.u, rr = u.r * S3 * 0.8 + 0.1; acc += FX.dt;
+      while (acc > 0.05) { acc -= 0.05; const q = Math.random() * TAU, d = Math.random() * rr; FX.add.emit(u.x * S3 + Math.cos(q) * d, 0.3 + Math.random() * 1.0, u.y * S3 + Math.sin(q) * d, 0, 1.5 + Math.random() * 1.2, 0, 0.36, 0.22, 0.03, Math.random() < 0.25 ? '#ffffff' : c, 0.9, -0.8, 0); } }); },
+  vance0(e, x, z, c, h) {       // the Siege Blast: a bar of molten fire out of both the cannon's mouths, as far as the blast has got to; a ring of it at the mouths, the smoke blown back past him, the ground blackened under it. On a full gauge the bar is the thicker, and rings go down the whole of its way
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), x0 = x + ca * 0.95, z0 = z + sa * 0.95, k = e.over ? 1.4 : 1, hot = lite(c, 0.55), sm = vnSmoke(h), L = e.len * S3, x1 = x + ca * L, z1 = z + sa * L, T = L / (SB_SPEED * S3);
+    fireBeam(x0, 1.0, z0, x1, 1.0, z1, 0.24 * k, 0.26, c, T); later(T * 0.5, () => charLine(x0, z0, x1, z1, 0.8 * k, e.over ? 0.8 : 1.5, 0.5));
+    flash3(x0, 1.0, z0, 3.0 * k, 0.24, c); flash3(x0, 1.0, z0, 1.6 * k, 0.3, hot); vring3(x0, 1.0, z0, a, 0.2, 1.1 * k, 0.3, c, 0.9); later(0.05, () => vring3(x0 + ca * 0.6, 1.0, z0 + sa * 0.6, a, 0.15, 0.8 * k, 0.3, hot, 0.6)); vnFire(x0, 0.9, z0, 5, c, 0.2, 0.9, 0.55 * k, 0.26);
+    for (let i = 0; i < (e.over ? 16 : 10); i++) { const s = (Math.random() - .5) * 0.9, v = 5 + Math.random() * 7; FX.add.emit(x0, 1.0, z0, (ca - sa * s) * v, (Math.random() - .3) * 2.4, (sa + ca * s) * v, 0.3 + Math.random() * 0.2, 0.17, 0.03, i % 3 ? c : hot, 1, 2, 2); }
+    for (let i = 0; i < 6; i++) { const s = (Math.random() - .5) * 1.4; FX.alpha.emit(x - ca * 0.2, 0.9 + Math.random() * 0.4, z - sa * 0.2, (-ca - sa * s) * 1.6, 0.7 + Math.random() * 0.6, (-sa + ca * s) * 1.6, 0.7 + Math.random() * 0.4, 0.3, 1.0, sm, 0.5, -0.2, 0.8); }
+    ring3(x, z, 0.3, 1.5 * k, 0.35, '#d8cfb4', 0.4, true); shake(e.over ? 0.22 : 0.12);
+    if (e.over) for (let i = 0; i < 6; i++) { const q = (i + 0.5) / 6; later(T * q, () => vring3(x + ca * L * q, 1.0, z + sa * L * q, a, 0.3, 1.2, 0.4, c, 0.6)); } },
+  vance1c(e, x, z, c, h) {       // the canister on its way: out of his left hand, tumbling, the brew alight in it
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, L = h && h.look, br = shade((L && L.brass) || '#c9923c', -0.15), sm = vnSmoke(h), g = new THREE.Group(), sp = new THREE.Group();
+    const body = shared(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.24, 8), glowMat(br))), band = shared(new THREE.Mesh(new THREE.CylinderGeometry(0.093, 0.093, 0.08, 8), glowMat(c))); body.userData.ownGeo = band.userData.ownGeo = 1;
+    sp.add(body); sp.add(band); g.add(sp); g.add(shared(halo(c, 1.1, 0.85))); g.renderOrder = 4;
+    fxAdd(g, e.t, k => { const px = lerp(x0, x, k), pz = lerp(z0, z, k), py = 1.15 * (1 - k) + 0.12 + Math.sin(k * Math.PI) * 1.7; g.position.set(px, py, pz); sp.rotation.set(k * 11, 0, k * 7);
+      FX.add.emit(px, py, pz, 0, 0.2, 0, 0.3, 0.15, 0.02, c, 0.8, 0, 0); if (Math.random() < 0.4) FX.alpha.emit(px, py, pz, 0, 0.4, 0, 0.5, 0.12, 0.4, sm, 0.35, -0.2, 0.8); }); },
+  vance1(e, x, z, c, h) {       // it lands and breaks: the brew goes up, and the ground it wets is alight
+    const r = e.r * S3, hot = lite(c, 0.5);
+    flash3(x, 0.5, z, r * 1.6, 0.22, c); flash3(x, 0.5, z, r * 0.7, 0.14, hot); vnFire(x, 0.2, z, 8, c, r * 0.5, 1.8, 0.7, 0.45); ring3(x, z, r * 0.2, r * 1.02, 0.35, c, 0.9); disc3(x, z, r * 0.3, r, 0.4, c, 0.3, true); sparks(x, 0.3, z, 14, c, r * 2.2, 0.15, 0.5, 1.5);
+    debris(x, 0.1, z, 6, (h && h.look && h.look.brass) || '#c9923c', 2.6, 0.12, 0.6); smoke(x, 0.2, z, 6, vnSmoke(h), 0.5, 0.7, r * 0.5);
+    for (let i = 0; i < 8; i++) { const q = i / 8 * TAU + Math.random() * 0.5, d = r * (0.3 + Math.random() * 0.6); pillar3(x + Math.cos(q) * d, z + Math.sin(q) * d, 0.18, 0.9 + Math.random() * 0.7, 0.4, c, 0.5); }
+    shake(0.06); },
+  vance1x(e, x, z, c, h) {       // Thermal Reaction: a round through the burning ground, and all of it goes up at once
+    const r = e.r * S3; fireBurst(x, z, r, c, h, 1.6); decal3(GX.tex.crack, x, z, r * 1.03, 0.9, c, 0.95, { fin: 0.03, fout: 0.8, r0: r * 0.5, gk: 0.12 }); decal3(GX.tex.crack, x, z, r * 1.05, 2.6, '#1f160e', 0.85, { nb: 1, fin: 0.03, fout: 0.45, r0: r * 0.5, gk: 0.06 });
+    for (let i = 0; i < 6; i++) { const q = i / 6 * TAU + Math.random(), d = r * (0.35 + Math.random() * 0.5); later(Math.random() * 0.12, () => pillar3(x + Math.cos(q) * d, z + Math.sin(q) * d, 0.32, 2.2 + Math.random() * 1.2, 0.5, i % 2 ? c : lite(c, 0.5), 0.6)); }
+    glint3(x, 1.4, z, 2.4, 0.3, '#ffffff'); shake(0.26); },
+  vance1v(e, x, z, c, h) {       // Recoil Vent: the boiler emptied through the barrels, a fan of fire and steam before him, and he is gone backwards out of it; on a full gauge, in a bank of his own smoke
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), R = e.r * S3, hot = lite(c, 0.55), sm = vnSmoke(h);
+    slash3(x, z, a, RV_A, R, 0.3, c, 0.9, { op: 0.4 }); slash3(x, z, a, RV_A * 0.7, R * 0.7, 0.22, lite(c, 0.4), 0.95, { flat: 1, op: 0.3 });
+    flash3(x + ca * 0.9, 1.0, z + sa * 0.9, 3.0, 0.22, c); flash3(x + ca * 0.9, 1.0, z + sa * 0.9, 1.5, 0.14, hot); vring3(x + ca * 0.8, 1.0, z + sa * 0.8, a, 0.3, 1.3, 0.3, c, 0.8);
+    for (let i = 0; i < 22; i++) { const q = a + (Math.random() - .5) * 2 * RV_A, v = R * (2.2 + Math.random() * 2.2); FX.add.emit(x + Math.cos(q) * 0.8, 0.7 + Math.random() * 0.6, z + Math.sin(q) * 0.8, Math.cos(q) * v, (Math.random() - .4) * 1.5, Math.sin(q) * v, 0.28 + Math.random() * 0.14, 0.2, 0.04, i % 3 ? c : hot, 1, 1, 2.4); }
+    { const deep = shade(c, -0.3); for (let i = 0; i < 12; i++) { const q = a + (Math.random() - .5) * 2 * RV_A, v = R * (1.5 + Math.random() * 1.9); FX.alpha.emit(x + Math.cos(q) * 0.8, 0.7 + Math.random() * 0.5, z + Math.sin(q) * 0.8, Math.cos(q) * v, (Math.random() - .4) * 1.0, Math.sin(q) * v, 0.3 + Math.random() * 0.14, 0.46, 0.1, i % 3 === 2 ? deep : c, 0.85, 0.5, 2.6); } }       // (the fire of it, with a body)
+    for (let i = 0; i < 12; i++) { const q = a + (Math.random() - .5) * 2 * RV_A, v = R * (0.8 + Math.random() * 1.2); FX.alpha.emit(x + Math.cos(q) * 0.9, 0.6 + Math.random() * 0.7, z + Math.sin(q) * 0.9, Math.cos(q) * v, 0.5 + Math.random() * 0.6, Math.sin(q) * v, 0.6 + Math.random() * 0.5, 0.35, 1.2, '#e9e4dc', 0.45, -0.3, 1.6); }       // (the steam)
+    ring3(x, z, 0.3, 1.4, 0.3, '#d8cfb4', 0.5, true); grit(x, 0.15, z, 8, '#b9a98a', 4); shake(0.1);
+    const H = e.hop * S3, bx = x - ca * H, bz = z - sa * H;
+    if (e.over) for (let i = 0; i < 9; i++) { const q = i / 8; later(q * 0.3, () => { const px = lerp(x, bx, q), pz = lerp(z, bz, q); for (let j = 0; j < 3; j++) FX.alpha.emit(px + (Math.random() - .5) * 0.7, 0.3 + Math.random() * 1.1, pz + (Math.random() - .5) * 0.7, (Math.random() - .5) * 0.5, 0.25 + Math.random() * 0.4, (Math.random() - .5) * 0.5, 1.0 + Math.random() * 0.5, 0.6, 1.5, sm, 0.6, -0.1, 0.9); }); } },
+  vance2a(e, x, z, c) {       // Siege Barrage: the braces are driven in. A ring drawn in to him while they go down; then sparks off each of the three, dust, and the ground shakes (what says he is anchored after that: the view, vanceExtras)
+    ring3(x, z, 1.7, 0.6, e.set, c, 0.7, true);
+    later(e.set, () => { ring3(x, z, 0.3, 1.5, 0.3, c, 0.9); ring3(x, z, 0.2, 1.2, 0.4, '#d8cfb4', 0.5, true); smoke(x, 0.1, z, 5, '#d8cfb4', 0.4, 0.6, 0.6); shake(0.07);
+      for (let i = 0; i < 3; i++) { const q = i / 3 * TAU + 0.5, px = x + Math.cos(q) * 0.55, pz = z + Math.sin(q) * 0.55; sparks(px, 0.1, pz, 5, lite(c, 0.4), 2.6, 0.12, 0.35, 2); debris(px, 0.05, pz, 2, '#7a7468', 1.8, 0.12, 0.5); } }); },
+  vance2z(e, x, z, c) { ring3(x, z, 0.9, 0.3, 0.3, c, 0.6, true); smoke(x, 0.1, z, 4, '#d8cfb4', 0.35, 0.5, 0.5); },       // and pulled up again
+  vance2s(e, x, z, c, h) {       // a shell on its way: out of the barrels and up, over whatever is between, and down on its mark
+    const a = Math.atan2(e.y1 - e.y, e.x1 - e.x), ca = Math.cos(a), sa = Math.sin(a), vw = h && V.views.get(h.id), mz = vw && vw.b && vw.root.visible ? muzzleOf(vw) : null,       // (from the cannon's mouths, where they are to be seen)
+      x0 = mz ? mz.x : x + ca * 0.9, y0 = mz ? mz.y : 1.5, z0 = mz ? mz.z : z + sa * 0.9, x1 = e.x1 * S3, z1 = e.y1 * S3, hot = lite(c, 0.55), sm = vnSmoke(h), H = 2.0 + Math.hypot(x1 - x0, z1 - z0) * 0.2;
+    flash3(x0, y0, z0, 2.6, 0.2, c); flash3(x0, y0, z0, 1.3, 0.12, hot); vnFire(x0, y0 - 0.1, z0, 4, c, 0.15, 1.0, 0.5, 0.25); vring3(x0, y0, z0, a, 0.2, 0.9, 0.26, c, 0.8); sparks(x0, y0, z0, 6, c, 3.5, 0.13, 0.3, 1); smoke(x0, y0 - 0.1, z0, 3, sm, 0.4, 0.6, 0.2); shake(0.06);
+    const g = new THREE.Group(), core = shared(new THREE.Mesh(FG.oct, glowMat('#ffffff'))), sh = shared(new THREE.Mesh(FG.oct, glowMat(c))); core.scale.set(0.09, 0.09, 0.2); sh.scale.set(0.15, 0.15, 0.3); g.add(sh); g.add(core); g.add(shared(halo(c, 1.5, 0.9))); g.renderOrder = 4;
+    let lx = x0 - ca * 0.1, ly = y0 - 0.2, lz = z0 - sa * 0.1;
+    fxAdd(g, e.t, k => { const px = lerp(x0, x1, k), pz = lerp(z0, z1, k), py = lerp(y0, 0.15, k) + Math.sin(k * Math.PI) * H; g.position.set(px, py, pz); g.lookAt(px * 2 - lx, py * 2 - ly, pz * 2 - lz); lx = px; ly = py; lz = pz;
+      FX.add.emit(px, py, pz, 0, 0, 0, 0.3, 0.22, 0.03, c, 0.9, 0, 0); FX.alpha.emit(px, py, pz, 0, 0.2, 0, 0.6, 0.14, 0.5, sm, 0.4, -0.1, 0.8); }); },
+  vance2(e, x, z, c, h) { const r = e.r * S3; fireBurst(x, z, r, c, h, 1.2); decal3(GX.tex.crack, x, z, r * 0.9, 2.4, '#1f160e', 0.8, { nb: 1, fin: 0.03, fout: 0.45, r0: r * 0.5, gk: 0.06 }); shake(0.12); },       // and it lands (the fire it leaves: the area's look, 'crater')
 };
 const TAUNT_C = '#ff6a4a';       // the colour of being called out: on the line that calls, on the mark over the head
 /* Bees for a place on the ground: n of them on rounds of their own within r, in three lanes that go opposite ways. With a queen, she
@@ -10837,6 +11349,9 @@ function projView(p) {
     case 'swarm': { v.sw = []; const pal = S && S.look ? S.look.bee : null;       // bees in a knot, a leader and those behind her, weaving about the line they fly
       for (let i = 0; i < 7; i++) { const m = beeMesh(i ? 0.3 : 0.38, pal), a = i / 6 * TAU; g.add(m); v.sw.push({ m, wing: m.children[1], ox: i ? -0.2 - ((i * 0.37) % 1) * 0.6 : 0.26, a, r: i ? 0.24 + ((i * 0.61) % 1) * 0.18 : 0, ph: i * 1.3 }); }
       g.add(halo(c, 1.5, 0.55)); tail(1.5, 0.3, c, 0.4); v.ts = 0.1; v.buzz = 1; break; }
+    case 'cinder': add(FG.oct, '#fff4d6', 0.2, 0.075, 0.075); add(FG.oct, c, 0.32, 0.11, 0.11).material = fxMat(c, 0.7); g.add(halo(c, 0.9, 0.85)); tail(1.5, 0.2, c, 0.75); tail(0.8, 0.08, '#ffffff', 0.9); v.ts = 0.11; v.ember = 1; break;       // what Vance's cannon throws: a gout of the burning brew, shedding embers
+    case 'molten': add(FG.oct, lite(c, 0.7), 0.9, 0.13, 0.13); add(FG.oct, c, 1.3, 0.2, 0.2).material = fxMat(c, 0.75); g.add(halo(c, 2.2, 0.95)); g.add(halo(lite(c, 0.7), 0.9, 0.9)); v.tails = [[tail(2.4, 0.5, c, 0.8), 2.4], [tail(1.3, 0.2, lite(c, 0.6), 0.9), 1.3]]; v.rings = 0.045; v.ts = 0.26; v.ember = 2; break;       // his Siege Blast: the head of the bar of fire (the bar itself: SKFX vance0)
+    case 'moltenx': add(FG.oct, lite(c, 0.7), 1.2, 0.2, 0.2); add(FG.oct, c, 1.7, 0.3, 0.3).material = fxMat(c, 0.8); g.add(halo(c, 3.2, 1)); g.add(halo(lite(c, 0.7), 1.4, 0.95)); v.tails = [[tail(3.2, 0.75, c, 0.85), 3.2], [tail(1.8, 0.3, lite(c, 0.6), 0.95), 1.8]]; v.rings = 0.03; v.ts = 0.34; v.ember = 3; break;       // and on a full gauge: the whole boiler behind it
     default: add(FG.sphere, shade(c, 0.4), 0.1, 0.1, 0.1); g.add(halo(c, 0.8, 0.8)); tail(0.7, 0.14, c, 0.5); v.ts = 0.12;
   }
   if (p.back && p.src && p.src.kind === 'hero') { const wc = skinColor(p.src.key, p.src.skin, 1); g.add(halo(wc, 1.5, 0.75)); const q = new THREE.Mesh(FG.ringThin, fxMat(wc, 0.9)); q.rotation.z = HP2; q.scale.set(0.34, 1, 0.34); g.add(q); v.gust = q; }       // thrown back by Zephyrus' wind: a ring of it goes with the shot
@@ -10866,6 +11381,7 @@ function syncProjs(dt) {
     if (v.ts) FX.add.emit(px + (Math.random() - .5) * 0.08, y + (Math.random() - .5) * 0.08, pz + (Math.random() - .5) * 0.08, 0, 0, 0, 0.26, v.ts, 0.02, v.c, 0.8, 0, 0);
     if (v.leaf && Math.random() < dt * 34) FX.alpha.emit(px, y, pz, (Math.random() - .5) * 1.2, 0.2 + Math.random() * 0.7, (Math.random() - .5) * 1.2, 0.5, 0.1, 0.04, v.leaf === 2 ? (Math.random() < 0.6 ? v.c : '#ffffff') : Math.random() < 0.5 ? '#6f9a3a' : '#c9d86a', 0.9, 3, 1);
     if (v.buzz && Math.random() < dt * 70) { const q = Math.random() * TAU, d = 0.12 + Math.random() * 0.34, sx = -Math.sin(p.ang), sz = Math.cos(p.ang); FX.add.emit(px + sx * Math.cos(q) * d, y + Math.sin(q) * d, pz + sz * Math.cos(q) * d, sx * (Math.random() - .5) * 3, (Math.random() - .5) * 3, sz * (Math.random() - .5) * 3, 0.22 + Math.random() * 0.16, 0.085, 0.02, Math.random() < 0.3 ? '#ffffff' : v.c, 0.95, 0, 2); }       // stragglers
+    if (v.ember && Math.random() < dt * 30 * v.ember) FX.add.emit(px, y, pz, (Math.random() - .5) * 1.6, 0.2 + Math.random() * 1.0, (Math.random() - .5) * 1.6, 0.4, 0.11, 0.02, Math.random() < 0.3 ? '#ffffff' : v.c, 0.95, 3, 1);       // embers off Vance's shot
     if (v.dust && Math.random() < dt * 40) FX.add.emit(px, y, pz, (Math.random() - .5) * 1.4, 0.3 + Math.random() * 0.8, (Math.random() - .5) * 1.4, 0.5, 0.13, 0.02, Math.random() < 0.4 ? STAR2 : '#ffffff', 0.95, 0.6, 1);
     if (v.rings) { v.acc += dt; if (v.acc >= v.rings) { v.acc = 0; vring3(px, y, pz, p.ang, 0.1, 0.5, 0.3, v.c, 0.7); } }
   }
@@ -11063,6 +11579,11 @@ function areaView(a) {
     for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(FG.beam, fxMat(GLASS_D[i % 5], 0.5, { blending: THREE.NormalBlending })), m2 = new THREE.Mesh(FG.beam, fxMat('#ffffff', 0.95)); m.visible = m2.visible = false; m.renderOrder = 4; m2.renderOrder = 5; g.add(m); g.add(m2); v.beams.push([m, m2]); }       // (each beam: a colour of his glass about a line of white light)
     v.line = put(FG.plane, c, 0.5, 0.06, { map: GX.tex.band }); FX.group.add(g); return v;
   }
+  if (a.look === 'scorch') {       // the path a Siege Blast on a full gauge leaves: the ground burnt black along it, a seam of molten fire down its middle and an edge down either side (laid out each frame: it is paid out behind the blast as it goes)
+    v.deep = shade(c, -0.3); v.char = put(FG.plane, '#000000', 0, 0.0565, { map: GX.tex.band, blending: THREE.NormalBlending }); v.char.renderOrder = 2; v.lava = put(FG.plane, shade(c, -0.08), 0, 0.058, { map: GX.tex.band, blending: THREE.NormalBlending }); v.lava.renderOrder = 2;
+    v.band = put(FG.plane, c, 0, 0.06, { map: GX.tex.band }); v.core = put(FG.plane, lite(c, 0.6), 0, 0.064, { map: GX.tex.band }); v.e1 = put(FG.plane, rimC, 0, 0.066); v.e2 = put(FG.plane, rimC, 0, 0.066);
+    FX.group.add(g); return v;
+  }
   if (a.look === 'skyway') {       // the quick air of a Skyward Dash: a band of wind along the line he went, with an edge down either side of it (laid out each frame: it is paid out behind him as he goes)
     const ch = GX.tex.chev || (GX.tex.chev = canvasTex(64, 64, q => { q.strokeStyle = '#fff'; q.lineWidth = 9; q.lineCap = 'round'; q.lineJoin = 'round'; q.beginPath(); q.moveTo(16, 6); q.lineTo(48, 32); q.lineTo(16, 58); q.stroke(); }));
     v.band = put(FG.plane, c, 0, 0.06, { map: GX.tex.band }); v.e1 = put(FG.plane, c, 0, 0.065); v.e2 = put(FG.plane, c, 0, 0.065); v.chev = []; for (let i = 0; i < 6; i++) v.chev.push(put(FG.plane, i % 2 ? '#ffffff' : c, 0, 0.068, { map: ch })); FX.group.add(g); return v;
@@ -11081,6 +11602,12 @@ function areaView(a) {
     const deco = (tex, hex, k) => { v.dec = put(FG.plane, hex, 0, 0.07, { map: tex }); v.dec.scale.set(r * 2 * (k || 1), 1, r * 2 * (k || 1)); };
     if (a.look === 'frost') deco(GX.tex.frost, lite(c, 0.4));
     else if (a.look === 'slam') deco(GX.tex.crack, c);
+    else if (a.look === 'cinder' || a.look === 'crater') { const pit = a.look === 'crater', ku = pit ? 2.5 : 2.2;       // Vance's fires, a Cinder Zone and a shell's crater: the ground burnt black, a bed of coals on it, fire in its cracks, and its light on the ground round it (the crater the blacker)
+      v.deep = shade(c, -0.3); v.under = put(FG.plane, '#000000', 0, 0.0565, { map: GX.tex.char || (GX.tex.char = charTex()), blending: THREE.NormalBlending }); v.under.scale.set(r * ku, 1, r * ku); v.under.renderOrder = 2; v.under.rotation.y = a.x * 0.013;
+      v.coal = put(FG.plane, shade(c, -0.06), 0, 0.058, { map: GX.tex.coals || (GX.tex.coals = coalsTex()), blending: THREE.NormalBlending }); v.coal.scale.set(r * 2.05, 1, r * 2.05); v.coal.renderOrder = 2; v.coal.rotation.y = a.y * 0.017; deco(GX.tex.crack, c, 1.0);
+      v.dec2 = put(FG.plane, lite(c, 0.45), 0, 0.072, { map: GX.tex.coals }); v.dec2.scale.set(r * 1.7, 1, r * 1.7); v.dec2.rotation.y = a.y * 0.017 + 2.1; v.pool = put(FG.plane, c, 0, 0.062, { map: GX.tex.glow }); v.pool.scale.set(r * 2.3, 1, r * 2.3); }
+    else if (a.look === 'shell') deco(GX.tex.mark, hostile ? '#ff5a5a' : c, 0.92);       // (where a shell of his is coming down)
+    else if (a.look === 'canister') deco(GX.tex.mark, hostile ? '#ff5a5a' : c, 0.6);       // (and a canister)
     else if (a.look === 'storm') deco(GX.tex.shatter, lite(c, 0.3));       // (Crystal Storm, gathering)
     else if (a.look === 'hourglass') deco(GX.tex.clock || (GX.tex.clock = clockTex()), c, 1.0);       // (where the hourglass will land)
     else if (a.look === 'stars') { deco(GX.tex.rune, c); v.fill.material.opacity = 0.08; }
@@ -11103,7 +11630,7 @@ function syncAreas(t, dt) {
   const tick = FX.tick;
   for (const a of G.areas) {
     let v = a._v; if (!v || v.dead) { v = a._v = areaView(a); FX.av.push(v); }
-    v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = nearCam(a.x, a.y, 400);
+    v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = a.look === 'scorch' ? nearCam((a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2, 950) : nearCam(a.x, a.y, 400);
     g.position.set(x, 0, z); g.visible = near; if (!near) continue;
     if (a.look === 'cranemark') { const k = Math.min(1, (a.dur - a.t) / 0.2), out = Math.min(1, Math.max(0, a.t) / 0.4), f = k * out * v.dim; v.rim.material.opacity = (0.7 + 0.2 * Math.sin(t * 7)) * f; v.sq.material.opacity = 0.4 * f; v.sq.rotation.y = t * 1.4; v.cr.rotation.y = -t * 2; v.cr.position.y = v.gl.position.y = 0.75 + Math.sin(t * 3) * 0.06; craneFlap(v.cr, Math.sin(t * 11)); v.cr.visible = v.gl.visible = f > 0.3; continue; }
     if (a.look === 'pstorm') {       // (it opens out as she begins and falls in through its last third of a second)
@@ -11149,6 +11676,18 @@ function syncAreas(t, dt) {
         if (Math.random() < dt * 6) glint3(b[2] * S3, 1.0, b[3] * S3, 0.6, 0.18, '#ffffff'); if (Math.random() < dt * 4) glint3(b[0] * S3, 0.7, b[1] * S3, 0.5, 0.18, '#ffffff'); });
       continue;
     }
+    if (a.look === 'scorch') {       // (from where he fired to where the blast has got to, or ended; it burns down through its last half second)
+      const x0 = a.x0 * S3, z0 = a.y0 * S3, x1 = a.x1 * S3, z1 = a.y1 * S3, len = Math.hypot(x1 - x0, z1 - z0), w = a.w * S3, ang = Math.atan2(z1 - z0, x1 - x0), fade = Math.min(1, Math.max(0, a.t) / 0.5), fl = 0.75 + 0.25 * Math.sin(t * 13 + a.x0);
+      g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); g.rotation.y = -ang; g.visible = len > 0.05; if (!g.visible) continue;
+      v.char.scale.set(len, 1, w * 2.5); v.char.material.opacity = 0.85 * fade; v.lava.scale.set(len, 1, w * 1.5); v.lava.material.opacity = (0.62 + 0.2 * fl) * fade; v.band.scale.set(len, 1, w * 1.1); v.band.material.opacity = 0.26 * fl * fade; v.core.scale.set(len, 1, w * 0.26); v.core.material.opacity = 0.6 * fl * fade;
+      v.e1.position.z = w / 2; v.e2.position.z = -w / 2; v.e1.scale.set(len, 1, 0.03); v.e2.scale.set(len, 1, 0.03); v.e1.material.opacity = v.e2.material.opacity = 0.5 * fade;
+      v.acc += dt; while (v.acc > 0.024) { v.acc -= 0.024; const u = Math.random(), sd = (Math.random() - .5) * w * 0.8, px = lerp(x0, x1, u) - Math.sin(ang) * sd, pz = lerp(z0, z1, u) + Math.cos(ang) * sd, q = Math.random();
+        if (q < 0.4) FX.alpha.emit(px, 0.1, pz, 0, 1.1 + Math.random() * 1.1, 0, 0.36 + Math.random() * 0.22, 0.36, 0.05, q < 0.13 ? v.deep : c, 0.85 * fade, -0.5, 0);       // a flame: the body of it
+        else if (q < 0.6) FX.add.emit(px, 0.12, pz, 0, 1.4 + Math.random() * 1.2, 0, 0.3 + Math.random() * 0.2, 0.2, 0.03, lite(c, 0.5), 0.8 * fade, -0.6, 0);       // and its heart
+        else if (q < 0.9) FX.add.emit(px, 0.1, pz, (Math.random() - .5) * 0.5, 1.5 + Math.random() * 1.5, (Math.random() - .5) * 0.5, 0.7, 0.085, 0.02, lite(c, 0.4), 0.95 * fade, -0.3, 0.4);
+        else FX.alpha.emit(px, 0.3, pz, 0, 0.6, 0, 1.1, 0.28, 0.8, '#3a332e', 0.3 * fade, -0.2, 0.7); }
+      continue;
+    }
     if (a.look === 'skyway') {       // (from where the dash began to where he is, or ended; it fades through its last half second)
       const x0 = a.x0 * S3, z0 = a.y0 * S3, x1 = a.x1 * S3, z1 = a.y1 * S3, len = Math.hypot(x1 - x0, z1 - z0), w = a.w * S3, ang = Math.atan2(z1 - z0, x1 - x0), fade = Math.min(1, (a.dur - a.t) / 0.12) * Math.min(1, Math.max(0, a.t) / 0.5);
       g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); g.rotation.y = -ang; g.visible = len > 0.05; if (!g.visible) continue;
@@ -11161,7 +11700,7 @@ function syncAreas(t, dt) {
     if (a.type === 'trap') { const arm = Math.min(1, (a.dur - a.t) / a.arm); v.slip.rotation.y = Math.sin(t * 2.4 + a.x) * 0.5; v.slip.position.y = 0.62 + Math.sin(t * 3 + a.y) * 0.03; g.scale.setScalar(0.3 + 0.7 * arm); v.ring.material.opacity = v.op < 1 ? 0 : arm < 1 ? 0.2 : 0.28 + 0.14 * Math.sin(t * 3 + a.x); v.dot.material.opacity = v.op * (0.6 + 0.4 * Math.sin(t * 5)); continue; }
     if (a.type === 'delay') {
       const k = clamp(1 - a.t / a.dur, 0, 1); v.grow.scale.set(r * k, 1, r * k); v.rim.material.opacity = 0.7 + 0.3 * Math.sin(t * 18);
-      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : a.look === 'hourglass' ? -t * 3 : 0; }
+      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : a.look === 'hourglass' ? -t * 3 : a.look === 'shell' ? t * 2.6 : a.look === 'canister' ? -t * 2 : 0; }
       if (a.look === 'frost' && Math.random() < dt * 30) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.9, 0, 0.7, 0.12, 0.03, '#e8f8ff', 0.9, 0, 0); }
       if (v.trap) { const on = a.dur - a.t > 0.28; v.trap.visible = on; v.lamp.visible = on && Math.sin(t * (6 + k * 22)) > 0; }
     } else if (a.type === 'beam') {
@@ -11172,7 +11711,14 @@ function syncAreas(t, dt) {
     } else {
       const fade = Math.min(1, (a.dur - a.t) / 0.3) * Math.min(1, Math.max(0, a.t) / 0.25 + 0.2); v.fill.material.opacity = (a.look === 'stars' ? 0.08 : 0.16) * fade; v.rim.material.opacity = 0.9 * fade;
       v.acc += dt;
-      if (a.look === 'stars') { v.dec.material.opacity = 0.58 * fade; v.dec.rotation.y = t * 0.8; while (v.acc > 0.075) { v.acc -= 0.075; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.92; starFall(x + Math.cos(q) * d, z + Math.sin(q) * d, Math.random() < 0.3 ? '#ffffff' : c); } if (Math.random() < dt * 16) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 1.4, 0, 0.7, 0.13, 0.03, c, 0.9, 0, 0); } }
+      if (a.look === 'cinder' || a.look === 'crater') { const pit = a.look === 'crater', fl = 0.75 + 0.25 * Math.sin(t * 11 + a.x) * Math.sin(t * 7.3 + a.y), gap = pit ? 0.045 : 0.022;       // (the coals breathe; flames stand up off them, embers go up, and it smokes)
+        v.under.material.opacity = (pit ? 1 : 0.92) * fade; v.coal.material.opacity = (0.72 + 0.25 * fl) * fade; v.dec.material.opacity = 0.5 * fl * fade; v.dec2.material.opacity = 0.4 * (1.5 - fl) * fade; v.pool.material.opacity = (pit ? 0.24 : 0.18) * fl * fade; v.fill.material.opacity = 0.07 * fade;
+        while (v.acc > gap) { v.acc -= gap; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.92, px = x + Math.cos(q) * d, pz = z + Math.sin(q) * d, w = Math.random();
+          if (w < 0.42) FX.alpha.emit(px, 0.1, pz, 0, 1.2 + Math.random() * 1.3, 0, 0.38 + Math.random() * 0.26, 0.4, 0.05, w < 0.13 ? v.deep : c, 0.85 * fade, -0.5, 0);       // a flame: the body of it
+          else if (w < 0.6) FX.add.emit(px, 0.12, pz, 0, 1.5 + Math.random() * 1.3, 0, 0.32 + Math.random() * 0.2, 0.22, 0.03, lite(c, 0.5), 0.8 * fade, -0.6, 0);       // and its heart
+          else if (w < 0.88) FX.add.emit(px, 0.1, pz, (Math.random() - .5) * 0.6, 1.6 + Math.random() * 1.6, (Math.random() - .5) * 0.6, 0.7 + Math.random() * 0.5, 0.09, 0.02, lite(c, 0.4), 0.95 * fade, -0.3, 0.4);
+          else FX.alpha.emit(px, 0.3, pz, 0, 0.6 + Math.random() * 0.5, 0, 1.0 + Math.random() * 0.5, 0.3, 0.9, '#3a332e', 0.3 * fade, -0.2, 0.7); } }
+      else if (a.look === 'stars') { v.dec.material.opacity = 0.58 * fade; v.dec.rotation.y = t * 0.8; while (v.acc > 0.075) { v.acc -= 0.075; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.92; starFall(x + Math.cos(q) * d, z + Math.sin(q) * d, Math.random() < 0.3 ? '#ffffff' : c); } if (Math.random() < dt * 16) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 1.4, 0, 0.7, 0.13, 0.03, c, 0.9, 0, 0); } }
       else if (a.look === 'comb') { v.dec.material.opacity = (0.46 + 0.1 * Math.sin(t * 3 + a.x)) * fade; v.dec.rotation.y = 0.3 + t * 0.1; v.fill.material.opacity = 0.06 * fade;
         for (const b of v.bees) { const q = b.ph + t * b.w * 0.6; b.m.position.set(Math.cos(q) * b.r, 0.5 + (b.y - 0.5) * 0.35 + Math.sin(t * 4 + b.ph) * 0.1, Math.sin(q) * b.r); b.m.rotation.set(0, -q - (b.w > 0 ? HP2 : -HP2), 0); b.m.scale.setScalar(b.s * Math.min(1, fade * 1.2)); b.wing.scale.y = Math.cos(t * 50 + b.ph); }
         if (v.acc > 0.1) { v.acc = 0; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.92; FX.add.emit(x + Math.cos(q) * d, 0.08, z + Math.sin(q) * d, 0, 0.8 + Math.random() * 0.6, 0, 0.9, 0.13, 0.03, Math.random() < 0.3 ? '#ffffff' : c, 0.9, 0, 0); } }
@@ -11209,7 +11755,8 @@ const PORT = {}, PORT_CV = {}, AIM = {}, MK = {}, SHOW = { key: null, v: null, t
 const COL = { ally: '#46b4ff', enemy: '#ff5d5d', self: '#5fe08a', gold: '#f2c14e' };
 const tcol = (team, viewer) => viewer < 0 ? (team === BLUE ? COL.ally : team === NEUTRAL ? '#e8b55a' : COL.enemy) : team === viewer ? COL.ally : team === NEUTRAL ? '#e8b55a' : COL.enemy;
 let _v3, _sp = { x: 0, y: 0 }, _sp2 = { x: 0, y: 0 };
-const _st = { moving: false, speed: 2, atk: -1, cast: 0, dash: false, leap: false, spin: false, stun: false, air: 0, recall: false, dead: 0, kneel: 0 }, _ss = { kind: '', dead: false, windT: 0, ghost: false };
+const reachOf = (s, h) => (s.reach ? s.reach(h) : s.range) || 0;       // how far a skill reaches now (Vance's Siege Blast: further on a full gauge)
+const _st = { moving: false, speed: 2, atk: -1, cast: 0, dash: false, leap: false, spin: false, stun: false, air: 0, recall: false, dead: 0, kneel: 0, siege: 0 }, _ss = { kind: '', dead: false, windT: 0, ghost: false };
 
 function viewInit(cv) {
   if (!gfxInit(cv)) return false;
@@ -11329,6 +11876,14 @@ function rifleFlash(v, u) {
   flash3(m.x, m.y, m.z, ls ? 2.4 : 1.3, 0.12, '#ffffff'); flash3(m.x, m.y, m.z, ls ? 3.2 : 1.8, 0.16, c); if (ls) vring3(m.x, m.y, m.z, u.face, 0.1, 0.6, 0.2, c, 0.85);
   sparks(m.x, m.y, m.z, ls ? 6 : 3, '#ffe9b0', 3.5, 0.11, 0.22, 0.5); smoke(m.x, m.y, m.z, 2, '#dfe6ea', 0.3, 0.45, 0.15);
 }
+/* Vance's cannon fires from the hip: fire at its two mouths, a ring of it thrown forward, and its smoke. (A shell from his anchor has
+   its own, and an Overpressure Round more on top of this: SKFX vance2s, vanceP.) */
+function cannonFlash(v, u) {
+  if (u.siege) return;
+  const m = muzzleOf(v), c = skinColor(u.key, u.skin, 0), hot = lite(c, 0.55);
+  flash3(m.x, m.y, m.z, 1.8, 0.14, c); flash3(m.x, m.y, m.z, 0.9, 0.1, hot); vring3(m.x, m.y, m.z, u.face, 0.08, 0.42, 0.18, c, 0.7); vnFire(m.x, m.y - 0.08, m.z, 3, c, 0.08, 0.5, 0.36, 0.2);
+  sparks(m.x, m.y, m.z, 4, c, 3.2, 0.11, 0.24, 0.5); smoke(m.x, m.y, m.z, 2, u.look.smoke || '#8a8580', 0.3, 0.5, 0.15);
+}
 function dimOf(m) { if (!m._dim) { const c = m._dim = m.clone(); c.transparent = true; c.opacity = (m.opacity == null ? 1 : m.opacity) * BUSH_OP * 0.9; c.depthWrite = false; } return m._dim; }
 function heroBush(v, on) {
   v.gh = on;
@@ -11370,7 +11925,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a' };
+const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -11388,6 +11943,7 @@ function recallAccent(u, k, t, dt, c) {
     case 'miel': if (rnd() < dt * (10 + k * 26)) { const r = 1.7 - k * 1.1 + rnd() * 0.3, w = 1.8 + k * 2.4; E.emit(x + Math.cos(a) * r, 0.5 + rnd() * 1.5, z + Math.sin(a) * r, -Math.sin(a) * w - Math.cos(a) * 0.9, (rnd() - .5) * 0.8, Math.cos(a) * w - Math.sin(a) * 0.9, 0.7, 0.1, 0.02, rnd() < 0.3 ? '#ffffff' : c, 0.95, 0, 0.2); } break;       // the hive coming home: bees circling in, closer and faster
     case 'hesta': if (Math.pow(Math.max(0, Math.sin(T * 3.2)), 5) > 0.9 && k < 0.8 && rnd() < dt * 26) ring3(x, z, 0.35, 1.5 + k, 0.7, c, 0.45, true, 0.5); if (rnd() < dt * 8) E.emit(x + Math.cos(a) * 0.9, 0.3 + rnd() * 1.4, z + Math.sin(a) * 0.9, Math.cos(a) * 0.6, 0.3, Math.sin(a) * 0.6, 0.7, 0.1, 0.02, rnd() < 0.4 ? '#ffffff' : c, 0.9, 0, 0.2); break;       // each stroke of the beater sends a ring out
     case 'sorrel': if (rnd() < dt * 9) { const r = 0.6 + rnd() * 1.3; FX.alpha.emit(x + Math.cos(a) * r, 0.05 + rnd() * 0.5, z + Math.sin(a) * r, 0.5, 0.25 + rnd() * 0.4, 0.2, 2.0, 0.1, 0.05, rnd() < 0.5 ? '#c9b8d8' : '#e8e2c8', 0.85, 0.05, 0.6); } if (rnd() < dt * (1 + k * 5)) glint3(x + Math.cos(a) * 1.2, 0.4 + rnd() * 1.4, z + Math.sin(a) * 1.2, 0.5, 0.35, c); break;       // heather and grass seed on the wind off the moor
+    case 'vance': if (rnd() < dt * (8 + k * 24)) FX.alpha.emit(x + (rnd() - .5) * 0.5, 1.9 + rnd() * 0.3, z + (rnd() - .5) * 0.5, (rnd() - .5) * 0.4, 0.9 + rnd() * 0.8 + k, (rnd() - .5) * 0.4, 1.0, 0.16, 0.6, '#e9e4dc', 0.38, -0.3, 0.8); if (rnd() < dt * 9) E.emit(x + Math.cos(a) * 0.4, 1.7 + rnd() * 0.4, z + Math.sin(a) * 0.4, Math.cos(a) * 0.8, 1 + rnd(), Math.sin(a) * 0.8, 0.5, 0.1, 0.02, rnd() < 0.4 ? '#ffe28a' : c, 1, 2.5, 0.6); break;       // the boiler let off: its steam going up, and a spark or two
     case 'sera': if (rnd() < dt * 20) { const r = rnd() * 0.9; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 0.6, z + Math.sin(a) * r, 0, 1.1 + rnd() * 1.4 + k * 2, 0, 1.2, 0.12, 0.02, rnd() < 0.4 ? '#ffffff' : c, 0.95, 0, 0); } if (rnd() < dt * (1 + k * 6)) glint3(x + (rnd() - .5) * 1.2, 1.6 + rnd() * 1.6, z + (rnd() - .5) * 1.2, 0.6 + rnd() * 0.8, 0.4, '#ffffff'); break;       // light rising round her
   }
 }
@@ -11510,6 +12066,7 @@ function heroExtras(v, u, t, dt) {
   if (u.def.kneel) { const a2 = odileExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (u.def.needle && u.kind === 'hero') { const a2 = senkaExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (u.def.aero && u.kind === 'hero') zephyrusExtras(v, u, t, dt, ux, uz);
+  if (u.def.cannon && u.kind === 'hero') { const a2 = vanceExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
   { const sw = hasBuff(u, 'skyway'); if (sw && u.moving && Math.random() < dt * 24) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, sw.c || '#9ff3e6', 0.8, 0, 0); }       // on the quick air of a Skyward Dash: the wind at his back
   if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
@@ -11638,6 +12195,35 @@ function tieSync(v, u, t) {
   const hy = 0.95, len = Math.hypot(d, hy - 0.5 + rp.y) || 0.01, w = 0.012 + 0.012 * taut;
   line.position.set(dx / 2, (hy + 0.5 - rp.y) / 2, dz / 2); line.lookAt(_tv.set(rp.x, rp.y + hy, rp.z)); line.scale.set(w, w, len); line.material.opacity = 0.35 + 0.55 * taut;
 }
+/* Vance. The brew in his cannon's glass stands as high as his Pressure (fill: VN_GLASS of it when there is none), and his boiler shakes
+   the harder for it (v.vnP: animHero). Its two pipes smoke, the more the more is in it, and blow steam while it vents. A full gauge:
+   sparks out of the pipes, the cannon's mouths alight, and the swirl under his feet in its colour (returned). At anchor: a mark on the
+   ground under him that closes as his time there runs out (it has a body, to be seen on any ground), and a ring as far as his
+   shells reach. */
+const VN_GLASS = 0.05;
+function vanceExtras(v, u, t, dt, ux, uz) {
+  const B = v.b, c0 = skinColor(u.key, u.skin, 0), pr = clamp((u.pv.pr || 0) / PR_MAX, 0, 1), full = pr >= 1, vent = !!hasBuff(u, 'vent');
+  v.vnP = v.vnP == null ? pr : v.vnP + (pr - v.vnP) * Math.min(1, dt * 7);
+  if (B.fill) B.fill.scale.z = VN_GLASS + (1 - VN_GLASS) * v.vnP;
+  if (nearCam(u.x, u.y, 100)) {
+    const rate = vent ? 24 : 2.5 + 12 * pr * pr + (full ? 8 : 0), sm = u.look.smoke || '#8a8580', rnd = Math.random, bx = -(u.vx || 0) * S3 * 0.25, bz = -(u.vy || 0) * S3 * 0.25;
+    for (let i = 0; i < 2; i++) { const pb = B['pipe' + i]; if (!pb || rnd() >= dt * rate) continue; pb.getWorldPosition(_ov);
+      if (vent) FX.alpha.emit(_ov.x, _ov.y, _ov.z, (rnd() - .5) * 0.5 + bx, 1.6 + rnd() * 1.2, (rnd() - .5) * 0.5 + bz, 0.6 + rnd() * 0.3, 0.1, 0.5, '#eeeae2', 0.4, -0.4, 1.2);
+      else FX.alpha.emit(_ov.x, _ov.y, _ov.z, (rnd() - .5) * 0.25 + bx, 0.5 + rnd() * 0.5 + pr * 0.6, (rnd() - .5) * 0.25 + bz, 0.9 + rnd() * 0.5, 0.08, 0.28 + 0.24 * pr, sm, 0.3 + 0.2 * pr, -0.25, 0.7);
+      if (full && rnd() < 0.5) FX.add.emit(_ov.x, _ov.y, _ov.z, (rnd() - .5) * 1.4, 1.2 + rnd() * 1.4, (rnd() - .5) * 1.4, 0.4, 0.09, 0.02, rnd() < 0.3 ? '#ffffff' : c0, 1, 3.5, 0.6); }
+  }
+  if (full || v.vnH) { let h = v.vnH; if (!h) { h = v.vnH = halo(c0, 0.5, 0.9); h.position.set(0, 0.04, 0.99); B.wpnR.add(h); } h.visible = full; if (full) h.scale.setScalar(0.4 + 0.1 * Math.sin(t * 13)); }
+  const S = u.siege;
+  if (S || v.vnR) {
+    const g = lazyFx(v, 'vnR', () => { const q = new THREE.Group(), a = new THREE.Mesh(FG.ringThin, fxMat(c0, 0.2)), b = new THREE.Mesh(FG.ring, fxMat(c0, 0.5, { blending: THREE.NormalBlending })), d = new THREE.Mesh(FG.plane, fxMat(c0, 0.4, { map: GX.tex.mark, blending: THREE.NormalBlending })); for (const m of [a, b, d]) { m.renderOrder = 3; q.add(m); } return q; });
+    g.visible = !!S;
+    if (S) { const [a, b, d] = g.children, r = (u.range + 30) * S3, y = 0.06 - v.root.position.y, k = clamp((S.until - G.t) / SG_T, 0, 1), set = G.t >= S.set, s = 0.62 + 0.5 * k;
+      a.position.y = y; a.scale.set(r, 1, r); a.material.opacity = set ? 0.2 + 0.05 * Math.sin(t * 3) : 0.08;
+      b.position.y = y + 0.004; b.scale.set(s, 1, s); b.rotation.y = t * 0.8; b.material.opacity = set ? 0.72 + 0.14 * Math.sin(t * 5) : 0.3;
+      d.position.y = y + 0.002; d.scale.set(2.5, 1, 2.5); d.rotation.y = -t * 0.5; d.material.opacity = set ? 0.6 : 0.2; }
+  }
+  return full ? c0 : null;
+}
 /* Odile. On her knees (Anneal): slow rings close on her and light rises round her. A keen edge: her blade is alight, and sheds sparks.
    Quicksilver: an afterimage behind her every few paces, bright flecks off her, and the swirl under her feet in its colour (returned). */
 function odileExtras(v, u, t, dt, ux, uz) {
@@ -11703,12 +12289,14 @@ function syncViews(t, dt) {
       if (v.castN !== u.castN) { v.castN = u.castN; if (u.castI !== 3) startClip(v, u.castI > 3 ? u.castI - 1 : u.castI); if (v.rb && u.form && u.castI === 8) v.rClip = 1; }       // 4..6 are second casts: clips 3..5
       if ((u.dash || u.leap) && !u.dead) { v.gT -= dt; if (v.gT <= 0) { v.gT = 0.07; const gc = skinColor(u.key, u.skin, v.clipI || 0); ghost3(v, gc, 0.32, 0.28); trail3(v.lx * S3, v.ly * S3, u.x * S3, u.y * S3, 0.75, 0.45, gc, 0.1 + (u.z || 0) * S3, 0.55); v.lx = u.x; v.ly = u.y; } } else { v.gT = 0; v.lx = u.x; v.ly = u.y; }
       v.kn = (v.kn || 0) + ((u.med ? 1 : 0) - (v.kn || 0)) * Math.min(1, dt * 9); st.kneel = v.kn > 0.003 ? v.kn : 0;
+      { const sg = u.siege && !u.dead ? 1 : 0; v.sg = cut ? sg : (v.sg || 0) + (sg - (v.sg || 0)) * Math.min(1, dt * 8); st.siege = v.sg > 0.003 ? v.sg : 0; }       // (Vance at anchor)
       st.cast = u.castAnim > 0 ? Math.min(1, u.castAnim / 0.3) : 0; st.dash = !!u.dash; st.leap = !!u.leap; st.spin = !!hasBuff(u, 'whirl') || (u.def.paper && !!hasBuff(u, 'pstorm')); st.stun = u.stunT > 0 || u.reviveT > 0; st.air = u.air && !u.dead ? clamp(u.air.t / u.air.dur, 0.001, 1) : 0; st.recall = u.recallT > 0 ? Math.max(0.001, 1 - u.recallT / 6) : 0; st.dead = u.dead ? v.deadT : 0;
       if (v.rcK > 0.9 && !st.recall && !u.dead && hyp(u.x - v.rcX, u.y - v.rcY) > 400) v.arrT = 0.001;       // the recall went through: play the setting-down at the fountain
       v.rcK = st.recall; if (st.recall) { v.rcX = u.x; v.rcY = u.y; } if (v.arrT > 0) { v.arrT += dt / 0.6; if (v.arrT >= 1) v.arrT = 0; } st.arrive = v.arrT || 0;
       st.busy = t - (v.avT == null ? -9 : v.avT) < Math.max(1.2, 1.25 / (u.asp || 1)) || G.t - u.lastDmgT < 1.5;       // still in its fight: its next blow may be on its way, or it has just been struck
       animHero(v, st, t, dt); if (v.rb && v.form) animRam(v, u, st, t, dt);
       if (v.style === 'rifle') { if (st.atk >= 0.6 && v.a0 >= 0 && v.a0 < 0.6 && !cut) rifleFlash(v, u); v.a0 = st.atk; }
+      if (v.style === 'cannon') { if (st.atk >= 0.6 && v.a0 >= 0 && v.a0 < 0.6 && !cut) cannonFlash(v, u); v.a0 = st.atk; }
       if (v.style === 'long') { if (st.atk >= 0.42 && v.a0 >= 0 && v.a0 < 0.42 && !cut) { const sw = 0.3 * v.clipDur + 0.03, kn = !!hasBuff(u, 'keen'); bladeTrail(v, skinColor(u.key, u.skin, 0), sw, 0.2, { op: kn ? 0.6 : 0.42 }); bladeTrail(v, '#ffffff', sw, 0.12, { y0: kn ? 1.1 : 1.24, op: kn ? 0.7 : 0.45 }); } v.a0 = st.atk; }       // the path of her blade through each cut (and of its keen edge, when it has one)
       if (v.style === 'glaive') { if (st.atk >= 0.44 && v.a0 >= 0 && v.a0 < 0.44 && !cut) glaiveArc(v, u); v.a0 = st.atk; }       // the path of his blade through each cut
       if (v.style === 'hurl') { if (st.atk >= 0.6 && v.a0 >= 0 && v.a0 < 0.6 && !cut) slash3(u.x * S3 + Math.cos(u.face) * 0.25, u.y * S3 + Math.sin(u.face) * 0.25, u.face, 0.62, 1.05, 0.15, u.look.glow || u.look.trim, 1.25, { thin: 1, op: 0.5, edge: 0.7 }); v.a0 = st.atk; }       // the sweep of the throwing arm as the leaf leaves it
@@ -11720,7 +12308,7 @@ function syncViews(t, dt) {
         if (fading && quick && v.deadT > f0 + fd) v.o.visible = false; else if (!v.o.visible) v.o.visible = true; }       // the Eclipse skin is gone by the time its eclipse bursts
       v.ring.visible = !u.dead;
       if (st.moving && !v.hover && !u.leap && Math.random() < dt * 7) FX.alpha.emit(u.x * S3 + (Math.random() - .5) * 0.3, 0.06, u.y * S3 + (Math.random() - .5) * 0.3, 0, 0.35, 0, 0.45, 0.14, 0.4, '#d8cfb4', 0.3, -0.2, 1);
-      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; }
+      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; if (v.vnR) v.vnR.visible = false; if (v.vnH) v.vnH.visible = false; if (v.vnP) { v.vnP = 0; if (v.b.fill) v.b.fill.scale.z = VN_GLASS; } }
     } else {
       animUnit(v, u, st, t, dt);
       const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
@@ -11787,7 +12375,7 @@ function markersUpdate(t) {
   for (const m of AIM.all) if (m.parent === GX.scene) m.visible = false; AIM.line.visible = false;
   if (on) {
     const own = AH.on && me === G.player, mx = (own ? AH.x : me.x) * S3, mz = (own ? AH.y : me.y) * S3;       // (in a networked match: from where the hero is about to be, which is where it will cast from)
-    const s = aim.s, ind = s.ind, ax = aim.x * S3, az = aim.y * S3, ang = Math.atan2(az - mz, ax - mx), rng = (s.range || 0) * S3;
+    const s = aim.s, ind = s.ind, ax = aim.x * S3, az = aim.y * S3, ang = Math.atan2(az - mz, ax - mx), rng = reachOf(s, me) * S3;
     const c = lin(aim.cancel ? '#ff4d4d' : '#3fb6ff'); for (const m of AIM.all) m.material.color.copy(c);
     if (s.range && ind.t !== 'self') { AIM.range.visible = true; AIM.range.position.set(mx, 0.07, mz); AIM.range.scale.set(rng, 1, rng); }
     if (ind.t === 'line') {
@@ -12103,7 +12691,7 @@ function showcaseSet(key, skin) {
   skin |= 0; if (!GX.ok || (SHOW.key === key && SHOW.skin === skin)) return;
   if (SHOW.v) { SHOW.root.remove(SHOW.v.o); SHOW.v.mat.dispose(); if (SHOW.v.wg) { wingsDrop(SHOW.v.wg); SHOW.v.wg = null; } }
   if (SHOW.key !== key) { SHOW.man = false; SHOW.vel = SHOW.kick = 0; }       // another hero starts facing you again (the same hero in another look keeps the turn it was given)
-  SHOW.key = key; SHOW.skin = skin; SHOW.v = heroInstance(key, skin); SHOW.root.add(SHOW.v.o); SHOW.t = 0; SHOW.ph = -1; SHOW.kn = 0; SHOW.v.clipT = 9;
+  SHOW.key = key; SHOW.skin = skin; SHOW.v = heroInstance(key, skin); SHOW.root.add(SHOW.v.o); SHOW.t = 0; SHOW.ph = -1; SHOW.kn = 0; SHOW.sg = 0; SHOW.v.clipT = 9;
   const L = heroLook(key, skin); SHOW.glow.material = halo(L.glow || L.trim, 1, 0.5).material; SHOW.scene.background = new THREE.Color(shade(L.body, -0.72)); SHOW.told = false;
 }
 function showcaseRender(dt) {
@@ -12113,7 +12701,7 @@ function showcaseRender(dt) {
   const ph = Math.floor((t % 16.8) / 1.2);      // the three attacks of its string, the three skill moves, a short walk, and then what it does standing idle
   if (ph !== SHOW.ph) { SHOW.ph = ph; SHOW.sub = 0; if (ph <= 2) { v.clipT = 0; v.clipDur = 0.62; v.alt ^= 1; v.av = ph; } else if (ph <= 5) startClip(v, ph - 3); else if (ph === 8) v.idle = IDLE_AT; }
   if (ph === 3 && HEROES[v.key].skills[0].chain) { const sub = Math.min(2, Math.floor((t % 1.2) / 0.4)); if (sub !== SHOW.sub) { SHOW.sub = sub; startClip(v, sub === 1 ? 3 : 9); } }       // a chain of three: all three, one after the other
-  v.clipT += dt; _st.moving = ph === 6 || ph === 7; _st.speed = 2.5; _st.atk = v.clipT < v.clipDur ? v.clipT / v.clipDur : -1; _st.cast = 0; _st.dash = _st.leap = _st.spin = _st.stun = _st.recall = _st.busy = false; _st.air = 0; _st.dead = 0; SHOW.kn = (SHOW.kn || 0) + ((ph === 4 && HEROES[v.key].kneel && (t % 1.2) < 0.95 ? 1 : 0) - (SHOW.kn || 0)) * Math.min(1, dt * 9); _st.kneel = SHOW.kn > 0.003 ? SHOW.kn : 0; _st.spin = ph === 5 && !v.clip && (t % 1.2) < 0.9 && HERO_CLIPS[v.key][2] === null;
+  v.clipT += dt; _st.moving = ph === 6 || ph === 7; _st.speed = 2.5; _st.atk = v.clipT < v.clipDur ? v.clipT / v.clipDur : -1; _st.cast = 0; _st.dash = _st.leap = _st.spin = _st.stun = _st.recall = _st.busy = false; _st.air = 0; _st.dead = 0; SHOW.kn = (SHOW.kn || 0) + ((ph === 4 && HEROES[v.key].kneel && (t % 1.2) < 0.95 ? 1 : 0) - (SHOW.kn || 0)) * Math.min(1, dt * 9); _st.kneel = SHOW.kn > 0.003 ? SHOW.kn : 0; SHOW.sg = (SHOW.sg || 0) + ((ph === 5 && HEROES[v.key].cannon && (t % 1.2) < 1.0 ? 1 : 0) - (SHOW.sg || 0)) * Math.min(1, dt * 8); _st.siege = SHOW.sg > 0.003 ? SHOW.sg : 0; _st.spin = ph === 5 && !v.clip && (t % 1.2) < 0.9 && HERO_CLIPS[v.key][2] === null;
   animHero(v, _st, t, dt); if (SHOW.man) v.o.rotation.y = showcaseYaw(dt); else v.o.rotation.y = -0.35 + Math.sin(t * 0.55) * 0.55;
   if (HEROES[v.key].wings) {       // an ultimate that gives wings: they open for its turn and a little beyond
     const q = (t % 16.8) - 6.0, on = q >= 0 && q < 2.1;
@@ -12248,7 +12836,7 @@ function scvSet(key, skin) {       // the hero in the glade: a model of its own 
   if (B.v) { B.scene.remove(B.v.o); B.v.mat.dispose(); if (B.v.wg) { wingsDrop(B.v.wg); B.v.wg = null; } }
   if (B.key !== key) B.fresh = true;
   B.key = key; B.skin = skin; B.hy = null; B.v = heroInstance(key, skin); B.v.o.position.y = SCV_TOP; B.v.clipT = 9; B.scene.add(B.v.o);
-  B.mode = B.loop; B.mt = 0; B.n = -1; B.kn = 0; scvTint(key, skin);
+  B.mode = B.loop; B.mt = 0; B.n = -1; B.kn = 0; B.sg = 0; scvTint(key, skin);
 }
 function scvOpen(key, skin) {
   const B = SCV; if (!GX.ok) return false; if (!B.scene) scvBuild();
@@ -12264,19 +12852,21 @@ function scvOff() {
 }
 function scvPlay(m) { const B = SCV, v = B.v; if (!v) return; if (typeof m === 'number') v.clipT = 9; else B.loop = m; B.mode = m; B.mt = 0; B.n = -1; if (m === 'idle') v.idle = IDLE_AT; }
 function scvPose(v, dt) {       // the move asked for, as the pedestal plays it (see showcaseRender): a chain of three, a kneel, a turn on the spot, wings
-  const B = SCV, h = HEROES[v.key], t = (B.t += dt), q = (B.mt += dt), m = B.mode; let kneel = 0, wing = -1;
+  const B = SCV, h = HEROES[v.key], t = (B.t += dt), q = (B.mt += dt), m = B.mode; let kneel = 0, wing = -1, siege = 0;
   _st.moving = m === 'run'; _st.speed = 2.5; _st.cast = 0; _st.dash = _st.leap = _st.spin = _st.stun = _st.recall = _st.busy = false; _st.air = 0; _st.dead = 0;
   if (m === 'atk') { const n = Math.floor(q / 0.8); if (n !== B.n) { B.n = n; v.clipT = 0; v.clipDur = 0.62; v.alt ^= 1; v.av = n % 3; } }
   else if (typeof m === 'number') {
     if (m === 0 && h.skills[0].chain) { const sub = Math.min(2, Math.floor(q / 0.4)); if (sub !== B.n) { B.n = sub; startClip(v, sub === 0 ? 0 : sub === 1 ? 3 : 9); } }
     else if (B.n < 0) { B.n = 0; startClip(v, m); }
     if (m === 1 && h.kneel && q < 1.6) kneel = 1;
+    if (m === 2 && h.cannon && q < 2.0) siege = 1;
     _st.spin = m === 2 && !v.clip && q < 0.9 && HERO_CLIPS[v.key][2] === null;
     if (m === 2 && h.wings) wing = q;
-    if (q > (m === 2 && h.wings ? 2.7 : m === 1 && h.kneel ? 2.1 : 1.3) && !v.clip) { B.mode = B.loop; B.mt = 0; B.n = -1; }
+    if (q > (m === 2 && h.wings ? 2.7 : m === 2 && h.cannon ? 2.5 : m === 1 && h.kneel ? 2.1 : 1.3) && !v.clip) { B.mode = B.loop; B.mt = 0; B.n = -1; }
   }
   v.clipT += dt; _st.atk = v.clipT < v.clipDur ? v.clipT / v.clipDur : -1;
   B.kn += (kneel - B.kn) * Math.min(1, dt * 9); _st.kneel = B.kn > 0.003 ? B.kn : 0;
+  B.sg = (B.sg || 0) + (siege - (B.sg || 0)) * Math.min(1, dt * 8); _st.siege = B.sg > 0.003 ? B.sg : 0;
   animHero(v, _st, t, dt); v.o.rotation.y = 0;
   if (wing >= 0 && wing < 2.1) { const W = v.wg || (v.wg = wingsMake(skinColor(v.key, v.skin, 2))); if (!W.g.parent) v.b.spine.add(W.g); const op = Math.min(1, wing / 0.36), snap = 1 + 2.4 * Math.pow(op - 1, 3) + 1.4 * Math.pow(op - 1, 2); W.g.visible = true; wingsPose(W, snap * smooth(Math.min(1, (2.1 - wing) / 0.45)), t, { run: v.runK || 0, beat: 0, dash: false, dim: 1 }); }
   else if (v.wg) v.wg.g.visible = false;
@@ -12318,6 +12908,12 @@ const $ = id => document.getElementById(id);
 const F = 'fill="currentColor" stroke="none"';
 const ICONS = {
   dash: '<path d="M4 6l6 6-6 6M12 6l6 6-6 6"/>',
+  pressure: `<path d="M4.6 17a8.4 8.4 0 1 1 14.8 0"/><path d="M12 13.5l4.2-5.2"/><circle ${F} cx="12" cy="13.5" r="1.7"/><path d="M7.5 20.5h9M4.3 9.6l1.6.8M12 5v1.8M19.7 9.6l-1.6.8"/>`,       // Vance: a dial, its needle well over
+  siegeblast: `<path ${F} d="M2 6.5h5.5v4.2H2zM2 13.3h5.5v4.2H2z"/><path ${F} d="M9.5 9.2L22 12 9.5 14.8z"/><path d="M11 5.5l8 2.2M11 18.5l8-2.2"/>`,       // the two mouths, and the blast out of them
+  canister: `<rect x="7.5" y="7" width="9" height="14" rx="2"/><path d="M10 7V3.8h4V7M7.5 11.5h9"/><path ${F} d="M12 13.4c1.7 1.6 2.3 2.6 2.3 3.7a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2.1 2.3-3.7z"/>`,
+  recoilvent: `<path d="M9.5 12H2.500M2.500 12l3.200-3.200M2.500 12l3.200 3.200"/><path ${F} d="M11.5 12l10-6.2v12.4z"/>`,       // thrown back one way, the blast the other
+  siegebarrage: `<path d="M3 21h10"/><path stroke-width="4.4" d="M6.4 17.6l5-6.800"/><path d="M8 21l1.500-3.500"/><path stroke-dasharray="0.1 3.4" d="M14.4 6.6c3-2.4 6.2-.7 6.900 3.700"/><path ${F} d="M21.3 13.200l-1.300 2.300 2.300 1.300-2.600.4.3 2.600-1.900-1.900-1.900 1.900.3-2.600-2.600-.4 2.300-1.300-1.300-2.300 2.400 1.100.8-2.500.8 2.500z"/>`,       // a mortar, the shell's way, where it lands
+  standdown: `<path d="M4 21h16M7.5 21l4.500-7.500 4.500 7.500"/><path d="M12 10V3M9.200 5.800L12 3l2.800 2.800"/>`,       // the braces lifted
   bee: `<ellipse ${F} cx="12" cy="14.5" rx="4" ry="5.5"/><path stroke="#0d1b21" stroke-width="1.7" d="M8.4 13h7.2M8.6 16.2h6.8"/><circle ${F} cx="12" cy="6.7" r="2"/><path d="M12 20v2M10.6 5l-1.300-2M13.4 5l1.300-2"/><path d="M8.5 11C5 11.500 2.500 10 2.500 8s3-2.500 6 .5M15.500 11c3.500.5 6-1 6-3s-3-2.500-6 .5"/>`,
   sting: `<path ${F} d="M21.500 2.500l-4.300 10.700-6.400-6.400z"/><circle ${F} cx="9.6" cy="14.4" r="1.900"/><circle ${F} cx="5.800" cy="18.200" r="1.500"/><circle ${F} cx="13" cy="19" r="1.300"/><circle ${F} cx="4" cy="12.500" r="1.100"/>`,
   comb: `<path ${F} d="M12 4.300l3.800 2.200v4.400L12 13.100l-3.800-2.200V6.500z"/><path d="M8.200 10.900l3.800 2.200v4.400l-3.800 2.200-3.800-2.200v-4.400zM15.800 10.900l3.800 2.200v4.400l-3.800 2.200-3.800-2.200v-4.400z"/>`,
@@ -12520,13 +13116,16 @@ const SND = {
   arrow: v => { tone(920, 300, 0.13, 'triangle', 0.2 * v); noise(0.09, 0.26 * v, 2800, 2); },
   rifle: v => { noise(0.07, 0.42 * v, 1500, 0.9); tone(240, 70, 0.09, 'triangle', 0.3 * v); },       // the long gun: a flat crack
   shot: v => { noise(0.05, 0.6 * v, 2600, 1.2); noise(0.28, 0.3 * v, 500, 0.6, 0.02); tone(170, 46, 0.16, 'sine', 0.5 * v); tone(1500, 420, 0.06, 'triangle', 0.1 * v); },       // a Long Shot, or one of the four rounds: the crack, and the roll of it after
+  cannon: v => { noise(0.07, 0.5 * v, 1000, 0.8); tone(150, 46, 0.17, 'sine', 0.55 * v); noise(0.22, 0.2 * v, 320, 0.6, 0.02); tone(900, 300, 0.05, 'triangle', 0.08 * v); },       // Vance's siege gun: a thump with a crack on it
+  mortar: v => { tone(230, 62, 0.24, 'sine', 0.55 * v); noise(0.12, 0.42 * v, 420, 0.8); noise(0.3, 0.12 * v, 1700, 0.7, 0.04); tone(820, 1500, 0.34, 'sine', 0.035 * v, 0.1); },       // a shell out of it: hollow, and the whistle of it going up
+  hiss: v => { noise(0.5, 0.34 * v, 5200, 0.7); noise(0.32, 0.3 * v, 2300, 0.8); tone(150, 48, 0.22, 'sine', 0.45 * v); },       // the boiler let go all at once
   cock: v => { noise(0.03, 0.3 * v, 3400, 3); noise(0.035, 0.34 * v, 2200, 3, 0.09); tone(620, 480, 0.03, 'square', 0.05 * v, 0.09); },       // a round put up: two clicks
   eclipse: v => { tone(74, 44, 0.6, 'sine', 0.4 * v); tone(880, 1480, 0.32, 'triangle', 0.07 * v, 0.04); tone(1320, 660, 0.4, 'sine', 0.05 * v, 0.1); noise(0.45, 0.16 * v, 5200, 4, 0.02); },
   gong: v => { tone(98, 92, 1.1, 'sine', 0.5 * v); tone(147, 141, 0.9, 'sine', 0.22 * v); tone(261, 247, 0.7, 'triangle', 0.12 * v); tone(392, 370, 0.5, 'sine', 0.06 * v, 0.01); noise(0.09, 0.3 * v, 900, 0.8); noise(0.5, 0.08 * v, 3200, 3); },       // a low note that hangs, its overtones a little flat, and the knock of the beater
   win: v => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.4, 'triangle', 0.25 * v, i * 0.13)); },
   lose: v => { [392, 349, 311, 262].forEach((f, i) => tone(f, f, 0.5, 'triangle', 0.25 * v, i * 0.2)); },
 };
-const SND_GAP = { coin: 0.07, plate: 0.1, eclipse: 0.08, hit: 0.05, tick: 0.09, shoot: 0.06, zap: 0.1, skill: 0.05, boom: 0.08, thud: 0.08, whoosh: 0.05, slash: 0.05, slam: 0.06, arrow: 0.05, wind: 0.08, chain: 0.06, dark: 0.05, bolt: 0.05, ice: 0.06, holy: 0.06, buzz: 0.08, gong: 0.12, rifle: 0.05, shot: 0.07 };
+const SND_GAP = { coin: 0.07, plate: 0.1, eclipse: 0.08, hit: 0.05, tick: 0.09, shoot: 0.06, zap: 0.1, skill: 0.05, boom: 0.08, thud: 0.08, whoosh: 0.05, slash: 0.05, slam: 0.06, arrow: 0.05, wind: 0.08, chain: 0.06, dark: 0.05, bolt: 0.05, ice: 0.06, holy: 0.06, buzz: 0.08, gong: 0.12, rifle: 0.05, shot: 0.07, cannon: 0.06, mortar: 0.08, hiss: 0.1 };
 function snd(n, v) {
   if (UI.mute || !AU.ctx || AU.ctx.state !== 'running' || !SND[n]) return;
   const now = AU.ctx.currentTime; if (now - (AU.last[n] || -9) < (SND_GAP[n] || 0.02)) return; AU.last[n] = now;
@@ -12552,10 +13151,10 @@ function skillsHtml(def, lvFn) {
    previous of them (in the lobby: of all of them). NEWS: what the lobby says is new, latest first; newsShow writes it. */
 const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
 const NEWS = [
+  { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
   { go: 'online', tag: 'New', title: 'Quick match', btn: 'Find a match', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online. Nobody needs a link, and bots take the places left.' },
-  { hero: 'hana', tag: 'New hero', title: 'Hana, the Origami Phantom', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
+  { hero: 'hana', tag: 'Hero', title: 'Hana, the Origami Phantom', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
   { go: 'brawl', tag: 'New mode', title: 'Brawl', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
-  { hero: 'odile', skin: 3, tag: 'New epic skin', title: 'Nightbloom Duelist', text: 'Odile in the plum and orchid of the night orchard, with a crescent blade. Where her other looks break glass, this one sheds petals.' },
 ];
 function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.hero ? ' pic' : ''}">${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : ''}<small>${n.tag}</small><b>${esc(n.title)}</b><p>${esc(n.text)}</p>${n.hero ? `<button class="btn" data-h="${n.hero}">See ${HEROES[n.hero].name}</button>` : n.go ? `<button class="btn" data-go="${n.go}">${esc(n.btn || 'Play ' + n.title)}</button>` : ''}</div>`).join(''); }
 function menuView(v) {
@@ -13010,6 +13609,15 @@ function buildHud() {
   $('stItems').innerHTML = '<div class="slot"></div>'.repeat(6);
   buildTeams();
 }
+/* A passive with a gauge of its own (Vance's Pressure): a third bar on the plate, between the mana and the experience, in the colour of
+   his look, lit when it is full. */
+function gaugeBar(h) {
+  const g = h.def.passive && h.def.passive.gauge, el = $('stPr');
+  if (!g) { if (UI.last.prOn !== 0) { UI.last.prOn = 0; el.hidden = true; } return; }
+  if (UI.last.prOn !== h.id + 1) { UI.last.prOn = h.id + 1; el.hidden = false; el.style.setProperty('--c', skinColor(h.key, h.skin, 0)); UI.last.prK = -1; }
+  const v = h.dead ? 0 : Math.min(g, h.pv.pr || 0), k = Math.round(v / g * 250);
+  if (UI.last.prK !== k) { UI.last.prK = k; el.firstChild.style.transform = `scaleX(${(k / 250).toFixed(3)})`; el.classList.toggle('full', v >= g); }
+}
 function setTxt(id, v) { if (UI.last[id] !== v) { UI.last[id] = v; $(id).textContent = v; } }
 /* The top row sorts itself out by measuring, whatever the screen, the fonts and the figures: the scoreboard sits in the middle when there is room
    between the minimap and the buttons at the right; if not it slides towards the freer side, then gives up size (small tiles), then the team
@@ -13038,7 +13646,7 @@ function updateHud(dt) {
   const tk = kda.length * 100 + ('' + G.kills[BLUE]).length * 10 + ('' + G.kills[RED]).length; if (UI.last.tk !== tk && !RP.on) { UI.last.tk = tk; fitTop(); }       // a figure gained a digit: the top row is measured again
   const hp = Math.max(0, me.hp), hpF = hp / me.maxHp;
   $('stHp').firstChild.style.transform = `scaleX(${hpF.toFixed(3)})`; $('stMp').firstChild.style.transform = `scaleX(${(me.mp / me.maxMp).toFixed(3)})`;
-  $('stXp').firstChild.style.transform = `scaleX(${me.level >= 15 ? 1 : (me.xp / xpNeed(me.level)).toFixed(3)})`;
+  $('stXp').firstChild.style.transform = `scaleX(${me.level >= 15 ? 1 : (me.xp / xpNeed(me.level)).toFixed(3)})`; gaugeBar(me);
   const hs = Math.ceil(hp) + ' / ' + Math.round(me.maxHp), ms = Math.floor(me.mp) + ' / ' + Math.round(me.maxMp);
   if (UI.last.hs !== hs) { UI.last.hs = hs; $('stHp').lastChild.textContent = hs; } if (UI.last.ms !== ms) { UI.last.ms = ms; $('stMp').lastChild.textContent = ms; }
   const ik = me.items.join(',');
@@ -13052,7 +13660,7 @@ function updateHud(dt) {
     const ram = !sp && i === 2 && me.form && me.def.forms.beast && me.pv.sky ? { t: Math.max(0, me.pv.bt - G.t) } : null;       // the Stormhorn with its leap spent: the button shows how long he is the ram yet
     const qs = !sp && i === 2 && me.def.kneel ? hasBuff(me, 'quick') : null;       // Quicksilver running: the button shows how long of it is left, and only then its cooldown
     const lp = !sp && i === 2 && me.def.needle ? hasBuff(me, 'lampless') : null;       // the lamps are out: the button shows how long of it is left, and only then its cooldown
-    const hold = ram || qs || lp || (!sp && i === 0 && me.camo ? hasBuff(me, 'camo') : null);       // under her cape: the button shows how long of that is left, and only then its cooldown
+    const hold = ram || qs || lp || (!sp && i === 0 && me.def.lethal && me.camo ? hasBuff(me, 'camo') : null);       // under her cape: the button shows how long of that is left, and only then its cooldown
     const cd = hold ? hold.t : re ? 0 : sp ? me.spellCd : me.cds[i], full = ram ? BEAST_T : qs ? Math.max(QS_T, qs.t) : lp ? NIGHT_T : hold ? CAMO_T : sp ? s.cd : skillCd(s, Math.max(1, lv)) * (1 - me.cdr);
     if (!sp && i === 2 && me.def.kneel) setCls(b, 'on', !!qs, 'on' + i);
     if (!sp && i === 2 && me.def.needle) setCls(b, 'on', !!lp, 'on' + i);
@@ -13085,6 +13693,7 @@ function updateHud(dt) {
     const ps = me.def.passive && me.def.passive.stacks;
     moodTag(me);
     if (ps) { const k = me.dead ? 0 : Math.min(ps, me.pv.n || 0); if (UI.last.stk !== k) { UI.last.stk = k; const pp = $('bAtk').querySelector('.stk').children; for (let j = 0; j < pp.length; j++) pp[j].className = j < k ? 'f' : ''; $('bAtk').classList.toggle('charged', k >= ps); } }
+    else if (me.def.passive && me.def.passive.gauge) { const k = !me.dead && (me.pv.pr || 0) >= me.def.passive.gauge; if (UI.last.stk !== k) { UI.last.stk = k; $('bAtk').classList.toggle('charged', k); } }       // a full gauge: the next attack is the one that spends it
   }
   {       // the pressed item: its button is only there while one is in the bag
     const k = activeItem(me), b = $('bIt');
@@ -13464,7 +14073,7 @@ function doItem() { if (UI.paused || UI.ended || !G.player) return; if (act(A_IT
 /* where the player's hero is for aiming and for the view: in a networked match, where it is about to be (see netAhead) */
 const myX = me => (AH.on && me === G.player ? AH.x : me.x), myY = me => (AH.on && me === G.player ? AH.y : me.y);
 function autoTarget(i) {
-  const me = G.player, s = skillOf(i), rng = s.range || 300;
+  const me = G.player, s = skillOf(i), rng = reachOf(s, me) || 300;
   if (s.cast === 'self') return { x: myX(me), y: myY(me) };
   if (s.ai && s.ai.t === 'heal') { let b = me, bf = me.hp / me.maxHp; for (const p of G.heroes) if (p.team === me.team && !p.dead && hyp(p.x - me.x, p.y - me.y) < rng + 120) { const f = p.hp / p.maxHp; if (f < bf) { bf = f; b = p; } } return { x: b.x, y: b.y }; }
   if (s.ai && s.ai.t === 'comb') { let b = null, bf = 0.68; for (const p of G.heroes) if (p.team === me.team && !p.dead && hyp(p.x - me.x, p.y - me.y) < rng + 120) { const f = p.hp / p.maxHp; if (f < bf) { bf = f; b = p; } } if (b) return { x: b.x, y: b.y }; }       // ground that mends friends and hurts foes: under whoever of hers is hurt most, if anyone is; else on the enemy, as below
@@ -13494,7 +14103,7 @@ function runQueue() {
   if (act(A_CAST, q.i, x, y)) { UI.q = null; $('tip').hidden = true; netPressed(q.i); }
 }
 function aimFromDrag(p) {
-  const me = G.player, s = p.s, rng = s.range || 300; const q = camDir(p.ux, p.uy, true); let wx = q.x, wy = q.y; const l = hyp(wx, wy) || 1; wx /= l; wy /= l;
+  const me = G.player, s = p.s, rng = reachOf(s, me) || 300; const q = camDir(p.ux, p.uy, true); let wx = q.x, wy = q.y; const l = hyp(wx, wy) || 1; wx /= l; wy /= l;
   const k = s.cast === 'point' ? Math.max(0.12, p.k) : 1; return { x: myX(me) + wx * rng * k, y: myY(me) + wy * rng * k };
 }
 function showTip(i) {
@@ -13874,7 +14483,7 @@ function watchHud(dt) {
     setTxt('stLv', f.level); moodTag(f);
     const hp = f.dead ? 0 : Math.max(0, f.hp), mp = f.dead ? 0 : f.mp;
     $('stHp').firstChild.style.transform = `scaleX(${(hp / f.maxHp).toFixed(3)})`; $('stMp').firstChild.style.transform = `scaleX(${(mp / f.maxMp).toFixed(3)})`;
-    $('stXp').firstChild.style.transform = `scaleX(${f.level >= 15 ? 1 : (f.xp / xpNeed(f.level)).toFixed(3)})`;
+    $('stXp').firstChild.style.transform = `scaleX(${f.level >= 15 ? 1 : (f.xp / xpNeed(f.level)).toFixed(3)})`; gaugeBar(f);
     const hs = Math.ceil(hp) + ' / ' + Math.round(f.maxHp), ms = Math.floor(mp) + ' / ' + Math.round(f.maxMp);
     if (UI.last.hs !== hs) { UI.last.hs = hs; $('stHp').lastChild.textContent = hs; } if (UI.last.ms !== ms) { UI.last.ms = ms; $('stMp').lastChild.textContent = ms; }
     const ik = f.items.join(',');

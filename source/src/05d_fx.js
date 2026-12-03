@@ -572,6 +572,47 @@ function totemFx(e, x, z, c) {       // the totem wakes: light runs up its beare
 }
 
 /* ---------- one function per skill effect; c is the caster's skin colour for that skill ---------- */
+/* Vance's fire. The game's lights add to what is behind them, so on pale ground they come out white; what burns of his has a body
+   too, which does not. vnSmoke: the smoke his boiler makes (his skin's). vnFire: n gouts of fire about a point. fireBeam: a bar of it
+   from one point to another (grow: the seconds its far end takes to get there; then it thins away over dur). charLine: the ground
+   burnt black along a line. fireBurst: something of his goes off (a shell, a Cinder Zone): a ball of fire, a ring along the ground,
+   burning bits thrown out, smoke, and a scorch. coalsTex, charTex: a bed of coals and the black round it, for what he leaves burning. */
+function vnSmoke(h) { const L = h && h.look; return (L && L.smoke) || '#8a8580'; }
+function vnFire(x, y, z, n, c, spread, up, size, life) {
+  const deep = shade(c, -0.3);
+  for (let i = 0; i < n; i++) { const q = Math.random() * TAU, d = Math.random() * spread; FX.alpha.emit(x + Math.cos(q) * d, y + Math.random() * 0.25, z + Math.sin(q) * d, Math.cos(q) * d * 1.3, up * (0.5 + Math.random() * 0.9), Math.sin(q) * d * 1.3, life * (0.7 + Math.random() * 0.6), size * (0.7 + Math.random() * 0.5), size * 0.2, i % 3 === 2 ? deep : c, 0.9, -0.3, 1.4); }
+}
+function fireBeam(x0, y0, z0, x1, y1, z1, w, dur, c, grow) {
+  const len = Math.hypot(x1 - x0, y1 - y0, z1 - z0); if (len < 0.05) return;
+  const g = new THREE.Group(), glow = new THREE.Mesh(FG.beam, fxMat(c, 0.4)), body = new THREE.Mesh(FG.beam, fxMat(shade(c, -0.1), 0.9, { blending: THREE.NormalBlending })), core = new THREE.Mesh(FG.beam, fxMat(lite(c, 0.72), 0.95, { blending: THREE.NormalBlending }));
+  g.add(glow); g.add(body); g.add(core); g.position.set(x0, y0, z0); g.lookAt(x1, y1, z1); g.renderOrder = 4;
+  const T = grow || 0, D = T + dur;
+  fxAdd(g, D, k => { const tt = k * D, d = T > 0 ? len * Math.min(1, tt / T) : len, f = tt < T ? 1 : 1 - (tt - T) / dur, q = f * (0.9 + 0.1 * Math.sin(tt * 70));
+    glow.scale.set(w * 1.9 * q, w * 1.9 * q, d); body.scale.set(w * q, w * q, d); core.scale.set(w * 0.42 * q, w * 0.42 * q, d); glow.position.z = body.position.z = core.position.z = d / 2;
+    glow.material.opacity = 0.4 * Math.min(1, f * 1.6); body.material.opacity = 0.9 * Math.min(1, f * 1.6); core.material.opacity = 0.95 * Math.min(1, f * 1.6); });
+}
+function charLine(x0, z0, x1, z1, w, dur, op) {
+  const len = Math.hypot(x1 - x0, z1 - z0); if (len < 0.05) return; op = op || 0.6;
+  const m = flat(FG.plane, '#000000', op, (x0 + x1) / 2, 0.0565, (z0 + z1) / 2, { map: GX.tex.band, blending: THREE.NormalBlending }); m.rotation.y = -Math.atan2(z1 - z0, x1 - x0); m.scale.set(len, 1, w); m.renderOrder = 2;
+  fxAdd(m, dur, k => { m.material.opacity = op * Math.min(1, (1 - k) / 0.5); });
+}
+function fireBurst(x, z, r, c, h, pw) {
+  const hot = lite(c, 0.55); pw = pw || 1;
+  flash3(x, 0.6, z, r * 2.0, 0.24, c); flash3(x, 0.6, z, r * 1.0, 0.14, hot); ring3(x, z, r * 0.2, r * 1.03, 0.4, c, 0.9); ring3(x, z, r * 0.1, r * 0.8, 0.5, hot, 0.3, true); disc3(x, z, r * 0.4, r, 0.45, c, 0.3, true);
+  vnFire(x, 0.25, z, Math.round(10 * pw), c, r * 0.6, 2.2 + pw, r * 0.6 + 0.4, 0.5); later(0.1, () => vnFire(x, 0.6, z, Math.round(5 * pw), shade(c, -0.25), r * 0.4, 2.6 + pw, r * 0.5 + 0.35, 0.55));
+  pillar3(x, z, r * 0.5, 1.6 + pw, 0.4, c, 0.5); sparks(x, 0.4, z, Math.round(14 * pw), c, r * 2.6 + 1, 0.16, 0.55, 1.6); sparks(x, 0.4, z, Math.round(6 * pw), hot, r * 1.6 + 1, 0.12, 0.4, 2.2);
+  debris(x, 0.1, z, Math.round(7 * pw), '#5a5048', r * 1.6 + 1, 0.16, 0.7); later(0.16, () => smoke(x, 0.5, z, Math.round(7 * pw), '#3d3632', Math.min(0.9, r * 0.3 + 0.3), 1.0, r * 0.5)); scorch3(x, z, r * 0.95, 3);
+}
+function coalsTex() {
+  return canvasTex(128, 128, g => { let s = 11; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 110; i++) { const a = rnd() * TAU, d = Math.sqrt(rnd()) * 56, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, r = 2.5 + rnd() * 9 * (1 - d / 80), q = g.createRadialGradient(x, y, 0, x, y, r);
+      q.addColorStop(0, 'rgba(255,255,255,' + (0.6 + rnd() * 0.4).toFixed(2) + ')'); q.addColorStop(0.5, 'rgba(255,255,255,0.45)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } });
+}
+function charTex() {
+  return canvasTex(128, 128, g => { let s = 5; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, q = g.createRadialGradient(64, 64, 0, 64, 64, 60);
+    q.addColorStop(0, 'rgba(0,0,0,0.9)'); q.addColorStop(0.6, 'rgba(0,0,0,0.8)'); q.addColorStop(0.86, 'rgba(0,0,0,0.42)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 26; i++) { const a = rnd() * TAU, d = 44 + rnd() * 14, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, r = 4 + rnd() * 7, w = g.createRadialGradient(x, y, 0, x, y, r); w.addColorStop(0, 'rgba(0,0,0,0.6)'); w.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = w; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } });       // (a ragged edge to it)
+}
 const SKFX = {
   /* battle spells */
   spF(e, x, z, c) { const x0 = e.x0 * S3, z0 = e.y0 * S3; flash3(x0, 1, z0, 2.2, 0.3, c); smoke(x0, 0.3, z0, 5, '#fff3c8', 0.5, 0.5, 0.3); ring3(x0, z0, 0.9, 0.15, 0.3, c, 0.8, true);
@@ -1039,6 +1080,69 @@ const SKFX = {
   hesta2x(e, x, z, c) { const r = e.r * S3; ring3(x, z, r * 0.9, r * 1.12, 0.4, '#ffffff', 0.8, true); shards3(x, 1.2, z, 14, c, 4.5, 0.7); flash3(x, 1.2, z, 3.5, 0.3, c); },       // worn through
   hestaR(e, x, z, c) { ring3(x, z, 1.0, 0.3, 0.4, c, 0.9, true, 1.0); glint3(x, 2.2, z, 1.3, 0.45, c); },       // the gong is full
   hestaP(e, x, z, c) { const r = e.r * S3; flash3(x, 1.1, z, 3.2, 0.28, c); decal3(GX.tex.rings, x, z, r, 0.55, c, 0.7, { r0: r * 0.2, gk: 0.5, rot: 0 }); for (let i = 0; i < 3; i++) later(i * 0.07, () => ring3(x, z, r * 0.2, r * (1 - i * 0.1), 0.42, i ? '#ffffff' : c, 0.85 - i * 0.2, i > 0, 0.08 + i * 0.3)); sparks(x, 1.0, z, 12, c, r * 2.6, 0.14, 0.4, 0.9); FX.shake = Math.max(FX.shake, 0.1); },       // and let out
+  /* Vance. What burns is the brew's colour (c: by his skin), what is hottest nearly white; the smoke is his boiler's. What flies and
+     what stays on the ground are the shots' and the areas' own looks (cinder, molten; scorch, cinder, shell, crater) */
+  vanceF(e, x, z, c, h) {       // the gauge is full: the boiler blows a ring of steam, and whoever plays him is told
+    ring3(x, z, 0.3, 1.5, 0.4, c, 0.8, true); flash3(x, 1.3, z, 1.8, 0.22, c); sparks(x, 1.6, z, 10, lite(c, 0.4), 2.6, 0.13, 0.5, 1.6); smoke(x, 1.8, z, 5, vnSmoke(h), 0.4, 0.7, 0.25);
+    if (V.me && e.id === V.me.id) text3(x, 3.1, z, 'OVERPRESSURE', c, false, 0.9); },
+  vanceP(e, x, z, c, h) {       // an Overpressure Round: the blast is there at once, from his cannon through all of them
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), L = e.len * S3, x0 = x + ca * 0.9, z0 = z + sa * 0.9, x1 = x + ca * L, z1 = z + sa * L, hot = lite(c, 0.55);
+    fireBeam(x0, 1.0, z0, x1, 1.0, z1, 0.27, 0.3, c); streak3(x0, z0, x1, z1, 1.1, 0.5, c, 0.09, 0.4); flash3(x0, 1.0, z0, 2.6, 0.2, c); flash3(x0, 1.0, z0, 1.3, 0.12, hot); flash3(x1, 1.0, z1, 1.6, 0.25, c); vnFire(x0, 0.9, z0, 4, c, 0.15, 0.8, 0.5, 0.25);
+    for (let i = 0; i < 5; i++) { const q = (i + 0.5) / 5; later(i * 0.02, () => vring3(lerp(x0, x1, q), 1.0, lerp(z0, z1, q), a, 0.25, 0.9, 0.32, c, 0.7)); }
+    for (let i = 0; i < 12; i++) { const q = Math.random(); sparks(lerp(x0, x1, q), 0.95, lerp(z0, z1, q), 1, i % 3 ? c : hot, 2.2, 0.13, 0.45, 1.3); }
+    smoke(x - ca * 0.3, 1.0, z - sa * 0.3, 4, vnSmoke(h), 0.4, 0.6, 0.3); charLine(x0, z0, x1, z1, 0.7, 1.8); shake(0.14); },
+  vanceB(e, x, z, c) {       // alight from it: flames on him for as long as he burns (the last to set him alight has the say)
+    const tok = {}, g = new THREE.Group(); let acc = 0; { const v = V.views.get(e.tid); if (v) v.vnB = tok; }
+    fxAdd(g, e.dur + 0.1, () => { const v = V.views.get(e.tid); if (!v || v.vnB !== tok || !v.u || v.u.dead || !v.u.cb || !v.root.visible) return; const u = v.u, rr = u.r * S3 * 0.8 + 0.1; acc += FX.dt;
+      while (acc > 0.05) { acc -= 0.05; const q = Math.random() * TAU, d = Math.random() * rr; FX.add.emit(u.x * S3 + Math.cos(q) * d, 0.3 + Math.random() * 1.0, u.y * S3 + Math.sin(q) * d, 0, 1.5 + Math.random() * 1.2, 0, 0.36, 0.22, 0.03, Math.random() < 0.25 ? '#ffffff' : c, 0.9, -0.8, 0); } }); },
+  vance0(e, x, z, c, h) {       // the Siege Blast: a bar of molten fire out of both the cannon's mouths, as far as the blast has got to; a ring of it at the mouths, the smoke blown back past him, the ground blackened under it. On a full gauge the bar is the thicker, and rings go down the whole of its way
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), x0 = x + ca * 0.95, z0 = z + sa * 0.95, k = e.over ? 1.4 : 1, hot = lite(c, 0.55), sm = vnSmoke(h), L = e.len * S3, x1 = x + ca * L, z1 = z + sa * L, T = L / (SB_SPEED * S3);
+    fireBeam(x0, 1.0, z0, x1, 1.0, z1, 0.24 * k, 0.26, c, T); later(T * 0.5, () => charLine(x0, z0, x1, z1, 0.8 * k, e.over ? 0.8 : 1.5, 0.5));
+    flash3(x0, 1.0, z0, 3.0 * k, 0.24, c); flash3(x0, 1.0, z0, 1.6 * k, 0.3, hot); vring3(x0, 1.0, z0, a, 0.2, 1.1 * k, 0.3, c, 0.9); later(0.05, () => vring3(x0 + ca * 0.6, 1.0, z0 + sa * 0.6, a, 0.15, 0.8 * k, 0.3, hot, 0.6)); vnFire(x0, 0.9, z0, 5, c, 0.2, 0.9, 0.55 * k, 0.26);
+    for (let i = 0; i < (e.over ? 16 : 10); i++) { const s = (Math.random() - .5) * 0.9, v = 5 + Math.random() * 7; FX.add.emit(x0, 1.0, z0, (ca - sa * s) * v, (Math.random() - .3) * 2.4, (sa + ca * s) * v, 0.3 + Math.random() * 0.2, 0.17, 0.03, i % 3 ? c : hot, 1, 2, 2); }
+    for (let i = 0; i < 6; i++) { const s = (Math.random() - .5) * 1.4; FX.alpha.emit(x - ca * 0.2, 0.9 + Math.random() * 0.4, z - sa * 0.2, (-ca - sa * s) * 1.6, 0.7 + Math.random() * 0.6, (-sa + ca * s) * 1.6, 0.7 + Math.random() * 0.4, 0.3, 1.0, sm, 0.5, -0.2, 0.8); }
+    ring3(x, z, 0.3, 1.5 * k, 0.35, '#d8cfb4', 0.4, true); shake(e.over ? 0.22 : 0.12);
+    if (e.over) for (let i = 0; i < 6; i++) { const q = (i + 0.5) / 6; later(T * q, () => vring3(x + ca * L * q, 1.0, z + sa * L * q, a, 0.3, 1.2, 0.4, c, 0.6)); } },
+  vance1c(e, x, z, c, h) {       // the canister on its way: out of his left hand, tumbling, the brew alight in it
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, L = h && h.look, br = shade((L && L.brass) || '#c9923c', -0.15), sm = vnSmoke(h), g = new THREE.Group(), sp = new THREE.Group();
+    const body = shared(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.24, 8), glowMat(br))), band = shared(new THREE.Mesh(new THREE.CylinderGeometry(0.093, 0.093, 0.08, 8), glowMat(c))); body.userData.ownGeo = band.userData.ownGeo = 1;
+    sp.add(body); sp.add(band); g.add(sp); g.add(shared(halo(c, 1.1, 0.85))); g.renderOrder = 4;
+    fxAdd(g, e.t, k => { const px = lerp(x0, x, k), pz = lerp(z0, z, k), py = 1.15 * (1 - k) + 0.12 + Math.sin(k * Math.PI) * 1.7; g.position.set(px, py, pz); sp.rotation.set(k * 11, 0, k * 7);
+      FX.add.emit(px, py, pz, 0, 0.2, 0, 0.3, 0.15, 0.02, c, 0.8, 0, 0); if (Math.random() < 0.4) FX.alpha.emit(px, py, pz, 0, 0.4, 0, 0.5, 0.12, 0.4, sm, 0.35, -0.2, 0.8); }); },
+  vance1(e, x, z, c, h) {       // it lands and breaks: the brew goes up, and the ground it wets is alight
+    const r = e.r * S3, hot = lite(c, 0.5);
+    flash3(x, 0.5, z, r * 1.6, 0.22, c); flash3(x, 0.5, z, r * 0.7, 0.14, hot); vnFire(x, 0.2, z, 8, c, r * 0.5, 1.8, 0.7, 0.45); ring3(x, z, r * 0.2, r * 1.02, 0.35, c, 0.9); disc3(x, z, r * 0.3, r, 0.4, c, 0.3, true); sparks(x, 0.3, z, 14, c, r * 2.2, 0.15, 0.5, 1.5);
+    debris(x, 0.1, z, 6, (h && h.look && h.look.brass) || '#c9923c', 2.6, 0.12, 0.6); smoke(x, 0.2, z, 6, vnSmoke(h), 0.5, 0.7, r * 0.5);
+    for (let i = 0; i < 8; i++) { const q = i / 8 * TAU + Math.random() * 0.5, d = r * (0.3 + Math.random() * 0.6); pillar3(x + Math.cos(q) * d, z + Math.sin(q) * d, 0.18, 0.9 + Math.random() * 0.7, 0.4, c, 0.5); }
+    shake(0.06); },
+  vance1x(e, x, z, c, h) {       // Thermal Reaction: a round through the burning ground, and all of it goes up at once
+    const r = e.r * S3; fireBurst(x, z, r, c, h, 1.6); decal3(GX.tex.crack, x, z, r * 1.03, 0.9, c, 0.95, { fin: 0.03, fout: 0.8, r0: r * 0.5, gk: 0.12 }); decal3(GX.tex.crack, x, z, r * 1.05, 2.6, '#1f160e', 0.85, { nb: 1, fin: 0.03, fout: 0.45, r0: r * 0.5, gk: 0.06 });
+    for (let i = 0; i < 6; i++) { const q = i / 6 * TAU + Math.random(), d = r * (0.35 + Math.random() * 0.5); later(Math.random() * 0.12, () => pillar3(x + Math.cos(q) * d, z + Math.sin(q) * d, 0.32, 2.2 + Math.random() * 1.2, 0.5, i % 2 ? c : lite(c, 0.5), 0.6)); }
+    glint3(x, 1.4, z, 2.4, 0.3, '#ffffff'); shake(0.26); },
+  vance1v(e, x, z, c, h) {       // Recoil Vent: the boiler emptied through the barrels, a fan of fire and steam before him, and he is gone backwards out of it; on a full gauge, in a bank of his own smoke
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), R = e.r * S3, hot = lite(c, 0.55), sm = vnSmoke(h);
+    slash3(x, z, a, RV_A, R, 0.3, c, 0.9, { op: 0.4 }); slash3(x, z, a, RV_A * 0.7, R * 0.7, 0.22, lite(c, 0.4), 0.95, { flat: 1, op: 0.3 });
+    flash3(x + ca * 0.9, 1.0, z + sa * 0.9, 3.0, 0.22, c); flash3(x + ca * 0.9, 1.0, z + sa * 0.9, 1.5, 0.14, hot); vring3(x + ca * 0.8, 1.0, z + sa * 0.8, a, 0.3, 1.3, 0.3, c, 0.8);
+    for (let i = 0; i < 22; i++) { const q = a + (Math.random() - .5) * 2 * RV_A, v = R * (2.2 + Math.random() * 2.2); FX.add.emit(x + Math.cos(q) * 0.8, 0.7 + Math.random() * 0.6, z + Math.sin(q) * 0.8, Math.cos(q) * v, (Math.random() - .4) * 1.5, Math.sin(q) * v, 0.28 + Math.random() * 0.14, 0.2, 0.04, i % 3 ? c : hot, 1, 1, 2.4); }
+    { const deep = shade(c, -0.3); for (let i = 0; i < 12; i++) { const q = a + (Math.random() - .5) * 2 * RV_A, v = R * (1.5 + Math.random() * 1.9); FX.alpha.emit(x + Math.cos(q) * 0.8, 0.7 + Math.random() * 0.5, z + Math.sin(q) * 0.8, Math.cos(q) * v, (Math.random() - .4) * 1.0, Math.sin(q) * v, 0.3 + Math.random() * 0.14, 0.46, 0.1, i % 3 === 2 ? deep : c, 0.85, 0.5, 2.6); } }       // (the fire of it, with a body)
+    for (let i = 0; i < 12; i++) { const q = a + (Math.random() - .5) * 2 * RV_A, v = R * (0.8 + Math.random() * 1.2); FX.alpha.emit(x + Math.cos(q) * 0.9, 0.6 + Math.random() * 0.7, z + Math.sin(q) * 0.9, Math.cos(q) * v, 0.5 + Math.random() * 0.6, Math.sin(q) * v, 0.6 + Math.random() * 0.5, 0.35, 1.2, '#e9e4dc', 0.45, -0.3, 1.6); }       // (the steam)
+    ring3(x, z, 0.3, 1.4, 0.3, '#d8cfb4', 0.5, true); grit(x, 0.15, z, 8, '#b9a98a', 4); shake(0.1);
+    const H = e.hop * S3, bx = x - ca * H, bz = z - sa * H;
+    if (e.over) for (let i = 0; i < 9; i++) { const q = i / 8; later(q * 0.3, () => { const px = lerp(x, bx, q), pz = lerp(z, bz, q); for (let j = 0; j < 3; j++) FX.alpha.emit(px + (Math.random() - .5) * 0.7, 0.3 + Math.random() * 1.1, pz + (Math.random() - .5) * 0.7, (Math.random() - .5) * 0.5, 0.25 + Math.random() * 0.4, (Math.random() - .5) * 0.5, 1.0 + Math.random() * 0.5, 0.6, 1.5, sm, 0.6, -0.1, 0.9); }); } },
+  vance2a(e, x, z, c) {       // Siege Barrage: the braces are driven in. A ring drawn in to him while they go down; then sparks off each of the three, dust, and the ground shakes (what says he is anchored after that: the view, vanceExtras)
+    ring3(x, z, 1.7, 0.6, e.set, c, 0.7, true);
+    later(e.set, () => { ring3(x, z, 0.3, 1.5, 0.3, c, 0.9); ring3(x, z, 0.2, 1.2, 0.4, '#d8cfb4', 0.5, true); smoke(x, 0.1, z, 5, '#d8cfb4', 0.4, 0.6, 0.6); shake(0.07);
+      for (let i = 0; i < 3; i++) { const q = i / 3 * TAU + 0.5, px = x + Math.cos(q) * 0.55, pz = z + Math.sin(q) * 0.55; sparks(px, 0.1, pz, 5, lite(c, 0.4), 2.6, 0.12, 0.35, 2); debris(px, 0.05, pz, 2, '#7a7468', 1.8, 0.12, 0.5); } }); },
+  vance2z(e, x, z, c) { ring3(x, z, 0.9, 0.3, 0.3, c, 0.6, true); smoke(x, 0.1, z, 4, '#d8cfb4', 0.35, 0.5, 0.5); },       // and pulled up again
+  vance2s(e, x, z, c, h) {       // a shell on its way: out of the barrels and up, over whatever is between, and down on its mark
+    const a = Math.atan2(e.y1 - e.y, e.x1 - e.x), ca = Math.cos(a), sa = Math.sin(a), vw = h && V.views.get(h.id), mz = vw && vw.b && vw.root.visible ? muzzleOf(vw) : null,       // (from the cannon's mouths, where they are to be seen)
+      x0 = mz ? mz.x : x + ca * 0.9, y0 = mz ? mz.y : 1.5, z0 = mz ? mz.z : z + sa * 0.9, x1 = e.x1 * S3, z1 = e.y1 * S3, hot = lite(c, 0.55), sm = vnSmoke(h), H = 2.0 + Math.hypot(x1 - x0, z1 - z0) * 0.2;
+    flash3(x0, y0, z0, 2.6, 0.2, c); flash3(x0, y0, z0, 1.3, 0.12, hot); vnFire(x0, y0 - 0.1, z0, 4, c, 0.15, 1.0, 0.5, 0.25); vring3(x0, y0, z0, a, 0.2, 0.9, 0.26, c, 0.8); sparks(x0, y0, z0, 6, c, 3.5, 0.13, 0.3, 1); smoke(x0, y0 - 0.1, z0, 3, sm, 0.4, 0.6, 0.2); shake(0.06);
+    const g = new THREE.Group(), core = shared(new THREE.Mesh(FG.oct, glowMat('#ffffff'))), sh = shared(new THREE.Mesh(FG.oct, glowMat(c))); core.scale.set(0.09, 0.09, 0.2); sh.scale.set(0.15, 0.15, 0.3); g.add(sh); g.add(core); g.add(shared(halo(c, 1.5, 0.9))); g.renderOrder = 4;
+    let lx = x0 - ca * 0.1, ly = y0 - 0.2, lz = z0 - sa * 0.1;
+    fxAdd(g, e.t, k => { const px = lerp(x0, x1, k), pz = lerp(z0, z1, k), py = lerp(y0, 0.15, k) + Math.sin(k * Math.PI) * H; g.position.set(px, py, pz); g.lookAt(px * 2 - lx, py * 2 - ly, pz * 2 - lz); lx = px; ly = py; lz = pz;
+      FX.add.emit(px, py, pz, 0, 0, 0, 0.3, 0.22, 0.03, c, 0.9, 0, 0); FX.alpha.emit(px, py, pz, 0, 0.2, 0, 0.6, 0.14, 0.5, sm, 0.4, -0.1, 0.8); }); },
+  vance2(e, x, z, c, h) { const r = e.r * S3; fireBurst(x, z, r, c, h, 1.2); decal3(GX.tex.crack, x, z, r * 0.9, 2.4, '#1f160e', 0.8, { nb: 1, fin: 0.03, fout: 0.45, r0: r * 0.5, gk: 0.06 }); shake(0.12); },       // and it lands (the fire it leaves: the area's look, 'crater')
 };
 const TAUNT_C = '#ff6a4a';       // the colour of being called out: on the line that calls, on the mark over the head
 /* Bees for a place on the ground: n of them on rounds of their own within r, in three lanes that go opposite ways. With a queen, she
@@ -1288,6 +1392,9 @@ function projView(p) {
     case 'swarm': { v.sw = []; const pal = S && S.look ? S.look.bee : null;       // bees in a knot, a leader and those behind her, weaving about the line they fly
       for (let i = 0; i < 7; i++) { const m = beeMesh(i ? 0.3 : 0.38, pal), a = i / 6 * TAU; g.add(m); v.sw.push({ m, wing: m.children[1], ox: i ? -0.2 - ((i * 0.37) % 1) * 0.6 : 0.26, a, r: i ? 0.24 + ((i * 0.61) % 1) * 0.18 : 0, ph: i * 1.3 }); }
       g.add(halo(c, 1.5, 0.55)); tail(1.5, 0.3, c, 0.4); v.ts = 0.1; v.buzz = 1; break; }
+    case 'cinder': add(FG.oct, '#fff4d6', 0.2, 0.075, 0.075); add(FG.oct, c, 0.32, 0.11, 0.11).material = fxMat(c, 0.7); g.add(halo(c, 0.9, 0.85)); tail(1.5, 0.2, c, 0.75); tail(0.8, 0.08, '#ffffff', 0.9); v.ts = 0.11; v.ember = 1; break;       // what Vance's cannon throws: a gout of the burning brew, shedding embers
+    case 'molten': add(FG.oct, lite(c, 0.7), 0.9, 0.13, 0.13); add(FG.oct, c, 1.3, 0.2, 0.2).material = fxMat(c, 0.75); g.add(halo(c, 2.2, 0.95)); g.add(halo(lite(c, 0.7), 0.9, 0.9)); v.tails = [[tail(2.4, 0.5, c, 0.8), 2.4], [tail(1.3, 0.2, lite(c, 0.6), 0.9), 1.3]]; v.rings = 0.045; v.ts = 0.26; v.ember = 2; break;       // his Siege Blast: the head of the bar of fire (the bar itself: SKFX vance0)
+    case 'moltenx': add(FG.oct, lite(c, 0.7), 1.2, 0.2, 0.2); add(FG.oct, c, 1.7, 0.3, 0.3).material = fxMat(c, 0.8); g.add(halo(c, 3.2, 1)); g.add(halo(lite(c, 0.7), 1.4, 0.95)); v.tails = [[tail(3.2, 0.75, c, 0.85), 3.2], [tail(1.8, 0.3, lite(c, 0.6), 0.95), 1.8]]; v.rings = 0.03; v.ts = 0.34; v.ember = 3; break;       // and on a full gauge: the whole boiler behind it
     default: add(FG.sphere, shade(c, 0.4), 0.1, 0.1, 0.1); g.add(halo(c, 0.8, 0.8)); tail(0.7, 0.14, c, 0.5); v.ts = 0.12;
   }
   if (p.back && p.src && p.src.kind === 'hero') { const wc = skinColor(p.src.key, p.src.skin, 1); g.add(halo(wc, 1.5, 0.75)); const q = new THREE.Mesh(FG.ringThin, fxMat(wc, 0.9)); q.rotation.z = HP2; q.scale.set(0.34, 1, 0.34); g.add(q); v.gust = q; }       // thrown back by Zephyrus' wind: a ring of it goes with the shot
@@ -1317,6 +1424,7 @@ function syncProjs(dt) {
     if (v.ts) FX.add.emit(px + (Math.random() - .5) * 0.08, y + (Math.random() - .5) * 0.08, pz + (Math.random() - .5) * 0.08, 0, 0, 0, 0.26, v.ts, 0.02, v.c, 0.8, 0, 0);
     if (v.leaf && Math.random() < dt * 34) FX.alpha.emit(px, y, pz, (Math.random() - .5) * 1.2, 0.2 + Math.random() * 0.7, (Math.random() - .5) * 1.2, 0.5, 0.1, 0.04, v.leaf === 2 ? (Math.random() < 0.6 ? v.c : '#ffffff') : Math.random() < 0.5 ? '#6f9a3a' : '#c9d86a', 0.9, 3, 1);
     if (v.buzz && Math.random() < dt * 70) { const q = Math.random() * TAU, d = 0.12 + Math.random() * 0.34, sx = -Math.sin(p.ang), sz = Math.cos(p.ang); FX.add.emit(px + sx * Math.cos(q) * d, y + Math.sin(q) * d, pz + sz * Math.cos(q) * d, sx * (Math.random() - .5) * 3, (Math.random() - .5) * 3, sz * (Math.random() - .5) * 3, 0.22 + Math.random() * 0.16, 0.085, 0.02, Math.random() < 0.3 ? '#ffffff' : v.c, 0.95, 0, 2); }       // stragglers
+    if (v.ember && Math.random() < dt * 30 * v.ember) FX.add.emit(px, y, pz, (Math.random() - .5) * 1.6, 0.2 + Math.random() * 1.0, (Math.random() - .5) * 1.6, 0.4, 0.11, 0.02, Math.random() < 0.3 ? '#ffffff' : v.c, 0.95, 3, 1);       // embers off Vance's shot
     if (v.dust && Math.random() < dt * 40) FX.add.emit(px, y, pz, (Math.random() - .5) * 1.4, 0.3 + Math.random() * 0.8, (Math.random() - .5) * 1.4, 0.5, 0.13, 0.02, Math.random() < 0.4 ? STAR2 : '#ffffff', 0.95, 0.6, 1);
     if (v.rings) { v.acc += dt; if (v.acc >= v.rings) { v.acc = 0; vring3(px, y, pz, p.ang, 0.1, 0.5, 0.3, v.c, 0.7); } }
   }
@@ -1514,6 +1622,11 @@ function areaView(a) {
     for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(FG.beam, fxMat(GLASS_D[i % 5], 0.5, { blending: THREE.NormalBlending })), m2 = new THREE.Mesh(FG.beam, fxMat('#ffffff', 0.95)); m.visible = m2.visible = false; m.renderOrder = 4; m2.renderOrder = 5; g.add(m); g.add(m2); v.beams.push([m, m2]); }       // (each beam: a colour of his glass about a line of white light)
     v.line = put(FG.plane, c, 0.5, 0.06, { map: GX.tex.band }); FX.group.add(g); return v;
   }
+  if (a.look === 'scorch') {       // the path a Siege Blast on a full gauge leaves: the ground burnt black along it, a seam of molten fire down its middle and an edge down either side (laid out each frame: it is paid out behind the blast as it goes)
+    v.deep = shade(c, -0.3); v.char = put(FG.plane, '#000000', 0, 0.0565, { map: GX.tex.band, blending: THREE.NormalBlending }); v.char.renderOrder = 2; v.lava = put(FG.plane, shade(c, -0.08), 0, 0.058, { map: GX.tex.band, blending: THREE.NormalBlending }); v.lava.renderOrder = 2;
+    v.band = put(FG.plane, c, 0, 0.06, { map: GX.tex.band }); v.core = put(FG.plane, lite(c, 0.6), 0, 0.064, { map: GX.tex.band }); v.e1 = put(FG.plane, rimC, 0, 0.066); v.e2 = put(FG.plane, rimC, 0, 0.066);
+    FX.group.add(g); return v;
+  }
   if (a.look === 'skyway') {       // the quick air of a Skyward Dash: a band of wind along the line he went, with an edge down either side of it (laid out each frame: it is paid out behind him as he goes)
     const ch = GX.tex.chev || (GX.tex.chev = canvasTex(64, 64, q => { q.strokeStyle = '#fff'; q.lineWidth = 9; q.lineCap = 'round'; q.lineJoin = 'round'; q.beginPath(); q.moveTo(16, 6); q.lineTo(48, 32); q.lineTo(16, 58); q.stroke(); }));
     v.band = put(FG.plane, c, 0, 0.06, { map: GX.tex.band }); v.e1 = put(FG.plane, c, 0, 0.065); v.e2 = put(FG.plane, c, 0, 0.065); v.chev = []; for (let i = 0; i < 6; i++) v.chev.push(put(FG.plane, i % 2 ? '#ffffff' : c, 0, 0.068, { map: ch })); FX.group.add(g); return v;
@@ -1532,6 +1645,12 @@ function areaView(a) {
     const deco = (tex, hex, k) => { v.dec = put(FG.plane, hex, 0, 0.07, { map: tex }); v.dec.scale.set(r * 2 * (k || 1), 1, r * 2 * (k || 1)); };
     if (a.look === 'frost') deco(GX.tex.frost, lite(c, 0.4));
     else if (a.look === 'slam') deco(GX.tex.crack, c);
+    else if (a.look === 'cinder' || a.look === 'crater') { const pit = a.look === 'crater', ku = pit ? 2.5 : 2.2;       // Vance's fires, a Cinder Zone and a shell's crater: the ground burnt black, a bed of coals on it, fire in its cracks, and its light on the ground round it (the crater the blacker)
+      v.deep = shade(c, -0.3); v.under = put(FG.plane, '#000000', 0, 0.0565, { map: GX.tex.char || (GX.tex.char = charTex()), blending: THREE.NormalBlending }); v.under.scale.set(r * ku, 1, r * ku); v.under.renderOrder = 2; v.under.rotation.y = a.x * 0.013;
+      v.coal = put(FG.plane, shade(c, -0.06), 0, 0.058, { map: GX.tex.coals || (GX.tex.coals = coalsTex()), blending: THREE.NormalBlending }); v.coal.scale.set(r * 2.05, 1, r * 2.05); v.coal.renderOrder = 2; v.coal.rotation.y = a.y * 0.017; deco(GX.tex.crack, c, 1.0);
+      v.dec2 = put(FG.plane, lite(c, 0.45), 0, 0.072, { map: GX.tex.coals }); v.dec2.scale.set(r * 1.7, 1, r * 1.7); v.dec2.rotation.y = a.y * 0.017 + 2.1; v.pool = put(FG.plane, c, 0, 0.062, { map: GX.tex.glow }); v.pool.scale.set(r * 2.3, 1, r * 2.3); }
+    else if (a.look === 'shell') deco(GX.tex.mark, hostile ? '#ff5a5a' : c, 0.92);       // (where a shell of his is coming down)
+    else if (a.look === 'canister') deco(GX.tex.mark, hostile ? '#ff5a5a' : c, 0.6);       // (and a canister)
     else if (a.look === 'storm') deco(GX.tex.shatter, lite(c, 0.3));       // (Crystal Storm, gathering)
     else if (a.look === 'hourglass') deco(GX.tex.clock || (GX.tex.clock = clockTex()), c, 1.0);       // (where the hourglass will land)
     else if (a.look === 'stars') { deco(GX.tex.rune, c); v.fill.material.opacity = 0.08; }
@@ -1554,7 +1673,7 @@ function syncAreas(t, dt) {
   const tick = FX.tick;
   for (const a of G.areas) {
     let v = a._v; if (!v || v.dead) { v = a._v = areaView(a); FX.av.push(v); }
-    v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = nearCam(a.x, a.y, 400);
+    v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = a.look === 'scorch' ? nearCam((a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2, 950) : nearCam(a.x, a.y, 400);
     g.position.set(x, 0, z); g.visible = near; if (!near) continue;
     if (a.look === 'cranemark') { const k = Math.min(1, (a.dur - a.t) / 0.2), out = Math.min(1, Math.max(0, a.t) / 0.4), f = k * out * v.dim; v.rim.material.opacity = (0.7 + 0.2 * Math.sin(t * 7)) * f; v.sq.material.opacity = 0.4 * f; v.sq.rotation.y = t * 1.4; v.cr.rotation.y = -t * 2; v.cr.position.y = v.gl.position.y = 0.75 + Math.sin(t * 3) * 0.06; craneFlap(v.cr, Math.sin(t * 11)); v.cr.visible = v.gl.visible = f > 0.3; continue; }
     if (a.look === 'pstorm') {       // (it opens out as she begins and falls in through its last third of a second)
@@ -1600,6 +1719,18 @@ function syncAreas(t, dt) {
         if (Math.random() < dt * 6) glint3(b[2] * S3, 1.0, b[3] * S3, 0.6, 0.18, '#ffffff'); if (Math.random() < dt * 4) glint3(b[0] * S3, 0.7, b[1] * S3, 0.5, 0.18, '#ffffff'); });
       continue;
     }
+    if (a.look === 'scorch') {       // (from where he fired to where the blast has got to, or ended; it burns down through its last half second)
+      const x0 = a.x0 * S3, z0 = a.y0 * S3, x1 = a.x1 * S3, z1 = a.y1 * S3, len = Math.hypot(x1 - x0, z1 - z0), w = a.w * S3, ang = Math.atan2(z1 - z0, x1 - x0), fade = Math.min(1, Math.max(0, a.t) / 0.5), fl = 0.75 + 0.25 * Math.sin(t * 13 + a.x0);
+      g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); g.rotation.y = -ang; g.visible = len > 0.05; if (!g.visible) continue;
+      v.char.scale.set(len, 1, w * 2.5); v.char.material.opacity = 0.85 * fade; v.lava.scale.set(len, 1, w * 1.5); v.lava.material.opacity = (0.62 + 0.2 * fl) * fade; v.band.scale.set(len, 1, w * 1.1); v.band.material.opacity = 0.26 * fl * fade; v.core.scale.set(len, 1, w * 0.26); v.core.material.opacity = 0.6 * fl * fade;
+      v.e1.position.z = w / 2; v.e2.position.z = -w / 2; v.e1.scale.set(len, 1, 0.03); v.e2.scale.set(len, 1, 0.03); v.e1.material.opacity = v.e2.material.opacity = 0.5 * fade;
+      v.acc += dt; while (v.acc > 0.024) { v.acc -= 0.024; const u = Math.random(), sd = (Math.random() - .5) * w * 0.8, px = lerp(x0, x1, u) - Math.sin(ang) * sd, pz = lerp(z0, z1, u) + Math.cos(ang) * sd, q = Math.random();
+        if (q < 0.4) FX.alpha.emit(px, 0.1, pz, 0, 1.1 + Math.random() * 1.1, 0, 0.36 + Math.random() * 0.22, 0.36, 0.05, q < 0.13 ? v.deep : c, 0.85 * fade, -0.5, 0);       // a flame: the body of it
+        else if (q < 0.6) FX.add.emit(px, 0.12, pz, 0, 1.4 + Math.random() * 1.2, 0, 0.3 + Math.random() * 0.2, 0.2, 0.03, lite(c, 0.5), 0.8 * fade, -0.6, 0);       // and its heart
+        else if (q < 0.9) FX.add.emit(px, 0.1, pz, (Math.random() - .5) * 0.5, 1.5 + Math.random() * 1.5, (Math.random() - .5) * 0.5, 0.7, 0.085, 0.02, lite(c, 0.4), 0.95 * fade, -0.3, 0.4);
+        else FX.alpha.emit(px, 0.3, pz, 0, 0.6, 0, 1.1, 0.28, 0.8, '#3a332e', 0.3 * fade, -0.2, 0.7); }
+      continue;
+    }
     if (a.look === 'skyway') {       // (from where the dash began to where he is, or ended; it fades through its last half second)
       const x0 = a.x0 * S3, z0 = a.y0 * S3, x1 = a.x1 * S3, z1 = a.y1 * S3, len = Math.hypot(x1 - x0, z1 - z0), w = a.w * S3, ang = Math.atan2(z1 - z0, x1 - x0), fade = Math.min(1, (a.dur - a.t) / 0.12) * Math.min(1, Math.max(0, a.t) / 0.5);
       g.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); g.rotation.y = -ang; g.visible = len > 0.05; if (!g.visible) continue;
@@ -1612,7 +1743,7 @@ function syncAreas(t, dt) {
     if (a.type === 'trap') { const arm = Math.min(1, (a.dur - a.t) / a.arm); v.slip.rotation.y = Math.sin(t * 2.4 + a.x) * 0.5; v.slip.position.y = 0.62 + Math.sin(t * 3 + a.y) * 0.03; g.scale.setScalar(0.3 + 0.7 * arm); v.ring.material.opacity = v.op < 1 ? 0 : arm < 1 ? 0.2 : 0.28 + 0.14 * Math.sin(t * 3 + a.x); v.dot.material.opacity = v.op * (0.6 + 0.4 * Math.sin(t * 5)); continue; }
     if (a.type === 'delay') {
       const k = clamp(1 - a.t / a.dur, 0, 1); v.grow.scale.set(r * k, 1, r * k); v.rim.material.opacity = 0.7 + 0.3 * Math.sin(t * 18);
-      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : a.look === 'hourglass' ? -t * 3 : 0; }
+      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : a.look === 'hourglass' ? -t * 3 : a.look === 'shell' ? t * 2.6 : a.look === 'canister' ? -t * 2 : 0; }
       if (a.look === 'frost' && Math.random() < dt * 30) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.9, 0, 0.7, 0.12, 0.03, '#e8f8ff', 0.9, 0, 0); }
       if (v.trap) { const on = a.dur - a.t > 0.28; v.trap.visible = on; v.lamp.visible = on && Math.sin(t * (6 + k * 22)) > 0; }
     } else if (a.type === 'beam') {
@@ -1623,7 +1754,14 @@ function syncAreas(t, dt) {
     } else {
       const fade = Math.min(1, (a.dur - a.t) / 0.3) * Math.min(1, Math.max(0, a.t) / 0.25 + 0.2); v.fill.material.opacity = (a.look === 'stars' ? 0.08 : 0.16) * fade; v.rim.material.opacity = 0.9 * fade;
       v.acc += dt;
-      if (a.look === 'stars') { v.dec.material.opacity = 0.58 * fade; v.dec.rotation.y = t * 0.8; while (v.acc > 0.075) { v.acc -= 0.075; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.92; starFall(x + Math.cos(q) * d, z + Math.sin(q) * d, Math.random() < 0.3 ? '#ffffff' : c); } if (Math.random() < dt * 16) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 1.4, 0, 0.7, 0.13, 0.03, c, 0.9, 0, 0); } }
+      if (a.look === 'cinder' || a.look === 'crater') { const pit = a.look === 'crater', fl = 0.75 + 0.25 * Math.sin(t * 11 + a.x) * Math.sin(t * 7.3 + a.y), gap = pit ? 0.045 : 0.022;       // (the coals breathe; flames stand up off them, embers go up, and it smokes)
+        v.under.material.opacity = (pit ? 1 : 0.92) * fade; v.coal.material.opacity = (0.72 + 0.25 * fl) * fade; v.dec.material.opacity = 0.5 * fl * fade; v.dec2.material.opacity = 0.4 * (1.5 - fl) * fade; v.pool.material.opacity = (pit ? 0.24 : 0.18) * fl * fade; v.fill.material.opacity = 0.07 * fade;
+        while (v.acc > gap) { v.acc -= gap; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.92, px = x + Math.cos(q) * d, pz = z + Math.sin(q) * d, w = Math.random();
+          if (w < 0.42) FX.alpha.emit(px, 0.1, pz, 0, 1.2 + Math.random() * 1.3, 0, 0.38 + Math.random() * 0.26, 0.4, 0.05, w < 0.13 ? v.deep : c, 0.85 * fade, -0.5, 0);       // a flame: the body of it
+          else if (w < 0.6) FX.add.emit(px, 0.12, pz, 0, 1.5 + Math.random() * 1.3, 0, 0.32 + Math.random() * 0.2, 0.22, 0.03, lite(c, 0.5), 0.8 * fade, -0.6, 0);       // and its heart
+          else if (w < 0.88) FX.add.emit(px, 0.1, pz, (Math.random() - .5) * 0.6, 1.6 + Math.random() * 1.6, (Math.random() - .5) * 0.6, 0.7 + Math.random() * 0.5, 0.09, 0.02, lite(c, 0.4), 0.95 * fade, -0.3, 0.4);
+          else FX.alpha.emit(px, 0.3, pz, 0, 0.6 + Math.random() * 0.5, 0, 1.0 + Math.random() * 0.5, 0.3, 0.9, '#3a332e', 0.3 * fade, -0.2, 0.7); } }
+      else if (a.look === 'stars') { v.dec.material.opacity = 0.58 * fade; v.dec.rotation.y = t * 0.8; while (v.acc > 0.075) { v.acc -= 0.075; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.92; starFall(x + Math.cos(q) * d, z + Math.sin(q) * d, Math.random() < 0.3 ? '#ffffff' : c); } if (Math.random() < dt * 16) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 1.4, 0, 0.7, 0.13, 0.03, c, 0.9, 0, 0); } }
       else if (a.look === 'comb') { v.dec.material.opacity = (0.46 + 0.1 * Math.sin(t * 3 + a.x)) * fade; v.dec.rotation.y = 0.3 + t * 0.1; v.fill.material.opacity = 0.06 * fade;
         for (const b of v.bees) { const q = b.ph + t * b.w * 0.6; b.m.position.set(Math.cos(q) * b.r, 0.5 + (b.y - 0.5) * 0.35 + Math.sin(t * 4 + b.ph) * 0.1, Math.sin(q) * b.r); b.m.rotation.set(0, -q - (b.w > 0 ? HP2 : -HP2), 0); b.m.scale.setScalar(b.s * Math.min(1, fade * 1.2)); b.wing.scale.y = Math.cos(t * 50 + b.ph); }
         if (v.acc > 0.1) { v.acc = 0; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.92; FX.add.emit(x + Math.cos(q) * d, 0.08, z + Math.sin(q) * d, 0, 0.8 + Math.random() * 0.6, 0, 0.9, 0.13, 0.03, Math.random() < 0.3 ? '#ffffff' : c, 0.9, 0, 0); } }

@@ -95,6 +95,7 @@ const FIGURE = {
   zephyrus: { m: 1.5 },
   orin:     { m: 1 },
   tavi:     { m: 0, bi: 0.6 },      // a runner: lean, and his bare arms wiry
+  vance:    { m: 1 },               // (Version 53) broad enough under the coat to carry a boiler and a cannon all day
 };
 function baseBody(R, o) {
   const b = R.b, T = R.P('spine'), Hp = R.P('hips'), Hd = R.P('head');
@@ -894,6 +895,102 @@ const HERO_BUILD = {
     for (const k of [-1, 1]) H.box(0.085, 0.022, 0.03, shade(L.hair, -0.2), { x: k * 0.1, y: 0.375, z: 0.25, rz: -k * 0.22 });
     return { style: 'brawl' };
   },
+  vance(R, L) {       // an alchemist with a siege gun: a wide hat curled up at either side, his goggles on its band; greying hair to the collar, a jaw gone unshaved; a scarf to the chin inside the turned-up collar of a long singed coat, open below the belt (ctL, ctR: its two fronts, lifted by his knees; tails: its back: animHero); a bandolier across it, four vials of his brew alight at the shoulder end; a brass gauntlet on his right arm; high on his back, over his left shoulder, a boiler with a grate of fire in it and two pipes (boil; pipe0, pipe1: where they smoke); tall buckled boots with a piston at each ankle; and in both hands a twin-barrelled cannon, its stock under his right arm (fill: the brew in its glass, as much of it as he has Pressure: the view)
+    const b = R.b, zf = 0.158 * b, coat = L.body, coatD = L.coat2 || shade(coat, -0.3), coatL = shade(coat, 0.16), brass = L.brass || L.trim, br2 = shade(brass, 0.4), brD = shade(brass, -0.32), steel = L.steel || '#5c6067', st2 = shade(steel, 0.35), dark = L.dark || '#1f1a18', lea = L.strap || '#5a3d28', lea2 = shade(lea, 0.25),
+      scarf = L.scarf || '#7a4a2c', hatc = L.hatc || shade(coat, -0.25), glow = L.glow, vial = L.vial || glow, lens = L.lens || glow, wood = L.wood || '#4a3020', stub = shade(L.skin, -0.2), Gs = {}, GP = (bn, c) => Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB());       // (GP: what is alight on a bone, in one colour, as one piece)
+    baseBody(R, { body: coat, body2: shade(coat, 0.14), trim: lea, skin: L.skin, sleeve: coat, fore: shade(coat, -0.12), glove: dark, pants: L.pants, boot: L.boot });
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
+    // the coat on his chest: a dark waistcoat where it stands open, a broad lapel either side of that; its shoulders square, a tab of hide buttoned down on each
+    T.box(0.105, 0.38, 0.02, coatD, { y: 0.25, z: zf + 0.002, c2: shade(coatD, 0.2) });
+    for (const k of [-1, 1]) T.box(0.066, 0.4, 0.022, shade(coat, 0.1), { x: k * 0.09, y: 0.26, z: zf + 0.008, rz: -k * 0.15, c2: shade(coat, 0.28) }).sph(0.118 * b, coat, { x: k * 0.245 * b, y: 0.475, sy: 0.5, sz: 0.95, c2: coatL, sh: 0.85 }, 8, 5)
+      .box(0.13, 0.022, 0.07, lea, { x: k * 0.235 * b, y: 0.54, c2: lea2 }).sph(0.016, brass, { x: k * 0.29 * b, y: 0.552 }, 5, 4);
+    // the scarf: a thick roll of it to his chin, a fold of it on his chest and its two ragged ends hanging there
+    T.tor(0.118, 0.056, scarf, { y: 0.548, rx: HP2, c2: shade(scarf, 0.25), sh: 0.8 }, 6, 12).sph(0.125, scarf, { y: 0.478, z: 0.072 * b, sx: 1.1, sy: 0.5, sz: 0.85, c2: shade(scarf, 0.2), sh: 0.8 }, 8, 6)
+      .cone(0.06, 0.2, shade(scarf, -0.12), { x: 0.05, y: 0.385, z: zf + 0.016, rx: Math.PI, rz: 0.12, sz: 0.4, c2: scarf }, 4).cone(0.05, 0.15, scarf, { x: -0.02, y: 0.4, z: zf + 0.022, rx: Math.PI, rz: -0.15, sz: 0.4, c2: shade(scarf, 0.2) }, 4);
+    // the coat's collar, turned up: behind his neck, and standing at either side of his jaw
+    T.box(0.34, 0.18, 0.03, coat, { y: 0.61, z: -0.17, rx: -0.2, c2: coatL });
+    for (const k of [-1, 1]) T.box(0.03, 0.18, 0.2, coat, { x: k * 0.195, y: 0.6, z: -0.07, rz: -k * 0.2, ry: k * 0.28, c2: coatL }).box(0.028, 0.14, 0.12, shade(coat, 0.08), { x: k * 0.18, y: 0.575, z: 0.07, rz: -k * 0.3, ry: -k * 0.45, c2: coatL });
+    // the bandolier: from his right shoulder to his left hip and round behind; four vials of what he brews in loops along the upper end of it, each capped with brass
+    T.box(0.085, 0.58, 0.03, lea, { y: 0.26, z: zf + 0.012, rz: 0.72, c2: lea2 }).box(0.085, 0.56, 0.03, lea, { y: 0.26, z: -zf - 0.02, rz: -0.72 }).box(0.05, 0.05, 0.03, brass, { x: 0.12, y: 0.125, z: zf + 0.02, rz: 0.72, c2: br2 });
+    for (let i = 0; i < 4; i++) { const q = -0.03 + i * 0.082, x = -q * Math.sin(0.72), y = 0.26 + q * Math.cos(0.72), z = zf + 0.046 - i * 0.008, ax = Math.cos(0.72), ay = Math.sin(0.72);       // (ax, ay: the way a vial lies, across the strap)
+      GP('spine', vial).cyl(0.022, 0.022, 0.07, vial, { x, y, z, rz: 0.72 - HP2 }, 6);
+      T.cyl(0.027, 0.027, 0.022, brass, { x: x + ax * 0.045, y: y + ay * 0.045, z, rz: 0.72 - HP2, c2: br2 }, 6).cyl(0.025, 0.025, 0.012, brD, { x: x - ax * 0.038, y: y - ay * 0.038, z, rz: 0.72 - HP2 }, 6).box(0.082, 0.02, 0.012, lea2, { x, y, z: z + 0.02, rz: 0.72 }); }
+    { const h = halo(vial, 0.42, 0.55); h.position.set(-0.07, 0.34, zf + 0.07); R.B.spine.add(h); }
+    // the boiler's harness: a strap over his left shoulder, buckled on his chest, and a plate of hide on his back that the boiler is bolted to; a hose from under it round his right side, to where the cannon's stock is
+    T.box(0.06, 0.32, 0.026, lea, { x: 0.15 * b, y: 0.37, z: zf - 0.016, rz: -0.1, rx: -0.14, c2: lea2 }).box(0.076, 0.05, 0.03, brass, { x: 0.153 * b, y: 0.33, z: zf, c2: br2 }).box(0.06, 0.05, 0.3, lea, { x: 0.168 * b, y: 0.538, z: -0.01 }).box(0.06, 0.4, 0.026, lea, { x: 0.15 * b, y: 0.33, z: -zf + 0.004, rz: -0.1 })
+      .box(0.3, 0.32, 0.03, dark, { x: 0.09, y: 0.33, z: -zf - 0.014, c2: shade(dark, 0.3) }).tor(0.215 * b, 0.02, dark, { y: 0.1, rx: HP2, rz: 2.3, sy: 0.82, c2: shade(dark, 0.45) }, 5, 12, 2.5);
+    { const bn = R.nb('boil', 0.175, 0.39, -zf - 0.15, R.B.spine), P = R.P('boil'); bn.rotation.z = -0.1;
+      P.cyl(0.135, 0.135, 0.33, brass, { c2: br2, sh: 0.72 }, 12).dome(0.135, brass, { y: 0.165, sy: 0.72, c2: br2, sh: 0.85 }).cyl(0.14, 0.112, 0.055, brD, { y: -0.19 }, 12).cyl(0.142, 0.142, 0.026, brD, { y: 0.115 }, 12).cyl(0.142, 0.142, 0.026, brD, { y: -0.11 }, 12)
+        .cyl(0.014, 0.014, 0.05, steel, { y: 0.28 }, 5).tor(0.04, 0.009, steel, { y: 0.31, rx: HP2, c2: st2 }, 4, 10).tor(0.08, 0.021, brD, { x: -0.03, y: -0.235, rx: HP2, c2: brass }, 5, 12).tor(0.065, 0.019, brD, { x: -0.03, y: -0.27, rx: HP2, c2: brass }, 5, 10);       // (a wheel to shut it off on top; the hose coiled under it)
+      for (let i = 0; i < 6; i++) { const a = -1.15 + i * 0.63, sn = Math.sin(a), cs = Math.cos(a);       // the grate: six slots round the back and the outer side of it, the fire seen through them
+        P.box(0.044, 0.17, 0.012, dark, { x: sn * 0.132, z: -cs * 0.132, ry: Math.PI - a }); GP('boil', glow).box(0.022, 0.145, 0.012, glow, { x: sn * 0.138, z: -cs * 0.138, ry: Math.PI - a }); }
+      for (const [i, k, hg] of [[0, 1, 0.24], [1, -1, 0.15]]) { const x = k * 0.07, y0 = 0.19, y1 = y0 + hg, dx = k * 0.644, dy = 0.671, dz = -0.367;       // the two pipes: up out of its shoulders, and bent out and back (dx, dy, dz: the way the bent length goes)
+        P.cyl(0.031, 0.034, hg, steel, { x, y: y0 + hg / 2, z: -0.02, c2: st2 }, 7).sph(0.035, steel, { x, y: y1, z: -0.02 }, 6, 5).cyl(0.031, 0.031, 0.11, steel, { x: x + dx * 0.055, y: y1 + dy * 0.055, z: -0.02 + dz * 0.055, rz: -k * 0.7, rx: -0.5, c2: st2 }, 7)
+          .cyl(0.045, 0.034, 0.04, brD, { x: x + dx * 0.125, y: y1 + dy * 0.125, z: -0.02 + dz * 0.125, rz: -k * 0.7, rx: -0.5, c2: brass }, 7);
+        R.nb('pipe' + i, x + dx * 0.15, y1 + dy * 0.15, -0.02 + dz * 0.15, bn); }
+      const h = halo(glow, 0.8, 0.7); h.position.set(0.05, 0, -0.12); bn.add(h); }
+    // his arms: on the right one a strap above the elbow, a cop of brass on the elbow and the gauntlet below it, banded, a bead of the brew on the back of the wrist; on the left a buckled strap and a cuff of hide
+    R.P('armR').cyl(0.092 * b, 0.092 * b, 0.03, lea, { y: -0.14 }, 8);
+    R.P('foreR').sph(0.092 * b, brass, { y: 0.0, z: -0.02, c2: br2, sh: 0.85 }, 8, 6).cyl(0.1 * b, 0.086 * b, 0.07, brass, { y: -0.05, c2: br2 }, 8).cyl(0.086 * b, 0.078 * b, 0.19, brass, { y: -0.16, c2: brD, sh: 0.85 }, 8).cyl(0.09 * b, 0.09 * b, 0.022, br2, { y: -0.12 }, 8).cyl(0.084 * b, 0.084 * b, 0.022, br2, { y: -0.21 }, 8).box(0.13 * b, 0.05, 0.1 * b, brD, { y: -0.3 });
+    GP('foreR', vial).sph(0.026, vial, { x: -0.075 * b, y: -0.165, sx: 0.6 }, 6, 5);
+    R.P('armL').cyl(0.092 * b, 0.092 * b, 0.03, lea, { y: -0.12 }, 8).box(0.034, 0.036, 0.02, brass, { x: 0.085 * b, y: -0.12 });
+    R.P('foreL').cyl(0.082 * b, 0.076 * b, 0.1, lea, { y: -0.19, c2: lea2 }, 8).box(0.03, 0.03, 0.016, brass, { x: 0.07 * b, y: -0.17 });
+    // his belt, its buckle of brass; a pouch at his left hip, and a spare canister hung behind his right; the coat under it, as far as his hips
+    Hp.cyl(0.2 * b, 0.207 * b, 0.08, lea, { y: 0.03, sz: 0.84, c2: lea2 }, 12).box(0.08, 0.068, 0.03, brass, { y: 0.03, z: 0.172 * b + 0.008, c2: br2 }).box(0.04, 0.03, 0.034, brD, { y: 0.03, z: 0.172 * b + 0.01 })
+      .cyl(0.203 * b, 0.236 * b, 0.13, coat, { y: -0.07, sz: 0.84, c2: coatL, sh: 0.78 }, 12)
+      .box(0.1, 0.11, 0.07, lea, { x: 0.19 * b, y: -0.055, z: 0.085, ry: 0.5, c2: lea2 }).box(0.106, 0.045, 0.076, lea2, { x: 0.19 * b, y: -0.012, z: 0.085, ry: 0.5 }).box(0.03, 0.03, 0.014, brass, { x: 0.207 * b, y: -0.035, z: 0.118, ry: 0.5 })
+      .cyl(0.052, 0.052, 0.14, brass, { x: -0.17 * b, y: -0.075, z: -0.13, rz: 0.15, c2: br2 }, 8).cyl(0.057, 0.057, 0.022, brD, { x: -0.17 * b - 0.01, y: -0.005, z: -0.13, rz: 0.15 }, 8).cyl(0.02, 0.02, 0.03, steel, { x: -0.17 * b - 0.014, y: 0.02, z: -0.13 }, 6);
+    GP('hips', glow).cyl(0.055, 0.055, 0.03, glow, { x: -0.17 * b + 0.004, y: -0.09, z: -0.13, rz: 0.15 }, 8);
+    // the coat below his belt: its two fronts, each a length before the thigh and one outside it, their inner edges turned back; and its back in three lengths. All of it wider at the hem, ragged there and singed
+    for (const [n, k] of [['ctL', 1], ['ctR', -1]]) { R.nb(n, k * 0.115 * b, -0.1, 0, R.B.hips); const P = R.P(n);
+      P.box(0.21 * b, 0.47, 0.028, coat, { x: k * 0.04, y: -0.23, z: 0.172 * b, ry: k * 0.36, rx: -0.08, rz: k * 0.06, c2: coatD, sh: 0.74 }).box(0.028, 0.47, 0.23 * b, coat, { x: k * 0.168 * b, y: -0.23, z: 0.006, rz: k * 0.13, c2: coatD, sh: 0.74 })
+        .box(0.036, 0.47, 0.036, coatL, { x: -k * 0.058, y: -0.23, z: 0.207 * b, rx: -0.08, c2: shade(coat, -0.1), sh: 0.8 });
+      for (let i = 0; i < 5; i++) P.cone(0.038, 0.07 + (i % 2) * 0.05, coatD, { x: k * (-0.045 + i * 0.05), y: -0.48 - (i % 2) * 0.02, z: 0.215 * b - i * 0.014, rx: Math.PI, sz: 0.45 }, 4);
+      for (let i = 0; i < 3; i++) P.cone(0.038, 0.08 + (i % 2) * 0.04, coatD, { x: k * 0.215 * b, y: -0.485, z: 0.09 - i * 0.075, rx: Math.PI, sx: 0.45 }, 4); }
+    R.nb('tails', 0, -0.1, -0.172 * b, R.B.hips);
+    strip(R, 'tails', 0.21, 0.5, 0.028, coat, { x: -0.122, rz: -0.13, c2: coatD, sh: 0.7 }); strip(R, 'tails', 0.21, 0.46, 0.028, coat, { x: 0.122, rz: 0.13, c2: coatD, sh: 0.7 }); strip(R, 'tails', 0.12, 0.4, 0.024, shade(coat, -0.14), { z: 0.014, c2: coatD, sh: 0.7 });
+    { const [Q, y] = onStrip(R, 'tails', 0.5); for (let i = 0; i < 3; i++) Q.cone(0.042, 0.09 + (i % 2) * 0.05, coatD, { x: -0.23 + i * 0.06, y: y - 0.04, rx: Math.PI, sz: 0.4 }, 4);
+      const [Q2, y2] = onStrip(R, 'tails', 0.46); for (let i = 0; i < 3; i++) Q2.cone(0.042, 0.1 - (i % 2) * 0.04, coatD, { x: 0.11 + i * 0.06, y: y2 - 0.04, rx: Math.PI, sz: 0.4 }, 4); }
+    // his legs: two buckled straps on the left thigh, a pocket on the right, a plate of steel on the right knee; tall boots turned down at the top, two buckles on each, steel at the toe, and at the outside of each ankle a piston
+    R.P('legL').cyl(0.127 * b, 0.124 * b, 0.028, lea, { y: -0.1 }, 8).cyl(0.121 * b, 0.118 * b, 0.028, lea, { y: -0.2 }, 8).box(0.034, 0.036, 0.02, brass, { y: -0.1, z: 0.125 * b }).box(0.034, 0.036, 0.02, brass, { y: -0.2, z: 0.119 * b });
+    R.P('legR').box(0.05, 0.12, 0.085, lea, { x: -0.118 * b, y: -0.15, c2: lea2 }).box(0.055, 0.04, 0.09, lea2, { x: -0.12 * b, y: -0.1 });
+    R.P('shinR').sph(0.082, steel, { y: -0.012, z: 0.072, sy: 1.15, sz: 0.5, c2: st2 }, 7, 5);
+    for (const [s, k] of [['L', 1], ['R', -1]]) { const px = k * 0.11 * b;
+      R.P('shin' + s).cyl(0.108 * b, 0.103 * b, 0.07, shade(L.boot, 0.3), { y: -0.07, c2: shade(L.boot, 0.5) }, 8)
+        .cyl(0.099 * b, 0.097 * b, 0.022, lea, { y: -0.16 }, 8).box(0.036, 0.032, 0.02, brass, { y: -0.16, z: 0.098 * b, c2: br2 }).cyl(0.096 * b, 0.094 * b, 0.022, lea, { y: -0.24 }, 8).box(0.036, 0.032, 0.02, brass, { y: -0.24, z: 0.094 * b, c2: br2 })
+        .box(0.196 * b, 0.07, 0.1, steel, { y: -0.384, z: 0.165, c2: st2 })
+        .sph(0.026, brD, { x: px, y: -0.115, z: -0.035 }, 6, 5).cyl(0.023, 0.023, 0.1, steel, { x: px, y: -0.17, z: -0.035, c2: st2 }, 6).cyl(0.012, 0.012, 0.15, brass, { x: px, y: -0.26, z: -0.035, c2: br2 }, 5).sph(0.03, brass, { x: px, y: -0.33, z: -0.035, c2: br2 }, 6, 5); }
+    // his head: greying hair to the collar and a lock or two of it on his brow, a jaw gone unshaved, heavy brows drawn down, a scar on his left cheek
+    { const hi = shade(L.hair, 0.3);
+      hairCap(H, L.hair, Math.PI * 0.6, -0.5); H.sph(0.215, L.hair, { y: 0.19, z: -0.12, sx: 1.14, sy: 1.1, sz: 0.8, c2: hi }, 10, 8).dome(0.278, stub, { y: 0.3, rx: Math.PI - 0.6, sh: 0.95 }, Math.PI * 0.22).box(0.012, 0.08, 0.012, shade(L.skin, 0.16), { x: 0.14, y: 0.25, z: 0.224, rz: 0.3, ry: 0.5 });
+      for (const k of [-1, 1]) H.sph(0.062, L.hair, { x: k * 0.234, y: 0.24, z: 0.06, sy: 2.0, sz: 0.7, c2: hi }, 6, 5).box(0.094, 0.026, 0.03, shade(L.hair, -0.35), { x: k * 0.1, y: 0.378, z: 0.248, rz: k * 0.16 });
+      H.cone(0.05, 0.13, L.hair, { x: 0.13, y: 0.42, z: 0.215, rx: Math.PI - 0.3, rz: 0.4, sz: 0.6, c2: hi }, 4).cone(0.045, 0.11, L.hair, { x: -0.15, y: 0.425, z: 0.2, rx: Math.PI - 0.3, rz: -0.5, sz: 0.6, c2: hi }, 4).cone(0.04, 0.1, L.hair, { x: 0.02, y: 0.44, z: 0.25, rx: Math.PI - 0.35, rz: 0.1, sz: 0.6, c2: hi }, 4); }
+    // the hat (a bone of its own, tipped forward): a wide brim, dipped before and behind and curled up at either side; a tall crown, a band; and his goggles pushed up on the band: two rings of brass with a lens of the brew's colour in each
+    { const hb = R.nb('hat', 0, 0.445, 0, R.B.head), P = R.P('hat'), hat2 = shade(hatc, 0.4), g = new THREE.CylinderGeometry(0.47, 0.47, 0.026, 20, 1), q = g.attributes.position; hb.rotation.x = 0.1;
+      for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), u = Math.abs(x) / 0.47, w = u * u; q.setXYZ(i, x * (1 - 0.2 * w), q.getY(i) + 0.16 * w * Math.sqrt(u) - 0.035 * (z / 0.47) * (z / 0.47), z * 1.04); }       // (a disc, its rim lifted by how far it is to the side)
+      P.add(g, hatc, { flat: true, c2: hat2, sh: 0.82 }).cyl(0.268, 0.3, 0.05, lea, { y: 0.04, c2: lea2 }, 14).cyl(0.222, 0.264, 0.2, hatc, { y: 0.16, c2: hat2, sh: 0.8 }, 14).sph(0.224, hatc, { y: 0.255, sy: 0.3, c2: hat2 }, 12, 6).box(0.2, 0.03, 0.34, shade(hatc, -0.2), { y: 0.29 });
+      for (const k of [-1, 1]) { P.cyl(0.066, 0.07, 0.05, brass, { x: k * 0.085, y: 0.088, z: 0.262, rx: HP2 - 0.12, c2: br2 }, 10).cyl(0.075, 0.075, 0.018, brD, { x: k * 0.085, y: 0.085, z: 0.243, rx: HP2 - 0.12 }, 10); GP('hat', lens).cyl(0.052, 0.052, 0.012, lens, { x: k * 0.085, y: 0.091, z: 0.287, rx: HP2 - 0.12 }, 10); }
+      P.box(0.05, 0.03, 0.03, brass, { y: 0.088, z: 0.258 }); }
+    // the cannon, along his hand's own z: a stock of dark wood shod with brass; a body of steel with brass cheeks, a dial on top of it and one on its side, a row of lamps, a valve to turn; under it a glass of the brew caged in brass; and two barrels, one over the other and a little aside, banded and clamped, their mouths shrouded and pierced, a grip of wood in the crook of them for his other hand
+    const W = R.P('wpnR'), BA = [0.04, 0.095, -0.5, 0.87], BB = [-0.04, -0.015, -0.75, 0.66];       // (each barrel: where its middle is, and which way across it its glow shows)
+    W.box(0.07, 0.125, 0.3, wood, { y: -0.05, z: -0.25, rx: -0.14, c2: shade(wood, 0.25), sh: 0.8 }).box(0.08, 0.15, 0.03, brass, { y: -0.071, z: -0.4, rx: -0.14, c2: br2 }).box(0.056, 0.13, 0.056, wood, { y: -0.08, z: -0.02, rx: 0.3 }).box(0.02, 0.05, 0.1, brass, { y: -0.055, z: 0.07 })
+      .box(0.17, 0.16, 0.4, steel, { y: 0.04, z: 0.14, c2: st2, sh: 0.82 }).box(0.182, 0.09, 0.22, brass, { y: 0.04, z: 0.1, c2: br2 }).cyl(0.138, 0.138, 0.075, brD, { y: 0.04, z: 0.355, rx: HP2, sx: 0.92, c2: brass }, 10)
+      .cyl(0.012, 0.012, 0.07, brass, { y: 0.15, z: 0.26 }, 5).box(0.1, 0.02, 0.02, brass, { y: 0.19, z: 0.26, c2: br2 })
+      .cyl(0.04, 0.04, 0.17, '#4a3524', { y: -0.088, z: 0.215, rx: HP2, c2: '#6a4a30' }, 8).cyl(0.058, 0.058, 0.03, brass, { y: -0.088, z: 0.125, rx: HP2, c2: br2 }, 8).cyl(0.058, 0.058, 0.03, brass, { y: -0.088, z: 0.305, rx: HP2, c2: br2 }, 8).box(0.01, 0.01, 0.17, brD, { y: -0.142, z: 0.215 })
+      .box(0.27, 0.14, 0.03, brD, { y: 0.04, z: 0.6, rz: 0.94, c2: brass }).box(0.26, 0.135, 0.03, brD, { y: 0.04, z: 0.79, rz: 0.94, c2: brass }).box(0.08, 0.08, 0.17, wood, { x: 0.064, y: -0.01, z: 0.44, c2: shade(wood, 0.25) });
+    for (const k of [-1, 1]) W.box(0.01, 0.01, 0.17, brD, { x: k * 0.052, y: -0.088, z: 0.215 });
+    W.cyl(0.042, 0.042, 0.03, brass, { y: 0.128, z: 0.02, rx: -0.5, c2: br2 }, 10).cyl(0.033, 0.033, 0.034, '#efe3c2', { y: 0.13, z: 0.019, rx: -0.5 }, 10).box(0.006, 0.004, 0.03, '#b3261e', { y: 0.146, z: 0.01, rx: -0.5, ry: 0.6 })
+      .cyl(0.042, 0.042, 0.03, brass, { x: -0.093, y: 0.045, z: 0.2, rz: HP2, c2: br2 }, 10).cyl(0.033, 0.033, 0.034, '#efe3c2', { x: -0.094, y: 0.045, z: 0.2, rz: HP2 }, 10).box(0.004, 0.03, 0.006, '#b3261e', { x: -0.112, y: 0.052, z: 0.2, rx: 0.7 });
+    for (let i = 0; i < 4; i++) GP('wpnR', glow).sph(0.014, glow, { x: -0.066, y: 0.124, z: 0.08 + i * 0.04 }, 5, 4);
+    for (const [x, y, ux, uy] of [BA, BB]) { W.cyl(0.054, 0.058, 0.56, steel, { x, y, z: 0.66, rx: HP2, c2: st2 }, 8).cyl(0.066, 0.066, 0.04, brass, { x, y, z: 0.5, rx: HP2, c2: br2 }, 8).cyl(0.064, 0.064, 0.04, brass, { x, y, z: 0.7, rx: HP2, c2: br2 }, 8)
+        .cyl(0.074, 0.072, 0.12, dark, { x, y, z: 0.88, rx: HP2, c2: shade(dark, 0.5) }, 8).cyl(0.079, 0.077, 0.024, brass, { x, y, z: 0.945, rx: HP2, c2: br2 }, 8);
+      GP('wpnR', glow).box(0.018, 0.018, 0.13, glow, { x: x + ux * 0.053, y: y + uy * 0.053, z: 0.6 }).cyl(0.042, 0.042, 0.006, glow, { x, y, z: 0.958, rx: HP2 }, 8);
+      for (let i = 0; i < 3; i++) GP('wpnR', glow).box(0.02, 0.02, 0.02, glow, { x: x + ux * 0.068, y: y + uy * 0.068, z: 0.845 + i * 0.035 }); }       // (the holes in the shrouds, lit from inside)
+    R.nb('fill', 0, -0.088, 0.135, R.B.wpnR); GP('fill', vial).cyl(0.048, 0.048, 0.16, vial, { z: 0.08, rx: HP2 }, 8);
+    { const h = halo(vial, 0.45, 0.6); h.position.set(0, -0.088, 0.215); R.B.wpnR.add(h); }
+    for (const key in Gs) { const q = key.split('|'); glowPart(R, q[0], Gs[key].geo(), q[1], 0, 0, 0, 0); }
+    return { style: 'cannon' };
+  },
 };
 /* ---------- the Stormhorn: Halvar's second form, a ram the size of a cart ----------
    A rig of its own (rbody, rneck, rhead, rtail, four legs each with a shin), built from his look like the man is and drawn with the
@@ -982,7 +1079,7 @@ function ramSwap(v, f) {
 }
 /* where the long gun's muzzle is in the world right now (a hero whose weapon lies along its hand's z) */
 const _mz = new THREE.Vector3();
-function muzzleOf(v) { return v.b.wpnR.localToWorld(_mz.set(0, 0.04, 1.16)); }
+function muzzleOf(v) { return v.b.wpnR.localToWorld(_mz.set(0, 0.04, v.style === 'cannon' ? 1.0 : 1.16)); }       // (Vance's cannon is the shorter: between its two mouths)
 /* ---------- skins: extra pieces bolted onto the rig ---------- */
 const SKIN_PARTS = {
   pauldrons(R, L) { const T = R.P('spine'), sx = 0.235 * R.b + 0.1, c = L.trim, c2 = shade(c, 0.4);
@@ -1083,7 +1180,7 @@ function wglow(R, key, c) {      // a glowing edge on the hero's weapon
   else if (key === 'mira') { const hf = 0.6; glowPart(R, 'wpnL', new THREE.BoxGeometry(0.016, hf * 2.04, 0.016), c, 0, 0, -0.21, 0); for (const k of [-1, 1]) aura('wpnL', k * hf * 1.02, 0.45, -0.21); }
 }
 function buildHeroTemplate(key, skin) {
-  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94 }[key] || 1;
+  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04 }[key] || 1;
   const R = mkRig(bulk); R.look = L; R.fig = FIGURE[key] || null; const info = HERO_BUILD[key](R, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
@@ -1277,6 +1374,7 @@ const STANCE = {   // idle arm pose: [armL.x, foreL.x, armL.z, armR.x, foreR.x, 
   fold: [-0.3, -0.95, 0.34, -0.2, -0.45, -0.3],       // Hana: the shears held up before her in her left hand, the great blade low at her right side, its point down and back
   chrono: [-0.38, -1.12, 0.1, -0.2, -0.7, -0.2],       // Sari: her staff upright in her left hand, the gauntlet held a little before her, half closed
   weave: [-0.7, -0.95, -0.12, -0.3, -1.1, -0.18],       // Caelen: his crystal hand held up before him, open; the lance upright at his right side
+  cannon: [-0.95, -0.5, -0.55, 0.5, -1.94, -0.5],       // Vance: the cannon at his hip and across him, his right hand at its grip (his left is put under its barrels wherever they are: animHero)
   glaive: [-0.84, -1.01, -0.63, -0.42, -0.78, 0.15],       // Zephyrus: the glaive across his body in both hands, its upper blade over his left shoulder: the right hand low before his hip, the left higher on the shaft
 };
 /* the colours of Caelen's stained glass: his shards, the pane in his coat, his mirrors and his storm are made of these */
@@ -1285,6 +1383,14 @@ const GLASS_D = ['#ff4f8b', '#ffbe1f', '#16cfb2', '#9a5cff', '#3d8bff'];       /
 /* how Zephyrus' glaive lies in his right hand, as turns of it about the grip (x, then z): across his body, for that stance; and
    upright, for the arm he rests on it with when he stands idle */
 const GLAIVE_X = 1.448, GLAIVE_Z = -0.929, GLAIVE_UP_X = 1.413, GLAIVE_UP_Z = 0.619;
+/* Vance and his cannon. He stands side-on behind it, his left shoulder leading. hy: how far his hips are turned so, standing (hyA:
+   firing; hyS: at anchor), and tw: his chest on top of that (twR: running, when his hips face the way he goes). psi, wy: how far
+   the forearm that holds the cannon is turned in at the shoulder, and the cannon in that hand, so that it lies across him. aim:
+   how far in all he has to be turned for the cannon to point where he faces (aimS: with its barrels up, at anchor). grip: where
+   on the cannon his left hand goes, in the cannon's own frame, and valve: where it goes to give the valve a turn; sh: how far
+   that shoulder is brought in and forward to reach */
+const VN = { hy: -0.25, hyA: -0.5, hyS: -0.42, tw: 0.2, twR: 0.4, psi: 0.5, wy: 0.2, aim: 0.84, aimS: 1.0, grip: [0.092, -0.06, 0.43], valve: [0, 0.215, 0.26], sh: [0.01, 0.05] };
+const _vnM = new THREE.Matrix4(), _vnV = new THREE.Vector3();
 function tri(u, a, b, c) {       // stance -> wind-up -> strike (lands at 0.6) -> recover
   if (u < 0.42) return lerp(a, b, smooth(u / 0.42));
   if (u < 0.6) return lerp(b, c, smooth((u - 0.42) / 0.18));
@@ -1364,6 +1470,12 @@ const CLIPS = {
   wspike:  { d: 0.45, aLx: [0, -0.4, 0.2, -0.3, 0.38, -1.55, 1, -1.3], fLx: [0, -2.0, 0.2, -2.1, 0.38, -0.05, 1, -0.3], aLz: [0, -0.2, 0.38, 0.05], spRy: [0, 0.5, 0.2, 0.55, 0.38, -0.5, 1, -0.1], hipRx: [0, -0.08, 0.2, -0.1, 0.38, 0.22, 1, 0.05], aRx: [0, -0.15], headRy: [0, 0.2, 0.38, -0.15, 1, 0], lLx: [0, 0.1, 0.38, -0.4, 1, 0], lRx: [0, 0, 0.38, 0.25, 1, 0] },
   wmirror: { d: 0.6, aRx: [0, -2.6, 0.3, -2.8, 0.55, -1.2, 1, -0.9], fRx: [0, -0.4, 0.55, -0.3], aRz: [0, -0.6, 0.3, -0.7, 0.55, 0.5, 1, 0.2], aLx: [0, -1.4, 0.55, -1.7], aLz: [0, 0.4, 0.55, 0.7], fLx: [0, -0.6], spRy: [0, -0.4, 0.3, -0.45, 0.55, 0.4, 1, 0.1], headRx: [0, -0.2], hipRx: [0, -0.06, 0.55, 0.1] },
   wstorm:  { d: 0.95, hop: 0.1, aRx: [0, -2.7, 0.35, -2.95, 0.5, -1.0, 0.85, -1.0, 1, -0.6], aLx: [0, -2.5, 0.35, -2.8, 0.5, -1.15, 0.85, -1.15, 1, -0.8], fRx: [0, -0.4, 0.35, -0.3, 0.5, -0.9, 0.85, -0.9, 1, -1.0], fLx: [0, -0.5, 0.35, -0.4, 0.5, -1.0, 0.85, -1.0, 1, -0.9], aRz: [0, 0.1, 0.5, 0.25], aLz: [0, -0.2, 0.5, -0.45], hipRx: [0, -0.2, 0.35, -0.25, 0.5, 0.4, 0.85, 0.36, 1, 0.1], hipY: [0, 0.03, 0.35, 0.05, 0.5, -0.14, 0.85, -0.12, 1, 0], headRx: [0, -0.4, 0.35, -0.4, 0.5, 0.3, 0.85, 0.25, 1, 0], lLx: [0, 0, 0.5, -0.5, 0.85, -0.5, 1, 0], sLx: [0, 0, 0.5, 0.6, 0.85, 0.6, 1, 0], lRx: [0, 0, 0.5, 0.3, 0.85, 0.3, 1, 0] },
+  /* Vance's: the Siege Blast, braced behind the cannon and driven back on his heels by it; Recoil Vent, the cannon thrown open before
+     him as it throws him back, his feet leading (the sim lifts him); and the anchor: down on one knee, the barrels brought up (the
+     pose he then holds: s.siege). His left hand, and how the cannon lies in his right: animHero */
+  vblast:  { d: 0.55, snap: 1, aRx: [0, 0.5, 0.1, 0.82, 0.5, 0.6, 1, 0.5], fRx: [0, -1.94, 0.1, -2.14, 0.5, -1.98, 1, -1.94], aRz: [0, -0.5], hipRx: [0, 0.12, 0.1, -0.2, 0.5, -0.04, 1, 0], hipY: [0, -0.07, 0.5, -0.05, 1, 0], hipRy: [0, -0.5], spRy: [0, -0.35], headRy: [0, 0], headRx: [0, 0.05, 0.1, -0.12, 0.5, 0], lLx: [0, -0.42], sLx: [0, 0.42], lRx: [0, 0.4, 0.1, 0.52, 1, 0.3], sRx: [0, 0.25] },
+  vvent:   { d: 0.5, snap: 1, aRx: [0, 0.4, 0.5, 0.52], fRx: [0, -1.7, 0.5, -1.92], aRz: [0, -0.5], hipRx: [0, -0.4, 0.6, -0.2, 1, 0], hipRy: [0, -0.5], spRy: [0, -0.35], headRy: [0, 0], headRx: [0, 0.22], lLx: [0, -0.95, 0.6, -0.6, 1, 0], sLx: [0, 0.5, 0.6, 0.6, 1, 0], lRx: [0, -0.6, 0.6, -0.3, 1, 0], sRx: [0, 0.8, 0.6, 0.7, 1, 0] },
+  vanchor: { d: 1.0, lLx: [0, 0, 0.3, -1.4], sLx: [0, 0, 0.3, 1.4], lRx: [0, 0, 0.3, 0.15], sRx: [0, 0, 0.3, 1.5], hipY: [0, 0, 0.3, -0.34], hipRx: [0, 0.22, 0.3, 0.06], hipRy: [0, -0.3, 0.3, -0.42], aRx: [0, 0.5, 0.3, 0.35], fRx: [0, -1.94, 0.3, -2.4], aRz: [0, -0.5], spRy: [0, -0.3, 0.3, -0.58], headRx: [0, 0.16, 0.3, -0.14], headRy: [0, 0] },
   lrise: { d: 0.44, hipRx: [0, 0.26, 0.46, 0.02, 1, 0], hipY: [0, -0.06, 0.46, 0.04, 1, 0], spRy: [0, 0.5, 0.2, 0.55, 0.46, -0.45, 1, 0], headRx: [0, 0.15, 0.46, -0.12, 1, 0] },
 };
 const CLIP_CH = ['aLx', 'fLx', 'aLz', 'aRx', 'fRx', 'aRz', 'lLx', 'lRx', 'sLx', 'sRx', 'hipRx', 'spRy', 'headRx', 'headRy'];
@@ -1376,7 +1488,8 @@ const HERO_CLIPS = { bram: ['rush', 'guard', 'leap', null, 'heave'], thorn: ['th
   halvar: ['raise', 'lunge', 'roar', null, null, null, null, null, null],
   odile: ['lthrust', null, 'lsalute', null, 'lrise'],
   senka: ['nfling', 'mothleap', 'snuff'],
-  zephyrus: ['zdash', 'zgale', 'zcrash'], caelen: ['wspike', 'wmirror', 'wstorm'], sari: ['cgears', 'crift', 'cglass'], hana: ['hcrane', 'hstorm', 'hfold', null, 'hstep'] };       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (6..8 are the ram's: it has motions of its own, see animRam)       // (sorrel 5: each round of the four)
+  zephyrus: ['zdash', 'zgale', 'zcrash'], caelen: ['wspike', 'wmirror', 'wstorm'], sari: ['cgears', 'crift', 'cglass'], hana: ['hcrane', 'hstorm', 'hfold', null, 'hstep'],
+  vance: ['vblast', 'lobL', 'vanchor', null, 'vvent', null] };       // (vance 1: the canister, lobbed with his left hand; 4: Recoil Vent)       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (6..8 are the ram's: it has motions of its own, see animRam)       // (sorrel 5: each round of the four)
 function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i += 2) if (u <= a[i]) return lerp(a[i - 1], a[i + 1], smooth((u - a[i - 2]) / (a[i] - a[i - 2]))); return a[a.length - 1]; }
 /* which mask is over the face: the worn one sits on the face, the other is slung behind the head */
 function kiriMasks(B, f) {
@@ -1495,6 +1608,10 @@ const RECALL = {
     const u = smooth(seg01(k, 0.82, 0.94)), f = T * 4.2;
     p.aLx = lerp(-0.85, -1.4, u); p.fLx = lerp(-0.95, -0.2, u); p.aLz = lerp(-0.1, 0.2, u); p.aRx = lerp(-1.1 + Math.sin(f) * 0.22, -2.6, u); p.fRx = lerp(-1.35 + Math.cos(f) * 0.2, -0.3, u); p.aRz = lerp(0.35 + Math.cos(f) * 0.14, -0.25, u);
     p.headRx = lerp(0.14, -0.4, u); p.headRy = lerp(-0.16, 0, u); p.hipRx = lerp(0.04, -0.08, u); R.y = u * 0.05; },
+  vance(p, R, T, k) {      // the cannon up on his shoulder and his other hand on his hip; he looks the sky over while the boiler blows off what it holds (the steam: the view). At the last he straightens and his face lifts
+    const u = smooth(seg01(k, 0.82, 0.94));
+    p.aRx = -1.0; p.fRx = -2.4 + Math.sin(T * 1.3) * 0.03; p.aRz = -0.1; p.aLx = 0.3; p.fLx = -1.5; p.aLz = 0.62; p.spRy = 0.08; p.lLx = p.sLx = p.lRx = p.sRx = 0; p.hipY += 0.012;
+    p.headRx = lerp(-0.12, -0.42, u); p.headRy = Math.sin(T * 0.8) * 0.3 * (1 - u); p.hipRx = lerp(0.0, -0.08, u); R.y = u * 0.05; },
   caelen(p, R, T, k) {      // his lance stood on the ground before him, his crystal hand lifted, palm up, the shards going round over it; at the last he lifts it higher and his face after it
     const u = smooth(seg01(k, 0.8, 0.94));
     p.aRx = -0.75; p.fRx = -0.85; p.aRz = 0.1; R.wp = 0.03; p.aLx = lerp(-1.25, -2.5, u) + Math.sin(T * 1.7) * 0.04; p.fLx = lerp(-1.1, -0.35, u); p.aLz = lerp(0.2, 0.35, u);
@@ -1723,6 +1840,9 @@ const IDLE = {
     p.aRx = lerp(p.aRx, -1.2, look); p.fRx = lerp(p.fRx, -1.45 + 0.1 * fl, look); p.aRz = lerp(p.aRz, 0.3 + 0.1 * fl, look);
     p.headRy = -0.26 * look + 0.12 * tap; p.headRx = 0.1 * look; Q.hz = 0.06 * look * fl;
     p.aLx = lerp(p.aLx, -0.62 + 0.16 * tp, tap); p.fLx = lerp(p.fLx, -0.95, tap); Q.y = -0.012 * tap * (1 - tp); p.hipY += 0.012 * I; v.cgI = look; },
+  vance(p, Q, T, I, v) {       // the cannon let down a little while he looks its dials over; then his hand off its barrels to give the valve on top a turn or two (v.vnI: animHero puts the hand there)
+    const u = (T % 7.6) / 7.6, look = I * win(u, 0.1, 0.82, 0.07), turn = win(u, 0.32, 0.72, 0.06);
+    p.fRx += 0.12 * I; p.headRx = 0.32 * look; p.headRy = -0.3 * look; p.hipRx += 0.03 * look; p.hipY += 0.008 * I; v.vnI = turn; },
   caelen(p, Q, T, I, v) {       // he turns his crystal hand over before his eyes and watches the shards go round above it; then stands his lance on its foot and rolls it once between his fingers
     const u = (T % 8) / 8, hand = I * win(u, 0.06, 0.6, 0.07), turn = Math.sin(seg01(u, 0.14, 0.56) * TAU * 1.5), roll = win(u, 0.7, 0.92, 0.05);
     p.aLx = lerp(p.aLx, -1.3, hand); p.fLx = lerp(p.fLx, -1.3 + 0.12 * turn, hand); p.aLz = lerp(p.aLz, -0.25 + 0.15 * turn, hand);
@@ -1741,12 +1861,14 @@ function animHero(v, s, t, dt) {
   p.hipY = v.hipY + Math.abs(cw) * 0.045 * rk + Math.sin(t * 2.2 + v.seed) * 0.012; p.hipRx = 0.13 * rk; p.spRy = sw * 0.12 * rk; p.headRx = 0; p.headRy = 0;
   if (v.style === 'claw') { p.hipRx += 0.2; p.headRx = -0.16; }       // the Tiger stalks: leaning in, chin up
   if (v.style === 'long') { const q = 1 - rk; p.lLx -= 0.24 * q; p.sLx += 0.12 * q; p.lRx += 0.2 * q; p.sRx += 0.16 * q; p.hipY -= 0.03 * q; p.spRy += 0.14 * q; }       // Odile stands to her guard: one foot before the other, her knees a little bent, her left shoulder leading
+  let hipRy = 0;       // (his hips turned from the way he faces: Vance's alone)
+  if (v.style === 'cannon') { const q = 1 - rk; hipRy = VN.hy * q; p.spRy -= lerp(VN.twR, VN.tw, q); p.lLx -= 0.14 * q; p.sLx += 0.1 * q; p.lRx += 0.16 * q; p.sRx += 0.12 * q; p.hipY -= 0.012 * q; }       // Vance carries the cannon across him, his left shoulder leading; standing, a foot before the other under its weight
   let headRz = 0, bodyRx = 0, bodyY = 0, spin = 0, orb = 0, atkSpin = -1, flare = 0, gx = 0, gz = GLAIVE_Z;       // flare: a gust in the clothes from what the body is doing, on top of the wind of moving
-  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' ? 0.12 : v.style === 'weave' ? 0.3 : v.style === 'chrono' ? 0.2 : 1;
-  p.aLx += sw * 0.55 * rk * light; p.aRx += -sw * 0.45 * rk * (v.style === 'bow' ? 1 : v.style === 'glaive' ? 0.12 : 0.4);
+  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' || v.style === 'cannon' ? 0.12 : v.style === 'weave' ? 0.3 : v.style === 'chrono' ? 0.2 : 1;
+  p.aLx += sw * 0.55 * rk * light; p.aRx += -sw * 0.45 * rk * (v.style === 'bow' ? 1 : v.style === 'glaive' || v.style === 'cannon' ? 0.12 : 0.4);
   if (v.hover) { p.hipY += v.hover + Math.sin(t * 2.4 + v.seed) * 0.05; p.lLx = 0.12 + rk * 0.25; p.lRx = -0.1 + rk * 0.3; p.sLx = 0.4; p.sRx = 0.55; }
   /* at rest: nothing asked of it for a moment, and from then on what this hero does with time on its hands (IDLE) */
-  const rest = !s.moving && !(s.atk >= 0) && !v.clip && !(s.cast > 0) && !s.stun && !(s.air > 0) && !(s.dead > 0) && !(s.recall > 0) && !(s.kneel > 0) && !s.dash && !s.leap && !(s.arrive > 0) && !s.spin && !s.busy;
+  const rest = !s.moving && !(s.atk >= 0) && !v.clip && !(s.cast > 0) && !s.stun && !(s.air > 0) && !(s.dead > 0) && !(s.recall > 0) && !(s.kneel > 0) && !(s.siege > 0) && !s.dash && !s.leap && !(s.arrive > 0) && !s.spin && !s.busy;
   v.idle = rest ? (v.idle || 0) + dt : 0;
   const I = v.idle > IDLE_AT ? smooth(Math.min(1, (v.idle - IDLE_AT) / 0.7)) : 0, Q = _iq; v.idW = I; Q.y = Q.rx = Q.hz = Q.spin = Q.wp = Q.wps = Q.wys = Q.wo = Q.orb = 0; Q.gz = null;
   if (I > 0) { const fn = IDLE[v.key]; if (fn) fn(p, Q, v.idle - IDLE_AT, I, v); headRz += Q.hz; bodyY += Q.y; bodyRx += Q.rx; }
@@ -1826,6 +1948,15 @@ function animHero(v, s, t, dt) {
         if (av === 2) { const kn = e * clamp((v.clipDur - 0.24) / 0.2, 0.35, 1); p.hipRx += 0.1 * kn; p.lLx = lerp(p.lLx, -1.45, kn); p.sLx = lerp(p.sLx, 1.55, kn); p.lRx = lerp(p.lRx, 0.2, kn); p.sRx = lerp(p.sRx, 1.45, kn); p.hipY += footed(p) - 0.78; p.headRx += 0.08 * e; }       // (leaning into the stock)
         break;
       }
+      case 'cannon': {       // Vance, all from the hip: squared up to it; a long step into it; and down low behind it. His chest comes round until the cannon points where he faces, it kicks as the shot leaves (0.6), and he rides it back. (At anchor the pose is s.siege's, below, and the kick with it)
+        const e = smooth(seg01(A, 0, 0.3)) * (1 - smooth(seg01(A, 0.86, 1))), kick = A >= 0.6 ? 1 - smooth(seg01(A, 0.6, 0.9)) : 0;
+        hipRy = lerp(hipRy, VN.hyA, e); p.spRy = lerp(p.spRy, -VN.aim - VN.hyA, e); p.aRx += 0.2 * kick * e; p.fRx -= 0.1 * kick * e; p.hipRx -= (0.05 + 0.11 * kick) * e; p.headRx = -0.08 * kick * e;
+        if (s.siege > 0) break;
+        if (av === 1) { p.lLx = lerp(p.lLx, -0.5, e); p.sLx = lerp(p.sLx, 0.4, e); p.lRx = lerp(p.lRx, 0.42, e); p.sRx = lerp(p.sRx, 0.25, e); }
+        else if (av === 2) { p.lLx = lerp(p.lLx, -0.75, e); p.sLx = lerp(p.sLx, 0.95, e); p.lRx = lerp(p.lRx, 0.05, e); p.sRx = lerp(p.sRx, 0.75, e); p.hipRx += 0.12 * e; }
+        if (av) p.hipY += footed(p) - 0.78;
+        break;
+      }
       case 'hurl':       // an overarm throw; a low sidearm one from the right; and a backhand from across his body. The leaf leaves his hand as the arm comes through (see below: it is gone from the hand until he has a fresh one)
         if (av === 1) { p.aRx = tri(A, p.aRx, -0.75, -1.3); p.fRx = tri(A, p.fRx, -1.0, -0.05); p.aRz = tri(A, p.aRz, -1.3, 0.35); p.spRy = tri(A, p.spRy, -0.9, 0.7); p.aLx = tri(A, p.aLx, -0.9, 0.3); p.hipRx += tri(A, 0, 0.1, 0.3); p.hipY += tri(A, 0, -0.06, -0.08); }
         else if (av === 2) { p.aRx = tri(A, p.aRx, -1.0, -1.4); p.fRx = tri(A, p.fRx, -1.9, -0.05); p.aRz = tri(A, p.aRz, 1.0, -0.35); p.spRy = tri(A, p.spRy, 0.75, -0.5); p.aLx = tri(A, p.aLx, 0.3, -0.6); p.hipRx += tri(A, 0, 0.05, 0.2); }
@@ -1872,6 +2003,7 @@ function animHero(v, s, t, dt) {
     const w = (C.snap ? 1 : Math.min(1, cu / 0.1)) * (1 - smooth(seg01(cu, 0.78, 1)));
     for (const ch of CLIP_CH) { const a = C[ch]; if (a) p[ch] = lerp(p[ch], KF(cu, a), w); }
     if (C.hipY) p.hipY += KF(cu, C.hipY) * w;
+    if (C.hipRy) hipRy = lerp(hipRy, KF(cu, C.hipRy), w);
     if (C.orb) orb = lerp(orb, KF(cu, C.orb), w);
     if (C.hop) bodyY += C.hop * Math.sin(Math.min(1, cu / 0.62) * Math.PI);
     flare = Math.max(flare, 0.55 * w);
@@ -1882,7 +2014,12 @@ function animHero(v, s, t, dt) {
     p.lLx = lerp(p.lLx, -1.5, k); p.sLx = lerp(p.sLx, 1.5, k); p.lRx = lerp(p.lRx, 0.12, k); p.sRx = lerp(p.sRx, 1.6, k);
     p.aRx = lerp(p.aRx, -1.05, k); p.fRx = lerp(p.fRx, -0.75, k); p.aRz = lerp(p.aRz, 0.12, k); p.aLx = lerp(p.aLx, -0.55, k); p.fLx = lerp(p.fLx, -1.25, k); p.aLz = lerp(p.aLz, -0.2, k); p.headRx = lerp(p.headRx, 0.32, k);
   }
-  if (s.stun) { p.hipRx = 0.14 + Math.sin(t * 9) * 0.04; p.headRx = 0.35; headRz = Math.sin(t * 6) * 0.3; p.aLx = p.aRx = 0.1; p.fLx = p.fRx = -0.2; }
+  if (s.siege > 0) {       // Vance at anchor: down on his right knee, his left foot planted before him, the cannon's barrels up to lob over what is between; each shell kicks it back down the line of them
+    const k = smooth(s.siege), kick = A >= 0.6 ? 1 - smooth(seg01(A, 0.6, 0.9)) : 0;
+    p.hipY = lerp(p.hipY, v.hipY - 0.34 - 0.03 * kick + Math.sin(t * 2.4) * 0.006, k); p.lLx = lerp(p.lLx, -1.4, k); p.sLx = lerp(p.sLx, 1.4, k); p.lRx = lerp(p.lRx, 0.15, k); p.sRx = lerp(p.sRx, 1.5, k); p.hipRx = lerp(p.hipRx, 0.06 - 0.1 * kick, k);
+    p.aRx = lerp(p.aRx, 0.35 + 0.2 * kick, k); p.fRx = lerp(p.fRx, -2.4 + 0.12 * kick, k); p.aRz = lerp(p.aRz, -0.5, k); hipRy = lerp(hipRy, VN.hyS, k); p.spRy = lerp(p.spRy, -VN.aimS - VN.hyS, k); p.headRy = lerp(p.headRy, 0, k); p.headRx = lerp(p.headRx, -0.14 - 0.06 * kick, k);
+  }
+  if (s.stun) { p.hipRx = 0.14 + Math.sin(t * 9) * 0.04; p.headRx = 0.35; headRz = Math.sin(t * 6) * 0.3; p.aLx = p.aRx = 0.1; p.fLx = p.fRx = -0.2; if (v.style === 'cannon') { p.aRx = 0.4; p.fRx = -1.55; } }       // (Vance does not let go of the cannon: it sags in his hands)
   let rYaw = null, rSpin = I > 0 ? Q.spin : 0, lift = 0, wpT = I > 0 ? Q.wp : 0, airRx = 0;
   if (s.air > 0) {       // thrown into the air: flung back, arms and legs trailing; gathered in again on the way down
     const e = Math.min(1, s.air * 7) * (1 - smooth(seg01(s.air, 0.82, 1))), w = Math.sin(t * 13 + v.seed) * 0.12; airRx = -0.62 * e;
@@ -1899,12 +2036,14 @@ function animHero(v, s, t, dt) {
   if (s.arrive > 0.55) { const a = Math.sin(seg01(s.arrive, 0.55, 1) * Math.PI); p.hipY -= 0.16 * a; p.lLx -= 0.5 * a; p.lRx -= 0.5 * a; p.sLx += 0.9 * a; p.sRx += 0.9 * a; p.hipRx += 0.15 * a; }
   bodyY += lift * 1.5;
   if (s.dead > 0 && v.style === 'reap') { const d = smooth(Math.min(1, s.dead * 1.5)); bodyY = 0.95 * d; spin = 1; p.aLz = 1.5; p.aRz = -1.5; p.aLx = p.aRx = -0.2; p.fLx = p.fRx = -0.1; p.headRx = -0.7 * d; p.lLx = 0.2; p.lRx = -0.15; p.sLx = p.sRx = 0.6; }       // it does not fall: it is lifted, turning, arms wide, into its own eclipse
-  else if (s.dead > 0) { const d = smooth(Math.min(1, s.dead * 2.2)); airRx = 0; bodyRx = -1.5 * d; bodyY = 0.14 * d; p.aLz = lerp(p.aLz, 1.2, d); p.aRz = lerp(p.aRz, -1.2, d); p.aLx = p.aRx = 0; p.lLx = -0.2 * d; p.lRx = 0.15 * d; p.hipY = v.hipY; }
+  else if (s.dead > 0) { const d = smooth(Math.min(1, s.dead * 2.2)); airRx = 0; bodyRx = -1.5 * d; bodyY = 0.14 * d; p.aLz = lerp(p.aLz, 1.2, d); p.aRz = lerp(p.aRz, -1.2, d); p.aLx = p.aRx = 0; p.lLx = -0.2 * d; p.lRx = 0.15 * d; p.hipY = v.hipY; if (v.style === 'cannon') p.fRx = lerp(p.fRx, -0.3, d); }       // (Vance's cannon down beside him, not stood on its stock)
   const k = Math.min(1, dt * (A >= 0 || C || s.dash || s.leap ? 38 : 16)), set = (o, ax, val) => { o.rotation[ax] += (val - o.rotation[ax]) * k; };
   if (v.lg) { const F = v.lg.fk; B.armL.rotation.set(F[0], 0, F[1]); B.foreL.rotation.set(F[2], 0, 0); B.armR.rotation.set(F[3], 0, F[4]); B.foreR.rotation.set(F[5], 0, 0); }       // (Odile: her arms as they would be without her sword to lead them, before it does)
+  else if (v.vk) { const F = v.vk; B.armL.rotation.set(F[0], 0, F[1]); B.foreL.rotation.set(F[2], 0, 0); }       // (and Vance's left, before it is put on his cannon)
   set(B.armL, 'x', p.aLx); set(B.foreL, 'x', p.fLx); set(B.armL, 'z', p.aLz); set(B.armR, 'x', p.aRx); set(B.foreR, 'x', p.fRx); set(B.armR, 'z', p.aRz);
   set(B.legL, 'x', p.lLx); set(B.legR, 'x', p.lRx); set(B.shinL, 'x', p.sLx); set(B.shinR, 'x', p.sRx);
   B.hips.position.y += (p.hipY - B.hips.position.y) * k; set(B.hips, 'x', p.hipRx); set(B.spine, 'y', p.spRy);
+  if (v.style === 'cannon') { if (s.dead > 0 || s.air > 0 || s.recall > 0) hipRy = 0; set(B.hips, 'y', hipRy); p.headRy -= (hipRy + 0.3 * p.spRy) * 0.9; }       // (Vance's head stays on what he faces, however the rest of him is turned)
   set(B.head, 'x', p.headRx); set(B.head, 'y', p.headRy - p.spRy * 0.7); set(B.head, 'z', headRz);
   if (v.style === 'long') longStep(v, s, t, dt, A, C, cu, k);
   if (C && C.roll) { const a = TAU * C.roll * cu, h = 0.8, ca = Math.cos(a); B.body.rotation.x = a; B.body.position.y = h - h * ca + (0.21 + (C.lift || 0) * 0.5) * (1 - ca); B.body.position.z = -h * Math.sin(a); }      // somersault about the hips, lifted so the head (and whatever it wears) clears the ground
@@ -2002,6 +2141,20 @@ function animHero(v, s, t, dt) {
     const fw = Math.max(0, -p.lLx, -p.lRx), bw = Math.max(0, p.lLx, p.lRx), kk = Math.min(1, dt * 16), sway = Math.sin(t * 2.2 + v.seed) * 0.025;
     B.tabF.rotation.x += (-0.05 - fw * 0.95 + sway - B.tabF.rotation.x) * kk; B.tabB.rotation.x += (0.05 + bw * 0.95 + sway - B.tabB.rotation.x) * kk;
     const g = B.glass; if (v.hgOut) { if (g.visible) g.visible = false; v.hgK = 0; } else { if (!g.visible) { g.visible = true; v.hgK = 0.001; } if (v.hgK > 0) { v.hgK = Math.min(1, v.hgK + dt * 5); const q = v.hgK, e = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2); g.scale.setScalar(0.3 + 0.7 * e); if (q >= 1) { v.hgK = 0; g.scale.setScalar(1); } } }
+  }
+  if (B.boil) {       // Vance. The cannon lies across him: the forearm that holds it turned in at the shoulder, and it a little in that hand (not when it is up on his shoulder for a recall, and less when he is thrown). His left hand is put under its barrels wherever they are, but for when he lobs a canister with it, or is thrown, or has fallen; standing idle it goes to the valve on top and turns it (v.vnI). Each front of his coat is lifted by the knee under it. And the boiler shakes with what it holds (v.vnP, 0..1: the view says)
+    const F = v.vk || (v.vk = [0, 0, 0]), free = s.air > 0 || s.dead > 0, up = s.recall > 0, kk = Math.min(1, dt * 12), ac = up ? 0 : free ? 0.4 : 1;
+    F[0] = B.armL.rotation.x; F[1] = B.armL.rotation.z; F[2] = B.foreL.rotation.x;
+    B.armR.rotation.y += (VN.psi * ac - B.armR.rotation.y) * kk; B.wpnR.rotation.y += (VN.wy * ac - B.wpnR.rotation.y) * kk;
+    const gw = free || up || (!!C && v.clipX === 1 && cu < 0.8) ? 0 : 1, g0 = v.vnG == null ? 1 : v.vnG, g = v.vnG = Math.abs(gw - g0) < 0.004 ? gw : g0 + (gw - g0) * Math.min(1, dt * (gw ? 9 : 18));
+    if (v.vnX == null) { v.vnX = B.armL.position.x; v.vnY = B.boil.position.y; } B.armL.position.x = v.vnX - VN.sh[0] * g; B.armL.position.z = VN.sh[1] * g;
+    if (g > 0) { const vi = I > 0 ? (v.vnI || 0) : 0, a = VN.grip, b = VN.valve;
+      B.armR.updateMatrix(); B.foreR.updateMatrix(); B.handR.updateMatrix(); B.wpnR.updateMatrix(); _vnM.copy(B.armR.matrix).multiply(B.foreR.matrix).multiply(B.handR.matrix).multiply(B.wpnR.matrix);
+      _vnV.set(lerp(a[0], b[0], vi) + Math.sin(t * 7) * 0.03 * vi, lerp(a[1], b[1], vi), lerp(a[2], b[2], vi) + Math.cos(t * 7) * 0.03 * vi).applyMatrix4(_vnM);
+      armReach(B.armL, B.foreL, _vnV.x, _vnV.y, _vnV.z, 0.6, -0.7, -0.25, 0.28, g); }
+    const ck = Math.min(1, dt * 16), sway = Math.sin(t * 2.2 + v.seed) * 0.02;
+    B.ctL.rotation.x += (-0.02 - Math.max(0, -p.lLx) * 0.92 + sway - B.ctL.rotation.x) * ck; B.ctR.rotation.x += (-0.02 - Math.max(0, -p.lRx) * 0.92 - sway - B.ctR.rotation.x) * ck;
+    const pr = v.vnP || 0, sh = pr * pr * 0.014; B.boil.rotation.x = Math.sin(t * 33 + v.seed) * sh; B.boil.position.y = v.vnY + Math.sin(t * 41 + v.seed) * sh * 0.3;
   }
   if (B.bust) bustSpring(v, B, s, dt);
 }
