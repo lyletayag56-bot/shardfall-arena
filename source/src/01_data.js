@@ -856,7 +856,22 @@ function recoilVent(h, lv, ang) {
    shell (siegeShell, from the sim's fireBasic) that comes down where his target stood, on everybody there, and leaves a crater that
    burns. A turret or a crystal shot at takes the shell whole. It ends with its time, when he moves (siegeHold: the stick, once he
    has let go of it and the braces are in), when he is called out or moved more than SG_SLIP from his anchor, with his Recoil Vent,
-   or when the skill is cast again. */
+   or when the skill is cast again.
+   As of KIT_V 38 the stick no longer lifts the braces: it points the guns (siegePoint, from the sim's playerControl). While it is
+   held he shells whoever of theirs in his reach stands nearest the way it points, within SG_AIM of it to either side (a hero
+   before a minion or a wall that is SG_AIM_HERO nearer the line), and nobody if nobody is that way: he turns to where it points
+   and waits. Let go, he keeps to whoever he was shelling. Standing down is the second cast, Recoil Vent, or the time running out. */
+const SG_AIM = 0.6, SG_AIM_COS = Math.cos(0.6), SG_AIM_HERO = 60;
+function siegePoint(h, mx, my) {
+  let best = null, bs = 1e9;
+  for (const u of G.units) {
+    if (!canTarget(h, u)) continue; const dx = u.x - h.x, dy = u.y - h.y, d = hyp(dx, dy) || 1; if (d - u.r > reachTo(h, u)) continue;
+    const c = (dx * mx + dy * my) / d; if (c < SG_AIM_COS) continue;
+    const sc = (1 - c) * 1000 - (u.kind === 'hero' ? SG_AIM_HERO : 0) + d * 0.02;
+    if (sc < bs) { bs = sc; best = u; }
+  }
+  h.atkTarget = best; h.chase = false; if (!best && h.windT <= 0) h.face = fatan2(my, mx);
+}
 function siegeOn(h, lv) {
   h.siege = { until: G.t + SG_T, set: G.t + SG_SET, lv, x: h.x, y: h.y, free: false };
   addBuff(h, { k: 'siege', t: SG_T + 0.3, range: sgRange(lv), as: SG_AS });
@@ -870,6 +885,7 @@ function siegeEnd(h) {
 }
 function siegeHold(h) {
   const S = h.siege; if (h.tauntT > 0) { siegeEnd(h); return; }
+  if (G.kit >= 38) { h.mvx = h.mvy = 0; h.chase = false; return; }       // (the stick points the guns: siegePoint)
   if (h.mvx || h.mvy) { if (S.free && G.t >= S.set) { siegeEnd(h); return; } h.mvx = h.mvy = 0; } else if (G.t >= S.set) S.free = true;
   h.chase = false;
 }
@@ -1823,7 +1839,7 @@ const HEROES = {
           fn(h, lv, tx, ty, ang) { recoilVent(h, lv, ang); } } },
       { name: 'Siege Barrage', ic: 'siegebarrage', c: '#ff8a2a', max: 3, cd: [100, 70], cost: [100, 100], range: 0, cast: 'self', ult: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'siege', ult: true },
-        desc: lv => `Drive the braces in and stand anchored for up to ${SG_T}s: ${sgRange(lv)} more reach, ${SG_AS}% attack speed and ${Math.round(SG_DR * 100)}% less damage taken, but he cannot walk. His basic attacks are shells that come down after ${SG_DELAY}s where the target stood: ${L(lv, 110, 60)} (+100% Attack) damage to every enemy within ${SG_R}, a crater that burns for ${SG_PIT_T}s, and ${PR_SHELL} Pressure. A turret or a crystal he shells takes the whole of it. Moving, Recoil Vent or a second cast ends it.`,
+        desc: lv => `Drive the braces in and stand anchored for up to ${SG_T}s: ${sgRange(lv)} more reach, ${SG_AS}% attack speed and ${Math.round(SG_DR * 100)}% less damage taken, but he cannot walk. His basic attacks are shells that come down after ${SG_DELAY}s where the target stood: ${L(lv, 110, 60)} (+100% Attack) damage to every enemy within ${SG_R}, a crater that burns for ${SG_PIT_T}s, and ${PR_SHELL} Pressure. A turret or a crystal he shells takes the whole of it. The stick points his guns: while it is held he shells the enemy nearest the way it points. Recoil Vent or a second cast ends it.`,
         fn(h, lv) { siegeOn(h, lv); },
         two: { name: 'Stand Down', ic: 'standdown', quiet: true, ind: { t: 'self', r: 0 }, ai: { t: 'stand' },
           desc: () => `Lift the braces and walk again.`,
