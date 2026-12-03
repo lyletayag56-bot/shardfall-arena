@@ -738,6 +738,154 @@ function foldLand(h, t, lv) {
   }
   for (const e of enemiesIn(h.team, x, y, TFD_R)) { if (e === t) continue; dmg(h, e, tfdDmg(h, lv) * TFD_SIDE, 'phys', { skill: true }); if (!e.dead) { slow(e, TFD_SLOW, TFD_SLOW_T); paperOnce(h, e); } }
 }
+/* Vance (KIT_V 37). PR_*: Pressure, the gauge on his boiler (h.pv.pr, 0 to PR_MAX): what a basic attack gives it (HIT; CRIT: one that
+   strikes critically), what a skill gives it (CAST) and a shell of his barrage (SHELL); with no shot and no cast for PR_IDLE seconds
+   it falls by PR_DECAY a second, and he is PR_MS the quicker while it does. OVP_*: the Overpressure Round, the basic attack a full
+   gauge is spent on: how far from him the blast reaches and how wide it is, what share of an enemy's max health it burns away (BURN)
+   over BURN_T seconds, a part every BURN_GAP (BURN_CAP in all at the most to anything but a hero).
+   SB_*: Siege Blast: its reach and (FAR) its reach on a full gauge, its width and speed, how much weaker it is for each enemy it has
+   been through (LESS) and the least it comes down to (MIN), the share of armour a full gauge goes through (PEN), and the scorched
+   path a full gauge leaves: how long it lies (PATH_T), how wide, how often it burns whoever is on it (PATH_TICK) and for how long
+   whoever it burns is shown (SEE). CZ_*: Cinder Canister: reach, the canister's flight, how wide the burning ground is, how long it
+   burns, how often, and how long whoever is caught when it is set off is held (ROOT). RV_*: Recoil Vent, the canister's second
+   cast: for how long it is his to cast (T) and from when (ARM), the blast's reach and half its angle, how far it throws them (PUSH),
+   its slow and for how long, how far it throws him back (HOP; HOP2 on a full gauge) and for how long the smoke of a full gauge
+   hides him (HIDE). SG_*: Siege Barrage: how long he stays anchored at the most (T), how long the braces take to go in (SET), the
+   share of every blow that does not reach him (DR), the reach each level adds (RANGE), the attack speed (AS), how long a shell is in
+   the air (DELAY), how wide it bursts (R), its crater: how wide, how long it burns and how often; and how far he can be moved
+   before the braces give (SLIP). */
+const PR_MAX = 100, PR_HIT = 8, PR_CRIT = 12, PR_CAST = 15, PR_SHELL = 20, PR_IDLE = 5, PR_DECAY = 15, PR_MS = 0.15,
+  OVP_LEN = 720, OVP_W = 100, OVP_BURN = 0.02, OVP_BURN_T = 3, OVP_BURN_GAP = 0.5, OVP_BURN_CAP = 150,
+  SB_RANGE = 860, SB_FAR = 1100, SB_W = 90, SB_SPEED = 2600, SB_LESS = 0.1, SB_MIN = 0.5, SB_PEN = 0.25, SB_PATH_T = 2.5, SB_PATH_W = 120, SB_PATH_TICK = 0.5, SB_SEE = 2,
+  CZ_RANGE = 700, CZ_FLY = 0.45, CZ_R = 250, CZ_T = 4, CZ_TICK = 0.5, CZ_ROOT = 0.8,
+  RV_T = 5, RV_ARM = 0.25, RV_R = 400, RV_A = 0.55, RV_PUSH = 110, RV_SLOW = 0.4, RV_SLOW_T = 1.5, RV_HOP = 300, RV_HOP2 = 430, RV_HIDE = 1,
+  SG_T = 6, SG_SET = 0.45, SG_DR = 0.35, SG_RANGE = [110, 180, 250], SG_AS = 25, SG_DELAY = 0.6, SG_R = 150, SG_PIT_R = 110, SG_PIT_T = 2, SG_PIT_TICK = 0.5, SG_SLIP = 40;
+const ovpDmg = h => 50 + 12 * h.level + 0.25 * h.ad,
+  sbDmg = (h, lv) => L(lv, 190, 44) + 0.85 * h.ad, sbBurn = (h, lv) => L(lv, 16, 5) + 0.06 * h.ad,
+  czDmg = (h, lv) => (L(lv, 200, 48) + 1.0 * h.ap) / Math.round(CZ_T / CZ_TICK), czSlow = lv => 0.25 + 0.04 * (lv - 1), czBoom = (h, lv) => L(lv, 130, 36) + 0.5 * h.ad,
+  rvDmg = (h, lv) => L(lv, 140, 36) + 0.5 * h.ad,
+  sgDmg = (h, lv) => L(lv, 110, 60) + 1.0 * h.ad, sgBurn = (h, lv) => L(lv, 14, 8) + 0.05 * h.ad, sgRange = lv => SG_RANGE[clamp(lv, 1, SG_RANGE.length) - 1];
+/* Pressure. prAdd: so much more of it (and the boiler is busy: h.pv.act, the moment of his last shot or cast, from which the wait
+   for it to vent is counted). prFull: the gauge is full. */
+function prAdd(h, n) { const p = h.pv.pr || 0, q = Math.min(PR_MAX, p + n); h.pv.pr = q; h.pv.act = G.t; if (q >= PR_MAX && p < PR_MAX) skfx(h, 'vanceF', h.x, h.y, { id: h.id }); }
+function prFull(h) { return (h.pv.pr || 0) >= PR_MAX; }
+/* The Overpressure Round. The blast is there at once: from him through whoever he shot at and on to OVP_LEN, through everybody in
+   its way. Each of them takes the attack itself (apply: all that a basic attack of his does), the round's own damage on top, and is
+   left burning (cinderBurn). A Cinder Zone of his that the blast goes through goes up (cinderLit). */
+function overRound(h, t, apply) {
+  const ang = fatan2(t.y - h.y, t.x - h.x), x0 = h.x, y0 = h.y, x1 = x0 + fcos(ang) * OVP_LEN, y1 = y0 + fsin(ang) * OVP_LEN;
+  skfx(h, 'vanceP', x0, y0, { ang, len: OVP_LEN, id: h.id }); sfx('cannon', x0, y0);
+  for (const e of enemiesIn(h.team, (x0 + x1) / 2, (y0 + y1) / 2, OVP_LEN / 2 + OVP_W)) {
+    if (e !== t && segDist(e.x, e.y, x0, y0, x1, y1) > OVP_W / 2 + e.r * 0.6) continue;
+    apply(e);
+    if (!e.dead) dmg(h, e, ovpDmg(h), 'phys', { n: 'Overpressure Round', ic: 'pressure' });
+    if (!e.dead) cinderBurn(h, e);
+  }
+  for (const a of G.areas) if (a.cz && a.src === h && a.t > 0 && segDist(a.x, a.y, x0, y0, x1, y1) <= a.r) cinderBoom(h, a);
+}
+/* Alight from an Overpressure Round. e.cb = { by: whose, left: how many parts are to come, next: when, amt: each part }. cinderTick:
+   every step, for whoever burns. */
+function cinderBurn(h, e) {
+  if (e.kind === 'turret' || e.kind === 'crystal' || e.away === true) return;
+  let a = e.maxHp * OVP_BURN; if (e.kind !== 'hero' && a > OVP_BURN_CAP) a = OVP_BURN_CAP;
+  const n = Math.round(OVP_BURN_T / OVP_BURN_GAP);
+  e.cb = { by: h.id, left: n, next: G.t + OVP_BURN_GAP, amt: a / n }; skfx(h, 'vanceB', e.x, e.y, { tid: e.id, dur: OVP_BURN_T });
+}
+function cinderTick(u) {
+  const s = u.cb; if (u.dead) { u.cb = null; return; }
+  if (G.t >= s.next) { s.next += OVP_BURN_GAP; s.left--; const h = unitById(s.by); if (h) dmg(h, u, s.amt, 'magic', { n: 'Overpressure Round', ic: 'pressure', dot: true, noVamp: true }); }
+  if (u.cb === s && (u.dead || s.left <= 0)) u.cb = null;
+}
+/* Siege Blast. On a full gauge (over) it spends the gauge: it goes further, through a part of their armour, shows whoever it
+   strikes, sets off his Cinder Zones on its way, and leaves a scorched path behind it: an area whose ground is the line from where
+   he fired (x0, y0) to where the blast has got to (x1, y1), which burns and shows whoever stands on it (scorchTick). */
+function siegeBlast(h, lv, ang) {
+  const over = prFull(h), len = over ? SB_FAR : SB_RANGE, base = sbDmg(h, lv); let z = null, n = 0;
+  if (over) {
+    h.pv.pr = 0;
+    z = zone(h, h.x, h.y, { dur: SB_PATH_T, r: 0, tick: SB_PATH_TICK, look: 'scorch', c: '#ff8a2a', ci: 0, hit() {}, each(a) { scorchTick(h, a, lv); } });
+    z.x0 = z.x1 = h.x; z.y0 = z.y1 = h.y; z.w = SB_PATH_W;
+  }
+  skfx(h, 'vance0', h.x, h.y, { ang, len, over: over ? 1 : 0, id: h.id });
+  lineProj(h, ang, { speed: SB_SPEED, range: len, w: SB_W, pierce: true, look: over ? 'moltenx' : 'molten', c: '#ff8a2a', ci: 0,
+    step(p) { if (z) { z.x1 = p.x; z.y1 = p.y; cinderLit(h, p.x, p.y); } },
+    hit(e) {
+      dmg(h, e, base * Math.max(SB_MIN, 1 - SB_LESS * n), 'phys', over ? { skill: true, penP: SB_PEN } : { skill: true }); n++;
+      if (over && !e.dead) e.revealT = Math.max(e.revealT || 0, G.t + SB_SEE);
+    } });
+}
+function scorchTick(h, a, lv) {
+  for (const e of enemiesIn(h.team, (a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2, hyp(a.x1 - a.x0, a.y1 - a.y0) / 2 + a.w)) {
+    if (segDist(e.x, e.y, a.x0, a.y0, a.x1, a.y1) > a.w / 2 + e.r * 0.6) continue;
+    dmg(h, e, sbBurn(h, lv), 'magic', { skill: true }); if (!e.dead) e.revealT = Math.max(e.revealT || 0, G.t + SB_SEE);
+  }
+}
+/* Cinder Canister. The canister comes down and the ground burns (a.cz: a Cinder Zone, a.lv: the level it was thrown at): enemies on
+   it are burnt and slowed. Thermal Reaction: an Overpressure Round or a Siege Blast on a full gauge that goes through it sets it
+   off (cinderLit: any of his that this point lies on; cinderBoom: this one), which is the end of the zone: everybody on it is
+   struck and held where he stands. */
+function cinderZone(h, x, y, lv) {
+  const a = zone(h, x, y, { dur: CZ_T, r: CZ_R, tick: CZ_TICK, look: 'cinder', c: '#ffb347', ci: 1, hit(e) { dmg(h, e, czDmg(h, lv), 'magic', { skill: true }); if (!e.dead) slow(e, czSlow(lv), CZ_TICK + 0.25); } });
+  a.cz = true; a.lv = lv; return a;
+}
+function cinderLit(h, x, y) { for (const a of G.areas) if (a.cz && a.src === h && a.t > 0 && hyp(a.x - x, a.y - y) <= a.r) cinderBoom(h, a); }
+function cinderBoom(h, a) {
+  a.t = 0; const pc = G.cx; G.cx = a.cx || pc; skfx(h, 'vance1x', a.x, a.y, { r: a.r });
+  for (const e of enemiesIn(h.team, a.x, a.y, a.r)) { dmg(h, e, czBoom(h, a.lv), 'phys', { skill: true }); if (!e.dead) root(e, CZ_ROOT); }
+  G.cx = pc;
+}
+/* Recoil Vent: the blast in front of him throws them back a little and slows them, and throws him back the other way (not while
+   he is held fast). On a full gauge it throws him further and the smoke of it hides him (smokeOn: the cloak Sorrel's cape is, for
+   RV_HIDE seconds; a shot, a cast or a blow that lands shows him again). The gauge is not spent on it. Anchored, it pulls his
+   braces up. */
+function smokeOn(h) { addBuff(h, { k: 'camo', t: RV_HIDE }); h.camo = true; h.revealT = 0; h.vis[1 - h.team] = false; fx('camo', h.x, h.y, { id: h.id, on: 1 }); }
+function recoilVent(h, lv, ang) {
+  const over = prFull(h), c = fcos(ang), s = fsin(ang), hop = over ? RV_HOP2 : RV_HOP;
+  if (h.siege) siegeEnd(h);
+  skfx(h, 'vance1v', h.x, h.y, { ang, r: RV_R, hop, over: over ? 1 : 0, id: h.id });
+  for (const e of enemiesInCone(h.team, h.x, h.y, RV_R, ang, RV_A)) {
+    dmg(h, e, rvDmg(h, lv), 'phys', { skill: true }); if (e.dead) continue;
+    slow(e, RV_SLOW, RV_SLOW_T);
+    if (!e.epic) { const dx = e.x - h.x, dy = e.y - h.y, d = hyp(dx, dy) || 1; pullTo(e, e.x + dx / d * RV_PUSH, e.y + dy / d * RV_PUSH, 0.2); }
+  }
+  if (h.rootT <= 0) { leapTo(h, h.x - c * hop, h.y - s * hop, 0.32, () => {}); h.leap.h = 60; }
+  if (over) smokeOn(h); else h.revealT = G.t + 1.2;
+}
+/* Siege Barrage. h.siege = { until, set: when the braces are in, lv, x y: where he anchored, free: he has let go of the stick since }.
+   Anchored he reaches further, fires faster and is the harder to hurt (dmg), and stays where he is: a basic attack of his is a
+   shell (siegeShell, from the sim's fireBasic) that comes down where his target stood, on everybody there, and leaves a crater that
+   burns. A turret or a crystal shot at takes the shell whole. It ends with its time, when he moves (siegeHold: the stick, once he
+   has let go of it and the braces are in), when he is called out or moved more than SG_SLIP from his anchor, with his Recoil Vent,
+   or when the skill is cast again. */
+function siegeOn(h, lv) {
+  h.siege = { until: G.t + SG_T, set: G.t + SG_SET, lv, x: h.x, y: h.y, free: false };
+  addBuff(h, { k: 'siege', t: SG_T + 0.3, range: sgRange(lv), as: SG_AS });
+  h.castLock = SG_SET; h.atkTarget = null; h.windT = 0;
+  h.re[2] = { until: G.t + SG_T, ready: G.t + SG_SET + 0.25 };
+  skfx(h, 'vance2a', h.x, h.y, { id: h.id, dur: SG_T, set: SG_SET });
+}
+function siegeEnd(h) {
+  if (!h.siege) return; h.siege = null; h.buffs = h.buffs.filter(b => b.k !== 'siege'); h.re[2] = null; h.windT = 0;
+  if (!h.dead) skfx(h, 'vance2z', h.x, h.y, { id: h.id });
+}
+function siegeHold(h) {
+  const S = h.siege; if (h.tauntT > 0) { siegeEnd(h); return; }
+  if (h.mvx || h.mvy) { if (S.free && G.t >= S.set) { siegeEnd(h); return; } h.mvx = h.mvy = 0; } else if (G.t >= S.set) S.free = true;
+  h.chase = false;
+}
+function siegeShell(h, t) {
+  const S = h.siege, lv = S.lv, x = t.x, y = t.y, wall = t.kind === 'turret' || t.kind === 'crystal', def = h.def.skills[2], pc = G.cx;
+  if (h.camo) camoOff(h); prAdd(h, PR_SHELL);
+  G.cx = { h, n: def.name, ic: def.ic, c: def.c };
+  skfx(h, 'vance2s', h.x, h.y, { x1: x, y1: y, t: SG_DELAY, id: h.id }); sfx('mortar', h.x, h.y);
+  delayAoE(h, x, y, { delay: SG_DELAY, r: SG_R, c: '#ff8a2a', ci: 2, n: 'vance2', look: 'shell',
+    hit(e) { dmg(h, e, sgDmg(h, lv), 'phys', { skill: true }); },
+    done() {
+      if (wall && !t.dead) dmg(h, t, sgDmg(h, lv), 'phys', { basic: true });
+      const z = zone(h, x, y, { dur: SG_PIT_T, r: SG_PIT_R, tick: SG_PIT_TICK, look: 'crater', c: '#ff8a2a', ci: 2, hit(e) { dmg(h, e, sgBurn(h, lv), 'magic', { skill: true }); } }); z.acc = 0;
+    } });
+  G.cx = pc;
+}
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -1647,6 +1795,41 @@ const HEROES = {
         } },
     ],
   },
+  vance: {
+    /* an alchemist with a gun (KIT_V 37): a singed leather trench coat, a wide hat with brass goggles on its band, a bandolier of
+       vials, a brass gauntlet, a boiler on his back that smokes, and a twin-barrelled cannon fed from it. A marksman who lays
+       siege. What he does builds Pressure (prAdd), and a full gauge is spent on the next thing: an Overpressure Round (the sim's
+       fireBasic, overRound) or a Siege Blast that reaches further (siegeBlast). Cinder Canister burns the ground, and what a
+       full gauge fires through it sets it off (cinderBoom); cast again it is his Recoil Vent, the one way he has of getting
+       away (recoilVent). Siege Barrage anchors him where he stands and makes shells of his shots (siegeOn, siegeShell). */
+    name: 'Vance', title: 'Cinder-Shot', cls: 'Marksman', spell: 'flicker', melee: false, rate: [4, 9, 6, 7], cannon: true,
+    base: Object.assign({}, CLASS_BASE.Marksman, { hp: 2350, hpG: 152, mp: 420, mpG: 32, ad: 114, adG: 10.5, armor: 17, armorG: 2.7, as: 0.9, asG: 2.2, range: 560, ms: 240 }),
+    look: { body: '#40302a', trim: '#c9923c', skin: '#d8a580', hair: '#3a302b', hat: 'brim', weapon: 'cannon', cape: null, glow: '#ff8a2a', coat2: '#271c17', hatc: '#33251e', scarf: '#6e3b27', brass: '#c9923c', steel: '#5c6067', dark: '#1f1a18', vial: '#ff9a3c', lens: '#ffb347', strap: '#5a3d28', pants: '#2c2622', boot: '#251c17', smoke: '#8a8580' },
+    skills: [
+      { name: 'Overpressure Siege Blast', ic: 'siegeblast', c: '#ff8a2a', max: 6, cd: [9, 5], cost: [50, 70], range: SB_RANGE, cast: 'dir', reach: h => prFull(h) ? SB_FAR : SB_RANGE,
+        ind: { t: 'line', w: SB_W }, ai: { t: 'line', speed: SB_SPEED, wave: true },
+        desc: lv => `Fire a molten blast in a line ${SB_RANGE} long, through everything in its way: ${L(lv, 190, 44)} (+85% Attack) damage, ${Math.round(SB_LESS * 100)}% less for each enemy it has already gone through (never under ${Math.round(SB_MIN * 100)}%). On full Pressure it spends it all: the blast reaches ${SB_FAR}, goes through ${Math.round(SB_PEN * 100)}% of their armour, sets off a Cinder Zone in its way, and leaves a scorched path for ${SB_PATH_T}s that burns whoever stands on it for ${L(lv, 16, 5)} (+6% Attack) every ${SB_PATH_TICK}s and shows them for ${SB_SEE}s.`,
+        fn(h, lv, tx, ty, ang) { siegeBlast(h, lv, ang); } },
+      { name: 'Cinder Canister', ic: 'canister', c: '#ffb347', max: 6, cd: [14, 10], cost: [65, 85], range: CZ_RANGE, cast: 'point',
+        ind: { t: 'circle', r: CZ_R }, ai: { t: 'point', r: CZ_R, delay: CZ_FLY, keep: true },       // (keep: not thrown for a poke: it is the way to his Recoil Vent)
+        desc: lv => `Throw a canister. Where it lands the ground burns for ${CZ_T}s, ${CZ_R} wide: enemies on it take ${L(lv, 200, 48)} (+100% Magic) damage over its length and are slowed by ${Math.round(czSlow(lv) * 100)}%. An Overpressure Round or a Siege Blast on full Pressure fired through it sets it off: ${L(lv, 130, 36)} (+50% Attack) damage to everybody on it, and they are rooted for ${CZ_ROOT}s. For ${RV_T}s, cast again for Recoil Vent: a blast in front of him that throws him back the other way.`,
+        fn(h, lv, tx, ty) {
+          skfx(h, 'vance1c', tx, ty, { x0: h.x, y0: h.y, t: CZ_FLY, id: h.id });
+          delayAoE(h, tx, ty, { delay: CZ_FLY, r: CZ_R, c: '#ffb347', ci: 1, n: 'vance1', look: 'canister', hit() {}, done() { cinderZone(h, tx, ty, lv); } });
+          h.re[1] = { until: G.t + RV_T, ready: G.t + RV_ARM };
+        },
+        two: { name: 'Recoil Vent', ic: 'recoilvent', cast: 'dir', range: RV_R, hush: true, ind: { t: 'cone', a: RV_A }, ai: { t: 'vent' },
+          desc: lv => `Vent the boiler through the barrels: a blast in a cone ${RV_R} long for ${L(lv, 140, 36)} (+50% Attack) damage that throws enemies back a little and slows them by ${Math.round(RV_SLOW * 100)}% for ${RV_SLOW_T}s, while the recoil throws him ${RV_HOP} the other way. On full Pressure he is thrown ${RV_HOP2} and the smoke hides him for ${RV_HIDE}s, until he shoots, casts or is struck (the Pressure is kept).`,
+          fn(h, lv, tx, ty, ang) { recoilVent(h, lv, ang); } } },
+      { name: 'Siege Barrage', ic: 'siegebarrage', c: '#ff8a2a', max: 3, cd: [100, 70], cost: [100, 100], range: 0, cast: 'self', ult: true,
+        ind: { t: 'self', r: 0 }, ai: { t: 'siege', ult: true },
+        desc: lv => `Drive the braces in and stand anchored for up to ${SG_T}s: ${sgRange(lv)} more reach, ${SG_AS}% attack speed and ${Math.round(SG_DR * 100)}% less damage taken, but he cannot walk. His basic attacks are shells that come down after ${SG_DELAY}s where the target stood: ${L(lv, 110, 60)} (+100% Attack) damage to every enemy within ${SG_R}, a crater that burns for ${SG_PIT_T}s, and ${PR_SHELL} Pressure. A turret or a crystal he shells takes the whole of it. Moving, Recoil Vent or a second cast ends it.`,
+        fn(h, lv) { siegeOn(h, lv); },
+        two: { name: 'Stand Down', ic: 'standdown', quiet: true, ind: { t: 'self', r: 0 }, ai: { t: 'stand' },
+          desc: () => `Lift the braces and walk again.`,
+          fn(h) { siegeEnd(h); } } },
+    ],
+  },
 };
 /* passives: small hooks the sim calls (basic, cast, hit, hurt, dmgMul, takedown, healMul, healed; tick: every step he is alive) */
 const PASSIVES = {
@@ -1743,6 +1926,18 @@ const PASSIVES = {
   hana: { name: 'Paper Mark', ic: 'papermark', c: '#ff5a4a',
     desc: `Her basic attacks, and each of her skills once for every enemy it strikes, lay a Paper Mark (${PMK_T}s). The third mark sets them alight: the paper bleeds him for 58 (+15 a level, +50% Attack) damage over ${PMK_TICKS * PMK_GAP}s (${Math.round(PMK_PVE * 100)}% to minions and monsters), and the count starts over. Thousand Fold can only be cast at somebody marked.`,
     basic(h, t, ctx) { ctx.after = tgt => { paperMark(h, tgt); }; } },
+  vance: { name: 'Overpressure Rounds', ic: 'pressure', c: '#ff8a2a', gauge: PR_MAX,       // (gauge: it shows as a bar of its own under his mana, and on his boiler)
+    desc: `His boiler holds Pressure, up to ${PR_MAX}: a basic attack adds ${PR_HIT} (${PR_CRIT} if it strikes critically), a skill ${PR_CAST}, a shell of his barrage ${PR_SHELL}. On a full gauge his next basic attack spends it all on an Overpressure Round, a blast ${OVP_LEN} long through everything in its way: each enemy takes the attack and 62 (+12 a level, +25% Attack) more, and burns for ${OVP_BURN * 100}% of its max health over ${OVP_BURN_T}s. After ${PR_IDLE}s without a shot or a cast the boiler vents: Pressure falls by ${PR_DECAY} a second, and he is ${Math.round(PR_MS * 100)}% quicker while it does.`,
+    cast(h) { prAdd(h, PR_CAST); },
+    basic(h, t, ctx) {
+      if (h.camo) camoOff(h); h.pv.act = G.t;
+      if (prFull(h)) { h.pv.pr = 0; ctx.shot = apply => overRound(h, t, apply); } else prAdd(h, ctx.crit ? PR_CRIT : PR_HIT);       // (shot: the round is his own to fire, in place of the attack's shot: fireBasic)
+    },
+    tick(h, dt) {
+      if (h.camo && !hasBuff(h, 'camo')) camoOff(h);       // the smoke of a Recoil Vent has thinned
+      const S = h.siege; if (S && (G.t >= S.until || hyp(h.x - S.x, h.y - S.y) > SG_SLIP)) siegeEnd(h);
+      const p = h.pv.pr || 0; if (p > 0 && G.t - (h.pv.act || 0) >= PR_IDLE) { h.pv.pr = Math.max(0, p - PR_DECAY * dt); addBuff(h, { k: 'vent', t: 0.25, msMul: 1 + PR_MS }); }
+    } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -1951,13 +2146,20 @@ const SKINS = {
     { name: 'Jade Lantern', look: { body: '#1f6b4f', trim: '#e8c15a', hair: '#141a16', glow: '#6fe0a8', robe: '#10231c', obi: '#0c1a15', mask: '#f1ead8', lip: '#2f8f6a', blade: '#2fa878', steel: '#ffe9a8', crane: '#6fe0a8', crane2: '#ffe08a', boot: '#0f1a15', pants: '#10231c' },
       sk: ['#6fe0a8', '#ffe08a', '#6fe0a8'], aura: '#6fe0a8' },
   ],
+  vance: [
+    { name: 'Cinder-Shot' },
+    { name: 'Frostline Engineer', look: { body: '#e4e9ee', trim: '#9aa7b6', hair: '#d8dde4', glow: '#7fd8ff', coat2: '#aab6c4', hatc: '#3a4658', scarf: '#3f6f9a', brass: '#aeb9c6', steel: '#46505e', dark: '#243040', vial: '#9fe4ff', lens: '#bfeeff', strap: '#5f6f84', pants: '#33405a', boot: '#232c3c', smoke: '#cfe6f2' },
+      sk: ['#7fd8ff', '#bfeeff', '#7fd8ff'], aura: '#7fd8ff' },
+    { name: 'Verdigris Alchemist', look: { body: '#243a30', trim: '#b7a04a', hair: '#1a1f1a', glow: '#7dff9a', coat2: '#16261f', hatc: '#1b2a24', scarf: '#6a5a2a', brass: '#b7a04a', steel: '#4f5a55', dark: '#121c18', vial: '#8dffa8', lens: '#c8ff9a', strap: '#4a4028', pants: '#1f2a25', boot: '#161f1b', smoke: '#9fb8a4' },
+      sk: ['#7dff9a', '#c8ff9a', '#7dff9a'], aura: '#7dff9a' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
 function skinColor(key, skin, i) { const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'] };
+  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k of HERO_KEYS) {
   const d = HEROES[k]; d.key = k; d.base = d.base || CLASS_BASE[d.cls]; d.build = d.build || BUILDS[d.cls]; d.pos = POS_OF[d.cls];       // (build: a hero's own, where the class's would not suit: Odile's is all speed of hand)

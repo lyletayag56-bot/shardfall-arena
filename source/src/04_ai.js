@@ -349,6 +349,31 @@ function aiSnipe(h) {
   const s1 = skDef(h, 1), l1 = h.sk[1]; if (l1 && h.cds[1] <= 0 && h.mp >= skillCost(s1, l1)) { castSkill(h, 1, e.x, e.y); return; }
   const s0 = skDef(h, 0), l0 = h.sk[0]; if (l0 && h.cds[0] <= 0 && !h.camo && h.mp >= skillCost(s0, l0)) castSkill(h, 0, h.x, h.y);
 }
+/* Vance at anchor (Siege Barrage). He stays where he is and shells what his shells reach: the hero worst off, else a wall of theirs
+   that the wave is at, else the nearest of their minions. His other skills are his to cast as ever (aiCombat). He lifts the braces
+   when somebody is at his elbow, when he is hurt and under fire, or when there has been nothing to shell for a moment. */
+function aiSiege(h, dt) {
+  const a = h.ai, T = h.team; a.think -= dt;
+  if (a.think <= 0) {
+    a.think = a.P.think * (0.75 + rnd() * 0.5); aiLevel(h); a.tgt = null; a.kite = null; a.goal = null; a.plan = 'Shelling';
+    const foes = aiFoes(h, 1100), hpF = h.hp / h.maxHp, near = foes.find(e => e._d - e.r < (e.melee ? 300 : 190));
+    if ((near && (near.melee || hpF < 0.7)) || (hpF < a.retreatAt + 0.1 && G.t - h.lastDmgT < 2) || (hpF < 0.6 && turretThreat(T, h.x, h.y, 0, h))) { siegeEnd(h); a.think = 0; return; }
+    let t = null, bs = 1e9;
+    for (const e of foes) { const d = e._d - e.r; if (d > h.range - 4 || !canTarget(h, e)) continue; const s = e.hp / e.maxHp * 500 + d * 0.3; if (s < bs) { bs = s; t = e; } }
+    if (!t) for (const st of G.turrets) { if (st.team === T || st.dead || st.locked) continue; const d = hyp(st.x - h.x, st.y - h.y) - st.r; if (d <= h.range - 4 && d < bs && minionsNear(T, st.x, st.y, st.range) >= 1) { bs = d; t = st; } }
+    if (!t) { const c = G.crystals[1 - T]; if (!c.dead && !c.locked && hyp(c.x - h.x, c.y - h.y) - c.r <= h.range - 4 && minionsNear(T, c.x, c.y, c.range) >= 1) t = c; }
+    if (!t) for (const u of G.units) { if (u.kind !== 'minion' || u.team === T || u.dead || !u.vis[T]) continue; const d = hyp(u.x - h.x, u.y - h.y) - u.r; if (d <= h.range - 4 && d < bs) { bs = d; t = u; } }
+    if (t) { a.tgt = t; a.sgT = G.t; if (t.kind === 'hero') aiCombat(h, t, foes); if (!h.siege) { a.think = 0; return; } }
+    else if (G.t - (a.sgT || 0) > 1.2 && G.t >= h.siege.set + 0.8) { siegeEnd(h); a.think = 0; return; }
+  }
+  const t = a.tgt; if (t && canTarget(h, t) && hyp(t.x - h.x, t.y - h.y) - t.r <= reachTo(h, t) + (h.windT > 0 ? 70 : 0)) h.atkTarget = t;
+}
+function aiAnchor(h, st, tanking) {       // a wall of theirs with the wave at it and nobody of theirs about: the braces go in as soon as his shells would reach it
+  const s = skDef(h, 2), lv = h.sk[2]; if (!lv || h.siege || h.cds[2] > 0 || h.castLock > 0 || h.mp < skillCost(s, lv) || tanking < 2 || rnd() > h.ai.P.skill) return;
+  const d = hyp(st.x - h.x, st.y - h.y) - st.r; if (d > h.range + sgRange(lv) - 30 || st.hp + (st.plate || 0) < sgDmg(h, lv) * 2) return;
+  if (aiFoes(h, 900).length || turretThreat(h.team, h.x, h.y, 40, h)) return;
+  castSkill(h, 2, h.x, h.y);
+}
 /* ---------------- what the bots have learnt since (KIT_V 34) ----------------
    smart(h, bit): does this bot do the thing `bit` stands for? In a match of kit 34 or later, unless a test has told its side to
    play as before (G.dull) or left that thing out (G.aiOff). The bits: 1 it looks for a hero it has lost sight of; 2 and sends a
@@ -421,6 +446,7 @@ function aiTick(h, dt) {
   const a = h.ai; h.mvx = h.mvy = 0; h.atkTarget = null; h.chase = false;
   if (h.med && h.hp < h.maxHp * 0.94 && !aiRise(h)) return;       // Odile on her knees: there she stays until she is nearly whole or its time is up (a step would end it), unless it is time to be up and away
   if (h.snipe) { aiSnipe(h); return; }
+  if (h.siege) { aiSiege(h, dt); return; }
   a.think -= dt;
   if (a.think <= 0) { a.think = a.P.think * (0.75 + rnd() * 0.5); aiDecide(h); if (h.dead) return; if (h.med) return; }       // (she has just knelt: no step)
   if (h.recallT > 0 || h.dash || h.leap) return;
@@ -646,7 +672,7 @@ function aiLane(h, hpF, mpF, call) {
   if (call && call.type === 'defend') { const m = call.unit; if (!m.dead && hyp(m.x - h.x, m.y - h.y) < 820 && hyp(m.x - call.x, m.y - call.y) < 1000) { a.tgt = m; aiPve(h, m); return; } }
   if (st && !st.locked && cap > 1e8 && tanking >= 1 && hyp(st.x - h.x, st.y - h.y) < 1500 && (tanking >= 2 || hpF > 0.5 || st.hp < st.maxHp * 0.25)) {
     // clear minions only if they are on top of us; otherwise hit the structure
-    a.tgt = st; return;
+    a.tgt = st; if (h.def.cannon) aiAnchor(h, st, tanking); return;
   }
   let best = null, bs = 1e9;
   for (const u of G.units) {
@@ -728,6 +754,13 @@ function aiRecast(h, t, foes, only) {
     } else if (A.t === 'heave') {       // whatever the charge swept along is in front of him now: up it goes (at a hero if there is one, at anything as the chance runs out)
       let best = null, bd = 1e9; for (const e of enemiesIn(h.team, h.x, h.y, A.r)) { const d = hyp(e.x - h.x, e.y - h.y) - (e.kind === 'hero' ? 400 : 0) - (e === t ? 200 : 0); if (d < bd) { bd = d; best = e; } }
       if (best && (best.kind === 'hero' || re.until - G.t < 1.2) && castSkill(h, i, best.x, best.y)) return true;
+    } else if (A.t === 'vent') {       // (Vance: the blast at whoever is at his elbow, which throws him clear of them; or at somebody in front of him whom it will finish. Not if it throws him into the fire of one of their turrets)
+      let e = null; for (const q of foes) if (q._d - q.r < (q.melee ? 250 : 160) && h.hp / h.maxHp < 0.9) { e = q; break; }
+      if (!e && t && t.kind === 'hero' && hyp(t.x - h.x, t.y - h.y) - t.r < RV_R * 0.8 && t.hp + shieldOf(t) < rvDmg(h, h.sk[i]) * 0.8) e = t;
+      if (!e) continue;
+      const d = hyp(e.x - h.x, e.y - h.y) || 1, hop = prFull(h) ? RV_HOP2 : RV_HOP;
+      if (h.rootT <= 0 && turretThreat(h.team, h.x - (e.x - h.x) / d * hop, h.y - (e.y - h.y) / d * hop, 40, h) && !turretThreat(h.team, h.x, h.y, 40, h)) continue;
+      if (castSkill(h, i, e.x, e.y)) return true;
     } else if (A.t === 'gap2' && t && t.kind === 'hero') {
       const d = hyp(t.x - h.x, t.y - h.y);
       if (d > h.range + 110 && d <= s.range + h.range && t.hp / t.maxHp < 0.45 && hpF > 0.35 && h.rootT <= 0 && !turretThreat(h.team, t.x, t.y, 40, h) && castSkill(h, i, t.x, t.y)) return true;
@@ -745,7 +778,7 @@ function aiCombat(h, t, foes) {
     if (A.ok && !A.ok(h, t)) continue;       // (ok: a skill with a say of its own in whether it is worth casting: Senka's needles)
     if (A.ult && !(tF < 0.8 || foes.length >= 2 || hpF < 0.5)) continue;
     switch (A.t) {
-      case 'line': if (d <= (A.r || s.range) * (A.far ? 0.72 : 0.9)) { c = aiAim(h, t, A.speed, 0); if (A.far && (!shotClear(h, c) || (d > 640 && t.moving && !(t.stunT > 0 || t.rootT > 0 || t.ms < t.msBase * 0.7)))) c = null; } break;       // a very long shot is only worth it at something standing still or slowed
+      case 'line': if (d <= (A.r || (s.reach ? s.reach(h) : s.range)) * (A.far ? 0.72 : 0.9)) { c = aiAim(h, t, A.speed, 0); if (A.far && (!shotClear(h, c) || (d > 640 && t.moving && !(t.stunT > 0 || t.rootT > 0 || t.ms < t.msBase * 0.7)))) c = null; } break;       // a very long shot is only worth it at something standing still or slowed
       case 'point': if (d <= s.range + A.r * 0.4) c = aiAim(h, t, 0, A.delay * 0.6); break;
       case 'near': if (d <= A.r + t.r * 0.5 && !(A.step && h.rootT <= 0 && stepsIntoFire(h, t.x, t.y, A.step)) && !(A.peel && !((t.melee && d < 300) || d < 220 || hpF < 0.5 || t.hp < A.peel(h, lv) * 0.7))) c = { x: t.x, y: t.y }; break;       // (peel: a skill kept for whoever is on top of her, for when she is hurt, or for a kill)
       case 'self': if (d <= A.r * 0.85) c = { x: h.x, y: h.y }; break;
@@ -765,6 +798,9 @@ function aiCombat(h, t, foes) {
       case 'camo': if (!h.camo && !lethalReady(h) && d <= h.range + 240) c = { x: h.x, y: h.y }; break;       // under the cloak for the next Long Shot, whenever one is not ready
       case 'snipe': if (t.kind === 'hero' && d > (t.melee ? 450 : 330) && d <= s.range * 0.8 && (tF < 0.6 || t.stunT > 0.3 || t.rootT > 0.3) && !foes.some(e => e !== t && e._d < 420)
         && (d - t.r > h.range + 40 || 4 * snipeDmg(h, lv, t) > 2.2 * h.ad * h.asp * (1 + h.crit * (h.critDmg - 1)))) c = { x: t.x, y: t.y }; break;       // four rounds for somebody hurt or held, from where nobody is on top of her; and only at somebody her gun cannot reach anyway, or while they come to more than the shots she would fire in their place
+      case 'siege':       // (Vance: the braces go in for somebody his shells would reach from where he stands: not with one of theirs at his elbow, not hurt, and not in the fire of one of their turrets)
+        if (!h.siege && t.kind === 'hero' && d - t.r > 300 && d - t.r <= h.range + sgRange(lv) - 70 && hpF > 0.45 && !foes.some(e => e._d < (e.melee ? 430 : 300)) && !turretThreat(h.team, h.x, h.y, 40, h)) c = { x: h.x, y: h.y };
+        break;
       case 'shield': if (d <= A.r || (hpF < 0.6 && d < 650)) c = { x: h.x, y: h.y }; break;
       case 'allyAoE':       // (rally: a shield for the whole side, raised as the fight is joined: a friend within its reach, two of theirs at hand, and somebody already hurt)
         if (A.rally && d <= 620 && foes.length >= 2) { let fr = 0, hurt = hpF < 0.8; for (const p of G.heroes) if (p !== h && p.team === h.team && !p.dead && hyp(p.x - h.x, p.y - h.y) <= A.r) { fr++; if (p.hp / p.maxHp < 0.8) hurt = true; } if (fr >= 1 && hurt) c = { x: h.x, y: h.y }; }
@@ -894,7 +930,7 @@ function aiPoke(h, t, foes) {
   for (const i of [0, 1]) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, t))) continue;
     if (A.t === 'line' && s.range >= 700 && d <= s.range * (A.far ? 0.72 : 0.9)) { const c = aiAim(h, t, A.speed, 0); if (A.far && !shotClear(h, c)) continue; if (castSkill(h, i, c.x, c.y)) return; }
-    if (A.t === 'point' && s.range >= 600 && d <= s.range + A.r * 0.3) { const c = aiAim(h, t, 0, A.delay * 0.6); if (castSkill(h, i, c.x, c.y)) return; }
+    if (A.t === 'point' && !A.keep && s.range >= 600 && d <= s.range + A.r * 0.3) { const c = aiAim(h, t, 0, A.delay * 0.6); if (castSkill(h, i, c.x, c.y)) return; }
   }
 }
 function aiSupport(h) {
@@ -950,6 +986,11 @@ function aiEscape(h, foe) {
   let ax = home.x - h.x, ay = home.y - h.y; const l = hyp(ax, ay) || 1; ax /= l; ay /= l;
   if (h.ai.path && h.ai.path[h.ai.pi]) { const p = h.ai.path[h.ai.pi], pl = hyp(p.x - h.x, p.y - h.y); if (pl > 30) { ax = (p.x - h.x) / pl; ay = (p.y - h.y) / pl; } }
   { const re = recastOf(h, 0); if (re && re.cr && h.rootT <= 0) { const q = craneFar(re.cr); if (q && (q.x - h.x) * ax + (q.y - h.y) * ay > 220 && !turretThreat(h.team, q.x, q.y, 40, h) && castSkill(h, 0, q.x, q.y)) return; } }       // (Hana: cranes thrown the way she is going take her there)
+  if (h.def.cannon && h.rootT <= 0 && h.sk[1] > 0 && foe) {       // (Vance: the vent at whoever is after him throws him the other way; with none ready the canister comes first, at the pursuer's feet, and the vent is his a moment later)
+    const fd = hyp(foe.x - h.x, foe.y - h.y);
+    if (recastOf(h, 1)) { if (fd < RV_R + 200 && castSkill(h, 1, h.x - ax * 200, h.y - ay * 200)) return; }
+    else if (!h.re[1] && fd < 480 && h.cds[1] <= 0 && h.mp >= skillCost(skDef(h, 1), h.sk[1]) && castSkill(h, 1, foe.x, foe.y)) return;
+  }
   const u = skDef(h, 2);       // an ultimate that is a leap gets a hero out as well as in
   if (u.ai.esc2 && h.rootT <= 0 && h.sk[2] > 0 && h.hp / h.maxHp < 0.4 && (recastOf(h, 2) || (h.cds[2] <= 0 && h.mp >= skillCost(u, h.sk[2]))) && castSkill(h, 2, h.x + ax * u.range, h.y + ay * u.range)) return;
   if (h.rootT <= 0) for (const i of h.def.lethal ? [1, 0] : [0, 1]) {       // (Sorrel: the charge first, then the cape; the other way about the charge would only bring her out from under it)
