@@ -42,7 +42,9 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--gold);
 #mmWrap { position: absolute; z-index: 1; left: var(--gl); top: 8px; width: var(--mm); aspect-ratio: 1; border: 2px solid var(--brass); background: #0e1f20; box-shadow: 0 0 0 1px #000, 0 6px 18px rgba(0,0,0,.5); touch-action: none; }
 #mm { width: 100%; height: 100%; display: block; }
 #topC { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; align-items: flex-start; gap: 12px; pointer-events: none; }
-#score { display: flex; align-items: stretch; gap: 2px; font-family: var(--f-display); }
+#score { position: relative; display: flex; align-items: stretch; gap: 2px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-family: var(--f-display); cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+#score::after { content: ""; position: absolute; left: 50%; top: 100%; width: 30px; height: 11px; transform: translateX(-50%); background: rgba(9,20,25,.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 11'%3E%3Cpath d='M10 2.6h10M10 5.5h10M10 8.4h10' stroke='%23c9a45a' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center / 30px 11px no-repeat; clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%); }       /* the scoreboard's mark, on a tab under the clock: the score is its button */
+#score:hover #clock { color: #fff; } #score:hover::after { background-color: rgba(30,40,36,.95); } #score:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; } #app.rp #score { pointer-events: none; } #app.rp #score::after { display: none; }
 .tm { display: flex; gap: 5px; padding-top: 1px; }
 .tp { position: relative; width: 32px; height: 32px; }
 .tp img { display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ally); background: #0b1418; }
@@ -52,8 +54,10 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--gold);
 #tmE .tp i::after { background: var(--enemy); }
 .tp.dead img { filter: grayscale(1) brightness(.45); }
 .tp span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 18px/1 var(--f-display); color: #fff; text-shadow: 0 1px 3px #000; }
-#app.w940 .tm, #app.port .tm, #app.tA .tm { display: none; }
-/* the top row fits itself by measuring (fitTop): tB small tiles, tA no team portraits, tD no K/D/A plate */
+#app.tA .tm { display: none; }
+/* the top row fits itself by measuring (fitTop): tB small tiles, tC smaller team portraits, tE the smallest, tA none, tD no K/D/A plate */
+#app.tC .tp { width: 26px; height: 26px; } #app.tC .tm { gap: 4px; } #app.tC .tp span { font-size: 15px; }
+#app.tE .tp { width: 20px; height: 20px; } #app.tE .tm { gap: 3px; padding-top: 0; } #app.tE #topC { gap: 7px; } #app.tE .tp img { border-width: 1.5px; } #app.tE .tp span { font-size: 12px; } #app.tE .tp i { left: 2px; right: 2px; bottom: -4px; height: 2px; }
 #app.tB #score .sc { min-width: 30px; padding: 2px 9px 0; font-size: 26px; } #app.tB #clock { font-size: 19px; padding: 2px 7px 0; }
 #app.tB #kda { font-size: 18px; padding: 0 7px; letter-spacing: .02em; } #app.tD #kda { display: none; }
 #score .sc { min-width: 54px; padding: 2px 12px 0; font-size: 30px; line-height: 34px; font-weight: 600; text-align: center; background: rgba(9,20,25,.85); }
@@ -312,7 +316,8 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .bwgo .btn { flex: 1 1 150px; min-height: 46px; } .bwgo .btn svg { width: 20px; height: 20px; margin: -3px 6px 0 0; vertical-align: middle; } .bwgo .btn:disabled { opacity: .5; }
 .mpbw { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; } .mpbw .chip:disabled { opacity: .5; }
 .mmore .meta + .btn { margin-top: 12px; }
-#app.h460 .bwc { padding: 7px 4px 6px; gap: 3px; } #app.h460 .bwc img { width: 58px; } #app.h460 .bwc b { font-size: 19px; } #app.h460 .bwgo .btn { min-height: 38px; } #app.h460 .mmore { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; } #app.h460 .mmore .meta + .btn { margin-top: 0; }
+#app.h460 .bwc { padding: 7px 4px 6px; gap: 3px; } #app.h460 .bwc img { width: 58px; } #app.h460 .bwc b { font-size: 19px; } #app.h460 .bwgo .btn { min-height: 38px; } #app.h460 .mmore { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; } #app.h460 .mmore .meta + .btn { margin-top: 0; } #app.h460 .mmore #btnOnline { grid-column: 1 / -1; }
+#app.h680:not(.h460) .mmore .meta { display: none; } #app.h340 .mload dl { display: none; }       /* (a short frame: the lobby's side keeps to the screen) */
 #quick.wait { animation: none; background: rgba(9,20,25,.88); color: var(--text); box-shadow: inset 0 0 0 1px var(--brass); } #quick.wait .ii { opacity: .8; } #quick.wait small { color: var(--gold); opacity: 1; }
 .itw.part > .it .ii { width: 34px; height: 34px; } .itw.part > .it { grid-template-columns: 34px minmax(0, 1fr) auto; } .itw.part > .it b { font-size: 17px; }
 .rc { display: grid; gap: 3px; padding: 0 8px 8px; }
@@ -429,6 +434,8 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .tbl tr.e .who img { border-color: var(--enemy); } .tbl tr.me td { background: rgba(95,224,138,.09); } .tbl tr.me .who img { border-color: var(--self); }
 .tbl .sep td { border: 0; padding: 10px 8px 2px; font: 600 18px var(--f-display); letter-spacing: .08em; text-transform: uppercase; text-align: left; }
 .tbl .mini { display: inline-flex; gap: 2px; vertical-align: middle; } .tbl .mini .ii { width: 20px; height: 20px; }
+.tbl :is(th, td).sp { text-align: left; } .tbl .spl { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; } .tbl .spl .ii { width: 22px; height: 22px; } .tbl .spl .nm { font-size: 13px; }       /* each hero's battle spell, and how long until it is ready */
+.tbl .spl.cd .ii { opacity: .42; filter: grayscale(.6); } .tbl .spl b { min-width: 3ch; font-size: 12.5px; font-weight: 700; color: var(--mute); } #app.w720 .tbl .spl .nm { display: none; }
 .tag { font: 700 10px var(--f-ui); letter-spacing: .1em; padding: 1px 5px; background: var(--gold); color: #1c1403; margin-left: 6px; }
 #end h2 { font-size: clamp(54px, 11vmin, 96px); font-weight: 700; line-height: .85; }
 #end .win { color: var(--gold); text-shadow: 0 0 40px rgba(242,193,78,.5); } #end .lose { color: var(--enemy); }
@@ -585,10 +592,9 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .mtab:focus-visible { outline-offset: -3px; }
 .mme { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; color: var(--mute); font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; } .mme b { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .mwrap { flex: 1 0 auto; width: 100%; max-width: 1340px; margin: 0 auto; display: grid; gap: 16px 22px; align-items: start; grid-template-columns: minmax(190px, .85fr) minmax(0, 2fr) minmax(190px, .85fr); grid-template-areas: "news stage side"; }
-#menu[data-view="heroes"] .mwrap { grid-template-columns: minmax(230px, 1fr) minmax(0, 1.35fr) minmax(310px, 1.45fr); grid-template-areas: "info stage pick"; }
 #app #menu[data-view="help"] .mwrap { max-width: 980px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "how"; }
 .mnews { grid-area: news; } .mstage { grid-area: stage; } .mside { grid-area: side; } .minfo { grid-area: info; } .mpick { grid-area: pick; } #how { grid-area: how; }
-#menu[data-view="play"] :is(.minfo, .mpick, #btnLock), #menu[data-view="heroes"] :is(.mnews, .mside, .mname, .mgo), #menu[data-view="help"] :is(.mnews, .mside, .mstage, .minfo, .mpick) { display: none; }
+#menu[data-view="play"] :is(.minfo, .mpick), #menu[data-view="heroes"] :is(.mnews, .mside), #menu[data-view="help"] :is(.mnews, .mside, .mstage, .minfo, .mpick) { display: none; }
 .mpan { background: rgba(12,24,29,.9); border: 1px solid rgba(201,164,90,.38); clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); padding: 13px 16px 16px; min-width: 0; }
 .mpan h2 { margin: 0 0 10px; padding-bottom: 5px; font: 600 25px/1 var(--f-display); letter-spacing: .07em; text-transform: uppercase; color: var(--gold); border-bottom: 1px solid rgba(201,164,90,.28); }
 /* what is new: the latest first and largest, each with the hero it is about where there is one */
@@ -603,51 +609,28 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
    (--stage, which the page takes from the picture itself); the same colour lies behind it as a pool that fades out all round, so that
    the picture has no edge to see: the hero stands in its own light. */
 .mstage { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-#menu[data-view="heroes"] .mstage { position: sticky; top: 74px; }
 .mname { position: relative; z-index: 1; text-align: center; margin-bottom: calc(var(--vh) * -4.5); pointer-events: none; }
 .mname h2 { margin: 0; font: 700 clamp(54px, calc(var(--vh) * 12), 108px)/.8 var(--f-display); letter-spacing: .07em; text-transform: uppercase; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 38px rgba(242,193,78,.28); }
 .mname p { margin: 4px 0 0; font-weight: 600; font-size: 14px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
 .mped { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-width: 0; }
 .mped::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; height: 190%; aspect-ratio: 1; max-width: 100%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, var(--stage, #0d1a20) 74%, transparent 100%); pointer-events: none; }
-.mstage > :is(.skinrow, .mgo, #btnLock), .mnews, .mside, .minfo, .mpick { position: relative; z-index: 1; }
+.mstage > :is(.skinrow, .mgo), .mnews, .mside { position: relative; z-index: 1; }
 #show { display: block; flex: none; width: min(calc(100% - 110px), clamp(170px, calc(var(--vh) * 53), 540px)); height: auto; aspect-ratio: 1;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 92%, transparent); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 92%, transparent); mask-composite: intersect; }
 .marr { flex: none; position: relative; width: 48px; height: 76px; } .marr::before { content: ""; position: absolute; inset: 14px 12px; background: var(--brass); clip-path: polygon(100% 0, 100% 100%, 0 50%); opacity: .75; } .marr.nx::before { clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .marr:hover::before { background: var(--gold); opacity: 1; }
 /* the hero on the pedestal turns under a drag: the hint under its feet goes once a hero has been turned (and shows, in gold, while the
-   pedestal has the keys). The showcase opens from a plate on the front of the pedestal */
+   pedestal has the keys). A tap on it opens the Heroes view, where a hero is chosen */
 #show { cursor: grab; touch-action: pan-y; } #show.grab { cursor: grabbing; } #show:focus-visible { outline: none; } #app.land #show { touch-action: none; }
 .mturn { position: absolute; z-index: 1; left: 50%; bottom: calc(var(--vh) * 1.6 + 44px); transform: translateX(-50%); margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; letter-spacing: .03em; color: var(--text); text-shadow: 0 1px 3px #000; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .4s; }
 .mturn svg { width: 20px; height: 20px; color: var(--brass); } .mturn.on { opacity: .85; } .mped:has(#show:focus-visible) .mturn { opacity: 1; color: var(--gold); }
-.mbig { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); bottom: calc(var(--vh) * 1.2); display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 12px 0 10px; font: 600 19px/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); background: rgba(9,20,25,.72); border: 1px solid rgba(201,164,90,.5); clip-path: var(--cut); }
-.mbig svg { width: 18px; height: 18px; margin-top: -3px; } .mbig:hover, .mbig:focus-visible { color: var(--gold); border-color: var(--gold); }
-#app.h460 .mbig { min-height: 32px; padding: 2px 8px 0; font-size: 16px; } #app.h460 .mturn { bottom: 38px; font-size: 12px; }
-/* the showcase: the hero alone on the screen. What rides over the picture keeps to the edges: who it is in one top corner, the way
-   back in the other, the looks and the moves along the bottom; the rest is the hero's, and a drag anywhere on it moves the camera */
-#app.scase #menu, #app.scase #ov { visibility: hidden; }
 /* in a match, played or watched: the button beside the portrait on the plate at the bottom takes the camera down beside the hero */
 #stShow { position: relative; flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: rgba(9,20,25,.9); border: 1.5px solid rgba(201,164,90,.6); color: var(--gold); pointer-events: auto; cursor: pointer; }
 #stShow::after { content: ""; position: absolute; inset: -6px; } #stShow svg { width: 20px; height: 20px; } #stShow:hover { border-color: var(--gold); }
 #stShow[aria-pressed="true"] { background: var(--gold); border-color: #fff3c4; color: #1c1403; box-shadow: 0 0 10px rgba(242,193,78,.6); }
-#scase { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; animation: scIn .4s ease-out; } @keyframes scIn { from { opacity: 0; } }
-#scGrab { position: absolute; inset: 0; pointer-events: auto; touch-action: none; cursor: grab; } #scGrab.grab { cursor: grabbing; }
-.sctop, .scbar { position: relative; display: flex; gap: 12px; padding-left: var(--gl); padding-right: var(--gr); } .sctop > *, .scbar > *, #scase .marr { pointer-events: auto; } .sctop > .scwho { pointer-events: none; }
-.sctop { align-items: flex-start; justify-content: space-between; padding-block: max(14px, env(safe-area-inset-top, 0px)) 40px; background: linear-gradient(180deg, rgba(4,10,13,.72), rgba(4,10,13,0)); }
-.scwho { min-width: 0; } .scwho h2 { margin: 0; font: 700 clamp(46px, calc(var(--vh) * 10.5), 96px)/.8 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 30px rgba(242,193,78,.25); }
-.scwho p { margin: 6px 0 0; font-weight: 600; font-size: 14px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
-.scwho .scskin { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 15px; letter-spacing: .02em; text-transform: none; color: var(--text); }
-.scskin em { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 2px 6px; color: #1a1005; background: linear-gradient(180deg, #ffe08a, #e09a2a); }
-#scBack svg { width: 18px; height: 18px; margin-top: -3px; }
-.scbar { flex-direction: column; align-items: center; gap: 8px; padding-block: 44px max(14px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(4,10,13,.8), rgba(4,10,13,0)); }
-.scrow { flex-wrap: nowrap; max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; } .scrow::-webkit-scrollbar { display: none; } .scrow > :first-child { margin-left: auto; } .scrow > :last-child { margin-right: auto; }
-.scrow2 { display: flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; } .scbar .chip { white-space: nowrap; flex: none; }
-#scMoves .chip.mv { padding-left: 6px; } #scMoves .chip.mv .ii { display: grid; place-items: center; width: 26px; height: 26px; color: var(--c); background: rgba(0,0,0,.3); } #scMoves .chip.mv .ii svg { width: 17px; height: 17px; }
-#scase .marr { position: absolute; top: 50%; margin-top: -38px; } #scPrev { left: var(--gl); } #scNext { right: var(--gr); }
-.schint { position: absolute; left: 50%; bottom: calc(100% - 34px); transform: translateX(-50%); margin: 0; padding: 7px 14px 5px; font-weight: 600; font-size: 14px; color: var(--text); background: rgba(9,20,25,.62); clip-path: var(--cut); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .5s; }
-.schint.on { opacity: 1; } #app.ts .schint .nt, #app:not(.ts) .schint .tt { display: none; }
-#app.h460 .scwho h2 { font-size: 44px; } #app.h460 .scwho .scskin { margin-top: 6px; } #app.h460 .sctop { padding-bottom: 20px; } #app.h460 .scbar { flex-direction: row; justify-content: center; gap: 10px; padding-top: 26px; } #app.h460 .scbar .chip { min-height: 36px; font-size: 13px; }
-#app.h460 #scSkins { flex: none; } #app.h460 #scSkins .chip { font-size: 0; gap: 0; padding: 4px; } #app.h460 #scSkins .chip em { display: none; } #app.h460 .scrow2 { flex: 0 1 auto; }
+.stz { position: relative; flex: none; width: 34px; height: 34px; display: grid; place-items: center; margin: 0 -3px; border-radius: 50%; background: rgba(9,20,25,.9); border: 1.5px solid rgba(201,164,90,.6); color: var(--gold); pointer-events: auto; cursor: pointer; }       /* the showcase camera's zoom, either side of its button while it is on */
+.stz::after { content: ""; position: absolute; inset: -5px; } .stz svg { width: 18px; height: 18px; } .stz:hover { border-color: var(--gold); } .stz:active { background: #2a2615; }
 .mstage .skinrow { display: flex; align-items: center; justify-content: center; margin-top: 4px; } .mstage .skinrow .eyebrow { display: none; } .mstage .skinrow .chips { justify-content: center; }
 .mgo { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; width: 100%; margin-top: 14px; container-type: inline-size; }       /* (the row under it takes its sizes from the width there is: cqi) */
 .mdiff { display: flex; align-items: center; gap: 10px; } .mdiff > span { color: var(--mute); font-weight: 600; font-size: 14px; } .mdiff .chips { gap: 0; }
@@ -666,7 +649,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .mload dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; margin: 12px 0; font-size: 14px; } .mload dt { color: var(--mute); } .mload dd { margin: 0; font-weight: 600; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mload .btn, .mmore .btn { width: 100%; min-height: 42px; font-size: 22px; } .mmore .meta { margin: 8px 0 0; }
 /* choosing: what the hero is and does on the left (it scrolls by itself, so that the pedestal stays in sight); the roster on the right */
-.minfo { min-width: 0; } .minfo .detail { max-height: calc(var(--vh) * 100 - 96px); overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; clip-path: none; border-color: rgba(201,164,90,.38); }
+.minfo, .mpick { min-width: 0; }
 .mpick { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-content: start; }
 .mpickh { display: flex; align-items: center; gap: 12px; padding-bottom: 5px; border-bottom: 1px solid rgba(201,164,90,.28); } .mpickh h2 { flex: 1 1 auto; margin: 0; padding: 0; border: 0; white-space: nowrap; }
 #hcFind { flex: 0 1 150px; min-width: 0; min-height: 34px; padding: 4px 10px; background: #0a171c; border: 1px solid var(--line); color: var(--text); font: 500 14px var(--f-ui); -webkit-user-select: text; user-select: text; border-radius: 0; -webkit-appearance: none; appearance: none; }
@@ -681,17 +664,15 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 #app.w940 .roster { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; } #app.w940 .hc b { font-size: 15px; padding: 4px 5px 0; } #app.w940 .hc small { font-size: 9px; padding: 0 5px 5px; letter-spacing: .02em; }
 #app.w940 .mtab { padding: 7px 14px 0; font-size: 22px; } #app.w940 .brand h1 { font-size: 28px; }
 /* narrow and tall: one column, in the order one reads it */
-#app.w820 .mwrap, #app.w820 #menu[data-view="heroes"] .mwrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "side" "news"; } #app.w820 #menu[data-view="heroes"] .mwrap { grid-template-areas: "stage" "pick" "info"; }
-#app.w820 #menu[data-view="heroes"] .mstage { position: static; } #app.w820 .minfo .detail { max-height: none; } #app.w820 .dhead h3 { font-size: 36px; }
+#app.w820 .mwrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "side" "news"; }
+
 #app.w820 .mtop { grid-template-columns: auto minmax(0, 1fr); } #app.w820 .mme { display: none; } #app.w820 .mtabs { justify-content: flex-end; } #app.w820 .mtab { padding: 6px 10px 0; font-size: 20px; }
 #app.w720 .mtab .lg { display: none; } #app.w720 .mtab .sm { display: inline; } #app.w720 .brand h1 { font-size: 24px; }
 /* short: a phone on its side. The lobby is the pedestal with the way in under it, beside the pick; the news comes after */
 #app.h460 .mtop { min-height: 40px; margin-bottom: 8px; gap: 10px; } #app.h460 .brand h1 { font-size: 24px; padding-top: 3px; } #app.h460 .mtab { padding: 5px 12px 0; font-size: 18px; } #app.h460 .mtab .lg { display: none; } #app.h460 .mtab .sm { display: inline; }
 #app.h460 #menu { padding-bottom: 12px; }
 #app.h460 .mwrap, #app.h460.w820 .mwrap { gap: 10px 14px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: "stage side" "news news"; }
-#app.h460 #menu[data-view="heroes"] .mwrap, #app.h460.w820 #menu[data-view="heroes"] .mwrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-areas: "stage pick" "info pick"; }
 #app.h460 #menu[data-view="help"] .mwrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "how"; }
-#app.h460 #menu[data-view="heroes"] .mstage { position: static; } #app.h460 .minfo .detail { max-height: none; }
 #app.h460 .mname { margin-bottom: -10px; } #app.h460 .mname h2 { font-size: 42px; } #app.h460 .mname p { margin-top: 2px; font-size: 10.5px; letter-spacing: .18em; }
 #app.h460 #show { width: min(calc(100% - 76px), clamp(118px, calc(var(--vh) * 46), 240px)); } #app.h460 .marr { width: 36px; height: 60px; } #app.h460 .marr::before { inset: 12px 9px; }
 #app.h460 #menu[data-view="play"] .skinrow { display: none; } #app.h460 .mstage .skinrow .chip { min-height: 32px; padding: 3px 9px 3px 5px; font-size: 12.5px; } #app.h460 .mstage .skinrow .chip .sw { width: 20px; height: 20px; }
@@ -709,6 +690,86 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 #app.h460.w720 .brand h1 { font-size: 20px; } #app.h460.w720 .mtab { padding: 5px 9px 0; font-size: 17px; } #app.h460.w720 .startrow .btn.go { font-size: 21px; padding: 4px 14px 0; letter-spacing: .04em; } #app.h460.w720 .startrow .btn:not(.go) { flex-basis: 70px; font-size: 15px; } #app.h460.w720 #btnDuel { padding: 3px 14px 0 8px; } #app.h460.w720 #btnFriends { padding: 3px 8px 0 14px; } #app.h460.w720 .mname h2 { font-size: 36px; }
 #app.h460.w820 .dhead h3 { font-size: 28px; }
 #app.h460 #announce { top: 14%; } #app.h460 #stItems { grid-template-columns: repeat(6, 22px); } #app.h460 #stItems .slot { width: 22px; height: 22px; }
+/* Version 52: the Heroes view is the showcase. The glade (SCV, in the view) is drawn on the whole screen behind the menu with the hero
+   in it; over it, the roster at the left and what the hero does and takes into a match at the right (each a panel of its own that
+   scrolls by itself), who it is at the top of the middle and its looks over its moves at the foot; a drag on the glade itself
+   (#scGrab, behind all of it) turns the camera. Nothing of the page scrolls. On a short screen (a phone on its side) the right column
+   shows its skills or its lane and spell, one at a time (#hTabs); on a narrow tall one the glade is on top and the two panels under it. */
+#scGrab { display: none; position: absolute; inset: 0; z-index: 0; touch-action: none; cursor: grab; } #scGrab.grab { cursor: grabbing; } #app.hv #ov { visibility: hidden; }
+#menu[data-view="heroes"] { overflow: hidden; background: linear-gradient(90deg, rgba(3,8,11,.5), rgba(3,8,11,0) 28%, rgba(3,8,11,0) 68%, rgba(3,8,11,.5)); }
+#menu[data-view="heroes"] #scGrab { display: block; }
+#menu[data-view="heroes"] .mtop { background: linear-gradient(180deg, rgba(4,10,13,.94), rgba(4,10,13,.62)); margin-bottom: 10px; }
+#menu[data-view="heroes"] .mwrap { position: relative; z-index: 1; flex: 1 1 0; min-height: 0; max-width: none; align-items: stretch; pointer-events: none; gap: 12px 18px;
+  grid-template-columns: clamp(176px, calc(var(--vw) * 21), 272px) minmax(0, 1fr) clamp(248px, calc(var(--vw) * 27), 344px); grid-template-rows: minmax(0, 1fr); grid-template-areas: "pick scene info"; }
+#menu[data-view="heroes"] .mwrap > :not(.mscene), .mscene > .scbar > *, .mscene .roles { pointer-events: auto; }
+#menu[data-view="play"] .mscene, #menu[data-view="help"] .mscene, #menu[data-view="heroes"] .mstage { display: none; }
+.mscene { grid-area: scene; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: 0; pointer-events: none; }
+#menu .mpan.mpick, #menu .mpan.minfo { background: rgba(10,21,26,.84); }
+/* who the hero is, at the top of the glade */
+.mscene .dhead { display: block; padding: 2px 2px 0; text-shadow: 0 2px 10px rgba(0,0,0,.75); }
+.mscene .dhead h3 { font-size: clamp(40px, calc(var(--vh) * 9.6), 86px); line-height: .82; letter-spacing: .05em; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 26px rgba(0,0,0,.55); }
+.mscene .dhead p { color: var(--text); text-shadow: 0 1px 4px #000; } .mscene .dhead p.ttl { margin-top: 6px; color: var(--gold); letter-spacing: .2em; }
+.mscene .dhead p.does { max-width: 34ch; }
+/* its looks over its moves, at the foot of the glade: a look is a swatch, the one worn says its name */
+.scbar { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 0 2px; }
+.scrow { flex-wrap: nowrap; max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; } .scrow::-webkit-scrollbar { display: none; } .scrow > :first-child { margin-left: auto; } .scrow > :last-child { margin-right: auto; }
+.scrow2 { display: flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; } .scbar .chip { white-space: nowrap; flex: none; }
+#scSkins { gap: 6px; } #scSkins .chip { min-height: 42px; padding: 4px; gap: 0; } #scSkins .chip .sw { width: 32px; height: 32px; } #scSkins .chip .nm, #scSkins .chip em { display: none; }
+#scSkins .chip[aria-pressed="true"] { gap: 8px; padding-right: 12px; } #scSkins .chip[aria-pressed="true"] .nm { display: inline; } #scSkins .chip[aria-pressed="true"] em { display: inline-block; }
+#scMoves .chip { min-height: 40px; } #scMoves .chip.mv { padding: 4px; gap: 0; } #scMoves .chip.mv .nm { display: none; }
+#scMoves .chip.mv .ii { display: grid; place-items: center; width: 30px; height: 30px; color: var(--c); border-color: var(--c); background: rgba(0,0,0,.3); } #scMoves .chip.mv .ii svg { width: 19px; height: 19px; }
+#scSpin { min-height: 40px; gap: 6px; padding-left: 9px; } #scSpin svg { width: 18px; height: 18px; }
+.scbar.narrow #scSpin .nm, .scbar.narrow #scSkins .chip em { display: none; } .scbar.narrow #scSpin { padding: 4px 9px; } .scbar.narrow #scMoves .chip:not(.mv) { padding-left: 10px; padding-right: 10px; }       /* (a narrow glade: the turntable as its mark, the looks without their tag) */
+.schint { position: absolute; left: 50%; bottom: calc(100% - 32px); transform: translateX(-50%); margin: 0; padding: 7px 14px 5px; font-weight: 600; font-size: 14px; color: var(--text); background: rgba(9,20,25,.7); clip-path: var(--cut); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .5s; }
+.schint.on { opacity: 1; } #app.ts .schint .nt, #app:not(.ts) .schint .tt { display: none; }
+/* the roster, at the left: it scrolls by itself */
+#menu[data-view="heroes"] .mpick { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; padding-bottom: 10px; }
+#menu[data-view="heroes"] .mpickh { flex-direction: column; align-items: stretch; gap: 8px; } #menu[data-view="heroes"] .mpickh h2 { font-size: 22px; } #menu[data-view="heroes"] #hcFind { flex: none; width: 100%; }
+#menu[data-view="heroes"] .roster { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; padding: 0 2px 2px 0; scrollbar-width: thin; }
+#menu[data-view="heroes"] .hc b { font-size: 14.5px; padding: 4px 5px 0; } #menu[data-view="heroes"] .hc small { font-size: 8.5px; padding: 0 5px 5px; letter-spacing: .02em; }
+/* what the hero does and takes into a match, at the right: its skills (one read at a time), the lane, the battle spell, Lock in */
+#menu[data-view="heroes"] .minfo { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: hidden; padding-bottom: 12px; }
+.htabs { display: flex; flex: none; gap: 0; } .htabs .chip { flex: 1 1 0; justify-content: center; gap: 6px; min-height: 36px; padding: 2px 8px; font-size: 14px; } .htabs .chip + .chip { margin-left: -1px; } .htabs .chip .ii { width: 20px; height: 20px; border: 0; background: none; } .htabs .chip .ii svg { width: 100%; height: 100%; }
+.minfo .hsk { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; } .minfo .rates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; }       /* (two by two: the column is narrow on a small screen) */ .minfo :is(.hln, .hsp) { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; } .minfo :is(.hln, .hsp) > .eyebrow { margin: 2px 0 8px; }
+.minfo[data-tab="sk"] :is(.hln, .hsp), .minfo[data-tab="ln"] :is(.hsk, .hsp), .minfo[data-tab="sp"] :is(.hsk, .hln) { display: none; }
+.skrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: none; }
+.skb { display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 7px 2px 5px; background: var(--panel2); border: 1px solid var(--line); clip-path: var(--cut); }
+.skb .ii { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--c); color: var(--c); background: #0c181d; } .skb .ii svg { width: 62%; height: 62%; }
+.skb small { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); white-space: nowrap; }
+.skb:hover { border-color: rgba(201,164,90,.6); } .skb[aria-pressed="true"] { border-color: var(--gold); background: #24261b; } .skb[aria-pressed="true"] small { color: var(--gold); }
+.skcard { flex: 1 1 auto; min-height: 70px; overflow-y: auto; padding: 10px 12px 12px; background: rgba(6,14,18,.6); border: 1px solid var(--line); scrollbar-width: thin; }
+.skh { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; } .skh .ii { width: 36px; height: 36px; border-radius: 50%; color: var(--c); border-color: var(--c); }
+.skh b { display: block; font: 600 23px/1 var(--f-display); letter-spacing: .03em; color: #fff; } .skh small { display: block; margin-top: 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--brass); }
+.skh.alt { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.skm { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--mute); } .skm b { color: var(--text); font-weight: 700; }
+.skcard p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.42; color: #c9d6d6; }
+.minfo #spells .chip { padding: 3px 10px 3px 4px; gap: 6px; min-height: 36px; font-size: 13px; } .minfo #spells .chip .ii { width: 26px; height: 26px; }
+.lanedesc, .spelldesc { margin: 8px 0 0; min-height: 0; color: var(--mute); font-size: 12.5px; line-height: 1.35; } .spelldesc b { color: var(--text); } .spellnote { margin: 3px 0 0; color: var(--mute); font-size: 12px; }
+#menu[data-view="heroes"] #btnLock { flex: none; width: 100%; margin-top: 0; min-height: 54px; font-size: 32px; }
+/* a narrow tall screen: the glade on top, the roster and the rest under it */
+#app.w820:not(.h460) #menu[data-view="heroes"] .mwrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(280px, 1.1fr) minmax(0, 1fr); grid-template-areas: "scene scene" "pick info"; }
+#app.w820:not(.h460) .mscene .dhead h3 { font-size: 44px; }
+/* a short screen (a phone on its side): narrow columns, smaller type, the right column one half at a time */
+#app.h460 #menu[data-view="heroes"] .mtop { margin-bottom: 6px; }
+#app.h460 #menu[data-view="heroes"] .mwrap, #app.h460.w820 #menu[data-view="heroes"] .mwrap { gap: 6px 10px; grid-template-columns: clamp(114px, calc(var(--vw) * 19), 176px) minmax(0, 1fr) clamp(186px, calc(var(--vw) * 27), 252px); grid-template-rows: minmax(0, 1fr); grid-template-areas: "pick scene info"; }
+#app.h460 #menu[data-view="heroes"] .mpan { padding: 7px 8px 8px; }
+#app.h460 #menu[data-view="heroes"] .mpickh h2 { display: none; } #app.h460 #menu[data-view="heroes"] #hcFind { min-height: 28px; font-size: 13px; padding: 3px 8px; }
+#app.h460 #menu[data-view="heroes"] .mfil { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex: none; } #app.h460 #menu[data-view="heroes"] .mfil::-webkit-scrollbar { display: none; } #app.h460 #menu[data-view="heroes"] .mfil .chip { flex: none; min-height: 28px; padding: 2px 8px; font-size: 11.5px; }
+#app.h460 #menu[data-view="heroes"] .roster { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; } #app.h460 #menu[data-view="heroes"] .hc b { font-size: 11.5px; padding: 2px 3px 3px; letter-spacing: 0; } #app.h460 #menu[data-view="heroes"] .hc small { display: none; } #app.h460 #menu[data-view="heroes"] .hc .hl { width: 15px; height: 15px; padding: 2px; top: 2px; right: 2px; }
+#app.h460 .mscene .dhead h3 { font-size: 34px; } #app.h460 .mscene .dhead p { font-size: 10.5px; letter-spacing: .1em; } #app.h460 .mscene .dhead p.ttl { margin-top: 3px; letter-spacing: .16em; } #app.h460 .mscene .dhead p.does { display: none; }
+#app.h460 .scbar { gap: 5px; padding-top: 28px; } #app.h460 #scSkins .chip { min-height: 34px; padding: 3px; } #app.h460 #scSkins .chip .sw { width: 26px; height: 26px; } #app.h460 #scSkins .chip[aria-pressed="true"] { padding-right: 9px; font-size: 12.5px; gap: 6px; } #app.h460 #scSkins .chip em { padding: 1px 4px; font-size: 9px; }
+#app.h460 #scMoves .chip { min-height: 34px; padding: 2px 9px; font-size: 12.5px; } #app.h460 #scMoves .chip.mv { padding: 3px; } #app.h460 #scMoves .chip.mv .ii { width: 26px; height: 26px; } #app.h460 #scSpin { min-height: 34px; padding: 3px 7px; } #app.h460 #scSpin .nm { display: none; }
+#app.w720.h460 .scbar .chips, #app.w720.h460 .scrow2 { gap: 4px; } #app.w720.h460 #scMoves .chip:not(.mv) { padding: 2px 7px; font-size: 12px; } #app.w720.h460 #scSkins .chip[aria-pressed="true"] { font-size: 11.5px; padding-right: 8px; } #app.w720.h460 #scSkins .chip em { display: none; }       /* (a small phone: the looks and the moves keep to the width of the glade) */
+#app.h460 .schint { font-size: 12px; padding: 5px 10px 4px; bottom: calc(100% - 25px); }
+#app.h460 .htabs .chip { min-height: 30px; font-size: 12.5px; gap: 4px; padding: 2px 4px; } #app.h460 .htabs .chip .ii { width: 17px; height: 17px; }
+#app.h460 #menu[data-view="heroes"] .minfo { gap: 7px; padding-bottom: 8px; } #app.h460 .minfo .hsk { gap: 6px; } #app.h460 .minfo .rates { display: none; } #app.h460 .minfo :is(.hln, .hsp) > .eyebrow { margin: 0 0 5px; }
+#app.h460 .skrow { gap: 4px; } #app.h460 .skb { padding: 4px 1px 3px; gap: 2px; } #app.h460 .skb .ii { width: 34px; height: 34px; } #app.h460 .skb small { font-size: 9px; letter-spacing: .04em; }
+#app.h460 .skcard { padding: 7px 9px 9px; min-height: 40px; } #app.h460 .skh { grid-template-columns: 28px minmax(0, 1fr); gap: 7px; } #app.h460 .skh .ii { width: 28px; height: 28px; } #app.h460 .skh b { font-size: 18px; } #app.h460 .skh small { font-size: 9px; }
+#app.h460 .skm { font-size: 11px; gap: 2px 8px; margin-top: 5px; } #app.h460 .skcard p { font-size: 12px; line-height: 1.36; margin-top: 5px; }
+#app.h460 .minfo .lanes .chip { min-height: 30px; padding: 2px 7px 2px 3px; font-size: 11.5px; gap: 4px; } #app.h460 .minfo .lanes .chip .ii { width: 20px; height: 20px; } #app.h460 .minfo #spells .chip { min-height: 30px; padding: 2px 7px 2px 3px; font-size: 11.5px; gap: 4px; } #app.h460 .minfo #spells .chip .ii { width: 20px; height: 20px; }
+#app.h460 .lanedesc, #app.h460 .spelldesc { font-size: 11.5px; margin-top: 5px; } #app.h460 .spellnote { font-size: 11px; }
+.mturn { bottom: calc(var(--vh) * 1.6); opacity: .6; } #app.h460 .mturn { bottom: 2px; font-size: 12px; } #app.ts .mturn .nt, #app:not(.ts) .mturn .tt { display: none; }       /* (the hint under the pedestal's hero, always there now that it also says a tap opens the Heroes view: nothing stands under it) */
+#app.h460 #menu[data-view="heroes"] #btnLock { min-height: 40px; font-size: 24px; padding: 3px 18px 0; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%); }
 @media (prefers-reduced-motion: reduce) { #quick, .up, .rb.armed { animation: none; } #announce .big { animation: none; } }
 </style>
 
@@ -723,14 +784,13 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <div id="joyZone"></div>
     <div id="joy" class="idle"><i id="joyKnob"></i></div>
     <div id="mmWrap" title="Hold to look there"><canvas id="mm"></canvas></div>
-    <div id="topC"><div class="tm" id="tmA"></div><div id="score"><div class="sc ally" id="scA">0</div><div id="clock">00:00</div><div class="sc enemy" id="scE">0</div></div><div class="tm" id="tmE"></div></div>
+    <div id="topC"><div class="tm" id="tmA"></div><button id="score" aria-label="Scoreboard: kills, items and battle spells"><span class="sc ally" id="scA">0</span><span id="clock">00:00</span><span class="sc enemy" id="scE">0</span></button><div class="tm" id="tmE"></div></div>
     <div id="topR">
       <div id="netPing" class="plate" role="status" hidden></div>
       <div id="kda" class="plate" title="Kills / Deaths / Assists">0 / 0 / 0</div>
       <button id="btnPrac" class="plate" aria-label="Practice tools" hidden></button>
       <button id="btnAuto" class="plate wbtn" aria-pressed="true" aria-label="Director camera: follows the action by itself" hidden></button>
       <button id="btnSpeed" class="plate wbtn" aria-label="Match speed" hidden></button>
-      <button id="btnBoard" class="plate ibtn" aria-label="Scoreboard"></button>
       <button id="btnPause" class="plate ibtn" aria-label="Pause"></button>
     </div>
     <div id="econ">
@@ -756,7 +816,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <div id="chatLog" aria-live="polite" hidden></div>
     <div id="chatBox" class="plate" hidden></div>
     <div id="status" class="plate">
-      <button id="stShow" aria-pressed="false" aria-label="Showcase camera"></button>
+      <button id="stZout" class="stz" aria-label="Showcase camera: further off" hidden></button><button id="stShow" aria-pressed="false" aria-label="Showcase camera"></button><button id="stZin" class="stz" aria-label="Showcase camera: nearer" hidden></button>
       <div id="stPort"><img id="stImg" alt=""><div id="stLv">1</div><div id="stMood" role="img" hidden></div></div>
       <div class="bars">
         <div class="bar" id="stHp"><i></i><span></span></div>
@@ -786,13 +846,8 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <div id="tip" class="plate" hidden></div>
   </div>
 
-  <div id="scase" hidden role="dialog" aria-modal="true" aria-labelledby="scName">
-    <div id="scGrab"></div>
-    <header class="sctop"><div class="scwho"><h2 id="scName"></h2><p id="scTitle"></p><p class="scskin" id="scSkin"></p></div><button class="btn sm" id="scBack">Back</button></header>
-    <button class="marr" id="scPrev" aria-label="Previous hero"></button><button class="marr nx" id="scNext" aria-label="Next hero"></button>
-    <footer class="scbar"><p class="schint" id="scHint" aria-hidden="true"><span class="nt">Drag to look around. Scroll to zoom.</span><span class="tt">Drag to look around. Pinch to zoom.</span></p><div class="chips scrow" id="scSkins" role="group" aria-label="Skin"></div><div class="scrow2"><div class="chips scrow" id="scMoves" role="group" aria-label="Show a move"></div><button class="chip plain" id="scSpin" aria-pressed="true">Turntable</button></div></footer>
-  </div>
   <div id="menu" hidden data-view="play">
+    <div id="scGrab" aria-hidden="true"></div>
     <header class="mtop">
       <div class="brand"><h1>Shard<em>fall</em> Arena</h1></div>
       <nav class="mtabs" aria-label="Menu">
@@ -810,7 +865,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
       </aside>
       <section class="mstage" aria-label="Your hero">
         <div class="mname" id="mName"></div>
-        <div class="mped"><button class="marr" id="heroPrev" aria-label="Previous hero"></button><canvas id="show" width="2" height="2" tabindex="0" role="img" aria-label="Your hero on the pedestal. Drag, or use the left and right arrow keys, to turn them. Enter opens the showcase."></canvas><button class="marr nx" id="heroNext" aria-label="Next hero"></button><p class="mturn" id="mTurn" aria-hidden="true">Drag to turn</p><button class="mbig" id="btnShowcase" aria-label="Showcase"><span>Showcase</span></button></div>
+        <div class="mped"><button class="marr" id="heroPrev" aria-label="Previous hero"></button><canvas id="show" width="2" height="2" tabindex="0" role="img" aria-label="Your hero on the pedestal. Tap, or press Enter, for their skills, looks, lane and spell. Drag, or use the left and right arrow keys, to turn them."></canvas><button class="marr nx" id="heroNext" aria-label="Next hero"></button><p class="mturn" id="mTurn" aria-hidden="true"><span><span class="nt">Click</span><span class="tt">Tap</span> for skills · drag to turn</span></p></div>
         <div class="skinrow"><p class="eyebrow">Skin</p><div class="chips" id="skins" role="group" aria-label="Skin"></div></div>
         <div class="mgo">
           <div class="mdiff"><span>Bots</span><div class="chips" id="diffs" role="group" aria-label="How good the bots are"></div></div>
@@ -820,7 +875,6 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <button class="btn" id="btnFriends" aria-label="Play together with friends">Friends</button>
           </div>
         </div>
-        <button class="btn go" id="btnLock">Lock in</button>
       </section>
       <aside class="mside">
         <div class="mpan mload"><h2>Your pick</h2><div id="mLoad"></div></div>
@@ -831,16 +885,22 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
         </div>
         <p class="mlead">Five against five. Three lanes, a jungle and a river between two crystals. Push your lane, take the turrets, shatter theirs.</p>
       </aside>
-      <section class="minfo"><div class="detail"><div class="dhead"><div id="dhead"></div></div><div id="detail" class="dbody"></div></div></section>
+      <section class="mscene" id="mscene" aria-label="Your hero">
+        <div class="dhead"><div id="dhead"></div></div>
+        <footer class="scbar" id="scBar"><p class="schint" id="scHint" aria-hidden="true"><span class="nt">Drag to look around. Scroll to zoom.</span><span class="tt">Drag to look around. Pinch to zoom.</span></p><div class="chips scrow" id="scSkins" role="group" aria-label="Skin"></div><div class="scrow2"><div class="chips scrow" id="scMoves" role="group" aria-label="Show a move"></div><button class="chip plain" id="scSpin" aria-pressed="true" aria-label="Turntable: the camera goes slowly round by itself"><span class="nm">Turntable</span></button></div></footer>
+      </section>
+      <section class="minfo mpan" id="minfo" data-tab="sk" aria-label="What the hero does, and what it takes into a match">
+        <div class="htabs chips" id="hTabs" role="group" aria-label="Show"><button class="chip plain" data-t="sk" aria-pressed="true">Skills</button><button class="chip plain" data-t="ln" aria-pressed="false"><span class="ii" id="hTabLn"></span>Lane</button><button class="chip plain" data-t="sp" aria-pressed="false"><span class="ii" id="hTabSp"></span>Spell</button></div>
+        <div class="hsk"><div class="rates" id="hRates"></div><div class="skrow" id="skRow" role="group" aria-label="Skills: choose one to read what it does"></div><div class="skcard" id="skCard" aria-live="polite"></div></div>
+        <div class="hln"><p class="eyebrow">The lane you take</p><div class="chips lanes" id="lanes" role="group" aria-label="The lane you take"></div><p id="laneDesc" class="lanedesc"></p></div>
+        <div class="hsp"><p class="eyebrow">Battle spell</p><div class="chips" id="spells" role="group" aria-label="Battle spell"></div><p id="spellDesc" class="spelldesc"></p><p class="spellnote">Built in for every hero: Recall and Heal.</p></div>
+        <button class="btn go" id="btnLock">Lock in</button>
+      </section>
       <section class="mpick mpan">
         <div class="mpickh"><h2>Choose your hero</h2><input id="hcFind" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search heroes by name"></div>
         <div class="chips mfil" id="hcFil" role="group" aria-label="Show the heroes of one class"></div>
         <div class="roster" id="roster"></div>
         <p class="meta" id="hcNone" hidden>No hero matches that. Clear the search or choose All.</p>
-        <div class="opts">
-          <div><p class="eyebrow">Lane</p><div class="chips lanes" id="lanes" role="group" aria-label="The lane you take"></div><p id="laneDesc" class="lanedesc"></p></div>
-          <div><p class="eyebrow">Battle spell</p><div class="chips" id="spells"></div><p id="spellDesc" style="margin:6px 0 0;color:var(--mute);font-size:13px;min-height:2.6em;line-height:1.3"></p><p style="margin:4px 0 0;color:var(--mute);font-size:13px;line-height:1.3">Built in for every hero: Recall and Heal.</p></div>
-        </div>
       </section>
       <div class="detail how" id="how" hidden>
           <dl>

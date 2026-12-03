@@ -48,7 +48,17 @@ function setQuality(q, manual) { V.q = clamp(q, 0, 2); if (manual) V.auto = fals
    view whenever a death is being played again, a match is over, or the minimap is held to look elsewhere. Seen from so low there
    is a sky, which the usual view never sees: a dome about the camera, there only while this is. The camera keeps over the ground
    and over the trees of the walls it is taken across (lift). */
-const CINE = { on: false, k: 0, yaw: 0, pit: 0.36, gy: 0, gp: 0.36, d: 7.6, lift: 0, auto: false, sky: null }, CINE_P = [0.1, 1.05];
+const CINE = { on: false, k: 0, yaw: 0, pit: 0.36, gy: 0, gp: 0.36, d: 7.6, z: 1, zk: 1, lift: 0, auto: false, sky: null }, CINE_P = [0.1, 1.05], CINE_Z = [0.45, 1.5];       // z: how far off, as a share of d (zk: where it is going)
+function cineZoom(f) { CINE.zk = clamp(CINE.zk * f, CINE_Z[0], CINE_Z[1]); }       // nearer (f < 1) or further off (f > 1)
+const _co = { x: 0, z: 0, v: 0 };
+function cineOff(tx, tz, o) {       // where the showcase camera stands from what it looks at: as far off as it is zoomed, but zoomed out near the edge of the map it climbs rather than going on back over the bare ground beyond it
+  const C = CINE, dd = C.d * C.z, sy = Math.sin(C.yaw), cy = Math.cos(C.yaw); let h = Math.cos(C.pit) * dd, room = 1e9;
+  if (sy > 1e-3) room = (WM - 2 - tx) / sy; else if (sy < -1e-3) room = (2 - tx) / sy;
+  if (cy > 1e-3) room = Math.min(room, (WM - 2 - tz) / cy); else if (cy < -1e-3) room = Math.min(room, (2 - tz) / cy);
+  room = Math.max(room, Math.cos(C.pit) * C.d);       // (as far back as it stands unzoomed it may always go, as before)
+  if (h > room) { o.v = Math.max(Math.sin(C.pit) * dd, Math.min(Math.sqrt(Math.max(0, dd * dd - room * room)), room * 1.56)); h = room; } else o.v = Math.sin(C.pit) * dd;       // (it climbs no steeper than about 57 degrees: past that it comes nearer)
+  o.x = sy * h; o.z = cy * h; return o;
+}
 function cineSet(on, auto) { const C = CINE; C.on = !!on; if (on) { C.auto = !!auto; if (C.k <= 0) { C.yaw = C.gy = 0; C.pit = C.gp = 0.36; C.lift = 0; } } }
 function cineSky() {
   const g = new THREE.SphereGeometry(125, 32, 16), P = g.attributes.position, C = new Float32Array(P.count * 3), c = new THREE.Color();
@@ -66,9 +76,9 @@ function camPlace(dt) {
   if (C.k !== want) C.k = clamp(C.k + (want ? rdt : -rdt) / 0.75, 0, 1);
   if (C.k > 0) {
     if (C.auto && want) C.gy += rdt * 0.07;
-    const e = 1 - Math.exp(-rdt * 10); C.yaw += (C.gy - C.yaw) * e; C.pit += (C.gp - C.pit) * e;
-    const s = smooth(C.k), dd = C.d * (V.zoomK || 1), cp = Math.cos(C.pit), f = V.focus || V.me, hy = 1.5 + (f && f.def && f.def.hover ? 0.3 : 0);
-    const cx = tx + Math.sin(C.yaw) * cp * dd, cz = tz + Math.cos(C.yaw) * cp * dd, gh = hAt(cx, cz); let cy = hy + Math.sin(C.pit) * dd;
+    const e = 1 - Math.exp(-rdt * 10); C.yaw += (C.gy - C.yaw) * e; C.pit += (C.gp - C.pit) * e; C.z += (C.zk - C.z) * e;
+    const s = smooth(C.k), f = V.focus || V.me, hy = 1.5 + (f && f.def && f.def.hover ? 0.3 : 0), o = cineOff(tx, tz, _co);
+    const cx = tx + o.x, cz = tz + o.z, gh = hAt(cx, cz); let cy = hy + o.v;
     C.lift += (Math.max(0, gh + (gh > 0.3 ? 3.0 : 0.9) - cy) - C.lift) * (1 - Math.exp(-rdt * 5)); cy += C.lift + oy;
     GX.cam.position.set(px + (cx - px) * s, py + (cy - py) * s, pz + (cz - pz) * s); GX.cam.lookAt(tx, 0.8 + oy + (hy - 0.8) * s, tz);
     const sky = C.sky || (C.sky = cineSky()); sky.visible = true; sky.position.copy(GX.cam.position);
@@ -810,7 +820,7 @@ function renderFrame(dt) {
   if (V.G !== G && !V.replay) { viewsClear(); V.G = G; }
   V.dark = V.team >= 0 && !!V.me && (G.night[V.team] > G.t || V.me.blindT > G.t);       // (or he himself is blinded: Hana's storm)
   V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
-  if (SCV.on) { if (UI.state === 'menu') { scvRender(dt); return; } scaseClose(); }       // the showcase has the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
+  if (SCV.on) { if (UI.state === 'menu' && UI.mview === 'heroes') { scvRender(dt); return; } heroesClose(); }       // the Heroes view has the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
   camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   GX.r.render(GX.scene, GX.cam);
@@ -963,7 +973,7 @@ function showcaseYaw(dt) {       // the turn the player gave the hero on the ped
    what was asked of it (gy, gp, gd). Moves (scvPlay): 'idle', 'run' and 'atk' go on until another is asked for, and a skill (0, 1,
    2) plays its motion once, after which the last of those goes on again. */
 const SCV = { on: false, v: null, key: null, skin: 0, t: 0, mt: 0, mode: 'idle', loop: 'idle', n: -1, kn: 0, yaw: 0, pit: 0, dist: 9, gy: 0, gp: 0, gd: 9, vy: 0, auto: true, hy: null, top: 2, hd: 6, fresh: true, oy: 0, scene: null, cam: null };       // (hy: the height of the hero's head, top: of the whole of it, hd: how far off the camera starts, oy: the half of the bar along the bottom)
-const SCV_D = [2.3, 11], SCV_P = [-0.08, 0.85], SCV_TOP = 0.283, SCV_HOME = [-0.42, 0.12];
+const SCV_D = [2.3, 14], SCV_P = [-0.08, 0.85], SCV_TOP = 0.283, SCV_HOME = [-0.42, 0.12];
 function scvGround(x, z) { const r = Math.hypot(x, z); return r < 7 ? 0 : smooth((r - 7) / 16) * (0.5 + 0.55 * Math.sin(x * 0.23 + 1.3) * Math.cos(z * 0.19 - 0.4) + 0.35 * Math.sin(x * 0.07 - z * 0.11)); }
 function scvBuild() {
   const B = SCV, sc = B.scene = new THREE.Scene(); B.cam = new THREE.PerspectiveCamera(30, 1, 0.1, 150);
@@ -1018,7 +1028,7 @@ function scvBuild() {
     k.castShadow = true; k.shadow.mapSize.set(2048, 2048); c.left = c.bottom = -3.6; c.right = c.top = 3.6; c.near = 2; c.far = 26; c.updateProjectionMatrix(); k.shadow.bias = -0.0005; k.shadow.normalBias = 0.02; }
   B.rim = new THREE.DirectionalLight(lin('#ffffff'), 0.75); B.rim.position.set(3.5, 4.5, -6.5); sc.add(B.rim);       // and the light behind it, of its own colour (scvTint)
   { const f = new THREE.DirectionalLight(lin('#9ec3ff'), 0.22); f.position.set(6, 2.5, 2); sc.add(f); }
-  sc.fog = new THREE.Fog(lin('#22323a'), 10, 40);
+  sc.fog = new THREE.Fog(lin('#22323a'), 13, 44);
 }
 function scvTint(key, skin) {       // the glade in the colours of a look: the sky low down, the fog, the shards, the light behind the hero and the motes
   const B = SCV, L = heroLook(key, skin), s = SKINS[key][skin] || {}, glow = L.glow || L.trim || '#9fd3ff', c = new THREE.Color();
@@ -1080,8 +1090,9 @@ function scvRender(dt) {
     const p = new THREE.Vector3(); v.o.updateMatrixWorld(true); (v.b.head || v.o).getWorldPosition(p);
     B.hy = clamp(p.y, SCV_TOP + 0.9, SCV_TOP + 3.2); B.top = B.hy + 0.3; B.mt0 = 0;
   }
-  if (B.mt0 < 6) { B.mt0 += dt; v.o.updateMatrixWorld(true); B.top = Math.max(B.top, Math.min(SCV_TOP + 4.2, (B.bx || (B.bx = new THREE.Box3())).setFromObject(v.o).max.y)); }
-  B.hd = clamp((B.top - SCV_TOP) / (0.84 * Math.max(0.5, 1 - 2 * B.oy / V.vh)) / (2 * Math.tan(15 * Math.PI / 180)), 4.2, 9.5);       // how far off the whole hero fills most of what the bar along the bottom leaves of the screen
+  if (B.mt0 < 6 && typeof B.mode !== 'number') { B.mt0 += dt; v.o.updateMatrixWorld(true); B.top = Math.max(B.top, Math.min(SCV_TOP + 4.2, (B.bx || (B.bx = new THREE.Box3())).setFromObject(v.o).max.y)); }
+  const R = B.reg && B.reg.x1 - B.reg.x0 > 40 && B.reg.y1 - B.reg.y0 > 40 ? B.reg : { x0: 0, x1: V.vw, y0: 0, y1: V.vh }, tv = 2 * Math.tan(15 * Math.PI / 180), Hh = B.top - SCV_TOP;       // (the part of the screen the hero is to stand in: see scaseFrame)
+  B.hd = clamp(Math.max(Hh / (0.84 * clamp((R.y1 - R.y0) / V.vh, 0.25, 1) * tv), 0.62 * Hh / (0.92 * clamp((R.x1 - R.x0) / V.vw, 0.15, 1) * tv * V.vw / V.vh)), 4.2, 12.5);       // how far off the whole hero fills most of that part, high and wide
   if (B.fresh) { B.home = true; B.fresh = false; }       // (the camera goes there when a hero comes, not for another look)
   if (B.home) B.gd = B.hd;       // and keeps to it as the hero is measured, until it is taken in or out
   if (B.auto) B.gy += dt * 0.2;
@@ -1090,7 +1101,7 @@ function scvRender(dt) {
   const k = 1 - Math.exp(-dt * 11), kd = 1 - Math.exp(-dt * 5); B.yaw += (B.gy - B.yaw) * k; B.pit += (B.gp - B.pit) * k; B.dist += (B.gd - B.dist) * kd;
   const zf = smooth((B.hd - B.dist) / (B.hd - SCV_D[0])), ty0 = (SCV_TOP + B.top) / 2, ty = ty0 + (B.hy + 0.2 - ty0) * zf, cp = Math.cos(B.pit), c = B.cam;       // close in, the camera looks at the face rather than the middle of the body
   c.aspect = V.vw / V.vh; c.position.set(Math.sin(B.yaw) * cp * B.dist, ty + Math.sin(B.pit) * B.dist, Math.cos(B.yaw) * cp * B.dist); c.lookAt(0, ty, 0);
-  c.setViewOffset(V.vw, V.vh, 0, B.oy, V.vw, V.vh); c.updateProjectionMatrix();       // (the picture raised by half the bar along the bottom: the hero stands in the middle of what is left)
+  c.setViewOffset(V.vw, V.vh, V.vw / 2 - (R.x0 + R.x1) / 2, V.vh / 2 - (R.y0 + R.y1) / 2, V.vw, V.vh); c.updateProjectionMatrix();       // (the picture moved so that the hero stands in the middle of that part)
   for (let i = 0, M = B.motes, P = B.mo.geometry.attributes.position, C = B.mo.geometry.attributes.color; i < M.length; i++) {
     const m = M[i]; m.y += m.u * dt; if (m.y > 4.6) { m.y = 0.05; m.a = Math.random() * TAU; m.r = 1.4 + Math.random() * 6; }
     const a = m.a + B.t * m.w, f = Math.min(1, m.y / 0.7) * Math.min(1, (4.6 - m.y) / 1.5) * (0.6 + 0.4 * Math.sin(B.t * 2.3 + i * 1.7)), x = Math.cos(a) * m.r, z = Math.sin(a) * m.r;

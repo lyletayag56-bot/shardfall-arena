@@ -44,6 +44,7 @@ const ICONS = {
   expand: '<path d="M4 9.500V4h5.500M14.500 4H20v5.500M20 14.500V20h-5.500M9.500 20H4v-5.500"/>',
   lock: '<path d="M5.500 11h13v9h-13z"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>',
   dice: '<path d="M4.500 4.500h15v15h-15z"/><path d="M8.500 8.500h.010M15.500 8.500h.010M12 12h.010M8.500 15.500h.010M15.500 15.500h.010"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
   cine: '<path d="M3.500 8h10.500v8.500H3.500z"/><path d="M14 11l6.500-3.200v9.400L14 14"/><path d="M6.500 5.500h4.500"/>',
   boot: `<path ${F} d="M7 3h6v9l7 3.500V20H5v-5l2-2z"/>`,
   smite: `<path ${F} d="M13.500 2L4 14h6l-1.500 8L19 10h-6z"/>`,
@@ -149,8 +150,8 @@ const UI = { state: 'menu', mview: 'play', hfil: 'All', hfind: '', paused: false
 const PAN_MIN = 0.5, PAN_MAX = 6, PAN_STEP = 0.25;
 function prefs(save) {
   try {
-    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, zoom: V.zoomK, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined, turned: UI.turned || undefined }));
-    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.turned) UI.turned = true; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
+    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, zoom: V.zoomK, cz: CINE.zk !== 1 ? +CINE.zk.toFixed(3) : undefined, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined, turned: UI.turned || undefined }));
+    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.cz >= CINE_Z[0] && p.cz <= CINE_Z[1]) CINE.zk = CINE.z = +p.cz; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.turned) UI.turned = true; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
       if (p.roles && typeof p.roles === 'object') for (const k of HERO_KEYS) { const n = p.roles[k] | 0, rs = HEROES[k].roles; if (rs && n > 0 && n < rs.length) UI.roles[k] = n; }
       if (p.lanes && typeof p.lanes === 'object') for (const k of HERO_KEYS) if (POS_KEYS.includes(p.lanes[k])) UI.lanes[k] = p.lanes[k]; }
   } catch (e) { /* storage unavailable: defaults are fine */ }
@@ -247,6 +248,7 @@ function newsShow() { $('mNews').innerHTML = NEWS.map(n => `<div class="nw${n.he
 function menuView(v) {
   UI.mview = v; const m = $('menu'); m.dataset.view = v; $('tabPlay').setAttribute('aria-pressed', String(v === 'play')); $('tabHeroes').setAttribute('aria-pressed', String(v === 'heroes'));
   $('how').hidden = v !== 'help'; $('btnHow').setAttribute('aria-expanded', String(v === 'help')); m.scrollTop = 0;
+  if (v === 'heroes') heroesOpen(); else heroesClose();       // the Heroes view stands in the glade of the showcase
 }
 function heroShown(k) {
   const d = HEROES[k], f = UI.hfil, q = UI.hfind;
@@ -257,12 +259,14 @@ function heroStep(dir) {
   const L = UI.mview === 'heroes' ? HERO_KEYS.filter(heroShown) : HERO_KEYS; if (!L.length) return;
   const i = L.indexOf(UI.hero); heroSet(L[i < 0 ? 0 : (i + dir + L.length) % L.length]); snd('ui'); syncMenu();
 }
-/* the hero on the pedestal turns under a drag (a mouse, a finger or a pen) or the arrow keys, and Enter opens the showcase. A finger
+/* the hero on the pedestal turns under a drag (a mouse, a finger or a pen) or the arrow keys; a tap on it, or Enter, opens the Heroes view
+   (the showcase, where a hero is chosen). A finger
    drawn up or down is left to the menu to scroll by (or, with the frame turned on a phone, scrolls it from here) */
 function showcaseGrip(el) {
   const P = { x: 0, y: 0 }; let x0 = 0, y0 = 0, lx = 0, ly = 0, lt = 0, ax = 0;       // ax: 0 not known yet, 1 turning, 2 scrolling
+  const open = () => { snd('ui'); menuView('heroes'); };
   const take = () => { if (!SHOW.man && SHOW.v) { SHOW.man = true; SHOW.yaw = SHOW.v.o.rotation.y; SHOW.kick = 0; } };
-  const end = e => { if (SHOW.grab !== e.pointerId) return; SHOW.grab = null; el.classList.remove('grab'); if (ax !== 1 || e.type === 'pointercancel' || performance.now() - lt > 80) SHOW.vel = 0; };
+  const end = e => { if (SHOW.grab !== e.pointerId) return; SHOW.grab = null; el.classList.remove('grab'); if (ax !== 1 || e.type === 'pointercancel' || performance.now() - lt > 80) SHOW.vel = 0; if (!ax && e.type === 'pointerup') open(); };       // a tap (a press let go where it was made, however long it took): the Heroes view
   el.addEventListener('pointerdown', e => {
     if (e.button > 0 || !SHOW.v || SHOW.grab != null) return;
     lpt(e.clientX, e.clientY, P); x0 = lx = P.x; y0 = ly = P.y; lt = performance.now(); ax = 0; SHOW.grab = e.pointerId; SHOW.vel = 0;
@@ -282,41 +286,73 @@ function showcaseGrip(el) {
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (d && SHOW.v) { e.preventDefault(); take(); SHOW.vel = 0; SHOW.kick += d * Math.PI / 6; pedTurned(); }
     else if (e.key === 'Home' && SHOW.man) { e.preventDefault(); SHOW.man = false; SHOW.vel = SHOW.kick = 0; }
-    else if (e.key === 'Enter') { e.preventDefault(); scaseOpen(); }
+    else if (e.key === 'Enter') { e.preventDefault(); open(); }
   });
 }
 function pedTurned() { if (UI.turned) return; UI.turned = true; $('mTurn').classList.remove('on'); prefs(true); }       // the hint under the pedestal goes for good once a hero has been turned
 
-/* ---------------- the showcase (SCV, in the view): the hero alone on the whole screen ----------------
-   Opened from the pedestal. A drag goes round the hero and up and down, and let go it keeps going a little; the wheel, or two fingers
-   drawn apart or together, come in and go out; a double click or a double tap puts the camera back where it began. Along the bottom:
-   the hero's looks, and the moves it can be shown in (standing, running, its basic attacks, each skill's motion), with the turntable
-   that takes the camera slowly round by itself until the picture is touched. The arrows at the sides bring the next hero. */
-function scaseOpen() {
-  if (UI.state !== 'menu' || SCV.on || !scvOpen(UI.hero, UI.skins[UI.hero] | 0)) return;
-  $('app').classList.add('scase'); $('scase').hidden = false; $('scHint').classList.add('on'); scaseSync(); snd('ui');
-  $('scBack').focus({ preventScroll: true });
+/* ---------------- the Heroes view: the showcase is where a hero is chosen (Version 52) ----------------
+   The glade of the showcase (SCV, in the view) is drawn on the whole screen behind the menu, with the hero picked standing in it. Over
+   it, at the sides, the roster (left) and what the hero does and takes into a match (right: its passive and its three skills, read one
+   at a time, the lane, the battle spell, Lock in); in the middle, who it is (top) and its looks over the moves it can be shown in
+   (bottom: standing, running, its basic attacks and each skill's motion, with the turntable). A drag on the glade itself (#scGrab,
+   behind all of it) goes round the hero and up and down, and let go it keeps going a little; the wheel, or two fingers drawn apart or
+   together, come in and go out; a double click or a double tap puts the camera back where it began; the turntable takes the camera
+   slowly round by itself until the picture is touched. Whatever is chosen (a hero, a look, a role) stands in the glade at once.
+   UI.skSel: the skill read about (0 the passive, 1 to 3 the skills); UI.hTab: which part of the right column is shown ('sk' the
+   skills, 'ln' the lane, 'sp' the battle spell: the tabs of the last two wear the icon of the one chosen). */
+function heroesOpen() {
+  if (UI.state !== 'menu' || UI.mview !== 'heroes') return;
+  if (!SCV.on && !scvOpen(UI.hero, UI.skins[UI.hero] | 0)) return;
+  $('app').classList.add('hv'); $('scHint').classList.add('on'); UI.scKey = null; scaseSync();       // (hv: what the battlefield behind the menu last drew over itself is hidden)
 }
-function scaseClose() {
-  if (!SCV.on) return; scvOff(); $('app').classList.remove('scase'); $('scase').hidden = true;
-  if (UI.state === 'menu') $('btnShowcase').focus({ preventScroll: true });
-}
-function scaseSync() {       // the name, the title and the look in the corner, the looks and the moves along the bottom, for the hero there now
-  const k = UI.hero, d = HEROES[k], sk = UI.skins[k] | 0, s = SKINS[k][sk];
-  if (SCV.key !== k || SCV.skin !== sk) scvSet(k, sk);
-  $('scName').textContent = d.name; $('scTitle').textContent = d.title; $('scSkin').innerHTML = s.name === d.title ? '' : esc(s.name) + (s.epic ? '<em>Epic</em>' : '');       // (a first look named as the hero's title says nothing more)
-  $('scSkins').innerHTML = SKINS[k].map((q, i) => { const L = heroLook(k, i); return `<button class="chip${q.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="${i === sk}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span>${esc(q.name)}${q.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
-  $('scMoves').innerHTML = [['idle', 'Stand'], ['run', 'Run'], ['atk', 'Attacks']].map(([m, n]) => `<button class="chip plain" data-m="${m}">${n}</button>`).join('')
-    + d.skills.map((q, i) => `<button class="chip mv" data-m="${i}" style="--c:${skinColor(k, sk, i)}"><span class="ii">${icon(q.ic)}</span>${esc(q.name)}</button>`).join('');
+function heroesClose() { $('app').classList.remove('hv'); if (SCV.on) scvOff(); }
+function scaseSync() {       // the hero in the glade; its looks and its moves at the foot of the picture; its skills at the right
+  const k = UI.hero, d = HEROES[k], sk = UI.skins[k] | 0, key = k + ':' + sk;
+  if (SCV.on && (SCV.key !== k || SCV.skin !== sk)) scvSet(k, sk);
+  if (UI.scKey !== key) {       // (drawn anew only for another hero or another look, so that a button just pressed keeps the keys)
+    UI.scKey = key;
+    $('scSkins').innerHTML = SKINS[k].map((q, i) => { const L = heroLook(k, i); return `<button class="chip${q.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="false" aria-label="${esc(q.name)}${q.epic ? ' (epic)' : ''}" title="${esc(q.name)}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span><span class="nm">${esc(q.name)}</span>${q.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
+    $('scMoves').innerHTML = [['idle', 'Stand'], ['run', 'Run'], ['atk', 'Attacks']].map(([m, n]) => `<button class="chip plain" data-m="${m}">${n}</button>`).join('')
+      + d.skills.map((q, i) => `<button class="chip mv" data-m="${i}" style="--c:${skinColor(k, sk, i)}" aria-label="${esc(q.name)}: show it, and read what it does" title="${esc(q.name)}"><span class="ii">${icon(q.ic)}</span><span class="nm">${esc(q.name)}</span></button>`).join('');
+    const P = d.passive, row = [P ? { q: P, c: P.c, t: 'Passive' } : null].concat(d.skills.map((q, i) => ({ q, c: skinColor(k, sk, i), t: i === 2 ? 'Ultimate' : 'Skill ' + (i + 1) })));
+    $('skRow').innerHTML = row.map((it, i) => it ? `<button class="skb" data-sk="${i}" style="--c:${it.c}" aria-pressed="false" aria-label="${it.t}: ${esc(it.q.name)}" title="${esc(it.q.name)}"><span class="ii">${icon(it.q.ic, it.c)}</span><small>${it.t === 'Ultimate' ? 'Ult' : it.t}</small></button>` : '').join('');
+  }
+  const sel = !d.passive && !UI.skSel ? 1 : UI.skSel | 0;
+  document.querySelectorAll('#scSkins .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === sk)));
+  document.querySelectorAll('#skRow .skb').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.sk === sel)));
+  const ck = key + ':' + sel; if (UI.skCard !== ck) { UI.skCard = ck; $('skCard').innerHTML = skillCard(k, sk, sel); $('skCard').scrollTop = 0; }
+  const tab = UI.hTab === 'ln' || UI.hTab === 'sp' ? UI.hTab : 'sk'; $('minfo').dataset.tab = tab; document.querySelectorAll('#hTabs .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === tab)));
   scaseMoves();
+}
+const fmt1 = v => Math.round(v * 10) / 10;
+function skillMeta(d, q) {       // a skill's cooldown, cost and reach, from its first level to its last
+  const r = a => Array.isArray(a) ? (fmt1(a[0]) === fmt1(a[a.length - 1]) ? '' + fmt1(a[0]) : fmt1(a[0]) + '–' + fmt1(a[a.length - 1])) : '' + fmt1(a), out = [], c = q.cost;
+  if (q.cd != null) out.push(`<li><b>${r(q.cd)}s</b> cooldown</li>`);
+  if (c != null && (Array.isArray(c) ? c.some(v => v > 0) : c > 0)) out.push(`<li><b>${r(c)}</b> ${d.energy ? 'Focus' : 'mana'}</li>`);
+  if (q.range > 0) out.push(`<li><b>${q.range}</b> range</li>`);
+  return out.length ? `<ul class="skm">${out.join('')}</ul>` : '';
+}
+function skillCard(k, sk, i) {       // what one skill is, as the right column shows it: its name, its button, what it costs and what it does (a skill of two forms: both)
+  const d = HEROES[k];
+  if (!i) { const p = d.passive; return p ? `<div class="skh" style="--c:${p.c}"><span class="ii">${icon(p.ic, p.c)}</span><div><b>${esc(p.name)}</b><small>Passive</small></div></div><p>${esc(p.desc)}</p>` : ''; }
+  const s = d.skills[i - 1]; if (!s) return '';
+  return [s, s.alt].filter(Boolean).map((q, f) => { const c = f ? q.c : skinColor(k, sk, i - 1); return `<div class="skh${f ? ' alt' : ''}" style="--c:${c}"><span class="ii">${icon(q.ic, c)}</span><div><b>${esc(q.name)}</b><small>${SK_LABEL[i - 1]}${s.alt ? ' · ' + d.forms.names[f] : ''}</small></div></div>${skillMeta(d, q)}<p>${esc(typeof q.desc === 'function' ? q.desc(1) : q.desc)}</p>`; }).join('');
 }
 function scaseMoves() {       // which move is lit, and whether the turntable is on
   UI.scM = SCV.mode; const m = String(SCV.mode);
   document.querySelectorAll('#scMoves .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
   $('scSpin').setAttribute('aria-pressed', String(SCV.auto));
 }
-function scaseKey(e) {       // Escape goes back; the arrows go round and up and down, + and - come in and go out, Home puts the camera back
-  const k = e.key, B = SCV; if (k === 'Escape') { scaseClose(); return; }
+function scaseFrame() {       // each frame the glade is up: which move is lit, and where the hero is to stand (between the columns, under its name, over its looks and moves)
+  if (UI.scM !== SCV.mode) scaseMoves();
+  const a = lrect($('app')), s = lrect($('mscene')), b = lrect($('scBar')), h = lrect($('dhead'));
+  SCV.reg = { x0: s.left - a.left, x1: s.right - a.left, y0: Math.max(s.top, (h.top + h.bottom) / 2) - a.top, y1: b.top - a.top };
+  const nw = s.right - s.left < 480; if (UI.scNarrow !== nw) { UI.scNarrow = nw; $('scBar').classList.toggle('narrow', nw); }       // (the looks and the moves made to fit a narrow glade)
+}
+function scaseKey(e) {       // Escape goes back to the lobby; the arrows go round the hero and up and down, + and - come in and go out, Home puts the camera back (not while a word is typed in the search)
+  const k = e.key, B = SCV; if (e.target && e.target.closest && e.target.closest('input, textarea')) return;
+  if (k === 'Escape') { snd('ui'); menuView('play'); $('tabHeroes').focus({ preventScroll: true }); return; }
   let hit = true;
   if (k === 'ArrowLeft') B.gy -= 0.35; else if (k === 'ArrowRight') B.gy += 0.35; else if (k === 'ArrowUp') B.gp += 0.12; else if (k === 'ArrowDown') B.gp -= 0.12;
   else if (k === '+' || k === '=') { B.gd *= 0.85; B.home = false; } else if (k === '-' || k === '_') { B.gd /= 0.85; B.home = false; } else if (k === 'Home') scvHome(); else hit = false;
@@ -347,12 +383,15 @@ function scaseBind() {
   g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
   g.addEventListener('dblclick', () => scvHome());
   g.addEventListener('wheel', e => { e.preventDefault(); SCV.gd = clamp(SCV.gd * Math.exp(clamp(e.deltaY, -120, 120) * 0.0012), SCV_D[0], SCV_D[1]); SCV.home = false; touched(); }, { passive: false });
-  $('mTurn').insertAdjacentHTML('afterbegin', icon('turn')); $('btnShowcase').insertAdjacentHTML('afterbegin', icon('expand')); $('scBack').insertAdjacentHTML('afterbegin', icon('x'));
-  $('btnShowcase').addEventListener('click', scaseOpen); $('stShow').insertAdjacentHTML('afterbegin', icon('cine')); $('stShow').addEventListener('click', cineToggle); cineShow(); $('scBack').addEventListener('click', () => { snd('ui'); scaseClose(); });
-  $('scPrev').addEventListener('click', () => { heroStep(-1); scaseSync(); }); $('scNext').addEventListener('click', () => { heroStep(1); scaseSync(); });
+  $('mTurn').insertAdjacentHTML('afterbegin', icon('turn')); $('scSpin').insertAdjacentHTML('afterbegin', icon('spin'));
+  $('stShow').insertAdjacentHTML('afterbegin', icon('cine')); $('stShow').addEventListener('click', cineToggle);
+  $('stZin').innerHTML = icon('plus'); $('stZout').innerHTML = icon('minus'); cineShow();
+  for (const [id, f] of [['stZin', 1 / 1.25], ['stZout', 1.25]]) $(id).addEventListener('click', () => { if (!CINE.on) return; cineZoom(f); snd('ui'); });       // the showcase camera nearer, or further off
   $('scSpin').addEventListener('click', () => { SCV.auto = !SCV.auto; SCV.vy = 0; snd('ui'); scaseMoves(); });
-  $('scMoves').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const m = b.dataset.m; scvPlay(/^\d$/.test(m) ? +m : m); snd('ui'); scaseMoves(); });
-  $('scSkins').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.skins[UI.hero] = +b.dataset.k; snd('ui'); const im = document.querySelector(`.hc[data-h="${UI.hero}"] img`); if (im) im.src = portrait(UI.hero, UI.skins[UI.hero]); syncMenu(); scaseSync(); });
+  $('scMoves').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const m = b.dataset.m, n = /^\d$/.test(m); if (n) { UI.skSel = +m + 1; UI.hTab = 'sk'; } scvPlay(n ? +m : m); snd('ui'); scaseSync(); });       // a skill shown is a skill read about
+  $('scSkins').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.skins[UI.hero] = +b.dataset.k; snd('ui'); const im = document.querySelector(`.hc[data-h="${UI.hero}"] img`); if (im) im.src = portrait(UI.hero, UI.skins[UI.hero]); syncMenu(); });
+  $('skRow').addEventListener('click', e => { const b = e.target.closest('.skb'); if (!b) return; const i = +b.dataset.sk; UI.skSel = i; if (i > 0) scvPlay(i - 1); snd('ui'); scaseSync(); });       // a skill read about is a skill shown (the passive has no motion of its own)
+  $('hTabs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.hTab = b.dataset.t; snd('ui'); scaseSync(); });
 }
 /* ---------------- Brawl: the sheet a brawl is begun from ----------------
    UI.bw is the hand a player has been dealt: three heroes drawn at random, which of them is taken, and whether the one reroll (of
@@ -387,9 +426,9 @@ function brawlBind() {
 function buildMenu() {
   $('roster').innerHTML = HERO_KEYS.map(k => { const d = HEROES[k]; return `<button class="hc" data-h="${k}" aria-pressed="false"><img src="${portrait(k, UI.skins[k])}" alt=""><i class="hl"></i><b${d.name.length > 7 ? ' class="long"' : d.name.length > 5 ? ' class="l6"' : ''}>${d.name}</b><small${d.cls2 ? ' class="dual"' : ''}>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</small></button>`; }).join('');
   $('roster').addEventListener('click', e => { const b = e.target.closest('.hc'); if (!b) return; heroSet(b.dataset.h); snd('ui'); syncMenu(); });
-  $('lanes').innerHTML = POS_KEYS.map(k => `<button class="chip" data-ln="${k}" aria-pressed="false"><span class="ii">${icon(LANES[k].ic, LANES[k].c)}</span>${LANES[k].name}</button>`).join('');
+  $('lanes').innerHTML = POS_KEYS.map(k => `<button class="chip" data-ln="${k}" aria-pressed="false"><span class="ii">${icon(LANES[k].ic, LANES[k].c)}</span><span class="nm">${LANES[k].name}</span></button>`).join('');
   $('lanes').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; laneSet(b.dataset.ln); snd('ui'); syncMenu(); });
-  $('spells').innerHTML = Object.keys(SPELLS).map(k => `<button class="chip" data-s="${k}" aria-pressed="false"><span class="ii">${icon(SPELLS[k].ic, SPELLS[k].c)}</span>${SPELLS[k].name}</button>`).join('');
+  $('spells').innerHTML = Object.keys(SPELLS).map(k => `<button class="chip" data-s="${k}" aria-pressed="false" title="${SPELLS[k].name}"><span class="ii">${icon(SPELLS[k].ic, SPELLS[k].c)}</span><span class="nm">${SPELLS[k].name}</span></button>`).join('');
   $('spells').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.spell = b.dataset.s; snd('ui'); syncMenu(); });
   $('diffs').innerHTML = DIFFS.map((d, i) => `<button class="chip plain" data-d="${i}" aria-pressed="false">${d.name}</button>`).join('');
   $('diffs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.diff = +b.dataset.d; snd('ui'); syncMenu(); });
@@ -453,19 +492,20 @@ function syncMenu() {
   document.querySelectorAll('.hc .hl').forEach(el => { const ln = laneOwn(el.parentElement.dataset.h); if (el.dataset.ln !== ln) { el.dataset.ln = ln; el.innerHTML = icon(LANES[ln].ic, LANES[ln].c); el.title = 'Made for the ' + LANES[ln].name; } });       // on every card, the lane that hero is made for
   { const ln = laneOf(UI.hero), own = laneOwn(UI.hero); document.querySelectorAll('#lanes .chip').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.ln === ln)); b.classList.toggle('own', b.dataset.ln === own); b.setAttribute('aria-label', LANES[b.dataset.ln].name + (b.dataset.ln === own ? ' (made for ' + d.name + ')' : '')); }); $('laneDesc').textContent = laneNote(UI.hero); }
   document.querySelectorAll('#diffs .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.d === UI.diff)));
-  $('spellDesc').textContent = SPELLS[UI.spell].desc + ' ' + SPELLS[UI.spell].cd + 's cooldown.';
+  $('spellDesc').innerHTML = `<b>${SPELLS[UI.spell].name}</b> · ${esc(SPELLS[UI.spell].desc)} ${SPELLS[UI.spell].cd}s cooldown.`;
   const R4 = ['Durability', 'Offense', 'Control', 'Mobility'];
   const sk = UI.skins[UI.hero] | 0;
-  showcaseSet(UI.hero, sk); $('mTurn').classList.toggle('on', !UI.turned); $('btnShowcase').setAttribute('aria-label', 'Showcase: ' + d.name + ' on the whole screen');
+  showcaseSet(UI.hero, sk); $('mTurn').classList.toggle('on', !UI.turned);
   { let n = 0; document.querySelectorAll('.hc').forEach(b => { const on = heroShown(b.dataset.h); b.hidden = !on; if (on) n++; }); $('hcNone').hidden = n > 0; document.querySelectorAll('#hcFil .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === UI.hfil))); }       // the roster, as narrowed
   $('mName').innerHTML = `<h2>${d.name}</h2><p>${esc(d.title)}</p>`; $('mMe').innerHTML = UI.nick ? `Playing as <b>${esc(UI.nick)}</b>` : '';
   $('skins').innerHTML = SKINS[UI.hero].map((s, i) => { const L = heroLook(UI.hero, i); return `<button class="chip${s.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="${i === sk}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span>${esc(s.name)}${s.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
   const ri = roleIx(UI.hero), ro = d.roles && d.roles[ri];       // a hero with two roles: which to play is chosen here, and decides the lane and the build
-  $('dhead').innerHTML = `<h3>${d.name}</h3><p>${esc(d.title)}</p>` + (ro ? `<div class="roles" role="group" aria-label="Role to play ${d.name} in"><span>Play as</span>${d.roles.map((r, i) => `<button class="chip plain" data-r="${i}" aria-pressed="${i === ri}">${r.as || r.cls}</button>`).join('')}</div><p><b>${ro.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p><p class="does">${esc(ro.does)}</p>`
+  $('dhead').innerHTML = `<h3>${d.name}</h3><p class="ttl">${esc(d.title)}</p>` + (ro ? `<div class="roles" role="group" aria-label="Role to play ${d.name} in"><span>Play as</span>${d.roles.map((r, i) => `<button class="chip plain" data-r="${i}" aria-pressed="${i === ri}">${r.as || r.cls}</button>`).join('')}</div><p><b>${ro.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p><p class="does">${esc(ro.does)}</p>`
     : `<p><b>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p>`);
   $('mLoad').innerHTML = `<div class="mlwho"><img src="${portrait(UI.hero, sk)}" alt=""><div><b>${d.name}</b><span>${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}, ${LANES[laneOf(UI.hero)].name}</span></div></div><dl><dt>Battle spell</dt><dd>${SPELLS[UI.spell].name}</dd><dt>Skin</dt><dd>${esc(SKINS[UI.hero][sk].name)}</dd></dl><button class="btn" data-pick>Change pick</button>`;
-  $('detail').innerHTML = `<div class="rates">${R4.map((n, i) => `<div class="rate"><span>${n}</span><i style="--v:${d.rate[i]}"></i></div>`).join('')}</div>
-    <div class="skl">${skillsHtml(d)}</div>`;
+  { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('hTabLn').innerHTML = icon(L.ic, L.c); $('hTabSp').innerHTML = icon(S.ic, S.c); $('hTabLn').parentNode.setAttribute('aria-label', 'Lane: ' + L.name); $('hTabSp').parentNode.setAttribute('aria-label', 'Battle spell: ' + S.name); }       // (the tabs say what is chosen)
+  $('hRates').innerHTML = R4.map((n, i) => `<div class="rate"><span>${n}</span><i style="--v:${d.rate[i]}"></i></div>`).join('');
+  scaseSync();       // the Heroes view: the hero in the glade, its looks, moves and skills
   prefs(true);
 }
 
@@ -584,9 +624,9 @@ function showEnd() {
 function cineToggle() {
   if (!(UI.state === 'play' || UI.state === 'watch') || UI.ended || RP.on) return;
   const on = !CINE.on, w = UI.state === 'watch'; cineSet(on, w); cineShow(); snd('ui');
-  if (on && !UI.hints.cine) { UI.hints.cine = 1; hint(HAS_TOUCH ? 'Showcase camera. Drag the battlefield to look around. Tap the button again for the usual view.' : w ? 'Showcase camera. Drag to look around, scroll to zoom. O, or the button again, for the usual view.' : 'Showcase camera. Scroll to zoom, drag with the middle mouse button to look around. O, or the button again, for the usual view.', 6); }
+  if (on && !UI.hints.cine) { UI.hints.cine = 1; hint(HAS_TOUCH ? 'Showcase camera. Drag the battlefield to look around, and pinch it (or use the − and + buttons) to zoom. Tap the camera button again for the usual view.' : w ? 'Showcase camera. Drag to look around, scroll to zoom. O, or the button again, for the usual view.' : 'Showcase camera. Scroll to zoom, drag with the middle mouse button to look around. O, or the button again, for the usual view.', 6); }
 }
-function cineShow() { const b = $('stShow'); b.setAttribute('aria-pressed', String(CINE.on)); b.setAttribute('aria-label', CINE.on ? 'Showcase camera: on. Back to the usual view' : 'Showcase camera: close beside the hero'); }
+function cineShow() { const b = $('stShow'); b.setAttribute('aria-pressed', String(CINE.on)); $('stZin').hidden = $('stZout').hidden = !CINE.on; b.setAttribute('aria-label', CINE.on ? 'Showcase camera: on. Back to the usual view' : 'Showcase camera: close beside the hero'); }
 function camDir(x, y, tilt) {       // a direction on the screen (x to the right, y down) as one on the ground: under the usual camera as it stands (up the screen is up the map, foreshortened by the tilt), under the showcase camera turned to where it looks
   if (CINE.k > 0.5) { const c = Math.cos(CINE.yaw), s = Math.sin(CINE.yaw); _cd.x = x * c + y * s; _cd.y = y * c - x * s; } else { _cd.x = x; _cd.y = tilt ? y / TILT : y; }
   return _cd;
@@ -597,15 +637,20 @@ function toMenu() {
   if (NET.M) { netLeaveMatch(); setTimeout(() => { if (!NET.M && NET.chan && $('mp').hidden) { netOff(); netLobbySay(); } }, 700); }       // a networked match is left for good: the others are told, a bot takes the hero, and the seat at the table is given up
   if (UI.state === 'play' && G && G.rec && !G.over) keepMatch(true);       // a match that is left is kept as far as it went
   endReplay(); watchOff(); UI.state = 'menu'; UI.paused = false; $('hud').hidden = true; $('menu').hidden = false; menuView('play'); for (const id of ['shop', 'board', 'pause', 'end', 'prac', 'recap', 'reps', 'duel']) $(id).hidden = true;
-  $('vig').className = ''; $('netWait').hidden = true; startDemo();
+  $('vig').className = ''; $('netWait').hidden = true; startDemo(); prefs(true);       // (what was set in the match, the zooms among it, kept)
 }
 const fmtTime = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 function mvpScore(h) { return h.kills * 3 + h.assists * 1.5 - h.deaths * 1.5 + h.stats.dmgHero / 2500 + h.stats.dmgTurret / 1200 + h.stats.heal / 4000; }
+function spellCell(h, full) {       // a hero's battle spell on the scoreboard: its icon and name, and (your own side's, or everyone's when you only watch, while the match is on) how long until it is ready
+  const s = SPELLS[h.spell]; if (!s) return '';
+  const cd = !full && (!G.player || h.team === myT()) && h.spellCd > 0 ? Math.ceil(h.spellCd) : 0;
+  return `<span class="spl${cd ? ' cd' : ''}" title="${s.name}${cd ? ': ready in ' + cd + 's' : ''}"><span class="ii">${icon(s.ic, s.c)}</span><span class="nm">${s.name}</span>${cd ? `<b>${cd}s</b>` : ''}</span>`;
+}
 function boardHtml(full) {
   let mvp = null; if (full) for (const h of G.heroes) if (h.team === G.winner && (!mvp || mvpScore(h) > mvpScore(mvp))) mvp = h;
-  const T0 = myT(), lanes = !G.duel && !G.brawl && !G.practice, row = h => `<tr class="${h.team === T0 ? 'a' : 'e'}${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${lanes && (h.team === T0 || !G.player) && LANES[h.pos] ? `<i class="ln" title="${LANES[h.pos].name}" role="img" aria-label="${LANES[h.pos].name}">${icon(LANES[h.pos].ic, LANES[h.pos].c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : ''}</div></td><td>${h.level}</td><td>${h.kills} / ${h.deaths} / ${h.assists}</td><td>${h.stats.cs}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round(h.stats.dmgHero / 100) / 10}k</td><td>${Math.round(h.stats.dmgTurret / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`;
-  const head = `<tr><th>Hero</th><th>Lvl</th><th>K / D / A</th><th>CS</th><th>Gold</th>${full ? '<th>Hero dmg</th><th>Turret dmg</th>' : ''}<th>Items</th></tr>`;
-  const n = full ? 8 : 6, wd = !G.player && !G.practice && UI.state === 'watch' && UI.w && UI.w.diffs, lv = T => wd ? ' (' + DIFFS[wd[T]].name + ')' : '';       // bots watched: each side's level beside its name
+  const T0 = myT(), lanes = !G.duel && !G.brawl && !G.practice, row = h => `<tr class="${h.team === T0 ? 'a' : 'e'}${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${lanes && (h.team === T0 || !G.player) && LANES[h.pos] ? `<i class="ln" title="${LANES[h.pos].name}" role="img" aria-label="${LANES[h.pos].name}">${icon(LANES[h.pos].ic, LANES[h.pos].c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : ''}</div></td><td class="sp">${spellCell(h, full)}</td><td>${h.level}</td><td>${h.kills} / ${h.deaths} / ${h.assists}</td><td>${h.stats.cs}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round(h.stats.dmgHero / 100) / 10}k</td><td>${Math.round(h.stats.dmgTurret / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`;
+  const head = `<tr><th>Hero</th><th class="sp">Spell</th><th>Lvl</th><th>K / D / A</th><th>CS</th><th>Gold</th>${full ? '<th>Hero dmg</th><th>Turret dmg</th>' : ''}<th>Items</th></tr>`;
+  const n = full ? 9 : 7, wd = !G.player && !G.practice && UI.state === 'watch' && UI.w && UI.w.diffs, lv = T => wd ? ' (' + DIFFS[wd[T]].name + ')' : '';       // bots watched: each side's level beside its name
   return `<table class="tbl">${head}<tr class="sep"><td colspan="${n}" style="color:var(--ally)">${G.player || G.practice ? 'Your team' : 'Blue team' + lv(BLUE)} · ${G.kills[T0]}</td></tr>${G.heroes.filter(h => h.team === T0).map(row).join('')}<tr class="sep"><td colspan="${n}" style="color:var(--enemy)">${G.player || G.practice ? 'Enemy team' : 'Red team' + lv(RED)} · ${G.kills[1 - T0]}</td></tr>${G.heroes.filter(h => h.team === 1 - T0).map(row).join('')}</table>`;
 }
 
@@ -647,7 +692,7 @@ function buildHud() {
   const ps = d.passive && d.passive.stacks; $('bAtk').classList.remove('charged');
   btn('bRc', 'home', '#9fd8ff', 'B'); $('bRc').hidden = !!G.brawl;       // (no going home in a brawl)
   btn('bAtk', 'sword', '#fff', 'Space', ps ? `<span class="pips stk">${'<i></i>'.repeat(ps)}</span>` : ''); delete UI.last.mood; btn('bMin', 'pawn', '#e8f0ee', 'C'); btn('bTur', 'tower', '#e8f0ee', 'V');
-  $('btnBoard').innerHTML = icon('list'); $('btnPause').innerHTML = icon('pause'); $('btnPrac').innerHTML = icon('target') + '<span>Practice</span>'; $('coin').innerHTML = icon('coin', '#f2c14e');
+  $('btnPause').innerHTML = icon('pause'); $('btnPrac').innerHTML = icon('target') + '<span>Practice</span>'; $('coin').innerHTML = icon('coin', '#f2c14e');
   document.querySelectorAll('.x').forEach(b => b.innerHTML = icon('x'));
   $('stItems').innerHTML = '<div class="slot"></div>'.repeat(6);
   buildTeams();
@@ -656,15 +701,16 @@ function setTxt(id, v) { if (UI.last[id] !== v) { UI.last[id] = v; $(id).textCon
 /* The top row sorts itself out by measuring, whatever the screen, the fonts and the figures: the scoreboard sits in the middle when there is room
    between the minimap and the buttons at the right; if not it slides towards the freer side, then gives up size (small tiles), then the team
    portraits, and last the K / D / A plate. Run when a match starts, when the window changes, and when a figure gains a digit. */
-const TOP_FITS = [[], ['tB'], ['tA'], ['tA', 'tB'], ['tA', 'tB', 'tD']], TOP_GAP = 10, TOP_SLIDE = 40;       // it would sooner shrink than sit far off the middle
+const TOP_FITS = [[], ['tB'], ['tC'], ['tB', 'tC'], ['tB', 'tC', 'tD'], ['tB', 'tE'], ['tB', 'tE', 'tD'], ['tA'], ['tA', 'tB'], ['tA', 'tB', 'tD']], TOP_CLS = ['tA', 'tB', 'tC', 'tD', 'tE'], TOP_GAP = 10, TOP_SLIDE = 40;       // it would sooner shrink than sit far off the middle, and sooner have small portraits than none
 function fitTop() {
   if (UI.state === 'menu' || RP.on) return;
   const cl = $('app').classList, c = $('topC'), r = $('topR'), m = $('mmWrap');
-  cl.remove('tA', 'tB', 'tD'); c.style.left = '';
-  if (cl.contains('port') || !c.offsetWidth || !r.offsetWidth) return;       // the upright layout anchors the scoreboard beside the minimap by itself
-  const mid = c.offsetLeft;
+  cl.remove(...TOP_CLS); c.style.left = '';
+  if (!c.offsetWidth || !r.offsetWidth) return;
+  const mid = c.offsetLeft, port = cl.contains('port');       // (the upright layout anchors the scoreboard beside the minimap by itself: there it only has to fit)
   for (let pass = 0; pass < 2; pass++) for (let i = 0; i < TOP_FITS.length; i++) {       // first a place near the middle; failing that, any place at all
-    cl.remove('tA', 'tB', 'tD'); for (const k of TOP_FITS[i]) cl.add(k);
+    cl.remove(...TOP_CLS); for (const k of TOP_FITS[i]) cl.add(k);
+    if (port) { if (c.offsetLeft + c.offsetWidth <= r.offsetLeft - TOP_GAP || i === TOP_FITS.length - 1) return; continue; }
     const w = c.offsetWidth, lo = m.offsetLeft + m.offsetWidth + TOP_GAP, hi = r.offsetLeft - TOP_GAP, x0 = mid - w / 2, x = clamp(x0, lo, Math.max(lo, hi - w));
     if (w <= hi - lo && (pass || Math.abs(x - x0) <= TOP_SLIDE) || pass && i === TOP_FITS.length - 1) { c.style.left = Math.abs(x - x0) < 0.5 ? '' : Math.round(x + w / 2) + 'px'; return; }
   }
@@ -980,7 +1026,7 @@ function layoutApp() {
   if (on) { st.position = 'fixed'; st.left = st.top = '0'; st.width = H0 + 'px'; st.height = W0 + 'px'; st.transformOrigin = '0 0'; st.transform = LAND.flip ? `translate(0,${H0}px) rotate(-90deg)` : `translate(${W0}px,0) rotate(90deg)`; }
   else st.position = st.left = st.top = st.width = st.height = st.transformOrigin = st.transform = '';
   st.setProperty('--vw', LAND.w / 100 + 'px'); st.setProperty('--vh', LAND.h / 100 + 'px');
-  const c = app.classList; c.toggle('land', on); c.toggle('flip', on && LAND.flip); c.toggle('ts', HAS_TOUCH); c.toggle('ph', isPhone()); if ($('btnFlip')) $('btnFlip').hidden = !on; c.toggle('w940', LAND.w <= 940); c.toggle('w820', LAND.w <= 820); c.toggle('w720', LAND.w <= 720); c.toggle('h460', LAND.h <= 460); c.toggle('port', LAND.h > LAND.w);
+  const c = app.classList; c.toggle('land', on); c.toggle('flip', on && LAND.flip); c.toggle('ts', HAS_TOUCH); c.toggle('ph', isPhone()); if ($('btnFlip')) $('btnFlip').hidden = !on; c.toggle('w940', LAND.w <= 940); c.toggle('w820', LAND.w <= 820); c.toggle('w720', LAND.w <= 720); c.toggle('h460', LAND.h <= 460); c.toggle('h680', LAND.h <= 680); c.toggle('h340', LAND.h <= 340); c.toggle('port', LAND.h > LAND.w);
 }
 function lpt(cx, cy, out) { if (!LAND.on) { out.x = cx; out.y = cy; } else if (LAND.flip) { out.x = LAND.H0 - cy; out.y = cx; } else { out.x = cy; out.y = LAND.W0 - cx; } return out; }      // screen point -> game frame
 function lrect(el) {
@@ -1151,7 +1197,7 @@ function bindInput() {
   // keyboard
   window.addEventListener('keydown', e => {
     if (UI.state === 'watch') { watchKey(e, e.key.length === 1 ? e.key.toLowerCase() : e.key); return; }
-    if (UI.state === 'menu') { if (SCV.on) { scaseKey(e); return; } if (e.key === 'Escape') { if (!$('reps').hidden) closeModal('reps'); else if (!$('duel').hidden) $('duel').hidden = true; else if (!$('brawl').hidden) $('brawl').hidden = true; } return; }
+    if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('reps').hidden) { closeModal('reps'); return; } if (!$('duel').hidden) { $('duel').hidden = true; return; } if (!$('brawl').hidden) { $('brawl').hidden = true; return; } } if (SCV.on && !document.querySelector('.modal:not([hidden])')) scaseKey(e); return; }       // (the Heroes view: the glade has the keys while no sheet is over it)
     if (UI.state !== 'play') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (e.target && e.target.tagName === 'INPUT') return;       // (typing a line to the others)
     if (k === 'Enter' && chatOn() && !UI.ended && !RP.on && !e.repeat) { e.preventDefault(); chatType(e.shiftKey ? 1 : 0); return; }       // Enter: a line to the team (with Shift: to everyone)
@@ -1274,13 +1320,22 @@ function bindInput() {
      the rest of the screen does; a mouse does the same with its middle button held. */
   press(cv, {
     down(p, e) {
-      if (UI.state === 'menu' || UI.ended || UI.paused || RP.on || UI.pan || mmId != null) return false;
+      if (UI.state === 'menu' || UI.ended || UI.paused || RP.on || mmId != null) return false;
+      if (UI.pan) {       // a second finger beside the first, under the showcase camera: the two zoom it, drawn apart (nearer) or together (further off)
+        const P = UI.pan; if (p.type === 'mouse' || UI.pinch || !(CINE.k > 0 && CINE.on)) return false;
+        UI.pinch = { id: p.id, x: p.x, y: p.y, d: Math.max(24, hyp(p.x - P.px, p.y - P.py)) }; P.on = P.cine = true; return;
+      }
       const watching = UI.state === 'watch';
       if (p.type === 'mouse') { if (!e || (watching ? e.button === 2 : e.button !== 1)) return false; e.preventDefault(); } else setTouch(p);
-      UI.pan = { id: p.id, x0: p.x, y0: p.y, ox: 0, oy: 0, on: false, cx: V.cam.x, cy: V.cam.y, w: watching };
+      UI.pan = { id: p.id, x0: p.x, y0: p.y, px: p.x, py: p.y, ox: 0, oy: 0, on: false, cx: V.cam.x, cy: V.cam.y, w: watching };       // (px, py: where the finger is now)
     },
     move(p) {
-      const P = UI.pan; if (!P || P.id !== p.id) return;
+      const P = UI.pan, Q = UI.pinch;
+      if (P && Q && (p.id === Q.id || p.id === P.id)) {       // the two fingers of a pinch: the camera comes as much nearer as they are drawn apart
+        if (p.id === Q.id) { Q.x = p.x; Q.y = p.y; } else { P.px = p.x; P.py = p.y; }
+        const d = Math.max(24, hyp(Q.x - P.px, Q.y - P.py)); if (CINE.on) cineZoom(Q.d / d); Q.d = d; return;
+      }
+      if (!P || P.id !== p.id) return; P.px = p.x; P.py = p.y;
       if (CINE.k > 0 && CINE.on && (P.cine || !P.on)) {       // under the showcase camera a drag turns it about the hero, and takes it up and down
         if (!P.cine) { if (hyp(p.x - P.x0, p.y - P.y0) < 9) return; P.on = P.cine = true; P.lx = p.x; P.ly = p.y; CINE.auto = false; }
         const H = Math.max(240, V.vh); CINE.gy -= (p.x - P.lx) / H * 4.4; CINE.gp = clamp(CINE.gp + (p.y - P.ly) / H * 2.2, CINE_P[0], CINE_P[1]); P.lx = p.x; P.ly = p.y; return;
@@ -1289,7 +1344,9 @@ function bindInput() {
       const k = UI.panK / V.z; P.ox = (p.x - P.x0) * k; P.oy = (p.y - P.y0) * k / TILT;       // screen travel to ground travel: V.z pixels to a unit across, TILT of that up the screen
       if (P.w) { const w = UI.w; w.x = clamp(P.cx + P.ox, 0, W); w.y = clamp(P.cy + P.oy, 0, W); }       // watching: the view stays where it is dragged to
     },
-    up(p, cancelled) { const P = UI.pan; if (!P || P.id !== p.id) return; UI.pan = null; if (P.w && !P.on && !cancelled && UI.state === 'watch') { const h = watchPick(p.x, p.y, 70); if (h) { watchFocus(h, true); snd('ui'); } } },       // a tap on a hero: follow him
+    up(p, cancelled) {
+      const Q = UI.pinch; if (Q && p.id === Q.id) { UI.pinch = null; const P = UI.pan; if (P) { P.lx = P.px; P.ly = P.py; } return; }       // the second finger off: the first goes on turning the camera from where it is
+      const P = UI.pan; if (!P || P.id !== p.id) return; UI.pan = null; UI.pinch = null; if (P.w && !P.on && !cancelled && UI.state === 'watch') { const h = watchPick(p.x, p.y, 70); if (h) { watchFocus(h, true); snd('ui'); } } },       // a tap on a hero: follow him
   });
   cv.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); }); cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });       // no autoscroll cursor on a middle-button drag
   // buttons
@@ -1301,7 +1358,7 @@ function bindInput() {
   $('topC').addEventListener('click', e => { const t = e.target.closest('.tp'); if (!t || UI.state !== 'watch' || UI.ended) return; const h = G.heroes.find(q => q.id === +t.dataset.id); if (h) { watchFocus(h, true); snd('ui'); } });
   $('stPort').addEventListener('click', () => { if (UI.state !== 'watch' || UI.ended) return; const L = G.heroes, i = L.indexOf(UI.w.focus); watchFocus(L[(i + 1) % L.length], true); snd('ui'); });
   $('quick').addEventListener('click', () => { if (UI.state !== 'play') return; const k = $('quick').dataset.k; if (!k) { if (!UI.paused && !UI.ended) { snd('ui'); openModal('shop'); } } else if (act(A_BUY, k)) { bought(k); snd('gold'); UI.last.qk = null; } });       // (dimmed, it is what is being saved for: the shop opens)
-  $('btnBoard').addEventListener('click', () => { snd('ui'); openModal('board'); });
+  $('score').addEventListener('click', () => { if (!(UI.state === 'play' || UI.state === 'watch') || RP.on) return; snd('ui'); openModal('board'); });       // the score is the scoreboard's button
   $('btnPause').addEventListener('click', () => { snd('ui'); openModal('pause'); });
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
   document.querySelectorAll('.modal').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m && m.id !== 'end') closeModal(m.id); }));
@@ -1320,7 +1377,7 @@ function bindInput() {
     sl.addEventListener('keydown', e => { const d = { ArrowLeft: -PAN_STEP, ArrowDown: -PAN_STEP, ArrowRight: PAN_STEP, ArrowUp: PAN_STEP, PageDown: -1, PageUp: 1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); setPan(UI.panK + d, true); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); e.stopPropagation(); setPan(e.key === 'Home' ? PAN_MIN : PAN_MAX, true); } });
     $('btnPanDn').addEventListener('click', () => { setPan(UI.panK - PAN_STEP, true); snd('ui'); }); $('btnPanUp').addEventListener('click', () => { setPan(UI.panK + PAN_STEP, true); snd('ui'); }); }
   $('btnAimCam').addEventListener('click', () => { UI.aimCam = !UI.aimCam; showCamPrefs(); prefs(true); snd('ui'); });
-  cv.addEventListener('wheel', e => { if (UI.state === 'menu' || UI.paused) return; V.zoomK = clamp(V.zoomK * (e.deltaY > 0 ? 1.07 : 0.935), 0.78, 1.3); viewResize(cv); }, { passive: true });
+  cv.addEventListener('wheel', e => { if (UI.state === 'menu' || UI.paused) return; if (CINE.on && CINE.k > 0) { cineZoom(e.deltaY > 0 ? 1.08 : 1 / 1.08); return; } V.zoomK = clamp(V.zoomK * (e.deltaY > 0 ? 1.07 : 0.935), 0.78, 1.3); viewResize(cv); }, { passive: true });
   $('btnFull').addEventListener('click', () => { try { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else { const p = d.documentElement.requestFullscreen && d.documentElement.requestFullscreen(); if (p && p.then) p.then(() => { const o = screen.orientation; if (o && o.lock) { const q = o.lock('landscape'); if (q && q.catch) q.catch(() => { /* not lockable here: the turned frame covers it */ }); } }, () => { $('btnFull').textContent = 'Full screen unavailable'; }); else if (!p) $('btnFull').textContent = 'Full screen unavailable'; } } catch (e) { $('btnFull').textContent = 'Full screen unavailable'; } });
   $('btnFlip').addEventListener('click', () => { LAND.flip = !LAND.flip; prefs(true); layoutApp(); viewResize(cv); snd('ui'); });
   $('btnQuit').addEventListener('click', toMenu); $('btnMenu').addEventListener('click', toMenu); $('btnAgain').addEventListener('click', () => { if (NET.M) netStop(''); else if (UI.state !== 'watch') { if (UI.mode === 'duel') startDuel(); else if (UI.mode === 'brawl') { toMenu(); brawlOpen(); } else startMatch(); } else if (UI.pb) startPlayback(UI.pb.e); else startWatch(); });
@@ -1395,7 +1452,7 @@ function watchEnter(me) {       // the screen side of starting to watch: me is t
   $('menu').hidden = true; $('end').hidden = true; $('hud').hidden = false; $('feed').innerHTML = ''; $('announce').innerHTML = ''; $('hint').hidden = true; $('vig').className = '';
   for (const id of ['shop', 'board', 'pause', 'prac', 'recap', 'reps']) $(id).hidden = true;
   for (const id of ['btnAuto', 'btnSpeed', 'wCalls', 'wInfo']) $(id).hidden = false; $('pbBar').hidden = !me; $('pbWait').hidden = true;
-  $('btnBoard').innerHTML = icon('list'); $('btnPause').innerHTML = icon('pause'); document.querySelectorAll('.x').forEach(b => b.innerHTML = icon('x'));
+  $('btnPause').innerHTML = icon('pause'); document.querySelectorAll('.x').forEach(b => b.innerHTML = icon('x'));
   $('btnAuto').innerHTML = icon('eye') + '<span>Auto</span>'; $('stItems').innerHTML = '<div class="slot"></div>'.repeat(6);
   buildTeams(); watchButtons(); wdTags(); viewResize($('cv')); mmInit($('mm')); fitTop();
 }
@@ -1776,7 +1833,7 @@ function frameStep(dt) {       // one turn of the game, dt seconds long: the sim
     if (UI.ended && UI.endT > 0) { UI.endT -= dt; if (UI.endT <= 0) showEnd(); }
   } else if (UI.state === 'watch') watchFrame(dt);
   else {
-    if (SCV.on) { if (UI.scM !== SCV.mode) scaseMoves(); SCV.oy = $('scase').lastElementChild.offsetHeight * 0.5; renderFrame(dt); return; }       // the showcase: the match behind the menu waits for it
+    if (SCV.on) { scaseFrame(); renderFrame(dt); return; }       // the Heroes view: the match behind the menu waits for it
     simulate(dt);
     UI.demoT -= dt;
     if (UI.demoT <= 0 || !UI.demoFocus || UI.demoFocus.dead) { let b = null; for (const h of G.heroes) if (!h.dead && (!b || h.lastCombatT > b.lastCombatT)) b = h; UI.demoFocus = b || G.heroes[0]; UI.demoT = 7; }

@@ -1,13 +1,11 @@
 # Shardfall Arena 3D
 
-A 5v5 arena battle that runs in the browser: twenty-two heroes, three lanes and a jungle. Play against bots, fight a 1v1, queue
-for a quick match with whoever is online, or sit down at a table with friends by sending them a link.
+A 5v5 arena battle that runs in the browser: twenty-two heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit
+down at a table with friends by sending them a link.
 
 **Play it: https://lyletayag56-bot.github.io/shardfall-arena/**
 
-Nothing to install and no account needed. Press **Quick match** to queue for a 5v5, a Brawl or a 1v1 with whoever else is
-looking: a full match starts at once, and a 5v5 or a Brawl that is not full after half a minute starts with those who are
-there, bots taking the places left. Press **Friends** to host a table; the table shows an invite link to send.
+Nothing to install and no account needed. Press **Friends** to host a table; the table shows an invite link to send.
 
 ## What is here
 
