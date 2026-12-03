@@ -373,7 +373,9 @@ function netAhead() {
   U.x = me.x; U.y = me.y; U.r = me.r; U.id = me.id;
   let lock = me.castLock > 0 ? me.castLock : 0, stun = me.stunT > 0 ? me.stunT : 0, root = me.rootT > 0 ? me.rootT : 0, mx = me.inp.mx, my = me.inp.my, hx = mx, hy = my, cast = false, aim = null;
   const tie = me.tie && me.tie.until > G.t ? me.tie : null;       // (on Senka's tether: the forecast stays inside the ring, as the hero will)
+  const anch = !!me.siege && G.kit >= 38;       // (Vance at anchor: the stick points his guns, and he stays where he is)
   const walk = k => {       // k of a step, on the heading held
+    if (anch) return;
     if (stun > 0) { stun -= NC_STEP * k; return; } if (lock > 0) { lock -= NC_STEP * k; return; }
     if ((mx || my) && root <= 0 && wallSlide(U.x, U.y, mx * sp * k, my * sp * k, 0.4)) { roundPosts(U, mx, my, sp * k); U.x = _wx; U.y = _wy; if (tie) { const dx = U.x - tie.x, dy = U.y - tie.y, d = hyp(dx, dy); if (d > tie.r) { U.x = tie.x + dx / d * tie.r; U.y = tie.y + dy / d * tie.r; } } }
     if (root > 0) root -= NC_STEP * k;

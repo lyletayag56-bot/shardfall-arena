@@ -1288,7 +1288,7 @@ function bindInput() {
       if (me.dead) return;
       const best = pickTarget(UI.mouse.x, UI.mouse.y, e.button === 2 ? 30 : 64);
       if (e.button === 2 && !best) {          // right-click the ground: walk there
-        const g = postFree(nearestWalkable(w.x, w.y), me.r); UI.nav = { path: planPath(me, g.x, g.y) || [g], i: 0 };
+        const g = postFree(nearestWalkable(w.x, w.y), me.r); UI.nav = me.siege && G.kit >= 38 ? { path: [{ x: w.x, y: w.y }], i: 0, sg: true } : { path: planPath(me, g.x, g.y) || [g], i: 0 };       // (Vance at anchor: his guns are pointed there, and he does not set off for it when he stands down)
         fxPing(g.x, g.y); return;
       }
       UI.nav = null; if (e.button === 0) UI.mouseAtk = true; G.input.fresh = true; G.input.atkMode = 0; G.input.tgtHint = best;
@@ -1449,6 +1449,7 @@ function readInput() {
   I.atk = !!(UI.atkPtr || UI.mouseAtk || K[' '] || K.c || K.v);
   if (x || y || I.atk || I.fresh || me.dead || me.recallT > 0) UI.nav = null;
   V.showRange = I.atk;
+  if (UI.nav && UI.nav.sg && !me.siege) UI.nav = null;
   if (UI.nav) {
     const N = UI.nav; N.i = pathStep(N.path, Math.min(N.i, N.path.length - 1), me.x, me.y, 40); const q = N.path[N.i];
     if (N.i >= N.path.length - 1 && hyp(q.x - me.x, q.y - me.y) < 14) UI.nav = null; else { x = q.x - me.x; y = q.y - me.y; }
@@ -1456,8 +1457,9 @@ function readInput() {
   const l = hyp(x, y); if (l > 0.01) { I.mx = x / l; I.my = y / l; } else { I.mx = I.my = 0; }
   if (UI.aimKey >= 0) { if (me.dead || !skillReady(UI.aimKey)) { UI.aimKey = -1; V.aim = null; } else { const w = s2w(UI.mouse.x, UI.mouse.y), s = skillOf(UI.aimKey); let ax = w.x, ay = w.y; if (s.cast === 'point' && s.range) { const d = hyp(ax - me.x, ay - me.y); if (d > s.range) { ax = me.x + (ax - me.x) / d * s.range; ay = me.y + (ay - me.y) / d * s.range; } } if (s.cast === 'self') { ax = myX(me); ay = myY(me); } V.aim = { s, x: ax, y: ay, cancel: false }; } }
   else if (UI.sk) { const p = UI.sk; if (p.drag) { const t = aimFromDrag(p); V.aim = { s: p.s, x: t.x, y: t.y, cancel: p.cancel }; } else if (p.s.cast === 'self') { V.aim = { s: p.s, x: myX(me), y: myY(me), cancel: p.cancel }; if (!p.shown && performance.now() - p.t0 > CANCEL_HOLD) { p.shown = true; $('cancel').hidden = false; } } else V.aim = null; }       // (held a moment, a skill that is not aimed shows where it can be called off)
-  else V.aim = null;
+  else V.aim = me.siege && G.kit >= 38 && (I.mx || I.my) && !me.dead ? { s: SG_AIM_S, x: me.x + I.mx * 200, y: me.y + I.my * 200, cancel: false } : null;       // Vance at anchor, the stick held: the wedge his guns are pointed into
 }
+const SG_AIM_S = { range: 1, reach: h => h.range, ind: { t: 'cone', a: SG_AIM } };
 
 /* Aim camera. While a skill is aimed by dragging its button and its reach runs off the usable screen, the camera leans the way of the
    aim: just far enough to bring the end of the reach into view, and never so far that the hero himself leaves it. It works on the ground
