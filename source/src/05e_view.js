@@ -939,7 +939,7 @@ function portrait(key, skin) { return PORT[key + (skin | 0)] || PORT[key + 0] ||
    game's own picture (which the next frame draws over) and copied out of it, as the pedestal is. Kept for the next time it is
    asked for (the last few dozen of them). bg (on the canvas, as data): the colour of its ground as it came out, for the page to lay behind it. */
 const POSTER = {};
-function heroPoster(key, skin, w, h, slim) {       // slim: for a tall narrow place: the whole hero in the top of it, the picture this many of the model's own measures across (so the head is not cut by the sides), and its own dark below
+function heroPoster(key, skin, w, h, slim) {       // slim: for a tall narrow place: the picture this many of the model's own measures across, from the top of the hero down (the ui's loadArt says how many: head to waist over the foot of a card)
   skin |= 0; if (!GX.ok || !HEROES[key] || !(w >= 8) || !(h >= 8)) return null;
   const r = GX.r, pr = r.getPixelRatio(), cw = Math.min(Math.round(w), V.vw), ch = Math.min(Math.round(h), V.vh), id = key + skin + ':' + cw + 'x' + ch + '@' + pr + (slim ? 's' + slim : '');
   if (POSTER[id]) return POSTER[id];
@@ -949,7 +949,7 @@ function heroPoster(key, skin, w, h, slim) {       // slim: for a tall narrow pl
   for (let i = 0; i < 40; i++) animHero(v, { moving: false, speed: 2, atk: -1, cast: 0, busy: true }, i * 0.03, 0.03);
   v.o.rotation.y = -0.5; sc.add(v.o); sc.background = new THREE.Color(shade(L.body, -0.7));
   const glow = halo(gc, 8, 0.5); glow.position.set(0.3, 1.5 + v.hover, -2); sc.add(glow);
-  const span = slim ? Math.max(2.2, slim / a) : a < 0.95 ? 2.2 : a < 1.5 ? 1.7 : 1.15, top = 2.3 + v.hover, cy = top - span / 2, d = span / (2 * Math.tan(12 * Math.PI / 180));       // a tall place has most of the figure, a wide one its head and shoulders
+  const span = slim ? slim / a : a < 0.95 ? 2.2 : a < 1.5 ? 1.7 : 1.15, top = 2.3 + v.hover, cy = top - span / 2, d = span / (2 * Math.tan(12 * Math.PI / 180));       // a tall place has most of the figure, a wide one its head and shoulders
   cam.position.set(0.5, cy - 0.25, d); cam.lookAt(0.02, cy, 0); cam.updateProjectionMatrix();
   r.setViewport(0, 0, cw, ch); r.setScissor(0, 0, cw, ch); r.setScissorTest(true); r.render(sc, cam); r.setScissorTest(false); r.setViewport(0, 0, V.vw, V.vh);
   const bw = Math.round(cw * pr), bh = Math.round(ch * pr), cv = document.createElement('canvas'); cv.width = bw; cv.height = bh;
