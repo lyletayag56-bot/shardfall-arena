@@ -255,9 +255,9 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
   { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', line: 'A marksman who lays siege from further off than anyone reaches.', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
+  { go: 'play', ic: 'swords', tag: 'New', title: 'Before the match', line: 'Both sides face each other as a match loads. Tap a hero to read about its battle spell.', text: 'Both sides face each other as a match loads: who plays what, where, and with which battle spell. Tap a hero to read about its spell. Nothing starts until the count is done.' },
   { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1. The top bar now counts who is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online: the top bar counts them. Nobody needs a link, and bots take the places left.' },
   { hero: 'hana', tag: 'Reworked', title: 'Hana, the Origami Phantom', line: 'Thousand Fold is ready again whenever it kills a hero. It hits less hard and costs more.', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
-  { go: 'brawl', ic: 'swords', tag: 'Mode', title: 'Brawl', line: 'One lane, five a side, three heroes dealt to choose from.', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
 ];
 function newsShow() {
   const f = NEWS[0], rest = NEWS.slice(1), tt = f.title.split(', '), to = n => n.hero ? `data-h="${n.hero}"` : `data-go="${n.go}"`;
@@ -441,8 +441,7 @@ function startBrawl() {
   const B = brawlHand(), k = B.offer[B.pick] || B.offer[0]; UI.bw = null; UI.mode = 'brawl';
   newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: UI.diff, mode: 'brawl', rec: true, player: { hero: k, spell: UI.spell, skin: UI.skins[k] | 0, role: roleIx(k) } });
   enterPlay(); UI.hints.lv = 1;       // (the first line says it: the points to spend)
-  banner('Brawl', 'One lane · everyone at level 4 · minions march in 10 seconds', '#f2c14e');
-  hint(BRAWL_HINT, 14); snd('horn');
+  loadShow('Brawl', 'One lane · five a side · ' + DIFFS[G.diff].name + ' bots', () => { banner('Brawl', 'One lane · everyone at level 4 · minions march in 10 seconds', '#f2c14e'); hint(BRAWL_HINT, 14); snd('horn'); });
 }
 const BRAWL_HINT = 'Buy now, and spend your four skill points (the gold +): the shop is open only inside this circle. Step out and the base shuts behind you. No recall. You shop again each time you fall.';
 function brawlBind() {
@@ -554,8 +553,85 @@ function startDemo() {
   V.cam.x = W / 2; V.cam.y = W / 2;
 }
 const myT = () => (G && G.player ? G.player.team : BLUE);       // the side this screen is on: blue, unless a networked match has put its player on red
+/* ---------------- the sheet a match begins under (Version 59; the two sides either side of the mark as of Version 60) ----------------
+   Both sides are shown before the match is: #load, over everything. The mode at its head; the player's own side on the left and
+   the other on the right, a card for every hero (the hero drawn tall, its lane, its name, who plays it: the player, another
+   player by name, a bot; and under it the battle spell it brings); between them the mark and the seconds left; something worth
+   knowing at its foot; and behind it all a still of the glade (scvStill, in the view). A card pressed tells the battle spell of
+   its hero beside it (loadTip). One against one, the two heroes are large and the sheet is as Version 59 had it.
+   The battlefield is drawn behind the sheet meanwhile, which is when the models and their shaders are made ready, so the stutter
+   of the first frames is behind the sheet and not in the match.
+   A match against bots is HELD while the sheet is up (LD.hold): not a moment of it passes. The sheet goes when it has been up
+   LOAD_MIN seconds (LD.el: by the clock on the wall, a second at most to a frame, and not counting while a spell is being read)
+   and LOAD_FR frames have been drawn. A match between players is held by the sim itself, on every machine at once (G.pre: the
+   steps it waits before it begins, NET_PRE of them): there the sheet goes when they are spent, which is the same moment of the
+   match for everyone, and LOAD_LONG seconds after that at the latest, whatever the match is at (one that is waiting for somebody
+   says so at the foot of the sheet).
+   then: what is said as the match opens (the banner, the hint, the horn), said when the sheet goes and not under it.
+   list: the heroes, card by card · todo: the cards whose hero is still to be drawn for its place (one a frame: heroPoster) ·
+   tip: the card whose spell is being told (-1: none) · k: how far along, as last shown · fit: how the two sides are laid
+   (loadFit) · sz: the measure the cards were drawn at (a window that changes has them drawn again). */
+const LD = { on: false, hold: false, el: 0, last: 0, n: 0, out: 0, then: null, list: [], todo: [], tip: -1, k: 0, seen: 0, bound: false, fit: -1, sz: '' }, LOAD_MIN = 7, LOAD_FR = 12, LOAD_LONG = 20, LOAD_FADE = 0.35, LOAD_WAIST = 1.55, LOAD_HEAD = 0.62;
+const LOAD_TIPS = {
+  std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the battlefield to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
+  brawl: ['Buy before you step out of the circle: the base shuts behind you.', 'Everyone starts at level 4. Spend your four skill points first.', 'There is no recall in a Brawl. You shop again each time you fall.'],
+  duel: ['Two turrets, then the crystal. There is no jungle here.', 'From the sixth minute on, turrets and crystals take more and more damage.', 'Recall and Heal are built into every hero.'],
+};
+const loading = () => LD.on && !LD.out;       // the sheet is up, and not on its way out: nothing the player does reaches the match
+function loadShow(head, sub, then) {
+  const me = G.player, el = $('load'), duo = G.heroes.length === 2, lanes = !G.brawl && !G.duel, tips = LOAD_TIPS[G.brawl ? 'brawl' : G.duel ? 'duel' : 'std'];
+  const side = t => { const a = G.heroes.filter(h => h.team === t); return lanes ? a.sort((p, q) => POS_KEYS.indexOf(p.pos) - POS_KEYS.indexOf(q.pos)) : a; }, mine = side(me.team), theirs = side(1 - me.team);
+  const card = (h, i) => {
+    const ln = lanes && LANES[h.pos], hu = h.isPlayer && h !== me, s = SPELLS[h.spell] || SPELLS.flicker, nm = esc(HEROES[h.key].name), who = h === me ? 'You' : hu ? esc(h.name) : 'Bot';
+    const art = `<img src="${portrait(h.key, h.skin)}" alt="">`, chip = `<span class="ldsp"><span class="ii">${icon(s.ic, s.c)}</span><em>${esc(s.name)}</em></span>`;
+    return `<button class="ldc${h === me ? ' me' : hu ? ' hu' : ''}" data-i="${i}" style="--i:${i}" aria-expanded="false" aria-label="${nm}, ${h === me ? 'you' : hu ? esc(h.name) : 'a bot'}. Battle spell: ${esc(s.name)}. Press to read about it.">`
+      + (duo ? `<span class="ldp">${art}<b>${nm}</b></span><span class="ldw">${who}</span>${chip}` : `<span class="ldp">${art}<span class="ldn">${ln ? `<i class="ldl" title="${esc(ln.name)}">${icon(ln.ic, ln.c)}</i>` : ''}<b>${nm}</b><span class="ldw">${who}</span><span class="ldpb"><i></i></span></span></span>${chip}`) + '</button>';
+  };
+  LD.list = mine.concat(theirs); $('ldH').textContent = head; $('ldSub').textContent = sub; $('ldA').innerHTML = mine.map(card).join(''); $('ldB').innerHTML = theirs.map((h, i) => card(h, i + mine.length)).join('');
+  $('ldTip').innerHTML = '<b>Tip</b>' + esc(LD.seen++ ? tips[(Math.random() * tips.length) | 0] : (HAS_TOUCH ? 'Tap' : 'Click') + ' a hero here to read about the battle spell it brings.');       // (the first time, what this sheet itself can do)
+  el.style.setProperty('--n', Math.max(mine.length, theirs.length, 1)); el.style.setProperty('--k', '0'); LD.k = 0; $('ldBar').style.transform = 'scaleX(0)'; setTxt('ldSt', 'Loading the battlefield…'); $('ldSt').classList.remove('warn'); $('ldTm').classList.remove('wait');
+  { const st = scvStill(), bg = $('ldBg'); bg.hidden = !st; if (st) { bg.width = st.width; bg.height = st.height; bg.getContext('2d').drawImage(st, 0, 0); } }       // the glade as it stands at this hour, behind it all
+  el.classList.toggle('duo', duo); el.classList.remove('out'); LD.fit = -1; LD.sz = ''; loadFit(); el.hidden = false;
+  if (!LD.bound) { LD.bound = true; el.addEventListener('click', e => { if (!loading()) return; const c = e.target.closest('.ldc'); if (c) snd('ui'); loadTip(c ? +c.dataset.i : -1); }); }
+  LD.on = true; LD.hold = !NET.M; LD.el = 0; LD.last = performance.now(); LD.n = 0; LD.out = 0; LD.then = then || null; LD.todo = [...el.querySelectorAll('.ldp')]; LD.tip = -1; loadTip(-1); loadClock();
+}
+function loadFit() {       // how the two sides are laid in this frame: either side of the mark, or one over the other where ten cards side by side would be too narrow (.ldrows: a small phone; a window taller than it is wide, .ldtall, and its cards are tall again)
+  const el = $('load'), up = LAND.h > LAND.w, st = !el.classList.contains('duo') && (up || LAND.w < 620), id = (st ? 1 : 0) + (st && up ? 2 : 0);
+  if (id !== LD.fit) { LD.fit = id; el.classList.toggle('ldrows', st); el.classList.toggle('ldtall', st && up); }
+}
+function loadClock() { const s = Math.max(0, Math.ceil(LD.hold ? LOAD_MIN - LD.el : (G.pre > 0 ? G.pre : 0) * NET_DU / DT_Q)); setTxt('ldTm', '0:' + (s < 10 ? '0' : '') + s); }       // the seconds left, as the sheet says them
+function loadArt(p) {       // the hero of one card, drawn for its place (heroPoster): the tall cards, and the two of a 1v1. A small square card keeps the picture it came with.
+  // A tall card has its hero close, from the head down to the waist: the waist (LOAD_WAIST below the top of the picture, in the model's own measure) where the plate with its name begins, but never so close that the head is cut by the sides (LOAD_HEAD across at the least)
+  const c = p.parentNode, h = LD.list[+c.dataset.i], w = p.clientWidth - 4, hh = p.clientHeight - 4, duo = $('load').classList.contains('duo'); if (!h || !(duo || hh > w * 1.5)) return;
+  const pl = p.querySelector('.ldn'), fr = pl ? clamp(pl.offsetTop / p.clientHeight, 0.5, 0.9) : 0.7, a = w / hh, src = heroPoster(h.key, h.skin, w, hh, duo ? 0 : +(Math.max(LOAD_WAIST / fr, LOAD_HEAD / a) * a).toFixed(2)); if (!src) return;
+  const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0); p.insertBefore(cv, p.firstChild.nextSibling);       // (a copy: the picture kept is one canvas, and two cards may be of the same hero)
+}
+function loadTip(i) {       // the battle spell of the hero on card i, told beside its card (the same card again, or -1: put away)
+  const el = $('load'), box = $('ldInfo'); if (i === LD.tip || !(i >= 0) || !LD.list[i]) i = -1; LD.tip = i;
+  for (const c of el.querySelectorAll('.ldc')) { const on = +c.dataset.i === i; c.classList.toggle('sel', on); c.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  box.hidden = i < 0; if (i < 0) return;
+  const h = LD.list[i], s = SPELLS[h.spell] || SPELLS.flicker, chip = el.querySelector(`.ldc[data-i="${i}"] .ldsp .ii`);
+  box.innerHTML = `<span class="ldih"><span class="ii">${icon(s.ic, s.c)}</span><b>${esc(s.name)}</b><em>Battle spell · ${s.cd}s cooldown</em></span><span class="ldid">${esc(s.desc)}</span><small>${esc(HEROES[h.key].name)} · ${h === G.player ? 'you' : h.isPlayer ? esc(h.name) : 'bot'}${LD.hold ? ' · the countdown waits while you read' : ''}</small>`;
+  const at = e => { let x = 0, y = 0; for (let n = e; n && n !== el; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return [x, y]; }, cs = getComputedStyle(el), pl = parseFloat(cs.paddingLeft) || 16, pr = parseFloat(cs.paddingRight) || 16;       // (measured in the sheet's own frame, which on a phone held upright is turned)
+  const card = chip.closest('.ldc'), side = card.closest('.ldside'), sx = at(side)[0], sw = side.offsetWidth, cx = at(card)[0] + card.offsetWidth / 2, cy = at(chip)[1], W = el.clientWidth, H = el.clientHeight, bw = box.offsetWidth, bh = box.offsetHeight, up = cy - bh - 8;
+  let x = clamp(cx - bw / 2, pl, Math.max(pl, W - bw - pr)); if (sw >= bw) x = clamp(x, sx, sx + sw - bw);       // (kept over its own side where that is wide enough for it, so that the count stays in sight)
+  box.style.left = Math.round(x) + 'px'; box.style.top = Math.round(up >= 8 ? up : Math.min(H - bh - 8, cy + chip.offsetHeight + 8)) + 'px';       // over its spell, or under it where there is no room above
+}
+function loadTick(dt) {       // once a frame while a match is on the screen
+  if (!LD.on) return; const now = performance.now();
+  if (LD.out) { if (now >= LD.out) loadOff(); return; }       // (out: when it will have faded)
+  if (LD.todo.length) loadArt(LD.todo.shift());
+  else if (LD.n % 15 === 0) { const el = $('load'); loadFit(); const p = el.querySelector('.ldp'), sz = p ? p.clientWidth + 'x' + p.clientHeight : ''; if (LD.sz && sz !== LD.sz) { loadTip(-1); for (const c of el.querySelectorAll('.ldp canvas')) c.remove(); LD.todo = [...el.querySelectorAll('.ldp')]; } LD.sz = sz; }       // (the window has changed: laid again, drawn again)
+  const real = clamp((now - LD.last) / 1000, 0, 1); LD.last = now; LD.n++; let k;       // (by the clock on the wall, not by the frames: a device that draws slowly is not kept waiting longer for it)
+  if (LD.hold) { if (LD.tip < 0) LD.el += real; k = Math.min(LD.el / LOAD_MIN, LD.n / LOAD_FR); }
+  else { LD.el += real; k = LD.el > NET_PRE * NET_DU / DT_Q + LOAD_LONG ? 1 : 1 - (G.pre > 0 ? G.pre : 0) / NET_PRE; const w = $('netWait'); setTxt('ldSt', w.hidden ? 'Loading the battlefield…' : w.textContent); $('ldSt').classList.toggle('warn', !w.hidden); }
+  k = clamp(k, 0, 1); if (k >= 1 || Math.abs(k - LD.k) > 0.004) { LD.k = k; $('load').style.setProperty('--k', k.toFixed(3)); $('ldBar').style.transform = `scaleX(${k.toFixed(3)})`; }
+  loadClock(); $('ldTm').classList.toggle('wait', LD.hold && LD.tip >= 0);
+  if (k >= 1) { const f = LD.then; LD.then = null; LD.hold = false; LD.out = now + LOAD_FADE * 1000; loadTip(-1); $('load').classList.add('out'); setTxt('ldSt', 'Ready'); $('ldSt').classList.remove('warn'); if (f) f(); }
+}
+function loadOff() { LD.on = LD.hold = false; LD.out = 0; LD.then = null; LD.todo = []; LD.tip = -1; const el = $('load'); el.hidden = true; el.classList.remove('out'); $('ldInfo').hidden = true; }
 function enterPlay() {       // the screen side of starting any kind of match
-  netAway(); watchOff();
+  netAway(); watchOff(); loadOff();
   const me = G.player; V.team = me.team; V.me = me; V.aim = null; V.cam.x = me.x; V.cam.y = me.y; V.peek = null; if (GX.ok) worldSide(me.team === RED);       // a player on the red team sees their own side in the allies' colour
   UI.state = 'play'; UI.paused = false; UI.ended = false; UI.last = {}; UI.banners = []; UI.bannerT = 0; UI.hints = {}; UI.sk = null; UI.q = null; UI.aimKey = -1; UI.keys = {}; UI.mouseAtk = false; UI.nav = null; UI.prio = null; UI.tap2 = null;
   $('menu').hidden = true; $('end').hidden = true; $('hud').hidden = false; $('feed').innerHTML = ''; $('announce').innerHTML = '';
@@ -568,9 +644,11 @@ function startMatch() {
   UI.mode = 'std';
   newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: UI.diff, rec: true, player: { hero: UI.hero, spell: UI.spell, skin: UI.skins[UI.hero] | 0, role: roleIx(UI.hero), pos: laneOf(UI.hero) } });       // rec: the match is recorded, to be watched again
   enterPlay(); const me = G.player;
-  banner('Welcome to Shardfall', LANES[me.pos].name + ' · minions march in 10 seconds', '#f2c14e');
-  hint(laneHint(me), 10);
-  snd('horn');
+  loadShow('5v5 · Three lanes', 'Against bots · ' + DIFFS[G.diff].name, () => {
+    banner('Welcome to Shardfall', LANES[me.pos].name + ' · minions march in 10 seconds', '#f2c14e');
+    hint(laneHint(me), 10);
+    snd('horn');
+  });
 }
 /* what a player is told as the match begins: where the place they took is, and what it is for */
 function laneHint(me) {
@@ -672,7 +750,7 @@ function toMenu() {
   if (CINE.on) { cineSet(false); cineShow(); }
   if (NET.M) { netLeaveMatch(); setTimeout(() => { if (!NET.M && NET.chan && $('mp').hidden) { netOff(); netLobbySay(); } }, 700); }       // a networked match is left for good: the others are told, a bot takes the hero, and the seat at the table is given up
   if (UI.state === 'play' && G && G.rec && !G.over) keepMatch(true);       // a match that is left is kept as far as it went
-  endReplay(); watchOff(); UI.state = 'menu'; UI.paused = false; $('hud').hidden = true; $('menu').hidden = false; menuView('play'); for (const id of ['shop', 'board', 'pause', 'end', 'prac', 'recap', 'reps', 'duel']) $(id).hidden = true;
+  endReplay(); watchOff(); loadOff(); UI.state = 'menu'; UI.paused = false; $('hud').hidden = true; $('menu').hidden = false; menuView('play'); for (const id of ['shop', 'board', 'pause', 'end', 'prac', 'recap', 'reps', 'duel']) $(id).hidden = true;
   $('vig').className = ''; $('netWait').hidden = true; startDemo(); prefs(true);       // (what was set in the match, the zooms among it, kept)
 }
 const fmtTime = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0');
@@ -1246,6 +1324,7 @@ function bindInput() {
     if (UI.state === 'watch') { watchKey(e, e.key.length === 1 ? e.key.toLowerCase() : e.key); return; }
     if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('news').hidden) { newsClose(); return; } if (!$('reps').hidden) { closeModal('reps'); return; } if (!$('duel').hidden) { $('duel').hidden = true; return; } if (!$('brawl').hidden) { $('brawl').hidden = true; return; } } if (SCV.on && UI.mview === 'heroes' && !document.querySelector('.modal:not([hidden])')) scaseKey(e); return; }       // (the Heroes view: the glade has the keys while no sheet is over it)
     if (UI.state !== 'play') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (loading()) { if (k === 'Escape') loadTip(-1); return; }       // (under the sheet a match begins under, nothing but putting away the spell it is telling)
     if (e.target && e.target.tagName === 'INPUT') return;       // (typing a line to the others)
     if (k === 'Enter' && chatOn() && !UI.ended && !RP.on && !e.repeat) { e.preventDefault(); chatType(e.shiftKey ? 1 : 0); return; }       // Enter: a line to the team (with Shift: to everyone)
     if (RP.on) { if (k === 'Escape' || k === ' ' || k === 'Enter') { e.preventDefault(); endReplay(); } return; }       // a replay only listens for "enough"
@@ -1865,8 +1944,8 @@ function frameStep(dt) {       // one turn of the game, dt seconds long: the sim
   AH.on = false;       // (only a networked match in progress has a forecast of the player's hero: see netAhead, below)
   if (UI.state === 'play') {
     const me = G.player;
-    if (NET.M) { if (!UI.ended && !RP.on && !UI.paused) { readInput(); runQueue(); } else { const I = G.input; I.mx = I.my = 0; I.atk = false; } netFrame(dt); if (!NET.M) return; netAhead(); }       // a networked match does not stop for a menu: the hero stands still while one is open
-    else if (!UI.paused) { if (!UI.ended && !RP.on) { readInput(); runQueue(); } simulate(dt); }
+    if (NET.M) { if (!UI.ended && !RP.on && !UI.paused && !loading()) { readInput(); runQueue(); } else { const I = G.input; I.mx = I.my = 0; I.atk = false; } netFrame(dt); if (!NET.M) return; netAhead(); }       // a networked match does not stop for a menu: the hero stands still while one is open
+    else if (!UI.paused && !LD.hold) { if (!UI.ended && !RP.on) { readInput(); runQueue(); } simulate(dt); }       // (held while the sheet it begins under is up: see loadShow)
     if (RP.on && (UI.ended || G.over || (!G.practice && !me.dead))) endReplay();       // back on his feet, or the match is over: the live game takes the screen again
     if (RP.on) { if (!replayFrame(UI.paused && !NET.M ? 0 : dt)) endReplay(); }
     if (!RP.on) {
@@ -1875,9 +1954,9 @@ function frameStep(dt) {       // one turn of the game, dt seconds long: the sim
       else if (P && P.on) { tx = clamp(myX(me) + P.ox, 0, W); ty = clamp(myY(me) + P.oy, 0, W); rate = 22; }       // the battlefield is being dragged
       else { const a = aimPan(me, dt); if (a.x || a.y) { tx = clamp(tx + a.x, 0, W); ty = clamp(ty + a.y, 0, W); rate = 7; } }       // a long aim: lean after it
       const k = Math.min(1, dt * rate); V.cam.x += (tx - V.cam.x) * k; V.cam.y += (ty - V.cam.y) * k;
-      renderFrame(UI.paused && !NET.M ? 0 : dt);
+      renderFrame((UI.paused && !NET.M) || LD.hold ? 0 : dt);
     }
-    drawMinimap(); updateHud(dt); drainEvents(); playWorldSfx();
+    drawMinimap(); updateHud(dt); drainEvents(); playWorldSfx(); loadTick(dt);
     if (G.over && !UI.ended) endMatch();
     if (UI.ended && UI.endT > 0) { UI.endT -= dt; if (UI.endT <= 0) showEnd(); }
   } else if (UI.state === 'watch') watchFrame(dt);
