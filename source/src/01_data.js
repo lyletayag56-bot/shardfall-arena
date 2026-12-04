@@ -687,7 +687,7 @@ const PMK_T = 6, PMK_MAX = 3, PMK_TICKS = 3, PMK_GAP = 1, PMK_PVE = 1.6,
   PST_R = 250, PST_T = 2.5, PST_TICK = 0.25, PST_BLIND = 1,
   TFD_RANGE = 640, TFD_FLY = 0.26, TFD_CATCH = 300, TFD_R = 280, TFD_EXEC = 0.15, TFD_SIDE = 0.5, TFD_SLOW = 0.4, TFD_SLOW_T = 2;
 const pmBleed = h => 58 + 15 * h.level + 0.5 * h.ad, crnDmg = (h, lv) => L(lv, 150, 36) + 0.55 * h.ad, crnCut = (h, lv) => L(lv, 110, 28) + 0.5 * h.ad,
-  pstDmg = (h, lv) => (L(lv, 230, 52) + 0.9 * h.ad) / Math.round(PST_T / PST_TICK), tfdDmg = (h, lv) => L(lv, 300, 150) + 1.0 * h.ad;
+  pstDmg = (h, lv) => (L(lv, 230, 52) + 0.9 * h.ad) / Math.round(PST_T / PST_TICK), tfdDmg = (h, lv) => G.kit >= 39 ? L(lv, 240, 110) + 0.85 * h.ad : L(lv, 300, 150) + 1.0 * h.ad;       // (KIT_V 39: a lighter blow that costs more, and comes back at once when she kills a hero: see heroDeath)
 /* Paper Mark. e.pm: { by: whose, n: how many lie on him (0: just burnt off), until }; e.pb: the paper bleeding him (paperBleed, every
    step). paperOnce: a skill's mark, once for each enemy the cast strikes however many of its blows land (G.cx: the cast). */
 function pmOn(h, e) { return !!e.pm && e.pm.by === h.id && e.pm.until > G.t && !e.dead; }
@@ -1800,9 +1800,9 @@ const HEROES = {
             } });
           a.turn = 1; addBuff(h, { k: 'pstorm', t: PST_T });
         } },
-      { name: 'Thousand Fold', ic: 'thousandfold', c: '#ff5a4a', max: 3, cd: [48, 38], cost: [100, 140], range: TFD_RANGE, cast: 'point', ult: true, noRoot: true,
+      { name: 'Thousand Fold', ic: 'thousandfold', c: '#ff5a4a', max: 3, cd: [48, 38], cost: [140, 200], costWas: { kit: 39, v: [100, 140] }, killReset: 39, range: TFD_RANGE, cast: 'point', ult: true, noRoot: true,
         ind: { t: 'circle', r: 150 }, ai: { t: 'fold', ult: true, hero: true },
-        desc: lv => `Leap at an enemy who wears her Paper Mark or has worn one in the last ${PMK_T}s (the one nearest where she aims, up to ${TFD_RANGE} away) and cut him with both blades for ${L(lv, 300, 150)} (+100% Attack) damage. If that leaves him under ${Math.round(TFD_EXEC * 100)}% of his health he dies of it (the great monsters do not). Every other enemy within ${TFD_R} takes ${Math.round(TFD_SIDE * 100)}% of the blow, a Paper Mark, and is slowed by ${Math.round(TFD_SLOW * 100)}% for ${TFD_SLOW_T}s. With nobody marked in reach it is not cast.`,
+        desc: lv => `Leap at an enemy who wears her Paper Mark or has worn one in the last ${PMK_T}s (the one nearest where she aims, up to ${TFD_RANGE} away) and cut him with both blades for ${L(lv, 240, 110)} (+85% Attack) damage. If that leaves him under ${Math.round(TFD_EXEC * 100)}% of his health he dies of it (the great monsters do not). Every other enemy within ${TFD_R} takes ${Math.round(TFD_SIDE * 100)}% of the blow, a Paper Mark, and is slowed by ${Math.round(TFD_SLOW * 100)}% for ${TFD_SLOW_T}s. Whenever she kills an enemy hero, by this or by anything else, it is ready again at once. With nobody marked in reach it is not cast.`,
         fn(h, lv, tx, ty) {
           const t = foldPick(h, tx, ty); if (!t) return false;
           const a = fatan2(h.y - t.y, h.x - t.x);
