@@ -256,7 +256,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
 const NEWS = [
   { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', line: 'A marksman who lays siege from further off than anyone reaches.', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
   { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1. The top bar now counts who is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online: the top bar counts them. Nobody needs a link, and bots take the places left.' },
-  { hero: 'hana', tag: 'Reworked', title: 'Hana, the Origami Phantom', line: 'Thousand Fold is ready again whenever she kills a hero. It hits less hard and costs more.', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
+  { hero: 'hana', tag: 'Reworked', title: 'Hana, the Origami Phantom', line: 'Thousand Fold is ready again whenever it kills a hero. It hits less hard and costs more.', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
   { go: 'brawl', ic: 'swords', tag: 'Mode', title: 'Brawl', line: 'One lane, five a side, three heroes dealt to choose from.', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
 ];
 function newsShow() {
@@ -1900,7 +1900,7 @@ function boot() {
   viewResize($('cv')); buildMenu(); bindInput(); bindPractice(); bindPlayback(); bindWd(); bindNet(); repsOpen(); startDemo(); $('menu').hidden = false; if (!netHash()) newsOpen(true);       // what is new, over the lobby
   UI.lastT = performance.now(); requestAnimationFrame(frame);
   setTimeout(netFromLink, 200);       // (opened by a table's invite link: straight to that table)
-  setTimeout(netBoot, 1200);       // (and the room taken up, to say that this page is here and to hear how many are)
+  tiltBind(); setTimeout(netBoot, 1200);       // (and the room taken up, to say that this page is here and to hear how many are)
 }
 prefs(false); layoutApp();      // turn the frame before anything is drawn, so the loading screen is already the right way round
 const bootSoon = () => requestAnimationFrame(() => setTimeout(boot, 30));
