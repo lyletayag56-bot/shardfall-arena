@@ -1097,6 +1097,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Skills</dt><dd>Tap to auto-aim, or drag a skill button to aim it and release. Keyboard: hold <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd>, aim with the mouse, release. <kbd>F</kbd> is your battle spell. To call a cast off, slide your finger onto <b>Drag here to cancel</b> before you let go: the plate appears when you drag a skill, and when you hold the button of one that is not aimed (or of a battle spell) for a moment. On a keyboard every skill and spell goes off when its key is let go, and <kbd>Esc</kbd> or the right mouse button while it is held calls it off. When a skill button lights up with a white rim, it has a second cast waiting: press it again before the rim runs out. A press that comes a moment early is kept and goes off the instant it can, so combos chain.</dd>
             <dt>Chains</dt><dd>Kaela's first skill, Triple Cadence, is three presses of one button: a step and a cut, another, and then a leap that comes down on the ground and throws whoever is in front of her into the air for a moment, unable to act. Each press has 3 seconds to follow the last; the three dots on the button show how far along you are, the icon shows what the next press does, and the cooldown starts when the chain ends. Aim each cut on its own: drag the button, or just tap and she turns on the nearest enemy. Each step stops at the first enemy in her way, so she cuts from in front of them. Her ultimate, Bloodrage, puts wings of light on her back for as long as the rage lasts: when they gutter and fold, it is over.</dd>
             <dt>Inspire</dt><dd>A battle spell for heroes who fight with basic attacks. For 5 seconds your next 8 basic attacks come 55% faster, and may go past the usual limit on attack speed; each ignores 8 Armor plus 1 for each of your levels and gives back 60 health plus 15% of your Attack and Magic. The spell button counts the attacks that are left. 75 seconds to cool.</dd>
+            <dt>Petrify</dt><dd>A battle spell for whoever fights at arm’s length. The enemies around you are turned to stone: 100 magic damage plus 15 for each of your levels, stunned for 0.8 seconds, then slowed by 50% for 0.8 seconds more. With no enemy in reach it is not cast.</dd>
             <dt>Lanes</dt><dd>Before a match, choose where you play under <b>Lane</b>: the <b>EXP Lane</b> (top, on your own), the <b>Jungle</b> (the creep camps between the lanes), the <b>Mid Lane</b>, the <b>Gold Lane</b> (bottom) or the <b>Roam</b> (beside the gold laner at first, then wherever the fight is). Every hero has a lane it is made for, marked with a gold dot, but any hero may take any lane, and each hero remembers the one you gave it. Your side's bots take the four places you leave, so the team is always whole. Taking the Jungle sets Retribution as your battle spell; you may change it back. At a table of friends each player chooses a lane the same way and everyone sees the choices; if two take the same lane, the table says which place then stays empty.</dd>
             <dt>Taunt</dt><dd>Hesta, the Brazen Herald, strikes her gong with Brazen Call, and every enemy near her is taunted: marked with a red sign over the head, they can do nothing but walk at her and hit her with basic attacks. It holds 1.5 seconds at the skill's first level and 3.5 at its last. No skills, no spell, no recall, and the stick does nothing until it ends. A shield that steadies its bearer shrugs it off; the Ironwill Totem does not. Every hero she taunts and every blow an enemy hero lands on her adds a Ring, shown as dots on her attack button; at four her next basic attack lets the gong out around her and shields her. Her ultimate, Stand as One, puts a single shield over her and every allied hero within its ring: whatever hits any of them comes off the same shield, so it is strongest for whoever is being hit hardest. Step out of the ring and you leave it.</dd>
             <dt>Roles</dt><dd>Miel, the Amber Hivekeeper, can be played in two roles. Choose one under her name before the match: as a <b>Support</b> she goes to the bottom lane beside the carry and the shop recommends a build that keeps her team alive; as a <b>Mage</b> she holds the middle lane alone and the build is for damage. Your team's bots fill the other places around the one you take. Each of her skills does something for allies and something to enemies at once, and her passive has two tempers that you choose between: while she tends, her heals and shields are 20% stronger (the glow about her bees turns pale and they fly unhurried); while she stings, her skills deal 20% more damage (it turns hot and they fly quick). Change it with the small round button above the ultimate, or the X key; it then keeps for a second. A Support starts tending and a Mage stinging. The badge on her portrait says which she is in: a heart or a sting. Bots play her in either role and change temper by the company they keep.</dd>
@@ -1202,7 +1203,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = '272bf9a9';
+const SIM_ID = '3b7adf90';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -1516,6 +1517,10 @@ const RUSH_AGAIN = 4, HEAVE_R = 270, HEAVE_A = 1.15, HEAVE_T = 1;
    the usual limit of 2.5), go through some armour and give back some health. */
 const INSPIRE_T = 5, INSPIRE_N = 8, INSPIRE_AS = 1.55, INSPIRE_CAP = 4.2;
 function inspirePen(h) { return 8 + h.level; }
+/* Petrify (KIT_V 41): everyone of the other side within PETRIFY_R of the caster is turned to stone: hurt, held for PETRIFY_STUN seconds,
+   and slowed by PETRIFY_SLOW for PETRIFY_SLOW_T seconds after the stone lets go. */
+const PETRIFY_R = 270, PETRIFY_STUN = 0.8, PETRIFY_SLOW = 0.5, PETRIFY_SLOW_T = 0.8;
+function petrifyDmg(h) { return 100 + 15 * h.level; }
 function inspireHeal(h) { return 60 + 0.15 * h.ad + 0.15 * h.ap; }
 /* Hesta's gong. CALL_R: how far Brazen Call reaches; POOL_R, POOL_T: the reach and the life of the shield her side shares; RING_MAX:
    how many Rings the gong holds before her next basic attack lets them out; PEAL_R: how far that peal carries. */
@@ -1611,6 +1616,15 @@ const SPELLS = {
     name: 'Inspire', ic: 'inspire', c: '#ff8a4a', cd: 75, cast: 'self', ind: { t: 'self', r: 0 },
     desc: `For ${INSPIRE_T} seconds your next ${INSPIRE_N} basic attacks come 55% faster, past the usual limit on attack speed. Each one ignores 8 (+1 per level) of the target's Armor and restores 60 (+15% Attack, +15% Magic) health.`,
     fn(h) { addBuff(h, { k: 'inspire', t: INSPIRE_T, n: INSPIRE_N, asMul: INSPIRE_AS, asCap: INSPIRE_CAP, aura: '#ff8a4a' }); skfx(h, 'spI', h.x, h.y, { c: '#ff8a4a' }); },
+  },
+  petrify: {
+    name: 'Petrify', ic: 'stone', c: '#b9bfc9', cd: 90, cast: 'self', ind: { t: 'self', r: PETRIFY_R },
+    desc: `Turn the enemies around you to stone: 100 (+15 per level) magic damage, stunned for ${PETRIFY_STUN} seconds, then slowed by ${Math.round(PETRIFY_SLOW * 100)}% for ${PETRIFY_SLOW_T} seconds. With no enemy in reach it is not cast.`,
+    fn(h) {
+      const es = enemiesIn(h.team, h.x, h.y, PETRIFY_R); if (!es.length) return false;
+      skfx(h, 'spP', h.x, h.y, { c: '#b9bfc9', r: PETRIFY_R });
+      for (const e of es) { dmg(h, e, petrifyDmg(h), 'magic', { skill: true, noVamp: true }); if (e.dead) continue; slow(e, PETRIFY_SLOW, PETRIFY_STUN + PETRIFY_SLOW_T); stun(e, PETRIFY_STUN); if (e.stunT > 0) skfx(h, 'spPh', e.x, e.y, { tid: e.id, t: e.stunT }); }
+    },
   },
   retribution: {
     name: 'Retribution', ic: 'smite', c: '#f2c14e', cd: 35, range: 480, cast: 'point', ind: { t: 'circle', r: 120 },
@@ -1926,10 +1940,11 @@ function craneStep(h, lv, re) {
   return true;
 }
 /* Thousand Fold: whom a cast aimed at a point is for: of the heroes she has marked, within reach and in sight, the one nearest that
-   point; with no hero marked, a marked minion or monster. foldLand: she has come down. */
+   point (before KIT_V 41, with no hero marked, a marked minion or monster: now it is cast on heroes alone). foldLand: she has come down. */
 function foldPick(h, x, y) {
   let best = null, bd = 1e9;
   for (const e of G.units) {
+    if (G.kit >= 41 && e.kind !== 'hero') continue;       // (KIT_V 41: heroes only)
     if (e.team === h.team || !pmOn(h, e) || e.away === true || e.locked || (e.team !== NEUTRAL && !e.vis[h.team]) || hyp(e.x - h.x, e.y - h.y) - e.r > TFD_RANGE) continue;
     const d = hyp(e.x - x, e.y - y) + (e.kind === 'hero' ? 0 : 1e5); if (d < bd) { bd = d; best = e; }
   }
@@ -3011,7 +3026,7 @@ const HEROES = {
         } },
       { name: 'Thousand Fold', ic: 'thousandfold', c: '#ff5a4a', max: 3, cd: [48, 38], cost: [140, 200], costWas: { kit: 39, v: [100, 140] }, killReset: 39, range: TFD_RANGE, cast: 'point', ult: true, noRoot: true,
         ind: { t: 'circle', r: 150 }, ai: { t: 'fold', ult: true, hero: true },
-        desc: lv => `Leap at an enemy who wears her Paper Mark or has worn one in the last ${PMK_T}s (the one nearest where she aims, up to ${TFD_RANGE} away) and cut him with both blades for ${L(lv, 240, 110)} (+85% Attack) damage. If that leaves him under ${Math.round(TFD_EXEC * 100)}% of his health he dies of it (the great monsters do not). Every other enemy within ${TFD_R} takes ${Math.round(TFD_SIDE * 100)}% of the blow, a Paper Mark, and is slowed by ${Math.round(TFD_SLOW * 100)}% for ${TFD_SLOW_T}s. Whenever this kills an enemy hero (the one she leapt at, or one beside him) it is ready again at once. With nobody marked in reach it is not cast.`,
+        desc: lv => `Leap at an enemy hero who wears her Paper Mark or has worn one in the last ${PMK_T}s (the one nearest where she aims, up to ${TFD_RANGE} away) and cut him with both blades for ${L(lv, 240, 110)} (+85% Attack) damage. If that leaves him under ${Math.round(TFD_EXEC * 100)}% of his health he dies of it. Every other enemy within ${TFD_R} takes ${Math.round(TFD_SIDE * 100)}% of the blow, a Paper Mark, and is slowed by ${Math.round(TFD_SLOW * 100)}% for ${TFD_SLOW_T}s. Whenever this kills an enemy hero (the one she leapt at, or one beside him) it is ready again at once. It is cast on heroes only: with no hero marked in reach it is not cast.`,
         fn(h, lv, tx, ty) {
           const t = foldPick(h, tx, ty); if (!t) return false;
           const a = fatan2(h.y - t.y, h.x - t.x);
@@ -3106,7 +3121,8 @@ const PASSIVES = {
     healMul(h) { return tending(h) ? TEND_K : 1; },
     dmgMul(h, t, f) { return f.skill && !tending(h) ? STING_K : 1; } },
   hesta: { name: 'Resound', ic: 'gong', c: '#ffcf7a', stacks: RING_MAX,
-    desc: `Blows ring in her gong. Each time an enemy hero damages her, and each enemy hero she taunts, adds a Ring, up to ${RING_MAX}. At ${RING_MAX} her next basic attack strikes the gong and spends them: enemies within reach of her take 40 (+5% of her max HP) magic damage and are slowed 30% for 1s, and she is shielded for the same amount for 3s.`,
+    anyHurt: 41,
+    desc: `Blows ring in her gong. Each time an enemy damages her (a hero, a minion, a creep or a turret; once every half second at most), and each enemy hero she taunts, adds a Ring, up to ${RING_MAX}. At ${RING_MAX} her next basic attack strikes the gong and spends them: enemies within reach of her take 40 (+5% of her max HP) magic damage and are slowed 30% for 1s, and she is shielded for the same amount for 3s.`,
     hurt(h, src, a, f) { if ((f && f.dot) || G.t - (h.pv.t || -9) < 0.5) return; h.pv.t = G.t; ringAdd(h); },
     basic(h, t, ctx) { if ((h.pv.n || 0) < RING_MAX) return; h.pv.n = 0; ctx.big = true; peal(h); } },
   sorrel: { name: 'Still Hand', ic: 'scope', c: '#7fd8ff', stacks: 1, quiet: true,       // (quiet: full, it shows on her gun and her attack button, not as a ring on the ground under her)
@@ -4430,6 +4446,7 @@ function dmg(src, tgt, amt, type, f) {
     }
   }
   if (tgt.kind === 'hero') { tgt.stats.taken += a; if (!f.dot) { tgt.recallT = 0; tgt.lastCombatT = G.t; } }
+  if (src && src.kind !== 'hero' && tgt.kind === 'hero' && !f.reflect && src.team !== tgt.team) { const tp = tgt.def.passive; if (tp && tp.anyHurt && G.kit >= tp.anyHurt && tp.hurt) tp.hurt(tgt, src, a, f); }       // (Hesta's gong as of KIT_V 41: a blow from anything rings in it, not a hero's alone)
   if (src && src.kind === 'hero' && !f.reflect) {
     const pv = src.def.passive;
     if (pv && pv.dealt) pv.dealt(src, tgt, a, f);
@@ -5723,7 +5740,7 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 40, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 41, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
@@ -6883,6 +6900,7 @@ function aiSpell(h, t, ctx, ax, ay) {
       break;
     case 'sprint': if ((ctx === 'flee' && hpF < 0.4) || (ctx === 'fight' && t && t.hp / t.maxHp < 0.3 && hyp(t.x - h.x, t.y - h.y) > h.range + 80)) castSkill(h, 3, h.x, h.y); break;
     case 'aegis': if (hpF < 0.42 && G.t - h.lastDmgT < 1.2) castSkill(h, 3, h.x, h.y); break;
+    case 'petrify': if (t && t.kind === 'hero' && hyp(t.x - h.x, t.y - h.y) - t.r * 0.6 < PETRIFY_R - 40 && (ctx === 'flee' ? hpF < 0.45 : t.hp / t.maxHp < 0.6 || hpF < 0.5)) castSkill(h, 3, h.x, h.y); break;       // (to get away from whoever is on top of him, or to hold somebody who is nearly done for)
     case 'inspire': if (ctx === 'fight' && t && t.kind === 'hero' && hpF > 0.2 && hyp(t.x - h.x, t.y - h.y) - t.r <= h.range + 60) castSkill(h, 3, h.x, h.y); break;
     case 'execute': if (ctx === 'fight' && t && hyp(t.x - h.x, t.y - h.y) < 560 && t.hp + shieldOf(t) <= executeDmg(h, t) * 0.95) castSkill(h, 3, t.x, t.y); break;
   }
@@ -10658,6 +10676,13 @@ function claws3(x, y, z, ang, len, hex, dur) {       // three parallel strokes
   const rot = Math.atan2(Math.sin(ang), Math.cos(ang)) * 0 + 0.6;
   for (let i = -1; i <= 1; i++) { const ox = -Math.sin(ang) * i * 0.3, oz = Math.cos(ang) * i * 0.3; cut3(x + ox, y + i * 0.18, z + oz, len * (1 - Math.abs(i) * 0.15), rot, hex, dur); cut3(x + ox, y + i * 0.18, z + oz, len * 0.7, rot, '#ffffff', dur * 0.75, len * 0.03); }
 }
+function stoneFx(tid, dur) {       // Petrify: a shell of grey rock about whoever is held, which breaks when the hold is over
+  const mat = GX.mat.stone || (GX.mat.stone = new THREE.MeshLambertMaterial({ color: lin('#9a9da6'), flatShading: true })), g = new THREE.Group(); let R = 0.5, last = null;
+  for (let i = 0; i < 9; i++) { const m = shared(new THREE.Mesh(FG.oct, mat)), a = i / 9 * TAU + (i & 1) * 0.3, q = 0.26 + (i % 3) * 0.07; m.userData.a = a; m.userData.y = 0.35 + (i % 3) * 0.55; m.scale.set(q, q * 1.5, q); m.rotation.set(i * 0.9, i * 1.7, i * 0.5); g.add(m); }
+  fxAdd(g, dur, k => { const v = V.views.get(tid); g.visible = !!(v && v.u && !v.u.dead && v.root.visible); if (!g.visible) return; const u = v.u, grow = Math.min(1, k * dur / 0.12); R = u.r * S3 * 0.75 + 0.2; last = [u.x * S3, u.y * S3]; g.position.set(last[0], 0, last[1]);
+    for (const m of g.children) m.position.set(Math.cos(m.userData.a) * R * grow, m.userData.y * (0.8 + R * 0.4) * grow, Math.sin(m.userData.a) * R * grow); });
+  later(dur, () => { if (last) { shards3(last[0], 0.9, last[1], 12, '#aeb2bb', 3.2, 0.6); debris(last[0], 0.3, last[1], 10, '#8d9099', 3, 0.16, 0.5); } });
+}
 function latchFx(tid, c, dur) {       // a ward clinging to its catch: slips circling closer and faster until it bursts
   const g = new THREE.Group(), ring = new THREE.Mesh(FG.ringThin, fxMat(c, 0.9)), bits = []; ring.position.y = 0.08; g.add(ring);
   for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(FG.plane, fxMat('#ffffff', 0.95, { side: THREE.DoubleSide })); m.scale.set(0.16, 1, 0.3); g.add(m); bits.push(m); }
@@ -10836,6 +10861,8 @@ const SKFX = {
     for (let i = 0; i < 3; i++) glint3(x + (Math.random() - .5) * 1.2, 0.6 + Math.random() * 1.4, z + (Math.random() - .5) * 1.2, 0.9, 0.4 + i * 0.1, '#ffffff'); },
   spS(e, x, z, c) { for (let i = 0; i < 3; i++) later(i * 0.08, () => ring3(x, z, 0.3, 1.1 + i * 0.35, 0.4, c, 0.8, true, 0.08 + i * 0.4)); decal3(GX.tex.swirl, x, z, 1.5, 0.6, c, 0.7, { spin: -8, r0: 0.5 }); rise3(x, z, 0.6, 10, c, 2.2, 0.6); },
   spI(e, x, z, c) { flash3(x, 1.2, z, 3.2, 0.3, c); for (let i = 0; i < 3; i++) later(i * 0.07, () => ring3(x, z, 1.3 - i * 0.3, 0.25, 0.32, i === 1 ? '#ffffff' : c, 0.85, true, 0.1 + i * 0.5)); pillar3(x, z, 0.7, 3.4, 0.6, c, 0.5); rise3(x, z, 0.6, 16, c, 2.8, 0.7, 0.14); glint3(x, 2.5, z, 1.5, 0.4, '#ffffff'); },       // Inspire: gathered in, and up
+  spP(e, x, z, c) { const r = (e.r || PETRIFY_R) * S3; ring3(x, z, 0.3, r, 0.4, c, 0.95); ring3(x, z, 0.2, r * 0.7, 0.5, '#ffffff', 0.5, true); decal3(GX.tex.rune, x, z, r * 0.8, 0.7, c, 0.6, { spin: -2 }); flash3(x, 1, z, 3.4, 0.25, '#e8ecf2'); debris(x, 0.2, z, 16, '#8d9099', 4.5, 0.2, 0.6); if (UI.state === 'play') snd('crash', 0.6); },
+  spPh(e, x, z, c) { stoneFx(e.tid, e.t || PETRIFY_STUN); text3(x, 2.6, z, 'PETRIFIED', '#d5dae2', false, 0.9); },
   spA(e, x, z, c) { dome3(x, z, 1.25, 0.7, c, 0.7, { sy: 1.25 }); ring3(x, z, 0.3, 1.5, 0.45, c, 0.9); decal3(GX.tex.rune, x, z, 1.3, 0.7, c, 0.7, { spin: 2 }); glint3(x, 2.3, z, 1.4, 0.45, '#ffffff'); },
   spE(e, x, z, c) { beam3(x + 0.3, 8, z - 0.5, x, 0.1, z, 0.34, 0.4, c, 0.9); decal3(GX.tex.mark, x, z, 1.5, 0.8, c, 0.9, { spin: 3, r0: 2.4 }); xcut(x, 1.0, z, 3.4, c, 0.32); flash3(x, 0.9, z, 3.6, 0.3, c);
     ring3(x, z, 0.2, 1.6, 0.4, c, 0.9); sparks(x, 0.7, z, 16, c, 4.5, 0.17, 0.5, 1.2); scorch3(x, z, 0.9, 1.6); FX.shake = Math.max(FX.shake, 0.16); },
@@ -13362,6 +13389,7 @@ const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
   cine: '<path d="M3.500 8h10.500v8.500H3.500z"/><path d="M14 11l6.500-3.200v9.400L14 14"/><path d="M6.500 5.500h4.500"/>',
   boot: `<path ${F} d="M7 3h6v9l7 3.500V20H5v-5l2-2z"/>`,
+  stone: `<path ${F} fill-rule="evenodd" d="M8.500 3h7l5.500 6.500-2.500 11h-12L3 12zM9.500 6.500L7 11.500l5 1.500 1-6z"/>`,
   smite: `<path ${F} d="M13.500 2L4 14h6l-1.500 8L19 10h-6z"/>`,
   sword: `<path ${F} d="M20.500 3.500l-1 5.500-9 9-4-4 9-9z"/><path d="M4 20l3-3M5 14l5 5"/>`,
   bow: '<path d="M6 3c9 2 14 8 15 18M6 3l15 18M3 21L16 8M16 8h-4M16 8v4"/>',
@@ -13565,7 +13593,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
 const NEWS = [
   { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', line: 'A marksman who lays siege from further off than anyone reaches.', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
   { go: 'play', ic: 'star', tag: 'Season', title: 'Winter in the arena', line: 'Dressed trees, wreaths and candy canes along the lanes. The Shardlord wears the hat.', text: 'The arena is dressed for the season: trees with lights and presents along the lanes and by the river pits, a wreath on every lantern, candy canes beside them. The Shardlord wears a Santa hat.' },
-  { go: 'watch', ic: 'eye', tag: 'New', title: 'Watch a Brawl', btn: 'Open Watch', line: 'Bots can be watched in a Brawl too, under the same loading screen.', text: 'Bots can be watched in a Brawl as well as a 5v5: Watch, then Watch a Brawl. Both begin under the loading screen, Blue on the left and Red on the right.' },
+  { go: 'play', ic: 'stone', tag: 'New', title: 'Petrify', line: 'A new battle spell turns the enemies around you to stone. Hana and Hesta are changed.', text: 'A new battle spell: Petrify turns the enemies around you to stone, stunned and then slowed. Hana’s Thousand Fold is cast on heroes only. Hesta’s gong rings when anything hurts her: minions, creeps and turrets as well as heroes.' },
   { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1. The top bar now counts who is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online: the top bar counts them. Nobody needs a link, and bots take the places left.' },
 ];
 function newsShow() {

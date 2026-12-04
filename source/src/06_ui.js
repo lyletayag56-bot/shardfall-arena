@@ -53,6 +53,7 @@ const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
   cine: '<path d="M3.500 8h10.500v8.500H3.500z"/><path d="M14 11l6.500-3.200v9.400L14 14"/><path d="M6.500 5.500h4.500"/>',
   boot: `<path ${F} d="M7 3h6v9l7 3.500V20H5v-5l2-2z"/>`,
+  stone: `<path ${F} fill-rule="evenodd" d="M8.500 3h7l5.500 6.500-2.500 11h-12L3 12zM9.500 6.500L7 11.500l5 1.500 1-6z"/>`,
   smite: `<path ${F} d="M13.500 2L4 14h6l-1.500 8L19 10h-6z"/>`,
   sword: `<path ${F} d="M20.500 3.500l-1 5.500-9 9-4-4 9-9z"/><path d="M4 20l3-3M5 14l5 5"/>`,
   bow: '<path d="M6 3c9 2 14 8 15 18M6 3l15 18M3 21L16 8M16 8h-4M16 8v4"/>',
@@ -256,7 +257,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
 const NEWS = [
   { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', line: 'A marksman who lays siege from further off than anyone reaches.', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
   { go: 'play', ic: 'star', tag: 'Season', title: 'Winter in the arena', line: 'Dressed trees, wreaths and candy canes along the lanes. The Shardlord wears the hat.', text: 'The arena is dressed for the season: trees with lights and presents along the lanes and by the river pits, a wreath on every lantern, candy canes beside them. The Shardlord wears a Santa hat.' },
-  { go: 'watch', ic: 'eye', tag: 'New', title: 'Watch a Brawl', btn: 'Open Watch', line: 'Bots can be watched in a Brawl too, under the same loading screen.', text: 'Bots can be watched in a Brawl as well as a 5v5: Watch, then Watch a Brawl. Both begin under the loading screen, Blue on the left and Red on the right.' },
+  { go: 'play', ic: 'stone', tag: 'New', title: 'Petrify', line: 'A new battle spell turns the enemies around you to stone. Hana and Hesta are changed.', text: 'A new battle spell: Petrify turns the enemies around you to stone, stunned and then slowed. Hana’s Thousand Fold is cast on heroes only. Hesta’s gong rings when anything hurts her: minions, creeps and turrets as well as heroes.' },
   { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1. The top bar now counts who is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online: the top bar counts them. Nobody needs a link, and bots take the places left.' },
 ];
 function newsShow() {
