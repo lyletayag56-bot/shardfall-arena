@@ -255,9 +255,9 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
   { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', line: 'A marksman who lays siege from further off than anyone reaches.', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
+  { go: 'play', ic: 'swords', tag: 'New', title: 'Before the match', line: 'Both sides are shown as a match loads, and nothing starts until it has.', text: 'Both sides are shown as a match loads: who plays what, and where. Against bots nothing starts until the battlefield is ready.' },
   { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1. The top bar now counts who is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online: the top bar counts them. Nobody needs a link, and bots take the places left.' },
   { hero: 'hana', tag: 'Reworked', title: 'Hana, the Origami Phantom', line: 'Thousand Fold is ready again whenever it kills a hero. It hits less hard and costs more.', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
-  { go: 'brawl', ic: 'swords', tag: 'Mode', title: 'Brawl', line: 'One lane, five a side, three heroes dealt to choose from.', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
 ];
 function newsShow() {
   const f = NEWS[0], rest = NEWS.slice(1), tt = f.title.split(', '), to = n => n.hero ? `data-h="${n.hero}"` : `data-go="${n.go}"`;
@@ -441,8 +441,7 @@ function startBrawl() {
   const B = brawlHand(), k = B.offer[B.pick] || B.offer[0]; UI.bw = null; UI.mode = 'brawl';
   newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: UI.diff, mode: 'brawl', rec: true, player: { hero: k, spell: UI.spell, skin: UI.skins[k] | 0, role: roleIx(k) } });
   enterPlay(); UI.hints.lv = 1;       // (the first line says it: the points to spend)
-  banner('Brawl', 'One lane · everyone at level 4 · minions march in 10 seconds', '#f2c14e');
-  hint(BRAWL_HINT, 14); snd('horn');
+  loadShow('Brawl', 'One lane · five a side · ' + DIFFS[G.diff].name + ' bots', () => { banner('Brawl', 'One lane · everyone at level 4 · minions march in 10 seconds', '#f2c14e'); hint(BRAWL_HINT, 14); snd('horn'); });
 }
 const BRAWL_HINT = 'Buy now, and spend your four skill points (the gold +): the shop is open only inside this circle. Step out and the base shuts behind you. No recall. You shop again each time you fall.';
 function brawlBind() {
@@ -554,8 +553,48 @@ function startDemo() {
   V.cam.x = W / 2; V.cam.y = W / 2;
 }
 const myT = () => (G && G.player ? G.player.team : BLUE);       // the side this screen is on: blue, unless a networked match has put its player on red
+/* ---------------- the sheet a match begins under (Version 59) ----------------
+   Both sides are shown before the match is: #load, over everything, with the mode at its head, a card for every hero (the player's
+   own side first; who plays each: the player, another player by name, a bot), something worth knowing at its foot, and a bar.
+   The battlefield is drawn behind it meanwhile, which is when the models and their shaders are made ready, so the stutter of the
+   first frames is behind the sheet and not in the match.
+   A match against bots is HELD while the sheet is up (LD.hold): not a moment of it passes. The sheet goes when it has been up
+   LOAD_MIN seconds and LOAD_FR frames have been drawn, whichever is later. A match between players cannot be held: its turns are
+   timed from the moment it is called, on every device at once (ncNew). There the sheet lies over its first LOAD_NET seconds,
+   which are the quiet ones in base before the minions march, and the player's hero stands still under it: seconds of the match,
+   not of the clock on the wall, so that it lifts at the same moment of the match for everyone, however quick their device (and
+   after LOAD_LONG seconds whatever the match is at: one that is waiting for somebody says so on the screen under it).
+   then: what is said as the match opens (the banner, the hint, the horn), said when the sheet goes and not under it. */
+const LD = { on: false, hold: false, t0: 0, n: 0, out: 0, then: null }, LOAD_MIN = 2.6, LOAD_FR = 12, LOAD_NET = 3, LOAD_LONG = 9, LOAD_FADE = 0.35;
+const LOAD_TIPS = {
+  std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the battlefield to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
+  brawl: ['Buy before you step out of the circle: the base shuts behind you.', 'Everyone starts at level 4. Spend your four skill points first.', 'There is no recall in a Brawl. You shop again each time you fall.'],
+  duel: ['Two turrets, then the crystal. There is no jungle here.', 'From the sixth minute on, turrets and crystals take more and more damage.', 'Recall and Heal are built into every hero.'],
+};
+const loading = () => LD.on && !LD.out;       // the sheet is up, and not on its way out: nothing the player does reaches the match
+function loadShow(head, sub, then) {
+  const me = G.player, el = $('load'), duo = G.heroes.length === 2, lanes = !G.brawl && !G.duel, tips = LOAD_TIPS[G.brawl ? 'brawl' : G.duel ? 'duel' : 'std'];
+  const side = t => { const a = G.heroes.filter(h => h.team === t); return lanes ? a.sort((p, q) => POS_KEYS.indexOf(p.pos) - POS_KEYS.indexOf(q.pos)) : a; }, mine = side(me.team), theirs = side(1 - me.team);
+  const card = (h, i) => { const ln = lanes && LANES[h.pos], hu = h.isPlayer && h !== me; return `<div class="ldc${h === me ? ' me' : hu ? ' hu' : ''}" style="--i:${i}"><span class="ldp"><img src="${portrait(h.key, h.skin)}" alt="">${ln ? `<i class="ldl" style="color:${ln.c}" title="${esc(ln.name)}">${icon(ln.ic)}</i>` : ''}<b>${esc(HEROES[h.key].name)}</b></span><span class="ldw">${h === me ? 'You' : hu ? esc(h.name) : 'Bot'}</span></div>`; };
+  $('ldH').textContent = head; $('ldSub').textContent = sub; $('ldA').innerHTML = mine.map(card).join(''); $('ldB').innerHTML = theirs.map((h, i) => card(h, i + mine.length)).join('');
+  $('ldTip').innerHTML = '<b>Tip</b>' + esc(tips[(Math.random() * tips.length) | 0]); $('ldBar').style.transform = 'scaleX(0)'; setTxt('ldSt', 'Loading the battlefield…');
+  el.classList.toggle('duo', duo); el.classList.remove('out'); el.hidden = false;
+  if (duo) [mine[0], theirs[0]].forEach((h, i) => {       // one against one: each of the two drawn large (heroPoster), to the size of its place
+    const p = el.querySelectorAll('.ldp')[i], src = h && p ? heroPoster(h.key, h.skin, p.clientWidth, p.clientHeight) : null; if (!src) return;
+    const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0); p.querySelector('img').replaceWith(cv);       // (a copy: the picture kept is one canvas, and both may be the same hero)
+  });
+  LD.on = true; LD.hold = !NET.M; LD.t0 = performance.now(); LD.n = 0; LD.out = 0; LD.then = then || null;
+}
+function loadTick(dt) {       // once a frame while a match is on the screen
+  if (!LD.on) return;
+  if (LD.out) { if (performance.now() >= LD.out) loadOff(); return; }       // (out: when it will have faded)
+  const t = (performance.now() - LD.t0) / 1000; LD.n++;       // (by the clock on the wall, not by the frames: a device that draws slowly is not kept waiting longer for it)
+  const k = Math.min(1, LD.hold ? Math.min(t / LOAD_MIN, LD.n / LOAD_FR) : Math.max(G.t / LOAD_NET, t / LOAD_LONG)); $('ldBar').style.transform = `scaleX(${k.toFixed(3)})`;
+  if (k >= 1) { const f = LD.then; LD.then = null; LD.hold = false; LD.out = performance.now() + LOAD_FADE * 1000; $('load').classList.add('out'); setTxt('ldSt', 'Ready'); if (f) f(); }
+}
+function loadOff() { LD.on = LD.hold = false; LD.out = 0; LD.then = null; const el = $('load'); el.hidden = true; el.classList.remove('out'); }
 function enterPlay() {       // the screen side of starting any kind of match
-  netAway(); watchOff();
+  netAway(); watchOff(); loadOff();
   const me = G.player; V.team = me.team; V.me = me; V.aim = null; V.cam.x = me.x; V.cam.y = me.y; V.peek = null; if (GX.ok) worldSide(me.team === RED);       // a player on the red team sees their own side in the allies' colour
   UI.state = 'play'; UI.paused = false; UI.ended = false; UI.last = {}; UI.banners = []; UI.bannerT = 0; UI.hints = {}; UI.sk = null; UI.q = null; UI.aimKey = -1; UI.keys = {}; UI.mouseAtk = false; UI.nav = null; UI.prio = null; UI.tap2 = null;
   $('menu').hidden = true; $('end').hidden = true; $('hud').hidden = false; $('feed').innerHTML = ''; $('announce').innerHTML = '';
@@ -568,9 +607,11 @@ function startMatch() {
   UI.mode = 'std';
   newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: UI.diff, rec: true, player: { hero: UI.hero, spell: UI.spell, skin: UI.skins[UI.hero] | 0, role: roleIx(UI.hero), pos: laneOf(UI.hero) } });       // rec: the match is recorded, to be watched again
   enterPlay(); const me = G.player;
-  banner('Welcome to Shardfall', LANES[me.pos].name + ' · minions march in 10 seconds', '#f2c14e');
-  hint(laneHint(me), 10);
-  snd('horn');
+  loadShow('5v5 · Three lanes', 'Against bots · ' + DIFFS[G.diff].name, () => {
+    banner('Welcome to Shardfall', LANES[me.pos].name + ' · minions march in 10 seconds', '#f2c14e');
+    hint(laneHint(me), 10);
+    snd('horn');
+  });
 }
 /* what a player is told as the match begins: where the place they took is, and what it is for */
 function laneHint(me) {
@@ -672,7 +713,7 @@ function toMenu() {
   if (CINE.on) { cineSet(false); cineShow(); }
   if (NET.M) { netLeaveMatch(); setTimeout(() => { if (!NET.M && NET.chan && $('mp').hidden) { netOff(); netLobbySay(); } }, 700); }       // a networked match is left for good: the others are told, a bot takes the hero, and the seat at the table is given up
   if (UI.state === 'play' && G && G.rec && !G.over) keepMatch(true);       // a match that is left is kept as far as it went
-  endReplay(); watchOff(); UI.state = 'menu'; UI.paused = false; $('hud').hidden = true; $('menu').hidden = false; menuView('play'); for (const id of ['shop', 'board', 'pause', 'end', 'prac', 'recap', 'reps', 'duel']) $(id).hidden = true;
+  endReplay(); watchOff(); loadOff(); UI.state = 'menu'; UI.paused = false; $('hud').hidden = true; $('menu').hidden = false; menuView('play'); for (const id of ['shop', 'board', 'pause', 'end', 'prac', 'recap', 'reps', 'duel']) $(id).hidden = true;
   $('vig').className = ''; $('netWait').hidden = true; startDemo(); prefs(true);       // (what was set in the match, the zooms among it, kept)
 }
 const fmtTime = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0');
@@ -1245,7 +1286,7 @@ function bindInput() {
   window.addEventListener('keydown', e => {
     if (UI.state === 'watch') { watchKey(e, e.key.length === 1 ? e.key.toLowerCase() : e.key); return; }
     if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('news').hidden) { newsClose(); return; } if (!$('reps').hidden) { closeModal('reps'); return; } if (!$('duel').hidden) { $('duel').hidden = true; return; } if (!$('brawl').hidden) { $('brawl').hidden = true; return; } } if (SCV.on && UI.mview === 'heroes' && !document.querySelector('.modal:not([hidden])')) scaseKey(e); return; }       // (the Heroes view: the glade has the keys while no sheet is over it)
-    if (UI.state !== 'play') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (UI.state !== 'play' || loading()) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;       // (nor under the sheet a match begins under)
     if (e.target && e.target.tagName === 'INPUT') return;       // (typing a line to the others)
     if (k === 'Enter' && chatOn() && !UI.ended && !RP.on && !e.repeat) { e.preventDefault(); chatType(e.shiftKey ? 1 : 0); return; }       // Enter: a line to the team (with Shift: to everyone)
     if (RP.on) { if (k === 'Escape' || k === ' ' || k === 'Enter') { e.preventDefault(); endReplay(); } return; }       // a replay only listens for "enough"
@@ -1865,8 +1906,8 @@ function frameStep(dt) {       // one turn of the game, dt seconds long: the sim
   AH.on = false;       // (only a networked match in progress has a forecast of the player's hero: see netAhead, below)
   if (UI.state === 'play') {
     const me = G.player;
-    if (NET.M) { if (!UI.ended && !RP.on && !UI.paused) { readInput(); runQueue(); } else { const I = G.input; I.mx = I.my = 0; I.atk = false; } netFrame(dt); if (!NET.M) return; netAhead(); }       // a networked match does not stop for a menu: the hero stands still while one is open
-    else if (!UI.paused) { if (!UI.ended && !RP.on) { readInput(); runQueue(); } simulate(dt); }
+    if (NET.M) { if (!UI.ended && !RP.on && !UI.paused && !loading()) { readInput(); runQueue(); } else { const I = G.input; I.mx = I.my = 0; I.atk = false; } netFrame(dt); if (!NET.M) return; netAhead(); }       // a networked match does not stop for a menu: the hero stands still while one is open
+    else if (!UI.paused && !LD.hold) { if (!UI.ended && !RP.on) { readInput(); runQueue(); } simulate(dt); }       // (held while the sheet it begins under is up: see loadShow)
     if (RP.on && (UI.ended || G.over || (!G.practice && !me.dead))) endReplay();       // back on his feet, or the match is over: the live game takes the screen again
     if (RP.on) { if (!replayFrame(UI.paused && !NET.M ? 0 : dt)) endReplay(); }
     if (!RP.on) {
@@ -1875,9 +1916,9 @@ function frameStep(dt) {       // one turn of the game, dt seconds long: the sim
       else if (P && P.on) { tx = clamp(myX(me) + P.ox, 0, W); ty = clamp(myY(me) + P.oy, 0, W); rate = 22; }       // the battlefield is being dragged
       else { const a = aimPan(me, dt); if (a.x || a.y) { tx = clamp(tx + a.x, 0, W); ty = clamp(ty + a.y, 0, W); rate = 7; } }       // a long aim: lean after it
       const k = Math.min(1, dt * rate); V.cam.x += (tx - V.cam.x) * k; V.cam.y += (ty - V.cam.y) * k;
-      renderFrame(UI.paused && !NET.M ? 0 : dt);
+      renderFrame((UI.paused && !NET.M) || LD.hold ? 0 : dt);
     }
-    drawMinimap(); updateHud(dt); drainEvents(); playWorldSfx();
+    drawMinimap(); updateHud(dt); drainEvents(); playWorldSfx(); loadTick(dt);
     if (G.over && !UI.ended) endMatch();
     if (UI.ended && UI.endT > 0) { UI.endT -= dt; if (UI.endT <= 0) showEnd(); }
   } else if (UI.state === 'watch') watchFrame(dt);

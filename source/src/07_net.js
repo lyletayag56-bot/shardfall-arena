@@ -351,9 +351,12 @@ function netGo(go) {
   if (NET.web) { const M = NET.M; let ms = 0, all = peers.length > 1; for (const q of peers) if (q !== NET.me) { const v = linkInfo(q); if (!v.direct) all = false; if (v.ms > ms) ms = v.ms; } if (all && ms > 0) M.D = Math.min(NC_D0 * M.k, Math.max(NC_DMIN, Math.ceil((ms / 2 + 25) / M.turn) + 1)); }       // (with a direct line to everyone, how short the road is, is known already: no need to begin a turn further ahead than it takes)
   NET.abs = humans.map(() => 0); NET.prev = new Map(); NET.ready = false; NET.quitN = 0; NET.note = ''; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; NET.via = null; NP.fill(null); NET.waitShown = false; NET.offT = 0; NET.say = { duel, brawl, df, n: humans.length, foes, qm: go.qm === 1 };
   UI.mode = 'net'; $('mp').hidden = true; enterPlay();
-  banner(duel ? '1v1 · Mid lane' : brawl ? 'Brawl' : go.qm === 1 ? 'Quick match' : foes ? 'Friends against friends' : 'Playing together', duel ? (foes ? 'Against ' + humans[1 - me].name : 'Break their turrets, then the crystal') : `${LANES[G.player.pos].name} · ${humans.length} ${humans.length === 1 ? 'player' : 'players'} · bots fill the other places`, '#f2c14e');
+  const head = duel ? '1v1 · Mid lane' : brawl ? 'Brawl' : go.qm === 1 ? 'Quick match' : foes ? 'Friends against friends' : 'Playing together', many = `${humans.length} ${humans.length === 1 ? 'player' : 'players'} · bots fill the other places`;
+  loadShow(head, duel ? (foes ? 'Against ' + humans[1 - me].name : 'Against a bot') : brawl ? 'One lane · ' + many : go.qm === 1 || !foes ? '5v5 · ' + many : many, () => {
+  banner(head, duel ? (foes ? 'Against ' + humans[1 - me].name : 'Break their turrets, then the crystal') : `${LANES[G.player.pos].name} · ${many}`, '#f2c14e');
   hint((G.player.team === RED ? 'Your side starts at the top right this time: your own team is still the blue one on your screen. ' : '') + (duel ? 'One lane, two turrets and the crystal. ' : brawl ? 'Brawl: buy before you step out of the circle. The base shuts behind you, and the shop opens again each time you fall. ' : mine > 1 && go.qm !== 1 ? 'Your friends are on your side. ' : '') + 'Your hero answers the stick at once. Skills and attacks land a moment after the press, on every screen at the same time: that is what keeps everyone in the same match.', 11);
-  snd('horn'); chatReset(); netSay(); netLobbySay();
+  snd('horn'); });
+  chatReset(); netSay(); netLobbySay();
 }
 function netEndSay() { const s = NET.M && NET.say; return !s ? '' : s.duel ? (s.foes ? (s.qm ? '1v1 quick match' : '1v1 against a friend') : '1v1') : `${s.n} ${s.n === 1 ? 'player' : 'players'}, ${wdSay(s.df)}`; }
 /* Where this player's own hero is about to be.
@@ -620,6 +623,8 @@ function startDuel() {
   UI.mode = 'duel';
   newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: UI.diff, mode: 'duel', rec: true, player: { hero: UI.hero, spell: UI.spell, skin: UI.skins[UI.hero] | 0, role: roleIx(UI.hero) }, foe: UI.duelFoe && HEROES[UI.duelFoe] ? { hero: UI.duelFoe, role: 0 } : undefined });
   enterPlay(); const foe = G.heroes.find(h => h.team !== G.player.team);
-  banner('1v1 · Mid lane', 'Against ' + foe.name + ' · ' + DIFFS[G.diff].name, '#f2c14e');
-  hint('One lane, one opponent. Break their two turrets, then the crystal. There is no jungle and there are no great beasts here.', 10); snd('horn');
+  loadShow('1v1 · Mid lane', 'Against ' + foe.name + ' · ' + DIFFS[G.diff].name, () => {
+    banner('1v1 · Mid lane', 'Against ' + foe.name + ' · ' + DIFFS[G.diff].name, '#f2c14e');
+    hint('One lane, one opponent. Break their two turrets, then the crystal. There is no jungle and there are no great beasts here.', 10); snd('horn');
+  });
 }

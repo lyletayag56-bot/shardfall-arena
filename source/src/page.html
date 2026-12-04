@@ -875,6 +875,37 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .mturn { bottom: calc(var(--vh) * 1.6); opacity: .6; } #app.h460 .mturn { bottom: 2px; font-size: 12px; } #app.ts .mturn .nt, #app:not(.ts) .mturn .tt { display: none; }       /* (the hint under the pedestal's hero, always there now that it also says a tap opens the Heroes view: nothing stands under it) */
 #app.h460 #menu[data-view="heroes"] #btnLock { min-height: 40px; font-size: 24px; padding: 3px 18px 0; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
 @media (prefers-reduced-motion: reduce) { #quick, .up, .rb.armed { animation: none; } #announce .big { animation: none; } }
+/* ---------- the sheet a match begins under (Version 59): the two sides, a tip, a bar ---------- */
+#load { position: absolute; inset: 0; z-index: 8; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: calc(var(--vh) * 2); padding: max(14px, calc(var(--vh) * 4)) var(--gr) max(14px, calc(var(--vh) * 3.4)) var(--gl); text-align: center; background: radial-gradient(120% 70% at 50% 0%, rgba(70,180,255,.14), transparent 62%), radial-gradient(120% 70% at 50% 100%, rgba(255,93,93,.13), transparent 62%), var(--ink); --cw: min(calc(var(--vw) * 15), calc(var(--vh) * 19), 156px); transition: opacity .35s ease; }
+#load.out { opacity: 0; pointer-events: none; }
+.ldh .eyebrow { margin: 0 0 6px; font-size: 12px; letter-spacing: .3em; color: var(--gold); }
+.ldh h2 { margin: 0; font: 600 clamp(30px, calc(var(--vh) * 7.4), 60px)/.9 var(--f-display); letter-spacing: .05em; text-transform: uppercase; color: #fff; }
+.ldh .lds { margin: 5px 0 0; color: var(--mute); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ldm { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: calc(var(--vh) * 1.6); min-height: 0; }
+.ldt { display: flex; justify-content: center; gap: clamp(6px, calc(var(--vw) * 1), 14px); max-width: 100%; } .ldt.a { --tc: var(--ally); } .ldt.b { --tc: var(--enemy); }
+.ldc { flex: 0 1 var(--cw); min-width: 0; animation: ldIn .42s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i) * 55ms + 60ms); }
+@keyframes ldIn { from { opacity: 0; transform: translateY(14px); } }
+.ldp { position: relative; display: block; aspect-ratio: 1; padding: 2px; background: linear-gradient(180deg, rgba(255,255,255,.14), var(--tc)); clip-path: var(--cut); }
+.ldp :is(img, canvas) { display: block; width: 100%; height: 100%; object-fit: cover; clip-path: var(--cut); background: #0c181d; }
+.ldp::after { content: ''; position: absolute; inset: 2px; clip-path: var(--cut); background: linear-gradient(0deg, rgba(4,10,14,.94) 2%, rgba(4,10,14,0) 52%); pointer-events: none; }
+.ldp b { position: absolute; z-index: 1; left: 7px; right: 7px; bottom: 3px; font: 600 clamp(14px, calc(var(--cw) * .21), 28px)/1 var(--f-display); letter-spacing: .04em; text-transform: uppercase; color: #fff; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ldl { position: absolute; z-index: 1; top: 5px; left: 5px; display: grid; place-items: center; width: clamp(18px, calc(var(--cw) * .2), 26px); height: clamp(18px, calc(var(--cw) * .2), 26px); border-radius: 50%; background: rgba(4,10,14,.78); } .ldl svg { width: 64%; height: 64%; }
+.ldw { display: block; margin-top: 5px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ldc.me .ldp { background: var(--gold); } .ldc.me .ldw { color: var(--gold); } .ldc.hu .ldw { color: var(--text); }
+.ldvs { display: flex; align-items: center; gap: 14px; width: min(100%, 560px); font: 600 clamp(20px, calc(var(--vh) * 4.6), 34px)/.8 var(--f-display); letter-spacing: .14em; color: var(--gold); }
+.ldvs::before, .ldvs::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(70,180,255,0), rgba(70,180,255,.55)); } .ldvs::after { background: linear-gradient(90deg, rgba(255,93,93,.55), rgba(255,93,93,0)); }
+.ldf { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 9px; }
+#ldTip { margin: 0; max-width: min(100%, 760px); font-size: 14px; line-height: 1.35; color: var(--text); } #ldTip b { margin-right: 9px; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+.ldbar { width: min(100%, 520px); height: 3px; overflow: hidden; background: rgba(255,255,255,.1); } .ldbar i { display: block; height: 100%; background: var(--gold); box-shadow: 0 0 10px rgba(242,193,78,.7); transform: scaleX(0); transform-origin: 0 50%; }
+.ldst { font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); }
+/* one against one: the two of them large, either side of the mark */
+#load.duo { --cw: min(calc(var(--vw) * 26), calc(var(--vh) * 36), 290px); } #load.duo .ldm { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(14px, calc(var(--vw) * 3), 44px); } #load.duo .ldt.a { justify-self: end; } #load.duo .ldt.b { justify-self: start; }
+#load.duo .ldc { flex: none; width: var(--cw); } #load.duo .ldp { aspect-ratio: 4 / 5; } #load.duo .ldvs { width: auto; flex-direction: column; font-size: clamp(30px, calc(var(--vh) * 9), 64px); } #load.duo .ldvs::before, #load.duo .ldvs::after { flex: none; width: 1px; height: calc(var(--vh) * 9); background: linear-gradient(180deg, rgba(242,193,78,0), rgba(242,193,78,.5)); } #load.duo .ldvs::after { background: linear-gradient(180deg, rgba(242,193,78,.5), rgba(242,193,78,0)); }
+#load.duo .ldp b { left: 10px; bottom: 6px; font-size: clamp(20px, calc(var(--cw) * .17), 44px); } #load.duo .ldw { font-size: 12px; }
+#app.h460 #load { gap: calc(var(--vh) * 1.6); padding-top: 12px; padding-bottom: 12px; } #app.h460 .ldh .eyebrow, #app.h460 .ldst { display: none; } #app.h460 .ldh h2 { font-size: 30px; } #app.h460 .ldh .lds { margin-top: 2px; font-size: 11px; } #app.h460 .ldw { margin-top: 3px; font-size: 10px; letter-spacing: .08em; } #app.h460 #load:not(.duo) .ldp b { left: 5px; right: 3px; font-size: clamp(12px, calc(var(--cw) * .185), 20px); letter-spacing: .01em; } #app.h460 .ldf { gap: 6px; } #app.h460 #ldTip { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #app.h460 .ldm { gap: calc(var(--vh) * 1.2); }
+#app.h340 #load { padding-top: 9px; padding-bottom: 9px; } #app.h340 .ldh h2 { font-size: 26px; } #app.h340 .ldl { display: none; }
+#app.port #load { --cw: min(calc(var(--vw) * 17), 156px); } #app.port #load.duo { --cw: min(calc(var(--vw) * 36), calc(var(--vh) * 30), 290px); }
+@media (prefers-reduced-motion: reduce) { #load { transition: none; } .ldc { animation: none; } }
 </style>
 
 <div id="app">
@@ -1104,5 +1135,6 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <div class="nwmain"><div class="nwtop" id="nwTop"></div><p class="eyebrow nwalso" id="nwAlso">Also new</p><div class="nwlist" id="nwList"></div></div>
   </div></div>
   <div id="end" class="modal" hidden><div class="sheet"><div class="body stack"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 id="endT"></h2><p class="meta" id="endM" style="margin:2px 0 0"></p></div><div class="row"><button class="btn go" id="btnAgain">Play again</button><button class="btn" id="btnRep" hidden>Watch replay</button><button class="btn" id="btnMenu">Change hero</button></div></div><div class="tblwrap" id="endTbl"></div></div></div></div>
+  <div id="load" hidden><div class="ldh"><p class="eyebrow">Entering the arena</p><h2 id="ldH"></h2><p class="lds" id="ldSub"></p></div><div class="ldm"><div class="ldt a" id="ldA"></div><div class="ldvs" aria-hidden="true">VS</div><div class="ldt b" id="ldB"></div></div><div class="ldf"><p id="ldTip"></p><div class="ldbar" aria-hidden="true"><i id="ldBar"></i></div><span class="ldst" id="ldSt" role="status">Loading the battlefield…</span></div></div>
 </div>
 <div id="chatBar" hidden><button id="chatTo" class="team" aria-label="Who hears it: tap to change">Team</button><input id="chatIn" maxlength="80" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" aria-label="Your line"><button id="chatSend">Send</button><button id="chatX" aria-label="Close">✕</button></div>
