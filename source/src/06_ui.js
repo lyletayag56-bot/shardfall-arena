@@ -255,7 +255,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
   { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', line: 'A marksman who lays siege from further off than anyone reaches.', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
-  { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1 with whoever is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online. Nobody needs a link, and bots take the places left.' },
+  { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1. The top bar now counts who is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online: the top bar counts them. Nobody needs a link, and bots take the places left.' },
   { hero: 'hana', tag: 'Hero', title: 'Hana, the Origami Phantom', line: 'An assassin of the jungle: paper marks, cranes and a killing leap.', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
   { go: 'brawl', ic: 'swords', tag: 'Mode', title: 'Brawl', line: 'One lane, five a side, three heroes dealt to choose from.', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
 ];
@@ -276,7 +276,7 @@ function newsClose(on) { const el = $('news'); if (el.hidden) return; el.hidden 
 function menuView(v) {
   UI.mview = v; const m = $('menu'); m.dataset.view = v; $('tabPlay').setAttribute('aria-pressed', String(v === 'play')); $('tabHeroes').setAttribute('aria-pressed', String(v === 'heroes'));
   $('how').hidden = v !== 'help'; $('btnHow').setAttribute('aria-expanded', String(v === 'help')); m.scrollTop = 0;
-  if (v === 'heroes') heroesOpen(); else heroesClose();       // the Heroes view stands in the glade of the showcase
+  if (v === 'help') heroesClose(); else heroesOpen();       // the lobby and the Heroes view stand in the glade of the showcase
 }
 function heroShown(k) {
   const d = HEROES[k], f = UI.hfil, q = UI.hfind;
@@ -293,7 +293,7 @@ function heroStep(dir) {
 function showcaseGrip(el) {
   const P = { x: 0, y: 0 }; let x0 = 0, y0 = 0, lx = 0, ly = 0, lt = 0, ax = 0;       // ax: 0 not known yet, 1 turning, 2 scrolling
   const open = () => { snd('ui'); menuView('heroes'); };
-  const take = () => { if (!SHOW.man && SHOW.v) { SHOW.man = true; SHOW.yaw = SHOW.v.o.rotation.y; SHOW.kick = 0; } };
+  const take = () => { if (!SHOW.man && SHOW.v) { SHOW.man = true; SHOW.yaw = SCV.on ? SCV.hr : SHOW.v.o.rotation.y; SHOW.kick = 0; } };       // (the hero in the glade behind the lobby, or the one on the pedestal where there is no glade)
   const end = e => { if (SHOW.grab !== e.pointerId) return; SHOW.grab = null; el.classList.remove('grab'); if (ax !== 1 || e.type === 'pointercancel' || performance.now() - lt > 80) SHOW.vel = 0; if (!ax && e.type === 'pointerup') open(); };       // a tap (a press let go where it was made, however long it took): the Heroes view
   el.addEventListener('pointerdown', e => {
     if (e.button > 0 || !SHOW.v || SHOW.grab != null) return;
@@ -329,10 +329,11 @@ function pedTurned() { if (UI.turned) return; UI.turned = true; $('mTurn').class
    slowly round by itself until the picture is touched. Whatever is chosen (a hero, a look, a role) stands in the glade at once.
    UI.skSel: the skill read about (0 the passive, 1 to 3 the skills); UI.hTab: which part of the right column is shown ('sk' the
    skills, 'ln' the lane, 'sp' the battle spell: the tabs of the last two wear the icon of the one chosen). */
-function heroesOpen() {
-  if (UI.state !== 'menu' || UI.mview !== 'heroes') return;
-  if (!SCV.on && !scvOpen(UI.hero, UI.skins[UI.hero] | 0)) return;
-  $('app').classList.add('hv'); $('scHint').classList.add('on'); UI.scKey = null; scaseSync();       // (hv: what the battlefield behind the menu last drew over itself is hidden)
+function heroesOpen() {       // the glade: behind the lobby, and the whole of the Heroes view
+  if (UI.state !== 'menu' || UI.mview === 'help') return; const was = SCV.on, lob = UI.mview !== 'heroes';
+  if (!was && !scvOpen(UI.hero, UI.skins[UI.hero] | 0)) return;
+  scvStage(lob, !was); $('app').classList.add('hv');       // (hv: what the battlefield behind the menu last drew over itself is hidden)
+  if (!lob) { $('scHint').classList.add('on'); UI.scKey = null; scaseSync(); }
 }
 function heroesClose() { $('app').classList.remove('hv'); if (SCV.on) scvOff(); }
 function scaseSync() {       // the hero in the glade; its looks and its moves at the foot of the picture; its skills at the right
@@ -372,7 +373,8 @@ function scaseMoves() {       // which move is lit, and whether the turntable is
   document.querySelectorAll('#scMoves .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
   $('scSpin').setAttribute('aria-pressed', String(SCV.auto));
 }
-function scaseFrame() {       // each frame the glade is up: which move is lit, and where the hero is to stand (between the columns, under its name, over its looks and moves)
+function scaseFrame() {       // each frame the glade is up: which move is lit, and where the hero is to stand (between the columns, under its name, over its looks and moves; in the lobby, where its pedestal stood)
+  if (UI.mview !== 'heroes') { const a = lrect($('app')), s = lrect($('show')); SCV.reg = { x0: s.left - a.left, x1: s.right - a.left, y0: s.top - a.top, y1: s.bottom - a.top }; return; }
   if (UI.scM !== SCV.mode) scaseMoves();
   const a = lrect($('app')), s = lrect($('mscene')), b = lrect($('scBar')), h = lrect($('dhead'));
   SCV.reg = { x0: s.left - a.left, x1: s.right - a.left, y0: Math.max(s.top, (h.top + h.bottom) / 2) - a.top, y1: b.top - a.top };
@@ -384,12 +386,12 @@ function scaseKey(e) {       // Escape goes back to the lobby; the arrows go rou
   let hit = true;
   if (k === 'ArrowLeft') B.gy -= 0.35; else if (k === 'ArrowRight') B.gy += 0.35; else if (k === 'ArrowUp') B.gp += 0.12; else if (k === 'ArrowDown') B.gp -= 0.12;
   else if (k === '+' || k === '=') { B.gd *= 0.85; B.home = false; } else if (k === '-' || k === '_') { B.gd /= 0.85; B.home = false; } else if (k === 'Home') scvHome(); else hit = false;
-  if (hit) { e.preventDefault(); if (k !== 'Home') { B.auto = false; B.vy = 0; scaseMoves(); } $('scHint').classList.remove('on'); }
+  if (hit) { e.preventDefault(); B.trT = 0; if (k !== 'Home') { B.auto = false; B.vy = 0; scaseMoves(); } $('scHint').classList.remove('on'); }
 }
 function scaseBind() {
   const g = $('scGrab'), pts = new Map(), P = { x: 0, y: 0 }; let pinch = 0, lt = 0, t0 = 0, x0 = 0, y0 = 0, tapT = 0, moved = false;
   const span = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-  const touched = () => { SCV.auto = false; SCV.vy = 0; scaseMoves(); $('scHint').classList.remove('on'); };
+  const touched = () => { SCV.auto = false; SCV.vy = 0; SCV.trT = 0; scaseMoves(); $('scHint').classList.remove('on'); };
   g.addEventListener('pointerdown', e => {
     if (e.button > 0 || !SCV.on) return; e.preventDefault(); lpt(e.clientX, e.clientY, P); pts.set(e.pointerId, { x: P.x, y: P.y });
     try { g.setPointerCapture(e.pointerId); } catch (x) {}
@@ -1071,7 +1073,7 @@ function layoutApp() {
   else st.position = st.left = st.top = st.width = st.height = st.transformOrigin = st.transform = '';
   st.setProperty('--vw', LAND.w / 100 + 'px'); st.setProperty('--vh', LAND.h / 100 + 'px');
   const mk = Math.min(1.6, LAND.w / 1500, LAND.h / 800); st.setProperty('--mk', (mk > 1.05 ? mk : 1).toFixed(3)); app.classList.toggle('xl', mk > 1.05);       // a screen larger than a laptop's: the lobby is made that much larger (see .xl)
-  const c = app.classList; c.toggle('land', on); c.toggle('flip', on && LAND.flip); c.toggle('ts', HAS_TOUCH); c.toggle('ph', isPhone()); if ($('btnFlip')) $('btnFlip').hidden = !on; c.toggle('w940', LAND.w <= 940); c.toggle('w820', LAND.w <= 820); c.toggle('w720', LAND.w <= 720); c.toggle('h460', LAND.h <= 460); c.toggle('h680', LAND.h <= 680); c.toggle('h340', LAND.h <= 340); c.toggle('port', LAND.h > LAND.w);
+  const c = app.classList; c.toggle('land', on); c.toggle('flip', on && LAND.flip); c.toggle('ts', HAS_TOUCH); c.toggle('ph', isPhone()); if ($('btnFlip')) $('btnFlip').hidden = !on; c.toggle('w1180', LAND.w <= 1180); c.toggle('w940', LAND.w <= 940); c.toggle('w820', LAND.w <= 820); c.toggle('w720', LAND.w <= 720); c.toggle('h460', LAND.h <= 460); c.toggle('h680', LAND.h <= 680); c.toggle('h340', LAND.h <= 340); c.toggle('port', LAND.h > LAND.w);
 }
 function lpt(cx, cy, out) { if (!LAND.on) { out.x = cx; out.y = cy; } else if (LAND.flip) { out.x = LAND.H0 - cy; out.y = cx; } else { out.x = cy; out.y = LAND.W0 - cx; } return out; }      // screen point -> game frame
 function lrect(el) {
@@ -1242,7 +1244,7 @@ function bindInput() {
   // keyboard
   window.addEventListener('keydown', e => {
     if (UI.state === 'watch') { watchKey(e, e.key.length === 1 ? e.key.toLowerCase() : e.key); return; }
-    if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('news').hidden) { newsClose(); return; } if (!$('reps').hidden) { closeModal('reps'); return; } if (!$('duel').hidden) { $('duel').hidden = true; return; } if (!$('brawl').hidden) { $('brawl').hidden = true; return; } } if (SCV.on && !document.querySelector('.modal:not([hidden])')) scaseKey(e); return; }       // (the Heroes view: the glade has the keys while no sheet is over it)
+    if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('news').hidden) { newsClose(); return; } if (!$('reps').hidden) { closeModal('reps'); return; } if (!$('duel').hidden) { $('duel').hidden = true; return; } if (!$('brawl').hidden) { $('brawl').hidden = true; return; } } if (SCV.on && UI.mview === 'heroes' && !document.querySelector('.modal:not([hidden])')) scaseKey(e); return; }       // (the Heroes view: the glade has the keys while no sheet is over it)
     if (UI.state !== 'play') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (e.target && e.target.tagName === 'INPUT') return;       // (typing a line to the others)
     if (k === 'Enter' && chatOn() && !UI.ended && !RP.on && !e.repeat) { e.preventDefault(); chatType(e.shiftKey ? 1 : 0); return; }       // Enter: a line to the team (with Shift: to everyone)
@@ -1898,6 +1900,7 @@ function boot() {
   viewResize($('cv')); buildMenu(); bindInput(); bindPractice(); bindPlayback(); bindWd(); bindNet(); repsOpen(); startDemo(); $('menu').hidden = false; if (!netHash()) newsOpen(true);       // what is new, over the lobby
   UI.lastT = performance.now(); requestAnimationFrame(frame);
   setTimeout(netFromLink, 200);       // (opened by a table's invite link: straight to that table)
+  setTimeout(netBoot, 1200);       // (and the room taken up, to say that this page is here and to hear how many are)
 }
 prefs(false); layoutApp();      // turn the frame before anything is drawn, so the loading screen is already the right way round
 const bootSoon = () => requestAnimationFrame(() => setTimeout(boot, 30));

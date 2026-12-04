@@ -862,7 +862,7 @@ function renderFrame(dt) {
   if (V.G !== G && !V.replay) { viewsClear(); V.G = G; }
   V.dark = V.team >= 0 && !!V.me && (G.night[V.team] > G.t || V.me.blindT > G.t);       // (or he himself is blinded: Hana's storm)
   V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
-  if (SCV.on) { if (UI.state === 'menu' && UI.mview === 'heroes') { scvRender(dt); return; } heroesClose(); }       // the Heroes view has the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
+  if (SCV.on) { if (UI.state === 'menu' && UI.mview !== 'help') { scvRender(dt); return; } heroesClose(); }       // the lobby and the Heroes view have the glade on the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
   camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   GX.r.render(GX.scene, GX.cam);
@@ -1039,8 +1039,16 @@ function showcaseYaw(dt) {       // the turn the player gave the hero on the ped
    sky, the shards that grow about the dais, the light behind the hero and the motes that drift up all take the colours of the look.
    The hero stands facing one way and the camera goes round it (yaw), up and down (pit) and in and out (dist), each a little behind
    what was asked of it (gy, gp, gd). Moves (scvPlay): 'idle', 'run' and 'atk' go on until another is asked for, and a skill (0, 1,
-   2) plays its motion once, after which the last of those goes on again. */
-const SCV = { on: false, v: null, key: null, skin: 0, t: 0, mt: 0, mode: 'idle', loop: 'idle', n: -1, kn: 0, yaw: 0, pit: 0, dist: 9, gy: 0, gp: 0, gd: 9, vy: 0, auto: true, hy: null, top: 2, hd: 6, fresh: true, oy: 0, scene: null, cam: null };       // (hy: the height of the hero's head, top: of the whole of it, hd: how far off the camera starts, oy: the half of the bar along the bottom)
+   2) plays its motion once, after which the last of those goes on again.
+   The lobby stands in the same glade (Version 56: scvStage): there the camera is not the player's. It waits low before the hero
+   (SCV_LOB), who goes through its moves by itself (scvShow) and turns under a drag as it did on its pedestal (SHOW.yaw), in the
+   part of the screen the lobby leaves it (reg, followed a little behind: rs). Seen from there the trees part (scvVista) for what
+   lies beyond: two ridges of mountains against the sky and, afloat over the far end of the valley, the great shard (SCV_BIG) with
+   its light going up from it, and now and then a shard coming down the sky (fall). All of it in the colours of the look. */
+const SCV_LOB = [-0.3, -0.07], SCV_BIG = (() => { const y = SCV_LOB[0], a = 0.085, r = 48; return [(-Math.sin(y) * Math.cos(a) + Math.cos(y) * Math.sin(a)) * r, (-Math.cos(y) * Math.cos(a) - Math.sin(y) * Math.sin(a)) * r]; })();
+const SCV_SEQ = [['idle', 4.5], ['atk', 2.4], [0], [1], [2], ['run', 2.3], ['idle', 5.5]];       // what the hero does in the lobby, over and over: a move it goes on with for so many seconds, or a skill's motion once
+function scvVista(x, z) { const cx = Math.sin(SCV_LOB[0]) * 9, cz = Math.cos(SCV_LOB[0]) * 9, d = Math.atan2(z - cz, x - cx) - Math.atan2(SCV_BIG[1] - cz, SCV_BIG[0] - cx); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 0.17; }       // (in the way of the valley, seen from where the lobby's camera waits)
+const SCV = { on: false, v: null, key: null, skin: 0, t: 0, mt: 0, mode: 'idle', loop: 'idle', n: -1, kn: 0, yaw: 0, pit: 0, dist: 9, gy: 0, gp: 0, gd: 9, vy: 0, auto: true, hy: null, top: 2, hd: 6, fresh: true, oy: 0, scene: null, cam: null, lob: false, trT: 0, hr: 0, sq: 0, sqT: 0, rs: null, cut: true };       // (hy: the height of the hero's head, top: of the whole of it, hd: how far off the camera starts, oy: the half of the bar along the bottom)
 const SCV_D = [2.3, 14], SCV_P = [-0.08, 0.85], SCV_TOP = 0.283, SCV_HOME = [-0.42, 0.12];
 function scvGround(x, z) { const r = Math.hypot(x, z); return r < 7 ? 0 : smooth((r - 7) / 16) * (0.5 + 0.55 * Math.sin(x * 0.23 + 1.3) * Math.cos(z * 0.19 - 0.4) + 0.35 * Math.sin(x * 0.07 - z * 0.11)); }
 function scvBuild() {
@@ -1073,6 +1081,7 @@ function scvBuild() {
   { const T = new PB(), leaf = ['#2f6e4c', '#3a7f55', '#2a6150', '#477f4f', '#335f46'], bark = '#6e5640';       // a ring of trees, off in the dusk
     for (let i = 0; i < 80; i++) {
       const a = (i + hash2(i, 3, 83) * 0.8) / 80 * TAU, r = 15 + hash2(i, 4, 83) * 16, x = Math.cos(a) * r, z = Math.sin(a) * r, y = scvGround(x, z) - 0.1, s = 1.9 + hash2(i, 5, 83) * 1.9, c = leaf[i % leaf.length], c2 = shade(c, 0.18);
+      if (scvVista(x, z)) continue;
       if (hash2(i, 6, 83) < 0.45) T.cyl(0.04 * s, 0.07 * s, 0.4 * s, bark, { x, y: y + 0.2 * s, z }, 6).cone(0.42 * s, 0.62 * s, c, { x, y: y + 0.56 * s, z, sh: 0.55, flat: true }, 7).cone(0.32 * s, 0.54 * s, c2, { x, y: y + 0.88 * s, z, sh: 0.6, flat: true }, 7).cone(0.2 * s, 0.46 * s, c2, { x, y: y + 1.16 * s, z, sh: 0.62, flat: true }, 6);
       else T.cyl(0.05 * s, 0.08 * s, 0.6 * s, bark, { x, y: y + 0.3 * s, z }, 6).ico(0.4 * s, c, { x, y: y + 0.86 * s, z, sh: 0.55 }).ico(0.28 * s, c2, { x: x + 0.22 * s, y: y + 0.72 * s, z: z + 0.1 * s, sh: 0.55 }).ico(0.26 * s, c, { x: x - 0.2 * s, y: y + 0.75 * s, z: z - 0.08 * s, sh: 0.55 }).ico(0.22 * s, c2, { x, y: y + 1.14 * s, z, sh: 0.6 });
     }
@@ -1091,6 +1100,27 @@ function scvBuild() {
   { const n = 96, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));       // motes that drift up, in the colours of the look
     B.motes = []; for (let i = 0; i < n; i++) B.motes.push({ a: Math.random() * TAU, r: 1.4 + Math.random() * 6, y: Math.random() * 4.4, u: 0.18 + Math.random() * 0.3, w: (Math.random() - .5) * 0.25, c: new THREE.Color() });
     B.mo = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.16, map: GX.tex.glow, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); B.mo.frustumCulled = false; sc.add(B.mo); }
+  { B.ridge = [];       // two ridges of mountains past the edge of the land, dark against the low light of the sky (scvTint)
+    for (let j = 0; j < 2; j++) {
+      const n = 132, r = j ? 67 : 58, P = [], I = [];
+      for (let i = 0; i <= n; i++) {
+        const a = i / n * TAU, h = (j ? 6.2 : 3.2) + (j ? 5.2 : 3.0) * (0.5 + 0.5 * Math.sin(a * (j ? 5 : 7) + j * 2.1)) * (0.55 + 0.45 * Math.sin(a * (j ? 13 : 17) + 1.3 + j)) + (hash2(i % n, j, 91) - 0.5) * (j ? 3.4 : 2.2);
+        P.push(Math.cos(a) * r, -5, Math.sin(a) * r, Math.cos(a) * r, Math.max(1, h), Math.sin(a) * r); if (i < n) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false, toneMapped: false })); m.renderOrder = -1; m.frustumCulled = false; sc.add(m); B.ridge.push(m);
+    } }
+  { const S = new PB(), g = B.big = new THREE.Group(), W = '#ffffff', sp = (w, h, y, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op, fog: false, toneMapped: false })); s.scale.set(w, h, 1); s.position.y = y; g.add(s); B.halos.push(s); };       // the great shard, afloat over the far end of the valley: the light about it, the light going up from it and the mist under it are of the hero's colour, as the small ones' is
+    S.oct(1.85, '#8fa0ba', { sy: 3.1, rz: 0.1, rx: -0.06, c2: W, sh: 0.72 }).oct(0.95, '#8496b2', { x: -2.4, y: -1.5, z: 0.6, sy: 2.7, rz: -0.24, c2: W, sh: 0.72 }).oct(0.72, '#8fa0ba', { x: 2.1, y: 1.3, z: -0.5, sy: 2.5, rz: 0.3, c2: W, sh: 0.72 })
+      .oct(0.4, '#9fb0c8', { x: 1.5, y: -4.1, z: 0.9, sy: 2.2, rz: -0.4, c2: W, sh: 0.7 }).oct(0.3, '#9fb0c8', { x: -1.4, y: 4.3, z: -0.4, sy: 2.2, rz: 0.35, c2: W, sh: 0.7 }).oct(0.24, '#9fb0c8', { x: -3.4, y: 2.2, z: 0.2, sy: 2, rz: 0.6, c2: W, sh: 0.7 }).oct(0.2, '#9fb0c8', { x: 3.3, y: -2.3, z: -0.2, sy: 2, rz: -0.5, c2: W, sh: 0.7 });
+    B.bigM = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, toneMapped: false }); g.add(new THREE.Mesh(S.geo(), B.bigM));
+    sp(30, 30, 0, 0.4); sp(5, 90, 32, 0.46); sp(58, 8, -8.6, 0.2);
+    g.position.set(SCV_BIG[0], 10, SCV_BIG[1]); sc.add(g); }
+  { B.fall = []; B.fallC = new THREE.Color(1, 1, 1);       // shards coming down the sky: a ribbon of light each, bright at its head
+    const g = new THREE.PlaneGeometry(0.36, 11, 1, 8), P = g.attributes.position, C = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) { const k = Math.pow(0.5 - P.getY(i) / 11, 2.6); C[i * 3] = C[i * 3 + 1] = C[i * 3 + 2] = k; }
+    g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+    for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide })); m.visible = false; m.frustumCulled = false; sc.add(m); B.fall.push({ m, wait: 0.6 + i * 1.1 + Math.random(), t: 0, T: 1, p0: new THREE.Vector3(), dir: new THREE.Vector3() }); } }
   sc.add(new THREE.HemisphereLight(lin('#b8cadb'), lin('#3e3427'), 0.62));
   { const k = new THREE.DirectionalLight(lin('#ffe4c0'), 0.95), c = k.shadow.camera; k.position.set(-4.5, 8.5, 5.5); k.target.position.set(0, 0.9, 0); sc.add(k); sc.add(k.target);       // the light the hero is seen by, and its shadow on the dais
     k.castShadow = true; k.shadow.mapSize.set(2048, 2048); c.left = c.bottom = -3.6; c.right = c.top = 3.6; c.near = 2; c.far = 26; c.updateProjectionMatrix(); k.shadow.bias = -0.0005; k.shadow.normalBias = 0.02; }
@@ -1109,6 +1139,8 @@ function scvTint(key, skin) {       // the glade in the colours of a look: the s
   B.scene.fog.color.copy(hor).multiplyScalar(0.85).convertSRGBToLinear();
   B.shardM.color.copy(lin(glow)); for (const h of B.halos) h.material.color.copy(lin(glow));
   B.rim.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.35).convertSRGBToLinear());
+  B.bigM.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.22).convertSRGBToLinear()); B.fallC.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.5).convertSRGBToLinear());
+  B.ridge[0].material.color.copy(hor).multiplyScalar(0.46).convertSRGBToLinear(); B.ridge[1].material.color.copy(hor).multiplyScalar(0.72).convertSRGBToLinear();
   const mc = [s.aura || glow].concat(s.sk || HEROES[key].skills.map(q => q.c)); B.motes.forEach((m, i) => m.c.set(mc[i % mc.length]).convertSRGBToLinear());
 }
 function scvSet(key, skin) {       // the hero in the glade: a model of its own (the pedestal keeps its own)
@@ -1122,7 +1154,17 @@ function scvOpen(key, skin) {
   const B = SCV; if (!GX.ok) return false; if (!B.scene) scvBuild();
   B.loop = 'idle'; scvSet(key, skin); B.on = true; B.t = 0; B.auto = true; B.vy = 0;
   B.yaw = SCV_HOME[0] + 0.55; B.pit = SCV_HOME[1] + 0.1; B.dist = B.gd = 10; B.gy = SCV_HOME[0]; B.gp = SCV_HOME[1]; B.fresh = true;       // it opens with the camera coming in round the hero (to hd, once the hero has been measured)
+  B.lob = false; B.trT = 0; B.hr = 0; B.cut = true;
   return true;
+}
+function scvStage(lob, first) {       // the glade as the lobby has it (the camera waiting before the hero, who shows its moves by itself), or as the Heroes view has it (the camera in the player's hand): the camera goes over from the one to the other
+  const B = SCV; if (!first && B.lob === lob) return; B.lob = lob; B.trT = 1.8; B.vy = 0; B.loop = 'idle'; scvPlay('idle');
+  if (lob) { B.auto = false; B.sq = 0; B.sqT = 0; if (first) { B.hr = SCV_LOB[0] - 0.08; B.yaw = SCV_LOB[0] + 0.22; B.pit = SCV_LOB[1] + 0.07; B.dist = 11; } }
+  else { B.auto = true; B.gy = SCV_HOME[0] + Math.round((B.yaw - SCV_HOME[0]) / TAU) * TAU; B.gp = SCV_HOME[1]; B.home = true; }
+}
+function scvShow(dt) {       // the lobby: the hero's moves, one after the other
+  const B = SCV, q = SCV_SEQ[B.sq]; B.sqT += dt;
+  if (typeof q[0] === 'number' ? B.sqT > 0.25 && typeof B.mode !== 'number' : B.sqT >= q[1]) { B.sq = (B.sq + 1) % SCV_SEQ.length; B.sqT = 0; const m = SCV_SEQ[B.sq][0]; if (typeof m === 'number') B.loop = 'idle'; scvPlay(m); }
 }
 function scvHome() { const B = SCV; B.gy = SCV_HOME[0] + Math.round((B.yaw - SCV_HOME[0]) / TAU) * TAU; B.gp = SCV_HOME[1]; B.gd = B.hd; B.home = true; B.vy = 0; }
 function scvOff() {
@@ -1155,20 +1197,28 @@ function scvRender(dt) {
   const B = SCV, v = B.v; if (!v) return;
   const pr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (V.vw * V.vh))));       // one hero and a glade: drawn as sharp as the screen allows, whatever the battlefield is drawn at
   if (Math.abs(GX.r.getPixelRatio() - pr) > 0.01) GX.r.setPixelRatio(pr);
+  if (B.lob) scvShow(dt);
   scvPose(v, dt);
+  { const man = B.lob && SHOW.man, to = man ? showcaseYaw(dt) : B.lob ? SCV_LOB[0] - 0.08 + Math.sin(B.t * 0.5) * 0.3 : 0, d = to - B.hr;       // which way the hero stands: as the player turned it in the lobby (or, left alone, a little this way and that before the camera); in the Heroes view always the same way, the camera going round it
+    if (man) B.hr = to; else B.hr += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 5));
+    v.o.rotation.y = B.hr; }
   if (B.hy == null) {       // the hero measured: where its head is, and (over its first seconds, as it settles into its stance and what it does standing) how high it reaches with whatever it holds up
     const p = new THREE.Vector3(); v.o.updateMatrixWorld(true); (v.b.head || v.o).getWorldPosition(p);
     B.hy = clamp(p.y, SCV_TOP + 0.9, SCV_TOP + 3.2); B.top = B.hy + 0.3; B.mt0 = 0;
   }
   if (B.mt0 < 6 && typeof B.mode !== 'number') { B.mt0 += dt; v.o.updateMatrixWorld(true); B.top = Math.max(B.top, Math.min(SCV_TOP + 4.2, (B.bx || (B.bx = new THREE.Box3())).setFromObject(v.o).max.y)); }
-  const R = B.reg && B.reg.x1 - B.reg.x0 > 40 && B.reg.y1 - B.reg.y0 > 40 ? B.reg : { x0: 0, x1: V.vw, y0: 0, y1: V.vh }, tv = 2 * Math.tan(15 * Math.PI / 180), Hh = B.top - SCV_TOP;       // (the part of the screen the hero is to stand in: see scaseFrame)
+  const R0 = B.reg && B.reg.x1 - B.reg.x0 > 40 && B.reg.y1 - B.reg.y0 > 40 ? B.reg : { x0: 0, x1: V.vw, y0: 0, y1: V.vh }, R = B.rs || (B.rs = { x0: 0, x1: 1, y0: 0, y1: 1 }), kr = B.cut ? 1 : 1 - Math.exp(-dt * 7); B.cut = false;
+  R.x0 += (R0.x0 - R.x0) * kr; R.x1 += (R0.x1 - R.x1) * kr; R.y0 += (R0.y0 - R.y0) * kr; R.y1 += (R0.y1 - R.y1) * kr;       // (followed a little behind, so that going from the lobby to the Heroes view and back the hero is not thrown from one place to another)
+  const tv = 2 * Math.tan(15 * Math.PI / 180), Hh = B.top - SCV_TOP;       // (the part of the screen the hero is to stand in: see scaseFrame)
   B.hd = clamp(Math.max(Hh / (0.84 * clamp((R.y1 - R.y0) / V.vh, 0.25, 1) * tv), 0.62 * Hh / (0.92 * clamp((R.x1 - R.x0) / V.vw, 0.15, 1) * tv * V.vw / V.vh)), 4.2, 12.5);       // how far off the whole hero fills most of that part, high and wide
   if (B.fresh) { B.home = true; B.fresh = false; }       // (the camera goes there when a hero comes, not for another look)
   if (B.home) B.gd = B.hd;       // and keeps to it as the hero is measured, until it is taken in or out
+  if (B.lob) { B.gy = SCV_LOB[0] + Math.round((B.yaw - SCV_LOB[0]) / TAU) * TAU + Math.sin(B.t * 0.23) * 0.045; B.gp = SCV_LOB[1] + Math.sin(B.t * 0.17 + 1) * 0.008; B.gd = B.hd; }       // the lobby's camera: where it waits, never quite still
+  const slow = B.lob || B.trT > 0; if (B.trT > 0) B.trT -= dt;
   if (B.auto) B.gy += dt * 0.2;
   if (B.vy) { B.gy += B.vy * dt; B.vy *= Math.exp(-3.2 * dt); if (Math.abs(B.vy) < 0.01) B.vy = 0; }
   B.gp = clamp(B.gp, SCV_P[0], SCV_P[1]); B.gd = clamp(B.gd, SCV_D[0], SCV_D[1]);
-  const k = 1 - Math.exp(-dt * 11), kd = 1 - Math.exp(-dt * 5); B.yaw += (B.gy - B.yaw) * k; B.pit += (B.gp - B.pit) * k; B.dist += (B.gd - B.dist) * kd;
+  const k = 1 - Math.exp(-dt * (slow ? 3 : 11)), kd = 1 - Math.exp(-dt * (slow ? 3 : 5)); B.yaw += (B.gy - B.yaw) * k; B.pit += (B.gp - B.pit) * k; B.dist += (B.gd - B.dist) * kd;
   const zf = smooth((B.hd - B.dist) / (B.hd - SCV_D[0])), ty0 = (SCV_TOP + B.top) / 2, ty = ty0 + (B.hy + 0.2 - ty0) * zf, cp = Math.cos(B.pit), c = B.cam;       // close in, the camera looks at the face rather than the middle of the body
   c.aspect = V.vw / V.vh; c.position.set(Math.sin(B.yaw) * cp * B.dist, ty + Math.sin(B.pit) * B.dist, Math.cos(B.yaw) * cp * B.dist); c.lookAt(0, ty, 0);
   c.setViewOffset(V.vw, V.vh, V.vw / 2 - (R.x0 + R.x1) / 2, V.vh / 2 - (R.y0 + R.y1) / 2, V.vw, V.vh); c.updateProjectionMatrix();       // (the picture moved so that the hero stands in the middle of that part)
@@ -1178,5 +1228,16 @@ function scvRender(dt) {
     P.setXYZ(i, x, m.y + scvGround(x, z), z); C.setXYZ(i, m.c.r * f, m.c.g * f, m.c.b * f);
   }
   B.mo.geometry.attributes.position.needsUpdate = true; B.mo.geometry.attributes.color.needsUpdate = true;
+  B.big.position.y = 10 + Math.sin(B.t * 0.4) * 0.35; B.big.children[0].rotation.y = B.t * 0.07;
+  for (const f of B.fall) {
+    if (f.wait > 0) {
+      f.wait -= dt; if (f.wait > 0) continue;
+      const az = Math.atan2(SCV_BIG[1], SCV_BIG[0]) + (Math.random() - 0.5) * 2.2, el = 0.3 + Math.random() * 0.55, r = 62;
+      f.p0.set(Math.cos(az) * Math.cos(el) * r, Math.sin(el) * r, Math.sin(az) * Math.cos(el) * r); f.m.position.copy(f.p0); f.m.lookAt(0, 0, 0); f.m.rotateZ((Math.random() < 0.5 ? -1 : 1) * (0.3 + Math.random() * 0.4));
+      f.dir.set(0, -1, 0).applyQuaternion(f.m.quaternion); f.t = 0; f.T = 0.8 + Math.random() * 0.6; f.m.visible = true;
+    }
+    f.t += dt; const u = f.t / f.T; if (u >= 1) { f.m.visible = false; f.wait = 1 + Math.random() * 4.5; continue; }
+    f.m.position.copy(f.p0).addScaledVector(f.dir, u * 17); f.m.material.color.copy(B.fallC).multiplyScalar(Math.pow(Math.sin(u * Math.PI), 0.7));
+  }
   GX.r.setScissorTest(false); GX.r.setViewport(0, 0, V.vw, V.vh); GX.r.render(B.scene, c);
 }
