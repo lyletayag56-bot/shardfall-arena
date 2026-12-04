@@ -25,6 +25,12 @@
    what it has, from whichever road brought it, and ignores the rest. A whole object goes out every second or so by every road, so
    nothing that gets lost stays lost; a page not heard of for a few seconds has gone.
 
+   A page with the game open and nothing else to say still says that it is there, so that everyone can be told how many are (the
+   lobby, 'slow': room.slow(true)). That is said seldom (LK_HBS), each whole object then carrying after its number how many seconds
+   until the next ('F12,15'), so that those who hear it wait that much longer before they take the page for gone; and such a page
+   answers one who arrives after a moment picked at random out of a few seconds, since everybody there answers. Coming back to the
+   lobby with something to say, a page that has gone on listening does not ask again for what it has heard all along.
+
    What arrives is read, never trusted: it is JSON or it is nothing, a name is a name of the expected shape, and a change is applied
    only to the object it was made from.
    ============================================================ */
@@ -34,6 +40,8 @@ const LINK_CFG = (() => {
     ice: o.ice || [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }], turn: o.turn || (typeof TURN_URL === 'string' ? TURN_URL : ''), idle: o.idle || 120000, ns: o.ns || 'shardfall/a2/' };       // idle: ms with nothing to say and nobody to listen for (the Friends sheet shut, no table) after which the relays are let go of; they are taken up again when there is
 })();
 const LK_ID = /^p[a-z0-9]{6,20}$/, LK_ROOM = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
+const LK_HBS = 15000, LK_ANS = [300, 2000], LK_MANY = [600, 40];       // a page that only says it is there: its whole object this often · it answers one who asks after the first of these and up to the second more, ms · and the most pages kept account of: [the lobby, a table]
+const lkHb = R => R.slow ? LK_HBS : R.hb;
 const LK_HB = [3000, 1200], LK_TTL = [10000, 5000];       // a whole object at least this often, and a page gone after this long unheard: [the lobby, a table]
 const LK_PING = 4000, LK_PONG = 4000, LK_DEAD = 9000;       // a relay is asked whether it is there this often; it is given up when the answer takes this long, or when nothing at all has come from it for this long
 const LK_DPING = 200, LK_DQUIET = 500, LK_DOUBT = 2500, LK_DTRY = 12000;       // a direct line: asked this often · quiet after this long without a word (the relays take over) · and for this long after its far end asked through a relay for what it should have had · given up if not open after this long
@@ -103,7 +111,7 @@ function lkNote() { if (LK.onNote) try { LK.onNote(); } catch (e) { console.erro
 function lkConnUp(C) {       // a relay has answered: what this page listens to is asked of it, and what this page is saying is said there
   lkLog('relay ' + C.ix + ' up');
   mqSub(C, LINK_CFG.ns + 's/' + LK.me);
-  for (const R of LK.rooms.values()) { mqSub(C, R.sub); if (R.table) for (const P of R.peers.values()) mqSub(C, R.pre + P.peer + '/d'); if (R.json !== '{}') { R.ask = true; lkFlush(R, true); } }
+  for (const R of LK.rooms.values()) { R.asked = false; mqSub(C, R.sub); if (R.table) for (const P of R.peers.values()) mqSub(C, R.pre + P.peer + '/d'); if (R.json !== '{}') { R.ask = true; lkFlush(R, true); } }
   if (LK.wake) { const w = LK.wake; LK.wake = null; w(); }
   lkNote();
 }
@@ -113,7 +121,11 @@ function lkRelayIn(topic, text) {
   else if (rest === 's/' + LK.me) lkSigIn(text);
 }
 function lkBusy() { for (const R of LK.rooms.values()) if (!R.left && (R.table || R.json !== '{}')) return true; return false; }       // something to say, or a table to listen at
-function lkWake() { if (!LK.asleep) return; LK.asleep = false; LK.idleT = performance.now(); lkLog('relays taken up again'); for (const C of LK.conns) { C.tryT = 0; C.wait = 500; if (C.main || LK.spareOn) mqOpen(C); } }
+function lkWake() {
+  if (!LK.asleep) return; LK.asleep = false; LK.idleT = performance.now(); lkLog('relays taken up again');
+  for (const R of LK.rooms.values()) if (!R.table) { R.asked = false; if (R.peers.size) { R.peers.clear(); R.changed = true; lkSoon(); } }       // (who was in the lobby when this page stopped listening is not who is there now: it asks)
+  for (const C of LK.conns) { C.tryT = 0; C.wait = 500; if (C.main || LK.spareOn) mqOpen(C); }
+}
 function lkTick() {
   const now = performance.now(), gap = now - LK.tickT, up = lkUp(), mains = LK.conns.filter(C => C.main); LK.tickT = now;
   if (lkBusy() || LK.wake) LK.idleT = now; else if (!LK.asleep && now - LK.idleT > LINK_CFG.idle) { LK.asleep = true; lkLog('nothing to do: relays let go'); for (const C of LK.conns) mqDown(C, 'idle'); }
@@ -127,8 +139,8 @@ function lkTick() {
   for (const R of LK.rooms.values()) {
     if (R.left) continue;
     if (grace) for (const P of R.peers.values()) P.seenT = now;
-    if (R.json !== '{}' && now - R.fullT >= R.hb) lkFlush(R, true);
-    if (up) for (const P of [...R.peers.values()]) if (now - P.seenT > R.ttl) lkDrop(R, P, 0);
+    if (R.json !== '{}' && now - R.fullT >= lkHb(R)) lkFlush(R, true);
+    if (up) for (const P of [...R.peers.values()]) if (now - P.seenT > (P.ttl || R.ttl)) lkDrop(R, P, 0);
     for (const [k, g] of R.gone) if (now - g.t > 15000) R.gone.delete(k);
   }
   lkLinkTick(now);
@@ -138,7 +150,7 @@ function lkTick() {
 function lkFreeze(o) { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); for (const k in o) lkFreeze(o[k]); } return o; }
 function lkRoomNew(name) {
   const tb = name === 'lobby' ? 0 : 1, R = { name, table: !!tb, hb: LK_HB[tb], ttl: LK_TTL[tb], pre: LINK_CFG.ns + 'r/' + name + '/', topic: LINK_CFG.ns + 'r/' + name + '/' + LK.me + '/s', topicD: LINK_CFG.ns + 'r/' + name + '/' + LK.me + '/d', sub: LINK_CFG.ns + 'r/' + name + '/+/s', mine: {}, json: '{}', v: 0, fv: 0, fobj: null, fullT: 0, relayT: 0, pubT: 0, flushT: 0, ansT: 0, askT: 0,
-    said: false, ask: false, left: false, changed: true, peers: new Map(), gone: new Map(), fns: new Set(), self: null, list: null, api: null };
+    said: false, ask: false, asked: false, slow: false, left: false, changed: true, peers: new Map(), gone: new Map(), fns: new Set(), self: null, list: null, api: null };
   lkSelf(R); R.list = Object.freeze([R.self]); R.api = lkRoomApi(R); LK.rooms.set(name, R);
   for (const C of LK.conns) mqSub(C, R.sub);
   return R;
@@ -157,6 +169,7 @@ function lkRoomApi(R) {
     onPeers(fn) { R.fns.add(fn); R.changed = true; lkSoon(); return () => { R.fns.delete(fn); }; },
     connected: () => LK.asleep || lkConnected(),       // (asleep is not cut off: the relays are a moment away)
   };
+  if (!R.table) o.slow = on => { R.slow = !!on; };       // (the lobby: this page has nothing to say there but that it is there)
   if (!R.table) o.join = name => { if (typeof name !== 'string' || !LK_ROOM.test(name) || name === 'lobby') return Promise.reject({ code: 'invalid_argument', message: 'not a name for a room' }); lkWake(); const old = LK.rooms.get(name); if (old) lkLeave(old); return Promise.resolve(lkRoomNew(name).api); };
   else { o.name = R.name; o.leave = () => { lkLeave(R); return Promise.resolve(); }; }
   return Object.freeze(o);
@@ -190,9 +203,9 @@ function lkFlush(R, force) {       // says this page's object in the room if it 
   if (json !== R.json) { const none = R.json === '{}'; R.json = json; R.v = ++LK.ver; changed = true; lkSelf(R); R.changed = true; lkSoon(); if (R.table && none !== (json === '{}')) lkLinkCheck(); }
   if (json === '{}') { if (R.said) { R.said = false; lkSayAll(R, 'B' + (++LK.ver)); } return; }       // (nothing to say: the others need not keep this page on their list)
   if (!changed && !force) return;
-  const hello = !R.said || R.ask; let msg = null, must = hello || !!force || now - R.relayT >= R.hb;       // must: this one goes through the relays whoever is listening there (a first word, an answer, the sign of life)
-  if (!must && R.table && R.fobj && now - R.fullT < R.hb) { const dx = lkDiff(R.fobj, R.mine); if (!dx) must = true; else { const s = JSON.stringify(dx); if (s.length + 24 < json.length) { msg = 'D' + R.v + ',' + R.fv + '\n' + s; LK.stat.delta++; } } }
-  if (!msg) { msg = (hello ? 'G' : 'F') + R.v + '\n' + json; R.fv = R.v; R.fobj = JSON.parse(json); R.fullT = now; R.ask = false; LK.stat.full++; } else must = false;
+  const hello = R.ask || (!R.said && (R.table || !R.asked)); let msg = null, must = hello || !R.said || !!force || now - R.relayT >= lkHb(R);       // must: this one goes through the relays whoever is listening there (a first word, an answer, the sign of life)
+  if (!must && R.table && R.fobj && now - R.fullT < lkHb(R)) { const dx = lkDiff(R.fobj, R.mine); if (!dx) must = true; else { const s = JSON.stringify(dx); if (s.length + 24 < json.length) { msg = 'D' + R.v + ',' + R.fv + '\n' + s; LK.stat.delta++; } } }
+  if (!msg) { msg = (hello ? 'G' : 'F') + R.v + (R.slow ? ',' + LK_HBS / 1000 : '') + '\n' + json; if (hello) R.asked = true; R.fv = R.v; R.fobj = JSON.parse(json); R.fullT = now; R.ask = false; LK.stat.full++; } else must = false;
   R.said = true; R.pubT = now; lkSay(R, msg, must);
 }
 function lkRelayMs() { let r = 0; for (const C of LK.conns) if (C.st === 2 && C.rtt && (!r || C.rtt < r)) r = C.rtt; return r * 2; }       // about how long through the nearest relay to another page and back, if that page is as far from it as this one
@@ -204,7 +217,7 @@ function lkSay(R, msg, must) {       // by the direct lines where they are open;
   if (must || (!all && R.peers.size > 0)) { const topic = msg[0] === 'D' ? R.topicD : R.topic; for (const C of LK.conns) mqPub(C, topic, msg, must); if (must) R.relayT = performance.now(); }
 }
 function lkSayAll(R, msg) { for (const C of LK.conns) mqPub(C, R.topic, msg, true); if (R.table) for (const P of R.peers.values()) { const L = LK.links.get(P.peer); if (L && L.open) lkDirectSend(L, R.name + '\n' + msg); } }
-function lkAnswer(R) { if (!R.ansT && !R.left) R.ansT = setTimeout(() => { R.ansT = 0; if (!R.left && R.json !== '{}') lkFlush(R, true); }, R.table ? 4 : 20 + Math.random() * 100); }       // (in the lobby, where there may be many: not all at the same instant)
+function lkAnswer(R) { if (!R.ansT && !R.left) R.ansT = setTimeout(() => { R.ansT = 0; if (!R.left && R.json !== '{}') lkFlush(R, true); }, R.table ? 4 : R.slow ? LK_ANS[0] + Math.random() * LK_ANS[1] : 20 + Math.random() * 100); }       // (in the lobby, where there may be many: not all at the same instant)
 function lkAsk(R, now) { if (now - R.askT < 400) return; R.askT = now; lkSayAll(R, 'H'); }
 function lkSet(R, P, v, state) { P.v = v; P.state = state; P.obj = Object.freeze({ peer: P.peer, by: null, isMe: false, sameTab: false, kind: 'viewer', guest: true, presence: state, updatedAt: Date.now() }); R.changed = true; lkSoon(); }
 function lkDrop(R, P, v) { R.peers.delete(P.peer); if (v) R.gone.set(P.peer, { v, t: performance.now() }); R.changed = true; lkSoon(); if (R.table) { for (const C of LK.conns) mqSub(C, R.pre + P.peer + '/d', true); lkLinkCheck(); } }
@@ -222,7 +235,8 @@ function lkRoomIn(R, peer, text, now, direct) {       // a word from someone in 
     lkDelta(R, P, v, text.slice(nl + 1)); return;
   }
   if (k === 'G') lkAnswer(R);
-  if (!P) { if (R.peers.size >= 40) return; P = { peer, v: 0, bv: 0, base: null, state: null, obj: null, seenT: now, pend: null }; }
+  if (!P) { if (R.peers.size >= LK_MANY[R.table ? 1 : 0]) return; P = { peer, v: 0, bv: 0, base: null, state: null, obj: null, seenT: now, pend: null }; }
+  { const hs = c < 0 ? 0 : +head.slice(c + 1); P.ttl = hs > 0 && hs <= 120 ? hs * 2500 + 3000 : 0; }       // (said seldom: waited for that much longer)
   P.seenT = now; if (v < P.v) return;
   if (v > P.v) { let s; try { s = JSON.parse(text.slice(nl + 1)); } catch (e) { return; } if (!s || typeof s !== 'object' || Array.isArray(s)) return; const isNew = !P.obj; lkSet(R, P, v, lkFreeze(s)); if (isNew) { R.peers.set(peer, P); if (R.table) { for (const C of LK.conns) mqSub(C, R.pre + peer + '/d'); lkLinkCheck(); } } }
   if (!P.obj) return; P.bv = P.v; P.base = P.state;

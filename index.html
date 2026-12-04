@@ -596,6 +596,12 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .mtab:focus-visible { outline-offset: -3px; }
 .mtools { display: flex; align-items: center; justify-content: flex-end; gap: 16px; min-width: 0; }
 .mme { min-width: 0; color: var(--mute); font-weight: 500; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mme b { color: var(--text); font-weight: 600; }
+/* how many have the game open: a quiet count with a light that beats, which leads to the quick match */
+.mon { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 4px 0 0; font: 500 19px/1 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); white-space: nowrap; transition: color .15s; }
+.mon i { position: relative; width: 7px; height: 7px; margin: -4px 2px 0 0; border-radius: 50%; background: #62e08c; box-shadow: 0 0 8px rgba(98,224,140,.85); }
+.mon i::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid rgba(98,224,140,.75); animation: monBeat 2.6s ease-out infinite; }
+@keyframes monBeat { 0% { transform: scale(.45); opacity: .9; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
+.mon b { color: #fff; font-weight: 600; letter-spacing: .05em; font-variant-numeric: tabular-nums; } .mon:hover { color: var(--text); }
 .mnb { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px calc(14px - .14em) 0 12px; font: 500 19px/1 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--text); border: 1px solid rgba(255,255,255,.18); transition: border-color .15s, color .15s; }
 .mnb i { width: 6px; height: 6px; margin-top: -4px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(242,193,78,.8); }
 .mnb:hover { border-color: var(--gold); color: var(--gold); }
@@ -608,6 +614,12 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 /* the lobby: three columns that fill the screen under the bar, each in the middle of its height. The frame cuts off what runs out
    of it (the pedestal's pool of light), and reaches to the foot of the screen so that nothing is seen of the cut. */
 #menu[data-view="play"] { padding-bottom: 0; background: radial-gradient(120% 100% at 50% 50%, rgba(7,16,20,.945) 0%, rgba(4,10,13,.968) 60%, rgba(2,6,9,.99) 100%); } #menu[data-view="play"] .mtop { margin-bottom: 0; }       /* (the match behind the lobby: hardly more than a stir in the dark) */
+/* Version 56: the lobby stands in the glade (#app.hv: see scvStage). The hero is in the picture behind the page, where its pedestal
+   stood (#show is still there to be turned and tapped, but shows nothing), and the page only darkens the picture where it is read:
+   under the top bar, behind the two columns, along the foot. */
+#app.hv #menu[data-view="play"] { background: linear-gradient(180deg, rgba(3,8,11,.8) 0, rgba(3,8,11,.34) 12%, rgba(3,8,11,0) 27%, rgba(3,8,11,0) 68%, rgba(3,8,11,.5) 100%), linear-gradient(90deg, rgba(3,8,11,.92) 0, rgba(3,8,11,.8) 20%, rgba(3,8,11,.42) 31%, rgba(3,8,11,.06) 41%, rgba(3,8,11,0) 50%, rgba(3,8,11,.06) 59%, rgba(3,8,11,.42) 69%, rgba(3,8,11,.8) 80%, rgba(3,8,11,.92) 100%); }
+#app.hv .mped::before { display: none; } #app.hv #show { opacity: 0; }
+#app.hv.port #menu[data-view="play"] { background: linear-gradient(180deg, rgba(3,8,11,.84) 0, rgba(3,8,11,.3) 20%, rgba(3,8,11,0) 32%, rgba(3,8,11,.08) 50%, rgba(3,8,11,.8) 66%, rgba(3,8,11,.94) 100%); }
 #menu[data-view="play"] .mwrap { box-sizing: border-box; max-width: 1480px; overflow: hidden; align-items: center; gap: 18px clamp(14px, calc(var(--vw) * 2.6), 44px); padding: 14px clamp(3px, calc(var(--vw) * 2.2), 40px) 28px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) minmax(0, 1fr); grid-template-areas: "hero stage side"; }
 .mhero, .mside { position: relative; z-index: 1; }
 @keyframes mIn { from { opacity: 0; transform: translateY(12px); } }
@@ -720,6 +732,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 /* short: a phone on its side. The same three columns, closer together; the ways into a match by their names alone */
 #app.h460 .mtop { min-height: 40px; margin-bottom: 8px; gap: 10px; } #app.h460 .brand { gap: 8px; } #app.h460 .brand::before { width: 11px; height: 15px; } #app.h460 .brand h1 { font-size: 19px; padding-top: 3px; letter-spacing: .1em; }
 #app.h460 .mtab { padding: 4px calc(11px - .1em) 0 11px; font-size: 17px; letter-spacing: .1em; } #app.h460 .mtab::after { left: 11px; right: 11px; } #app.h460 .mtab .lg { display: none; } #app.h460 .mtab .sm { display: inline; }
+#app.h460 .mon { min-height: 26px; padding-top: 3px; gap: 5px; font-size: 16px; letter-spacing: .1em; } #app.h460 .mon i { width: 6px; height: 6px; margin-top: -3px; } #app.w720 .mon span { display: none; } #app.w1180 .mme { display: none; }       /* (the count has the room the player's name had) */
 #app.h460 .mnb { min-height: 26px; padding: 3px calc(10px - .1em) 0 9px; gap: 6px; font-size: 16px; letter-spacing: .1em; } #app.h460 .mnb i { width: 5px; height: 5px; margin-top: -3px; }
 #app.h460 #menu { padding-bottom: 12px; } #app.h460 #menu[data-view="play"] { padding-bottom: 0; } #app.h460 #menu[data-view="play"] .mtop { margin-bottom: 0; }
 #app.h460 #menu[data-view="play"] .mwrap { gap: 8px clamp(8px, calc(var(--vw) * 1.8), 20px); padding: 6px clamp(3px, calc(var(--vw) * 1.2), 14px) 14px; grid-template-columns: minmax(0, .94fr) minmax(0, 1fr) minmax(0, 1.06fr); }
@@ -780,7 +793,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 #app.h460 .nwalso { padding-top: 10px; font-size: 9.5px; margin-bottom: 0; } #app.h460 .nwlist { margin-top: 3px; } #app.h460 .nwi { grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px; padding: 4px 28px 4px 2px; } #app.h460 .nwi img, #app.h460 .nwi .ii { grid-row: auto; width: 26px; height: 26px; }
 #app.h460 .nwi b { align-self: center; font-size: 17px; padding-top: 2px; } #app.h460 .nwi small { display: none; }
 #app.port .nws { flex-direction: column; height: auto; max-height: 100%; width: min(100%, 520px); } #app.port .nwart { flex: 0 0 auto; height: min(calc(var(--vh) * 38), 300px); } #app.port .nwart::after { background: linear-gradient(0deg, #0a151a 2%, rgba(10,21,26,0) 46%); } #app.port .nwmain { flex: 0 1 auto; padding: 6px 22px 20px; } #app.port .nwtop h2 { font-size: 46px; }
-@media (prefers-reduced-motion: reduce) { #news, .nws, #menu[data-view="play"] .mhero, #menu[data-view="play"] .mside, .mname.in h2, #btnStart::after { animation: none; } .mtab::after, .mmode::after, .nwi::after, .mchg::after, .marr::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #news, .nws, #menu[data-view="play"] .mhero, #menu[data-view="play"] .mside, .mname.in h2, #btnStart::after, .mon i::after { animation: none; } .mtab::after, .mmode::after, .nwi::after, .mchg::after, .marr::before { transition: none; } }
 /* Version 52: the Heroes view is the showcase. The glade (SCV, in the view) is drawn on the whole screen behind the menu with the hero
    in it; over it, the roster at the left and what the hero does and takes into a match at the right (each a panel of its own that
    scrolls by itself), who it is at the top of the middle and its looks over its moves at the foot; a drag on the glade itself
@@ -948,7 +961,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
         <button class="mtab" id="btnWatch" aria-label="Watch: one of your own matches again, or a match between bots">Watch</button>
         <button class="mtab" id="btnHow" aria-expanded="false" aria-label="How to play"><span class="lg">How to play</span><span class="sm">Help</span></button>
       </nav>
-      <div class="mtools"><div class="mme" id="mMe"></div><button class="mnb" id="btnNews" aria-haspopup="dialog" aria-label="News: what is new in the game"><i aria-hidden="true"></i>News</button></div>
+      <div class="mtools"><button class="mon" id="mOn" hidden><i aria-hidden="true"></i><b>1</b><span>online</span></button><div class="mme" id="mMe"></div><button class="mnb" id="btnNews" aria-haspopup="dialog" aria-label="News: what is new in the game"><i aria-hidden="true"></i>News</button></div>
     </header>
     <div class="mwrap">
       <section class="mhero" aria-label="Your pick">
@@ -12713,7 +12726,7 @@ function renderFrame(dt) {
   if (V.G !== G && !V.replay) { viewsClear(); V.G = G; }
   V.dark = V.team >= 0 && !!V.me && (G.night[V.team] > G.t || V.me.blindT > G.t);       // (or he himself is blinded: Hana's storm)
   V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
-  if (SCV.on) { if (UI.state === 'menu' && UI.mview === 'heroes') { scvRender(dt); return; } heroesClose(); }       // the Heroes view has the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
+  if (SCV.on) { if (UI.state === 'menu' && UI.mview !== 'help') { scvRender(dt); return; } heroesClose(); }       // the lobby and the Heroes view have the glade on the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
   camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   GX.r.render(GX.scene, GX.cam);
@@ -12890,8 +12903,16 @@ function showcaseYaw(dt) {       // the turn the player gave the hero on the ped
    sky, the shards that grow about the dais, the light behind the hero and the motes that drift up all take the colours of the look.
    The hero stands facing one way and the camera goes round it (yaw), up and down (pit) and in and out (dist), each a little behind
    what was asked of it (gy, gp, gd). Moves (scvPlay): 'idle', 'run' and 'atk' go on until another is asked for, and a skill (0, 1,
-   2) plays its motion once, after which the last of those goes on again. */
-const SCV = { on: false, v: null, key: null, skin: 0, t: 0, mt: 0, mode: 'idle', loop: 'idle', n: -1, kn: 0, yaw: 0, pit: 0, dist: 9, gy: 0, gp: 0, gd: 9, vy: 0, auto: true, hy: null, top: 2, hd: 6, fresh: true, oy: 0, scene: null, cam: null };       // (hy: the height of the hero's head, top: of the whole of it, hd: how far off the camera starts, oy: the half of the bar along the bottom)
+   2) plays its motion once, after which the last of those goes on again.
+   The lobby stands in the same glade (Version 56: scvStage): there the camera is not the player's. It waits low before the hero
+   (SCV_LOB), who goes through its moves by itself (scvShow) and turns under a drag as it did on its pedestal (SHOW.yaw), in the
+   part of the screen the lobby leaves it (reg, followed a little behind: rs). Seen from there the trees part (scvVista) for what
+   lies beyond: two ridges of mountains against the sky and, afloat over the far end of the valley, the great shard (SCV_BIG) with
+   its light going up from it, and now and then a shard coming down the sky (fall). All of it in the colours of the look. */
+const SCV_LOB = [-0.3, -0.07], SCV_BIG = (() => { const y = SCV_LOB[0], a = 0.085, r = 48; return [(-Math.sin(y) * Math.cos(a) + Math.cos(y) * Math.sin(a)) * r, (-Math.cos(y) * Math.cos(a) - Math.sin(y) * Math.sin(a)) * r]; })();
+const SCV_SEQ = [['idle', 4.5], ['atk', 2.4], [0], [1], [2], ['run', 2.3], ['idle', 5.5]];       // what the hero does in the lobby, over and over: a move it goes on with for so many seconds, or a skill's motion once
+function scvVista(x, z) { const cx = Math.sin(SCV_LOB[0]) * 9, cz = Math.cos(SCV_LOB[0]) * 9, d = Math.atan2(z - cz, x - cx) - Math.atan2(SCV_BIG[1] - cz, SCV_BIG[0] - cx); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 0.17; }       // (in the way of the valley, seen from where the lobby's camera waits)
+const SCV = { on: false, v: null, key: null, skin: 0, t: 0, mt: 0, mode: 'idle', loop: 'idle', n: -1, kn: 0, yaw: 0, pit: 0, dist: 9, gy: 0, gp: 0, gd: 9, vy: 0, auto: true, hy: null, top: 2, hd: 6, fresh: true, oy: 0, scene: null, cam: null, lob: false, trT: 0, hr: 0, sq: 0, sqT: 0, rs: null, cut: true };       // (hy: the height of the hero's head, top: of the whole of it, hd: how far off the camera starts, oy: the half of the bar along the bottom)
 const SCV_D = [2.3, 14], SCV_P = [-0.08, 0.85], SCV_TOP = 0.283, SCV_HOME = [-0.42, 0.12];
 function scvGround(x, z) { const r = Math.hypot(x, z); return r < 7 ? 0 : smooth((r - 7) / 16) * (0.5 + 0.55 * Math.sin(x * 0.23 + 1.3) * Math.cos(z * 0.19 - 0.4) + 0.35 * Math.sin(x * 0.07 - z * 0.11)); }
 function scvBuild() {
@@ -12924,6 +12945,7 @@ function scvBuild() {
   { const T = new PB(), leaf = ['#2f6e4c', '#3a7f55', '#2a6150', '#477f4f', '#335f46'], bark = '#6e5640';       // a ring of trees, off in the dusk
     for (let i = 0; i < 80; i++) {
       const a = (i + hash2(i, 3, 83) * 0.8) / 80 * TAU, r = 15 + hash2(i, 4, 83) * 16, x = Math.cos(a) * r, z = Math.sin(a) * r, y = scvGround(x, z) - 0.1, s = 1.9 + hash2(i, 5, 83) * 1.9, c = leaf[i % leaf.length], c2 = shade(c, 0.18);
+      if (scvVista(x, z)) continue;
       if (hash2(i, 6, 83) < 0.45) T.cyl(0.04 * s, 0.07 * s, 0.4 * s, bark, { x, y: y + 0.2 * s, z }, 6).cone(0.42 * s, 0.62 * s, c, { x, y: y + 0.56 * s, z, sh: 0.55, flat: true }, 7).cone(0.32 * s, 0.54 * s, c2, { x, y: y + 0.88 * s, z, sh: 0.6, flat: true }, 7).cone(0.2 * s, 0.46 * s, c2, { x, y: y + 1.16 * s, z, sh: 0.62, flat: true }, 6);
       else T.cyl(0.05 * s, 0.08 * s, 0.6 * s, bark, { x, y: y + 0.3 * s, z }, 6).ico(0.4 * s, c, { x, y: y + 0.86 * s, z, sh: 0.55 }).ico(0.28 * s, c2, { x: x + 0.22 * s, y: y + 0.72 * s, z: z + 0.1 * s, sh: 0.55 }).ico(0.26 * s, c, { x: x - 0.2 * s, y: y + 0.75 * s, z: z - 0.08 * s, sh: 0.55 }).ico(0.22 * s, c2, { x, y: y + 1.14 * s, z, sh: 0.6 });
     }
@@ -12942,6 +12964,27 @@ function scvBuild() {
   { const n = 96, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));       // motes that drift up, in the colours of the look
     B.motes = []; for (let i = 0; i < n; i++) B.motes.push({ a: Math.random() * TAU, r: 1.4 + Math.random() * 6, y: Math.random() * 4.4, u: 0.18 + Math.random() * 0.3, w: (Math.random() - .5) * 0.25, c: new THREE.Color() });
     B.mo = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.16, map: GX.tex.glow, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); B.mo.frustumCulled = false; sc.add(B.mo); }
+  { B.ridge = [];       // two ridges of mountains past the edge of the land, dark against the low light of the sky (scvTint)
+    for (let j = 0; j < 2; j++) {
+      const n = 132, r = j ? 67 : 58, P = [], I = [];
+      for (let i = 0; i <= n; i++) {
+        const a = i / n * TAU, h = (j ? 6.2 : 3.2) + (j ? 5.2 : 3.0) * (0.5 + 0.5 * Math.sin(a * (j ? 5 : 7) + j * 2.1)) * (0.55 + 0.45 * Math.sin(a * (j ? 13 : 17) + 1.3 + j)) + (hash2(i % n, j, 91) - 0.5) * (j ? 3.4 : 2.2);
+        P.push(Math.cos(a) * r, -5, Math.sin(a) * r, Math.cos(a) * r, Math.max(1, h), Math.sin(a) * r); if (i < n) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false, toneMapped: false })); m.renderOrder = -1; m.frustumCulled = false; sc.add(m); B.ridge.push(m);
+    } }
+  { const S = new PB(), g = B.big = new THREE.Group(), W = '#ffffff', sp = (w, h, y, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op, fog: false, toneMapped: false })); s.scale.set(w, h, 1); s.position.y = y; g.add(s); B.halos.push(s); };       // the great shard, afloat over the far end of the valley: the light about it, the light going up from it and the mist under it are of the hero's colour, as the small ones' is
+    S.oct(1.85, '#8fa0ba', { sy: 3.1, rz: 0.1, rx: -0.06, c2: W, sh: 0.72 }).oct(0.95, '#8496b2', { x: -2.4, y: -1.5, z: 0.6, sy: 2.7, rz: -0.24, c2: W, sh: 0.72 }).oct(0.72, '#8fa0ba', { x: 2.1, y: 1.3, z: -0.5, sy: 2.5, rz: 0.3, c2: W, sh: 0.72 })
+      .oct(0.4, '#9fb0c8', { x: 1.5, y: -4.1, z: 0.9, sy: 2.2, rz: -0.4, c2: W, sh: 0.7 }).oct(0.3, '#9fb0c8', { x: -1.4, y: 4.3, z: -0.4, sy: 2.2, rz: 0.35, c2: W, sh: 0.7 }).oct(0.24, '#9fb0c8', { x: -3.4, y: 2.2, z: 0.2, sy: 2, rz: 0.6, c2: W, sh: 0.7 }).oct(0.2, '#9fb0c8', { x: 3.3, y: -2.3, z: -0.2, sy: 2, rz: -0.5, c2: W, sh: 0.7 });
+    B.bigM = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, toneMapped: false }); g.add(new THREE.Mesh(S.geo(), B.bigM));
+    sp(30, 30, 0, 0.4); sp(5, 90, 32, 0.46); sp(58, 8, -8.6, 0.2);
+    g.position.set(SCV_BIG[0], 10, SCV_BIG[1]); sc.add(g); }
+  { B.fall = []; B.fallC = new THREE.Color(1, 1, 1);       // shards coming down the sky: a ribbon of light each, bright at its head
+    const g = new THREE.PlaneGeometry(0.36, 11, 1, 8), P = g.attributes.position, C = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) { const k = Math.pow(0.5 - P.getY(i) / 11, 2.6); C[i * 3] = C[i * 3 + 1] = C[i * 3 + 2] = k; }
+    g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+    for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide })); m.visible = false; m.frustumCulled = false; sc.add(m); B.fall.push({ m, wait: 0.6 + i * 1.1 + Math.random(), t: 0, T: 1, p0: new THREE.Vector3(), dir: new THREE.Vector3() }); } }
   sc.add(new THREE.HemisphereLight(lin('#b8cadb'), lin('#3e3427'), 0.62));
   { const k = new THREE.DirectionalLight(lin('#ffe4c0'), 0.95), c = k.shadow.camera; k.position.set(-4.5, 8.5, 5.5); k.target.position.set(0, 0.9, 0); sc.add(k); sc.add(k.target);       // the light the hero is seen by, and its shadow on the dais
     k.castShadow = true; k.shadow.mapSize.set(2048, 2048); c.left = c.bottom = -3.6; c.right = c.top = 3.6; c.near = 2; c.far = 26; c.updateProjectionMatrix(); k.shadow.bias = -0.0005; k.shadow.normalBias = 0.02; }
@@ -12960,6 +13003,8 @@ function scvTint(key, skin) {       // the glade in the colours of a look: the s
   B.scene.fog.color.copy(hor).multiplyScalar(0.85).convertSRGBToLinear();
   B.shardM.color.copy(lin(glow)); for (const h of B.halos) h.material.color.copy(lin(glow));
   B.rim.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.35).convertSRGBToLinear());
+  B.bigM.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.22).convertSRGBToLinear()); B.fallC.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.5).convertSRGBToLinear());
+  B.ridge[0].material.color.copy(hor).multiplyScalar(0.46).convertSRGBToLinear(); B.ridge[1].material.color.copy(hor).multiplyScalar(0.72).convertSRGBToLinear();
   const mc = [s.aura || glow].concat(s.sk || HEROES[key].skills.map(q => q.c)); B.motes.forEach((m, i) => m.c.set(mc[i % mc.length]).convertSRGBToLinear());
 }
 function scvSet(key, skin) {       // the hero in the glade: a model of its own (the pedestal keeps its own)
@@ -12973,7 +13018,17 @@ function scvOpen(key, skin) {
   const B = SCV; if (!GX.ok) return false; if (!B.scene) scvBuild();
   B.loop = 'idle'; scvSet(key, skin); B.on = true; B.t = 0; B.auto = true; B.vy = 0;
   B.yaw = SCV_HOME[0] + 0.55; B.pit = SCV_HOME[1] + 0.1; B.dist = B.gd = 10; B.gy = SCV_HOME[0]; B.gp = SCV_HOME[1]; B.fresh = true;       // it opens with the camera coming in round the hero (to hd, once the hero has been measured)
+  B.lob = false; B.trT = 0; B.hr = 0; B.cut = true;
   return true;
+}
+function scvStage(lob, first) {       // the glade as the lobby has it (the camera waiting before the hero, who shows its moves by itself), or as the Heroes view has it (the camera in the player's hand): the camera goes over from the one to the other
+  const B = SCV; if (!first && B.lob === lob) return; B.lob = lob; B.trT = 1.8; B.vy = 0; B.loop = 'idle'; scvPlay('idle');
+  if (lob) { B.auto = false; B.sq = 0; B.sqT = 0; if (first) { B.hr = SCV_LOB[0] - 0.08; B.yaw = SCV_LOB[0] + 0.22; B.pit = SCV_LOB[1] + 0.07; B.dist = 11; } }
+  else { B.auto = true; B.gy = SCV_HOME[0] + Math.round((B.yaw - SCV_HOME[0]) / TAU) * TAU; B.gp = SCV_HOME[1]; B.home = true; }
+}
+function scvShow(dt) {       // the lobby: the hero's moves, one after the other
+  const B = SCV, q = SCV_SEQ[B.sq]; B.sqT += dt;
+  if (typeof q[0] === 'number' ? B.sqT > 0.25 && typeof B.mode !== 'number' : B.sqT >= q[1]) { B.sq = (B.sq + 1) % SCV_SEQ.length; B.sqT = 0; const m = SCV_SEQ[B.sq][0]; if (typeof m === 'number') B.loop = 'idle'; scvPlay(m); }
 }
 function scvHome() { const B = SCV; B.gy = SCV_HOME[0] + Math.round((B.yaw - SCV_HOME[0]) / TAU) * TAU; B.gp = SCV_HOME[1]; B.gd = B.hd; B.home = true; B.vy = 0; }
 function scvOff() {
@@ -13006,20 +13061,28 @@ function scvRender(dt) {
   const B = SCV, v = B.v; if (!v) return;
   const pr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (V.vw * V.vh))));       // one hero and a glade: drawn as sharp as the screen allows, whatever the battlefield is drawn at
   if (Math.abs(GX.r.getPixelRatio() - pr) > 0.01) GX.r.setPixelRatio(pr);
+  if (B.lob) scvShow(dt);
   scvPose(v, dt);
+  { const man = B.lob && SHOW.man, to = man ? showcaseYaw(dt) : B.lob ? SCV_LOB[0] - 0.08 + Math.sin(B.t * 0.5) * 0.3 : 0, d = to - B.hr;       // which way the hero stands: as the player turned it in the lobby (or, left alone, a little this way and that before the camera); in the Heroes view always the same way, the camera going round it
+    if (man) B.hr = to; else B.hr += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 5));
+    v.o.rotation.y = B.hr; }
   if (B.hy == null) {       // the hero measured: where its head is, and (over its first seconds, as it settles into its stance and what it does standing) how high it reaches with whatever it holds up
     const p = new THREE.Vector3(); v.o.updateMatrixWorld(true); (v.b.head || v.o).getWorldPosition(p);
     B.hy = clamp(p.y, SCV_TOP + 0.9, SCV_TOP + 3.2); B.top = B.hy + 0.3; B.mt0 = 0;
   }
   if (B.mt0 < 6 && typeof B.mode !== 'number') { B.mt0 += dt; v.o.updateMatrixWorld(true); B.top = Math.max(B.top, Math.min(SCV_TOP + 4.2, (B.bx || (B.bx = new THREE.Box3())).setFromObject(v.o).max.y)); }
-  const R = B.reg && B.reg.x1 - B.reg.x0 > 40 && B.reg.y1 - B.reg.y0 > 40 ? B.reg : { x0: 0, x1: V.vw, y0: 0, y1: V.vh }, tv = 2 * Math.tan(15 * Math.PI / 180), Hh = B.top - SCV_TOP;       // (the part of the screen the hero is to stand in: see scaseFrame)
+  const R0 = B.reg && B.reg.x1 - B.reg.x0 > 40 && B.reg.y1 - B.reg.y0 > 40 ? B.reg : { x0: 0, x1: V.vw, y0: 0, y1: V.vh }, R = B.rs || (B.rs = { x0: 0, x1: 1, y0: 0, y1: 1 }), kr = B.cut ? 1 : 1 - Math.exp(-dt * 7); B.cut = false;
+  R.x0 += (R0.x0 - R.x0) * kr; R.x1 += (R0.x1 - R.x1) * kr; R.y0 += (R0.y0 - R.y0) * kr; R.y1 += (R0.y1 - R.y1) * kr;       // (followed a little behind, so that going from the lobby to the Heroes view and back the hero is not thrown from one place to another)
+  const tv = 2 * Math.tan(15 * Math.PI / 180), Hh = B.top - SCV_TOP;       // (the part of the screen the hero is to stand in: see scaseFrame)
   B.hd = clamp(Math.max(Hh / (0.84 * clamp((R.y1 - R.y0) / V.vh, 0.25, 1) * tv), 0.62 * Hh / (0.92 * clamp((R.x1 - R.x0) / V.vw, 0.15, 1) * tv * V.vw / V.vh)), 4.2, 12.5);       // how far off the whole hero fills most of that part, high and wide
   if (B.fresh) { B.home = true; B.fresh = false; }       // (the camera goes there when a hero comes, not for another look)
   if (B.home) B.gd = B.hd;       // and keeps to it as the hero is measured, until it is taken in or out
+  if (B.lob) { B.gy = SCV_LOB[0] + Math.round((B.yaw - SCV_LOB[0]) / TAU) * TAU + Math.sin(B.t * 0.23) * 0.045; B.gp = SCV_LOB[1] + Math.sin(B.t * 0.17 + 1) * 0.008; B.gd = B.hd; }       // the lobby's camera: where it waits, never quite still
+  const slow = B.lob || B.trT > 0; if (B.trT > 0) B.trT -= dt;
   if (B.auto) B.gy += dt * 0.2;
   if (B.vy) { B.gy += B.vy * dt; B.vy *= Math.exp(-3.2 * dt); if (Math.abs(B.vy) < 0.01) B.vy = 0; }
   B.gp = clamp(B.gp, SCV_P[0], SCV_P[1]); B.gd = clamp(B.gd, SCV_D[0], SCV_D[1]);
-  const k = 1 - Math.exp(-dt * 11), kd = 1 - Math.exp(-dt * 5); B.yaw += (B.gy - B.yaw) * k; B.pit += (B.gp - B.pit) * k; B.dist += (B.gd - B.dist) * kd;
+  const k = 1 - Math.exp(-dt * (slow ? 3 : 11)), kd = 1 - Math.exp(-dt * (slow ? 3 : 5)); B.yaw += (B.gy - B.yaw) * k; B.pit += (B.gp - B.pit) * k; B.dist += (B.gd - B.dist) * kd;
   const zf = smooth((B.hd - B.dist) / (B.hd - SCV_D[0])), ty0 = (SCV_TOP + B.top) / 2, ty = ty0 + (B.hy + 0.2 - ty0) * zf, cp = Math.cos(B.pit), c = B.cam;       // close in, the camera looks at the face rather than the middle of the body
   c.aspect = V.vw / V.vh; c.position.set(Math.sin(B.yaw) * cp * B.dist, ty + Math.sin(B.pit) * B.dist, Math.cos(B.yaw) * cp * B.dist); c.lookAt(0, ty, 0);
   c.setViewOffset(V.vw, V.vh, V.vw / 2 - (R.x0 + R.x1) / 2, V.vh / 2 - (R.y0 + R.y1) / 2, V.vw, V.vh); c.updateProjectionMatrix();       // (the picture moved so that the hero stands in the middle of that part)
@@ -13029,6 +13092,17 @@ function scvRender(dt) {
     P.setXYZ(i, x, m.y + scvGround(x, z), z); C.setXYZ(i, m.c.r * f, m.c.g * f, m.c.b * f);
   }
   B.mo.geometry.attributes.position.needsUpdate = true; B.mo.geometry.attributes.color.needsUpdate = true;
+  B.big.position.y = 10 + Math.sin(B.t * 0.4) * 0.35; B.big.children[0].rotation.y = B.t * 0.07;
+  for (const f of B.fall) {
+    if (f.wait > 0) {
+      f.wait -= dt; if (f.wait > 0) continue;
+      const az = Math.atan2(SCV_BIG[1], SCV_BIG[0]) + (Math.random() - 0.5) * 2.2, el = 0.3 + Math.random() * 0.55, r = 62;
+      f.p0.set(Math.cos(az) * Math.cos(el) * r, Math.sin(el) * r, Math.sin(az) * Math.cos(el) * r); f.m.position.copy(f.p0); f.m.lookAt(0, 0, 0); f.m.rotateZ((Math.random() < 0.5 ? -1 : 1) * (0.3 + Math.random() * 0.4));
+      f.dir.set(0, -1, 0).applyQuaternion(f.m.quaternion); f.t = 0; f.T = 0.8 + Math.random() * 0.6; f.m.visible = true;
+    }
+    f.t += dt; const u = f.t / f.T; if (u >= 1) { f.m.visible = false; f.wait = 1 + Math.random() * 4.5; continue; }
+    f.m.position.copy(f.p0).addScaledVector(f.dir, u * 17); f.m.material.color.copy(B.fallC).multiplyScalar(Math.pow(Math.sin(u * Math.PI), 0.7));
+  }
   GX.r.setScissorTest(false); GX.r.setViewport(0, 0, V.vw, V.vh); GX.r.render(B.scene, c);
 }
 
@@ -13289,7 +13363,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
   { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', line: 'A marksman who lays siege from further off than anyone reaches.', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
-  { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1 with whoever is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online. Nobody needs a link, and bots take the places left.' },
+  { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1. The top bar now counts who is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online: the top bar counts them. Nobody needs a link, and bots take the places left.' },
   { hero: 'hana', tag: 'Hero', title: 'Hana, the Origami Phantom', line: 'An assassin of the jungle: paper marks, cranes and a killing leap.', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
   { go: 'brawl', ic: 'swords', tag: 'Mode', title: 'Brawl', line: 'One lane, five a side, three heroes dealt to choose from.', text: 'One lane, five a side. Three heroes are dealt to you: take one. Everyone starts at level 4.' },
 ];
@@ -13310,7 +13384,7 @@ function newsClose(on) { const el = $('news'); if (el.hidden) return; el.hidden 
 function menuView(v) {
   UI.mview = v; const m = $('menu'); m.dataset.view = v; $('tabPlay').setAttribute('aria-pressed', String(v === 'play')); $('tabHeroes').setAttribute('aria-pressed', String(v === 'heroes'));
   $('how').hidden = v !== 'help'; $('btnHow').setAttribute('aria-expanded', String(v === 'help')); m.scrollTop = 0;
-  if (v === 'heroes') heroesOpen(); else heroesClose();       // the Heroes view stands in the glade of the showcase
+  if (v === 'help') heroesClose(); else heroesOpen();       // the lobby and the Heroes view stand in the glade of the showcase
 }
 function heroShown(k) {
   const d = HEROES[k], f = UI.hfil, q = UI.hfind;
@@ -13327,7 +13401,7 @@ function heroStep(dir) {
 function showcaseGrip(el) {
   const P = { x: 0, y: 0 }; let x0 = 0, y0 = 0, lx = 0, ly = 0, lt = 0, ax = 0;       // ax: 0 not known yet, 1 turning, 2 scrolling
   const open = () => { snd('ui'); menuView('heroes'); };
-  const take = () => { if (!SHOW.man && SHOW.v) { SHOW.man = true; SHOW.yaw = SHOW.v.o.rotation.y; SHOW.kick = 0; } };
+  const take = () => { if (!SHOW.man && SHOW.v) { SHOW.man = true; SHOW.yaw = SCV.on ? SCV.hr : SHOW.v.o.rotation.y; SHOW.kick = 0; } };       // (the hero in the glade behind the lobby, or the one on the pedestal where there is no glade)
   const end = e => { if (SHOW.grab !== e.pointerId) return; SHOW.grab = null; el.classList.remove('grab'); if (ax !== 1 || e.type === 'pointercancel' || performance.now() - lt > 80) SHOW.vel = 0; if (!ax && e.type === 'pointerup') open(); };       // a tap (a press let go where it was made, however long it took): the Heroes view
   el.addEventListener('pointerdown', e => {
     if (e.button > 0 || !SHOW.v || SHOW.grab != null) return;
@@ -13363,10 +13437,11 @@ function pedTurned() { if (UI.turned) return; UI.turned = true; $('mTurn').class
    slowly round by itself until the picture is touched. Whatever is chosen (a hero, a look, a role) stands in the glade at once.
    UI.skSel: the skill read about (0 the passive, 1 to 3 the skills); UI.hTab: which part of the right column is shown ('sk' the
    skills, 'ln' the lane, 'sp' the battle spell: the tabs of the last two wear the icon of the one chosen). */
-function heroesOpen() {
-  if (UI.state !== 'menu' || UI.mview !== 'heroes') return;
-  if (!SCV.on && !scvOpen(UI.hero, UI.skins[UI.hero] | 0)) return;
-  $('app').classList.add('hv'); $('scHint').classList.add('on'); UI.scKey = null; scaseSync();       // (hv: what the battlefield behind the menu last drew over itself is hidden)
+function heroesOpen() {       // the glade: behind the lobby, and the whole of the Heroes view
+  if (UI.state !== 'menu' || UI.mview === 'help') return; const was = SCV.on, lob = UI.mview !== 'heroes';
+  if (!was && !scvOpen(UI.hero, UI.skins[UI.hero] | 0)) return;
+  scvStage(lob, !was); $('app').classList.add('hv');       // (hv: what the battlefield behind the menu last drew over itself is hidden)
+  if (!lob) { $('scHint').classList.add('on'); UI.scKey = null; scaseSync(); }
 }
 function heroesClose() { $('app').classList.remove('hv'); if (SCV.on) scvOff(); }
 function scaseSync() {       // the hero in the glade; its looks and its moves at the foot of the picture; its skills at the right
@@ -13406,7 +13481,8 @@ function scaseMoves() {       // which move is lit, and whether the turntable is
   document.querySelectorAll('#scMoves .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
   $('scSpin').setAttribute('aria-pressed', String(SCV.auto));
 }
-function scaseFrame() {       // each frame the glade is up: which move is lit, and where the hero is to stand (between the columns, under its name, over its looks and moves)
+function scaseFrame() {       // each frame the glade is up: which move is lit, and where the hero is to stand (between the columns, under its name, over its looks and moves; in the lobby, where its pedestal stood)
+  if (UI.mview !== 'heroes') { const a = lrect($('app')), s = lrect($('show')); SCV.reg = { x0: s.left - a.left, x1: s.right - a.left, y0: s.top - a.top, y1: s.bottom - a.top }; return; }
   if (UI.scM !== SCV.mode) scaseMoves();
   const a = lrect($('app')), s = lrect($('mscene')), b = lrect($('scBar')), h = lrect($('dhead'));
   SCV.reg = { x0: s.left - a.left, x1: s.right - a.left, y0: Math.max(s.top, (h.top + h.bottom) / 2) - a.top, y1: b.top - a.top };
@@ -13418,12 +13494,12 @@ function scaseKey(e) {       // Escape goes back to the lobby; the arrows go rou
   let hit = true;
   if (k === 'ArrowLeft') B.gy -= 0.35; else if (k === 'ArrowRight') B.gy += 0.35; else if (k === 'ArrowUp') B.gp += 0.12; else if (k === 'ArrowDown') B.gp -= 0.12;
   else if (k === '+' || k === '=') { B.gd *= 0.85; B.home = false; } else if (k === '-' || k === '_') { B.gd /= 0.85; B.home = false; } else if (k === 'Home') scvHome(); else hit = false;
-  if (hit) { e.preventDefault(); if (k !== 'Home') { B.auto = false; B.vy = 0; scaseMoves(); } $('scHint').classList.remove('on'); }
+  if (hit) { e.preventDefault(); B.trT = 0; if (k !== 'Home') { B.auto = false; B.vy = 0; scaseMoves(); } $('scHint').classList.remove('on'); }
 }
 function scaseBind() {
   const g = $('scGrab'), pts = new Map(), P = { x: 0, y: 0 }; let pinch = 0, lt = 0, t0 = 0, x0 = 0, y0 = 0, tapT = 0, moved = false;
   const span = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-  const touched = () => { SCV.auto = false; SCV.vy = 0; scaseMoves(); $('scHint').classList.remove('on'); };
+  const touched = () => { SCV.auto = false; SCV.vy = 0; SCV.trT = 0; scaseMoves(); $('scHint').classList.remove('on'); };
   g.addEventListener('pointerdown', e => {
     if (e.button > 0 || !SCV.on) return; e.preventDefault(); lpt(e.clientX, e.clientY, P); pts.set(e.pointerId, { x: P.x, y: P.y });
     try { g.setPointerCapture(e.pointerId); } catch (x) {}
@@ -14105,7 +14181,7 @@ function layoutApp() {
   else st.position = st.left = st.top = st.width = st.height = st.transformOrigin = st.transform = '';
   st.setProperty('--vw', LAND.w / 100 + 'px'); st.setProperty('--vh', LAND.h / 100 + 'px');
   const mk = Math.min(1.6, LAND.w / 1500, LAND.h / 800); st.setProperty('--mk', (mk > 1.05 ? mk : 1).toFixed(3)); app.classList.toggle('xl', mk > 1.05);       // a screen larger than a laptop's: the lobby is made that much larger (see .xl)
-  const c = app.classList; c.toggle('land', on); c.toggle('flip', on && LAND.flip); c.toggle('ts', HAS_TOUCH); c.toggle('ph', isPhone()); if ($('btnFlip')) $('btnFlip').hidden = !on; c.toggle('w940', LAND.w <= 940); c.toggle('w820', LAND.w <= 820); c.toggle('w720', LAND.w <= 720); c.toggle('h460', LAND.h <= 460); c.toggle('h680', LAND.h <= 680); c.toggle('h340', LAND.h <= 340); c.toggle('port', LAND.h > LAND.w);
+  const c = app.classList; c.toggle('land', on); c.toggle('flip', on && LAND.flip); c.toggle('ts', HAS_TOUCH); c.toggle('ph', isPhone()); if ($('btnFlip')) $('btnFlip').hidden = !on; c.toggle('w1180', LAND.w <= 1180); c.toggle('w940', LAND.w <= 940); c.toggle('w820', LAND.w <= 820); c.toggle('w720', LAND.w <= 720); c.toggle('h460', LAND.h <= 460); c.toggle('h680', LAND.h <= 680); c.toggle('h340', LAND.h <= 340); c.toggle('port', LAND.h > LAND.w);
 }
 function lpt(cx, cy, out) { if (!LAND.on) { out.x = cx; out.y = cy; } else if (LAND.flip) { out.x = LAND.H0 - cy; out.y = cx; } else { out.x = cy; out.y = LAND.W0 - cx; } return out; }      // screen point -> game frame
 function lrect(el) {
@@ -14276,7 +14352,7 @@ function bindInput() {
   // keyboard
   window.addEventListener('keydown', e => {
     if (UI.state === 'watch') { watchKey(e, e.key.length === 1 ? e.key.toLowerCase() : e.key); return; }
-    if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('news').hidden) { newsClose(); return; } if (!$('reps').hidden) { closeModal('reps'); return; } if (!$('duel').hidden) { $('duel').hidden = true; return; } if (!$('brawl').hidden) { $('brawl').hidden = true; return; } } if (SCV.on && !document.querySelector('.modal:not([hidden])')) scaseKey(e); return; }       // (the Heroes view: the glade has the keys while no sheet is over it)
+    if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('news').hidden) { newsClose(); return; } if (!$('reps').hidden) { closeModal('reps'); return; } if (!$('duel').hidden) { $('duel').hidden = true; return; } if (!$('brawl').hidden) { $('brawl').hidden = true; return; } } if (SCV.on && UI.mview === 'heroes' && !document.querySelector('.modal:not([hidden])')) scaseKey(e); return; }       // (the Heroes view: the glade has the keys while no sheet is over it)
     if (UI.state !== 'play') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (e.target && e.target.tagName === 'INPUT') return;       // (typing a line to the others)
     if (k === 'Enter' && chatOn() && !UI.ended && !RP.on && !e.repeat) { e.preventDefault(); chatType(e.shiftKey ? 1 : 0); return; }       // Enter: a line to the team (with Shift: to everyone)
@@ -14932,6 +15008,7 @@ function boot() {
   viewResize($('cv')); buildMenu(); bindInput(); bindPractice(); bindPlayback(); bindWd(); bindNet(); repsOpen(); startDemo(); $('menu').hidden = false; if (!netHash()) newsOpen(true);       // what is new, over the lobby
   UI.lastT = performance.now(); requestAnimationFrame(frame);
   setTimeout(netFromLink, 200);       // (opened by a table's invite link: straight to that table)
+  setTimeout(netBoot, 1200);       // (and the room taken up, to say that this page is here and to hear how many are)
 }
 prefs(false); layoutApp();      // turn the frame before anything is drawn, so the loading screen is already the right way round
 const bootSoon = () => requestAnimationFrame(() => setTimeout(boot, 30));
@@ -14964,6 +15041,12 @@ if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude
    what it has, from whichever road brought it, and ignores the rest. A whole object goes out every second or so by every road, so
    nothing that gets lost stays lost; a page not heard of for a few seconds has gone.
 
+   A page with the game open and nothing else to say still says that it is there, so that everyone can be told how many are (the
+   lobby, 'slow': room.slow(true)). That is said seldom (LK_HBS), each whole object then carrying after its number how many seconds
+   until the next ('F12,15'), so that those who hear it wait that much longer before they take the page for gone; and such a page
+   answers one who arrives after a moment picked at random out of a few seconds, since everybody there answers. Coming back to the
+   lobby with something to say, a page that has gone on listening does not ask again for what it has heard all along.
+
    What arrives is read, never trusted: it is JSON or it is nothing, a name is a name of the expected shape, and a change is applied
    only to the object it was made from.
    ============================================================ */
@@ -14973,6 +15056,8 @@ const LINK_CFG = (() => {
     ice: o.ice || [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }], turn: o.turn || (typeof TURN_URL === 'string' ? TURN_URL : ''), idle: o.idle || 120000, ns: o.ns || 'shardfall/a2/' };       // idle: ms with nothing to say and nobody to listen for (the Friends sheet shut, no table) after which the relays are let go of; they are taken up again when there is
 })();
 const LK_ID = /^p[a-z0-9]{6,20}$/, LK_ROOM = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
+const LK_HBS = 15000, LK_ANS = [300, 2000], LK_MANY = [600, 40];       // a page that only says it is there: its whole object this often · it answers one who asks after the first of these and up to the second more, ms · and the most pages kept account of: [the lobby, a table]
+const lkHb = R => R.slow ? LK_HBS : R.hb;
 const LK_HB = [3000, 1200], LK_TTL = [10000, 5000];       // a whole object at least this often, and a page gone after this long unheard: [the lobby, a table]
 const LK_PING = 4000, LK_PONG = 4000, LK_DEAD = 9000;       // a relay is asked whether it is there this often; it is given up when the answer takes this long, or when nothing at all has come from it for this long
 const LK_DPING = 200, LK_DQUIET = 500, LK_DOUBT = 2500, LK_DTRY = 12000;       // a direct line: asked this often · quiet after this long without a word (the relays take over) · and for this long after its far end asked through a relay for what it should have had · given up if not open after this long
@@ -15042,7 +15127,7 @@ function lkNote() { if (LK.onNote) try { LK.onNote(); } catch (e) { console.erro
 function lkConnUp(C) {       // a relay has answered: what this page listens to is asked of it, and what this page is saying is said there
   lkLog('relay ' + C.ix + ' up');
   mqSub(C, LINK_CFG.ns + 's/' + LK.me);
-  for (const R of LK.rooms.values()) { mqSub(C, R.sub); if (R.table) for (const P of R.peers.values()) mqSub(C, R.pre + P.peer + '/d'); if (R.json !== '{}') { R.ask = true; lkFlush(R, true); } }
+  for (const R of LK.rooms.values()) { R.asked = false; mqSub(C, R.sub); if (R.table) for (const P of R.peers.values()) mqSub(C, R.pre + P.peer + '/d'); if (R.json !== '{}') { R.ask = true; lkFlush(R, true); } }
   if (LK.wake) { const w = LK.wake; LK.wake = null; w(); }
   lkNote();
 }
@@ -15052,7 +15137,11 @@ function lkRelayIn(topic, text) {
   else if (rest === 's/' + LK.me) lkSigIn(text);
 }
 function lkBusy() { for (const R of LK.rooms.values()) if (!R.left && (R.table || R.json !== '{}')) return true; return false; }       // something to say, or a table to listen at
-function lkWake() { if (!LK.asleep) return; LK.asleep = false; LK.idleT = performance.now(); lkLog('relays taken up again'); for (const C of LK.conns) { C.tryT = 0; C.wait = 500; if (C.main || LK.spareOn) mqOpen(C); } }
+function lkWake() {
+  if (!LK.asleep) return; LK.asleep = false; LK.idleT = performance.now(); lkLog('relays taken up again');
+  for (const R of LK.rooms.values()) if (!R.table) { R.asked = false; if (R.peers.size) { R.peers.clear(); R.changed = true; lkSoon(); } }       // (who was in the lobby when this page stopped listening is not who is there now: it asks)
+  for (const C of LK.conns) { C.tryT = 0; C.wait = 500; if (C.main || LK.spareOn) mqOpen(C); }
+}
 function lkTick() {
   const now = performance.now(), gap = now - LK.tickT, up = lkUp(), mains = LK.conns.filter(C => C.main); LK.tickT = now;
   if (lkBusy() || LK.wake) LK.idleT = now; else if (!LK.asleep && now - LK.idleT > LINK_CFG.idle) { LK.asleep = true; lkLog('nothing to do: relays let go'); for (const C of LK.conns) mqDown(C, 'idle'); }
@@ -15066,8 +15155,8 @@ function lkTick() {
   for (const R of LK.rooms.values()) {
     if (R.left) continue;
     if (grace) for (const P of R.peers.values()) P.seenT = now;
-    if (R.json !== '{}' && now - R.fullT >= R.hb) lkFlush(R, true);
-    if (up) for (const P of [...R.peers.values()]) if (now - P.seenT > R.ttl) lkDrop(R, P, 0);
+    if (R.json !== '{}' && now - R.fullT >= lkHb(R)) lkFlush(R, true);
+    if (up) for (const P of [...R.peers.values()]) if (now - P.seenT > (P.ttl || R.ttl)) lkDrop(R, P, 0);
     for (const [k, g] of R.gone) if (now - g.t > 15000) R.gone.delete(k);
   }
   lkLinkTick(now);
@@ -15077,7 +15166,7 @@ function lkTick() {
 function lkFreeze(o) { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); for (const k in o) lkFreeze(o[k]); } return o; }
 function lkRoomNew(name) {
   const tb = name === 'lobby' ? 0 : 1, R = { name, table: !!tb, hb: LK_HB[tb], ttl: LK_TTL[tb], pre: LINK_CFG.ns + 'r/' + name + '/', topic: LINK_CFG.ns + 'r/' + name + '/' + LK.me + '/s', topicD: LINK_CFG.ns + 'r/' + name + '/' + LK.me + '/d', sub: LINK_CFG.ns + 'r/' + name + '/+/s', mine: {}, json: '{}', v: 0, fv: 0, fobj: null, fullT: 0, relayT: 0, pubT: 0, flushT: 0, ansT: 0, askT: 0,
-    said: false, ask: false, left: false, changed: true, peers: new Map(), gone: new Map(), fns: new Set(), self: null, list: null, api: null };
+    said: false, ask: false, asked: false, slow: false, left: false, changed: true, peers: new Map(), gone: new Map(), fns: new Set(), self: null, list: null, api: null };
   lkSelf(R); R.list = Object.freeze([R.self]); R.api = lkRoomApi(R); LK.rooms.set(name, R);
   for (const C of LK.conns) mqSub(C, R.sub);
   return R;
@@ -15096,6 +15185,7 @@ function lkRoomApi(R) {
     onPeers(fn) { R.fns.add(fn); R.changed = true; lkSoon(); return () => { R.fns.delete(fn); }; },
     connected: () => LK.asleep || lkConnected(),       // (asleep is not cut off: the relays are a moment away)
   };
+  if (!R.table) o.slow = on => { R.slow = !!on; };       // (the lobby: this page has nothing to say there but that it is there)
   if (!R.table) o.join = name => { if (typeof name !== 'string' || !LK_ROOM.test(name) || name === 'lobby') return Promise.reject({ code: 'invalid_argument', message: 'not a name for a room' }); lkWake(); const old = LK.rooms.get(name); if (old) lkLeave(old); return Promise.resolve(lkRoomNew(name).api); };
   else { o.name = R.name; o.leave = () => { lkLeave(R); return Promise.resolve(); }; }
   return Object.freeze(o);
@@ -15129,9 +15219,9 @@ function lkFlush(R, force) {       // says this page's object in the room if it 
   if (json !== R.json) { const none = R.json === '{}'; R.json = json; R.v = ++LK.ver; changed = true; lkSelf(R); R.changed = true; lkSoon(); if (R.table && none !== (json === '{}')) lkLinkCheck(); }
   if (json === '{}') { if (R.said) { R.said = false; lkSayAll(R, 'B' + (++LK.ver)); } return; }       // (nothing to say: the others need not keep this page on their list)
   if (!changed && !force) return;
-  const hello = !R.said || R.ask; let msg = null, must = hello || !!force || now - R.relayT >= R.hb;       // must: this one goes through the relays whoever is listening there (a first word, an answer, the sign of life)
-  if (!must && R.table && R.fobj && now - R.fullT < R.hb) { const dx = lkDiff(R.fobj, R.mine); if (!dx) must = true; else { const s = JSON.stringify(dx); if (s.length + 24 < json.length) { msg = 'D' + R.v + ',' + R.fv + '\n' + s; LK.stat.delta++; } } }
-  if (!msg) { msg = (hello ? 'G' : 'F') + R.v + '\n' + json; R.fv = R.v; R.fobj = JSON.parse(json); R.fullT = now; R.ask = false; LK.stat.full++; } else must = false;
+  const hello = R.ask || (!R.said && (R.table || !R.asked)); let msg = null, must = hello || !R.said || !!force || now - R.relayT >= lkHb(R);       // must: this one goes through the relays whoever is listening there (a first word, an answer, the sign of life)
+  if (!must && R.table && R.fobj && now - R.fullT < lkHb(R)) { const dx = lkDiff(R.fobj, R.mine); if (!dx) must = true; else { const s = JSON.stringify(dx); if (s.length + 24 < json.length) { msg = 'D' + R.v + ',' + R.fv + '\n' + s; LK.stat.delta++; } } }
+  if (!msg) { msg = (hello ? 'G' : 'F') + R.v + (R.slow ? ',' + LK_HBS / 1000 : '') + '\n' + json; if (hello) R.asked = true; R.fv = R.v; R.fobj = JSON.parse(json); R.fullT = now; R.ask = false; LK.stat.full++; } else must = false;
   R.said = true; R.pubT = now; lkSay(R, msg, must);
 }
 function lkRelayMs() { let r = 0; for (const C of LK.conns) if (C.st === 2 && C.rtt && (!r || C.rtt < r)) r = C.rtt; return r * 2; }       // about how long through the nearest relay to another page and back, if that page is as far from it as this one
@@ -15143,7 +15233,7 @@ function lkSay(R, msg, must) {       // by the direct lines where they are open;
   if (must || (!all && R.peers.size > 0)) { const topic = msg[0] === 'D' ? R.topicD : R.topic; for (const C of LK.conns) mqPub(C, topic, msg, must); if (must) R.relayT = performance.now(); }
 }
 function lkSayAll(R, msg) { for (const C of LK.conns) mqPub(C, R.topic, msg, true); if (R.table) for (const P of R.peers.values()) { const L = LK.links.get(P.peer); if (L && L.open) lkDirectSend(L, R.name + '\n' + msg); } }
-function lkAnswer(R) { if (!R.ansT && !R.left) R.ansT = setTimeout(() => { R.ansT = 0; if (!R.left && R.json !== '{}') lkFlush(R, true); }, R.table ? 4 : 20 + Math.random() * 100); }       // (in the lobby, where there may be many: not all at the same instant)
+function lkAnswer(R) { if (!R.ansT && !R.left) R.ansT = setTimeout(() => { R.ansT = 0; if (!R.left && R.json !== '{}') lkFlush(R, true); }, R.table ? 4 : R.slow ? LK_ANS[0] + Math.random() * LK_ANS[1] : 20 + Math.random() * 100); }       // (in the lobby, where there may be many: not all at the same instant)
 function lkAsk(R, now) { if (now - R.askT < 400) return; R.askT = now; lkSayAll(R, 'H'); }
 function lkSet(R, P, v, state) { P.v = v; P.state = state; P.obj = Object.freeze({ peer: P.peer, by: null, isMe: false, sameTab: false, kind: 'viewer', guest: true, presence: state, updatedAt: Date.now() }); R.changed = true; lkSoon(); }
 function lkDrop(R, P, v) { R.peers.delete(P.peer); if (v) R.gone.set(P.peer, { v, t: performance.now() }); R.changed = true; lkSoon(); if (R.table) { for (const C of LK.conns) mqSub(C, R.pre + P.peer + '/d', true); lkLinkCheck(); } }
@@ -15161,7 +15251,8 @@ function lkRoomIn(R, peer, text, now, direct) {       // a word from someone in 
     lkDelta(R, P, v, text.slice(nl + 1)); return;
   }
   if (k === 'G') lkAnswer(R);
-  if (!P) { if (R.peers.size >= 40) return; P = { peer, v: 0, bv: 0, base: null, state: null, obj: null, seenT: now, pend: null }; }
+  if (!P) { if (R.peers.size >= LK_MANY[R.table ? 1 : 0]) return; P = { peer, v: 0, bv: 0, base: null, state: null, obj: null, seenT: now, pend: null }; }
+  { const hs = c < 0 ? 0 : +head.slice(c + 1); P.ttl = hs > 0 && hs <= 120 ? hs * 2500 + 3000 : 0; }       // (said seldom: waited for that much longer)
   P.seenT = now; if (v < P.v) return;
   if (v > P.v) { let s; try { s = JSON.parse(text.slice(nl + 1)); } catch (e) { return; } if (!s || typeof s !== 'object' || Array.isArray(s)) return; const isNew = !P.obj; lkSet(R, P, v, lkFreeze(s)); if (isNew) { R.peers.set(peer, P); if (R.table) { for (const C of LK.conns) mqSub(C, R.pre + peer + '/d'); lkLinkCheck(); } } }
   if (!P.obj) return; P.bv = P.v; P.base = P.state;
@@ -15352,7 +15443,7 @@ const NET_Q_LATE = 15000;     // ms past the time a quick match's table should h
 const NET_Q_CAP = { team: 10, brawl: 10, duel: 2 };
 const NET = { ok: 0, busy: false, room: null, chan: null, named: false, code: null, me: null, nick: '', team: 0, ready: false, pt: 0, hs: 0, ht: 0, cfg: { md: 'team', df: [1, 1] },
   go: null, goT: 0, lastN: 0, quitN: 0, P: [], host: null, hostT: 0, tables: [], here: 0, since: 0, M: null, seats: null, abs: [], prev: new Map(), pubT: 0, note: '', off: [], sig: '', lsig: '',
-  waitShown: false, offT: 0, warned: false, timer: 0, say: null, look: true, web: false, want: null, down: false, dnT: 0, pingT: 0, via: null, last: null, fdSum: 0, fdN: 0, fdRelay: 0, mch: null, moff: null, mprev: null, min: null, mT: 0, mSayT: 0, tsig: '', tT: 0,
+  waitShown: false, auto: false, hereN: -1, offT: 0, warned: false, timer: 0, say: null, look: true, web: false, want: null, down: false, dnT: 0, pingT: 0, via: null, last: null, fdSum: 0, fdN: 0, fdRelay: 0, mch: null, moff: null, mprev: null, min: null, mT: 0, mSayT: 0, tsig: '', tT: 0,
   q: null, qm: false, qg: null, qe: 0, ql: -1, qAt: 0, qQ: [], qc: { team: 0, brawl: 0, duel: 0 }, qCall: null, qWas: null, qNo: '' };
 const NET_SITE = typeof SITE_URL === 'string' && /^https:\/\//.test(SITE_URL) ? SITE_URL : '';       // where the page lives on the open web, if it does (said to those whom Claude's room does not take)
 const netNick = s => (typeof s === 'string' ? s : '').replace(/[^\p{L}\p{N} _.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
@@ -15368,27 +15459,38 @@ function netConnect() {
   try { pr = NET.web ? linkOpen() : C.use('room'); } catch (e) { pr = null; }
   Promise.resolve(pr).then(r => {
     NET.busy = false;
-    if (!r || typeof r.presence !== 'function' || typeof r.onPeers !== 'function') { NET.ok = -1; NET.want = null; netRender(true); return; }
+    if (!r || typeof r.presence !== 'function' || typeof r.onPeers !== 'function') { NET.ok = -1; NET.want = null; netRender(true); netAgain(); return; }
     NET.room = r; NET.ok = 1; NET.since = performance.now(); NET.look = true; NET.down = false; NET.dnT = 0;
     if (NET.web) { LK.onNote = () => { if (NET.chan && !NET.M) { netSay(); netRender(); } }; linkDirect(UI.direct !== false); }       // (a line opened or lost: the table hears how many this page has, and shows it)
     try { r.onPeers(c => netLobbyPeers(c && c.peers || []), () => netLost()); } catch (e) { NET.ok = -1; }
     if (!NET.timer) NET.timer = setInterval(netTick, 1000);
-    setTimeout(() => { NET.look = false; netRender(); }, 2600);       // (the others in the room answer over a second or two: nobody is "alone" before that)
+    setTimeout(() => { NET.look = false; netRender(); netHereShow(); }, 2600);       // (the others in the room answer over a second or two: nobody is "alone" before that)
     netLobbySay(); netRender(true);
     if (NET.want) { const c = NET.want; NET.want = null; netSit(c, false); }       // (the page was opened by a table's invite link)
-  }, () => { NET.busy = false; NET.ok = -1; NET.want = null; netRender(true); });
+  }, () => { NET.busy = false; NET.ok = -1; NET.want = null; netRender(true); netAgain(); });
+}
+/* How many are online. On the open web the page takes up its room by itself a moment after it opens (netBoot), and for as long as it
+   is on the screen it says there that it is here ({ o: 1 }, and nothing else unless the sheet is open or a table held: see
+   netLobbySay); a page put away behind another says nothing, and is not counted. What is counted is pages, by everyone the same
+   way, and shown in the lobby's top bar (#mOn) once those there have had a moment to answer; where the room cannot be reached
+   nothing is shown, and the page tries again by itself every minute until the sheet is opened, which then says what is wrong. */
+function netBoot() { const C = window.claude; if (NET.ok !== 0 || NET.busy || (C && typeof C.use === 'function')) return; NET.auto = true; netConnect(); }
+function netAgain() { netHereShow(); if (NET.auto) setTimeout(() => { if (NET.auto && NET.ok === -1 && !NET.busy && $('mp').hidden) { NET.ok = 0; netConnect(); } }, 60000); }
+function netHereShow() {
+  const el = $('mOn'); if (!el) return; const n = NET.ok === 1 && !NET.look && !NET.down ? Math.max(1, NET.here) : 0; if (n === NET.hereN) return; NET.hereN = n;
+  el.hidden = !n; if (!n) return; el.querySelector('b').textContent = n > 999 ? '999+' : n; el.setAttribute('aria-label', (n === 1 ? '1 player' : n + ' players') + ' online now. Find a match.');
 }
 function netLost() {       // this view has been cut off for good (until the page is opened again)
-  if (NET.ok === -1) return; NET.ok = -1; NET.q = null; NET.qCall = null;
+  if (NET.ok === -1) return; NET.ok = -1; NET.q = null; NET.qCall = null; netHereShow();
   if (NET.M) netStop('The connection was lost, and the match goes on without this device.', 2); else { netOff(true); netRender(true); }
 }
-function netLobbySay() {       // what everyone with the page open sees of this one: only while the sheet is open or a table is held
+function netLobbySay() {       // what everyone with the page open sees of this one: that it is here (o), and the rest (L) only while the sheet is open or a table is held
   if (!NET.room || NET.ok !== 1) return; const on = NET.chan || !$('mp').hidden;
   const L = on ? { v: NETV, sim: SIM_NAME, nm: NET.nick, tb: NET.code || '', sh: NET.chan && !NET.named ? 1 : 0, hs: NET.chan && NET.hs ? 1 : 0, md: NET.cfg.md, st: NET.M ? 1 : 0 } : null;
   if (L && NET.q && !NET.chan) { L.q = NET.q.md; L.qt = NET.q.t; }       // waiting for a quick match
   if (L && NET.chan && NET.qm) { L.qm = 1; if (NET.hs && !NET.M && NET.qg) L.qg = NET.qg; }       // at a quick match's table (the host: and whom it is for)
-  const sig = JSON.stringify(L);
-  if (sig === NET.lsig) return; NET.lsig = sig; netPut(NET.room, { L });
+  const o = L || !document.hidden ? 1 : null, sig = JSON.stringify(L) + o;
+  if (sig === NET.lsig) return; NET.lsig = sig; if (typeof NET.room.slow === 'function') NET.room.slow(!L); netPut(NET.room, { L, o });
 }
 function netLobbyPeers(peers) {
   let here = 0, share = false, call = null; const T = new Map(), Q = [], qc = { team: 0, brawl: 0, duel: 0 }, code = /^[a-z0-9]{3,8}$/;
@@ -15407,7 +15509,7 @@ function netLobbyPeers(peers) {
     let t = T.get(L.tb); if (!t) T.set(L.tb, t = { code: L.tb, n: 0, host: '', md: 'team', st: 0, ok: true, qm: false }); t.n++; if (L.st === 1) t.st = 1; if (L.qm === 1) t.qm = true;
     if (L.hs === 1) { t.host = netNick(L.nm) || 'Someone'; t.md = netMd(L.md); t.ok = L.v === NETV && L.sim === SIM_NAME; }
   }
-  NET.here = here; NET.tables = [...T.values()].filter(t => t.host && !t.qm).sort((a, b) => a.code < b.code ? -1 : 1);       // (a quick match's table is for those it was called for: it is not on the list)
+  NET.here = here; netHereShow(); NET.tables = [...T.values()].filter(t => t.host && !t.qm).sort((a, b) => a.code < b.code ? -1 : 1);       // (a quick match's table is for those it was called for: it is not on the list)
   NET.qQ = Q; NET.qc = qc; NET.qCall = call;
   if (share && NET.chan && NET.named && !NET.M && !NET.busy) netShareNow();       // someone at this table cannot use a room of its own: the whole table moves to the lobby
   netQueueStep();
@@ -15469,7 +15571,7 @@ function netTick() {       // once a second: what depends on time passing
   const now = performance.now();
   if (NET.web && NET.ok === 1 && NET.room) {       // the page's own room: out of reach for a while is said, and how each player at the table is heard is kept up to date
     const dn = !NET.room.connected(); if (!dn) NET.dnT = 0; else if (!NET.dnT) NET.dnT = now; const show = dn && now - NET.dnT > 2500;
-    if (show !== NET.down) { NET.down = show; netRender(true); } else if (NET.chan && !NET.M) { if (netLines() !== NET.dlSaid) netSay(); netRender(); }       // (and the table hears how many direct lines this page has, whenever that changes)
+    if (show !== NET.down) { NET.down = show; netRender(true); netHereShow(); } else if (NET.chan && !NET.M) { if (netLines() !== NET.dlSaid) netSay(); netRender(); }       // (and the table hears how many direct lines this page has, whenever that changes)
   }
   if (NET.chan && !NET.M && !NET.hs && !NET.busy && now - NET.hostT > 3000) {       // the host has gone: the first of those left takes the table over
     const ok = NET.P.filter(p => p.ok);
@@ -15787,13 +15889,14 @@ function netOff(dead) {
   const ch = NET.chan; NET.chan = null; NET.code = null; NET.P = []; NET.hs = 0; NET.go = null; NET.ready = false; NET.host = null; NET.M = null; NET.quitN = 0; NET.qm = false; NET.qg = null; NET.ql = -1; netHashSet('');
   if (ch && !(dead && !ch.shared)) try { netPut(ch, { T: null }); if (!ch.shared) { const p = ch.leave(); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* gone already */ }
 }
-function netAway() { if (NET.q) { NET.q = null; netLobbySay(); } if (NET.chan && !NET.M) { netOff(); NET.note = ''; netLobbySay(); } if (!NET.M) $('mp').hidden = true; }       // something else is started on this page: its seat at a table is given up
+function netAway() { if (NET.q) { NET.q = null; netLobbySay(); } if (NET.chan && !NET.M) { netOff(); NET.note = ''; netLobbySay(); } if (!NET.M) { $('mp').hidden = true; netLobbySay(); } }       // something else is started on this page: its seat at a table is given up
 function netLeaveTable() { if (NET.M) netLeaveMatch(); if (NET.qm) NET.qNo = NET.code || ''; netOff(); NET.note = ''; netLobbySay(); netRender(true); }
 function netClose() { NET.q = null; NET.qCall = null; if (NET.chan && !NET.M) netOff(); NET.note = ''; $('mp').hidden = true; netLobbySay(); }
 function netOpen(quiet) {
   if (!quiet) { auInit(); snd('ui'); } if (!NET.nick) NET.nick = netNick(UI.nick) || 'Player ' + (10 + ((Math.random() * 90) | 0));
   $('duel').hidden = true; $('mp').hidden = false; document.querySelectorAll('#mp .x').forEach(b => b.innerHTML = icon('x'));
-  if (NET.ok === 0) netConnect(); else netLobbySay(); netRender(true);
+  if (NET.ok === -1 && NET.auto && !NET.busy) NET.ok = 0;       // (the page could not reach its room by itself: asked for, it tries again at once)
+  NET.auto = false; if (NET.ok === 0) netConnect(); else netLobbySay(); netRender(true);
 }
 /* ---------------- the sheet ---------------- */
 const NET_MD = { team: '5v5', duel: '1v1 · Mid lane', brawl: 'Brawl · one lane, five a side' };
@@ -15860,7 +15963,11 @@ function netRender(force) {
   if (typing) { const n = $('mpNick'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* fine */ } } }
 }
 function bindNet() {
-  $('btnFriends').addEventListener('click', () => netOpen()); $('btnOnline').addEventListener('click', () => netOpen());
+  $('btnFriends').addEventListener('click', () => netOpen()); $('btnOnline').addEventListener('click', () => netOpen()); $('mOn').addEventListener('click', () => netOpen());
+  document.addEventListener('visibilitychange', () => {       // put away, this page is not among those online; back on the screen, it is
+    if (!document.hidden && NET.web && NET.ok === 1 && LK.asleep && !NET.look) { NET.look = true; netHereShow(); setTimeout(() => { NET.look = false; netRender(); netHereShow(); }, 2600); }       // (away so long that it stopped listening: those there are asked again, and given a moment to answer before they are counted)
+    netLobbySay();
+  });
   $('btnDuel').addEventListener('click', () => { auInit(); snd('ui'); duelRender(); $('duel').hidden = false; document.querySelectorAll('#duel .x').forEach(b => b.innerHTML = icon('x')); });
   $('mpX').addEventListener('click', netClose);
   window.addEventListener('hashchange', netFromLink); bindChat();

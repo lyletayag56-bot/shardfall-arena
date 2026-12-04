@@ -596,6 +596,12 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .mtab:focus-visible { outline-offset: -3px; }
 .mtools { display: flex; align-items: center; justify-content: flex-end; gap: 16px; min-width: 0; }
 .mme { min-width: 0; color: var(--mute); font-weight: 500; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mme b { color: var(--text); font-weight: 600; }
+/* how many have the game open: a quiet count with a light that beats, which leads to the quick match */
+.mon { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 4px 0 0; font: 500 19px/1 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); white-space: nowrap; transition: color .15s; }
+.mon i { position: relative; width: 7px; height: 7px; margin: -4px 2px 0 0; border-radius: 50%; background: #62e08c; box-shadow: 0 0 8px rgba(98,224,140,.85); }
+.mon i::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid rgba(98,224,140,.75); animation: monBeat 2.6s ease-out infinite; }
+@keyframes monBeat { 0% { transform: scale(.45); opacity: .9; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
+.mon b { color: #fff; font-weight: 600; letter-spacing: .05em; font-variant-numeric: tabular-nums; } .mon:hover { color: var(--text); }
 .mnb { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px calc(14px - .14em) 0 12px; font: 500 19px/1 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--text); border: 1px solid rgba(255,255,255,.18); transition: border-color .15s, color .15s; }
 .mnb i { width: 6px; height: 6px; margin-top: -4px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(242,193,78,.8); }
 .mnb:hover { border-color: var(--gold); color: var(--gold); }
@@ -608,6 +614,12 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 /* the lobby: three columns that fill the screen under the bar, each in the middle of its height. The frame cuts off what runs out
    of it (the pedestal's pool of light), and reaches to the foot of the screen so that nothing is seen of the cut. */
 #menu[data-view="play"] { padding-bottom: 0; background: radial-gradient(120% 100% at 50% 50%, rgba(7,16,20,.945) 0%, rgba(4,10,13,.968) 60%, rgba(2,6,9,.99) 100%); } #menu[data-view="play"] .mtop { margin-bottom: 0; }       /* (the match behind the lobby: hardly more than a stir in the dark) */
+/* Version 56: the lobby stands in the glade (#app.hv: see scvStage). The hero is in the picture behind the page, where its pedestal
+   stood (#show is still there to be turned and tapped, but shows nothing), and the page only darkens the picture where it is read:
+   under the top bar, behind the two columns, along the foot. */
+#app.hv #menu[data-view="play"] { background: linear-gradient(180deg, rgba(3,8,11,.8) 0, rgba(3,8,11,.34) 12%, rgba(3,8,11,0) 27%, rgba(3,8,11,0) 68%, rgba(3,8,11,.5) 100%), linear-gradient(90deg, rgba(3,8,11,.92) 0, rgba(3,8,11,.8) 20%, rgba(3,8,11,.42) 31%, rgba(3,8,11,.06) 41%, rgba(3,8,11,0) 50%, rgba(3,8,11,.06) 59%, rgba(3,8,11,.42) 69%, rgba(3,8,11,.8) 80%, rgba(3,8,11,.92) 100%); }
+#app.hv .mped::before { display: none; } #app.hv #show { opacity: 0; }
+#app.hv.port #menu[data-view="play"] { background: linear-gradient(180deg, rgba(3,8,11,.84) 0, rgba(3,8,11,.3) 20%, rgba(3,8,11,0) 32%, rgba(3,8,11,.08) 50%, rgba(3,8,11,.8) 66%, rgba(3,8,11,.94) 100%); }
 #menu[data-view="play"] .mwrap { box-sizing: border-box; max-width: 1480px; overflow: hidden; align-items: center; gap: 18px clamp(14px, calc(var(--vw) * 2.6), 44px); padding: 14px clamp(3px, calc(var(--vw) * 2.2), 40px) 28px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) minmax(0, 1fr); grid-template-areas: "hero stage side"; }
 .mhero, .mside { position: relative; z-index: 1; }
 @keyframes mIn { from { opacity: 0; transform: translateY(12px); } }
@@ -720,6 +732,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 /* short: a phone on its side. The same three columns, closer together; the ways into a match by their names alone */
 #app.h460 .mtop { min-height: 40px; margin-bottom: 8px; gap: 10px; } #app.h460 .brand { gap: 8px; } #app.h460 .brand::before { width: 11px; height: 15px; } #app.h460 .brand h1 { font-size: 19px; padding-top: 3px; letter-spacing: .1em; }
 #app.h460 .mtab { padding: 4px calc(11px - .1em) 0 11px; font-size: 17px; letter-spacing: .1em; } #app.h460 .mtab::after { left: 11px; right: 11px; } #app.h460 .mtab .lg { display: none; } #app.h460 .mtab .sm { display: inline; }
+#app.h460 .mon { min-height: 26px; padding-top: 3px; gap: 5px; font-size: 16px; letter-spacing: .1em; } #app.h460 .mon i { width: 6px; height: 6px; margin-top: -3px; } #app.w720 .mon span { display: none; } #app.w1180 .mme { display: none; }       /* (the count has the room the player's name had) */
 #app.h460 .mnb { min-height: 26px; padding: 3px calc(10px - .1em) 0 9px; gap: 6px; font-size: 16px; letter-spacing: .1em; } #app.h460 .mnb i { width: 5px; height: 5px; margin-top: -3px; }
 #app.h460 #menu { padding-bottom: 12px; } #app.h460 #menu[data-view="play"] { padding-bottom: 0; } #app.h460 #menu[data-view="play"] .mtop { margin-bottom: 0; }
 #app.h460 #menu[data-view="play"] .mwrap { gap: 8px clamp(8px, calc(var(--vw) * 1.8), 20px); padding: 6px clamp(3px, calc(var(--vw) * 1.2), 14px) 14px; grid-template-columns: minmax(0, .94fr) minmax(0, 1fr) minmax(0, 1.06fr); }
@@ -780,7 +793,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 #app.h460 .nwalso { padding-top: 10px; font-size: 9.5px; margin-bottom: 0; } #app.h460 .nwlist { margin-top: 3px; } #app.h460 .nwi { grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px; padding: 4px 28px 4px 2px; } #app.h460 .nwi img, #app.h460 .nwi .ii { grid-row: auto; width: 26px; height: 26px; }
 #app.h460 .nwi b { align-self: center; font-size: 17px; padding-top: 2px; } #app.h460 .nwi small { display: none; }
 #app.port .nws { flex-direction: column; height: auto; max-height: 100%; width: min(100%, 520px); } #app.port .nwart { flex: 0 0 auto; height: min(calc(var(--vh) * 38), 300px); } #app.port .nwart::after { background: linear-gradient(0deg, #0a151a 2%, rgba(10,21,26,0) 46%); } #app.port .nwmain { flex: 0 1 auto; padding: 6px 22px 20px; } #app.port .nwtop h2 { font-size: 46px; }
-@media (prefers-reduced-motion: reduce) { #news, .nws, #menu[data-view="play"] .mhero, #menu[data-view="play"] .mside, .mname.in h2, #btnStart::after { animation: none; } .mtab::after, .mmode::after, .nwi::after, .mchg::after, .marr::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #news, .nws, #menu[data-view="play"] .mhero, #menu[data-view="play"] .mside, .mname.in h2, #btnStart::after, .mon i::after { animation: none; } .mtab::after, .mmode::after, .nwi::after, .mchg::after, .marr::before { transition: none; } }
 /* Version 52: the Heroes view is the showcase. The glade (SCV, in the view) is drawn on the whole screen behind the menu with the hero
    in it; over it, the roster at the left and what the hero does and takes into a match at the right (each a panel of its own that
    scrolls by itself), who it is at the top of the middle and its looks over its moves at the foot; a drag on the glade itself
@@ -948,7 +961,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
         <button class="mtab" id="btnWatch" aria-label="Watch: one of your own matches again, or a match between bots">Watch</button>
         <button class="mtab" id="btnHow" aria-expanded="false" aria-label="How to play"><span class="lg">How to play</span><span class="sm">Help</span></button>
       </nav>
-      <div class="mtools"><div class="mme" id="mMe"></div><button class="mnb" id="btnNews" aria-haspopup="dialog" aria-label="News: what is new in the game"><i aria-hidden="true"></i>News</button></div>
+      <div class="mtools"><button class="mon" id="mOn" hidden><i aria-hidden="true"></i><b>1</b><span>online</span></button><div class="mme" id="mMe"></div><button class="mnb" id="btnNews" aria-haspopup="dialog" aria-label="News: what is new in the game"><i aria-hidden="true"></i>News</button></div>
     </header>
     <div class="mwrap">
       <section class="mhero" aria-label="Your pick">

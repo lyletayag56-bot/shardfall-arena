@@ -43,7 +43,7 @@ const NET_Q_LATE = 15000;     // ms past the time a quick match's table should h
 const NET_Q_CAP = { team: 10, brawl: 10, duel: 2 };
 const NET = { ok: 0, busy: false, room: null, chan: null, named: false, code: null, me: null, nick: '', team: 0, ready: false, pt: 0, hs: 0, ht: 0, cfg: { md: 'team', df: [1, 1] },
   go: null, goT: 0, lastN: 0, quitN: 0, P: [], host: null, hostT: 0, tables: [], here: 0, since: 0, M: null, seats: null, abs: [], prev: new Map(), pubT: 0, note: '', off: [], sig: '', lsig: '',
-  waitShown: false, offT: 0, warned: false, timer: 0, say: null, look: true, web: false, want: null, down: false, dnT: 0, pingT: 0, via: null, last: null, fdSum: 0, fdN: 0, fdRelay: 0, mch: null, moff: null, mprev: null, min: null, mT: 0, mSayT: 0, tsig: '', tT: 0,
+  waitShown: false, auto: false, hereN: -1, offT: 0, warned: false, timer: 0, say: null, look: true, web: false, want: null, down: false, dnT: 0, pingT: 0, via: null, last: null, fdSum: 0, fdN: 0, fdRelay: 0, mch: null, moff: null, mprev: null, min: null, mT: 0, mSayT: 0, tsig: '', tT: 0,
   q: null, qm: false, qg: null, qe: 0, ql: -1, qAt: 0, qQ: [], qc: { team: 0, brawl: 0, duel: 0 }, qCall: null, qWas: null, qNo: '' };
 const NET_SITE = typeof SITE_URL === 'string' && /^https:\/\//.test(SITE_URL) ? SITE_URL : '';       // where the page lives on the open web, if it does (said to those whom Claude's room does not take)
 const netNick = s => (typeof s === 'string' ? s : '').replace(/[^\p{L}\p{N} _.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
@@ -59,27 +59,38 @@ function netConnect() {
   try { pr = NET.web ? linkOpen() : C.use('room'); } catch (e) { pr = null; }
   Promise.resolve(pr).then(r => {
     NET.busy = false;
-    if (!r || typeof r.presence !== 'function' || typeof r.onPeers !== 'function') { NET.ok = -1; NET.want = null; netRender(true); return; }
+    if (!r || typeof r.presence !== 'function' || typeof r.onPeers !== 'function') { NET.ok = -1; NET.want = null; netRender(true); netAgain(); return; }
     NET.room = r; NET.ok = 1; NET.since = performance.now(); NET.look = true; NET.down = false; NET.dnT = 0;
     if (NET.web) { LK.onNote = () => { if (NET.chan && !NET.M) { netSay(); netRender(); } }; linkDirect(UI.direct !== false); }       // (a line opened or lost: the table hears how many this page has, and shows it)
     try { r.onPeers(c => netLobbyPeers(c && c.peers || []), () => netLost()); } catch (e) { NET.ok = -1; }
     if (!NET.timer) NET.timer = setInterval(netTick, 1000);
-    setTimeout(() => { NET.look = false; netRender(); }, 2600);       // (the others in the room answer over a second or two: nobody is "alone" before that)
+    setTimeout(() => { NET.look = false; netRender(); netHereShow(); }, 2600);       // (the others in the room answer over a second or two: nobody is "alone" before that)
     netLobbySay(); netRender(true);
     if (NET.want) { const c = NET.want; NET.want = null; netSit(c, false); }       // (the page was opened by a table's invite link)
-  }, () => { NET.busy = false; NET.ok = -1; NET.want = null; netRender(true); });
+  }, () => { NET.busy = false; NET.ok = -1; NET.want = null; netRender(true); netAgain(); });
+}
+/* How many are online. On the open web the page takes up its room by itself a moment after it opens (netBoot), and for as long as it
+   is on the screen it says there that it is here ({ o: 1 }, and nothing else unless the sheet is open or a table held: see
+   netLobbySay); a page put away behind another says nothing, and is not counted. What is counted is pages, by everyone the same
+   way, and shown in the lobby's top bar (#mOn) once those there have had a moment to answer; where the room cannot be reached
+   nothing is shown, and the page tries again by itself every minute until the sheet is opened, which then says what is wrong. */
+function netBoot() { const C = window.claude; if (NET.ok !== 0 || NET.busy || (C && typeof C.use === 'function')) return; NET.auto = true; netConnect(); }
+function netAgain() { netHereShow(); if (NET.auto) setTimeout(() => { if (NET.auto && NET.ok === -1 && !NET.busy && $('mp').hidden) { NET.ok = 0; netConnect(); } }, 60000); }
+function netHereShow() {
+  const el = $('mOn'); if (!el) return; const n = NET.ok === 1 && !NET.look && !NET.down ? Math.max(1, NET.here) : 0; if (n === NET.hereN) return; NET.hereN = n;
+  el.hidden = !n; if (!n) return; el.querySelector('b').textContent = n > 999 ? '999+' : n; el.setAttribute('aria-label', (n === 1 ? '1 player' : n + ' players') + ' online now. Find a match.');
 }
 function netLost() {       // this view has been cut off for good (until the page is opened again)
-  if (NET.ok === -1) return; NET.ok = -1; NET.q = null; NET.qCall = null;
+  if (NET.ok === -1) return; NET.ok = -1; NET.q = null; NET.qCall = null; netHereShow();
   if (NET.M) netStop('The connection was lost, and the match goes on without this device.', 2); else { netOff(true); netRender(true); }
 }
-function netLobbySay() {       // what everyone with the page open sees of this one: only while the sheet is open or a table is held
+function netLobbySay() {       // what everyone with the page open sees of this one: that it is here (o), and the rest (L) only while the sheet is open or a table is held
   if (!NET.room || NET.ok !== 1) return; const on = NET.chan || !$('mp').hidden;
   const L = on ? { v: NETV, sim: SIM_NAME, nm: NET.nick, tb: NET.code || '', sh: NET.chan && !NET.named ? 1 : 0, hs: NET.chan && NET.hs ? 1 : 0, md: NET.cfg.md, st: NET.M ? 1 : 0 } : null;
   if (L && NET.q && !NET.chan) { L.q = NET.q.md; L.qt = NET.q.t; }       // waiting for a quick match
   if (L && NET.chan && NET.qm) { L.qm = 1; if (NET.hs && !NET.M && NET.qg) L.qg = NET.qg; }       // at a quick match's table (the host: and whom it is for)
-  const sig = JSON.stringify(L);
-  if (sig === NET.lsig) return; NET.lsig = sig; netPut(NET.room, { L });
+  const o = L || !document.hidden ? 1 : null, sig = JSON.stringify(L) + o;
+  if (sig === NET.lsig) return; NET.lsig = sig; if (typeof NET.room.slow === 'function') NET.room.slow(!L); netPut(NET.room, { L, o });
 }
 function netLobbyPeers(peers) {
   let here = 0, share = false, call = null; const T = new Map(), Q = [], qc = { team: 0, brawl: 0, duel: 0 }, code = /^[a-z0-9]{3,8}$/;
@@ -98,7 +109,7 @@ function netLobbyPeers(peers) {
     let t = T.get(L.tb); if (!t) T.set(L.tb, t = { code: L.tb, n: 0, host: '', md: 'team', st: 0, ok: true, qm: false }); t.n++; if (L.st === 1) t.st = 1; if (L.qm === 1) t.qm = true;
     if (L.hs === 1) { t.host = netNick(L.nm) || 'Someone'; t.md = netMd(L.md); t.ok = L.v === NETV && L.sim === SIM_NAME; }
   }
-  NET.here = here; NET.tables = [...T.values()].filter(t => t.host && !t.qm).sort((a, b) => a.code < b.code ? -1 : 1);       // (a quick match's table is for those it was called for: it is not on the list)
+  NET.here = here; netHereShow(); NET.tables = [...T.values()].filter(t => t.host && !t.qm).sort((a, b) => a.code < b.code ? -1 : 1);       // (a quick match's table is for those it was called for: it is not on the list)
   NET.qQ = Q; NET.qc = qc; NET.qCall = call;
   if (share && NET.chan && NET.named && !NET.M && !NET.busy) netShareNow();       // someone at this table cannot use a room of its own: the whole table moves to the lobby
   netQueueStep();
@@ -160,7 +171,7 @@ function netTick() {       // once a second: what depends on time passing
   const now = performance.now();
   if (NET.web && NET.ok === 1 && NET.room) {       // the page's own room: out of reach for a while is said, and how each player at the table is heard is kept up to date
     const dn = !NET.room.connected(); if (!dn) NET.dnT = 0; else if (!NET.dnT) NET.dnT = now; const show = dn && now - NET.dnT > 2500;
-    if (show !== NET.down) { NET.down = show; netRender(true); } else if (NET.chan && !NET.M) { if (netLines() !== NET.dlSaid) netSay(); netRender(); }       // (and the table hears how many direct lines this page has, whenever that changes)
+    if (show !== NET.down) { NET.down = show; netRender(true); netHereShow(); } else if (NET.chan && !NET.M) { if (netLines() !== NET.dlSaid) netSay(); netRender(); }       // (and the table hears how many direct lines this page has, whenever that changes)
   }
   if (NET.chan && !NET.M && !NET.hs && !NET.busy && now - NET.hostT > 3000) {       // the host has gone: the first of those left takes the table over
     const ok = NET.P.filter(p => p.ok);
@@ -478,13 +489,14 @@ function netOff(dead) {
   const ch = NET.chan; NET.chan = null; NET.code = null; NET.P = []; NET.hs = 0; NET.go = null; NET.ready = false; NET.host = null; NET.M = null; NET.quitN = 0; NET.qm = false; NET.qg = null; NET.ql = -1; netHashSet('');
   if (ch && !(dead && !ch.shared)) try { netPut(ch, { T: null }); if (!ch.shared) { const p = ch.leave(); if (p && p.catch) p.catch(() => {}); } } catch (e) { /* gone already */ }
 }
-function netAway() { if (NET.q) { NET.q = null; netLobbySay(); } if (NET.chan && !NET.M) { netOff(); NET.note = ''; netLobbySay(); } if (!NET.M) $('mp').hidden = true; }       // something else is started on this page: its seat at a table is given up
+function netAway() { if (NET.q) { NET.q = null; netLobbySay(); } if (NET.chan && !NET.M) { netOff(); NET.note = ''; netLobbySay(); } if (!NET.M) { $('mp').hidden = true; netLobbySay(); } }       // something else is started on this page: its seat at a table is given up
 function netLeaveTable() { if (NET.M) netLeaveMatch(); if (NET.qm) NET.qNo = NET.code || ''; netOff(); NET.note = ''; netLobbySay(); netRender(true); }
 function netClose() { NET.q = null; NET.qCall = null; if (NET.chan && !NET.M) netOff(); NET.note = ''; $('mp').hidden = true; netLobbySay(); }
 function netOpen(quiet) {
   if (!quiet) { auInit(); snd('ui'); } if (!NET.nick) NET.nick = netNick(UI.nick) || 'Player ' + (10 + ((Math.random() * 90) | 0));
   $('duel').hidden = true; $('mp').hidden = false; document.querySelectorAll('#mp .x').forEach(b => b.innerHTML = icon('x'));
-  if (NET.ok === 0) netConnect(); else netLobbySay(); netRender(true);
+  if (NET.ok === -1 && NET.auto && !NET.busy) NET.ok = 0;       // (the page could not reach its room by itself: asked for, it tries again at once)
+  NET.auto = false; if (NET.ok === 0) netConnect(); else netLobbySay(); netRender(true);
 }
 /* ---------------- the sheet ---------------- */
 const NET_MD = { team: '5v5', duel: '1v1 · Mid lane', brawl: 'Brawl · one lane, five a side' };
@@ -551,7 +563,11 @@ function netRender(force) {
   if (typing) { const n = $('mpNick'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* fine */ } } }
 }
 function bindNet() {
-  $('btnFriends').addEventListener('click', () => netOpen()); $('btnOnline').addEventListener('click', () => netOpen());
+  $('btnFriends').addEventListener('click', () => netOpen()); $('btnOnline').addEventListener('click', () => netOpen()); $('mOn').addEventListener('click', () => netOpen());
+  document.addEventListener('visibilitychange', () => {       // put away, this page is not among those online; back on the screen, it is
+    if (!document.hidden && NET.web && NET.ok === 1 && LK.asleep && !NET.look) { NET.look = true; netHereShow(); setTimeout(() => { NET.look = false; netRender(); netHereShow(); }, 2600); }       // (away so long that it stopped listening: those there are asked again, and given a moment to answer before they are counted)
+    netLobbySay();
+  });
   $('btnDuel').addEventListener('click', () => { auInit(); snd('ui'); duelRender(); $('duel').hidden = false; document.querySelectorAll('#duel .x').forEach(b => b.innerHTML = icon('x')); });
   $('mpX').addEventListener('click', netClose);
   window.addEventListener('hashchange', netFromLink); bindChat();
