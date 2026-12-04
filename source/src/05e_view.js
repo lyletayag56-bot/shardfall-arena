@@ -1213,8 +1213,31 @@ function scvPose(v, dt) {       // the move asked for, as the pedestal plays it 
   if (wing >= 0 && wing < 2.1) { const W = v.wg || (v.wg = wingsMake(skinColor(v.key, v.skin, 2))); if (!W.g.parent) v.b.spine.add(W.g); const op = Math.min(1, wing / 0.36), snap = 1 + 2.4 * Math.pow(op - 1, 3) + 1.4 * Math.pow(op - 1, 2); W.g.visible = true; wingsPose(W, snap * smooth(Math.min(1, (2.1 - wing) / 0.45)), t, { run: v.runK || 0, beat: 0, dash: false, dim: 1 }); }
   else if (v.wg) v.wg.g.visible = false;
 }
+/* The glade leans with the phone (Version 58). LEAN takes what the device says of how it is held (deviceorientation: beta, front
+   to back, and gamma, side to side), turned into the game's own frame (the screen may be on its side, and the game's frame turned
+   on the screen: LAND), and measured from how it has been held of late (bx, by, which follow slowly: however the phone is held is
+   level after a few seconds). x and y, each -1 to 1 and a little behind, lean the camera to one side and up or down. Where the
+   browser asks leave for it first (iOS), it is asked at the first touch of the menu. Not for those who asked for less motion. */
+const LEAN = { on: false, asked: false, x: 0, y: 0, tx: 0, ty: 0, bx: null, by: null, t: 0 };
+function tiltIn(e) {
+  if (e.beta == null || e.gamma == null) return; const T = LEAN, o = (screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : +window.orientation || 0);
+  let sx = e.gamma, sy = e.beta; if (o === 90) { sx = e.beta; sy = -e.gamma; } else if (o === 270 || o === -90) { sx = -e.beta; sy = e.gamma; } else if (o === 180) { sx = -e.gamma; sy = -e.beta; }
+  if (LAND.on) { const q = sx; if (LAND.flip) { sx = -sy; sy = q; } else { sx = sy; sy = -q; } }       // (the game's frame turned on the screen)
+  const now = performance.now(), dt = Math.min(0.5, (now - T.t) / 1000); T.t = now;
+  if (T.bx == null || Math.abs(sx - T.bx) > 50 || Math.abs(sy - T.by) > 50) { T.bx = sx; T.by = sy; }       // (the first word, or the phone turned right over: level is where it is now)
+  const k = 1 - Math.exp(-dt * 0.35); T.bx += (sx - T.bx) * k; T.by += (sy - T.by) * k;
+  T.tx = clamp((sx - T.bx) / 16, -1, 1); T.ty = clamp((sy - T.by) / 16, -1, 1); T.on = true;
+}
+function tiltBind() {
+  if (typeof DeviceOrientationEvent === 'undefined' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  window.addEventListener('deviceorientation', tiltIn);       // (heard at once where no leave is needed; where it is, nothing comes until it is given)
+  if (typeof DeviceOrientationEvent.requestPermission !== 'function') return;
+  const ask = () => { if (LEAN.asked || LEAN.on || UI.state !== 'menu') return; LEAN.asked = true; document.removeEventListener('pointerup', ask, true); try { DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) { /* not to be had */ } };
+  document.addEventListener('pointerup', ask, true);
+}
 function scvRender(dt) {
   const B = SCV, v = B.v; if (!v) return;
+  { const T = LEAN, k = 1 - Math.exp(-dt * 6); if (performance.now() - T.t > 1500) T.tx = T.ty = 0; T.x += (T.tx - T.x) * k; T.y += (T.ty - T.y) * k; }
   const pr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (V.vw * V.vh))));       // one hero and a glade: drawn as sharp as the screen allows, whatever the battlefield is drawn at
   if (Math.abs(GX.r.getPixelRatio() - pr) > 0.01) GX.r.setPixelRatio(pr);
   if (B.lob) scvShow(dt);
@@ -1240,7 +1263,7 @@ function scvRender(dt) {
   B.gp = clamp(B.gp, SCV_P[0], SCV_P[1]); B.gd = clamp(B.gd, SCV_D[0], SCV_D[1]);
   const k = 1 - Math.exp(-dt * (slow ? 3 : 11)), kd = 1 - Math.exp(-dt * (slow ? 3 : 5)); B.yaw += (B.gy - B.yaw) * k; B.pit += (B.gp - B.pit) * k; B.dist += (B.gd - B.dist) * kd;
   const zf = smooth((B.hd - B.dist) / (B.hd - SCV_D[0])), ty0 = (SCV_TOP + B.top) / 2, ty = ty0 + (B.hy + 0.2 - ty0) * zf, cp = Math.cos(B.pit), c = B.cam;       // close in, the camera looks at the face rather than the middle of the body
-  c.aspect = V.vw / V.vh; c.position.set(Math.sin(B.yaw) * cp * B.dist, ty + Math.sin(B.pit) * B.dist, Math.cos(B.yaw) * cp * B.dist); c.lookAt(0, ty, 0);
+  { const yw = B.yaw + LEAN.x * 0.12, pt = clamp(B.pit + LEAN.y * 0.05, -0.12, 1), cq = Math.cos(pt); c.aspect = V.vw / V.vh; c.position.set(Math.sin(yw) * cq * B.dist, Math.max(0.35, ty + Math.sin(pt) * B.dist), Math.cos(yw) * cq * B.dist); c.lookAt(0, ty, 0); }       // (leaning with the phone: LEAN)
   c.setViewOffset(V.vw, V.vh, V.vw / 2 - (R.x0 + R.x1) / 2, V.vh / 2 - (R.y0 + R.y1) / 2, V.vw, V.vh); c.updateProjectionMatrix();       // (the picture moved so that the hero stands in the middle of that part)
   for (let i = 0, M = B.motes, P = B.mo.geometry.attributes.position, C = B.mo.geometry.attributes.color; i < M.length; i++) {
     const m = M[i]; m.y += m.u * dt; if (m.y > 4.6) { m.y = 0.05; m.a = Math.random() * TAU; m.r = 1.4 + Math.random() * 6; }
