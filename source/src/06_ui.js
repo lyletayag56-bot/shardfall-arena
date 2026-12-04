@@ -256,8 +256,8 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
 const NEWS = [
   { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', line: 'A marksman who lays siege from further off than anyone reaches.', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
   { go: 'play', ic: 'swords', tag: 'New', title: 'Before the match', line: 'Both sides face each other as a match loads. Tap a hero to read about its battle spell.', text: 'Both sides face each other as a match loads: who plays what, where, and with which battle spell. Tap a hero to read about its spell. Nothing starts until the count is done.' },
+  { go: 'watch', ic: 'eye', tag: 'New', title: 'Watch a Brawl', btn: 'Open Watch', line: 'Bots can be watched in a Brawl too, under the same loading screen.', text: 'Bots can be watched in a Brawl as well as a 5v5: Watch, then Watch a Brawl. Both begin under the loading screen, Blue on the left and Red on the right.' },
   { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1. The top bar now counts who is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online: the top bar counts them. Nobody needs a link, and bots take the places left.' },
-  { hero: 'hana', tag: 'Reworked', title: 'Hana, the Origami Phantom', line: 'Thousand Fold is ready again whenever it kills a hero. It hits less hard and costs more.', text: 'An assassin of the jungle. Her blows lay Paper Marks, her cranes show her the way in, her storm blinds, and her leap kills whoever is marked and hurt enough.' },
 ];
 function newsShow() {
   const f = NEWS[0], rest = NEWS.slice(1), tt = f.title.split(', '), to = n => n.hero ? `data-h="${n.hero}"` : `data-go="${n.go}"`;
@@ -465,7 +465,7 @@ function buildMenu() {
   $('dhead').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; roleSet(+b.dataset.r); snd('ui'); syncMenu(); });
   $('btnStart').addEventListener('click', () => { auInit(); startMatch(); }); brawlBind();
   $('btnWatch').addEventListener('click', () => { auInit(); snd('ui'); openReps(); });
-  $('btnWatchBots').addEventListener('click', () => { auInit(); $('reps').hidden = true; startWatch(); });
+  $('btnWatchBots').addEventListener('click', () => { auInit(); $('reps').hidden = true; startWatch('std'); }); $('btnWatchBrawl').addEventListener('click', () => { auInit(); $('reps').hidden = true; startWatch('brawl'); });
   $('btnRep').addEventListener('click', () => { if (UI.lastRep) startPlayback(UI.lastRep); });
   $('repList').addEventListener('click', e => {
     const w = e.target.closest('[data-w]'), x = e.target.closest('[data-x]');
@@ -481,7 +481,7 @@ function buildMenu() {
   $('btnNews').addEventListener('click', () => { snd('ui'); newsOpen(false); });
   $('news').addEventListener('click', e => {       // a press beside the sheet, on its cross or on Close shuts it; anything else in it leads to what it is about
     const b = e.target.closest('[data-h], [data-go], [data-nx]'); if (!b) return; const D = b.dataset; newsClose(!!(D.h || D.go));
-    if (D.go === 'brawl') brawlOpen(); else if (D.go === 'online') netOpen();
+    if (D.go === 'brawl') brawlOpen(); else if (D.go === 'online') netOpen(); else if (D.go === 'watch') openReps();
     else { snd('ui'); if (D.h) { heroSet(D.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; syncMenu(); menuView('heroes'); } }
   });
   $('hcFil').innerHTML = HERO_CLASSES.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="false">${c}</button>`).join('');
@@ -567,6 +567,7 @@ const myT = () => (G && G.player ? G.player.team : BLUE);       // the side this
    steps it waits before it begins, NET_PRE of them): there the sheet goes when they are spent, which is the same moment of the
    match for everyone, and LOAD_LONG seconds after that at the latest, whatever the match is at (one that is waiting for somebody
    says so at the foot of the sheet).
+   Bots that are watched (startWatch) begin under it too, held like a match against them: Blue on the left, Red on the right.
    then: what is said as the match opens (the banner, the hint, the horn), said when the sheet goes and not under it.
    list: the heroes, card by card · todo: the cards whose hero is still to be drawn for its place (one a frame: heroPoster) ·
    tip: the card whose spell is being told (-1: none) · k: how far along, as last shown · fit: how the two sides are laid
@@ -576,11 +577,13 @@ const LOAD_TIPS = {
   std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the battlefield to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
   brawl: ['Buy before you step out of the circle: the base shuts behind you.', 'Everyone starts at level 4. Spend your four skill points first.', 'There is no recall in a Brawl. You shop again each time you fall.'],
   duel: ['Two turrets, then the crystal. There is no jungle here.', 'From the sixth minute on, turrets and crystals take more and more damage.', 'Recall and Heal are built into every hero.'],
+  watch: ['The director follows the action. Pick a portrait or a hero to follow them instead.', 'Drag the battlefield to look around. Auto hands the view back to the director.', 'The speed button plays the match at two or four times its pace.', 'The pause menu changes either side’s skill level while they play.'],
 };
 const loading = () => LD.on && !LD.out;       // the sheet is up, and not on its way out: nothing the player does reaches the match
 function loadShow(head, sub, then) {
-  const me = G.player, el = $('load'), duo = G.heroes.length === 2, lanes = !G.brawl && !G.duel, tips = LOAD_TIPS[G.brawl ? 'brawl' : G.duel ? 'duel' : 'std'];
-  const side = t => { const a = G.heroes.filter(h => h.team === t); return lanes ? a.sort((p, q) => POS_KEYS.indexOf(p.pos) - POS_KEYS.indexOf(q.pos)) : a; }, mine = side(me.team), theirs = side(1 - me.team);
+  const me = G.player, el = $('load'), duo = G.heroes.length === 2, lanes = !G.brawl && !G.duel, tips = LOAD_TIPS[!me ? 'watch' : G.brawl ? 'brawl' : G.duel ? 'duel' : 'std'], T0 = me ? me.team : BLUE;       // (me: nobody, when it is bots that are watched: Blue is on the left then)
+  const side = t => { const a = G.heroes.filter(h => h.team === t); return lanes ? a.sort((p, q) => POS_KEYS.indexOf(p.pos) - POS_KEYS.indexOf(q.pos)) : a; }, mine = side(T0), theirs = side(1 - T0);
+  el.querySelectorAll('.ldband').forEach((b, i) => { b.textContent = me ? (i ? 'Enemy team' : 'Your team') : i ? 'Red team' : 'Blue team'; });
   const card = (h, i) => {
     const ln = lanes && LANES[h.pos], hu = h.isPlayer && h !== me, s = SPELLS[h.spell] || SPELLS.flicker, nm = esc(HEROES[h.key].name), who = h === me ? 'You' : hu ? esc(h.name) : 'Bot';
     const art = `<img src="${portrait(h.key, h.skin)}" alt="">`, chip = `<span class="ldsp"><span class="ii">${icon(s.ic, s.c)}</span><em>${esc(s.name)}</em></span>`;
@@ -1572,7 +1575,7 @@ function aimPan(me, dt) {       // how far from the hero the camera should stand
    view back. UI.w: mode 'auto' | 'hero' | 'free', focus (the hero followed), x,y (where a free view looks), speed. */
 const WATCH_SPEEDS = [1, 2, 4], PB_SPEEDS = [1, 2, 4, 8];
 function watchEnter(me) {       // the screen side of starting to watch: me is the player's hero when it is a recording of his match, null for bots
-  netAway();
+  netAway(); loadOff();
   V.team = -1; V.me = me; V.aim = null; V.peek = null; V.focus = me; V.showRange = false; V.cam.x = me ? me.x : W / 2; V.cam.y = me ? me.y : W / 2; if (GX.ok) worldSide(false);
   UI.state = 'watch'; UI.paused = false; UI.ended = false; UI.last = {}; UI.banners = []; UI.bannerT = 0; UI.hints = {}; UI.sk = null; UI.q = null; UI.aimKey = -1; UI.keys = {}; UI.nav = null; UI.pan = null; UI.mouseAtk = false;
   UI.w = { mode: me ? 'hero' : 'auto', focus: me, x: V.cam.x, y: V.cam.y, speed: me ? 1 : UI.w && WATCH_SPEEDS.includes(UI.w.speed) ? UI.w.speed : 1, pickT: 0, heldT: 0, hold: 0, diffs: null };
@@ -1600,13 +1603,15 @@ function wdPick(T, d) {
   if (live) { wdApply(T, d); banner((T === BLUE ? 'Blue' : 'Red') + ' bots: ' + DIFFS[d].name, 'from here on', T === BLUE ? '#46b4ff' : '#ff5d5d'); }
   wdShow();
 }
-function startWatch() {
-  const d = wdGet();
-  newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: d[RED], diffs: d }); UI.pb = null;
+function startWatch(md) {       // md: 'brawl' for a brawl between them, 'std' for five against five in three lanes; nothing: whichever was watched last (UI.wmode)
+  const d = wdGet(), brawl = (md || UI.wmode) === 'brawl'; UI.wmode = brawl ? 'brawl' : 'std';
+  newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: d[RED], diffs: d, mode: brawl ? 'brawl' : undefined }); UI.pb = null;
   watchEnter(null); UI.w.diffs = d; wdTags();
-  banner('Blue against Red', wdSay(d, ' · ') + ' · minions march in 10 seconds', '#f2c14e');
-  hint((HAS_TOUCH ? 'The director follows the action. Tap a portrait or a hero to follow them, drag to look around, tap Auto to hand the view back.' : 'The director follows the action. Click a portrait or a hero to follow them, drag to look around, press A for Auto and Space to pause.') + ' The pause menu changes either side’s skill level.', 12);
-  snd('horn');
+  loadShow('Blue against Red', (brawl ? 'Brawl · One lane · ' : '5v5 · Three lanes · ') + wdSay(d, ' · '), () => {
+    banner('Blue against Red', (brawl ? 'Brawl · everyone at level 4 · ' : '') + wdSay(d, ' · ') + ' · minions march in 10 seconds', '#f2c14e');
+    hint((HAS_TOUCH ? 'The director follows the action. Tap a portrait or a hero to follow them, drag to look around, tap Auto to hand the view back.' : 'The director follows the action. Click a portrait or a hero to follow them, drag to look around, press A for Auto and Space to pause.') + ' The pause menu changes either side’s skill level.', 12);
+    snd('horn');
+  });
 }
 function watchOff() { $('app').classList.remove('watch', 'pb', 'seek'); for (const id of ['btnAuto', 'btnSpeed', 'wCalls', 'wInfo', 'pbBar', 'pbWait']) $(id).hidden = true; $('status').classList.remove('e'); $('status').hidden = false; V.focus = null; UI.pb = null; }
 function watchButtons() { const w = UI.w; $('btnAuto').setAttribute('aria-pressed', String(w.mode === 'auto')); const b = $('btnSpeed'); b.textContent = w.speed + '×'; b.classList.toggle('fast', w.speed > 1); b.setAttribute('aria-label', 'Match speed: ' + w.speed + ' times'); }
@@ -1651,7 +1656,7 @@ function watchFrame(dt) {
   const w = UI.w, B = UI.pb, t0 = performance.now();
   if (B) pbWant(dt);
   if (B && B.seek) { pbSeekSlice(); drawMinimap(); watchHud(dt); return; }       // jumping to another moment of a recording: nothing is drawn until it is there
-  const sp = UI.paused || (B && B.held) ? 0 : w.speed;
+  const sp = UI.paused || LD.hold || (B && B.held) ? 0 : w.speed;       // (held too while the sheet bots begin under is up: see loadShow)
   if (sp) { if (B) pbAdvance(dt * sp); else simulate(dt * sp); }
   if (!UI.ended) {
     watchDirect(dt);
@@ -1667,7 +1672,7 @@ function watchFrame(dt) {
   }
   const k = Math.min(1, dt * rate); V.cam.x += (tx - V.cam.x) * k; V.cam.y += (ty - V.cam.y) * k;
   renderFrame(dt * sp);
-  drawMinimap(); watchHud(dt); drainWatch(); playWorldSfx();
+  drawMinimap(); watchHud(dt); drainWatch(); playWorldSfx(); loadTick(dt);
   if (G.over && !UI.ended) endMatch();
   else if (B && !UI.ended && G.pb.i >= B.rec.steps) { UI.ended = true; UI.endT = 0.9; }       // the recording stops where the match was left
   if (UI.ended && UI.endT > 0) { UI.endT -= dt; if (UI.endT <= 0) showEnd(); }
@@ -1729,6 +1734,7 @@ function drainWatch() {
   G.events.length = 0;
 }
 function watchKey(e, k) {       // the keyboard while watching
+  if (loading()) { if (k === 'Tab') e.preventDefault(); if (k === 'Escape') loadTip(-1); return; }       // (under the sheet bots begin under, nothing but putting away the spell it is telling)
   if (k === 'Tab') { e.preventDefault(); if (!UI.boardHold && !UI.ended) { UI.boardHold = true; openModal('board'); } return; }
   if (k === 'Escape') { for (const m of ['board', 'pause']) if (!$(m).hidden) { closeModal(m); return; } if (!UI.ended) openModal('pause'); return; }
   if (UI.ended) return;
@@ -1792,7 +1798,7 @@ function repsShow() {
     return `<div class="rep${can ? '' : ' old'}" data-id="${e.id}"><img src="${portrait(e.hero, e.skin)}" alt=""><div class="rt"><b class="${e.win == null ? '' : e.win ? 'w' : 'l'}">${res}</b><span>${e.duel ? '1v1 · ' : e.brawl ? 'Brawl · ' : ''}${esc(d.name)}${ro ? ' (' + (ro.as || ro.cls) + ')' : ''} · ${e.k} / ${e.d} / ${e.a} · ${fmtTime(e.t)} · ${DIFFS[e.diff] ? DIFFS[e.diff].name : ''}</span><small>${esc(repWhen(e.when))}${can ? '' : ' · from an older version of the game: it cannot be played any more'}</small></div><button class="btn sm" data-w="${e.id}"${can ? '' : ' disabled'}>Watch</button><button class="del" data-x="${e.id}" aria-label="Delete this recording">${icon('x')}</button></div>`;
   }).join('') : '<div class="repempty">No matches yet. Play one and it is kept here to watch again: where you went, what the enemy was doing where you could not see, how each fight went.</div>';
   $('repNote').textContent = REPS.list.length ? `The last ${REPS.max} matches are kept${REPS.state === 1 ? ', on this device only' : REPS.state === 2 ? ' until this page is closed (this browser is not letting the page keep anything)' : ''}.` : '';
-  $('repBots').textContent = 'Five against five, each side at the level given it here. A director follows the action.'; wdShow();
+  $('repBots').textContent = 'Five against five in three lanes, or a Brawl in one: each side at the level given it here. A director follows the action.'; wdShow();
 }
 function openReps() { repsOpen(); $('reps').hidden = false; document.querySelectorAll('.x').forEach(b => b.innerHTML = icon('x')); repsShow(); }
 
