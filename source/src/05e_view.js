@@ -937,11 +937,11 @@ function portrait(key, skin) { return PORT[key + (skin | 0)] || PORT[key + 0] ||
    The hero as it stands, close and from a little below, lit from the front and edged with its own colour from behind, on the dark
    of its own colour: drawn once, to the size of the place it is shown in (w by h, in the page's own measure), in a corner of the
    game's own picture (which the next frame draws over) and copied out of it, as the pedestal is. Kept for the next time it is
-   asked for. bg (on the canvas, as data): the colour of its ground as it came out, for the page to lay behind it. */
+   asked for (the last few dozen of them). bg (on the canvas, as data): the colour of its ground as it came out, for the page to lay behind it. */
 const POSTER = {};
-function heroPoster(key, skin, w, h) {
+function heroPoster(key, skin, w, h, slim) {       // slim: for a tall narrow place: the whole hero in the top of it, the picture this many of the model's own measures across (so the head is not cut by the sides), and its own dark below
   skin |= 0; if (!GX.ok || !HEROES[key] || !(w >= 8) || !(h >= 8)) return null;
-  const r = GX.r, pr = r.getPixelRatio(), cw = Math.min(Math.round(w), V.vw), ch = Math.min(Math.round(h), V.vh), id = key + skin + ':' + cw + 'x' + ch + '@' + pr;
+  const r = GX.r, pr = r.getPixelRatio(), cw = Math.min(Math.round(w), V.vw), ch = Math.min(Math.round(h), V.vh), id = key + skin + ':' + cw + 'x' + ch + '@' + pr + (slim ? 's' + slim : '');
   if (POSTER[id]) return POSTER[id];
   const sc = new THREE.Scene(), a = cw / ch, cam = new THREE.PerspectiveCamera(24, a, 0.1, 40), L = heroLook(key, skin), v = heroInstance(key, skin), gc = L.glow || L.trim;
   sc.add(new THREE.HemisphereLight(lin('#eef4ff'), lin('#6c7482'), 0.74)); const dl = new THREE.DirectionalLight(lin('#fff0d6'), 0.95); dl.position.set(-3.5, 4.5, 5); sc.add(dl);
@@ -949,14 +949,15 @@ function heroPoster(key, skin, w, h) {
   for (let i = 0; i < 40; i++) animHero(v, { moving: false, speed: 2, atk: -1, cast: 0, busy: true }, i * 0.03, 0.03);
   v.o.rotation.y = -0.5; sc.add(v.o); sc.background = new THREE.Color(shade(L.body, -0.7));
   const glow = halo(gc, 8, 0.5); glow.position.set(0.3, 1.5 + v.hover, -2); sc.add(glow);
-  const span = a < 0.95 ? 2.2 : a < 1.5 ? 1.7 : 1.15, top = 2.3 + v.hover, cy = top - span / 2, d = span / (2 * Math.tan(12 * Math.PI / 180));       // a tall place has most of the figure, a wide one its head and shoulders
+  const span = slim ? Math.max(2.2, slim / a) : a < 0.95 ? 2.2 : a < 1.5 ? 1.7 : 1.15, top = 2.3 + v.hover, cy = top - span / 2, d = span / (2 * Math.tan(12 * Math.PI / 180));       // a tall place has most of the figure, a wide one its head and shoulders
   cam.position.set(0.5, cy - 0.25, d); cam.lookAt(0.02, cy, 0); cam.updateProjectionMatrix();
   r.setViewport(0, 0, cw, ch); r.setScissor(0, 0, cw, ch); r.setScissorTest(true); r.render(sc, cam); r.setScissorTest(false); r.setViewport(0, 0, V.vw, V.vh);
   const bw = Math.round(cw * pr), bh = Math.round(ch * pr), cv = document.createElement('canvas'); cv.width = bw; cv.height = bh;
   const g = cv.getContext('2d'); g.drawImage(r.domElement, 0, r.domElement.height - bh, bw, bh, 0, 0, bw, bh);
   sc.remove(v.o); v.mat.dispose();
   let bg = '#10202a'; try { const p = g.getImageData(1, 1, 1, 1).data; bg = `rgb(${p[0]},${p[1]},${p[2]})`; } catch (e) { /* the page's own dark stands behind it */ }
-  cv.dataset.bg = bg; return POSTER[id] = cv;
+  cv.dataset.bg = bg; { const ks = Object.keys(POSTER); if (ks.length >= 48) delete POSTER[ks[0]]; }       // (no more than so many are kept: the sheet a match begins under asks for ten at a time, and a window that changes for ten more)
+  return POSTER[id] = cv;
 }
 
 /* ---------- menu: rotating hero showcase drawn into its own small canvas ---------- */
@@ -1234,6 +1235,20 @@ function tiltBind() {
   if (typeof DeviceOrientationEvent.requestPermission !== 'function') return;
   const ask = () => { if (LEAN.asked || LEAN.on || UI.state !== 'menu') return; LEAN.asked = true; document.removeEventListener('pointerup', ask, true); try { DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) { /* not to be had */ } };
   document.addEventListener('pointerup', ask, true);
+}
+/* A still of the glade without its hero, softened: what stands behind the sheet a match begins under (loadShow, in the ui).
+   Seen from where the lobby's camera waits, the great shard in the middle of it, the sky as the hour has it. Drawn into the game's
+   own picture (which the next frame draws over), copied out small, and smoothed by being made smaller still and large again.
+   null where there is no glade to draw. */
+function scvStill() {
+  const B = SCV; if (!GX.ok || !B.scene || !(V.vw > 8) || !(V.vh > 8)) return null;
+  const c = B.sc || (B.sc = new THREE.PerspectiveCamera(30, 1, 0.1, 150)), v = B.v, r = GX.r;
+  c.aspect = V.vw / V.vh; c.position.set(Math.sin(SCV_LOB[0]) * 8, 2.4, Math.cos(SCV_LOB[0]) * 8); c.lookAt(SCV_BIG[0], 8, SCV_BIG[1]); c.updateProjectionMatrix();
+  if (v) v.o.visible = false; r.setScissorTest(false); r.setViewport(0, 0, V.vw, V.vh); r.render(B.scene, c); if (v) v.o.visible = true;
+  const w = 480, h = clamp(Math.round(w * V.vh / V.vw), 96, 960), mk = (x, y) => { const e = document.createElement('canvas'); e.width = Math.max(1, x); e.height = Math.max(1, y); const g = e.getContext('2d'); g.imageSmoothingQuality = 'high'; return [e, g]; };
+  const [a, ga] = mk(w, h), [b, gb] = mk(w >> 1, h >> 1);
+  ga.drawImage(r.domElement, 0, 0, w, h); gb.drawImage(a, 0, 0, b.width, b.height); ga.drawImage(b, 0, 0, w, h);
+  return a;
 }
 function scvRender(dt) {
   const B = SCV, v = B.v; if (!v) return;

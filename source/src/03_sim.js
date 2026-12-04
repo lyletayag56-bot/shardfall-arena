@@ -48,7 +48,7 @@ function newGame(opts) {
     laneFront: [{}, {}], epic: { turtle: null, lord: null, turtleT: 120, lordT: 480, turtleDone: false },
     alert: [null, null], plateOff: false, plateWarn: false, orgOv: opts.org || null,       // orgOv: [blue, red] team-play levels forced on the bots (tests)
     dull: opts.dull == null ? -1 : opts.dull, aiOff: opts.aiOff | 0,       // (tests) dull: the side whose bots play as they did before kit 34; aiOff: which of the things they have learnt since are left out (the bits of smart)
-    kit: opts.kit || KIT_V, map, det: !!opts.det, duel, brawl, runes: [], glyphs: [], lanes: one ? DUEL_LANES : LANE_NAMES, lanesM: one ? DUEL_LANES : LANES_M, humans: null, net: null, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
+    kit: opts.kit || KIT_V, map, det: !!opts.det, duel, brawl, runes: [], glyphs: [], lanes: one ? DUEL_LANES : LANE_NAMES, lanesM: one ? DUEL_LANES : LANES_M, humans: null, net: null, pre: 0, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
     /* practice: the player alone on the map, no waves unless asked for, crystals sealed. free: no cooldowns, mana never runs out.
        sum/n/t0/last: damage the player has dealt to heroes in the current burst (a burst ends after 3 quiet seconds) */
     practice: opts.practice ? { free: false, waves: false, sum: 0, n: 0, t0: 0, last: -9 } : null,
@@ -117,7 +117,7 @@ function newGame(opts) {
     });
   }
   if (brawl) { for (const h of G.heroes) { pracLevel(h, BRAWL.level, !!h.ai); h.gold = h.goldEarned = BRAWL.gold; } G.runes = MAP.runes.map(r => ({ x: r.x, y: r.y, upT: BRAWL.rune0, armT: 0, team: -1 })); }       // a brawl: everybody begins at this level, with this much gold
-  if (humans) { G.player = opts.me != null && G.humans[opts.me] ? G.humans[opts.me] : null; G.net = { me: opts.me == null ? -1 : opts.me, turn: 0, out: [], hold: {}, gone: false }; }
+  if (humans) { G.player = opts.me != null && G.humans[opts.me] ? G.humans[opts.me] : null; G.net = { me: opts.me == null ? -1 : opts.me, turn: 0, out: [], hold: {}, gone: false }; G.pre = NET_PRE; }       // (pre: a match between players waits before it begins, see NET_PRE)
   // jungle camps
   if (!duel) MAP.camps.forEach((c, i) => G.camps.push({ id: i, x: c.x, y: c.y, type: c.type, side: c.side, units: [], respT: brawl ? 20 : c.type === 'small' ? 25 : 30 }));
   if (typeof aiCost === 'function') { aiCost(BLUE); aiCost(RED); }       // the bots' map of ground to stay off, made now and not in the middle of a fight
@@ -1726,6 +1726,7 @@ function brawlWall() {       // the bases are shut: at the end of every step who
 function step(dt) {
   if (G.over) return;
   if (G.det !== _mathDet) mathSet(G.det);       // (more than one match can be alive at a time: each is stepped with its own arithmetic)
+  if (G.pre > 0) { G.pre--; return; }       // a match between players, before it begins: the steps are counted on every machine, and nothing else happens (NET_PRE)
   G.t += dt;
   if ((G.duel || G.brawl) && !G.rushSaid && G.t >= (G.brawl ? BRAWL.rushT : DUEL_RUSH_T)) { G.rushSaid = true; ev({ t: 'rush' }); }
   tickSpawns(dt); tickPlating();
@@ -1849,6 +1850,11 @@ function actFor(h, k, a, b, c) {
    (the next turn to play), out (presses waiting for the next frame), hold (kinds of press not taken again until the last has been
    done: buying twice because the first has not shown yet). */
 const NET_DU = 240, NET_STEPS = 2, NET_HOLD = { [A_BUY]: 1, [A_SELL]: 1, [A_LEVEL]: 1 };
+/* A match between players does not begin at once: for its first NET_PRE steps (seven seconds of them) nothing happens in it and
+   nothing anyone presses is done (G.pre counts them down, in step). Those are the seconds every machine shows the two sides to
+   its player (the ui's loadShow) and gets the battlefield ready, and because they are steps of the match like any other, taken
+   turn by turn, the match then begins at the same moment for everyone, with all of its time still ahead of it. */
+const NET_PRE = 210;
 function actCan(h, k, a, b, c) {       // would this go through if it were done now? (so that a press is answered at once: it is done a moment later)
   switch (k) {
     case A_CAST: { if (h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.disp || (h.gw && !(a === 0 && recastOf(h, 0))) || G.over) return false; const sp = a === 3; if (sp) return !(h.spellCd > 0); if (!(h.sk[a] >= 1)) return false; if (recastOf(h, a)) return true; if (chainHold(h, a) || h.cds[a] > 0) return false; const s = skDef(h, a); if (h.mp < skillCost(s, h.sk[a])) return false; return !(s.needs && b != null && !s.needs(h, b, c)); }       // (needs: a skill that is nothing without somebody to go for)
@@ -1863,7 +1869,7 @@ function actCan(h, k, a, b, c) {       // would this go through if it were done 
   return false;
 }
 function netAct(me, k, a, b, c) {
-  const N = G.net; if (N.gone || G.over || !me.isPlayer || N.out.length >= 12 || !actCan(me, k, a, b, c) || (NET_HOLD[k] && N.hold[k])) return false;
+  const N = G.net; if (N.gone || G.over || G.pre > 0 || !me.isPlayer || N.out.length >= 12 || !actCan(me, k, a, b, c) || (NET_HOLD[k] && N.hold[k])) return false;
   if (NET_HOLD[k]) N.hold[k] = true; N.out.push(k === A_CAST ? [k, a, b, c] : [k, a]); return true;
 }
 /* the frames of one turn, done to the match: frames[seat], or null for a seat with nothing new (a hero whose player has gone is a bot by then) */
@@ -1872,7 +1878,7 @@ function netApply(frames) {
   for (let s = 0; s < H.length; s++) {
     const h = H[s], f = frames[s]; if (!h || !h.isPlayer || !f) continue;
     const I = h.inp; moveSet(I, f.mc); I.atk = !!(f.bits & 1); I.fresh = !!(f.bits & 2); I.atkMode = (f.bits >> 2) & 3; I.tgtHint = f.bits & 16 ? unitById(f.hint) : null;
-    for (const q of f.acts) { actFor(h, q[0], q[1], q[2], q[3]); if (s === N.me && NET_HOLD[q[0]]) N.hold[q[0]] = false; }
+    for (const q of f.acts) { if (!(G.pre > 0)) actFor(h, q[0], q[1], q[2], q[3]); if (s === N.me && NET_HOLD[q[0]]) N.hold[q[0]] = false; }       // (nothing is done before the match has begun)
   }
   N.turn++;
 }
