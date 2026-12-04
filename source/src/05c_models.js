@@ -1282,6 +1282,7 @@ function buildMonster(type, hexOverride) {
       .box(0.5, 0.16, 0.6, d1, { x: 0.3, y: -1.12, z: 0.06 }).box(0.5, 0.16, 0.6, d1, { x: -0.3, y: -1.12, z: 0.06 }).box(0.9, 0.5, 0.2, d2, { y: 0.5, z: 0.6 });
     for (const k of [-1, 1]) pb('hips').cone(0.16, 0.5, '#e8e0cc', { x: k * 0.8, y: 1.0, rz: -k * 0.5 }, 6).cone(0.12, 0.4, '#e8e0cc', { x: k * 0.55, y: 1.02, z: -0.3, rz: -k * 0.3, rx: -0.4 }, 5);
     pb('head').dod(0.32, d0, { sy: 0.92 });
+    if (FESTIVE) pb('head').tor(0.27, 0.085, '#f7f4ee', { y: 0.2, rx: HP2, sh: 0.9 }, 6, 12).cone(0.25, 0.55, '#d8262e', { x: -0.05, y: 0.5, z: -0.03, rz: 0.22, c2: '#ef4a4a', sh: 0.8 }, 9).cone(0.12, 0.34, '#d8262e', { x: -0.27, y: 0.66, z: -0.05, rz: 1.75, sh: 0.9 }, 7).sph(0.1, '#f7f4ee', { x: -0.44, y: 0.6, z: -0.05, sh: 0.9 }, 7, 6);       // the season: a Santa hat between the horns, its tip flopped over to one side
     for (const k of [-1, 1]) pb('head').cone(0.1, 0.36, '#e8e0cc', { x: k * 0.32, y: 0.2, rz: -k * 1.0 }, 6).cone(0.065, 0.36, '#f6f0df', { x: k * 0.52, y: 0.44, rz: -k * 0.2 }, 6);
     for (const s of ['L', 'R']) { pb('arm' + s).dod(0.32, d2, {}).box(0.34, 0.74, 0.36, d1, { y: -0.52 }).dod(0.3, d0, { y: -1.04 }); for (let i = -1; i <= 1; i++) pb('arm' + s).cone(0.06, 0.26, '#e8e0cc', { x: i * 0.13, y: -1.3, z: 0.12, rx: Math.PI - 0.3 }, 5); }
     glows.push(['hips', new THREE.OctahedronGeometry(0.26, 0), c, 0, 0.5, 0.7, 1.5, 2.2], ['head', new THREE.BoxGeometry(0.11, 0.05, 0.02), c, 0.11, 0.02, 0.3, 1, 0], ['head', new THREE.BoxGeometry(0.11, 0.05, 0.02), c, -0.11, 0.02, 0.3, 1, 0],

@@ -367,6 +367,29 @@ function buildDecor() {
     const col = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, 3.4, 28, 1, true), fxMat(hex, 0.12, { map: GX.tex.pillar })); col.position.set(sp.x * S3, 1.7, sp.y * S3); SG.add(col);
   }
 }
+/* the holiday season (Version 62): a dressed fir, its lights and its star unlit so they glow, snow on its boughs, presents at its foot */
+const FESTIVE = true;
+const XMAS_COL = ['#ff5a5a', '#ffd35a', '#6fc3ff', '#ffffff', '#ff8ad0'];
+function xmasCane(pb, X, Z, ry, k) {
+  const Y = hAt(X, Z) - 0.03, r = 0.06 * k;
+  for (let i = 0; i < 6; i++) pb.cyl(r, r, 0.17 * k, i & 1 ? '#f4f1ea' : '#d8343a', { x: X, y: Y + (0.085 + i * 0.17) * k, z: Z, sh: 1 }, 7);
+  pb.tor(0.15 * k, r, '#d8343a', { x: X + Math.cos(ry) * 0.15 * k, y: Y + 1.02 * k, z: Z - Math.sin(ry) * 0.15 * k, ry, c2: '#f4f1ea', sh: 1 }, 6, 10, Math.PI);
+}
+function xmasTree(pb, glow, X, Z, k, seed) {
+  const Y = hAt(X, Z) - 0.04;
+  pb.cyl(0.07 * k, 0.1 * k, 0.4 * k, '#6b4a30', { x: X, y: Y + 0.2 * k, z: Z }, 6);
+  for (let t = 0; t < 3; t++) {
+    const r = (0.62 - t * 0.16) * k, h = (0.75 - t * 0.08) * k, y = Y + (0.72 + t * 0.48) * k;
+    pb.cone(r, h, '#1f7a44', { x: X, y, z: Z, ry: t * 0.6, c2: '#3fa257', sh: 0.6, flat: true }, 8).cone(r * 0.5, h * 0.42, '#f4f8fb', { x: X, y: y + h * 0.3, z: Z, ry: t * 0.6, sh: 0.9, flat: true }, 8);
+    for (let i = 0; i < 6 - t; i++) { const a = (i / (6 - t)) * TAU + t * 0.9 + seed, rr = r * 0.78; glow.sph(0.055 * k, XMAS_COL[(i + t + (seed | 0)) % XMAS_COL.length], { x: X + Math.cos(a) * rr, y: y - h * 0.28, z: Z + Math.sin(a) * rr, sh: 0.8 }, 6, 5); }
+  }
+  glow.oct(0.13 * k, '#ffe27a', { x: X, y: Y + 2.2 * k, z: Z, sy: 1.5, sh: 0.9 }).oct(0.13 * k, '#ffe27a', { x: X, y: Y + 2.2 * k, z: Z, sx: 1.5, sy: 0.6, sh: 0.9 });
+  const h = halo('#ffd86a', 1.3 * k, 0.55); h.position.set(X, Y + 2.2 * k, Z); WORLD.group.add(h);
+  for (let i = 0; i < 3; i++) {
+    const a = seed * 1.7 + i * 2.1, d = (0.62 + (i & 1) * 0.14) * k, w = (0.2 + i * 0.045) * k, gx = X + Math.cos(a) * d, gz = Z + Math.sin(a) * d, gy = hAt(gx, gz), c = ['#d8343a', '#2f7fd0', '#3fa257'][(i + (seed | 0)) % 3];
+    pb.box(w, w * 0.8, w, c, { x: gx, y: gy + w * 0.4, z: gz, ry: a }).box(w * 1.04, w * 0.82, w * 0.2, '#ffd35a', { x: gx, y: gy + w * 0.4, z: gz, ry: a }).box(w * 0.2, w * 0.82, w * 1.04, '#ffd35a', { x: gx, y: gy + w * 0.4, z: gz, ry: a });
+  }
+}
 function buildProps() {
   // lanterns along the lanes, glowing shard clusters around the two river pits
   const posts = new PB(), glow = new PB();
@@ -380,6 +403,13 @@ function buildProps() {
       posts.cyl(0.04, 0.06, 1.15, '#3d444b', { x: X, y: Y + 0.55, z: Z }, 5).box(0.22, 0.05, 0.22, '#3d444b', { x: X, y: Y + 1.14, z: Z }).cone(0.16, 0.16, '#2c3238', { x: X, y: Y + 1.52, z: Z, flat: true }, 4);
       glow.oct(0.1, '#ffe7ad', { x: X, y: Y + 1.31, z: Z, sy: 1.3, sh: 0.85 });
       const h = halo('#ffc866', 1.5, 0.5); h.position.set(X, Y + 1.31, Z); WORLD.group.add(h);
+      if (FESTIVE) {       // the season: a wreath with a bow on every lantern and a candy cane beside it; between two lanterns, on whichever side has room, a dressed tree with presents under it
+        posts.tor(0.24, 0.07, '#2f8a45', { x: X, y: Y + 0.82, z: Z + 0.09, c2: '#4bb061' }, 5, 10).box(0.2, 0.1, 0.06, '#d8343a', { x: X, y: Y + 0.58, z: Z + 0.15 });
+        for (let i = 0; i < 5; i++) glow.sph(0.04, i & 1 ? '#ffd35a' : '#ff5a5a', { x: X + Math.cos(i * 1.26 + 0.6) * 0.24, y: Y + 0.82 + Math.sin(i * 1.26 + 0.6) * 0.24, z: Z + 0.17 }, 5, 4);
+        xmasCane(posts, (x + nx * side * 16 + (q.x - p.x) * 1.9) * S3, (y + ny * side * 16 + (q.y - p.y) * 1.9) * S3, s * 0.7, 1.1);
+        const m = pointAlong(path, s + 305);
+        for (const sd of [side, -side]) { const tx = m.x + nx * sd * (hw + 70), ty = m.y + ny * sd * (hw + 70); if (sdWalk(tx, ty) >= 52 && !MAP.turrets.some(t => hyp(t.x - tx, t.y - ty) < 300)) { xmasTree(posts, glow, tx * S3, ty * S3, 1.05 + hash2(s, 3, 71) * 0.35, s); break; } }
+      }
     }
   }
   for (const [pit, hex] of MAPS.brawl ? [] : [[MAP.turtle, '#8fe6d6'], [MAP.lord, '#c58aff']]) for (let i = 0; i < 16; i++) {
@@ -388,6 +418,9 @@ function buildProps() {
     const X = x * S3, Z = y * S3, Y = hAt(X, Z) - 0.05, k = 0.8 + hash2(i, 3, 91) * 0.6;
     glow.oct(0.16 * k, shade(hex, -0.25), { x: X, y: Y + 0.3 * k, z: Z, sy: 2.4, rz: 0.15, c2: shade(hex, 0.45), sh: 0.7 }).oct(0.11 * k, shade(hex, -0.3), { x: X + 0.2, y: Y + 0.18 * k, z: Z + 0.08, sy: 2.0, rz: -0.5, c2: shade(hex, 0.3), sh: 0.7 }).oct(0.09 * k, shade(hex, -0.3), { x: X - 0.17, y: Y + 0.15 * k, z: Z - 0.1, sy: 2.0, rz: 0.6, c2: shade(hex, 0.3), sh: 0.7 });
     const h = halo(hex, 1.6 * k, 0.4); h.position.set(X, Y + 0.4, Z); WORLD.group.add(h);
+  }
+  if (FESTIVE) {       // a great tree beside each river pit
+    for (const pit of MAPS.brawl ? [] : [MAP.turtle, MAP.lord]) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 1.1, x = pit.x + Math.cos(a) * 560, y = pit.y + Math.sin(a) * 560; if (sdWalk(x, y) >= 60) { xmasTree(posts, glow, x * S3, y * S3, 1.8, i + 40); break; } }
   }
   const pm = posts.mesh(GX.mat.vc); pm.matrixAutoUpdate = false; WORLD.group.add(pm);
   const gm = new THREE.Mesh(glow.geo(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })); gm.matrixAutoUpdate = false; WORLD.group.add(gm);
