@@ -1048,7 +1048,7 @@ function showcaseYaw(dt) {       // the turn the player gave the hero on the ped
 const SCV_LOB = [-0.3, -0.07], SCV_BIG = (() => { const y = SCV_LOB[0], a = 0.085, r = 48; return [(-Math.sin(y) * Math.cos(a) + Math.cos(y) * Math.sin(a)) * r, (-Math.cos(y) * Math.cos(a) - Math.sin(y) * Math.sin(a)) * r]; })();
 const SCV_SEQ = [['idle', 4.5], ['atk', 2.4], [0], [1], [2], ['run', 2.3], ['idle', 5.5]];       // what the hero does in the lobby, over and over: a move it goes on with for so many seconds, or a skill's motion once
 function scvVista(x, z) { const cx = Math.sin(SCV_LOB[0]) * 9, cz = Math.cos(SCV_LOB[0]) * 9, d = Math.atan2(z - cz, x - cx) - Math.atan2(SCV_BIG[1] - cz, SCV_BIG[0] - cx); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 0.17; }       // (in the way of the valley, seen from where the lobby's camera waits)
-const SCV = { on: false, v: null, key: null, skin: 0, t: 0, mt: 0, mode: 'idle', loop: 'idle', n: -1, kn: 0, yaw: 0, pit: 0, dist: 9, gy: 0, gp: 0, gd: 9, vy: 0, auto: true, hy: null, top: 2, hd: 6, fresh: true, oy: 0, scene: null, cam: null, lob: false, trT: 0, hr: 0, sq: 0, sqT: 0, rs: null, cut: true };       // (hy: the height of the hero's head, top: of the whole of it, hd: how far off the camera starts, oy: the half of the bar along the bottom)
+const SCV = { on: false, v: null, key: null, skin: 0, t: 0, mt: 0, mode: 'idle', loop: 'idle', n: -1, kn: 0, yaw: 0, pit: 0, dist: 9, gy: 0, gp: 0, gd: 9, vy: 0, auto: true, hy: null, top: 2, hd: 6, fresh: true, oy: 0, scene: null, cam: null, lob: false, trT: 0, hr: 0, sq: 0, sqT: 0, rs: null, cut: true, tod: 0, tod0: null, todA: 0, todT: 0, todFix: null, glow: '#9fd3ff' };       // (hy: the height of the hero's head, top: of the whole of it, hd: how far off the camera starts, oy: the half of the bar along the bottom)
 const SCV_D = [2.3, 14], SCV_P = [-0.08, 0.85], SCV_TOP = 0.283, SCV_HOME = [-0.42, 0.12];
 function scvGround(x, z) { const r = Math.hypot(x, z); return r < 7 ? 0 : smooth((r - 7) / 16) * (0.5 + 0.55 * Math.sin(x * 0.23 + 1.3) * Math.cos(z * 0.19 - 0.4) + 0.35 * Math.sin(x * 0.07 - z * 0.11)); }
 function scvBuild() {
@@ -1058,7 +1058,7 @@ function scvBuild() {
   { const n = 300, p = new Float32Array(n * 3), g = new THREE.BufferGeometry();       // stars
     for (let i = 0; i < n; i++) { const a = hash2(i, 1, 71) * TAU, e = 0.16 + Math.pow(hash2(i, 2, 71), 0.8) * 1.3; p[i * 3] = Math.cos(a) * Math.cos(e) * 66; p[i * 3 + 1] = Math.sin(e) * 66; p[i * 3 + 2] = Math.sin(a) * Math.cos(e) * 66; }
     g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-    sc.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 1.8, sizeAttenuation: false, color: lin('#e4ecff'), transparent: true, opacity: 0.7, fog: false, depthWrite: false }))); }
+    sc.add(B.stars = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.8, sizeAttenuation: false, color: lin('#e4ecff'), transparent: true, opacity: 0.7, fog: false, depthWrite: false }))); }
   { const g = new THREE.RingGeometry(0.01, 48, 80, 22); g.rotateX(-HP2);       // the ground: grass that darkens and rises into low hills as it goes off
     const P = g.attributes.position, C = new Float32Array(P.count * 3), c = new THREE.Color(), near = lin('#3f6a46'), mid = lin('#2c5039'), far = lin('#1c3330');
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), n = 0.5 + 0.5 * Math.sin(x * 1.7 + z * 0.9) * Math.cos(z * 1.3 - x * 0.4); P.setY(i, scvGround(x, z)); c.copy(near).lerp(mid, n * 0.7).lerp(far, smooth((r - 4) / 22)); C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; }
@@ -1121,26 +1121,46 @@ function scvBuild() {
     for (let i = 0; i < P.count; i++) { const k = Math.pow(0.5 - P.getY(i) / 11, 2.6); C[i * 3] = C[i * 3 + 1] = C[i * 3 + 2] = k; }
     g.setAttribute('color', new THREE.BufferAttribute(C, 3));
     for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide })); m.visible = false; m.frustumCulled = false; sc.add(m); B.fall.push({ m, wait: 0.6 + i * 1.1 + Math.random(), t: 0, T: 1, p0: new THREE.Vector3(), dir: new THREE.Vector3() }); } }
-  sc.add(new THREE.HemisphereLight(lin('#b8cadb'), lin('#3e3427'), 0.62));
-  { const k = new THREE.DirectionalLight(lin('#ffe4c0'), 0.95), c = k.shadow.camera; k.position.set(-4.5, 8.5, 5.5); k.target.position.set(0, 0.9, 0); sc.add(k); sc.add(k.target);       // the light the hero is seen by, and its shadow on the dais
+  { const az = Math.atan2(SCV_BIG[1], SCV_BIG[0]), mk = (hex, sz, op) => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.glow, color: lin(hex), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op, fog: false, toneMapped: false })); q.scale.set(sz, sz, 1); sc.add(q); return q; };       // the sun and the moon, each going up and over its own side of the valley (scvSky)
+    B.sun = mk('#ffd9a0', 22, 0.95); B.sun.userData.az = az - 0.5; B.moon = mk('#dfe8ff', 8, 0.9); B.moon.userData.az = az + 0.62; }
+  sc.add(B.hemi = new THREE.HemisphereLight(lin('#b8cadb'), lin('#3e3427'), 0.62));
+  { const k = B.kl = new THREE.DirectionalLight(lin('#ffe4c0'), 0.95), c = k.shadow.camera; k.position.set(-4.5, 8.5, 5.5); k.target.position.set(0, 0.9, 0); sc.add(k); sc.add(k.target);       // the light the hero is seen by, and its shadow on the dais
     k.castShadow = true; k.shadow.mapSize.set(2048, 2048); c.left = c.bottom = -3.6; c.right = c.top = 3.6; c.near = 2; c.far = 26; c.updateProjectionMatrix(); k.shadow.bias = -0.0005; k.shadow.normalBias = 0.02; }
   B.rim = new THREE.DirectionalLight(lin('#ffffff'), 0.75); B.rim.position.set(3.5, 4.5, -6.5); sc.add(B.rim);       // and the light behind it, of its own colour (scvTint)
   { const f = new THREE.DirectionalLight(lin('#9ec3ff'), 0.22); f.position.set(6, 2.5, 2); sc.add(f); }
   sc.fog = new THREE.Fog(lin('#22323a'), 13, 44);
 }
-function scvTint(key, skin) {       // the glade in the colours of a look: the sky low down, the fog, the shards, the light behind the hero and the motes
-  const B = SCV, L = heroLook(key, skin), s = SKINS[key][skin] || {}, glow = L.glow || L.trim || '#9fd3ff', c = new THREE.Color();
-  const hor = new THREE.Color('#2a3d47').lerp(new THREE.Color(glow), 0.3), h0 = hor.clone().multiplyScalar(1.3), zen = new THREE.Color('#060d14'), low = new THREE.Color('#141f22');
+/* The hour in the glade (Version 57). It opens at the hour of the player's own clock and goes round from there, a whole day in
+   SCV_DAY seconds: night, dawn, day, dusk (SCV_TOD: when · the sky low down, overhead and under the land · how much of the look's
+   colour is in the low sky · the stars · the light of the sky, its strength and colour · the light the hero is seen by, its colour
+   and strength). The sun goes over one side of the valley and the moon over the other. SCV.todFix holds it at one hour. */
+const SCV_DAY = 240, SCV_TOD = [
+  [0, '#2a3d47', '#060d14', '#141f22', 0.3, 0.7, 0.62, '#b8cadb', '#ffe4c0', 0.95],
+  [0.24, '#b9806e', '#1e3350', '#2a2a2c', 0.2, 0.12, 0.72, '#d9c9cf', '#ffc9a0', 1.0],
+  [0.5, '#8fb6cc', '#2c66a0', '#2c4046', 0.12, 0, 0.9, '#dbeaf5', '#fff3df', 1.08],
+  [0.76, '#b8623f', '#221f47', '#241c20', 0.22, 0.25, 0.68, '#d6b9c4', '#ffb27a', 0.98],
+  [1, '#2a3d47', '#060d14', '#141f22', 0.3, 0.7, 0.62, '#b8cadb', '#ffe4c0', 0.95]];
+function scvSky() {       // the sky, the fog, the mountains and the light, as the hour and the look have them
+  const B = SCV, p = B.tod, K = SCV_TOD; let i = 0; while (i < K.length - 2 && p >= K[i + 1][0]) i++;
+  const a = K[i], b = K[i + 1], u = smooth((p - a[0]) / (b[0] - a[0])), col = j => new THREE.Color(a[j]).lerp(new THREE.Color(b[j]), u), num = j => a[j] + (b[j] - a[j]) * u, c = new THREE.Color();
+  const hor = col(1).lerp(new THREE.Color(B.glow), num(4)), h0 = hor.clone().multiplyScalar(1.3), zen = col(2), low = col(3);
   for (let i = 0, P = B.sky.geometry.attributes.position, C = B.sky.geometry.attributes.color; i < P.count; i++) {
     const y = P.getY(i) / 72; if (y < 0) c.copy(hor).lerp(low, smooth(-y * 6)); else c.copy(h0).lerp(hor, smooth(y * 6)).lerp(zen, smooth(y * 1.6));
     c.convertSRGBToLinear(); C.setXYZ(i, c.r, c.g, c.b);
   }
   B.sky.geometry.attributes.color.needsUpdate = true;
   B.scene.fog.color.copy(hor).multiplyScalar(0.85).convertSRGBToLinear();
+  B.ridge[0].material.color.copy(hor).multiplyScalar(0.46).convertSRGBToLinear(); B.ridge[1].material.color.copy(hor).multiplyScalar(0.72).convertSRGBToLinear();
+  B.stars.material.opacity = num(5); B.hemi.intensity = num(6); B.hemi.color.copy(col(7).convertSRGBToLinear()); B.kl.color.copy(col(8).convertSRGBToLinear()); B.kl.intensity = num(9);
+  const el = Math.sin((p - 0.25) * TAU) * 0.6, put = (q, e) => { const z = q.userData.az; q.visible = e > -0.12; q.position.set(Math.cos(z) * Math.cos(e) * 64, Math.sin(e) * 64, Math.sin(z) * Math.cos(e) * 64); };
+  put(B.sun, el); put(B.moon, -el * 0.85); B.sun.material.color.copy(col(8).convertSRGBToLinear());
+}
+function scvTint(key, skin) {       // the glade in the colours of a look: the sky low down and the fog (scvSky), the shards, the light behind the hero and the motes
+  const B = SCV, L = heroLook(key, skin), s = SKINS[key][skin] || {}, glow = L.glow || L.trim || '#9fd3ff';
+  B.glow = glow; if (B.tod0 == null) { const d = new Date(); B.tod0 = (d.getHours() + d.getMinutes() / 60) / 24; B.todA = 0; B.tod = B.todFix != null ? B.todFix : B.tod0; } scvSky();
   B.shardM.color.copy(lin(glow)); for (const h of B.halos) h.material.color.copy(lin(glow));
   B.rim.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.35).convertSRGBToLinear());
   B.bigM.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.22).convertSRGBToLinear()); B.fallC.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.5).convertSRGBToLinear());
-  B.ridge[0].material.color.copy(hor).multiplyScalar(0.46).convertSRGBToLinear(); B.ridge[1].material.color.copy(hor).multiplyScalar(0.72).convertSRGBToLinear();
   const mc = [s.aura || glow].concat(s.sk || HEROES[key].skills.map(q => q.c)); B.motes.forEach((m, i) => m.c.set(mc[i % mc.length]).convertSRGBToLinear());
 }
 function scvSet(key, skin) {       // the hero in the glade: a model of its own (the pedestal keeps its own)
@@ -1228,6 +1248,7 @@ function scvRender(dt) {
     P.setXYZ(i, x, m.y + scvGround(x, z), z); C.setXYZ(i, m.c.r * f, m.c.g * f, m.c.b * f);
   }
   B.mo.geometry.attributes.position.needsUpdate = true; B.mo.geometry.attributes.color.needsUpdate = true;
+  { B.todA += dt; B.tod = B.todFix != null ? B.todFix : (B.tod0 + B.todA / SCV_DAY) % 1; if ((B.todT = (B.todT || 0) - dt) <= 0) { B.todT = 0.25; scvSky(); } }       // the hour goes round
   B.big.position.y = 10 + Math.sin(B.t * 0.4) * 0.35; B.big.children[0].rotation.y = B.t * 0.07;
   for (const f of B.fall) {
     if (f.wait > 0) {
