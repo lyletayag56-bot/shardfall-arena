@@ -145,6 +145,8 @@ function craneGeo(s, side) {
   const a = []; for (const p of T) a.push(p[0] * s, p[1] * s, p[2] * s);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); g.computeVertexNormals(); return g;
 }
+/* a pointed lock, tuft or tatter from a to t: a cone on a line of its own, r thick where it begins. o: what else a part takes (sx, sz to flatten it, c2 for its tip); n: its sides */
+function spikeOn(P, r, c, a, t, o, n) { const dx = t[0] - a[0], dy = t[1] - a[1], dz = t[2] - a[2], ln = Math.hypot(dx, dy, dz) || 1e-6; return P.cone(r, ln, c, Object.assign({ x: (a[0] + t[0]) / 2, y: (a[1] + t[1]) / 2, z: (a[2] + t[2]) / 2, rz: -Math.asin(clamp(dx / ln, -1, 1)), rx: Math.atan2(dz, dy) }, o), n || 4); }
 function hairCap(H, c, th, tilt) { H.dome(0.29, c, { y: 0.3, rx: tilt == null ? -0.3 : tilt, sh: 0.82 }, th || Math.PI * 0.55); }
 function bowGeo(P, wood, tip, half) {
   P.cyl(0.03, 0.03, 0.2, '#33261a', {}, 6);
@@ -874,55 +876,86 @@ const HERO_BUILD = {
     glowPart(R, 'cog0', new THREE.SphereGeometry(0.04, 8, 6), sandC, 0, 0, 0.012, 0.55);
     return { style: 'chrono' };
   },
-  halvar(R, L) {       // a wanderer with a lantern where his heart was. Lean and scarred; dark hair tied up in a knot, two beaded braids hanging from it behind his ears (pony); a sleeveless tunic of saffron gone ragged at the armholes and the hem, open on his chest, over a dark wrap and charcoal trousers; two turns of rope for a belt, a pouch on it, and its ends hanging at his hip with brass tags (scarf); the tunic's skirts before and behind (hvF, hvB: lifted by his knees, animHero); forearms bound in hide and brass to the knuckles, fists wrapped; strapped boots; a cord of chimes at his collar; and set in his breastbone the lantern: jade and brass, with the flame in it (lant; lcore: the flame, which beats: animHero). The Sovereign is built on the same bones and hidden until he lets it out (sov, sovH, sovL, sovR, sovT: a mantle of flame on his shoulders, a crest of it at his brow, his eyes and his fists alight, and three tails of it behind him on a chain of their own: wtail)
+  halvar(R, L) {       // a wanderer with a lantern where his heart was. Lean and scarred; dark hair grown long and wild, in locks over his brow and down the sides of his face, in tufts behind, and tied up high at the back where it sprays from the tie; two braids bound with jade and brass down the right side of his face (pony); a sleeveless tunic of saffron with a broad dark band down each edge of its open front, ragged at the armholes, over a broad dark sash and wide charcoal trousers gathered below the knee; two turns of rope over the sash, a pouch at his left hip and the rope's beaded ends behind it (scarf), a tag of brass at his right; the tunic's skirts before and behind, torn into tongues (hvF, hvB: lifted by his knees, animHero); a studded bracer of hide on his right forearm, the left bound in rope; fists in wraps of hide; shins bound in hide and cord; a rope about his neck with tags of brass on it; and hung from that, set in his breastbone, the lantern: jade under a roof of brass, with the flame in its round window (lant; lcore: the flame, which beats: animHero), and its light in cracks in the skin about it. The Sovereign is built on the same bones and hidden until he lets it out (sov, sovH, sovL, sovR, sovT: a mantle of flame on his shoulders, a crest of it at his brow, his eyes and his fists alight, and three tails of it behind him on a chain of their own: wtail)
     const b = R.b, zf = 0.16 * b, cloth = L.body, cl2 = shade(cloth, 0.16), clD = shade(cloth, -0.3), under = L.cloth2 || '#3d3936', un2 = shade(under, 0.22), rope = L.rope || '#b89a6a', rp2 = shade(rope, 0.25), brass = L.trim, br2 = shade(brass, 0.4), brD = shade(brass, -0.3),
-      jade = L.jade || '#3fae8a', jd2 = shade(jade, 0.35), wrap = L.wrap || '#5a4030', wr2 = shade(wrap, 0.25), linen = L.linen || '#cdbb96', bead = L.bead || brass, glow = L.glow, core = L.core || '#ffffff', hair = L.hair, hi = shade(hair, 0.3), scar = shade(L.skin, 0.22), Gs = {}, GP = (bn, c) => Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB());       // (GP: what is alight on a bone, in one colour, as one piece)
-    baseBody(R, { body: cloth, body2: cl2, trim: under, skin: L.skin, sleeve: L.skin, fore: wrap, glove: linen, pants: L.pants, boot: L.boot });
+      jade = L.jade || '#3fae8a', jd2 = shade(jade, 0.35), wrap = L.wrap || '#5a4030', wr2 = shade(wrap, 0.25), linen = L.linen || '#cdbb96', bead = L.bead || brass, glow = L.glow, core = L.core || '#ffffff', hair = L.hair, hi = shade(hair, 0.16), scar = shade(L.skin, 0.22), Gs = {}, GP = (bn, c) => Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB());       // (GP: what is alight on a bone, in one colour, as one piece)
+    const stain = shade(cloth, -0.4), wrD = shade(wrap, -0.25), tag = (P, x, y, z, w, h, o) => P.box(w, h, 0.012, brass, Object.assign({ x, y, z, c2: br2 }, o)).box(w * 0.5, h * 0.5, 0.016, brD, Object.assign({ x, y, z }, o));       // (a tag of brass with a mark cut in it)
+    baseBody(R, { body: cloth, body2: cl2, trim: under, skin: L.skin, sleeve: L.skin, fore: L.skin, glove: wrap, pants: L.pants, boot: L.boot });
     const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
-    // the tunic on his chest: open in a deep V to the lantern, its two edges turned back a shade darker; the dark wrap under it shows at his waist; ragged where the sleeves were torn off
-    neckV(R, L.skin, { w: 0.12, h: 0.31, y: 0.365, z: 0.157 });
-    T.cyl(0.183 * b, 0.178 * b, 0.15, under, { y: 0.09, sz: 0.79, c2: un2 }, 10);
-    for (const k of [-1, 1]) { T.box(0.034, 0.33, 0.024, clD, { x: k * 0.078, y: 0.385, z: zf - 0.004, rz: -k * 0.33, ry: k * 0.3, c2: shade(cloth, -0.12) });
-      for (let i = 0; i < 4; i++) T.cone(0.036, 0.085 + (i % 2) * 0.04, clD, { x: k * (0.232 * b + 0.012), y: 0.5 - Math.abs(i - 1.5) * 0.035, z: (i - 1.5) * 0.068, rz: -k * (HP2 + 0.35 + (i % 2) * 0.3), sz: 0.5, c2: cloth }, 4); }
-    T.cone(0.03, 0.07, L.skin, { x: -0.1, y: 0.42, z: zf - 0.02, rz: 0.9, sz: 0.2, c2: scar }, 3);       // (an old cut on his chest)
-    // the cord at his collar, and a chime hung from it either side of the lantern
-    T.tor(0.112, 0.015, rope, { y: 0.537, rx: HP2, c2: rp2 }, 5, 12);
-    for (const k of [-1, 1]) T.box(0.012, 0.1, 0.012, rope, { x: k * 0.1, y: 0.475, z: zf - 0.02, rz: k * 0.12 }).cyl(0.017, 0.023, 0.062, brass, { x: k * 0.106, y: 0.4, z: zf + 0.006, c2: br2 }, 6).sph(0.011, brD, { x: k * 0.106, y: 0.362, z: zf + 0.006 }, 5, 4);
-    // the lantern in his breastbone: a plate of brass eight-sided, a ring of jade on it held by four claws, a cap above and a drop below, bars across the flame
-    { R.nb('lant', 0, 0.33, zf + 0.006, R.B.spine); const Ln = R.P('lant');
-      Ln.cyl(0.092, 0.092, 0.03, brD, { rx: HP2, c2: brass }, 8).tor(0.07, 0.022, jade, { z: 0.02, c2: jd2 }, 5, 10).tor(0.093, 0.011, brass, { z: 0.014, c2: br2 }, 4, 8).cone(0.03, 0.055, brass, { y: 0.118, z: 0.012, c2: br2 }, 5).sph(0.02, brass, { y: -0.112, z: 0.012, c2: br2 }, 6, 5)
-        .box(0.011, 0.105, 0.012, brD, { z: 0.052 }).box(0.105, 0.011, 0.012, brD, { z: 0.052 });
-      for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * HP2; Ln.box(0.026, 0.05, 0.024, br2, { x: Math.cos(a) * 0.078, y: Math.sin(a) * 0.078, z: 0.028, rz: a - HP2 }); }
-      R.nb('lcore', 0, 0, 0.022, R.B.lant); glowPart(R, 'lcore', new THREE.SphereGeometry(0.05, 8, 6), glow, 0, 0, 0, 0.55); }
-    // his hips: the tunic over them, the dark wrap a little longer under it; two turns of rope with a knot, a pouch at his right hip
-    Hp.cyl(0.2 * b, 0.226 * b, 0.17, under, { y: -0.075, sz: 0.84, c2: un2, sh: 0.75 }, 10).cyl(0.203 * b, 0.222 * b, 0.1, cloth, { y: -0.035, sz: 0.85, c2: cl2, sh: 0.8 }, 10)
-      .tor(0.202 * b, 0.022, rope, { y: 0.05, rx: HP2, sy: 0.84, c2: rp2 }, 5, 14).tor(0.206 * b, 0.02, rp2, { y: 0.012, rx: HP2 + 0.07, sy: 0.84, c2: rope }, 5, 14).sph(0.036, rope, { x: 0.08, y: 0.03, z: 0.172 * b, c2: rp2 }, 6, 5)
-      .box(0.1, 0.11, 0.07, wrap, { x: -0.195 * b, y: -0.06, z: 0.07, ry: -0.5, c2: wr2 }).box(0.106, 0.04, 0.076, wr2, { x: -0.195 * b, y: -0.012, z: 0.07, ry: -0.5 }).sph(0.014, brass, { x: -0.215 * b, y: -0.04, z: 0.1 }, 5, 4);
-    // the rope's two ends at his left hip, a brass tag on each
-    { R.nb('scarf', 0.2 * b, 0.02, -0.03, R.B.hips); strip(R, 'scarf', 0.026, 0.3, 0.026, rope, { x: 0.012, c2: rp2 }); strip(R, 'scarf', 0.026, 0.22, 0.026, rp2, { x: -0.012, z: -0.03, c2: rope });
-      const [Q, y] = onStrip(R, 'scarf', 0.3), [Q2, y2] = onStrip(R, 'scarf', 0.22); Q.box(0.034, 0.07, 0.014, brass, { x: 0.012, y: y - 0.03, c2: br2 }); Q2.box(0.03, 0.06, 0.014, brass, { x: -0.012, y: y2 - 0.026, z: -0.03, c2: br2 }); }
-    // the tunic's skirts: one before and one behind, slit at the sides and frayed along the hem
-    R.nb('hvF', 0, -0.03, 0.172 * b, R.B.hips).rotation.x = -0.05; R.nb('hvB', 0, -0.03, -0.172 * b, R.B.hips).rotation.x = 0.05;
-    for (const [n, len] of [['hvF', 0.27], ['hvB', 0.34]]) { const P = R.P(n);
-      P.box(0.3 * b, len, 0.024, cloth, { y: -len / 2, c2: clD, sh: 0.9 }).box(0.3 * b, 0.02, 0.028, clD, { y: -len + 0.03 });
-      for (let i = 0; i < 6; i++) P.cone(0.034, 0.06 + (i % 2) * 0.045 + (i % 3) * 0.012, clD, { x: (-0.125 + i * 0.05) * b, y: -len - 0.02 - (i % 2) * 0.012, rx: Math.PI, sz: 0.36 }, 4); }
-    // his arms: bare, a turn of rope on the left, an old cut on the right; the forearms bound in hide, a band of brass at the elbow and the wrist and studs between; brass on the knuckles of his wrapped fists
-    R.P('armL').cyl(0.09 * b, 0.088 * b, 0.03, rope, { y: -0.13, c2: rp2 }, 8); R.P('armR').box(0.012, 0.1, 0.012, scar, { x: -0.084 * b, y: -0.11, rz: 0.35 });
+    // the tunic on his chest: sleeveless, open in a deep V to the lantern, with a broad dark band down each edge of it, the left laid over the right; a broad dark sash at his waist; and the armholes hung with what is left of the sleeves
+    neckV(R, L.skin, { w: 0.13, h: 0.34, y: 0.36, z: 0.158 });
+    T.cyl(0.19 * b, 0.186 * b, 0.19, under, { y: 0.095, sz: 0.8, c2: un2, sh: 0.8 }, 10).tor(0.189 * b, 0.012, un2, { y: 0.1, rx: HP2, sy: 0.8 }, 4, 14);
+    for (const k of [-1, 1]) { T.box(0.062, 0.37, 0.026, under, { x: k * 0.088, y: 0.37, z: zf - 0.003 + (k > 0 ? 0.006 : 0), rz: -k * 0.36, ry: k * 0.3, c2: un2 });
+      for (let i = 0; i < 6; i++) { const q = (i - 2.5) / 2.5, up = Math.cos(q * 1.3), ln = 0.07 + (i % 2) * 0.06 + (i % 3) * 0.02, x0 = k * (0.215 * b), y0 = 0.4 + up * 0.11, z0 = q * 0.125;
+        spikeOn(T, 0.045, i % 3 ? under : stain, [x0, y0, z0], [x0 + k * (0.035 + ln * 0.45), y0 - ln * (1.05 - up * 0.35), z0 + q * 0.035], { sz: 0.5, c2: i % 3 ? un2 : cloth }); } }
+    for (const [x, y, rz, ln] of [[-0.052, 0.455, 0.55, 0.075], [0.048, 0.47, -0.45, 0.065], [-0.012, 0.505, 0.12, 0.05], [0.03, 0.435, -1.15, 0.04], [-0.035, 0.42, 1.2, 0.035]]) GP('spine', glow).box(0.007, ln, 0.005, '#fff', { x, y, z: zf + 0.004 - Math.abs(x) * 0.12, rz });       // the lantern's light in his skin, in cracks about it
+    T.box(0.01, 0.07, 0.008, scar, { x: 0.155 * b, y: 0.5, z: 0.1, rz: 0.5 });
+    // the rope about his neck that the lantern hangs by, knotted either side, with tags of brass on it
+    T.tor(0.118, 0.021, rope, { y: 0.535, rx: HP2 + 0.16, c2: rp2 }, 5, 12);
+    for (const k of [-1, 1]) { spikeOn(T, 0.02, rope, [k * 0.105, 0.535, zf - 0.035], [k * 0.02, 0.4, zf + 0.012], { c2: rp2 }, 5); T.cyl(0.019, 0.019, 0.17, rope, { x: k * 0.062, y: 0.47, z: zf - 0.008, rz: -k * 0.54, rx: 0.2, c2: rp2 }, 5).sph(0.03, rp2, { x: k * 0.098, y: 0.52, z: zf - 0.022, c2: rope }, 6, 5); }
+    T.box(0.01, 0.06, 0.01, rope, { x: -0.118, y: 0.475, z: zf - 0.012 }).sph(0.013, wrD, { x: -0.118, y: 0.44, z: zf - 0.008 }, 5, 4).box(0.01, 0.045, 0.01, rope, { x: 0.122, y: 0.485, z: zf - 0.014 });
+    tag(T, -0.118, 0.385, zf - 0.004, 0.046, 0.085, { rz: 0.08 }); tag(T, 0.122, 0.425, zf - 0.008, 0.036, 0.06, { rz: -0.1 });
+    // the lantern in his breastbone: a body of jade six-sided under a roof of brass, a foot of brass below, and a round window in it bound with brass, where the flame is
+    { R.nb('lant', 0, 0.315, zf + 0.004, R.B.spine); const Ln = R.P('lant');
+      Ln.sph(0.104, jade, { sy: 0.98, sz: 0.6, c2: jd2, flat: true }, 6, 4).cone(0.092, 0.056, brass, { y: 0.122, sz: 0.65, c2: br2, flat: true }, 6).cyl(0.04, 0.056, 0.022, brD, { y: 0.09, sz: 0.65 }, 6).sph(0.017, br2, { y: 0.158 }, 6, 5)
+        .cyl(0.06, 0.04, 0.03, brass, { y: -0.103, sz: 0.65, c2: br2 }, 6).sph(0.016, brass, { y: -0.13, c2: br2 }, 6, 5).tor(0.043, 0.01, brass, { z: 0.056, c2: br2 }, 4, 10);
+      for (const k of [-1, 1]) Ln.box(0.012, 0.15, 0.014, brass, { x: k * 0.092, z: 0.02, c2: br2 });
+      GP('lant', glow).cone(0.014, 0.05, '#fff', { x: 0.075, y: 0.085, z: 0.05, rz: -0.6 }, 4).cone(0.01, 0.035, '#fff', { x: 0.105, y: 0.125, z: 0.045, rz: -0.25 }, 4);       // (and a lick of it gets out)
+      R.nb('lcore', 0, 0, 0.042, R.B.lant); glowPart(R, 'lcore', new THREE.SphereGeometry(0.036, 8, 6), glow, 0, 0, 0, 0.5); }
+    // his hips: the tunic over them; two turns of rope over the sash, knotted before; a pouch at his left hip; a tag of brass hung at his right
+    Hp.cyl(0.204 * b, 0.23 * b, 0.13, cloth, { y: -0.045, sz: 0.85, c2: cl2, sh: 0.8 }, 10)
+      .tor(0.206 * b, 0.024, rope, { y: 0.055, rx: HP2 - 0.05, sy: 0.84, c2: rp2 }, 5, 14).tor(0.21 * b, 0.022, rp2, { y: 0.012, rx: HP2 + 0.09, sy: 0.84, c2: rope }, 5, 14).sph(0.04, rope, { x: -0.03, y: 0.035, z: 0.178 * b, c2: rp2 }, 6, 5).sph(0.028, rp2, { x: 0.012, y: 0.02, z: 0.184 * b }, 6, 5)
+      .sph(0.07, wrap, { x: 0.185 * b, y: -0.085, z: 0.1, sy: 1.15, c2: wr2 }, 7, 6).cyl(0.03, 0.045, 0.035, wr2, { x: 0.185 * b, y: -0.01, z: 0.1 }, 6).tor(0.034, 0.009, rope, { x: 0.185 * b, y: -0.012, z: 0.1, rx: HP2 }, 4, 8)
+      .box(0.01, 0.07, 0.01, rope, { x: -0.13 * b, y: -0.035, z: 0.165 * b });
+    tag(Hp, -0.13 * b, -0.11, 0.17 * b, 0.042, 0.08, { rx: -0.08 });
+    for (const k of [-1, 1]) { Hp.box(0.024, 0.31, 0.17 * b, stain, { x: k * 0.25 * b, y: -0.2, z: -0.01, rz: k * 0.17, c2: cloth, sh: 0.95 });       // (the tunic's sides, down over his thighs)
+      for (let i = 0; i < 3; i++) Hp.cone(0.034, 0.07 + (i % 2) * 0.05, stain, { x: k * (0.278 * b), y: -0.385 - (i % 2) * 0.02, z: -0.01 + (i - 1) * 0.055 * b, rx: Math.PI, rz: -k * 0.17, sx: 0.4 }, 4); }
+    // the rope's two ends at his left hip behind the pouch, beads on them and a tassel
+    { R.nb('scarf', 0.215 * b, 0.02, 0.02, R.B.hips); strip(R, 'scarf', 0.024, 0.32, 0.024, rope, { x: 0.012, c2: rp2 }); strip(R, 'scarf', 0.024, 0.24, 0.024, rp2, { x: -0.014, z: -0.035, c2: rope });
+      const [Q, y] = onStrip(R, 'scarf', 0.32), [Q2, y2] = onStrip(R, 'scarf', 0.24), [Q3, y3] = onStrip(R, 'scarf', 0.14);
+      Q.sph(0.022, jade, { x: 0.012, y: y + 0.02, c2: jd2 }, 6, 5).cone(0.026, 0.07, rope, { x: 0.012, y: y - 0.035, rx: Math.PI, c2: rp2 }, 5); Q2.sph(0.02, brass, { x: -0.014, y: y2, z: -0.035, c2: br2 }, 6, 5); Q3.sph(0.02, wrD, { x: 0.012, y: y3 }, 6, 5); }
+    // the tunic's skirts, before and behind: torn into tongues of unequal length, darker and stained toward their ends, with the sash's two ends hanging between those in front
+    R.nb('hvF', 0, -0.03, 0.176 * b, R.B.hips).rotation.x = -0.05; R.nb('hvB', 0, -0.03, -0.176 * b, R.B.hips).rotation.x = 0.05;
+    { const tongue = (P, x, w, len, c, z, rz) => { P.box(w * b, len, 0.022, c === under ? under : stain, { x: x * b, y: -len / 2, z, rz: rz || 0, c2: c, sh: 0.95 }); const sn = Math.sin(rz || 0), xe = x * b + sn * len / 2;
+          P.cone(w * b * 0.55, 0.075, c === under ? under : stain, { x: xe - w * b * 0.2, y: -len - 0.03, z, rx: Math.PI, sz: 0.3 }, 4).cone(w * b * 0.4, 0.05, c === under ? under : stain, { x: xe + w * b * 0.28, y: -len - 0.018, z, rx: Math.PI, sz: 0.3 }, 4); };
+      const F = R.P('hvF'), Bk = R.P('hvB');
+      tongue(F, 0.15, 0.115, 0.4, cloth, 0, 0.06); tongue(F, 0.055, 0.1, 0.31, cl2, 0.004, 0); tongue(F, -0.065, 0.095, 0.28, cloth, 0.002, 0); tongue(F, -0.155, 0.105, 0.37, cloth, 0, -0.06);
+      tongue(F, 0.0, 0.058, 0.36, under, 0.016, 0.03); tongue(F, -0.04, 0.046, 0.25, under, 0.02, -0.06);
+      tongue(Bk, -0.11, 0.115, 0.41, cloth, 0, -0.04); tongue(Bk, 0.0, 0.12, 0.47, cl2, -0.004, 0); tongue(Bk, 0.112, 0.11, 0.36, cloth, 0, 0.04);
+      for (const [P, x, y, r] of [[F, 0.14, -0.27, 0.022], [F, -0.14, -0.2, 0.017], [Bk, 0.02, -0.33, 0.024], [Bk, -0.11, -0.22, 0.016]]) P.oct(r, shade(under, -0.3), { x: x * b, y, z: P === F ? 0.008 : -0.008, sy: 1.5, sz: 0.3 }); }       // (and holes worn through them)
+    // his arms: bare, a band of cloth about each above the elbow, the right one's ends flying; on the right forearm a bracer of hide, strapped and studded; the left bound in rope to the wrist with an end of it hanging; fists in wraps of hide, studs on the knuckles
     for (const [s, k] of [['L', 1], ['R', -1]]) {
-      const F = R.P('fore' + s); F.cyl(0.086 * b, 0.082 * b, 0.03, brass, { y: -0.03, c2: br2 }, 8).cyl(0.073 * b, 0.071 * b, 0.026, brass, { y: -0.2, c2: br2 }, 8).cyl(0.079 * b, 0.07 * b, 0.13, wr2, { y: -0.115, c2: wrap }, 8).cyl(0.071 * b, 0.066 * b, 0.03, linen, { y: -0.235 }, 8);
-      for (let i = 0; i < 3; i++) F.sph(0.016, br2, { x: k * 0.079 * b, y: -0.075 - i * 0.042 }, 5, 4).sph(0.021, br2, { x: (i - 1) * 0.046 * b, y: -0.362, z: 0.022 }, 5, 4);
-      R.P('leg' + s).cyl(0.137 * b, 0.121 * b, 0.3, L.pants, { y: -0.17, c2: shade(L.pants, 0.16), sh: 0.8 }, 8);
-      R.P('shin' + s).cyl(0.117 * b, 0.106 * b, 0.06, L.pants, { y: -0.03, c2: shade(L.pants, 0.16) }, 8).cyl(0.107 * b, 0.104 * b, 0.022, rope, { y: -0.11 }, 8).cyl(0.101 * b, 0.099 * b, 0.022, rope, { y: -0.2 }, 8).box(0.03, 0.03, 0.016, brass, { x: k * 0.1 * b, y: -0.11 }).box(0.2 * b, 0.03, 0.33, shade(L.boot, 0.3), { y: -0.41, z: 0.055 });
+      const A = R.P('arm' + s), F = R.P('fore' + s);
+      A.cyl(0.094 * b, 0.09 * b, 0.05, k < 0 ? linen : rope, { y: -0.115, c2: k < 0 ? shade(linen, -0.2) : rp2 }, 8).box(0.01, 0.085, 0.01, scar, { x: k * 0.082 * b, y: -0.2, rz: 0.4 });
+      if (k < 0) { spikeOn(A, 0.022, linen, [-0.085 * b, -0.12, -0.02], [-0.135 * b, -0.215, -0.06], { sz: 0.4, c2: shade(linen, -0.25) }); spikeOn(A, 0.018, linen, [-0.085 * b, -0.125, 0.0], [-0.12 * b, -0.235, -0.02], { sz: 0.4, c2: shade(linen, -0.25) });
+        F.cyl(0.09 * b, 0.079 * b, 0.19, wrap, { y: -0.12, c2: wr2, sh: 0.85 }, 8).cyl(0.094 * b, 0.092 * b, 0.028, wrD, { y: -0.045 }, 8).cyl(0.084 * b, 0.082 * b, 0.026, wrD, { y: -0.19 }, 8).tor(0.088 * b, 0.008, rope, { y: -0.115, rx: HP2 + 0.3 }, 4, 10).tor(0.086 * b, 0.008, rope, { y: -0.125, rx: HP2 - 0.3 }, 4, 10);
+        for (let i = 0; i < 4; i++) { const q = -1.9 + i * 0.63; F.sph(0.014, br2, { x: Math.cos(q) * 0.094 * b, y: -0.045, z: -Math.sin(q) * 0.094 * b }, 5, 4).sph(0.013, br2, { x: Math.cos(q) * 0.084 * b, y: -0.19, z: -Math.sin(q) * 0.084 * b }, 5, 4); } }
+      else { for (let i = 0; i < 6; i++) F.tor((0.074 - i * 0.0018) * b, 0.014, i % 2 ? rp2 : rope, { y: -0.07 - i * 0.03, rx: HP2 + (i % 2 ? 0.12 : -0.1) }, 4, 10);
+        F.box(0.014, 0.07, 0.014, rope, { x: 0.068 * b, y: -0.24, z: -0.03, rz: 0.1, c2: rp2 }).sph(0.016, rp2, { x: 0.071 * b, y: -0.285, z: -0.03 }, 5, 4); }
+      F.cyl(0.071 * b, 0.068 * b, 0.034, wrD, { y: -0.237 }, 8); for (let i = 0; i < 3; i++) F.sph(0.017, br2, { x: (i - 1) * 0.044 * b, y: -0.345, z: 0.045 }, 5, 4);
+      // his legs: trousers cut wide and gathered below the knee, the shins bound in hide and cord, a plate of brass on each foot
+      R.P('leg' + s).cyl(0.124 * b, 0.15 * b, 0.31, L.pants, { y: -0.17, c2: shade(L.pants, 0.16), sh: 0.8 }, 8);
+      R.P('shin' + s).sph(0.156 * b, L.pants, { y: -0.035, sy: 0.72, c2: shade(L.pants, 0.14), sh: 0.85 }, 8, 6).cyl(0.142 * b, 0.1 * b, 0.1, shade(L.pants, -0.12), { y: -0.125, c2: L.pants }, 8)
+        .cyl(0.106 * b, 0.1 * b, 0.15, wrap, { y: -0.245, c2: wr2, sh: 0.85 }, 8).tor(0.106 * b, 0.009, rope, { y: -0.21, rx: HP2 + 0.28 }, 4, 10).tor(0.104 * b, 0.009, rope, { y: -0.255, rx: HP2 - 0.28 }, 4, 10).cyl(0.11 * b, 0.108 * b, 0.024, wrD, { y: -0.175 }, 8)
+        .box(0.075 * b, 0.018, 0.065, brD, { y: -0.3, z: 0.13, rx: 0.32, c2: brass }).box(0.2 * b, 0.03, 0.33, shade(L.boot, 0.3), { y: -0.41, z: 0.055 });
     }
-    // his head: the hair drawn up off his face into a knot bound with brass, a spray of it standing from the knot; a jaw gone unshaved, heavy brows, a cut down through the left one
-    hairCap(H, hair, Math.PI * 0.43, -0.56);
-    H.sph(0.09, hair, { y: 0.6, z: -0.11, c2: hi }, 8, 6).cyl(0.052, 0.06, 0.036, brass, { y: 0.548, z: -0.09, rx: -0.3, c2: br2 }, 8).cone(0.05, 0.19, hair, { y: 0.69, z: -0.2, rx: -0.85, c2: hi }, 5).cone(0.036, 0.13, hair, { x: 0.04, y: 0.7, z: -0.14, rx: -0.4, rz: -0.3, c2: hi }, 4)
-      .dome(0.277, shade(L.skin, -0.17), { y: 0.3, rx: Math.PI - 0.6, sh: 0.95 }, Math.PI * 0.2).box(0.014, 0.14, 0.012, scar, { x: 0.115, y: 0.33, z: 0.238, rz: 0.2, ry: 0.42 });
-    for (const k of [-1, 1]) H.sph(0.058, hair, { x: k * 0.238, y: 0.31, z: 0.0, sy: 1.7, sz: 0.8, c2: hi }, 6, 5).box(0.09, 0.024, 0.03, shade(hair, -0.25), { x: k * 0.1, y: 0.378, z: 0.25, rz: -k * 0.2 });
-    // the braids: one behind each ear, three beads of brass on it
-    { R.nb('pony', 0, 0.43, -0.12, R.B.head);
-      for (const k of [-1, 1]) { strip(R, 'pony', 0.046, 0.4, 0.046, hair, { x: k * 0.2, c2: hi, sh: 0.85 });
-        for (const q of [0.11, 0.24, 0.4]) { const [Q, y] = onStrip(R, 'pony', q); if (q < 0.4) Q.cyl(0.033, 0.033, 0.03, bead, { x: k * 0.2, y, c2: shade(bead, 0.35) }, 6); else Q.sph(0.036, bead, { x: k * 0.2, y: y - 0.016, c2: shade(bead, 0.35) }, 6, 5); } } }
+    // his head: dark hair grown long and left to itself. It falls over his brow in locks, longer down either side of his face; it stands in tufts over the crown and behind; and what will reach is tied up high at the back, where it sprays out of the tie. Heavy brows, a cut through the left one
+    { const C = 0.3, hp = (az, el, rr) => [Math.sin(az) * Math.cos(el) * rr, C + Math.sin(el) * rr * 0.97, Math.cos(az) * Math.cos(el) * rr], lo = shade(hair, -0.18);
+      hairCap(H, hair, Math.PI * 0.47, -0.55);
+      for (const [a0, e0, a1, e1, r] of [[-0.1, 0.74, -0.3, 0.33, 0.075], [0.24, 0.74, 0.4, 0.37, 0.068], [-0.5, 0.64, -0.66, 0.16, 0.072], [0.6, 0.64, 0.7, 0.21, 0.066], [-0.95, 0.52, -1.0, -0.36, 0.078], [1.0, 0.52, 0.98, -0.3, 0.072], [-1.38, 0.36, -1.3, -0.5, 0.074], [1.4, 0.36, 1.34, -0.42, 0.068]])       // the locks over his brow, and those down either side of his face
+        spikeOn(H, r, hair, hp(a0, e0, 0.285), hp(a1, e1, 0.298), Object.assign({ c2: hi }, Math.abs(a0) > 0.8 ? { sx: 0.5 } : { sz: 0.5 }));
+      for (const [az, el, ln, r] of [[0, 1.02, 0.11, 0.1], [-0.75, 0.98, 0.12, 0.09], [0.7, 0.95, 0.1, 0.09], [-1.5, 0.75, 0.13, 0.095], [1.55, 0.78, 0.11, 0.09], [-2.2, 0.5, 0.14, 0.1], [2.25, 0.55, 0.12, 0.095], [Math.PI, 0.25, 0.13, 0.1], [-2.6, -0.05, 0.1, 0.09], [2.65, 0.0, 0.09, 0.09], [Math.PI, -0.3, 0.08, 0.09]]) {       // the tufts that stand from it, all swept toward the back
+        const a = hp(az, el, 0.23), t = hp(az, el, 0.275 + ln * 0.8); spikeOn(H, r, lo, a, [t[0], t[1] + 0.01, t[2] - 0.12], { c2: hair }, 5); }
+      const tie = [0, 0.565, -0.19];
+      H.sph(0.075, hair, { x: tie[0], y: tie[1] - 0.01, z: tie[2] + 0.02, c2: hi }, 7, 6).cyl(0.05, 0.056, 0.04, rope, { x: tie[0], y: tie[1] + 0.03, z: tie[2] - 0.03, rx: -0.8, c2: rp2 }, 7);
+      for (const [x, y, z, r] of [[0.0, 0.83, -0.44, 0.095], [0.1, 0.72, -0.53, 0.09], [-0.11, 0.75, -0.5, 0.085], [0.0, 0.56, -0.56, 0.09], [0.13, 0.88, -0.32, 0.05], [-0.07, 0.43, -0.48, 0.075], [-0.14, 0.9, -0.37, 0.045], [0.05, 0.63, -0.6, 0.06]]) spikeOn(H, r, hair, [tie[0], tie[1] + 0.03, tie[2] - 0.03], [x, y, z], { c2: hi }, 5);       // the spray of it out of the tie
+      for (const k of [-1, 1]) H.box(0.095, 0.026, 0.03, shade(hair, -0.3), { x: k * 0.1, y: 0.38, z: 0.25, rz: -k * 0.22 });
+      H.box(0.014, 0.12, 0.012, scar, { x: 0.118, y: 0.345, z: 0.24, rz: 0.2, ry: 0.42 }).box(0.012, 0.06, 0.01, scar, { x: -0.16, y: 0.22, z: 0.2, rz: -0.5, ry: -0.6 }); }
+    // the braids: two of them down the right side of his face, from behind the temple to his collar, bound with jade and brass
+    { R.nb('pony', -0.262, 0.42, 0.03, R.B.head);
+      for (const [x, z, len] of [[-0.03, 0.035, 0.44], [-0.012, -0.05, 0.35]]) { strip(R, 'pony', 0.04, len, 0.04, hair, { x, z, c2: hi, sh: 0.85 });
+        for (const [q, c] of [[len * 0.3, bead], [len * 0.58, brass], [len * 0.84, bead]]) { const [Q, y] = onStrip(R, 'pony', q); Q.cyl(0.03, 0.03, 0.03, c, { x, y, z, c2: shade(c, 0.35) }, 6); }
+        const [Q, y] = onStrip(R, 'pony', len); Q.cone(0.03, 0.07, hair, { x, y: y - 0.03, z, rx: Math.PI, c2: hi }, 4); } }
     if (L.stars) {       // the Starlit Wanderer: stars caught in the cloth, on his chest, his back and his skirts
       const a2 = L.acc || glow, st = (bn, x, y, z, big) => GP(bn, big ? '#ffffff' : a2).oct(big ? 0.022 : 0.014, '#fff', { x, y, z });
       for (const [x, y, k] of [[-0.14, 0.2, 0], [0.13, 0.26, 1], [0.15, 0.44, 0], [-0.16, 0.36, 0], [0.05, 0.17, 0]]) st('spine', x * b, y, zf + 0.012 - Math.abs(x) * 0.12, k);

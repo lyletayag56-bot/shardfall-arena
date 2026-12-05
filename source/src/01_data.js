@@ -1568,7 +1568,7 @@ const HEROES = {
     name: 'Halvar', title: 'Lantern-Heart', cls: 'Fighter', spell: 'sprint', melee: true, rate: [6, 7, 7, 8],
     forms: { names: ['Wanderer', 'Sovereign'], range: SOV_RANGE, as: 0, tough: 0, sov: true },
     base: Object.assign({}, CLASS_BASE.Fighter, { hp: 2560, mp: 420, ms: 264, range: 160 }),
-    look: { body: '#e08a2a', trim: '#c9923c', skin: '#c98f66', hair: '#3a2a22', hat: 'none', weapon: 'fists', cape: null, glow: '#ffb84a', pants: '#34312f', boot: '#2a2422', wrap: '#5a4030', rope: '#b89a6a', jade: '#3fae8a', cloth2: '#3d3936', bead: '#d8b25a', ember: '#ff8a2a', core: '#a070ff' },
+    look: { body: '#e08a2a', trim: '#c9923c', skin: '#c98f66', hair: '#3a2a22', hat: 'none', weapon: 'fists', cape: null, glow: '#ffb84a', pants: '#34312f', boot: '#2a2422', wrap: '#5a4030', rope: '#b89a6a', jade: '#3fae8a', cloth2: '#3d3936', bead: '#4fb88f', ember: '#ff8a2a', core: '#a070ff' },
     skills: [
       { name: 'Solar Gyre', ic: 'gyre', c: '#ffb84a', max: 6, cd: [7, 5], cost: [45, 60], range: GYRE_D, cast: 'dir', noRoot: true,
         ind: { t: 'line', w: GYRE_W + 10 }, ai: { t: 'line', speed: GYRE_SPEED, r: GYRE_D + 80, ok: gyreOk },
