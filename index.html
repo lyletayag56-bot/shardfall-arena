@@ -7665,7 +7665,7 @@ function swayInject(amp, base) {
 }
 function glowMat(hex) {
   const k = 'g' + hex; let m = GX.mat[k];
-  if (!m) m = GX.mat[k] = new THREE.MeshBasicMaterial({ color: lin(hex), toneMapped: false });
+  if (!m) m = GX.mat[k] = new THREE.MeshBasicMaterial({ color: lin(hex), toneMapped: false, opacity: 0 });       // (opacity 0 on a thing that is not see-through changes nothing of how it is drawn: it marks it as alight, for the glow: POST)
   return m;
 }
 function fxMat(hex, opacity, o) {      // additive, one per effect so opacity can animate
@@ -7846,8 +7846,8 @@ function gfxInit(cv) {
   GX.maxAniso = Math.min(8, r.capabilities.getMaxAnisotropy());
   makeFxTextures();
   const sc = GX.scene = new THREE.Scene();
-  GX.hemi = new THREE.HemisphereLight(lin('#e6f1ff'), lin('#6c8a5c'), 0.74); sc.add(GX.hemi);
-  const sun = GX.sun = new THREE.DirectionalLight(lin('#fff2d8'), 0.86);
+  GX.hemi = new THREE.HemisphereLight(lin('#dfeaff'), lin('#6c8a5c'), 0.6); sc.add(GX.hemi);       // (Version 68: less of the sky's even light and more of the sun's, so that what faces the sun is warm and bright and what is turned from it is cool and deep)
+  const sun = GX.sun = new THREE.DirectionalLight(lin('#fff0d2'), 1.07);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   const sc2 = sun.shadow.camera; sc2.left = -13; sc2.right = 13; sc2.top = 13; sc2.bottom = -13; sc2.near = 2; sc2.far = 60;
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035;
@@ -7858,7 +7858,67 @@ function gfxInit(cv) {
   GX.mat.vcGhost = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false });
   { const o = { vertexColors: true, roughness: 0.4, metalness: 0.15, emissive: lin('#8a5c12'), emissiveIntensity: 0.6 };       // turret plating: gold that glows a little of itself
     GX.mat.gold = new THREE.MeshStandardMaterial(o); GX.mat.goldGhost = new THREE.MeshStandardMaterial(Object.assign({ transparent: true, opacity: 0.3, depthWrite: false }, o)); }
+  try { postInit(); } catch (e) { POST.ok = false; }
   return true;
+}
+/* ---------- the picture, after it is drawn (Version 68) ----------
+   On Medium and High the battlefield is not drawn straight to the screen. It is drawn into a picture of its own (POST.rt, with the
+   same smoothing of edges the screen has), and from that picture three things are made:
+   - the glow: what is alight in it is taken out small, made smaller and softer a step at a time (dn), and gathered up again (up),
+     so that it has light round it, close and wide at once. What is alight is told from what is only pale (sunlit stone, water)
+     by the fourth channel of the picture, which the screen has no use for: everything solid leaves it full, and two kinds of thing
+     empty it: what is drawn with a glow material (glowMat, glowParts: opacity 0), and whatever is added to the picture as light
+     (every additive effect, spark and halo: postInit sees to that where the blending is set, for all of them at once);
+   - the grade: the colours a little fuller and the darks a little deeper (uSat, uCon), cool in the shade and warm in the light;
+   - the vignette: the corners a little darker, which keeps the eye on the middle of the screen where the fight is.
+   On Low nothing of this is done, and the picture goes to the screen as it always did. Where a device cannot make such a picture
+   (no WebGL 2, or the frame is not whole: postCheck), it is not tried again and the game draws as on Low. */
+const POST = { ok: false, w: 0, h: 0, lv: 0, rt: null, dn: [], up: [] };
+function postInit() {
+  const r = GX.r; if (!r.capabilities.isWebGL2 || typeof THREE.WebGLMultisampleRenderTarget !== 'function') return;
+  { const gl = r.getContext(), bf = gl.blendFunc.bind(gl); gl.blendFunc = (s, d) => { if (s === gl.SRC_ALPHA && d === gl.ONE) gl.blendFuncSeparate(s, d, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); else bf(s, d); }; }       // (light added to the picture empties its fourth channel by as much as it adds: see above. On the screen itself that channel is not there, and nothing changes)
+  const P = POST, tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  P.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); P.scene = new THREE.Scene(); P.quad = new THREE.Mesh(tri, null); P.quad.frustumCulled = false; P.scene.add(P.quad); P.v2 = new THREE.Vector2();
+  const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', HD = 'precision highp float; varying vec2 vUv; uniform sampler2D tA; uniform sampler2D tB; uniform vec2 uPx;\n';
+  const mk = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: HD + fs, uniforms: Object.assign({ tA: { value: null }, tB: { value: null }, uPx: { value: new THREE.Vector2() } }, u), depthTest: false, depthWrite: false });
+  P.mBright = mk(`uniform float uAll;
+    vec3 br(vec2 o) { vec4 c = texture2D(tA, vUv + o * uPx); float m = max(c.r, max(c.g, c.b)); return c.rgb * max(1.0 - c.a, uAll * smoothstep(0.86, 1.0, m)); }
+    void main() { gl_FragColor = vec4((br(vec2(-1.0, -1.0)) + br(vec2(1.0, -1.0)) + br(vec2(-1.0, 1.0)) + br(vec2(1.0, 1.0))) * 0.25, 1.0); }`, { uAll: { value: 0.12 } });       // (uAll: a little of the glow for whatever is nearly white, alight or not: the sun on water)
+  P.mDown = mk(`void main() { vec3 c = texture2D(tA, vUv).rgb * 4.0; c += texture2D(tA, vUv + uPx).rgb + texture2D(tA, vUv - uPx).rgb + texture2D(tA, vUv + vec2(uPx.x, -uPx.y)).rgb + texture2D(tA, vUv + vec2(-uPx.x, uPx.y)).rgb; gl_FragColor = vec4(c * 0.125, 1.0); }`);
+  P.mUp = mk(`uniform float uK;
+    void main() { vec2 h = uPx; vec3 c = texture2D(tB, vUv + vec2(-2.0 * h.x, 0.0)).rgb + texture2D(tB, vUv + vec2(2.0 * h.x, 0.0)).rgb + texture2D(tB, vUv + vec2(0.0, 2.0 * h.y)).rgb + texture2D(tB, vUv + vec2(0.0, -2.0 * h.y)).rgb;
+      c += (texture2D(tB, vUv + h).rgb + texture2D(tB, vUv - h).rgb + texture2D(tB, vUv + vec2(h.x, -h.y)).rgb + texture2D(tB, vUv + vec2(-h.x, h.y)).rgb) * 2.0;
+      gl_FragColor = vec4(texture2D(tA, vUv).rgb + c * (uK / 12.0), 1.0); }`, { uK: { value: 1 } });
+  P.mOut = mk(`uniform float uBloom; uniform float uSat; uniform float uCon; uniform float uVig; uniform vec3 uCool; uniform vec3 uWarm;
+    void main() { vec3 c = texture2D(tA, vUv).rgb, b = texture2D(tB, vUv).rgb * uBloom;
+      c = c + b * (1.0 - 0.7 * c);
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat);
+      c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), uCon);
+      c *= mix(uCool, uWarm, smoothstep(0.1, 0.8, l));
+      vec2 q = vUv - 0.5; c *= 1.0 - uVig * smoothstep(0.16, 0.62, dot(q, q) * 1.6);
+      c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+      gl_FragColor = vec4(c, 1.0); }`, { uBloom: { value: 0.56 }, uSat: { value: 1.12 }, uCon: { value: 0.26 }, uVig: { value: 0.26 }, uCool: { value: new THREE.Vector3(0.95, 0.98, 1.06) }, uWarm: { value: new THREE.Vector3(1.04, 1.01, 0.96) } });
+  P.ok = true;
+}
+function postSize(W, H, lv) {
+  const P = POST, n = lv === 2 ? 5 : 4, o = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: false, stencilBuffer: false };
+  if (P.rt) P.rt.dispose(); for (const t of P.dn) t.dispose(); for (const t of P.up) t.dispose(); P.dn = []; P.up = [];
+  P.rt = new THREE.WebGLMultisampleRenderTarget(W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, stencilBuffer: false }); P.rt.samples = Math.min(4, GX.r.capabilities.maxSamples || 4); P.rt.texture.encoding = THREE.sRGBEncoding;       // (sRGB: what is drawn into it is as it would be on the screen, and no step of the dark colours is lost in eight bits)
+  for (let i = 0; i < n; i++) { const w = Math.max(2, Math.round(W / (lv << i))), h = Math.max(2, Math.round(H / (lv << i))); P.dn.push(new THREE.WebGLRenderTarget(w, h, o)); if (i < n - 1) P.up.push(new THREE.WebGLRenderTarget(w, h, o)); }
+  P.w = W; P.h = H; P.lv = lv; P.fresh = true;
+}
+function postCheck() { const gl = GX.r.getContext(); return gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; }
+function postRender(scene, cam, lv) {       // lv: how small the glow begins (2: at half the picture, High; 4: at a quarter, Medium). False if it could not be done: then nothing was drawn and the caller draws as on Low
+  const r = GX.r, P = POST; r.getDrawingBufferSize(P.v2); const W = P.v2.x, H = P.v2.y; if (W < 8 || H < 8) return false;
+  if (P.w !== W || P.h !== H || P.lv !== lv) postSize(W, H, lv);
+  r.setRenderTarget(P.rt); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
+  r.render(scene, cam);
+  const n = P.dn.length, pass = (m, a, b, px, py, to) => { m.uniforms.tA.value = a; m.uniforms.tB.value = b; m.uniforms.uPx.value.set(px, py); P.quad.material = m; r.setRenderTarget(to); r.render(P.scene, P.cam); };
+  pass(P.mBright, P.rt.texture, null, 1 / W, 1 / H, P.dn[0]); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
+  for (let i = 1; i < n; i++) pass(P.mDown, P.dn[i - 1].texture, null, 1 / P.dn[i - 1].width, 1 / P.dn[i - 1].height, P.dn[i]);
+  for (let i = n - 2; i >= 0; i--) { const b = i === n - 2 ? P.dn[n - 1] : P.up[i + 1]; pass(P.mUp, P.dn[i].texture, b.texture, 0.5 / b.width, 0.5 / b.height, P.up[i]); }
+  pass(P.mOut, P.rt.texture, P.up[0].texture, 1 / W, 1 / H, null);
+  P.fresh = false; return true;
 }
 const SUN_OFF = { x: -6.5, y: 14, z: 7.5 };
 function sunFollow(tx, tz) {
@@ -8337,7 +8397,7 @@ function finishRig(R) {
    colours are: the colour goes into the corners of the pieces and one material shows them all. (A piece for each colour on each
    bone was a thing to draw for each: on Halvar's three tails of flame alone, eighteen where nine will do.) */
 function glowParts(R, Gs) {
-  const by = {}, mat = GX.mat.gv || (GX.mat.gv = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  const by = {}, mat = GX.mat.gv || (GX.mat.gv = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, opacity: 0 }));
   for (const key in Gs) { const q = key.split('|'), pb = Gs[key], c = lin(q[1]), a = by[q[0]] || (by[q[0]] = new PB());
     for (let i = 0; i < pb.p.length; i += 3) { a.p.push(pb.p[i], pb.p[i + 1], pb.p[i + 2]); a.n.push(pb.n[i], pb.n[i + 1], pb.n[i + 2]); a.c.push(c.r, c.g, c.b); } }
   for (const bn in by) if (by[bn].p.length) R.B[bn].add(new THREE.Mesh(by[bn].geo(), mat));
@@ -13453,7 +13513,7 @@ function renderFrame(dt) {
   if (SCV.on) { if (UI.state === 'menu' && UI.mview !== 'help') { scvRender(dt); return; } heroesClose(); }       // the lobby and the Heroes view have the glade on the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
   camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
-  GX.r.render(GX.scene, GX.cam);
+  if (!(POST.ok && V.q > 0 && postRender(GX.scene, GX.cam, V.q > 1 ? 2 : 4))) GX.r.render(GX.scene, GX.cam);       // (Medium and High: by way of the picture that is given its glow and its colours; Low, or where that cannot be done: straight to the screen)
   drawOverlay(dt);
   // adaptive quality: step down if frames stay slow
   const now = performance.now(), ft = now - V.lastNow; V.lastNow = now;
@@ -14058,8 +14118,8 @@ const UI = { state: 'menu', mview: 'play', hfil: 'All', hfind: '', paused: false
 const PAN_MIN = 0.5, PAN_MAX = 6, PAN_STEP = 0.25;
 function prefs(save) {
   try {
-    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, zoom: V.zoomK, cz: CINE.zk !== 1 ? +CINE.zk.toFixed(3) : undefined, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined, turned: UI.turned || undefined }));
-    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.cz >= CINE_Z[0] && p.cz <= CINE_Z[1]) CINE.zk = CINE.z = +p.cz; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.turned) UI.turned = true; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
+    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, zoom: V.zoomK, cz: CINE.zk !== 1 ? +CINE.zk.toFixed(3) : undefined, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined, turned: UI.turned || undefined, gfx: UI.gfx == null ? undefined : UI.gfx }));
+    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.cz >= CINE_Z[0] && p.cz <= CINE_Z[1]) CINE.zk = CINE.z = +p.cz; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.turned) UI.turned = true; if (p.gfx === 0 || p.gfx === 1 || p.gfx === 2) UI.gfx = p.gfx; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
       if (p.roles && typeof p.roles === 'object') for (const k of HERO_KEYS) { const n = p.roles[k] | 0, rs = HEROES[k].roles; if (rs && n > 0 && n < rs.length) UI.roles[k] = n; }
       if (p.lanes && typeof p.lanes === 'object') for (const k of HERO_KEYS) if (POS_KEYS.includes(p.lanes[k])) UI.lanes[k] = p.lanes[k]; }
   } catch (e) { /* storage unavailable: defaults are fine */ }
@@ -14161,9 +14221,9 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
   { hero: 'halvar', tag: 'Reworked', title: 'Halvar, the Lantern-Heart', line: 'All of him made over: a wanderer with a spirit-beast shut in the lantern in his chest.', text: 'Halvar is made over from head to foot. A wanderer who fights with his hands, with a spirit-beast shut in the jade lantern in his chest. Its smoke stands up as Lantern Echoes that fight beside him, and when he opens it he wears its golden flame. His skills: Solar Gyre, Aether Palm, Incense Echoes, Spark Vault, Unchained Sovereign and Sovereign Collapse.' },
+  { go: 'play', ic: 'star', tag: 'New look', title: 'A richer picture', line: 'Light round everything that is alight, fuller colours, deeper shade. Graphics in the pause menu sets how much of it is drawn.', text: 'The battlefield is drawn with more to it. Whatever is alight has light round it: flames, lanterns, every skill. The colours are fuller, the shade is deeper, and the sun is warmer. Graphics in the pause menu chooses how much of it your device draws: High, Medium, or Low for the plain picture, which is the lightest to draw. What you choose there is kept.' },
   { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', line: 'A marksman who lays siege from further off than anyone reaches.', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
   { go: 'play', ic: 'stone', tag: 'New', title: 'Petrify', line: 'A new battle spell turns the enemies around you to stone. Hana and Hesta are changed.', text: 'A new battle spell: Petrify turns the enemies around you to stone, stunned and then slowed. Hana’s Thousand Fold is cast on heroes only. Hesta’s gong rings when anything hurts her: minions, creeps and turrets as well as heroes.' },
-  { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1. The top bar now counts who is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online: the top bar counts them. Nobody needs a link, and bots take the places left.' },
 ];
 function newsShow() {
   const f = NEWS[0], rest = NEWS.slice(1), tt = f.title.split(', '), to = n => n.hero ? `data-h="${n.hero}"` : `data-go="${n.go}"`;
@@ -15041,7 +15101,7 @@ function syncShop() {
     if (it.from) { const have = me.items.slice(); w.querySelectorAll('.pt').forEach(c => { const ck = c.dataset.k, i = have.indexOf(ck), has = i >= 0 || done; if (i >= 0) have.splice(i, 1); c.classList.toggle('have', has); c.classList.toggle('can', !has && canBuy(me, ck)); c.classList.toggle('next', !has && ck === ns && k === nb); c.disabled = has; const t = has ? '✓' : String(ITEMS[ck].cost), e = c.lastChild; if (e.textContent !== t) e.textContent = t; }); }
   });
 }
-function openModal(id) { for (const m of ['shop', 'board', 'pause', 'prac', 'recap']) if (m !== id) $(m).hidden = true; $(id).hidden = false; if (id === 'prac') renderPrac(); if (id === 'shop') { UI.again = null; renderShop(); } if (id === 'board') $('boardT').innerHTML = boardHtml(false); if (id === 'pause') { const me = UI.state === 'play' ? G.player : null, net = !!NET.M; UI.paused = true; $('pauseH').textContent = net ? 'Menu' : 'Paused'; $('btnResume').textContent = net ? 'Back to the match' : 'Resume'; $('pauseNet').hidden = !net; if (net) $('pauseNet').innerHTML = netPauseNote(); $('btnLastRecap').hidden = !(me && me.recap); $('pauseSkWrap').hidden = !me; $('rowAimCam').hidden = !me; $('btnQuit').textContent = me ? 'Leave match' : 'Stop watching'; $('pauseWd').hidden = !(UI.state === 'watch' && !UI.pb); wdShow(); $('panNote').textContent = me ? 'How far the view travels when you drag the battlefield. Drag towards what you want to see; let go to return.' : 'How far the view travels when you drag the battlefield. Drag towards what you want to see.'; if (me) $('pauseSk').innerHTML = skillsHtml(me.def, i => Math.max(1, me.sk[i])); $('btnSound').textContent = UI.mute ? 'Sound off' : 'Sound on'; $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; $('btnCam').textContent = 'Camera: ' + camName(); showCamPrefs(); } clearInput(id !== 'pause'); }
+function openModal(id) { for (const m of ['shop', 'board', 'pause', 'prac', 'recap']) if (m !== id) $(m).hidden = true; $(id).hidden = false; if (id === 'prac') renderPrac(); if (id === 'shop') { UI.again = null; renderShop(); } if (id === 'board') $('boardT').innerHTML = boardHtml(false); if (id === 'pause') { const me = UI.state === 'play' ? G.player : null, net = !!NET.M; UI.paused = true; $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; $('pauseH').textContent = net ? 'Menu' : 'Paused'; $('btnResume').textContent = net ? 'Back to the match' : 'Resume'; $('pauseNet').hidden = !net; if (net) $('pauseNet').innerHTML = netPauseNote(); $('btnLastRecap').hidden = !(me && me.recap); $('pauseSkWrap').hidden = !me; $('rowAimCam').hidden = !me; $('btnQuit').textContent = me ? 'Leave match' : 'Stop watching'; $('pauseWd').hidden = !(UI.state === 'watch' && !UI.pb); wdShow(); $('panNote').textContent = me ? 'How far the view travels when you drag the battlefield. Drag towards what you want to see; let go to return.' : 'How far the view travels when you drag the battlefield. Drag towards what you want to see.'; if (me) $('pauseSk').innerHTML = skillsHtml(me.def, i => Math.max(1, me.sk[i])); $('btnSound').textContent = UI.mute ? 'Sound off' : 'Sound on'; $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; $('btnCam').textContent = 'Camera: ' + camName(); showCamPrefs(); } clearInput(id !== 'pause'); }
 function setPan(v, save) { UI.panK = clamp(Math.round(v / PAN_STEP) * PAN_STEP, PAN_MIN, PAN_MAX); showCamPrefs(); if (save) prefs(true); }
 function showCamPrefs() { const s = $('slPan'), v = +UI.panK.toFixed(2); s.style.setProperty('--f', ((UI.panK - PAN_MIN) / (PAN_MAX - PAN_MIN)).toFixed(4)); s.setAttribute('aria-valuenow', v); s.setAttribute('aria-valuetext', v + ' times'); $('outPan').textContent = v + '×'; $('btnPanDn').disabled = UI.panK <= PAN_MIN; $('btnPanUp').disabled = UI.panK >= PAN_MAX; const b = $('btnAimCam'); b.textContent = 'Aim camera: ' + (UI.aimCam ? 'On' : 'Off'); b.setAttribute('aria-pressed', String(UI.aimCam)); }
 function closeModal(id) { $(id).hidden = true; if (id === 'pause') UI.paused = false; }
@@ -15402,7 +15462,7 @@ function bindInput() {
   $('btnReplay').addEventListener('click', startReplay); $('btnSkip').addEventListener('click', () => { endReplay(); snd('ui'); });
   $('rcBody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'rcReplay') startReplay(); else if (b.id === 'rcMore') { const t = $('rcLog'); t.hidden = !t.hidden; b.setAttribute('aria-expanded', String(!t.hidden)); if (!t.hidden) t.scrollIntoView({ block: 'nearest' }); snd('ui'); } });
   $('btnSound').addEventListener('click', () => { UI.mute = !UI.mute; $('btnSound').textContent = UI.mute ? 'Sound off' : 'Sound on'; prefs(true); if (!UI.mute) { auInit(); snd('ui'); } });
-  $('btnGfx').addEventListener('click', () => { setQuality((V.q + 2) % 3, true); $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; snd('ui'); });
+  $('btnGfx').addEventListener('click', () => { setQuality((V.q + 2) % 3, true); UI.gfx = V.q; prefs(true); $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; snd('ui'); });       // (a level chosen by hand is kept for next time, and is not lowered by the game itself: UI.gfx)
   $('btnCam').addEventListener('click', () => { const i = CAM_STEPS.findIndex(c => Math.abs(c[0] - V.zoomK) < 0.05); V.zoomK = CAM_STEPS[(i + 1) % CAM_STEPS.length][0]; viewResize(cv); $('btnCam').textContent = 'Camera: ' + camName(); prefs(true); snd('ui'); });
   /* Drag sensitivity. Not a browser's own slider: on a touch screen every touch is taken at the document (bindTaps), so a built-in
      slider never hears the finger. This one is followed like the stick and the skill buttons are, in either frame, and has a step
@@ -15888,6 +15948,7 @@ function boot() {
   let ok = false; try { ok = viewInit($('cv')); } catch (e) { ok = false; if (window.console) console.error(e); }
   $('loading').hidden = true;
   if (!ok) { $('nogl').hidden = false; return; }
+  if (UI.gfx != null) setQuality(UI.gfx, true);
   viewResize($('cv')); buildMenu(); bindInput(); bindPractice(); bindPlayback(); bindWd(); bindNet(); repsOpen(); startDemo(); $('menu').hidden = false; if (!netHash()) newsOpen(true);       // what is new, over the lobby
   UI.lastT = performance.now(); requestAnimationFrame(frame);
   setTimeout(netFromLink, 200);       // (opened by a table's invite link: straight to that table)

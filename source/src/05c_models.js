@@ -28,7 +28,7 @@ function finishRig(R) {
    colours are: the colour goes into the corners of the pieces and one material shows them all. (A piece for each colour on each
    bone was a thing to draw for each: on Halvar's three tails of flame alone, eighteen where nine will do.) */
 function glowParts(R, Gs) {
-  const by = {}, mat = GX.mat.gv || (GX.mat.gv = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  const by = {}, mat = GX.mat.gv || (GX.mat.gv = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, opacity: 0 }));
   for (const key in Gs) { const q = key.split('|'), pb = Gs[key], c = lin(q[1]), a = by[q[0]] || (by[q[0]] = new PB());
     for (let i = 0; i < pb.p.length; i += 3) { a.p.push(pb.p[i], pb.p[i + 1], pb.p[i + 2]); a.n.push(pb.n[i], pb.n[i + 1], pb.n[i + 2]); a.c.push(c.r, c.g, c.b); } }
   for (const bn in by) if (by[bn].p.length) R.B[bn].add(new THREE.Mesh(by[bn].geo(), mat));
