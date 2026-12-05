@@ -1012,6 +1012,7 @@ function aiSpell(h, t, ctx, ax, ay) {
       break;
     case 'sprint': if ((ctx === 'flee' && hpF < 0.4) || (ctx === 'fight' && t && t.hp / t.maxHp < 0.3 && hyp(t.x - h.x, t.y - h.y) > h.range + 80)) castSkill(h, 3, h.x, h.y); break;
     case 'aegis': if (hpF < 0.42 && G.t - h.lastDmgT < 1.2) castSkill(h, 3, h.x, h.y); break;
+    case 'petrify': if (t && t.kind === 'hero' && hyp(t.x - h.x, t.y - h.y) - t.r * 0.6 < PETRIFY_R - 40 && (ctx === 'flee' ? hpF < 0.45 : t.hp / t.maxHp < 0.6 || hpF < 0.5)) castSkill(h, 3, h.x, h.y); break;       // (to get away from whoever is on top of him, or to hold somebody who is nearly done for)
     case 'inspire': if (ctx === 'fight' && t && t.kind === 'hero' && hpF > 0.2 && hyp(t.x - h.x, t.y - h.y) - t.r <= h.range + 60) castSkill(h, 3, h.x, h.y); break;
     case 'execute': if (ctx === 'fight' && t && hyp(t.x - h.x, t.y - h.y) < 560 && t.hp + shieldOf(t) <= executeDmg(h, t) * 0.95) castSkill(h, 3, t.x, t.y); break;
   }

@@ -309,6 +309,10 @@ const RUSH_AGAIN = 4, HEAVE_R = 270, HEAVE_A = 1.15, HEAVE_T = 1;
    the usual limit of 2.5), go through some armour and give back some health. */
 const INSPIRE_T = 5, INSPIRE_N = 8, INSPIRE_AS = 1.55, INSPIRE_CAP = 4.2;
 function inspirePen(h) { return 8 + h.level; }
+/* Petrify (KIT_V 41): everyone of the other side within PETRIFY_R of the caster is turned to stone: hurt, held for PETRIFY_STUN seconds,
+   and slowed by PETRIFY_SLOW for PETRIFY_SLOW_T seconds after the stone lets go. */
+const PETRIFY_R = 270, PETRIFY_STUN = 0.8, PETRIFY_SLOW = 0.5, PETRIFY_SLOW_T = 0.8;
+function petrifyDmg(h) { return 100 + 15 * h.level; }
 function inspireHeal(h) { return 60 + 0.15 * h.ad + 0.15 * h.ap; }
 /* Hesta's gong. CALL_R: how far Brazen Call reaches; POOL_R, POOL_T: the reach and the life of the shield her side shares; RING_MAX:
    how many Rings the gong holds before her next basic attack lets them out; PEAL_R: how far that peal carries. */
@@ -404,6 +408,15 @@ const SPELLS = {
     name: 'Inspire', ic: 'inspire', c: '#ff8a4a', cd: 75, cast: 'self', ind: { t: 'self', r: 0 },
     desc: `For ${INSPIRE_T} seconds your next ${INSPIRE_N} basic attacks come 55% faster, past the usual limit on attack speed. Each one ignores 8 (+1 per level) of the target's Armor and restores 60 (+15% Attack, +15% Magic) health.`,
     fn(h) { addBuff(h, { k: 'inspire', t: INSPIRE_T, n: INSPIRE_N, asMul: INSPIRE_AS, asCap: INSPIRE_CAP, aura: '#ff8a4a' }); skfx(h, 'spI', h.x, h.y, { c: '#ff8a4a' }); },
+  },
+  petrify: {
+    name: 'Petrify', ic: 'stone', c: '#b9bfc9', cd: 90, cast: 'self', ind: { t: 'self', r: PETRIFY_R },
+    desc: `Turn the enemies around you to stone: 100 (+15 per level) magic damage, stunned for ${PETRIFY_STUN} seconds, then slowed by ${Math.round(PETRIFY_SLOW * 100)}% for ${PETRIFY_SLOW_T} seconds. With no enemy in reach it is not cast.`,
+    fn(h) {
+      const es = enemiesIn(h.team, h.x, h.y, PETRIFY_R); if (!es.length) return false;
+      skfx(h, 'spP', h.x, h.y, { c: '#b9bfc9', r: PETRIFY_R });
+      for (const e of es) { dmg(h, e, petrifyDmg(h), 'magic', { skill: true, noVamp: true }); if (e.dead) continue; slow(e, PETRIFY_SLOW, PETRIFY_STUN + PETRIFY_SLOW_T); stun(e, PETRIFY_STUN); if (e.stunT > 0) skfx(h, 'spPh', e.x, e.y, { tid: e.id, t: e.stunT }); }
+    },
   },
   retribution: {
     name: 'Retribution', ic: 'smite', c: '#f2c14e', cd: 35, range: 480, cast: 'point', ind: { t: 'circle', r: 120 },
@@ -719,10 +732,11 @@ function craneStep(h, lv, re) {
   return true;
 }
 /* Thousand Fold: whom a cast aimed at a point is for: of the heroes she has marked, within reach and in sight, the one nearest that
-   point; with no hero marked, a marked minion or monster. foldLand: she has come down. */
+   point (before KIT_V 41, with no hero marked, a marked minion or monster: now it is cast on heroes alone). foldLand: she has come down. */
 function foldPick(h, x, y) {
   let best = null, bd = 1e9;
   for (const e of G.units) {
+    if (G.kit >= 41 && e.kind !== 'hero') continue;       // (KIT_V 41: heroes only)
     if (e.team === h.team || !pmOn(h, e) || e.away === true || e.locked || (e.team !== NEUTRAL && !e.vis[h.team]) || hyp(e.x - h.x, e.y - h.y) - e.r > TFD_RANGE) continue;
     const d = hyp(e.x - x, e.y - y) + (e.kind === 'hero' ? 0 : 1e5); if (d < bd) { bd = d; best = e; }
   }
@@ -1804,7 +1818,7 @@ const HEROES = {
         } },
       { name: 'Thousand Fold', ic: 'thousandfold', c: '#ff5a4a', max: 3, cd: [48, 38], cost: [140, 200], costWas: { kit: 39, v: [100, 140] }, killReset: 39, range: TFD_RANGE, cast: 'point', ult: true, noRoot: true,
         ind: { t: 'circle', r: 150 }, ai: { t: 'fold', ult: true, hero: true },
-        desc: lv => `Leap at an enemy who wears her Paper Mark or has worn one in the last ${PMK_T}s (the one nearest where she aims, up to ${TFD_RANGE} away) and cut him with both blades for ${L(lv, 240, 110)} (+85% Attack) damage. If that leaves him under ${Math.round(TFD_EXEC * 100)}% of his health he dies of it (the great monsters do not). Every other enemy within ${TFD_R} takes ${Math.round(TFD_SIDE * 100)}% of the blow, a Paper Mark, and is slowed by ${Math.round(TFD_SLOW * 100)}% for ${TFD_SLOW_T}s. Whenever this kills an enemy hero (the one she leapt at, or one beside him) it is ready again at once. With nobody marked in reach it is not cast.`,
+        desc: lv => `Leap at an enemy hero who wears her Paper Mark or has worn one in the last ${PMK_T}s (the one nearest where she aims, up to ${TFD_RANGE} away) and cut him with both blades for ${L(lv, 240, 110)} (+85% Attack) damage. If that leaves him under ${Math.round(TFD_EXEC * 100)}% of his health he dies of it. Every other enemy within ${TFD_R} takes ${Math.round(TFD_SIDE * 100)}% of the blow, a Paper Mark, and is slowed by ${Math.round(TFD_SLOW * 100)}% for ${TFD_SLOW_T}s. Whenever this kills an enemy hero (the one she leapt at, or one beside him) it is ready again at once. It is cast on heroes only: with no hero marked in reach it is not cast.`,
         fn(h, lv, tx, ty) {
           const t = foldPick(h, tx, ty); if (!t) return false;
           const a = fatan2(h.y - t.y, h.x - t.x);
@@ -1899,7 +1913,8 @@ const PASSIVES = {
     healMul(h) { return tending(h) ? TEND_K : 1; },
     dmgMul(h, t, f) { return f.skill && !tending(h) ? STING_K : 1; } },
   hesta: { name: 'Resound', ic: 'gong', c: '#ffcf7a', stacks: RING_MAX,
-    desc: `Blows ring in her gong. Each time an enemy hero damages her, and each enemy hero she taunts, adds a Ring, up to ${RING_MAX}. At ${RING_MAX} her next basic attack strikes the gong and spends them: enemies within reach of her take 40 (+5% of her max HP) magic damage and are slowed 30% for 1s, and she is shielded for the same amount for 3s.`,
+    anyHurt: 41,
+    desc: `Blows ring in her gong. Each time an enemy damages her (a hero, a minion, a creep or a turret; once every half second at most), and each enemy hero she taunts, adds a Ring, up to ${RING_MAX}. At ${RING_MAX} her next basic attack strikes the gong and spends them: enemies within reach of her take 40 (+5% of her max HP) magic damage and are slowed 30% for 1s, and she is shielded for the same amount for 3s.`,
     hurt(h, src, a, f) { if ((f && f.dot) || G.t - (h.pv.t || -9) < 0.5) return; h.pv.t = G.t; ringAdd(h); },
     basic(h, t, ctx) { if ((h.pv.n || 0) < RING_MAX) return; h.pv.n = 0; ctx.big = true; peal(h); } },
   sorrel: { name: 'Still Hand', ic: 'scope', c: '#7fd8ff', stacks: 1, quiet: true,       // (quiet: full, it shows on her gun and her attack button, not as a ring on the ground under her)
