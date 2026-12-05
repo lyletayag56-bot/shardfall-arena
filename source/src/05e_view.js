@@ -895,7 +895,7 @@ function renderFrame(dt) {
   if (SCV.on) { if (UI.state === 'menu' && UI.mview !== 'help') { scvRender(dt); return; } heroesClose(); }       // the lobby and the Heroes view have the glade on the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
   camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
-  GX.r.render(GX.scene, GX.cam);
+  if (!(POST.ok && V.q > 0 && postRender(GX.scene, GX.cam, V.q > 1 ? 2 : 4))) GX.r.render(GX.scene, GX.cam);       // (Medium and High: by way of the picture that is given its glow and its colours; Low, or where that cannot be done: straight to the screen)
   drawOverlay(dt);
   // adaptive quality: step down if frames stay slow
   const now = performance.now(), ft = now - V.lastNow; V.lastNow = now;

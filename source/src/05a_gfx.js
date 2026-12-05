@@ -108,7 +108,7 @@ function swayInject(amp, base) {
 }
 function glowMat(hex) {
   const k = 'g' + hex; let m = GX.mat[k];
-  if (!m) m = GX.mat[k] = new THREE.MeshBasicMaterial({ color: lin(hex), toneMapped: false });
+  if (!m) m = GX.mat[k] = new THREE.MeshBasicMaterial({ color: lin(hex), toneMapped: false, opacity: 0 });       // (opacity 0 on a thing that is not see-through changes nothing of how it is drawn: it marks it as alight, for the glow: POST)
   return m;
 }
 function fxMat(hex, opacity, o) {      // additive, one per effect so opacity can animate
@@ -289,8 +289,8 @@ function gfxInit(cv) {
   GX.maxAniso = Math.min(8, r.capabilities.getMaxAnisotropy());
   makeFxTextures();
   const sc = GX.scene = new THREE.Scene();
-  GX.hemi = new THREE.HemisphereLight(lin('#e6f1ff'), lin('#6c8a5c'), 0.74); sc.add(GX.hemi);
-  const sun = GX.sun = new THREE.DirectionalLight(lin('#fff2d8'), 0.86);
+  GX.hemi = new THREE.HemisphereLight(lin('#dfeaff'), lin('#6c8a5c'), 0.6); sc.add(GX.hemi);       // (Version 68: less of the sky's even light and more of the sun's, so that what faces the sun is warm and bright and what is turned from it is cool and deep)
+  const sun = GX.sun = new THREE.DirectionalLight(lin('#fff0d2'), 1.07);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   const sc2 = sun.shadow.camera; sc2.left = -13; sc2.right = 13; sc2.top = 13; sc2.bottom = -13; sc2.near = 2; sc2.far = 60;
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035;
@@ -301,7 +301,67 @@ function gfxInit(cv) {
   GX.mat.vcGhost = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false });
   { const o = { vertexColors: true, roughness: 0.4, metalness: 0.15, emissive: lin('#8a5c12'), emissiveIntensity: 0.6 };       // turret plating: gold that glows a little of itself
     GX.mat.gold = new THREE.MeshStandardMaterial(o); GX.mat.goldGhost = new THREE.MeshStandardMaterial(Object.assign({ transparent: true, opacity: 0.3, depthWrite: false }, o)); }
+  try { postInit(); } catch (e) { POST.ok = false; }
   return true;
+}
+/* ---------- the picture, after it is drawn (Version 68) ----------
+   On Medium and High the battlefield is not drawn straight to the screen. It is drawn into a picture of its own (POST.rt, with the
+   same smoothing of edges the screen has), and from that picture three things are made:
+   - the glow: what is alight in it is taken out small, made smaller and softer a step at a time (dn), and gathered up again (up),
+     so that it has light round it, close and wide at once. What is alight is told from what is only pale (sunlit stone, water)
+     by the fourth channel of the picture, which the screen has no use for: everything solid leaves it full, and two kinds of thing
+     empty it: what is drawn with a glow material (glowMat, glowParts: opacity 0), and whatever is added to the picture as light
+     (every additive effect, spark and halo: postInit sees to that where the blending is set, for all of them at once);
+   - the grade: the colours a little fuller and the darks a little deeper (uSat, uCon), cool in the shade and warm in the light;
+   - the vignette: the corners a little darker, which keeps the eye on the middle of the screen where the fight is.
+   On Low nothing of this is done, and the picture goes to the screen as it always did. Where a device cannot make such a picture
+   (no WebGL 2, or the frame is not whole: postCheck), it is not tried again and the game draws as on Low. */
+const POST = { ok: false, w: 0, h: 0, lv: 0, rt: null, dn: [], up: [] };
+function postInit() {
+  const r = GX.r; if (!r.capabilities.isWebGL2 || typeof THREE.WebGLMultisampleRenderTarget !== 'function') return;
+  { const gl = r.getContext(), bf = gl.blendFunc.bind(gl); gl.blendFunc = (s, d) => { if (s === gl.SRC_ALPHA && d === gl.ONE) gl.blendFuncSeparate(s, d, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); else bf(s, d); }; }       // (light added to the picture empties its fourth channel by as much as it adds: see above. On the screen itself that channel is not there, and nothing changes)
+  const P = POST, tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  P.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); P.scene = new THREE.Scene(); P.quad = new THREE.Mesh(tri, null); P.quad.frustumCulled = false; P.scene.add(P.quad); P.v2 = new THREE.Vector2();
+  const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', HD = 'precision highp float; varying vec2 vUv; uniform sampler2D tA; uniform sampler2D tB; uniform vec2 uPx;\n';
+  const mk = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: HD + fs, uniforms: Object.assign({ tA: { value: null }, tB: { value: null }, uPx: { value: new THREE.Vector2() } }, u), depthTest: false, depthWrite: false });
+  P.mBright = mk(`uniform float uAll;
+    vec3 br(vec2 o) { vec4 c = texture2D(tA, vUv + o * uPx); float m = max(c.r, max(c.g, c.b)); return c.rgb * max(1.0 - c.a, uAll * smoothstep(0.86, 1.0, m)); }
+    void main() { gl_FragColor = vec4((br(vec2(-1.0, -1.0)) + br(vec2(1.0, -1.0)) + br(vec2(-1.0, 1.0)) + br(vec2(1.0, 1.0))) * 0.25, 1.0); }`, { uAll: { value: 0.12 } });       // (uAll: a little of the glow for whatever is nearly white, alight or not: the sun on water)
+  P.mDown = mk(`void main() { vec3 c = texture2D(tA, vUv).rgb * 4.0; c += texture2D(tA, vUv + uPx).rgb + texture2D(tA, vUv - uPx).rgb + texture2D(tA, vUv + vec2(uPx.x, -uPx.y)).rgb + texture2D(tA, vUv + vec2(-uPx.x, uPx.y)).rgb; gl_FragColor = vec4(c * 0.125, 1.0); }`);
+  P.mUp = mk(`uniform float uK;
+    void main() { vec2 h = uPx; vec3 c = texture2D(tB, vUv + vec2(-2.0 * h.x, 0.0)).rgb + texture2D(tB, vUv + vec2(2.0 * h.x, 0.0)).rgb + texture2D(tB, vUv + vec2(0.0, 2.0 * h.y)).rgb + texture2D(tB, vUv + vec2(0.0, -2.0 * h.y)).rgb;
+      c += (texture2D(tB, vUv + h).rgb + texture2D(tB, vUv - h).rgb + texture2D(tB, vUv + vec2(h.x, -h.y)).rgb + texture2D(tB, vUv + vec2(-h.x, h.y)).rgb) * 2.0;
+      gl_FragColor = vec4(texture2D(tA, vUv).rgb + c * (uK / 12.0), 1.0); }`, { uK: { value: 1 } });
+  P.mOut = mk(`uniform float uBloom; uniform float uSat; uniform float uCon; uniform float uVig; uniform vec3 uCool; uniform vec3 uWarm;
+    void main() { vec3 c = texture2D(tA, vUv).rgb, b = texture2D(tB, vUv).rgb * uBloom;
+      c = c + b * (1.0 - 0.7 * c);
+      float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat);
+      c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), uCon);
+      c *= mix(uCool, uWarm, smoothstep(0.1, 0.8, l));
+      vec2 q = vUv - 0.5; c *= 1.0 - uVig * smoothstep(0.16, 0.62, dot(q, q) * 1.6);
+      c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+      gl_FragColor = vec4(c, 1.0); }`, { uBloom: { value: 0.56 }, uSat: { value: 1.12 }, uCon: { value: 0.26 }, uVig: { value: 0.26 }, uCool: { value: new THREE.Vector3(0.95, 0.98, 1.06) }, uWarm: { value: new THREE.Vector3(1.04, 1.01, 0.96) } });
+  P.ok = true;
+}
+function postSize(W, H, lv) {
+  const P = POST, n = lv === 2 ? 5 : 4, o = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: false, stencilBuffer: false };
+  if (P.rt) P.rt.dispose(); for (const t of P.dn) t.dispose(); for (const t of P.up) t.dispose(); P.dn = []; P.up = [];
+  P.rt = new THREE.WebGLMultisampleRenderTarget(W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, stencilBuffer: false }); P.rt.samples = Math.min(4, GX.r.capabilities.maxSamples || 4); P.rt.texture.encoding = THREE.sRGBEncoding;       // (sRGB: what is drawn into it is as it would be on the screen, and no step of the dark colours is lost in eight bits)
+  for (let i = 0; i < n; i++) { const w = Math.max(2, Math.round(W / (lv << i))), h = Math.max(2, Math.round(H / (lv << i))); P.dn.push(new THREE.WebGLRenderTarget(w, h, o)); if (i < n - 1) P.up.push(new THREE.WebGLRenderTarget(w, h, o)); }
+  P.w = W; P.h = H; P.lv = lv; P.fresh = true;
+}
+function postCheck() { const gl = GX.r.getContext(); return gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; }
+function postRender(scene, cam, lv) {       // lv: how small the glow begins (2: at half the picture, High; 4: at a quarter, Medium). False if it could not be done: then nothing was drawn and the caller draws as on Low
+  const r = GX.r, P = POST; r.getDrawingBufferSize(P.v2); const W = P.v2.x, H = P.v2.y; if (W < 8 || H < 8) return false;
+  if (P.w !== W || P.h !== H || P.lv !== lv) postSize(W, H, lv);
+  r.setRenderTarget(P.rt); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
+  r.render(scene, cam);
+  const n = P.dn.length, pass = (m, a, b, px, py, to) => { m.uniforms.tA.value = a; m.uniforms.tB.value = b; m.uniforms.uPx.value.set(px, py); P.quad.material = m; r.setRenderTarget(to); r.render(P.scene, P.cam); };
+  pass(P.mBright, P.rt.texture, null, 1 / W, 1 / H, P.dn[0]); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
+  for (let i = 1; i < n; i++) pass(P.mDown, P.dn[i - 1].texture, null, 1 / P.dn[i - 1].width, 1 / P.dn[i - 1].height, P.dn[i]);
+  for (let i = n - 2; i >= 0; i--) { const b = i === n - 2 ? P.dn[n - 1] : P.up[i + 1]; pass(P.mUp, P.dn[i].texture, b.texture, 0.5 / b.width, 0.5 / b.height, P.up[i]); }
+  pass(P.mOut, P.rt.texture, P.up[0].texture, 1 / W, 1 / H, null);
+  P.fresh = false; return true;
 }
 const SUN_OFF = { x: -6.5, y: 14, z: 7.5 };
 function sunFollow(tx, tz) {
