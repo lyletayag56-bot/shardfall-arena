@@ -136,7 +136,7 @@ function newUnit(kind, team, x, y, o) {
   G.units.push(u); return u;
 }
 function makeHero(key, team, x, y, skin) {
-  const def = HEROES[key];
+  const def = heroDef(key);
   const h = newUnit('hero', team, x, y, {
     def, key, name: def.name, skin: skin | 0, look: heroLook(key, skin), castN: 0, castI: 0, r: 36, level: 1, xp: 0, gold: 300, goldEarned: 300, items: [], itemStats: {},
     sk: [0, 0, def.freeUlt ? 1 : 0], cds: [0, 0, 0], chg: [0, 0, 0], chT: [0, 0, 0], form: 0, sp: 1, spell: def.spell, spellCd: 0, mp: 1, maxMp: 1, ap: 0,
@@ -336,7 +336,7 @@ function hitName(src, f) {
   }
   if (src.kind === 'turret') return ['Turret shot', 'tower'];
   if (src.kind === 'crystal') return ['Fountain beam', 'home'];
-  if (src.kind === 'clone') return ['Echoes', 'echo'];       // (an echo's blows are put down to the skill that made it, as every blow is to its skill)
+  if (src.kind === 'clone') return src.lan ? ['Incense Echoes', 'incense'] : ['Echoes', 'echo'];       // (an echo's blows are put down to the skill that made it, as every blow is to its skill)
   if (src.kind === 'minion') return [src.mtype === 'lord' ? (f.basic ? 'Shardlord strike' : 'Shardlord slam') : src.mtype === 'siege' ? 'Siege minion' : src.mtype === 'ranged' ? 'Ranged minion' : 'Melee minion', 'pawn'];
   return [f.basic ? 'Attack' : 'Slam', 'claws'];
 }
@@ -356,6 +356,8 @@ function makeRecap(u, kh, src, assists) {
   u.dlog = [];
 }
 function hasBuff(u, k) { for (const b of u.buffs) if (b.k === k) return b; return null; }
+/* what is left of a stun, a root, a taunt or a throw on somebody who shrugs a part of it off (a buff with `ten`: Halvar's Tempered Focus) */
+function holdK(u) { if (u.kind === 'hero') for (const b of u.buffs) if (b.ten) return 1 - b.ten; return 1; }
 /* Two kinds of protection a hero can stand under. steady: nothing can stun, root or move him (a shield that steadies its bearer).
    immune: that, and no slow or mark sticks either (the totem). What is turned away is shown, a couple of times a second at most. */
 function steadyOf(u) { if (u.kind !== 'hero') return null; for (const b of u.buffs) if (b.steady || b.immune) return b; return null; }
@@ -365,25 +367,25 @@ function steadyFor(u, pierce) { if (!pierce) return steadyOf(u); if (u.kind !== 
 function immuneOf(u) { if (u.kind !== 'hero') return null; for (const b of u.buffs) if (b.immune) return b; return null; }
 function blocked(u, b) { if (G.t - (u.blockT || -9) > 0.45) { u.blockT = G.t; fx('block', u.x, u.y, { id: u.id, c: b.shell || b.aura || '#ffffff', ci: b.ci, all: !!b.immune }); } }
 function slow(u, pct, dur) { if (u.kind === 'turret' || u.kind === 'crystal' || u.dead || u.away === true) return; const im = immuneOf(u); if (im) { blocked(u, im); return; } if (!(u.kind === 'hero' && hasBuff(u, 'sprint') && hasBuff(u, 'sprint').noSlow)) logHold(u, 'slow', dur, pct); addBuff(u, { k: 'slow' + Math.round(pct * 100), t: dur, msMul: 1 - (u.epic ? pct * 0.4 : pct) }); }
-function stun(u, dur, pierce) { if (u.kind === 'turret' || u.kind === 'crystal' || u.dead || u.away === true) return; const sb = steadyFor(u, pierce); if (sb) { blocked(u, sb); return; } if (u.epic) dur *= 0.35; if (u.has && u.has.wardboots) dur *= 0.75; logHold(u, 'stun', dur); u.stunT = Math.max(u.stunT, dur); u.windT = 0; if (u.kind === 'hero') { u.recallT = 0; } }
+function stun(u, dur, pierce) { if (u.kind === 'turret' || u.kind === 'crystal' || u.dead || u.away === true) return; const sb = steadyFor(u, pierce); if (sb) { blocked(u, sb); return; } if (u.epic) dur *= 0.35; if (u.has && u.has.wardboots) dur *= 0.75; dur *= holdK(u); logHold(u, 'stun', dur); u.stunT = Math.max(u.stunT, dur); u.windT = 0; if (u.kind === 'hero') { u.recallT = 0; } }
 /* Thrown into the air: helpless until it comes down. It holds like a stun, and the same things shrug it off or shorten it; the height
    (u.z) is for the eye. A hero in the middle of a leap of his own is only stunned: he is in the air already. */
 function knockUp(u, dur, ht) {
   if (u.kind === 'turret' || u.kind === 'crystal' || u.dead || u.locked) return false;       // (locked: a hero in the middle of being brought back, whom nothing touches)
   const sb = steadyOf(u); if (sb) { blocked(u, sb); return false; }
-  if (u.epic) dur *= 0.35; if (u.has && u.has.wardboots) dur *= 0.75;
+  if (u.epic) dur *= 0.35; if (u.has && u.has.wardboots) dur *= 0.75; dur *= holdK(u);
   logHold(u, 'air', dur); u.stunT = Math.max(u.stunT, dur); u.windT = 0; if (u.kind === 'hero') u.recallT = 0;
   if (!u.leap) u.air = { t: 0, dur, h: (ht || 150) * (u.epic ? 0.25 : 1), z0: u.z || 0 };
   fx('air', u.x, u.y, { id: u.id, dur, big: u.r > 45 ? 1 : 0 }); sfx('whoosh', u.x, u.y); return true;
 }
-function root(u, dur) { if (u.kind === 'turret' || u.kind === 'crystal' || u.dead || u.away === true) return; const sb = steadyOf(u); if (sb) { blocked(u, sb); return; } if (u.epic) dur *= 0.35; if (u.has && u.has.wardboots) dur *= 0.75; logHold(u, 'root', dur); u.rootT = Math.max(u.rootT, dur); if (u.kind === 'hero') { u.dash = null; u.recallT = 0; } }
+function root(u, dur) { if (u.kind === 'turret' || u.kind === 'crystal' || u.dead || u.away === true) return; const sb = steadyOf(u); if (sb) { blocked(u, sb); return; } if (u.epic) dur *= 0.35; if (u.has && u.has.wardboots) dur *= 0.75; dur *= holdK(u); logHold(u, 'root', dur); u.rootT = Math.max(u.rootT, dur); if (u.kind === 'hero') { u.dash = null; u.recallT = 0; } }
 /* Taunted: for a moment a unit can do nothing but come at whoever called it out and hit him with its basic attack. No skill, no
    spell, no item, no recall, no step of its own choosing. Whatever shrugs off a stun shrugs this off and whatever shortens one
    shortens this. It ends early if whoever called it out falls or cannot be touched. Returns whether it took hold. */
 function taunt(u, by, dur, pierce) {
   if (u.kind === 'turret' || u.kind === 'crystal' || u.dead || u.locked || !by || by.dead || by === u) return false;
   const sb = steadyFor(u, pierce); if (sb) { blocked(u, sb); return false; }
-  if (u.epic) dur *= 0.35; if (u.has && u.has.wardboots) dur *= 0.75;
+  if (u.epic) dur *= 0.35; if (u.has && u.has.wardboots) dur *= 0.75; dur *= holdK(u);
   logHold(u, 'taunt', dur); u.tauntT = Math.max(u.tauntT || 0, dur); u.tauntBy = by; if (u.windTgt !== by) u.windT = 0;
   if (u.kind === 'hero') { u.dash = null; u.recallT = 0; u.atkTarget = by; u.chase = true; }
   else if (u.kind === 'minion' || u.kind === 'clone') { u.tgt = by; u.thinkT = Math.max(u.thinkT, dur); }
@@ -432,10 +434,11 @@ function dmg(src, tgt, amt, type, f) {
   if (!tgt || tgt.dead || tgt.locked || G.over) return 0;
   if (tgt.tpG > G.t) return 0;       // (somebody is on his way to it by Teleport: it cannot be hurt until he is there)
   f = f || {};
+  if (tgt.lan) return lanStruck(src, tgt, f);       // (a Lantern Echo of Halvar's counts blows, not damage)
   const structure = tgt.kind === 'turret' || tgt.kind === 'crystal';
   if (structure && !f.basic) return 0;
   let a = amt;
-  if (type === 'phys') { let ar = tgt.armor; if (f.penP) ar *= 1 - f.penP; if (src) ar = ar * (1 - (src.ppenP || 0)) - (src.ppen || 0); if (f.pen) ar -= f.pen; a *= 100 / (100 + Math.max(0, ar)); }       // (pen: armour this one blow goes through: Inspire's; penP: a share of it: Vance's Siege Blast on a full gauge)
+  if (type === 'phys') { let ar = tgt.armor; if (tgt.shredT > G.t) ar *= 1 - tgt.shredK; if (f.penP) ar *= 1 - f.penP; if (src) ar = ar * (1 - (src.ppenP || 0)) - (src.ppen || 0); if (f.pen) ar -= f.pen; a *= 100 / (100 + Math.max(0, ar)); }       // (pen: armour this one blow goes through: Inspire's; penP: a share of it: Vance's Siege Blast on a full gauge)
   else if (type === 'magic') { let mr = tgt.mr; if (src) mr = mr * (1 - (src.mpenP || 0)) - (src.mpen || 0); a *= 100 / (100 + Math.max(0, mr)); const im = immuneOf(tgt); if (im && im.mres) a *= 1 - im.mres; }
   if (structure && src && minionsNear(src.team, tgt.x, tgt.y, tgt.range + 60) === 0) a *= 0.4;         // backdoor protection
   if (structure && src) { tgt.hitBy = src; tgt.hitT = G.t; }
@@ -455,6 +458,7 @@ function dmg(src, tgt, amt, type, f) {
   if ((G.duel || G.brawl) && structure) a *= duelRush();
   if (tgt.med && type !== 'true') a *= 1 - (src && (src.kind === 'turret' || src.kind === 'crystal') ? AN_DR_T : AN_DR);       // Odile on her knees (Anneal)
   if (tgt.siege && type !== 'true') a *= 1 - SG_DR;       // Vance at anchor (Siege Barrage)
+  if (tgt.pv && tgt.pv.pal && type !== 'true') a *= 1 - PALM_DR;       // Halvar drawing breath (Aether Palm)
   let left = a;
   if (tgt.shields.length) {
     if (tgt.kind === 'hero' && hasBuff(tgt, 'wither')) { for (const s of tgt.shields) { const use = Math.min(s.v * WITHER_K, left); s.v -= use / WITHER_K; left -= use; if (left <= 0) break; } }       // withered: a shield is worth WITHER_K as much
@@ -536,7 +540,7 @@ function kill(u, src) {
     fx('poof', u.x, u.y, { c: u.team === BLUE ? '#46b4ff' : '#ff5d5d' });
     if (u.mtype === 'lord') ev({ t: 'lordDown', team: u.team });
   } else if (u.kind === 'monster') monsterDeath(u, kh);
-  else if (u.kind === 'clone') fx('echoEnd', u.x, u.y, { id: u.id, c: u.look.glow, hit: 1 });
+  else if (u.kind === 'clone') { if (u.lan) { u.dead = false; lanEnd(u, 'broken'); } else fx('echoEnd', u.x, u.y, { id: u.id, c: u.look.glow, hit: 1 }); }
   else if (u.kind === 'turret') {
     updateStructureLocks();
     for (const h of G.heroes) if (h.team === foe) giveGold(h, 90);
@@ -555,7 +559,7 @@ function heroDeath(u, kh, src) {
   if (G.brawl) { if (G.t - (u.bornT || 0) >= BRAWL.glyphLife) { G.glyphs.push({ x: u.x, y: u.y, from: G.t + BRAWL.glyphWait, until: G.t + BRAWL.glyphT }); fx('ring', u.x, u.y, { c: '#ff9fc0', r: 90 }); } u.out = false; }       // it had lived long: a heartshard where it fell. And the shop is open to it again
   const hadBuffs = ['azure', 'crimson'].filter(k => hasBuff(u, k));
   if (u.snipe) snipeEnd(u, true); if (u.camo) u.camo = false;
-  if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
+  if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.def.forms && u.def.forms.sov) { sovOff(u, true); u.pv.pal = u.pv.col = null; } if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
   u.buffs = []; u.shields = []; u.stunT = u.rootT = 0; u.tauntT = 0; u.tauntBy = null; u.dash = u.leap = u.disp = u.air = null; u.recallT = 0; u.windT = 0; u.atkTarget = null; u.mvx = u.mvy = 0; u.z = 0;
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
   u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; u.pm = null; u.pb = null; u.cb = null; u.blindT = 0; endFlurry(u); if (u.def.cannon) { u.siege = null; u.pv.pr = 0; } if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
@@ -1153,12 +1157,14 @@ function echoFist(u, e, amt) {       // his Stormknuckle found somebody: the ech
 }
 function tickEcho(u, dt) {
   const h = u.owner; u.life -= dt;
-  if (u.life <= 0 || h.dead || h.form) { echoEnd(u); return; }
+  if (u.lan) { if (h.dead) { lanEnd(u, 'gone'); return; } if (u.life <= 0) { lanEnd(u, 'time'); return; } u.ad = h.ad * lanAd(u.lv); u.asp = h.asp; }       // (a Lantern Echo: it stays through his other form, and strikes as he would now)
+  else if (u.life <= 0 || h.dead || h.form) { echoEnd(u); return; }
   if (u.castAnim > 0) u.castAnim -= dt;
   if (u.stunT > 0 || u.disp || u.air) { u.dash = null; return; }
   if (u.dash) { const q = u.dash.o.aim; if (q && !q.dead) u.dash.ang = fatan2(q.y - u.y, q.x - u.x); stepDash(u, dt); return; }       // (it runs at whoever he struck, wherever the blow has sent them)
-  const side = h.face + (u.slot ? 2.3 : -2.3);
+  const side = h.face + (u.slot === 2 ? Math.PI : u.slot ? 2.3 : -2.3);
   if (hyp(u.x - h.x, u.y - h.y) > ECHO_LEASH + 240) { const p = nearestWalkable(h.x + fcos(side) * 100, h.y + fsin(side) * 100); u.x = p.x; u.y = p.y; u.tgt = null; u.windT = 0; u.cp = null; }       // left behind (he flickered, or went home): it is beside him again
+  if (u.lan && u.rootT <= 0) { const dx = u.x - h.x, dy = u.y - h.y, d = hyp(dx, dy); if (d < LAN_APART) { const a = d > 1 ? fatan2(dy, dx) : side, p = clampWalk(u.x, u.y, u.x + fcos(a) * LAN_DRIFT * dt, u.y + fsin(a) * LAN_DRIFT * dt); u.x = p.x; u.y = p.y; } }       // (a Lantern Echo does not stand in him: it drifts off to one side, so that he can be told from it)
   u.thinkT -= dt;
   if (u.thinkT <= 0 || (u.tgt && !canTarget(u, u.tgt))) {
     u.thinkT = 0.25; let t = null; const ht = h.atkTarget;
@@ -1170,7 +1176,7 @@ function tickEcho(u, dt) {
   const t = u.tgt;
   if (t) {
     const d = hyp(t.x - u.x, t.y - u.y) - t.r;
-    if (d <= u.range) { u.face = fatan2(t.y - u.y, t.x - u.x); attackStep(u, t); }
+    if (d <= u.range) { u.face = fatan2(t.y - u.y, t.x - u.x); attackStep(u, t); if (u.lan) u.busyT = G.t; }
     else if (u.windT <= 0 && u.rootT <= 0) chaseMove(u, t, dt);
   } else if (u.rootT <= 0) {
     const x = h.x + fcos(side) * 105, y = h.y + fsin(side) * 105;
@@ -1192,6 +1198,164 @@ function beastOff(h, dead) {
   for (let i = 0; i < 2; i++) h.cds[i] = k ? Math.max(0, k.c[i] - (G.t - k.t)) : 0;
   h.cds[2] = skillCd(s, h.sk[2]) * (1 - h.cdr); h.pv.keep = null;
   recalc(h); if (!dead) { fx('beastOff', h.x, h.y, { id: h.id }); sfx('skill', h.x, h.y); }
+}
+/* ---------------- Halvar, the Lantern-Heart (KIT_V 42) ----------------
+   A Lantern Echo is an echo as above (kind 'clone', drawn as him) with `lan`: it is made of smoke, so it has no health to speak
+   of and counts blows (hp: how many of an enemy hero's it still stands; lanStruck), it stays when he becomes the Sovereign, and
+   however it goes out it tells him so (lanEnd; why: 'time' its time is up, 'broken', 'gyre' gone into a Twin Gyre, 'vault' kicked
+   off, 'still' drawn back by Aether Palm, 'gone' he fell). All but the last two are Returning Sparks (sparks). busyT: when it last
+   struck or was struck. */
+function lanSpawn(h, x, y, lv, slot) {
+  const u = newUnit('clone', h.team, x, y, { owner: h, key: h.key, skin: h.skin, look: h.look, def: h.def, name: h.name, level: h.level, r: 34, slot, lv, lan: true,
+    maxHp: LAN_HITS, hp: LAN_HITS, armor: 0, mr: 0, ad: h.ad * lanAd(lv), asp: h.asp, range: LAN_RANGE, ms: h.ms * 1.1, msBase: h.ms * 1.1, melee: true, face: h.face,
+    life: LAN_T, busyT: G.t, tgt: null, thinkT: 0, dash: null, leap: null, form: 0, castN: 0, castI: 0, castAnim: 0, z: 0, mp: 1, maxMp: 1, pv: {}, has: {}, recallT: 0, reviveT: 0 });
+  u.bush = h.bush; u.vis = [h.vis[0], h.vis[1]];
+  fx('lan', u.x, u.y, { id: u.id, x0: h.x, y0: h.y, c: h.look.glow }); return u;
+}
+function lanStruck(src, u, f) {
+  if (f.dot) return 0;
+  const w = !src || src.kind === 'hero' || src.kind === 'clone' || src.epic ? 1 : src.kind === 'turret' || src.kind === 'crystal' ? LAN_HITS : LAN_SMALL;
+  u.hp -= w; u.busyT = u.lastDmgT = G.t; u.flash = 0.12;
+  if (src && src.kind === 'hero') { src.lastCombatT = G.t; src.revealT = G.t + 1.2; }
+  fx('lanHit', u.x, u.y, { id: u.id, c: u.look.glow });
+  if (u.hp <= 1e-6) lanEnd(u, 'broken');
+  return 0;
+}
+function lanEnd(u, why) {
+  if (u.dead) return; u.dead = true; u.hp = 0; const h = u.owner;
+  fx('lanEnd', u.x, u.y, { id: u.id, c: u.look.glow, why, hid: h.id });
+  if (why !== 'gone' && why !== 'still' && !h.dead) sparks(h);
+}
+function sparks(h) {       // Returning Sparks
+  for (let i = 0; i < 2; i++) if (h.cds[i] > 0) h.cds[i] = Math.max(0, h.cds[i] - SPARK_CD);
+  const b = hasBuff(h, 'kindled'), n = Math.min(KIN_MAX, (b ? b.n : 0) + 1);
+  addBuff(h, { k: 'kindled', t: KIN_T, n, as: KIN_AS * n, msMul: 1 + KIN_MS * n }); fx('sparks', h.x, h.y, { id: h.id, n });
+}
+/* his passive, every step: what is due (the form's end, the Palm's breath drawn, the Collapse let go), and Stoked Flame */
+function wickTick(h, dt) {
+  const P = h.pv;
+  if (h.form && G.t >= P.st && !P.col) sovOff(h);
+  if (P.pal && G.t >= P.pal.t) palmGo(h);
+  if (P.col && G.t >= P.col.t) collapseGo(h);
+  const k = lerp(WICK_HI, WICK_LO, clamp((h.hp / h.maxHp - WICK_AT) / (1 - WICK_AT), 0, 1));
+  h.hp = Math.min(h.maxHp, h.hp + h.maxHp * k * dt * (hasBuff(h, 'wither') ? WITHER_K : 1)); h.mp = Math.min(h.maxMp, h.mp + h.maxMp * k * dt);       // (withered: it mends him the less, as everything does)
+}
+/* his basic attack: the true damage of Tempered Focus while it has blows left, and as the Sovereign the claws that take in whoever
+   else stands in the arc in front of him */
+function wickBasic(h, t, ctx) {
+  const tb = hasBuff(h, 'tempered'), tru = tb && tb.n > 0 ? temperDmg(h) : 0, sov = !!h.form;
+  if (tru) { if (--tb.n <= 0) tb.t = 0; ctx.big = true; }
+  if (tru || sov) ctx.after = (tgt, amt) => {
+    if (tru && !tgt.dead) { dmg(h, tgt, tru, 'true', { noVamp: true, n: 'Tempered Focus', ic: 'palm' }); fx('temper', tgt.x, tgt.y, { id: h.id, tid: tgt.id }); }
+    if (sov) { for (const e of enemiesInCone(h.team, h.x, h.y, h.range + 90, h.face, SOV_ARC)) if (e !== tgt) dmg(h, e, amt * SOV_CLEAVE, 'phys', { n: 'Sovereign Reach', ic: 'sovereign' }); fx('sovClaw', h.x, h.y, { id: h.id, ang: h.face }); }
+  };
+}
+/* Solar Gyre: a lunge that stops in the first enemy it meets. The echo that is near enough as he sets off (twin) goes into the blow
+   if it is still standing when the blow lands; a lunge that meets nobody leaves it be. Either way the Palm is his for a while. */
+function solarGyre(h, lv, ang) {
+  let twin = null, bd = GYRE_ECHO_R; for (const u of echoesOf(h)) { const d = hyp(u.x - h.x, u.y - h.y); if (d <= bd) { bd = d; twin = u; } }
+  skfx(h, 'hvQ', h.x, h.y, { ang, d: GYRE_D, tw: twin ? twin.id : 0 });
+  h.re[0] = { until: G.t + PALM_T, ready: G.t + PALM_ARM };
+  startDash(h, ang, GYRE_D, GYRE_SPEED, { w: GYRE_W, stopOn: () => true, hit(e) { gyreHit(h, lv, e, ang, twin); } });
+}
+function gyreHit(h, lv, e, ang, twin) {
+  const tw = twin && !twin.dead ? twin : null, a = gyreDmg(h, lv) * (tw ? GYRE_TWIN : 1);
+  if (tw) { const x0 = tw.x, y0 = tw.y; lanEnd(tw, 'gyre'); skfx(h, 'hvQt', e.x, e.y, { ang, x0, y0, r: GYRE_AOE }); for (const o of enemiesIn(h.team, e.x, e.y, GYRE_AOE)) if (o !== e) dmg(h, o, a, 'phys', { skill: true }); }
+  dmg(h, e, a, 'phys', { skill: true });
+  if (!e.dead) { e.shredT = G.t + GYRE_SHRED_T; e.shredK = GYRE_SHRED; if (tw) stun(e, GYRE_STUN); if (!e.epic) pullTo(e, e.x + fcos(ang) * GYRE_PUSH, e.y + fsin(ang) * GYRE_PUSH, 0.16); }
+  skfx(h, 'hvQh', e.x, e.y, { ang, tid: e.id, tw: tw ? 1 : 0, t: GYRE_SHRED_T });
+}
+/* The Searing Star-Disc (Solar Gyre while he is the Sovereign): it flies through whatever is not a hero and bursts on the first
+   hero, or where its flight ends, into a vortex that hurts and slows for a while. */
+function starDisc(h, lv, ang) {
+  let burst = false; h.re[0] = { until: G.t + PALM_T, ready: G.t + PALM_ARM };
+  const go = (x, y) => { if (burst) return; burst = true; discVortex(h, lv, x, y); };
+  skfx(h, 'hvD', h.x, h.y, { ang });
+  lineProj(h, ang, { speed: DISC_SPEED, range: DISC_RANGE, w: DISC_W, pierce: true, quiet: true, look: 'stardisc', c: '#ffd76a', ci: 0,
+    hit(e, p) { if (burst || e.kind !== 'hero') return; p.left = 0; go(e.x, e.y); }, end(p) { go(p.x, p.y); } });
+}
+function discVortex(h, lv, x, y) {
+  const n = Math.round(DISC_T / DISC_TICK); let k = 0;
+  skfx(h, 'hvDv', x, y, { r: DISC_R, dur: DISC_T }); sfx('boom', x, y);
+  zone(h, x, y, { dur: DISC_T, r: DISC_R, tick: DISC_TICK, look: 'vortex', c: '#ffd76a', ci: 0, each() { k++; },
+    hit(e) { if (k >= n) return; let hp = e.maxHp * DISC_HP; if (e.kind !== 'hero' && hp > DISC_CAP) hp = DISC_CAP; dmg(h, e, (discDmg(h, lv) + hp) / n, 'phys', { skill: true }); slow(e, DISC_SLOW, DISC_TICK + 0.2); } });
+}
+/* Aether Palm. The press: he stands and draws breath (h.pv.pal; what is struck at him meanwhile is the less for it: dmg), an idle
+   echo is drawn back for Tempered Focus (Still Flame), and Solar Gyre's cooldown becomes the Palm's. The breath drawn (palmGo, from
+   his passive's tick): the cone, and the lantern's sight. Caught and held in the middle of the breath, nothing comes of it. */
+function aetherPalm(h, lv, ang) {
+  h.pv.pal = { t: G.t + PALM_DRAW, ang, lv }; h.castLock = Math.max(h.castLock, PALM_DRAW); h.mvx = h.mvy = 0;
+  h.cds[0] = Math.max(h.cds[0], palmCd(lv) * (1 - h.cdr));
+  let idle = null; for (const u of echoesOf(h)) if (G.t - u.busyT >= LAN_IDLE && (!idle || u.busyT < idle.busyT)) idle = u;
+  if (idle) { lanEnd(idle, 'still'); addBuff(h, { k: 'tempered', t: TEMPER_T, n: TEMPER_N, ten: TEMPER_TEN }); }
+  skfx(h, 'hvE', h.x, h.y, { ang, t: PALM_DRAW, still: idle ? 1 : 0, sx: idle ? idle.x : 0, sy: idle ? idle.y : 0 });
+}
+function palmGo(h) {
+  const P = h.pv.pal; h.pv.pal = null; if (h.stunT > 0 || h.disp || h.air || h.reviveT > 0) return;
+  const pc = G.cx, s = h.def.skills[0].two; G.cx = { h, n: s.name, ic: s.ic, c: s.c };
+  skfx(h, 'hvE2', h.x, h.y, { ang: P.ang, r: PALM_R, a: PALM_A, see: PALM_SEE }); sfx('slam', h.x, h.y);
+  for (const e of enemiesInCone(h.team, h.x, h.y, PALM_R, P.ang, PALM_A)) { dmg(h, e, palmDmg(h, P.lv), 'phys', { skill: true }); if (!e.dead) knockUp(e, PALM_UP, 150); }
+  for (const e of G.units) {
+    if (e.dead || e.team === h.team || e.team === NEUTRAL || e.kind === 'turret' || e.kind === 'crystal' || hyp(e.x - h.x, e.y - h.y) > PALM_SEE) continue;
+    const hid = e.kind === 'hero' && (!e.vis[h.team] || e.camo || e.bush >= 0); e.revealT = Math.max(e.revealT, G.t + PALM_SEE_T);
+    if (hid) skfx(h, 'hvEs', e.x, e.y, { tid: e.id, dur: PALM_SEE_T });
+  }
+  G.cx = pc;
+}
+/* Incense Echoes: the dash, and the echoes that stand up out of its smoke, to either side of where it will end (a third, as the
+   Sovereign, behind). Echoes still standing from the last time go out first, as if their time were up. */
+function incenseEchoes(h, lv, ang) {
+  for (const u of echoesOf(h)) lanEnd(u, 'time');
+  const n = h.form ? LAN_N2 : LAN_N, x0 = h.x, y0 = h.y, c = fcos(ang), sn = fsin(ang);
+  for (let i = 0; i < n; i++) { const side = i === 2 ? 0 : i ? 1 : -1, f = i === 2 ? 0.3 : 0.78, p = clampWalk(x0, y0, x0 + c * INC_D * f - sn * 88 * side, y0 + sn * INC_D * f + c * 88 * side); lanSpawn(h, p.x, p.y, lv, i); }
+  skfx(h, 'hvW', x0, y0, { ang, d: INC_D });
+  h.re[1] = { until: G.t + VAULT_T, ready: G.t + VAULT_ARM };
+  startDash(h, ang, INC_D, INC_SPEED, {});
+}
+/* Spark Vault: the echo he kicks off is the one that lets him land nearest the spot he points at (of those within VAULT_PICK of him:
+   vaultPick); he lands within VAULT_D of where it stood. No echo near enough: no vault (and the press is not spent). */
+function vaultPick(h, tx, ty) {
+  let best = null, bs = 1e9;
+  for (const u of echoesOf(h)) { const du = hyp(u.x - h.x, u.y - h.y); if (du > VAULT_PICK) continue; const sc = Math.max(0, hyp(tx - u.x, ty - u.y) - VAULT_D) * 4 + du; if (sc < bs) { bs = sc; best = u; } }
+  return best;
+}
+function sparkVault(h, lv, tx, ty) {
+  if (h.rootT > 0) return false; const u = vaultPick(h, tx, ty); if (!u) return false;
+  const dx = tx - u.x, dy = ty - u.y, d = hyp(dx, dy); if (d > VAULT_D) { tx = u.x + dx / d * VAULT_D; ty = u.y + dy / d * VAULT_D; }
+  const x0 = h.x, y0 = h.y, ex = u.x, ey = u.y; lanEnd(u, 'vault');
+  leapTo(h, tx, ty, VAULT_FLY, () => { skfx(h, 'hvW2l', h.x, h.y, { r: VAULT_R }); sfx('slam', h.x, h.y); for (const e of enemiesIn(h.team, h.x, h.y, VAULT_R)) dmg(h, e, vaultDmg(h, lv), 'phys', { skill: true }); });
+  h.leap.h = 170; skfx(h, 'hvW2', x0, y0, { ex, ey, x1: h.leap.x1, y1: h.leap.y1, t: VAULT_FLY });
+}
+/* Unchained Sovereign: a form on a clock (h.pv.st: when it ends), like the Stormhorn before it but worn, not become: his skills
+   and their cooldowns stay his own. The ultimate's button is a chain held open for as long as the form lasts (re[2].hold), so its
+   cooldown starts when the flame goes out, and its second press is the Collapse: the flame drawn in (h.pv.col, he stands), then
+   the beam (collapseGo, from his passive's tick), which ends the form. */
+function sovOn(h, lv) {
+  const sh = { v: sovShield(h, lv), t: SOV_T }; h.shields.push(sh);
+  h.pv.st = G.t + SOV_T; h.pv.col = null; h.pv.ssh = sh; h.form = 1; h.windT = 0;
+  h.re[2] = { until: G.t + SOV_T + COL_T, ready: G.t + SOV_ARM, hold: true };
+  addBuff(h, { k: 'sovereign', t: SOV_T + COL_T + 0.5, msMul: 1 + sovMs(lv), as: sovAs(lv) }); recalc(h);
+  skfx(h, 'hvR', h.x, h.y, { dur: SOV_T });
+}
+function sovOff(h, dead) {
+  if (!h.form) return; h.form = 0; h.re[2] = null; h.pv.col = null; h.windT = 0; h.buffs = h.buffs.filter(b => b.k !== 'sovereign');
+  if (h.pv.ssh) { h.pv.ssh.v = 0; h.pv.ssh = null; }
+  recalc(h); if (!dead) { fx('sovOff', h.x, h.y, { id: h.id }); sfx('skill', h.x, h.y); }
+}
+function collapse(h, lv, ang) {
+  h.pv.col = { t: G.t + COL_T, ang, lv }; h.castLock = Math.max(h.castLock, COL_T); h.mvx = h.mvy = 0;
+  skfx(h, 'hvC', h.x, h.y, { ang, t: COL_T, len: COL_LEN, w: COL_W });
+}
+function collapseGo(h) {
+  const C = h.pv.col; h.pv.col = null; const pc = G.cx, s = h.def.skills[2].two; G.cx = { h, n: s.name, ic: s.ic, c: s.c };
+  const ex = h.x + fcos(C.ang) * COL_LEN, ey = h.y + fsin(C.ang) * COL_LEN;
+  skfx(h, 'hvC2', h.x, h.y, { ang: C.ang, x2: ex, y2: ey, w: COL_W }); sfx('boom', h.x, h.y); h.face = C.ang;
+  for (const u of G.units) {
+    if (u.dead || u.team === h.team || u.kind === 'turret' || u.kind === 'crystal' || u.away === true || segDist(u.x, u.y, h.x, h.y, ex, ey) > COL_W / 2 + u.r * 0.6) continue;
+    let m = (u.maxHp - u.hp) * COL_HP; if (u.kind !== 'hero' && m > COL_CAP) m = COL_CAP;
+    dmg(h, u, colDmg(h, C.lv) + m, 'magic', { skill: true });
+  }
+  G.cx = pc; sovOff(h);
 }
 /* Squallsong: the squall its bearer's basic attack lets loose at t and whoever else of theirs is nearest t */
 function squall(h, t) {
@@ -1437,7 +1601,7 @@ function snipeTick(h, dt) {
 function autoSkills(h) { let g = 0; while (h.sp > 0 && g++ < 40) { if (canLevel(h, 2)) levelSkill(h, 2); else { const i = h.sk[0] <= h.sk[1] ? 0 : 1; if (!levelSkill(h, i) && !levelSkill(h, 1 - i)) break; } } }
 /* set a hero's level outright. auto: spend the skill points at once (ultimate first, the other two evenly); otherwise they are handed back to place by hand */
 function pracLevel(h, lv, auto) {
-  if (h.form && h.def.forms.beast) beastOff(h, true);
+  if (h.form && h.def.forms.beast) beastOff(h, true); if (h.form && h.def.forms.sov) sovOff(h, true);
   h.level = clamp(lv | 0, 1, 15); h.xp = 0; h.sk = baseSk(h); h.sp = h.level; h.form = 0; h.cds = [0, 0, 0]; h.chg = [0, 0, 0]; h.chT = [0, 0, 0]; h.re = [null, null, null];
   if (auto) autoSkills(h);
   recalc(h); h.hp = h.maxHp; h.mp = h.maxMp;
@@ -1777,7 +1941,7 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 41, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 42, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did

@@ -1055,6 +1055,94 @@ const SKFX = {
     pillar3(x, z, 1.5, 6.5, 0.6, c, 0.7); ring3(x, z, 0.4, 3.4, 0.5, c, 0.9); ring3(x, z, 0.3, 2.2, 0.36, '#ffffff', 0.8, true); flash3(x, 1.4, z, 5.5, 0.3, '#ffffff'); scorch3(x, z, 1.5, 2.5);
     for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + Math.random() * 0.5, r = 0.5 + Math.random() * 1.6; later(i * 0.03, () => bolt3(x + Math.cos(a) * r * 0.3, 7, z + Math.sin(a) * r * 0.3, x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, i % 2 ? '#ffffff' : c, 0.09, 0.22, 0.14, 8)); }
     smoke(x, 0.3, z, 10, '#cfc8e0', 1.0, 0.8, 1.0); sparks(x, 1.0, z, 22, c, 5.5, 0.18, 0.6, 1.4, 4); FX.shake = Math.max(FX.shake, 0.3); },
+  /* ---- the Lantern-Heart (KIT_V 42). His colours: the skin's own gold (c), the embers of the lantern (look.ember) and the dark
+     violet of what is shut in it (look.core) ---- */
+  hvQ(e, x, z, c, h) {       // Solar Gyre: he goes in behind a turning fist, rings of amber winding round the line of it
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), tw = e.tw ? V.views.get(e.tw) : null;
+    hvGyre(e.id, x, z, a, c, 0.4, !!tw); vring3(x + ca * 0.3, 1.0, z + sa * 0.3, a, 0.3, 1.1, 0.26, c, 0.8); hvSmoke(x, 0.5, z, 5, c, 0.3, 1.2, 0.5, 0.5); smoke(x, 0.15, z, 4, '#d8cfb4', 0.4, 0.4, 0.4);
+    for (let i = 1; i <= 3; i++) later(i * 0.06, () => { const v = V.views.get(e.id); if (v && v.root.visible) vring3(v.root.position.x, 1.0, v.root.position.z, a, 0.25, 0.8 + i * 0.12, 0.26, i % 2 ? lite(c, 0.5) : c, 0.6); });
+    if (tw && tw.root.visible) { const ex = tw.root.position.x, ez = tw.root.position.z; ring3(ex, ez, 0.2, 0.9, 0.24, c, 0.7, true); hvSmoke(ex, 0.6, ez, 6, c, 0.3, 1.4, 0.6, 0.5); } },
+  hvQt(e, x, z, c, h) {       // Twin Gyre: the echo that stood near goes into the blow as a streak of gold smoke, and the ground breaks under the one struck
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, r = e.r * S3, v = V.views.get(e.id);
+    streak3(x0, z0, x, z, 0.7, 0.3, c, 0.9, 0.7); streak3(x0, z0, x, z, 0.3, 0.22, '#ffffff', 1.0, 0.7);
+    if (v) for (let i = 0; i < 3; i++) { const k = (i + 0.5) / 3; ghost3(v, c, 0.3 + i * 0.05, 0.45, lerp(x0, x, k), lerp(z0, z, k)); }
+    quakeFx(x, z, r, c, 0.9); decal3(hvSunTex(), x, z, r * 0.8, 0.9, c, 0.8, { spin: 1.5, r0: r * 0.3, fout: 0.5 }); sunburst3(x, z, r, 10, lite(c, 0.4), 0.4); pillar3(x, z, 0.7, 2.6, 0.35, c, 0.5);
+    hvSpark(x, z, e.id, c); if (hvStars(h)) starmap3(x, z, r * 0.9, 0.7, c, 3); },
+  hvQh(e, x, z, c, h) {       // and it lands
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), big = e.tw, p = GYRE_PUSH * S3 + 0.5;
+    flash3(x, 1.1, z, big ? 3.6 : 2.6, 0.2, '#ffffff'); flash3(x, 1.1, z, big ? 2.6 : 1.8, 0.28, c);
+    vring3(x, 1.1, z, a, 0.3, big ? 1.9 : 1.4, 0.26, c, 0.9); vring3(x + ca * 0.35, 1.1, z + sa * 0.35, a, 0.2, big ? 1.3 : 0.95, 0.32, '#ffffff', 0.7);
+    decal3(GX.tex.swirl, x, z, big ? 1.5 : 1.05, 0.42, c, 0.9, { spin: 10, r0: 0.3 });
+    streak3(x, z, x + ca * p, z + sa * p, 0.5, 0.26, lite(c, 0.5), 0.6, 0.5);
+    sparks(x, 1.1, z, big ? 18 : 11, c, 5, 0.16, 0.4, 1); sparks(x, 1.1, z, 6, hvL(h, 'ember', '#ff8a2a'), 3.4, 0.13, 0.5, 1.6);
+    if (hvStars(h)) twinkle(x, 1.2, z, 1.2, 5, '#ffffff');
+    hvShred(e.tid, c, e.t); if (big) hvMark(e.tid, hvSunTex(), c, GYRE_STUN + 0.2, 0.95, 2.4);
+    FX.shake = Math.max(FX.shake, big ? 0.22 : 0.13); },
+  hvD(e, x, z, c, h) {       // the Searing Star-Disc leaves his hand
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), hx = x + ca * 0.6, hz = z + sa * 0.6;
+    vring3(hx, 1.1, hz, a, 0.3, 1.3, 0.26, c, 0.9); vring3(x + ca, 1.1, z + sa, a, 0.2, 0.9, 0.32, '#ffffff', 0.7); flash3(hx, 1.1, hz, 2.2, 0.18, c); sparks(hx, 1.1, hz, 9, c, 4, 0.14, 0.35, 1); slash3(x, z, a, 0.9, 1.3, 0.2, c, 1.0, { op: 0.35 }); },
+  hvDv(e, x, z, c, h) {       // and bursts: a sun on the ground for a moment (the vortex after it is the zone's to draw: areaView, 'vortex')
+    const r = e.r * S3; flash3(x, 1.0, z, r * 2.2, 0.26, '#ffffff'); flash3(x, 1.0, z, r * 1.5, 0.34, c); ring3(x, z, r * 0.15, r * 1.02, 0.36, c, 0.9); ring3(x, z, r * 0.1, r * 0.8, 0.46, '#ffffff', 0.5, true);
+    decal3(hvSunTex(), x, z, r * 0.9, 0.7, c, 0.9, { spin: 4, r0: r * 0.2, fout: 0.5 }); sunburst3(x, z, r * 1.05, 12, lite(c, 0.4), 0.42); pillar3(x, z, r * 0.4, 3.0, 0.4, c, 0.5);
+    sparks(x, 0.8, z, 18, c, 5, 0.16, 0.5, 1.4); scorch3(x, z, r * 0.7, 2.6); FX.shake = Math.max(FX.shake, 0.16); },
+  hvE(e, x, z, c, h) {       // Aether Palm, the breath drawn: the air and the lantern's light come in to his hands, and a skin of light stands on him while he takes it
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), t = e.t, hx = x + ca * 0.35, hz = z + sa * 0.35;
+    ring3(x, z, 2.1, 0.5, t, c, 0.6, true, 0.08); ring3(x, z, 1.4, 0.4, t * 0.8, '#ffffff', 0.35, true, 0.1); conv3(hx, 1.05, hz, 1.7, 16, c, t, 0.14); later(t * 0.4, () => conv3(hx, 1.05, hz, 1.2, 8, lite(c, 0.5), t * 0.6, 0.12));
+    hvGuard(x, z, c, t);
+    if (e.still) { const sx = e.sx * S3, sz = e.sy * S3, v = V.views.get(e.id);       // Still Flame: the echo that stood idle is drawn back into him
+      streak3(sx, sz, x, z, 0.5, t, c, 0.9, 0.6); hvSmoke(sx, 0.6, sz, 6, c, 0.3, 1.0, 0.6, 0.5);
+      if (v) for (let i = 0; i < 3; i++) { const k = (i + 0.5) / 3; later(k * t * 0.7, () => ghost3(v, lite(c, 0.3), 0.26, 0.32, lerp(sx, x, k), lerp(sz, z, k))); }
+      later(t, () => { glint3(x, 1.5, z, 1.4, 0.3, '#ffffff'); ring3(x, z, 0.3, 1.2, 0.3, '#ffffff', 0.7, true); if (h && h === V.me) text3(x, 3.0, z, 'TEMPERED FOCUS', '#ffffff', false, 1.1); }); } },
+  hvE2(e, x, z, c, h) {       // the breath let go: a cone of gold from both palms, and the lantern's sight going out from him in a ring
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), r = e.r * S3, half = e.a, see = e.see * S3, hot = lite(c, 0.55);
+    hvCone(x, z, a, half, r, c, 0.5); flash3(x + ca * 0.5, 1.1, z + sa * 0.5, 2.6, 0.2, '#ffffff');
+    for (let i = 0; i < 4; i++) later(i * 0.035, () => { const d = r * (0.25 + i * 0.22); vring3(x + ca * d, 1.05, z + sa * d, a, 0.3, 0.55 + Math.tan(half) * d * 0.9, 0.3, i % 2 ? '#ffffff' : c, 0.75 - i * 0.1); });
+    for (let i = 0; i < 9; i++) { const q = a + (i / 8 - 0.5) * 2 * half * 0.92, d = r * (0.85 + Math.random() * 0.15); streak3(x + Math.cos(q) * 0.5, z + Math.sin(q) * 0.5, x + Math.cos(q) * d, z + Math.sin(q) * d, 0.28, 0.3 + Math.random() * 0.12, i % 3 ? c : hot, 0.5 + Math.random() * 0.9, 0.7); }
+    for (let i = 0; i < 16; i++) { const q = a + (Math.random() - 0.5) * 2 * half, sp = 6 + Math.random() * 7; FX.add.emit(x + ca * 0.5, 0.7 + Math.random() * 0.8, z + sa * 0.5, Math.cos(q) * sp, 0.6 + Math.random() * 1.5, Math.sin(q) * sp, 0.3 + Math.random() * 0.2, 0.18, 0.03, i % 3 ? c : '#ffffff', 0.9, 0, 1.6); }
+    smoke(x + ca * r * 0.55, 0.15, z + sa * r * 0.55, 6, '#d8cfb4', 0.5, 0.5, r * 0.3);
+    ring3(x, z, 0.6, see, 0.7, c, 0.55, true, 0.09); ring3(x, z, 0.4, see * 0.985, 0.8, '#ffffff', 0.25, true, 0.1); later(0.12, () => ring3(x, z, 0.4, see * 0.6, 0.6, c, 0.3, true, 0.09));       // (Lantern Sight)
+    if (hvStars(h)) starmap3(x + ca * r * 0.5, z + sa * r * 0.5, r * 0.5, 0.5, c, 3);
+    FX.shake = Math.max(FX.shake, 0.16); },
+  hvEs(e, x, z, c, h) {       // somebody who was hidden, found by the lantern: the eye is on him for as long as he is shown
+    hvMark(e.tid, hvEyeTex(), c, e.dur, 0.8, 0); ring3(x, z, 1.3, 0.4, 0.4, c, 0.9, true, 0.1); glint3(x, 2.4, z, 1.1, 0.35, '#ffffff'); if (V.me && e.tid === V.me.id) text3(x, 3.1, z, 'REVEALED', c, false, 1.0); },
+  hvW(e, x, z, c, h) {       // Incense Echoes: he goes through the lantern's smoke, and it is left standing in the air behind him
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), d = e.d * S3;
+    ring3(x, z, 0.3, 1.5, 0.3, c, 0.7, true); vring3(x + ca * 0.4, 1.0, z + sa * 0.4, a, 0.3, 1.2, 0.26, c, 0.7); streak3(x, z, x + ca * d * 0.5, z + sa * d * 0.5, 0.7, 0.34, c, 0.5, 0.4);
+    for (let i = 0; i < 7; i++) later(i * 0.05, () => { const v = V.views.get(e.id); if (!v || !v.root.visible) return; hvSmoke(v.root.position.x, 0.4, v.root.position.z, 4, c, 0.35, 1.0, 0.7, 0.9); if (i % 2) ghost3(v, c, 0.34, 0.4); }); },
+  hvW2(e, x, z, c, h) {       // Spark Vault: a foot on the echo, which bursts under it, and he is over; where he will come down is marked
+    const ex = e.ex * S3, ez = e.ey * S3, tx = e.x1 * S3, tz = e.y1 * S3, R = VAULT_R * S3;
+    streak3(x, z, ex, ez, 0.4, 0.2, c, 0.9, 0.6);
+    later(0.04, () => { flash3(ex, 1.2, ez, 2.2, 0.2, '#ffffff'); ring3(ex, ez, 0.2, 1.5, 0.3, c, 0.9); ring3(ex, ez, 0.2, 1.0, 0.36, '#ffffff', 0.6, true, 1.1); sparks(ex, 1.2, ez, 14, c, 4.5, 0.15, 0.45, 0.6); hvSmoke(ex, 0.5, ez, 8, c, 0.4, 1.4, 0.7, 0.6); });
+    decal3(hvSunTex(), tx, tz, R * 0.9, e.t + 0.05, c, 0.55, { spin: 2, r0: R * 0.5, fin: 0.3, fout: 0.2 }); ring3(tx, tz, R, R * 0.3, e.t, c, 0.6, true, 0.08);
+    const v = V.views.get(e.id); if (v) for (let i = 1; i <= 3; i++) later(i * e.t / 4, () => ghost3(v, c, 0.3, 0.35)); },
+  hvW2l(e, x, z, c, h) {       // and down: the ground cracks in a ring of gold
+    const r = e.r * S3; quakeFx(x, z, r, c, 0.9); sunburst3(x, z, r * 1.05, 10, lite(c, 0.4), 0.4); flash3(x, 0.6, z, r * 1.6, 0.2, '#ffffff'); sparks(x, 0.4, z, 12, hvL(h, 'ember', '#ff8a2a'), 4, 0.14, 0.6, 2); if (hvStars(h)) starmap3(x, z, r * 0.9, 0.7, c, 3); },
+  hvR(e, x, z, c, h) {       // Unchained Sovereign: the lantern opens, and what was shut in it stands up round him as fire
+    const core = hvL(h, 'core', '#a070ff'), em = hvL(h, 'ember', '#ff8a2a');
+    flash3(x, 1.2, z, 5.5, 0.32, '#ffffff'); flash3(x, 1.2, z, 3.8, 0.42, c); pillar3(x, z, 1.3, 6.5, 0.7, c, 0.7); pillar3(x, z, 0.6, 7.5, 0.5, '#ffffff', 0.5);
+    ring3(x, z, 0.4, 3.6, 0.5, c, 0.9); ring3(x, z, 0.3, 2.4, 0.4, '#ffffff', 0.7, true); ring3(x, z, 0.3, 2.9, 0.62, core, 0.5, true);
+    decal3(hvSunTex(), x, z, 2.2, 1.2, c, 0.85, { spin: 2.4, r0: 0.5, fout: 0.5 }); sunburst3(x, z, 3.2, 14, lite(c, 0.4), 0.5, 0.26);
+    vnFire(x, 0.2, z, 14, c, 0.9, 3.4, 0.9, 0.6); later(0.12, () => vnFire(x, 0.8, z, 8, em, 0.6, 3.8, 0.7, 0.6));
+    sparks(x, 1.0, z, 26, c, 5.5, 0.18, 0.7, 1.6, 3); sparks(x, 1.4, z, 10, core, 4, 0.14, 0.6, 1.8); scorch3(x, z, 1.5, 2.6); FX.shake = Math.max(FX.shake, 0.3);
+    if (hvStars(h)) starmap3(x, z, 2.6, 1.2, c, 3); },
+  hvC(e, x, z, c, h) {       // Sovereign Collapse, the flame drawn in: all he wears goes to one core between his hands, dark violet in gold, and the line it will take shows on the ground
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), t = e.t, len = e.len * S3, w = e.w * S3, core = hvL(h, 'core', '#a070ff'), hx = x + ca * 0.55, hz = z + sa * 0.55;
+    const m = flat(FG.plane, core, 0.1, x + ca * len / 2, 0.07, z + sa * len / 2, { map: GX.tex.band }); m.rotation.y = -a; m.scale.set(len, 1, w); fxAdd(m, t, k => { m.material.opacity = 0.1 + 0.35 * k; m.scale.z = w * (1.15 - 0.5 * k); });
+    for (const s of [-1, 1]) { const q = flat(FG.plane, c, 0.25, x + ca * len / 2 - sa * s * w / 2, 0.075, z + sa * len / 2 + ca * s * w / 2); q.rotation.y = -a; q.scale.set(len, 1, 0.04); fxAdd(q, t, k => { q.material.opacity = 0.25 + 0.5 * k; }); }
+    const g = new THREE.Group(), o1 = new THREE.Mesh(FG.sphere, fxMat(core, 0.9, { blending: THREE.NormalBlending })), o2 = new THREE.Mesh(FG.sphere, fxMat(c, 0.45)), gl = shared(halo(c, 1, 0.9)); g.add(o2); g.add(o1); g.add(gl); g.position.set(hx, 1.15, hz); g.renderOrder = 5;
+    fxAdd(g, t, k => { const q = 0.08 + 0.3 * k + Math.sin(k * 60) * 0.012; o1.scale.setScalar(q * 0.62); o2.scale.setScalar(q); gl.scale.setScalar(1 + 3.4 * k); });
+    ring3(x, z, 3.2, 0.5, t, c, 0.7, true, 0.08); ring3(x, z, 2.2, 0.4, t * 0.75, core, 0.6, true, 0.1);
+    for (let i = 0; i < 8; i++) later(i * t / 8, () => { conv3(hx, 1.15, hz, 2.2 - i * 0.12, 5, i % 2 ? core : c, t / 4, 0.16); if (i % 2) bolt3(hx + (Math.random() - .5) * 2.4, 0.3 + Math.random() * 2.2, hz + (Math.random() - .5) * 2.4, hx, 1.15, hz, i % 4 === 1 ? core : lite(c, 0.4), 0.04, 0.14, 0.2, 5); });
+    FX.shake = Math.max(FX.shake, 0.08); },
+  hvC2(e, x, z, c, h) {       // and let go: a beam of gold with the violet at its heart, as wide as a gate, the ground burnt under it all the way, and it bursts where it ends
+    const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), x2 = e.x2 * S3, z2 = e.y2 * S3, w = e.w * S3, core = hvL(h, 'core', '#a070ff'), hot = lite(c, 0.6), sx = x + ca * 0.6, sz = z + sa * 0.6;
+    hvBeam(sx, sz, x2, z2, w, c, core, 0.7);
+    flash3(sx, 1.1, sz, w * 3.2, 0.4, '#ffffff'); flash3(sx, 1.1, sz, w * 2.2, 0.5, c); ring3(x, z, 0.5, 3.4, 0.5, c, 0.9); ring3(x, z, 0.4, 2.2, 0.4, core, 0.7, true);
+    for (let i = 0; i < 9; i++) { const q = (i + 0.5) / 9; later(i * 0.03, () => { const px = lerp(sx, x2, q), pz = lerp(sz, z2, q); vring3(px, 1.1, pz, a, w * 0.35, w * (0.75 + (i % 3) * 0.12), 0.42, i % 3 === 1 ? core : c, 0.75); vnFire(px, 0.2, pz, 3, c, w * 0.35, 2.6, 0.7, 0.5); sparks(px, 1.0, pz, 3, i % 2 ? core : hot, 3.4, 0.15, 0.5, 1.4); }); }
+    let px = sx, pz = sz; for (let i = 1; i <= 5; i++) { const q = i / 5, nx = lerp(sx, x2, q), nz = lerp(sz, z2, q); bolt3(px, 0.5 + Math.random() * 1.3, pz, nx, 0.5 + Math.random() * 1.3, nz, core, 0.06, 0.4, 0.22, 6); px = nx; pz = nz; }
+    charLine(sx, sz, x2, z2, w * 1.15, 3, 0.55);
+    later(0.1, () => { fireBurst(x2, z2, w * 0.85, c, h, 1.2); ring3(x2, z2, 0.3, w * 1.4, 0.5, core, 0.8, true); flash3(x2, 1.2, z2, w * 2.4, 0.3, core); });
+    FX.shake = Math.max(FX.shake, 0.42); },
   /* the Starherd's own: */
   halvar0S(e, x, z, c) { ring3(x, z, 0.3, 2.0, 0.34, c, 0.8, true); starmap3(x, z, 1.5, 0.6, c, 5); flash3(x, 1.0, z, 2.0, 0.18, c); glint3(x, 1.3, z, 1.8, 0.3, '#ffffff'); twinkle(x, 1.1, z, 1.4, 6, c); dustS(x, 1.0, z, 10, c, 2.4, 0.5); },       // Echoes: three of him out of one patch of sky
   halvar1S(e, x, z, c) { const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), d = FIST_D * S3; vring3(x + ca * 0.4, 1.0, z + sa * 0.4, a, 0.25, 0.9, 0.22, c, 0.8); streak3(x, z, x + ca * d, z + sa * d, 0.5, 0.24, c, 0.9, 0.6); for (let i = 1; i <= 3; i++) later(i * 0.035, () => glint3(x + ca * d * i / 3.4, 1.0 + (i % 2) * 0.3, z + sa * d * i / 3.4, 0.8, 0.26, i % 2 ? '#ffffff' : c)); },       // Stormknuckle: a falling star, level
@@ -1262,6 +1350,71 @@ function tpFx(e, there) {
     if (Math.random() < FX.dt * 16) { const a = Math.random() * TAU; FX.add.emit(g.position.x + Math.cos(a) * s * 0.8, 0.05, g.position.z + Math.sin(a) * s * 0.8, 0, 2.6, 0, 0.7, 0.13, 0.03, c, 0.9, 0, 0); }
   });
 }
+/* ---------------- Halvar, the Lantern-Heart: his lantern's fire and its smoke ---------------- */
+function hvL(h, k, d) { const L = h && h.look; return (L && L[k]) || d; }
+function hvStars(h) { return !!(h && h.look && h.look.stars); }
+function hvSmoke(x, y, z, n, c, spread, up, size, life) {       // the lantern's smoke: thin and golden, going up and widening as it goes
+  const pale = lite(c, 0.45);
+  for (let i = 0; i < n; i++) { const q = Math.random() * TAU, d = Math.random() * spread; FX.add.emit(x + Math.cos(q) * d, y + Math.random() * 0.4, z + Math.sin(q) * d, Math.cos(q) * 0.35, up * (0.5 + Math.random() * 0.8), Math.sin(q) * 0.35, life * (0.7 + Math.random() * 0.6), size * (0.5 + Math.random() * 0.4), size * 1.7, i % 3 ? c : pale, 0.22, -0.25, 1.1); }
+}
+function hvSunTex() {       // a small sun: a disc in a ring, twelve rays, every other one short
+  return GX.tex.hvsun || (GX.tex.hvsun = canvasTex(128, 128, g => { g.translate(64, 64); g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, 16, 0, TAU); g.fill(); g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 26, 0, TAU); g.stroke();
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r1 = i % 2 ? 46 : 58; g.lineWidth = i % 2 ? 5 : 8; g.beginPath(); g.moveTo(Math.cos(a) * 35, Math.sin(a) * 35); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.stroke(); } }));
+}
+function hvEyeTex() {       // an open eye with three lashes: what hangs over somebody the lantern has found
+  return GX.tex.hveye || (GX.tex.hveye = canvasTex(128, 128, g => { g.translate(64, 68); g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 7; g.lineCap = g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(-54, 0); g.quadraticCurveTo(0, -46, 54, 0); g.quadraticCurveTo(0, 46, -54, 0); g.closePath(); g.stroke(); g.beginPath(); g.arc(0, 0, 13, 0, TAU); g.fill(); g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 21, 0, TAU); g.stroke();
+    g.lineWidth = 5; for (const s of [-1, 0, 1]) { g.beginPath(); g.moveTo(s * 24, -33 + Math.abs(s) * 7); g.lineTo(s * 33, -50 + Math.abs(s) * 9); g.stroke(); } }));
+}
+function hvMark(tid, tex, c, dur, size, spin) {       // a sign over somebody's head for a while, going where he goes: the sun of a Twin Gyre over the one it stunned, the eye over one found
+  const g = new THREE.Group(), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: lin(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })), gl = shared(halo(c, size * 1.8, 0.5));
+  g.add(gl); g.add(s); s.renderOrder = 5; g.visible = false;
+  fxAdd(g, dur, k => { const v = V.views.get(tid), u = v && v.u, on = !!(u && !u.dead && v.root.visible); g.visible = on; if (!on) return;
+    const q = size * (k < 0.1 ? 2 - k / 0.1 : 1 + Math.sin(V.t * 6) * 0.05); s.scale.set(q, q, 1); s.material.rotation = spin * k * dur; s.material.opacity = Math.min(1, (1 - k) / 0.15);
+    g.position.set(v.root.position.x, v.root.position.y + (v.top || 1.7) + 0.7, v.root.position.z); });
+}
+function hvShred(tid, c, dur) {       // armour broken by the Gyre: a ring in pieces round the feet of the one struck, for as long as it stays broken
+  const g = new THREE.Group(), geo = FG.hvBit || (FG.hvBit = new THREE.RingGeometry(0.86, 1, 8, 1, 0, 0.8).rotateX(-HP2)), mat = fxMat(c, 0.6);
+  for (let i = 0; i < 5; i++) { const m = shared(new THREE.Mesh(geo, mat)); m.rotation.y = i / 5 * TAU; g.add(m); } g.renderOrder = 3; g.visible = false;
+  const e = fxAdd(g, dur, k => { const v = V.views.get(tid), u = v && v.u, on = !!(u && !u.dead && v.root.visible && u.shredT > G.t); g.visible = on; if (!on) return;
+    const rr = (u.r * S3 + 0.3) * (k < 0.05 ? 1.6 - k / 0.05 * 0.6 : 1); g.position.set(v.root.position.x, 0.07, v.root.position.z); g.scale.set(rr, 1, rr); g.rotation.y = -V.t * 0.8; mat.opacity = 0.6 * Math.min(1, (1 - k) / 0.12); });
+  e.mat = mat;
+}
+function hvGyre(id, x, z, ang, c, dur, big) {       // the gyre round his fist as he goes in: arcs of amber turning about the line of the blow, wider the further behind it
+  const g = new THREE.Group(), geo = FG.hvArc || (FG.hvArc = new THREE.RingGeometry(0.8, 1, 22, 1, 0, 4.3)), ca = Math.cos(ang), sa = Math.sin(ang);
+  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(geo, fxMat(i % 2 ? '#ffffff' : c, 0.8)), q = (0.36 + i * 0.22) * (big ? 1.25 : 1); m.position.z = -i * 0.36; m.scale.set(q, q, 1); m.rotation.z = i * 1.7; g.add(m); }
+  g.rotation.y = HP2 - ang; g.renderOrder = 4; g.position.set(x + ca * 0.6, 1.05, z + sa * 0.6);
+  fxAdd(g, dur, k => { const v = V.views.get(id); if (v) g.position.set(v.root.position.x + ca * 0.6, 1.05, v.root.position.z + sa * 0.6);
+    g.children.forEach((m, i) => { m.rotation.z += FX.dt * (i % 2 ? -1 : 1) * (22 - i * 3); m.material.opacity = (i % 2 ? 0.7 : 0.85) * (1 - k) * Math.min(1, k * 8 + 0.3); }); });
+}
+function hvSpark(x, z, hid, c) {       // a Returning Spark: what is left of an echo goes back into the lantern, in an arc
+  const v0 = V.views.get(hid); if (!v0 || !v0.root.visible) return;
+  const g = new THREE.Group(), bend = (Math.random() - 0.5) * 0.5; g.add(shared(halo(c, 0.7, 0.9))); g.add(shared(halo('#ffffff', 0.3, 0.9))); g.position.set(x, 1.0, z);
+  let lx = x, ly = 1.0, lz = z;
+  fxAdd(g, 0.42, k => { const v = V.views.get(hid), tx = v ? v.root.position.x : x, tz = v ? v.root.position.z : z, q = k * k * (3 - 2 * k), b = bend * Math.sin(k * Math.PI);
+    const nx = lerp(x, tx, q) - (tz - z) * b, nz = lerp(z, tz, q) + (tx - x) * b, ny = 1.0 + Math.sin(k * Math.PI) * 0.9 + 0.15 * k;
+    g.position.set(nx, ny, nz); g.scale.setScalar(1 - 0.4 * k); if (k > 0) FX.add.emit(lx, ly, lz, 0, 0.2, 0, 0.3, 0.16, 0.02, c, 0.8, 0, 0); lx = nx; ly = ny; lz = nz; });
+  later(0.42, () => { const v = V.views.get(hid); if (v && v.root.visible) { flash3(v.root.position.x, 1.15, v.root.position.z, 1.0, 0.16, c); sparks(v.root.position.x, 1.15, v.root.position.z, 4, c, 1.8, 0.1, 0.3, 1.2); } });
+}
+function hvGuard(x, z, c, dur) {       // the skin of light on him while he draws breath for the Palm
+  const m = new THREE.Mesh(FG.sphere, fxMat(c, 0.2)); m.position.set(x, 1.0, z); m.renderOrder = 4;
+  fxAdd(m, dur + 0.1, k => { const q = 1.25 - 0.3 * easeOut(k); m.scale.set(0.8 * q, 1.2 * q, 0.8 * q); m.material.opacity = 0.22 * Math.sin(Math.min(1, k * 1.15) * Math.PI); });
+}
+function hvCone(x, z, ang, half, r, c, dur) {       // the Palm let go: a fan of light going out from him, on the ground and at the height of his hands
+  const g = new THREE.Group(), mk = (ri, hex, op, y) => { const m = new THREE.Mesh(new THREE.RingGeometry(ri, 1, 22, 1, -ang - half, half * 2).rotateX(-HP2), fxMat(hex, op)); m.userData.ownGeo = 1; m.userData.op = op; m.position.y = y; g.add(m); return m; };
+  mk(0.1, c, 0.42, 0.09); mk(0.5, c, 0.3, 0.1); mk(0.92, '#ffffff', 0.9, 0.11); mk(0.25, c, 0.22, 1.0); mk(0.9, lite(c, 0.5), 0.5, 1.0);
+  g.position.set(x, 0, z); g.renderOrder = 4;
+  fxAdd(g, dur, k => { const q = r * (0.25 + 0.75 * easeOut(Math.min(1, k / 0.4))); g.scale.set(q, 1, q); const f = 1 - k * k * k; for (const m of g.children) m.material.opacity = m.userData.op * f; });
+}
+function hvBeam(x0, z0, x1, z1, w, c, core, dur) {       // the Collapse: gold light outside, the violet inside it, white at the very heart, and its glow on the ground under it; it comes to its full width at once and thins away
+  const len = Math.hypot(x1 - x0, z1 - z0), g = new THREE.Group(), P = [[fxMat(c, 0.32), 0.5, 0.32], [fxMat(lite(c, 0.45), 0.5), 0.34, 0.5], [fxMat(core, 0.88, { blending: THREE.NormalBlending }), 0.2, 0.88], [fxMat('#ffffff', 0.95), 0.08, 0.95]];
+  for (const p of P) { const m = new THREE.Mesh(FG.beam, p[0]); m.position.z = len / 2; g.add(m); p[0] = m; }
+  const cap = new THREE.Mesh(FG.sphere, fxMat(lite(c, 0.6), 0.9)), cap2 = new THREE.Mesh(FG.sphere, fxMat(c, 0.4)); g.add(cap); g.add(cap2);       // (where it leaves his hands: a ball of the same light, so that the beam has no open end)
+  g.position.set(x0, 1.1, z0); g.lookAt(x1, 1.1, z1); g.renderOrder = 4;
+  const fl = flat(FG.plane, c, 0.55, (x0 + x1) / 2, 0.08, (z0 + z1) / 2, { map: GX.tex.band }); fl.rotation.y = -Math.atan2(z1 - z0, x1 - x0); fxAdd(fl, dur, k => { const f = k < 0.1 ? k / 0.1 : 1 - Math.pow((k - 0.1) / 0.9, 2); fl.scale.set(len, 1, w * 1.7 * (0.6 + 0.4 * f)); fl.material.opacity = 0.55 * f; });
+  fxAdd(g, dur, k => { const f = k < 0.1 ? k / 0.1 : 1 - Math.pow((k - 0.1) / 0.9, 2), q = Math.max(0.001, f * (0.93 + 0.07 * Math.sin(k * dur * 80))), a = Math.min(1, f * 1.6);
+    for (const p of P) { p[0].scale.set(w * p[1] * q, w * p[1] * q, len); p[0].material.opacity = p[2] * a; } cap.scale.setScalar(w * 0.36 * q); cap.material.opacity = 0.9 * a; cap2.scale.setScalar(w * 0.56 * q); cap2.material.opacity = 0.4 * a; });
+}
 function heroById(id) { for (const h of G.heroes) if (h.id === id) return h; return null; }
 /* Where Odile went into the glass, marked for as long as she is in it: a ring on the ground that anyone may see; and, for her own
    side only, a pane of light standing on it for as long as she means to step out by it (gw.back: the skill pressed again). */
@@ -1324,6 +1477,20 @@ function ingestFx() {
         if (v) ghost3(v, '#ffffff', 0.3, 0.6, 2 * x - ax, 2 * z - az, false, true); cut3(x, 1.1, z, 2.6, rot, '#ffffff', 0.2, 0.22); cut3(x, 1.1, z, 3.0, rot, hc, 0.26, 0.36); flash3(x, 1.0, z, 1.5, 0.14, hc); shards3(x, 1.0, z, 4, hc, 3, 0.35); glint3(2 * x - ax, 1.3, 2 * z - az, 1.2, 0.24, '#ffffff'); break; }
       case 'quickMore': { const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 2) : '#ffd0e4'; ring3(x, z, 0.4, 2.0, 0.35, hc, 0.8); flash3(x, 1.2, z, 2.2, 0.2, '#ffffff'); if (h && h === V.me) text3(x, 3.0, z, '+' + e.v + 's', hc, false, 1.0); break; }
       case 'cleave': { const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 2) : '#b9a8ff'; slash3(x, z, e.ang, BEAST_ARC, (BEAST_RANGE + 110) * S3, 0.18, hc, 0.9, { op: 0.4 }); break; }
+      /* Halvar's Lantern Echoes, and what else his passive and his form say: */
+      case 'lan': { const x0 = e.x0 * S3, z0 = e.y0 * S3; streak3(x0, z0, x, z, 0.4, 0.3, c, 0.9, 0.45); ring3(x, z, 0.2, 0.9, 0.3, c, 0.7, true); flash3(x, 1.0, z, 1.4, 0.2, c); hvSmoke(x, 0.3, z, 8, c, 0.35, 1.5, 0.7, 0.7); rise3(x, z, 0.4, 5, lite(c, 0.4), 1.6, 0.6, 0.11); break; }       // one stands up out of the smoke
+      case 'lanHit': flash3(x, 1.0, z, 1.3, 0.14, '#ffffff'); sparks(x, 1.0, z, 6, c, 3.4, 0.13, 0.3, 1); hvSmoke(x, 0.9, z, 4, c, 0.3, 1.0, 0.5, 0.4); ring3(x, z, 0.3, 0.8, 0.22, c, 0.6, true, 0.9); break;       // a blow on one
+      case 'lanEnd': { const w = e.why; hvSmoke(x, 0.5, z, w === 'broken' ? 12 : 8, c, 0.4, 1.6, 0.8, 0.8); ring3(x, z, 0.9, 0.2, 0.3, c, 0.6, true);       // one goes out: broken, or spent; and its spark goes back to him (not from a Twin Gyre: that one comes from where the blow fell)
+        if (w === 'broken') { flash3(x, 1.0, z, 1.8, 0.18, '#ffffff'); shards3(x, 1.1, z, 6, c, 3.2, 0.5); sparks(x, 1.0, z, 12, c, 3.6, 0.14, 0.45, 1); }
+        else if (w === 'gone') smoke(x, 0.6, z, 5, '#b9b0a0', 0.6, 0.6, 0.4);
+        else sparks(x, 1.0, z, 5, c, 2, 0.11, 0.4, 1.4);
+        if (w === 'time' || w === 'broken' || w === 'vault') hvSpark(x, z, e.hid, c); break; }
+      case 'sparks': { const h = heroById(e.id); if (!h || !seen(h)) break; const hc = skinColor(h.key, h.skin, 0), now = performance.now();       // a Returning Spark has come home: Kindled Momentum, so many deep
+        ring3(x, z, 0.3, 1.1, 0.3, hc, 0.6, true); rise3(x, z, 0.5, 3 + e.n * 2, hc, 2.2, 0.5, 0.12);
+        if (h === V.me && now - (FX.kinT || 0) > 500) { FX.kinT = now; text3(x, 2.8, z, 'KINDLED ×' + e.n, hc, false, 0.9); } break; }
+      case 'temper': flash3(x, 1.1, z, 1.5, 0.14, '#ffffff'); glint3(x, 1.2, z, 1.3, 0.24, '#ffffff'); sparks(x, 1.1, z, 6, '#ffffff', 3.2, 0.12, 0.3, 1); ring3(x, z, 0.2, 0.8, 0.2, '#ffffff', 0.6, true, 1.0); break;       // a blow with Tempered Focus in it: white fire
+      case 'sovClaw': { const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 2) : '#ffcf5a', a = e.ang, rr = ((h ? h.range : SOV_RANGE) + 90) * S3; slash3(x, z, a, SOV_ARC, rr, 0.18, hc, 0.9, { op: 0.4 }); claws3(x + Math.cos(a) * rr * 0.62, 1.1, z + Math.sin(a) * rr * 0.62, a, 1.5, hc, 0.2); break; }       // the Sovereign's blow: claws of flame through the arc in front of him
+      case 'sovOff': { const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 2) : '#ffcf5a'; ring3(x, z, 2.2, 0.4, 0.4, hc, 0.7, true); hvSmoke(x, 0.8, z, 14, hc, 0.6, 1.8, 0.9, 0.9); sparks(x, 1.3, z, 14, hc, 2.4, 0.13, 0.8, 1.8); flash3(x, 1.2, z, 2.4, 0.22, '#ffffff'); break; }       // the flame goes out, and the lantern shuts
       case 'squall': { const sc = ITEMS.squallsong.c; ring3(x, z, 0.2, 1.3, 0.28, sc, 0.8, true);       // Squallsong: the squall leaps from its target to whoever else it takes in
         for (const id of e.ids) { const q = V.views.get(id), u = q && q.u; if (!u) continue; const ux = u.x * S3, uz = u.y * S3; if (Math.hypot(ux - x, uz - z) > 0.05) bolt3(x, 1.1, z, ux, 1.0, uz, sc, 0.05, 0.2, 0.18, 5); flash3(ux, 1.0, uz, e.crit ? 1.9 : 1.2, 0.16, sc); sparks(ux, 1.0, uz, 5, '#e8fff8', 3, 0.12, 0.3, 1); } break; }
       case 'laststand': { const lc = ITEMS.dawnshard.c, h = heroById(e.id); ring3(x, z, 0.4, 1.8, 0.4, lc, 0.9); pillar3(x, z, 0.9, 2.6, 0.5, lc, 0.5); flash3(x, 1.1, z, 2.6, 0.24, '#ffd0dc'); if (h && h === V.me) text3(x, 3.0, z, 'LAST STAND', '#ffc2d0', false, 1.1); break; }
@@ -1390,6 +1557,7 @@ function projView(p) {
     case 'comet': add(FG.oct, '#ffffff', 0.34, 0.1, 0.1); add(FG.oct, c, 0.5, 0.16, 0.16).material = fxMat(c, 0.7); g.add(halo(c, 1.5, 0.9)); g.add(halo('#ffffff', 0.7, 0.9)); tail(2.6, 0.42, c, 0.8); tail(1.7, 0.24, STAR2, 0.7); tail(1.0, 0.1, '#ffffff', 0.95); v.ts = 0.17; v.dust = 1; break;       // a comet
     case 'spirit': add(FG.oct, '#ffffff', 0.62, 0.05, 0.05); add(FG.oct, c, 0.85, 0.035, 0.16).material = fxMat(c, 0.75); add(FG.oct, c, 0.3, 0.16, 0.03).position.x = -0.25; g.add(halo(c, 1.3, 0.8)); tail(2.2, 0.3, c, 0.8); tail(1.2, 0.12, '#ffffff', 0.9); v.ts = 0.14; v.rings = 0.09; v.grow = 1; break;       // a spirit arrow: it swells the further it flies
     case 'ring': v.spinY = chakram(c, 0.2); g.add(v.spinY); g.add(halo(c, 1.0, 0.7)); tail(1.2, 0.26, c, 0.7); v.ts = 0.1; break;       // a ring blade, spinning flat
+    case 'stardisc': { const q = chakram(c, 0.42), d = new THREE.Mesh(FG.plane, fxMat(c, 0.9, { map: hvSunTex() })), d2 = new THREE.Mesh(FG.plane, fxMat('#ffffff', 0.8, { map: GX.tex.star })); d.scale.set(1.7, 1, 1.7); d2.scale.set(0.9, 1, 0.9); d2.position.y = 0.01; q.add(d); q.add(d2); const tilt = new THREE.Group(); tilt.rotation.set(0.18, 0, 0.22); tilt.add(q); g.add(tilt); v.spinY = q; g.add(halo(c, 2.4, 0.8)); g.add(halo('#ffffff', 0.9, 0.9)); tail(2.4, 0.5, c, 0.7); tail(1.3, 0.2, '#ffffff', 0.85); v.ts = 0.16; v.rings = 0.08; break; }       // Halvar's Searing Star-Disc: a sun with a toothed rim, spinning flat
     case 'eclipse': {       // a small black sun that spins as it flies
       const cor = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.corona, color: lin(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })), moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.moon, color: 0x000000, depthWrite: false, transparent: true, toneMapped: false }));
       cor.scale.set(1.5, 1.5, 1); moon.scale.set(0.75, 0.75, 1); cor.renderOrder = 5; moon.renderOrder = 6; cor.userData.own = moon.userData.own = 1; g.add(cor); g.add(moon); v.cor = cor;
@@ -1691,6 +1859,9 @@ function areaView(a) {
     else if (a.look === 'comb') { deco(GX.tex.comb, c, 1.0); v.fill.material.opacity = 0.06; hiveBees(v, a, g, r * 0.8, 3, 0.3, false); }       // (three bees about their business over it)
     else if (a.look === 'bronze') { deco(GX.tex.rings, c, 1.0); v.fill.material.opacity = 0.05; v.dome = new THREE.Mesh(FG.dome, fxMat(c, 0.1, { map: GX.tex.hex })); v.dome.scale.set(r, r * 0.42, r); v.dome.renderOrder = 4; g.add(v.dome); }       // the shield a side shares: a low dome over the ground it covers
     else if (a.look === 'hive') { deco(GX.tex.comb, lite(c, 0.25), 1.0); v.fill.material.opacity = 0.04; hiveBees(v, a, g, r, V.q < 1 ? 9 : 14, 0.36, !!a.q); }       // the hive in the air about her: bees on their rounds at every distance out to its reach, and (the Queen's Flight) the queen over her head
+    else if (a.look === 'vortex') { deco(GX.tex.swirl, lite(c, 0.25), 1.1); v.fill.material.opacity = 0.06; v.rings = [];       // what a Searing Star-Disc bursts into: arcs of sunfire going round and in, lower and tighter toward the middle, and a small sun turning at the heart of it
+      for (let i = 0; i < 5; i++) { const q = new THREE.Mesh(new THREE.RingGeometry(i % 2 ? 0.93 : 0.84, 1, 26, 1, i * 1.26, 2.2).rotateX(-HP2), fxMat(i % 2 ? '#ffffff' : c, 0.5)); q.userData.ownGeo = 1; const k = r * (1 - i * 0.16); q.scale.set(k, 1, k); q.position.y = 0.2 + i * 0.22; g.add(q); v.rings.push(q); }
+      v.sun = new THREE.Mesh(FG.plane, fxMat(c, 0.8, { map: hvSunTex() })); v.sun.scale.set(r * 0.9, 1, r * 0.9); v.sun.position.y = 1.0; g.add(v.sun); v.sunG = shared(halo(c, r * 1.6, 0.7)); v.sunG.position.y = 1.0; g.add(v.sunG); }
     else if (a.look === 'cyclone') { deco(GX.tex.swirl, lite(c, 0.3), 1.15); v.rings = []; for (let i = 0; i < 7; i++) { const q = new THREE.Mesh(new THREE.RingGeometry(0.87, 1, 24, 1, 0, 3.4).rotateX(-HP2), fxMat(i % 2 ? '#ffffff' : lite(c, 0.2), 0.3)); q.userData.ownGeo = 1; const k = r * (0.22 + i * 0.115); q.scale.set(k, 1, k); q.position.y = 0.15 + i * 0.4; g.add(q); v.rings.push(q); } }
     else if (a.look === 'spin') { v.fill.visible = false; v.rim.visible = false; deco(GX.tex.swirl, c, 1.05); v.rings = []; for (let i = 0; i < 4; i++) { const q = new THREE.Mesh(new THREE.RingGeometry(i % 2 ? 0.94 : 0.76, 1, 24, 1, (i >> 1) * Math.PI, 1.7).rotateX(-HP2), fxMat(i % 2 ? '#ffffff' : c, 0.5)); q.userData.ownGeo = 1; const k = r * (i < 2 ? 1 : 0.82); q.scale.set(k, 1, k); q.position.y = i < 2 ? 0.85 : 1.3; g.add(q); v.rings.push(q); } }
     else if (a.look === 'gale') { v.fill.visible = false; deco(GX.tex.swirl, c, 1.02); v.rings = []; for (let i = 0; i < 6; i++) { const q = new THREE.Mesh(new THREE.RingGeometry(i % 2 ? 0.955 : 0.9, 1, 28, 1, i * 1.05, 1.5).rotateX(-HP2), fxMat(i % 2 ? '#ffffff' : c, 0.5)); q.userData.ownGeo = 1; const k = r * (1 - (i >> 1) * 0.03); q.scale.set(k, 1, k); q.position.y = 0.35 + i * 0.3; g.add(q); v.rings.push(q); } }       // the wind Gale Burst leaves round him: arcs of it going round at the height of a man, at the edge of what it keeps out
@@ -1802,6 +1973,8 @@ function syncAreas(t, dt) {
         v.dome.material.opacity = (0.03 + 0.08 * pf) * fade * (0.85 + 0.15 * Math.sin(t * 5)); v.dome.rotation.y = -t * 0.3;
         if (v.acc > 0.7) { v.acc = 0; ring3(x, z, r * 0.15, r * 0.97, 0.9, c, 0.22, true, 0.08); } }
       else if (a.look === 'hive') { v.dec.material.opacity = 0.2 * fade; v.dec.rotation.y = -t * 0.45; v.fill.material.opacity = 0.04 * fade; hiveSync(v, a, t, dt, x, z, fade, c); }
+      else if (a.look === 'vortex') { v.dec.material.opacity = 0.5 * fade; v.dec.rotation.y = t * 9; v.rings.forEach((q, i) => { q.rotation.y = -t * (14 - i * 1.5) + i; q.material.opacity = (i % 2 ? 0.5 : 0.4) * fade; }); v.sun.rotation.y = t * 6; v.sun.material.opacity = 0.75 * fade; v.sunG.visible = fade > 0.3;
+        while (v.acc > 0.03) { v.acc -= 0.03; const q = Math.random() * TAU, d = r * (0.5 + Math.random() * 0.5); FX.add.emit(x + Math.cos(q) * d, 0.15 + Math.random() * 0.9, z + Math.sin(q) * d, -Math.sin(q) * 4.5 - Math.cos(q) * 3.2, 0.5, Math.cos(q) * 4.5 - Math.sin(q) * 3.2, 0.42, 0.17, 0.03, Math.random() < 0.35 ? '#ffffff' : c, 0.85 * fade, 0, 0.3); } }
       else if (a.look === 'cyclone') { v.dec.material.opacity = 0.42 * fade; v.dec.rotation.y = t * 7; v.rings.forEach((q, i) => { q.rotation.y = -t * (10 - i * 0.9) + i * 1.3; q.position.x = Math.sin(t * 3 + i * 0.8) * 0.05 * i; q.material.opacity = (i % 2 ? 0.26 : 0.36) * fade; });
         while (v.acc > 0.03) { v.acc -= 0.03; const q = Math.random() * TAU, d = r * (0.25 + Math.random() * 0.7); FX.add.emit(x + Math.cos(q) * d, 0.1 + Math.random() * 0.4, z + Math.sin(q) * d, -Math.sin(q) * 5, 2.6, Math.cos(q) * 5, 0.55, 0.16, 0.04, Math.random() < 0.5 ? '#ffffff' : c, 0.8, 0, 0.5); if (Math.random() < 0.25) FX.alpha.emit(x + Math.cos(q) * d, 0.1, z + Math.sin(q) * d, -Math.sin(q) * 4, 2.2, Math.cos(q) * 4, 0.6, 0.12, 0.08, '#b9a98a', 0.9, 3, 0.4); } }
       else if (a.look === 'spin') { v.dec.material.opacity = 0.55 * fade; v.dec.rotation.y = -t * 16; v.rings.forEach((q, i) => { q.rotation.y = -t * (i < 2 ? 21 : 17) + (i < 2 ? 0 : 1.2); q.material.opacity = (i % 2 ? 0.6 : 0.34) * fade; });

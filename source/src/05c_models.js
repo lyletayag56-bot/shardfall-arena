@@ -89,7 +89,7 @@ const FIGURE = {
   hana:   { f: 1, w: 0.147, sh: 0.2, hip: 0.19, arm: 0.066, del: 0.086 },                    // (Version 44) slender under her robes
   sari:   { f: 1, w: 0.146, sh: 0.2, hip: 0.186, arm: 0.068, del: 0.088 },                    // (Version 41) wiry, as one who walks the desert
   rook:     { m: 3, pec: 1 },       // the mountain breaker: bare arms, and a chest that fills his tunic
-  halvar:   { m: 3 },               // a drover who fights with his fists: bare arms under the sheepskin
+  halvar:   { m: 1, bi: 1.2, pec: 1 },       // a wanderer who fights with his hands: lean, his bare arms corded, his chest open
   bram:     { m: 2 },               // heavy, in plate
   thorn:    { m: 2 },
   zephyrus: { m: 1.5 },
@@ -874,25 +874,86 @@ const HERO_BUILD = {
     glowPart(R, 'cog0', new THREE.SphereGeometry(0.04, 8, 6), sandC, 0, 0, 0.012, 0.55);
     return { style: 'chrono' };
   },
-  halvar(R, L) {       // a drover of the high passes: a sheepskin over a wool tunic belted with copper, a roll of fleece at the neck, bare arms, forearms wrapped to the knuckles in hide with a band of horn across each fist, a kilt of hide over his breeches, fleece at the tops of his boots; russet hair cropped at the sides with a ridge of it over the top; and in his breastbone the shard the ram sleeps in
-    const b = R.b, zf = 0.158 * b, wool = L.body, fur = L.fur || '#e9e2d0', hide = L.hide || '#3a4256', cop = L.trim, horn = L.horn || '#d8cfe8', glow = L.wglow || L.glow || '#b9a8ff', leather = '#4a3528';
-    baseBody(R, { body: wool, body2: shade(wool, 0.16), trim: cop, skin: L.skin, sleeve: L.skin, fore: leather, glove: leather, pants: L.pants, boot: L.boot });
+  halvar(R, L) {       // a wanderer with a lantern where his heart was. Lean and scarred; dark hair tied up in a knot, two beaded braids hanging from it behind his ears (pony); a sleeveless tunic of saffron gone ragged at the armholes and the hem, open on his chest, over a dark wrap and charcoal trousers; two turns of rope for a belt, a pouch on it, and its ends hanging at his hip with brass tags (scarf); the tunic's skirts before and behind (hvF, hvB: lifted by his knees, animHero); forearms bound in hide and brass to the knuckles, fists wrapped; strapped boots; a cord of chimes at his collar; and set in his breastbone the lantern: jade and brass, with the flame in it (lant; lcore: the flame, which beats: animHero). The Sovereign is built on the same bones and hidden until he lets it out (sov, sovH, sovL, sovR, sovT: a mantle of flame on his shoulders, a crest of it at his brow, his eyes and his fists alight, and three tails of it behind him on a chain of their own: wtail)
+    const b = R.b, zf = 0.16 * b, cloth = L.body, cl2 = shade(cloth, 0.16), clD = shade(cloth, -0.3), under = L.cloth2 || '#3d3936', un2 = shade(under, 0.22), rope = L.rope || '#b89a6a', rp2 = shade(rope, 0.25), brass = L.trim, br2 = shade(brass, 0.4), brD = shade(brass, -0.3),
+      jade = L.jade || '#3fae8a', jd2 = shade(jade, 0.35), wrap = L.wrap || '#5a4030', wr2 = shade(wrap, 0.25), linen = L.linen || '#cdbb96', bead = L.bead || brass, glow = L.glow, core = L.core || '#ffffff', hair = L.hair, hi = shade(hair, 0.3), scar = shade(L.skin, 0.22), Gs = {}, GP = (bn, c) => Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB());       // (GP: what is alight on a bone, in one colour, as one piece)
+    baseBody(R, { body: cloth, body2: cl2, trim: under, skin: L.skin, sleeve: L.skin, fore: wrap, glove: linen, pants: L.pants, boot: L.boot });
     const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
-    T.cyl(0.228 * b, 0.19 * b, 0.4, fur, { y: 0.3, z: -0.03, sz: 0.72, c2: shade(fur, -0.18), sh: 0.75 }, 10);
-    for (const k of [-1, 1]) T.box(0.1 * b, 0.4, 0.05, fur, { x: k * 0.15 * b, y: 0.3, z: zf * 0.86, c2: shade(fur, -0.15) }).sph(0.14, fur, { x: k * 0.27 * b, y: 0.5, sy: 0.7, c2: shade(fur, -0.12), sh: 0.85 }, 8, 6);
-    T.tor(0.16, 0.07, fur, { y: 0.545, rx: HP2, c2: shade(fur, -0.2), sh: 0.8 }, 6, 12);
-    glowPart(R, 'spine', new THREE.OctahedronGeometry(0.05, 0), glow, 0, 0.37, zf + 0.02, 0.42).scale.set(0.75, 1.25, 0.5);
-    Hp.cyl(0.2 * b, 0.21 * b, 0.07, cop, { y: 0.03, sz: 0.84, c2: shade(cop, 0.3) }, 12).cyl(0.05, 0.05, 0.03, shade(cop, 0.35), { y: 0.03, z: 0.185 * b, rx: HP2 }, 8);
-    Hp.cyl(0.19 * b, 0.27 * b, 0.36, hide, { y: -0.16, sz: 0.86, c2: shade(hide, -0.25), sh: 0.7 }, 10);
-    for (const s of ['L', 'R']) {
-      R.P('fore' + s).cyl(0.074 * b, 0.066 * b, 0.2, leather, { y: -0.13, c2: shade(leather, 0.25) }, 8).box(0.17 * b, 0.07, 0.11, horn, { y: -0.3, z: 0.03, c2: shade(horn, -0.25) });
-      glowPart(R, 'hand' + s, new THREE.OctahedronGeometry(0.03, 0), glow, 0, -0.035, 0.085, 0.26);
-      R.P('shin' + s).cyl(0.115 * b, 0.105 * b, 0.07, fur, { y: -0.03 }, 8);
-      R.P('arm' + s).cyl(0.085 * b, 0.085 * b, 0.035, cop, { y: -0.2 }, 8);
+    // the tunic on his chest: open in a deep V to the lantern, its two edges turned back a shade darker; the dark wrap under it shows at his waist; ragged where the sleeves were torn off
+    neckV(R, L.skin, { w: 0.12, h: 0.31, y: 0.365, z: 0.157 });
+    T.cyl(0.183 * b, 0.178 * b, 0.15, under, { y: 0.09, sz: 0.79, c2: un2 }, 10);
+    for (const k of [-1, 1]) { T.box(0.034, 0.33, 0.024, clD, { x: k * 0.078, y: 0.385, z: zf - 0.004, rz: -k * 0.33, ry: k * 0.3, c2: shade(cloth, -0.12) });
+      for (let i = 0; i < 4; i++) T.cone(0.036, 0.085 + (i % 2) * 0.04, clD, { x: k * (0.232 * b + 0.012), y: 0.5 - Math.abs(i - 1.5) * 0.035, z: (i - 1.5) * 0.068, rz: -k * (HP2 + 0.35 + (i % 2) * 0.3), sz: 0.5, c2: cloth }, 4); }
+    T.cone(0.03, 0.07, L.skin, { x: -0.1, y: 0.42, z: zf - 0.02, rz: 0.9, sz: 0.2, c2: scar }, 3);       // (an old cut on his chest)
+    // the cord at his collar, and a chime hung from it either side of the lantern
+    T.tor(0.112, 0.015, rope, { y: 0.537, rx: HP2, c2: rp2 }, 5, 12);
+    for (const k of [-1, 1]) T.box(0.012, 0.1, 0.012, rope, { x: k * 0.1, y: 0.475, z: zf - 0.02, rz: k * 0.12 }).cyl(0.017, 0.023, 0.062, brass, { x: k * 0.106, y: 0.4, z: zf + 0.006, c2: br2 }, 6).sph(0.011, brD, { x: k * 0.106, y: 0.362, z: zf + 0.006 }, 5, 4);
+    // the lantern in his breastbone: a plate of brass eight-sided, a ring of jade on it held by four claws, a cap above and a drop below, bars across the flame
+    { R.nb('lant', 0, 0.33, zf + 0.006, R.B.spine); const Ln = R.P('lant');
+      Ln.cyl(0.092, 0.092, 0.03, brD, { rx: HP2, c2: brass }, 8).tor(0.07, 0.022, jade, { z: 0.02, c2: jd2 }, 5, 10).tor(0.093, 0.011, brass, { z: 0.014, c2: br2 }, 4, 8).cone(0.03, 0.055, brass, { y: 0.118, z: 0.012, c2: br2 }, 5).sph(0.02, brass, { y: -0.112, z: 0.012, c2: br2 }, 6, 5)
+        .box(0.011, 0.105, 0.012, brD, { z: 0.052 }).box(0.105, 0.011, 0.012, brD, { z: 0.052 });
+      for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * HP2; Ln.box(0.026, 0.05, 0.024, br2, { x: Math.cos(a) * 0.078, y: Math.sin(a) * 0.078, z: 0.028, rz: a - HP2 }); }
+      R.nb('lcore', 0, 0, 0.022, R.B.lant); glowPart(R, 'lcore', new THREE.SphereGeometry(0.05, 8, 6), glow, 0, 0, 0, 0.55); }
+    // his hips: the tunic over them, the dark wrap a little longer under it; two turns of rope with a knot, a pouch at his right hip
+    Hp.cyl(0.2 * b, 0.226 * b, 0.17, under, { y: -0.075, sz: 0.84, c2: un2, sh: 0.75 }, 10).cyl(0.203 * b, 0.222 * b, 0.1, cloth, { y: -0.035, sz: 0.85, c2: cl2, sh: 0.8 }, 10)
+      .tor(0.202 * b, 0.022, rope, { y: 0.05, rx: HP2, sy: 0.84, c2: rp2 }, 5, 14).tor(0.206 * b, 0.02, rp2, { y: 0.012, rx: HP2 + 0.07, sy: 0.84, c2: rope }, 5, 14).sph(0.036, rope, { x: 0.08, y: 0.03, z: 0.172 * b, c2: rp2 }, 6, 5)
+      .box(0.1, 0.11, 0.07, wrap, { x: -0.195 * b, y: -0.06, z: 0.07, ry: -0.5, c2: wr2 }).box(0.106, 0.04, 0.076, wr2, { x: -0.195 * b, y: -0.012, z: 0.07, ry: -0.5 }).sph(0.014, brass, { x: -0.215 * b, y: -0.04, z: 0.1 }, 5, 4);
+    // the rope's two ends at his left hip, a brass tag on each
+    { R.nb('scarf', 0.2 * b, 0.02, -0.03, R.B.hips); strip(R, 'scarf', 0.026, 0.3, 0.026, rope, { x: 0.012, c2: rp2 }); strip(R, 'scarf', 0.026, 0.22, 0.026, rp2, { x: -0.012, z: -0.03, c2: rope });
+      const [Q, y] = onStrip(R, 'scarf', 0.3), [Q2, y2] = onStrip(R, 'scarf', 0.22); Q.box(0.034, 0.07, 0.014, brass, { x: 0.012, y: y - 0.03, c2: br2 }); Q2.box(0.03, 0.06, 0.014, brass, { x: -0.012, y: y2 - 0.026, z: -0.03, c2: br2 }); }
+    // the tunic's skirts: one before and one behind, slit at the sides and frayed along the hem
+    R.nb('hvF', 0, -0.03, 0.172 * b, R.B.hips).rotation.x = -0.05; R.nb('hvB', 0, -0.03, -0.172 * b, R.B.hips).rotation.x = 0.05;
+    for (const [n, len] of [['hvF', 0.27], ['hvB', 0.34]]) { const P = R.P(n);
+      P.box(0.3 * b, len, 0.024, cloth, { y: -len / 2, c2: clD, sh: 0.9 }).box(0.3 * b, 0.02, 0.028, clD, { y: -len + 0.03 });
+      for (let i = 0; i < 6; i++) P.cone(0.034, 0.06 + (i % 2) * 0.045 + (i % 3) * 0.012, clD, { x: (-0.125 + i * 0.05) * b, y: -len - 0.02 - (i % 2) * 0.012, rx: Math.PI, sz: 0.36 }, 4); }
+    // his arms: bare, a turn of rope on the left, an old cut on the right; the forearms bound in hide, a band of brass at the elbow and the wrist and studs between; brass on the knuckles of his wrapped fists
+    R.P('armL').cyl(0.09 * b, 0.088 * b, 0.03, rope, { y: -0.13, c2: rp2 }, 8); R.P('armR').box(0.012, 0.1, 0.012, scar, { x: -0.084 * b, y: -0.11, rz: 0.35 });
+    for (const [s, k] of [['L', 1], ['R', -1]]) {
+      const F = R.P('fore' + s); F.cyl(0.086 * b, 0.082 * b, 0.03, brass, { y: -0.03, c2: br2 }, 8).cyl(0.073 * b, 0.071 * b, 0.026, brass, { y: -0.2, c2: br2 }, 8).cyl(0.079 * b, 0.07 * b, 0.13, wr2, { y: -0.115, c2: wrap }, 8).cyl(0.071 * b, 0.066 * b, 0.03, linen, { y: -0.235 }, 8);
+      for (let i = 0; i < 3; i++) F.sph(0.016, br2, { x: k * 0.079 * b, y: -0.075 - i * 0.042 }, 5, 4).sph(0.021, br2, { x: (i - 1) * 0.046 * b, y: -0.362, z: 0.022 }, 5, 4);
+      R.P('leg' + s).cyl(0.137 * b, 0.121 * b, 0.3, L.pants, { y: -0.17, c2: shade(L.pants, 0.16), sh: 0.8 }, 8);
+      R.P('shin' + s).cyl(0.117 * b, 0.106 * b, 0.06, L.pants, { y: -0.03, c2: shade(L.pants, 0.16) }, 8).cyl(0.107 * b, 0.104 * b, 0.022, rope, { y: -0.11 }, 8).cyl(0.101 * b, 0.099 * b, 0.022, rope, { y: -0.2 }, 8).box(0.03, 0.03, 0.016, brass, { x: k * 0.1 * b, y: -0.11 }).box(0.2 * b, 0.03, 0.33, shade(L.boot, 0.3), { y: -0.41, z: 0.055 });
     }
-    hairCap(H, L.hair, Math.PI * 0.5, -0.25);
-    H.box(0.2, 0.12, 0.44, L.hair, { y: 0.56, z: -0.03, c2: shade(L.hair, 0.3), sh: 0.8 }).sph(0.085, L.hair, { y: 0.44, z: -0.3, sy: 1.5 });
-    for (const k of [-1, 1]) H.box(0.085, 0.022, 0.03, shade(L.hair, -0.2), { x: k * 0.1, y: 0.375, z: 0.25, rz: -k * 0.22 });
+    // his head: the hair drawn up off his face into a knot bound with brass, a spray of it standing from the knot; a jaw gone unshaved, heavy brows, a cut down through the left one
+    hairCap(H, hair, Math.PI * 0.43, -0.56);
+    H.sph(0.09, hair, { y: 0.6, z: -0.11, c2: hi }, 8, 6).cyl(0.052, 0.06, 0.036, brass, { y: 0.548, z: -0.09, rx: -0.3, c2: br2 }, 8).cone(0.05, 0.19, hair, { y: 0.69, z: -0.2, rx: -0.85, c2: hi }, 5).cone(0.036, 0.13, hair, { x: 0.04, y: 0.7, z: -0.14, rx: -0.4, rz: -0.3, c2: hi }, 4)
+      .dome(0.277, shade(L.skin, -0.17), { y: 0.3, rx: Math.PI - 0.6, sh: 0.95 }, Math.PI * 0.2).box(0.014, 0.14, 0.012, scar, { x: 0.115, y: 0.33, z: 0.238, rz: 0.2, ry: 0.42 });
+    for (const k of [-1, 1]) H.sph(0.058, hair, { x: k * 0.238, y: 0.31, z: 0.0, sy: 1.7, sz: 0.8, c2: hi }, 6, 5).box(0.09, 0.024, 0.03, shade(hair, -0.25), { x: k * 0.1, y: 0.378, z: 0.25, rz: -k * 0.2 });
+    // the braids: one behind each ear, three beads of brass on it
+    { R.nb('pony', 0, 0.43, -0.12, R.B.head);
+      for (const k of [-1, 1]) { strip(R, 'pony', 0.046, 0.4, 0.046, hair, { x: k * 0.2, c2: hi, sh: 0.85 });
+        for (const q of [0.11, 0.24, 0.4]) { const [Q, y] = onStrip(R, 'pony', q); if (q < 0.4) Q.cyl(0.033, 0.033, 0.03, bead, { x: k * 0.2, y, c2: shade(bead, 0.35) }, 6); else Q.sph(0.036, bead, { x: k * 0.2, y: y - 0.016, c2: shade(bead, 0.35) }, 6, 5); } } }
+    if (L.stars) {       // the Starlit Wanderer: stars caught in the cloth, on his chest, his back and his skirts
+      const a2 = L.acc || glow, st = (bn, x, y, z, big) => GP(bn, big ? '#ffffff' : a2).oct(big ? 0.022 : 0.014, '#fff', { x, y, z });
+      for (const [x, y, k] of [[-0.14, 0.2, 0], [0.13, 0.26, 1], [0.15, 0.44, 0], [-0.16, 0.36, 0], [0.05, 0.17, 0]]) st('spine', x * b, y, zf + 0.012 - Math.abs(x) * 0.12, k);
+      for (const [x, y, k] of [[-0.12, 0.42, 1], [0.1, 0.3, 0], [-0.04, 0.2, 0], [0.14, 0.46, 0], [-0.15, 0.24, 0], [0.02, 0.36, 0]]) st('spine', x * b, y, -zf - 0.014 + Math.abs(x) * 0.12, k);
+      for (const [x, y, k] of [[-0.08, -0.08, 0], [0.07, -0.15, 1], [-0.02, -0.21, 0]]) { st('hvF', x * b, y, 0.016, k); st('hvB', -x * b, y - 0.05, -0.016, k); }
+    }
+    // ---- the Sovereign ----
+    for (const [n, p, x, y, z] of [['sov', 'spine', 0, 0, 0], ['sovH', 'head', 0, 0, 0], ['sovL', 'handL', 0, 0, 0], ['sovR', 'handR', 0, 0, 0], ['sovT', 'spine', 0, 0.27, -0.15 * b]]) R.nb(n, x, y, z, R.B[p]).visible = false;
+    // the mantle: flames standing from his shoulders and the back of his neck, the tallest behind; smaller ones of the spirit's own colour among them
+    for (let i = 0; i < 9; i++) { const q = -0.12 + i * (Math.PI + 0.24) / 8, cs = Math.cos(q), sn = Math.sin(q), back = Math.max(0, sn), h = 0.24 + 0.22 * back + (i % 2) * 0.05;
+      GP('sov', glow).cone(0.075 + 0.02 * back, h, '#fff', { x: cs * 0.25 * b, y: 0.5 + h * 0.36 + 0.03 * back, z: -sn * 0.17 * b - 0.02, rz: -cs * 0.62, rx: -sn * 0.55 - 0.12, sz: 0.6 }, 5);
+      if (i % 2) GP('sov', core).cone(0.045, h * 0.62, '#fff', { x: cs * 0.2 * b, y: 0.53 + h * 0.2, z: -sn * 0.12 * b - 0.05, rz: -cs * 0.5, rx: -sn * 0.45 - 0.1, sz: 0.6 }, 4); }
+    GP('sov', glow).tor(0.24 * b, 0.032, '#fff', { y: 0.5, rx: HP2, sy: 0.78 }, 4, 12);
+    { const h = halo(glow, 1.5, 0.7); h.position.set(0, 0.42, -0.05); R.B.sov.add(h); }
+    // the crest at his brow, and his eyes
+    for (const k of [-1, 1]) { GP('sovH', glow).cone(0.055, 0.3, '#fff', { x: k * 0.15, y: 0.6, z: 0.02, rz: -k * 0.38, rx: -0.95, sz: 0.55 }, 4).cone(0.04, 0.2, '#fff', { x: k * 0.24, y: 0.47, z: 0.02, rz: -k * 0.8, rx: -0.5, sz: 0.55 }, 4); GP('sovH', shade(glow, 0.55)).sph(0.045, '#fff', { x: k * 0.1, y: 0.31, z: 0.247, sy: 1.3, sz: 0.5 }, 6, 5); }
+    GP('sovH', core).cone(0.04, 0.2, '#fff', { y: 0.63, z: 0.1, rx: -0.8, sz: 0.5 }, 4);
+    // his fists: each in a knot of flame that licks back along the forearm
+    for (const n of ['sovL', 'sovR']) { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; GP(n, glow).cone(0.045, 0.2 + (i % 2) * 0.07, '#fff', { x: Math.cos(a) * 0.075, y: 0.04, z: Math.sin(a) * 0.075, rz: -Math.cos(a) * 0.3, rx: Math.sin(a) * 0.3 }, 4); }
+      GP(n, core).oct(0.06, '#fff', { y: -0.05, sy: 1.3 }); const h = halo(glow, 0.8, 0.7); h.position.set(0, -0.03, 0); R.B[n].add(h); }
+    // the tails: three of them from the small of his back, each a string of flames that grow less (sovT turns their chain to stream out behind him rather than hang)
+    { R.B.sovT.rotation.x = 1.38; R.nb('wtail', 0, 0, 0, R.B.sovT); const seg = chainOf(R, 'wtail', 0.96);
+      const NS = 2, NT = CLOTH_N * NS, TW = q => 0.4 * Math.pow(q + 0.04, 0.45) * Math.pow(Math.max(0, 1 - q), 0.85);       // (how thick a tail is, so far along it: slight where it leaves him, fullest a third of the way out, and down to a point)
+      for (const k of [-1, 0, 1]) { const rz0 = k * 0.56, sn = Math.sin(rz0), cs = Math.cos(rz0), len = k ? 0.86 : 1.02, fat = k ? 0.8 : 1, ph = k * 1.9 + 0.6;
+        const pt = j => { const q = j / NT, s = q * len, w = Math.sin(q * 5.2 + ph) * 0.09 * q; return [k * 0.05 + sn * s + cs * w, -cs * s + sn * w, -0.22 * q * q]; };       // (its middle line: out from the small of his back, swaying to one side and the other, and lifting toward its end)
+        for (let j = 0; j < NT; j++) { const i = Math.floor(j / NS), bn = i ? 'wtail' + i : 'wtail', p0 = pt(j), p1 = pt(j + 1), dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2], ln = Math.hypot(dx, dy, dz), rz = Math.atan2(dx, -dy), rx = Math.asin(clamp(-dz / (ln * Math.max(0.5, Math.cos(rz))), -0.9, 0.9)),
+            x = (p0[0] + p1[0]) / 2, y = (p0[1] + p1[1]) / 2 + i * seg, z = (p0[2] + p1[2]) / 2, w0 = TW(j / NT) * fat, w1 = j === NT - 1 ? 0.004 : TW((j + 1) / NT) * fat, side = (j + k + 1) % 2 ? 1 : -1;
+          GP(bn, glow).cyl(w0, w1, ln * 1.05, '#fff', { x, y, z, rz, rx, sz: 0.6 }, 8);       // the body of it, two lengths to a hinge, each as thick where it begins as the last was where it ended
+          if (j > 0 && j < NT - 1) GP(bn, core).cyl(w0 * 0.22, w1 * 0.22, ln * 1.05, '#fff', { x, y, z: z - (w0 + w1) * 0.26, rz, rx }, 5);       // the heart of the flame, along the top of it
+          if (j > 0 && j < NT - 1) GP(bn, glow).cone(w0 * 0.5, ln * 1.5, '#fff', { x: x + side * Math.cos(rz) * w0 * 0.6, y: y + side * Math.sin(rz) * w0 * 0.6, z, rx: Math.PI, rz: -(rz + side * 0.42), sz: 0.6 }, 5); } } }       // and a lick of flame off its edge, to one side and the other by turns
+    for (const key in Gs) { const q = key.split('|'); glowPart(R, q[0], Gs[key].geo(), q[1], 0, 0, 0, 0); }
     return { style: 'brawl' };
   },
   vance(R, L) {       // an alchemist with a siege gun: a wide hat curled up at either side, his goggles on its band; greying hair to the collar, a jaw gone unshaved; a scarf to the chin inside the turned-up collar of a long singed coat, open below the belt (ctL, ctR: its two fronts, lifted by his knees; tails: its back: animHero); a bandolier across it, four vials of his brew alight at the shoulder end; a brass gauntlet on his right arm; high on his back, over his left shoulder, a boiler with a grate of fire in it and two pipes (boil; pipe0, pipe1: where they smoke); tall buckled boots with a piston at each ankle; and in both hands a twin-barrelled cannon, its stock under his right arm (fill: the brew in its glass, as much of it as he has Pressure: the view)
@@ -992,91 +1053,6 @@ const HERO_BUILD = {
     return { style: 'cannon' };
   },
 };
-/* ---------- the Stormhorn: Halvar's second form, a ram the size of a cart ----------
-   A rig of its own (rbody, rneck, rhead, rtail, four legs each with a shin), built from his look like the man is and drawn with the
-   same material, so that whatever fades or lights the man does the same to the ram. The view swaps the two (ramSwap). */
-const RAM_SC = 1.22;
-function buildRam(L) {
-  const fur = L.fleece || '#a9a4bc', hide = L.hide || '#3a4256', horn = L.horn || '#d8cfe8', glow = L.wglow || L.glow || '#b9a8ff', hoof = '#22222a';       // (fleece: a storm cloud's colour, not the cream of the sheepskin he wears as a man)
-  const pb = {}, B = {}, P = n => pb[n] || (pb[n] = new PB()), nb = (n, x, y, z, p) => (B[n] = bone(n, x, y, z, p)), root = new THREE.Group();
-  nb('rbody', 0, 1.02, 0, root); nb('rneck', 0, 0.2, 0.62, B.rbody); nb('rhead', 0, 0.34, 0.3, B.rneck); nb('rtail', 0, 0.2, -0.86, B.rbody);
-  for (const [n, x, z] of [['rFL', 0.33, 0.52], ['rFR', -0.33, 0.52], ['rBL', 0.33, -0.56], ['rBR', -0.33, -0.56]]) { nb(n, x, -0.18, z, B.rbody); nb(n + 's', 0, -0.42, 0, B[n]); }
-  // the barrel of him: hide underneath, a great fleece over the back, a ruff over the shoulders
-  P('rbody').sph(0.5, hide, { sx: 0.92, sy: 0.82, sz: 1.72, c2: shade(hide, 0.2), sh: 0.75 }, 12, 9).sph(0.56, fur, { y: 0.14, z: -0.05, sx: 0.98, sy: 0.74, sz: 1.5, c2: shade(fur, -0.2), sh: 0.78 }, 12, 9);
-  for (let i = 0; i < 7; i++) { const a = i * 2.4; P('rbody').sph(0.24 + (i % 3) * 0.03, fur, { x: Math.sin(a) * 0.3, y: 0.36 + Math.cos(a * 1.7) * 0.06, z: -0.75 + i * 0.25, c2: shade(fur, -0.16), sh: 0.82 }, 8, 6); }
-  P('rbody').sph(0.46, fur, { y: 0.12, z: 0.62, sx: 1.05, sy: 0.95, sz: 0.8, c2: shade(fur, -0.2), sh: 0.8 }, 10, 8);
-  // neck and head: a long dark face with a pale blaze down it, ears, and the horns: each a heavy curl out from the brow, back, down and round to point forward again
-  P('rneck').cyl(0.24, 0.32, 0.56, fur, { y: 0.12, z: 0.12, rx: 0.75, c2: shade(fur, -0.2), sh: 0.8 }, 9);
-  P('rhead').box(0.42, 0.4, 0.56, hide, { y: 0.02, z: 0.12, c2: shade(hide, 0.25), sh: 0.8 }).box(0.3, 0.27, 0.34, shade(hide, -0.15), { y: -0.1, z: 0.5, rx: 0.25 }).box(0.12, 0.05, 0.5, shade(fur, 0.35), { y: 0.23, z: 0.2 }).box(0.2, 0.05, 0.05, hoof, { y: -0.1, z: 0.615 });
-  for (const k of [-1, 1]) {
-    P('rhead').box(0.16, 0.06, 0.1, hide, { x: k * 0.27, y: 0.0, z: -0.14, rz: k * 0.5 });
-    P('rhead').tor(0.36, 0.125, horn, { x: k * 0.4, y: 0.02, z: -0.1, ry: HP2, rz: -Math.PI * 0.75, c2: shade(horn, -0.32), sh: 0.68 }, 7, 16, Math.PI * 1.5);
-    P('rhead').cone(0.12, 0.34, horn, { x: k * 0.4, y: 0.02 - 0.36 * 0.707 + 0.12, z: -0.1 + 0.36 * 0.707 + 0.12, rx: 0.785, c2: shade(horn, 0.2) }, 6);
-    P('rhead').sph(0.16, horn, { x: k * 0.3, y: 0.24, z: 0.0, c2: shade(horn, -0.2) }, 7, 5);
-  }
-  for (const n of ['rFL', 'rFR', 'rBL', 'rBR']) { P(n).cyl(0.22, 0.155, 0.46, fur, { y: -0.2, c2: shade(fur, -0.25), sh: 0.75 }, 8); P(n + 's').cyl(0.135, 0.115, 0.4, hide, { y: -0.2 }, 7).cyl(0.145, 0.165, 0.1, hoof, { y: -0.4 }, 7); }
-  P('rtail').sph(0.13, fur, { sy: 1.4, c2: shade(fur, -0.2) }, 7, 5);
-  for (const k in pb) { const m = pb[k].mesh(GX.mat.vc); m.userData.cm = 1; B[k].add(m); }
-  // the storm in him: his eyes, the shard in his breast, a seam of light along each horn, a glow at each hoof
-  const gp = (bn, geo, x, y, z, hs) => { const m = new THREE.Mesh(geo, glowMat(glow)); m.position.set(x, y, z); B[bn].add(m); if (hs) { const h = halo(glow, hs, 0.7); h.position.copy(m.position); B[bn].add(h); } return m; };
-  for (const k of [-1, 1]) { gp('rhead', new THREE.SphereGeometry(0.04, 6, 5), k * 0.215, 0.09, 0.34, 0.24); gp('rhead', new THREE.TorusGeometry(0.36, 0.026, 4, 14, Math.PI * 1.2), k * 0.535, 0.02, -0.1, 0).rotation.set(0, HP2, -Math.PI * 0.6, 'XYZ'); }
-  gp('rbody', new THREE.OctahedronGeometry(0.11, 0), 0, -0.1, 0.84, 0.75).scale.set(0.8, 1.25, 0.55);
-  for (const n of ['rFLs', 'rFRs', 'rBLs', 'rBRs']) gp(n, new THREE.TorusGeometry(0.165, 0.02, 4, 10), 0, -0.34, 0, 0).rotation.x = HP2;
-  if (L.stars) {       // the Starherd's ram: stars caught all through the fleece, and along each flank the four of the Ram joined by a line of light
-    const st = (bn, x, y, z, r, hex, hs) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(r, 0), glowMat(hex)); m.position.set(x, y, z); B[bn].add(m); if (hs) { const h = halo(hex, hs, 0.7); h.position.set(x, y, z); B[bn].add(h); } return m; }, a2 = L.acc || glow;
-    for (let i = 0; i < 16; i++) { const a = i * 2.399963, v = (i + 0.5) / 16, th = 0.25 + v * 1.25, px = Math.sin(th) * Math.cos(a) * 0.56 * 0.98, py = 0.14 + Math.cos(th) * 0.56 * 0.74, pz = -0.05 + Math.sin(th) * Math.sin(a) * 0.56 * 1.5; st('rbody', px * 1.04, py + 0.02, pz * 1.02, i % 4 === 0 ? 0.03 : 0.018, i % 4 === 0 ? '#ffffff' : i % 4 === 2 ? a2 : glow, i % 4 === 0 ? 0.22 : 0); }
-    for (const k of [-1, 1]) { const pts = [[-0.5, 0.02], [-0.16, 0.14], [0.2, 0.2], [0.52, 0.4]], X = z => k * (0.56 * 0.98 * Math.sqrt(Math.max(0.05, 1 - Math.pow((z + 0.05) / 0.84, 2))) + 0.015);
-      pts.forEach((q, i) => st('rbody', X(q[0]) * (1 - Math.abs(q[1] - 0.14) * 0.5), q[1], q[0], i === 2 ? 0.045 : 0.03, i === 2 ? '#ffffff' : glow, i === 2 ? 0.34 : 0.14));
-      for (let i = 0; i < 3; i++) { const p0 = pts[i], p1 = pts[i + 1], x0 = X(p0[0]) * (1 - Math.abs(p0[1] - 0.14) * 0.5), x1 = X(p1[0]) * (1 - Math.abs(p1[1] - 0.14) * 0.5), dz = p1[0] - p0[0], dy = p1[1] - p0[1], dx = x1 - x0, m = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.008, 1), glowMat(a2)); m.scale.z = Math.hypot(dx, dy, dz); m.position.set((x0 + x1) / 2, (p0[1] + p1[1]) / 2, (p0[0] + p1[0]) / 2); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(dx, dy, dz).normalize()); B.rbody.add(m); } }
-    st('rhead', 0, 0.36, 0.04, 0.05, '#ffffff', 0.5).scale.set(0.6, 1.5, 0.6);       // one bright one riding between the horns
-  }
-  return root;
-}
-function ramInstance(key, skin, mat) {
-  const tk = key + (skin | 0); TPL.ram = TPL.ram || {};
-  if (!TPL.ram[tk]) TPL.ram[tk] = buildRam(heroLook(key, skin | 0));
-  const o = TPL.ram[tk].clone(true); o.traverse(x => { if (x.isMesh && x.userData.cm) { x.material = mat; x.castShadow = true; } });
-  return { o, b: bonesOf(o) };
-}
-/* s: what animHero is given; u: the hero himself (for where in a leap he is) */
-function animRam(v, u, s, t, dt) {
-  const B = v.rb, on = s.moving || s.dash; v.rRun = (v.rRun || 0) + ((on ? 1 : 0) - (v.rRun || 0)) * Math.min(1, dt * 10);
-  if (on) v.rWalk = (v.rWalk || 0) + dt * s.speed * (s.dash ? 4.2 : 2.5);
-  const rk = v.rRun, w = v.rWalk || 0, sw = Math.sin(w), cw = Math.cos(w);
-  let by = 1.02 + Math.abs(cw) * 0.07 * rk + Math.sin(t * 1.8 + v.seed) * 0.012, bz = 0, bx = 0.05 * sw * rk, neck = -0.1 + 0.05 * Math.sin(t * 1.3 + v.seed), head = 0.12 - 0.08 * sw * rk, hy = Math.sin(t * 0.7 + v.seed) * 0.14 * (1 - rk), fl = sw * 0.75 * rk, bl = -sw * 0.75 * rk, tuck = 0;
-  const A = s.atk;
-  if (A >= 0) { const q = tri(A, 0, -1, 1), av = v.av || 0;       // a butt: back on his haunches, then the whole of him forward behind his horns; a hook of the horns from one side across to the other; and up on his hind legs to come down on them
-    if (av === 1) { bz += q > 0 ? q * 0.22 : q * 0.1; neck += 0.35 * Math.abs(q); head += 0.3 * Math.abs(q); hy = -q * 0.85; bx += Math.abs(q) * 0.06; }
-    else if (av === 2) { const up = q < 0 ? -q : 0, dn = q > 0 ? q : 0; bx += -0.55 * up + 0.22 * dn; by += 0.2 * up - 0.05 * dn; fl += -0.9 * up + 0.25 * dn; neck += -0.2 * up + 0.5 * dn; head += 0.45 * dn; bz += 0.3 * dn; }
-    else { bz += q > 0 ? q * 0.36 : q * 0.15; neck += q > 0 ? q * 0.5 : q * 0.34; head += q > 0 ? q * 0.6 : q * 0.2; bx += q > 0 ? q * 0.1 : q * 0.08; } }
-  let pawF = 0; if (v.idW > 0 && !on) { const T = v.idle - IDLE_AT, u = (T % 6) / 6, gz = v.idW * win(u, 0.08, 0.5, 0.08), pw = v.idW * win(u, 0.58, 0.95, 0.05);       // standing idle: his head down to the ground as if to graze, a shake of it, and a forefoot scraped back along the ground
-    neck += 0.75 * gz; head += 0.5 * gz; hy += gz * 0.5 * Math.sin(T * 14) * win(u, 0.3, 0.46, 0.03); pawF = pw * (0.5 + 0.5 * Math.sin(seg01(u, 0.6, 0.93) * Math.PI * 6)); neck += 0.3 * pw; head += 0.2 * pw; }
-  if (s.dash) { neck += 0.55; head += 0.5; bx += 0.12; }       // the charge: head down, horns first
-  if (s.leap) { const k = clamp(u.leap ? u.leap.t / u.leap.dur : 1, 0, 1); bx += lerp(-0.6, 0.8, smooth(k)); tuck = Math.sin(k * Math.PI) * 0.8; neck += lerp(-0.3, 0.6, k); head += lerp(-0.2, 0.55, k); }
-  if (v.rClip > 0) { v.rClip -= dt / 0.62; const k = 1 - Math.max(0, v.rClip), q = Math.sin(Math.min(1, k * 1.5) * Math.PI);       // the bellow: up off his forefeet, head thrown out
-    bx -= 0.3 * q; by += 0.13 * q; neck -= 0.4 * q; head -= 0.3 * q; fl -= 0.55 * q; }
-  if (s.stun && !s.air) { head += 0.6; neck += 0.35; hy = Math.sin(t * 9) * 0.25; }
-  if (s.air) { tuck = 0.6; bx += Math.sin(s.air * Math.PI) * 0.5; }
-  if (s.recall > 0) { by -= 0.32; tuck = Math.max(tuck, 0.85); neck += 0.3; head += 0.3; }
-  B.rbody.position.set(0, by, bz); B.rbody.rotation.x = bx; B.rneck.rotation.x = neck; B.rhead.rotation.set(head, hy, 0);
-  const leg = (n, a) => { const f = n[1] === 'F' ? 1 : -1; B[n].rotation.x = a * (1 - tuck) - 0.9 * tuck * f; B[n + 's'].rotation.x = f * (Math.max(0, -a * f) * 0.9 * (1 - tuck) + 1.5 * tuck); };
-  leg('rFL', fl - pawF * 0.75); leg('rFR', fl * 0.8 + 0.14 * cw * rk); leg('rBL', bl); leg('rBR', bl * 0.8 - 0.14 * cw * rk);
-  B.rtail.rotation.x = -0.5 + Math.sin(t * 3 + v.seed) * 0.2 + rk * 0.5;
-  if (v.ramK > 0 && v.ramK < 1) { v.ramK = Math.min(1, v.ramK + dt / 0.3); const e = v.ramK; v.o.scale.setScalar(v.sc * (v.big || 1) * RAM_SC * (0.55 + 0.45 * e + 0.22 * Math.sin(e * Math.PI))); }       // he swells into it
-}
-/* man to ram and back: the view's model (v.o) is whichever he is, so everything that turns, scales, fades or ghosts "the model"
-   does it to the right one; what the tall grass does to a model is kept per model. */
-function ramSwap(v, f) {
-  const first = v.form === undefined; v.form = f; if (!v.oMan) v.oMan = v.o;
-  if (f && !v.oRam) { const r = ramInstance(v.key, v.skin, v.mat); v.oRam = r.o; v.rb = r.b; v.oRam.visible = false; v.root.add(v.oRam); }
-  if (first && !f) return;
-  const gh = v.gh; if (gh) heroBush(v, false);
-  if (v.o === v.oRam) v.preRam = v.pre; else v.preMan = v.pre;
-  v.o.visible = false; v.o = f ? v.oRam : v.oMan; v.o.visible = true; v.pre = (f ? v.preRam : v.preMan) || null; v.o.rotation.y = v.face || 0;
-  v.ramS = f ? RAM_SC : 1; v.ramK = f ? 0.001 : 0; v.rClip = 0; v.o.scale.setScalar(v.sc * (v.big || 1) * (f ? RAM_SC * 0.55 : 1));
-  v.top0 = (f ? 3.2 : 2.78) + v.hover; v.top = v.top0 * (0.12 + 0.88 * (v.big || 1));
-  if (gh) heroBush(v, true);
-}
 /* where the long gun's muzzle is in the world right now (a hero whose weapon lies along its hand's z) */
 const _mz = new THREE.Vector3();
 function muzzleOf(v) { return v.b.wpnR.localToWorld(_mz.set(0, 0.04, v.style === 'cannon' ? 1.0 : 1.16)); }       // (Vance's cannon is the shorter: between its two mouths)
@@ -1154,14 +1130,6 @@ const SKIN_PARTS = {
     glowPart(R, 'spine', new THREE.OctahedronGeometry(0.06, 0), a2, -0.31 * b, 0.62, 0, 0.45);
     for (const s of ['L', 'R']) { R.P('fore' + s).cyl(0.078 * b, 0.072 * b, 0.12, shade(L.body, 0.2), { y: -0.14, c2: c, sh: 0.4 }, 8); R.P('shin' + s).cyl(0.105 * b, 0.1 * b, 0.03, c, { y: -0.03 }, 8); }
   },
-  starherd(R, L) {       // the Ram's stars across his chest, joined by lines of light; more of them caught in the fleece on his shoulders and back; a sickle moon for a clasp at his throat
-    const c = L.trim, a2 = L.acc || c, b = R.b, zf = 0.158 * b + 0.03, pts = [[-0.15, 0.2], [-0.04, 0.27], [0.08, 0.3], [0.17, 0.42]];
-    pts.forEach((q, i) => glowPart(R, 'spine', new THREE.OctahedronGeometry(i === 2 ? 0.036 : 0.024, 0), i === 2 ? '#ffffff' : c, q[0] * b, q[1], zf, i === 2 ? 0.36 : 0));
-    for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i], p1 = pts[i + 1], dx = (p1[0] - p0[0]) * b, dy = p1[1] - p0[1], m = glowPart(R, 'spine', new THREE.BoxGeometry(0.008, Math.hypot(dx, dy), 0.004), a2, (p0[0] + p1[0]) / 2 * b, (p0[1] + p1[1]) / 2, zf - 0.004, 0); m.rotation.z = Math.atan2(-dx, dy); }
-    for (const [x, y, z, k] of [[-0.27, 0.56, 0.06, 1], [0.29, 0.53, -0.04, 0], [0.24, 0.6, 0.08, 0], [-0.12, 0.44, -0.2, 0], [0.1, 0.3, -0.21, 1], [-0.04, 0.2, -0.2, 0], [0.16, 0.5, -0.17, 0], [-0.2, 0.3, -0.16, 0]]) glowPart(R, 'spine', new THREE.OctahedronGeometry(k ? 0.024 : 0.016, 0), k ? '#ffffff' : c, x * b, y, z * b - (z < 0 ? 0.03 : 0), k ? 0.2 : 0);
-    const m = glowPart(R, 'spine', new THREE.TorusGeometry(0.055, 0.014, 4, 12, Math.PI * 1.25), c, 0, 0.5, 0.17 * b + 0.05, 0.3); m.rotation.z = 2.2;
-    for (const s of ['L', 'R']) R.P('shin' + s).cyl(0.118 * b, 0.108 * b, 0.02, c, { y: -0.075 }, 8);
-  },
   ruff(R, L) { R.P('spine').tor(0.2, 0.075, '#f4f7fa', { y: 0.5, rx: HP2, c2: '#ffffff' }, 6, 12); for (const k of ['L', 'R']) R.P('fore' + k).tor(0.075 * R.b, 0.035, '#f4f7fa', { y: -0.2, rx: HP2 }, 5, 8); },
 };
 function wglow(R, key, c) {      // a glowing edge on the hero's weapon
@@ -1180,7 +1148,7 @@ function wglow(R, key, c) {      // a glowing edge on the hero's weapon
   else if (key === 'mira') { const hf = 0.6; glowPart(R, 'wpnL', new THREE.BoxGeometry(0.016, hf * 2.04, 0.016), c, 0, 0, -0.21, 0); for (const k of [-1, 1]) aura('wpnL', k * hf * 1.02, 0.45, -0.21); }
 }
 function buildHeroTemplate(key, skin) {
-  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.14, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04 }[key] || 1;
+  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.02, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04 }[key] || 1;
   const R = mkRig(bulk); R.look = L; R.fig = FIGURE[key] || null; const info = HERO_BUILD[key](R, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
@@ -1477,6 +1445,17 @@ const CLIPS = {
   vblast:  { d: 0.55, snap: 1, aRx: [0, 0.5, 0.1, 0.82, 0.5, 0.6, 1, 0.5], fRx: [0, -1.94, 0.1, -2.14, 0.5, -1.98, 1, -1.94], aRz: [0, -0.5], hipRx: [0, 0.12, 0.1, -0.2, 0.5, -0.04, 1, 0], hipY: [0, -0.07, 0.5, -0.05, 1, 0], hipRy: [0, -0.5], spRy: [0, -0.35], headRy: [0, 0], headRx: [0, 0.05, 0.1, -0.12, 0.5, 0], lLx: [0, -0.42], sLx: [0, 0.42], lRx: [0, 0.4, 0.1, 0.52, 1, 0.3], sRx: [0, 0.25] },
   vvent:   { d: 0.5, snap: 1, aRx: [0, 0.4, 0.5, 0.52], fRx: [0, -1.7, 0.5, -1.92], aRz: [0, -0.5], hipRx: [0, -0.4, 0.6, -0.2, 1, 0], hipRy: [0, -0.5], spRy: [0, -0.35], headRy: [0, 0], headRx: [0, 0.22], lLx: [0, -0.95, 0.6, -0.6, 1, 0], sLx: [0, 0.5, 0.6, 0.6, 1, 0], lRx: [0, -0.6, 0.6, -0.3, 1, 0], sRx: [0, 0.8, 0.6, 0.7, 1, 0] },
   vanchor: { d: 1.0, lLx: [0, 0, 0.3, -1.4], sLx: [0, 0, 0.3, 1.4], lRx: [0, 0, 0.3, 0.15], sRx: [0, 0, 0.3, 1.5], hipY: [0, 0, 0.3, -0.34], hipRx: [0, 0.22, 0.3, 0.06], hipRy: [0, -0.3, 0.3, -0.42], aRx: [0, 0.5, 0.3, 0.35], fRx: [0, -1.94, 0.3, -2.4], aRz: [0, -0.5], spRy: [0, -0.3, 0.3, -0.58], headRx: [0, 0.16, 0.3, -0.14], headRy: [0, 0] },
+  /* Halvar's: the Gyre, a step in behind his right fist as his whole body turns into it; the echoes sent out, low and forward with a
+     hand flung back to either side; the Sovereign let out: bent over the lantern, arms crossed on it, then thrown wide with his chest
+     to the sky; the Palm: both hands drawn back to his hips and then driven out together; the Collapse: the fire gathered between
+     his hands before his chest, and let go along both arms; and the Disc, wound up across his body and thrown flat, backhand.
+     (The Vault is the somersault others use, as long as the sim keeps him in the air.) */
+  hvgyre:  { d: 0.42, aRx: [0, -0.3, 0.18, -0.3, 0.42, -1.6, 1, -1.45], fRx: [0, -2.1, 0.18, -2.1, 0.42, -0.05, 1, -0.2], aRz: [0, -0.3, 0.42, 0.12], aLx: [0, -0.9, 0.42, 0.6, 1, 0.3], fLx: [0, -1.7, 0.42, -1.2], spRy: [0, -0.7, 0.18, -0.75, 0.42, 0.6, 1, 0.2], hipRx: [0, 0.45, 1, 0.3], headRy: [0, 0.3, 0.42, -0.2, 1, 0], lLx: [0, -0.95, 0.7, -0.7, 1, 0], sLx: [0, 0.4, 1, 0], lRx: [0, 0.8, 0.7, 0.55, 1, 0], sRx: [0, 0.5, 1, 0] },
+  hvecho:  { d: 0.4, aLx: [0, 0.5, 0.5, 0.7, 1, 0.2], aRx: [0, 0.5, 0.5, 0.7, 1, 0.2], aLz: [0, 0.9, 0.5, 1.1, 1, 0.3], aRz: [0, -0.9, 0.5, -1.1, 1, -0.3], fLx: [0, -0.3], fRx: [0, -0.3], hipRx: [0, 0.62, 0.7, 0.5, 1, 0.15], headRx: [0, -0.4, 1, 0], lLx: [0, -0.95, 0.7, -0.7, 1, 0], sLx: [0, 0.4, 1, 0], lRx: [0, 0.85, 0.7, 0.6, 1, 0], sRx: [0, 0.5, 1, 0] },
+  hvsov:   { d: 0.8, hop: 0.12, aRx: [0, -0.6, 0.2, -1.0, 0.45, 0.3, 1, 0.25], aLx: [0, -0.6, 0.2, -1.0, 0.45, 0.3, 1, 0.25], aRz: [0, 0.4, 0.2, 0.5, 0.45, -1.2, 1, -1.05], aLz: [0, -0.4, 0.2, -0.5, 0.45, 1.2, 1, 1.05], fRx: [0, -1.9, 0.2, -2.1, 0.45, -0.7, 1, -0.9], fLx: [0, -1.9, 0.2, -2.1, 0.45, -0.7, 1, -0.9], hipRx: [0, 0.3, 0.2, 0.4, 0.45, -0.32, 1, -0.2], headRx: [0, 0.3, 0.2, 0.35, 0.45, -0.5, 1, -0.35], hipY: [0, -0.1, 0.2, -0.14, 0.45, 0.06, 1, 0.02] },
+  hvpalm:  { d: 0.78, aRx: [0, -0.2, 0.42, 0.1, 0.52, -1.5, 0.85, -1.5, 1, -1.0], aLx: [0, -0.2, 0.42, 0.1, 0.52, -1.5, 0.85, -1.5, 1, -1.0], fRx: [0, -1.6, 0.42, -2.1, 0.52, -0.08, 0.85, -0.08, 1, -0.6], fLx: [0, -1.6, 0.42, -2.1, 0.52, -0.08, 0.85, -0.08, 1, -0.6], aRz: [0, -0.1, 0.42, -0.15, 0.52, 0.22], aLz: [0, 0.1, 0.42, 0.15, 0.52, -0.22], hipRx: [0, -0.05, 0.42, -0.12, 0.52, 0.42, 0.85, 0.38, 1, 0.1], hipY: [0, -0.08, 0.42, -0.14, 0.52, -0.1, 1, 0], headRx: [0, 0.1, 0.42, 0.12, 0.52, -0.2, 1, 0], lLx: [0, -0.3, 0.42, -0.35, 0.52, -0.7, 0.85, -0.65, 1, 0], sLx: [0, 0.5, 0.42, 0.6, 0.52, 0.5, 1, 0], lRx: [0, 0.2, 0.42, 0.25, 0.52, 0.5, 0.85, 0.45, 1, 0], sRx: [0, 0.3, 0.52, 0.2, 1, 0] },
+  hvcol:   { d: 1.25, aRx: [0, -0.9, 0.55, -0.8, 0.62, -1.55, 0.9, -1.55, 1, -1.0], aLx: [0, -0.9, 0.55, -0.8, 0.62, -1.55, 0.9, -1.55, 1, -1.0], fRx: [0, -1.9, 0.55, -2.05, 0.62, -0.06, 0.9, -0.06, 1, -0.6], fLx: [0, -1.9, 0.55, -2.05, 0.62, -0.06, 0.9, -0.06, 1, -0.6], aRz: [0, 0.35, 0.55, 0.4, 0.62, 0.16], aLz: [0, -0.35, 0.55, -0.4, 0.62, -0.16], hipRx: [0, -0.1, 0.55, -0.2, 0.62, 0.3, 0.9, 0.26, 1, 0.1], hipY: [0, -0.06, 0.55, -0.12, 0.62, -0.06, 1, 0], headRx: [0, 0.2, 0.55, 0.25, 0.62, -0.15, 1, 0], lLx: [0, -0.25, 0.62, -0.6, 0.9, -0.55, 1, 0], sLx: [0, 0.4, 0.62, 0.45, 1, 0], lRx: [0, 0.2, 0.62, 0.45, 0.9, 0.4, 1, 0], sRx: [0, 0.25, 1, 0] },
+  hvdisc:  { d: 0.5, aRx: [0, -0.9, 0.2, -0.8, 0.4, -1.35, 1, -1.1], aRz: [0, 0.9, 0.2, 1.0, 0.4, -0.9, 1, -0.5], fRx: [0, -1.5, 0.2, -1.6, 0.4, -0.06, 1, -0.3], spRy: [0, -0.7, 0.2, -0.8, 0.4, 0.7, 1, 0.15], hipRx: [0, 0.05, 0.4, 0.26, 1, 0.05], aLx: [0, -0.4, 0.4, 0.3], aLz: [0, 0.3, 0.4, 0.8, 1, 0.3], fLx: [0, -1.0, 0.4, -0.4], headRy: [0, -0.25, 0.4, 0.15, 1, 0], lLx: [0, 0.1, 0.4, -0.5, 1, 0], lRx: [0, 0, 0.4, 0.3, 1, 0] },
   lrise: { d: 0.44, hipRx: [0, 0.26, 0.46, 0.02, 1, 0], hipY: [0, -0.06, 0.46, 0.04, 1, 0], spRy: [0, 0.5, 0.2, 0.55, 0.46, -0.45, 1, 0], headRx: [0, 0.15, 0.46, -0.12, 1, 0] },
 };
 const CLIP_CH = ['aLx', 'fLx', 'aLz', 'aRx', 'fRx', 'aRz', 'lLx', 'lRx', 'sLx', 'sRx', 'hipRx', 'spRy', 'headRx', 'headRy'];
@@ -1486,11 +1465,13 @@ const HERO_CLIPS = { bram: ['rush', 'guard', 'leap', null, 'heave'], thorn: ['th
   tavi: ['throw', 'fanout', 'vault', 'lunge', 'pull', 'vault'],
   kiri: ['toss', 'bolt', 'roar', null, null, null, 'vault', 'lunge', 'roar'],       // 6..8: the Tiger's leap, rush and the turn back
   lyra: ['bolt', 'channel', 'invoke'], zephyr: ['bolt', 'channel', 'beam'], orin: ['ward', 'throw', 'lobL'], mira: ['shot', 'toss', 'focus'], sera: ['channel', 'bolt', 'invoke'], miel: ['send', 'ward', 'queen'], hesta: ['rush', 'gong', 'raise'], sorrel: ['fade', 'lobL', 'aim', null, null, 'recoil'],
-  halvar: ['raise', 'lunge', 'roar', null, null, null, null, null, null],
+  halvar: ['hvgyre', 'hvecho', 'hvsov', 'hvpalm', ['vault', 0.42], 'hvcol', 'hvdisc', null, null],       // (0 the Gyre, 1 the echoes, 2 the Sovereign; 3 the Palm, 4 the Vault, 5 the Collapse; 6 the Disc)
   odile: ['lthrust', null, 'lsalute', null, 'lrise'],
   senka: ['nfling', 'mothleap', 'snuff'],
   zephyrus: ['zdash', 'zgale', 'zcrash'], caelen: ['wspike', 'wmirror', 'wstorm'], sari: ['cgears', 'crift', 'cglass'], hana: ['hcrane', 'hstorm', 'hfold', null, 'hstep'],
-  vance: ['vblast', 'lobL', 'vanchor', null, 'vvent', null] };       // (vance 1: the canister, lobbed with his left hand; 4: Recoil Vent)       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (6..8 are the ram's: it has motions of its own, see animRam)       // (sorrel 5: each round of the four)
+  vance: ['vblast', 'lobL', 'vanchor', null, 'vvent', null] };       // (vance 1: the canister, lobbed with his left hand; 4: Recoil Vent)       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (sorrel 5: each round of the four)
+/* a hero as it was before it was made over (a recording of an older match): the clips of the kit it had then */
+const CLIPS_WAS = { halvar: ['raise', 'lunge', 'roar', null, null, null, 'lunge', 'roar', 'leap'] };
 function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i += 2) if (u <= a[i]) return lerp(a[i - 1], a[i + 1], smooth((u - a[i - 2]) / (a[i] - a[i - 2]))); return a[a.length - 1]; }
 /* which mask is over the face: the worn one sits on the face, the other is slung behind the head */
 function kiriMasks(B, f) {
@@ -1500,13 +1481,14 @@ function kiriMasks(B, f) {
 }
 /* a two-form hero's view follows the unit's form: masks, what she holds, how she stands and strikes */
 function applyForm(v, f) {
-  if (HEROES[v.key].forms.beast) { ramSwap(v, f); return; }
-  const B = v.b; v.form = f; if (v.style0 === undefined) v.style0 = v.style; v.style = f ? 'claw' : v.style0;
+  const B = v.b; v.form = f;
+  if (B.sov) { for (const n of ['sov', 'sovH', 'sovL', 'sovR', 'sovT']) B[n].visible = !!f; v.sovK = f ? 0.001 : 0; return; }       // Halvar: the Sovereign let out, or gone back into the lantern (how it stands: animHero)
+  if (v.style0 === undefined) v.style0 = v.style; v.style = f ? 'claw' : v.style0;
   if (B.mask0) kiriMasks(B, f);
   if (B.gearA) B.gearA.visible = !f; for (const n of ['gearL', 'gearR', 'tails']) if (B[n] && v.key === 'kiri') B[n].visible = !!f;
 }
 function startClip(v, i) {
-  const set = (SKINS[v.key][v.skin] || {}).clips || HERO_CLIPS[v.key], spec = set && (set[i] !== undefined ? set[i] : set[i % 3]); v.clipI = i % 3; v.clipX = i; if (!spec) { v.clip = null; return; }
+  const was = CLIPS_WAS[v.key] && v.u && v.u.def && v.u.def !== HEROES[v.key], set = was ? CLIPS_WAS[v.key] : (SKINS[v.key][v.skin] || {}).clips || HERO_CLIPS[v.key], spec = set && (set[i] !== undefined ? set[i] : set[i % 3]); v.clipI = i % 3; v.clipX = i; if (!spec) { v.clip = null; return; }
   const arr = Array.isArray(spec); v.clip = CLIPS[arr ? spec[0] : spec]; v.clipD = arr ? spec[1] : v.clip.d; v.clipU = 0;
 }
 const _p = {};
@@ -1609,6 +1591,8 @@ const RECALL = {
     const u = smooth(seg01(k, 0.82, 0.94)), f = T * 4.2;
     p.aLx = lerp(-0.85, -1.4, u); p.fLx = lerp(-0.95, -0.2, u); p.aLz = lerp(-0.1, 0.2, u); p.aRx = lerp(-1.1 + Math.sin(f) * 0.22, -2.6, u); p.fRx = lerp(-1.35 + Math.cos(f) * 0.2, -0.3, u); p.aRz = lerp(0.35 + Math.cos(f) * 0.14, -0.25, u);
     p.headRx = lerp(0.14, -0.4, u); p.headRy = lerp(-0.16, 0, u); p.hipRx = lerp(0.04, -0.08, u); R.y = u * 0.05; },
+  halvar(p, R, T, k) {     // down on one knee, his head bowed, both hands cupped about the lantern while it burns up; at the last he opens them and looks up
+    const u = smooth(seg01(k, 0.8, 0.94)); kneel(p, 1); p.aLx = lerp(-0.55, -0.2, u); p.fLx = lerp(-1.75, -0.9, u); p.aLz = lerp(-0.3, 0.7, u); p.aRx = lerp(-0.55, -0.2, u); p.fRx = lerp(-1.75, -0.9, u); p.aRz = lerp(0.3, -0.7, u); p.headRx = lerp(0.36, -0.3, u); p.hipRx = 0.14; R.y = Math.sin(T * 1.7) * 0.008; },
   vance(p, R, T, k) {      // the cannon up on his shoulder and his other hand on his hip; he looks the sky over while the boiler blows off what it holds (the steam: the view). At the last he straightens and his face lifts
     const u = smooth(seg01(k, 0.82, 0.94));
     p.aRx = -1.0; p.fRx = -2.4 + Math.sin(T * 1.3) * 0.03; p.aRz = -0.1; p.aLx = 0.3; p.fLx = -1.5; p.aLz = 0.62; p.spRy = 0.08; p.lLx = p.sLx = p.lRx = p.sRx = 0; p.hipY += 0.012;
@@ -1814,10 +1798,10 @@ const IDLE = {
     p.aRx = lerp(p.aRx, -0.6, I); p.fRx = lerp(p.fRx, -2.6, I); p.aRz = lerp(p.aRz, -0.12, I);
     p.aLx = lerp(p.aLx, 0.1 - 2.45 * cap, I); p.fLx = lerp(p.fLx, -0.3 - 1.5 * cap, I); p.aLz = lerp(p.aLz, 0.15 - 0.45 * cap, I);
     p.headRy = I * cap * 0.8 * lk; p.spRy += I * cap * 0.25 * lk; p.headRx = -0.05 * I * cap; p.hipRx -= 0.03 * I; },
-  halvar(p, Q, T, I) {       // drives one fist into the other palm, twice; then lowers his head and paws the ground with a boot, like one of his own rams
-    const u = (T % 6.2) / 6.2, pd = I * win(u, 0.1, 0.46, 0.05), pn = Math.max(0, Math.sin(seg01(u, 0.14, 0.44) * TAU)), paw = I * win(u, 0.58, 0.94, 0.05), sc = Math.sin(seg01(u, 0.6, 0.92) * Math.PI * 3);
-    p.aRx = lerp(p.aRx, -0.95, pd); p.fRx = lerp(p.fRx, -1.25 - 0.35 * pn, pd); p.aRz = lerp(p.aRz, 0.25 + 0.3 * pn, pd); p.aLx = lerp(p.aLx, -0.95, pd); p.fLx = lerp(p.fLx, -1.3, pd); p.aLz = lerp(p.aLz, -0.45, pd);
-    p.lRx = lerp(p.lRx, -0.35 + 0.45 * sc, paw); p.sRx = lerp(p.sRx, 0.5 + 0.35 * sc, paw); p.hipRx += paw * 0.22; p.headRx = paw * 0.3; p.aLx = lerp(p.aLx, 0.1, paw); p.aRx = lerp(p.aRx, 0.1, paw); p.fLx = lerp(p.fLx, -0.5, paw); p.fRx = lerp(p.fRx, -0.5, paw); },
+  halvar(p, Q, T, I, v) {       // he breathes with the lantern, his open hands turned up before his belt and his head bowed, and it burns up (v.lnI: animHero); then goes slowly through a piece of his form: a palm pushed out to the left, one to the right, and again, sunk a little on his knees
+    const u = (T % 8) / 8, br = I * win(u, 0.04, 0.44, 0.07), fm = I * win(u, 0.5, 0.95, 0.06), q = seg01(u, 0.52, 0.93), l = Math.max(0, Math.sin(q * TAU * 2)), r = Math.max(0, -Math.sin(q * TAU * 2));
+    p.aLx = lerp(p.aLx, -0.25, br); p.fLx = lerp(p.fLx, -1.35, br); p.aLz = lerp(p.aLz, 0.05, br); p.aRx = lerp(p.aRx, -0.25, br); p.fRx = lerp(p.fRx, -1.35, br); p.aRz = lerp(p.aRz, -0.05, br); p.headRx = 0.16 * br; Q.y = 0.012 * br * Math.sin(T * 1.6); v.lnI = br;
+    p.aLx = lerp(p.aLx, -0.9 - 0.6 * l, fm); p.fLx = lerp(p.fLx, -1.5 + 1.35 * l, fm); p.aRx = lerp(p.aRx, -0.9 - 0.6 * r, fm); p.fRx = lerp(p.fRx, -1.5 + 1.35 * r, fm); p.spRy += fm * 0.4 * (r - l); p.hipY -= 0.05 * fm; p.lLx = lerp(p.lLx, -0.3, fm); p.sLx = lerp(p.sLx, 0.35, fm); p.lRx = lerp(p.lRx, 0.22, fm); p.sRx = lerp(p.sRx, 0.2, fm); },
   senka(p, Q, T, I, v) {       // he threads his bodkin: holds it upright before his eye, and draws the thread out long to the side with his other hand, twice; then lets it down, and a shiver goes through his wings, as through a moth's at rest
     const u = (T % 7.6) / 7.6, up = I * win(u, 0.06, 0.62, 0.07), out = up * Math.abs(Math.sin(seg01(u, 0.14, 0.6) * TAU)), sh = win(u, 0.72, 0.9, 0.04);       // (out: 0, 1, 0, 1, 0 over the threading: the two pulls)
     p.aRx = lerp(p.aRx, -0.62, up); p.fRx = lerp(p.fRx, -1.25, up); p.aRz = lerp(p.aRz, 0.32, up); Q.wp = -0.85 * up;
@@ -1895,8 +1879,8 @@ function animHero(v, s, t, dt) {
         else if (av === 2) { p.aRx = tri(A, p.aRx, 0.45, -2.35); p.aLx = tri(A, p.aLx, 0.3, -2.3); p.fRx = tri(A, p.fRx, -0.5, -0.25); p.fLx = tri(A, p.fLx, -0.7, -0.3); p.spRy = tri(A, p.spRy, -0.45, 0.3); p.hipRx += tri(A, 0, 0.35, -0.15); p.hipY += tri(A, 0, -0.1, 0.05); }
         else { p.aRx = tri(A, p.aRx, -3.0, -0.85); p.aLx = tri(A, p.aLx, -3.0, -0.95); p.fRx = tri(A, p.fRx, -0.6, -0.15); p.fLx = tri(A, p.fLx, -0.6, -0.15); p.hipRx += tri(A, 0, -0.22, 0.45); p.hipY += tri(A, 0, 0.05, -0.1); }
         break;
-      case 'brawl':       // a straight left, a straight right, and then the drover's own: his head, like one of his rams
-        if (av === 2) { p.hipRx += tri(A, 0, -0.3, 0.48); p.headRx = tri(A, 0, -0.35, 0.5); p.aRx = tri(A, p.aRx, 0.5, 0.75); p.aLx = tri(A, p.aLx, 0.5, 0.75); p.fRx = tri(A, p.fRx, -1.2, -0.5); p.fLx = tri(A, p.fLx, -1.2, -0.5); p.aRz = tri(A, p.aRz, -0.3, -0.5); p.aLz = tri(A, p.aLz, 0.3, 0.5); p.hipY += tri(A, 0, 0.03, -0.07); p.lLx = tri(A, p.lLx, 0.1, -0.45); p.lRx = tri(A, p.lRx, 0, 0.35); break; }
+      case 'brawl':       // a straight left, a straight right, and then his own: a kick, the knee brought up and the foot driven out, leaning back from it
+        if (av === 2) { p.lRx = tri(A, p.lRx, -1.25, -1.5); p.sRx = tri(A, p.sRx, 1.75, 0.08); p.hipRx += tri(A, 0, 0.12, -0.3); p.spRy = tri(A, p.spRy, 0.3, -0.25); p.aRx = tri(A, p.aRx, -0.7, 0.3); p.aLx = tri(A, p.aLx, -0.9, -0.6); p.aRz = tri(A, p.aRz, 0.1, -0.5); p.lLx = tri(A, p.lLx, 0.05, 0.22); break; }
       case 'dual':       // a stab with the right, a stab with the left, and both blades drawn across from wide
         if (av === 2) { p.aRx = tri(A, p.aRx, -1.0, -1.15); p.aLx = tri(A, p.aLx, -1.0, -1.15); p.fRx = tri(A, p.fRx, -0.5, -0.2); p.fLx = tri(A, p.fLx, -0.5, -0.2); p.aRz = tri(A, p.aRz, -1.25, 0.75); p.aLz = tri(A, p.aLz, 1.25, -0.75); p.hipRx += tri(A, 0, -0.1, 0.3); p.hipY += tri(A, 0, 0.04, -0.06); break; }
         if (av === 1) { p.aLx = tri(A, p.aLx, 0.35, -1.45); p.fLx = tri(A, p.fLx, -1.7, -0.1); p.spRy = tri(A, p.spRy, 0.45, -0.5); }
@@ -2156,6 +2140,15 @@ function animHero(v, s, t, dt) {
     const ck = Math.min(1, dt * 16), sway = Math.sin(t * 2.2 + v.seed) * 0.02;
     B.ctL.rotation.x += (-0.02 - Math.max(0, -p.lLx) * 0.92 + sway - B.ctL.rotation.x) * ck; B.ctR.rotation.x += (-0.02 - Math.max(0, -p.lRx) * 0.92 - sway - B.ctR.rotation.x) * ck;
     const pr = v.vnP || 0, sh = pr * pr * 0.014; B.boil.rotation.x = Math.sin(t * 33 + v.seed) * sh; B.boil.position.y = v.vnY + Math.sin(t * 41 + v.seed) * sh * 0.3;
+  }
+  if (B.lant) {       // Halvar. The flame in his lantern beats: slowly at rest, hard when he strikes or casts, and it burns up while he breathes with it (v.lnI) or waits for the way home. Each skirt of his tunic is lifted by whichever knee comes up under it. And while the Sovereign is out (v.form) its flames stand up out of him and waver, and his fists turn in theirs
+    const busy = C || A >= 0 ? 1 : 0, bq = v.lnB = (v.lnB || 0) + (busy - (v.lnB || 0)) * Math.min(1, dt * 7), li = s.recall > 0 ? 0.6 + 0.4 * s.recall : I > 0 ? (v.lnI || 0) : 0, beat = 0.5 + 0.5 * Math.sin(t * (2.6 + bq * 9) + v.seed);
+    B.lcore.scale.setScalar(s.dead > 0 ? 0.5 : 0.92 + 0.14 * beat + 0.3 * bq + 0.4 * li + (v.form ? 0.4 : 0));
+    const fw = Math.max(0, -p.lLx, -p.lRx), bw = Math.max(0, p.lLx, p.lRx), kk = Math.min(1, dt * 16), sway = Math.sin(t * 2.2 + v.seed) * 0.025;
+    B.hvF.rotation.x += (-0.05 - fw * 0.95 + sway - B.hvF.rotation.x) * kk; B.hvB.rotation.x += (0.05 + bw * 0.95 + sway - B.hvB.rotation.x) * kk;
+    if (v.form) { const e = v.sovK = Math.min(1, (v.sovK || 0.001) + dt / 0.35), up = e + 0.25 * Math.sin(e * Math.PI), f1 = Math.sin(t * 11 + v.seed), f2 = Math.sin(t * 7.3 + v.seed * 2);
+      B.sov.scale.set(up * (1 + 0.04 * f2), up * (1 + 0.08 * f1), up * (1 + 0.04 * f2)); B.sovH.scale.set(1, up * (1 + 0.12 * f2), 1); B.sovT.scale.setScalar(up * (1 + 0.05 * f1));
+      B.sovL.scale.setScalar(up * (0.9 + 0.14 * Math.sin(t * 13 + 1.7))); B.sovR.scale.setScalar(up * (0.9 + 0.14 * Math.sin(t * 13))); B.sovL.rotation.y = B.sovR.rotation.y = t * 5; }
   }
   if (B.bust) bustSpring(v, B, s, dt);
 }

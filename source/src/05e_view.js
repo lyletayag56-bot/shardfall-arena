@@ -156,8 +156,8 @@ const _white = new THREE.Color(1, 1, 1);
 function relHex(u) { return u === V.me ? COL.self : tcol(u.team, V.team); }
 function makeView(u) {
   let v;
-  if (u.kind === 'hero' || u.kind === 'clone') {       // (clone: one of Halvar's echoes. To the other side it is him to the life; to his own it is a shade paler, lit with his storm, so that they know him from it)
-    v = heroInstance(u.key, u.skin); if (u.kind === 'clone' && (V.team < 0 || u.team === V.team)) { v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.5); v.echo = 1; } v.sc = 1.16; v.top = v.top0 = 2.78 + v.hover; v.big = 1; v.bigV = 0; v.castN = u.castN; v.gT = 0; v.lx = u.x; v.ly = u.y;       // bars clear a crest or a hovering head
+  if (u.kind === 'hero' || u.kind === 'clone') {       // (clone: one of Halvar's Lantern Echoes: his own shape in smoke and fire, the colour of his lantern, seen through, and plainly not him to either side. In a recording of an older match, an echo as it was then: to the other side him to the life, to his own a shade paler)
+    v = heroInstance(u.key, u.skin); if (u.lan) { v.lan = 1; v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.2); } else if (u.kind === 'clone' && (V.team < 0 || u.team === V.team)) { v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.5); v.echo = 1; } v.sc = 1.16; v.top = v.top0 = 2.78 + v.hover; v.big = 1; v.bigV = 0; v.castN = u.castN; v.gT = 0; v.lx = u.x; v.ly = u.y;       // bars clear a crest or a hovering head
     v.ring = new THREE.Mesh(FG.ring, new THREE.MeshBasicMaterial({ color: lin(relHex(u)), transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
     v.ring.scale.set(0.58, 1, 0.58); v.ring.position.y = 0.05; v.ring.renderOrder = 2;
   } else { v = unitInstance(u); v.sc = u.kind === 'minion' && u.mtype !== 'lord' ? 1.12 : 1; v.top *= v.sc; }
@@ -218,11 +218,31 @@ function cometExtras(v, u, t, dt, ux, uz, c) {
     for (const q of r1.pts) { if (!q.prop || q.prop.t <= 0) continue; const x = q.x * S3, z = q.y * S3; if (n++ < 12) streak3(px, pz, x, z, 0.05, 0.16, n % 2 ? c : STAR2, 0.62, 0.55); px = x; pz = z; } } }
 }
 /* its recall: the chart widens, a shaft of starlight stands on him and stars spiral up it */
-function starherdExtras(v, u, t, dt, ux, uz, c) {       // the Starherd: a patch of the night sky turns under his feet (a wider one under the ram), star dust falls from him as he goes, and now and then one glints beside him
-  const m = lazyFx(v, 'shd', () => { const q = new THREE.Mesh(FG.plane, fxMat(c, 0.5, { map: GX.tex.starmap })); q.position.y = 0.05; return q; }), big = u.form ? 1.5 : 1;
+function starherdExtras(v, u, t, dt, ux, uz, c) {       // the Starlit Wanderer: a patch of the night sky turns under his feet (a wider one under the Sovereign), star dust falls from him as he goes, and now and then one glints beside him
+  if (u.lan) return;
+  const m = lazyFx(v, 'shd', () => { const q = new THREE.Mesh(FG.plane, fxMat(c, 0.5, { map: GX.tex.starmap })); q.position.y = 0.05; return q; }), big = u.form ? 1.3 : 1;
   m.visible = true; m.scale.set(2.3 * big, 1, 2.3 * big); m.rotation.y = -t * 0.5; m.position.y = 0.05 - (u.z || 0) * S3; m.material.opacity = 0.34 + Math.sin(t * 1.9) * 0.1;
-  if ((u.moving || u.leap || u.dash) && Math.random() < dt * (u.form ? 30 : 18)) FX.add.emit(ux + (Math.random() - .5) * 0.6 * big, 0.15 + Math.random() * (u.form ? 0.6 : 1.2), uz + (Math.random() - .5) * 0.6 * big, -(u.vx || 0) * S3 * 0.2, 0.3, -(u.vy || 0) * S3 * 0.2, 0.7, 0.13, 0.02, Math.random() < 0.3 ? '#ffffff' : Math.random() < 0.5 ? STAR_S : c, 0.9, -0.1, 0.6);
+  if ((u.moving || u.leap || u.dash) && Math.random() < dt * (u.form ? 28 : 18)) FX.add.emit(ux + (Math.random() - .5) * 0.6 * big, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.6 * big, -(u.vx || 0) * S3 * 0.2, 0.3, -(u.vy || 0) * S3 * 0.2, 0.7, 0.13, 0.02, Math.random() < 0.3 ? '#ffffff' : Math.random() < 0.5 ? STAR_S : c, 0.9, -0.1, 0.6);
   if (Math.random() < dt * 1.6) glint3(ux + (Math.random() - .5) * 1.1 * big, 0.5 + Math.random() * 1.6, uz + (Math.random() - .5) * 1.1 * big, 0.45 + Math.random() * 0.4, 0.4, '#ffffff');
+}
+/* Halvar. Embers lift from the lantern in his chest, more of them the lower his life (Stoked Flame: it burns hardest when he is nearly
+   out). A Lantern Echo is smoke and sparks from head to foot. Kindled Momentum shows as sparks going round his feet, the more the
+   more of it he has; Tempered Focus as a white flame at each fist. And while the Sovereign is out a sun turns on the ground under
+   him, and fire comes off his shoulders and his tails. */
+const LAN_OP = 0.6;
+function halvarExtras(v, u, t, dt, ux, uz) {
+  const c = u.look.glow, em = u.look.ember || c, y0 = (u.z || 0) * S3, fx = Math.cos(u.face), fz = Math.sin(u.face), big = v.big || 1;
+  if (u.lan) {
+    if (Math.random() < dt * 16) FX.add.emit(ux + (Math.random() - .5) * 0.5, y0 + 0.2 + Math.random() * 1.6, uz + (Math.random() - .5) * 0.5, 0, 0.7, 0, 0.55, 0.13, 0.02, Math.random() < 0.3 ? '#ffffff' : c, 0.8, -0.2, 0.5);
+    if (Math.random() < dt * 8) FX.alpha.emit(ux + (Math.random() - .5) * 0.4, y0 + 0.3 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.4, 0, 0.5, 0, 0.8, 0.2, 0.55, lite(c, 0.35), 0.28, -0.2, 1);
+    return; }
+  const low = u.kind === 'hero' ? clamp(1 - (u.hp / u.maxHp - WICK_AT) / (1 - WICK_AT), 0, 1) : 0;
+  if (Math.random() < dt * (2.5 + 14 * low + (u.form ? 8 : 0))) FX.add.emit(ux + fx * 0.22 + (Math.random() - .5) * 0.12, y0 + 1.36 * big, uz + fz * 0.22 + (Math.random() - .5) * 0.12, fx * 0.3 + (Math.random() - .5) * 0.4, 0.9 + Math.random() * 0.6, fz * 0.3 + (Math.random() - .5) * 0.4, 0.6 + Math.random() * 0.3, 0.09, 0.02, Math.random() < 0.25 ? '#ffffff' : em, 0.9, -0.3, 0.6);
+  const kb = hasBuff(u, 'kindled'); if (kb && Math.random() < dt * 9 * (kb.n || 1)) { const a = t * 6 + Math.random() * TAU; FX.add.emit(ux + Math.cos(a) * 0.55, y0 + 0.12 + Math.random() * 0.25, uz + Math.sin(a) * 0.55, -Math.sin(a) * 2.6, 0.5, Math.cos(a) * 2.6, 0.4, 0.12, 0.02, Math.random() < 0.3 ? '#ffffff' : em, 0.9, 0, 0.6); }
+  if (hasBuff(u, 'tempered')) for (const n of ['handL', 'handR']) if (Math.random() < dt * 16) { v.b[n].getWorldPosition(_ov); FX.add.emit(_ov.x + (Math.random() - .5) * 0.1, _ov.y, _ov.z + (Math.random() - .5) * 0.1, 0, 0.9, 0, 0.3, 0.14, 0.02, Math.random() < 0.6 ? '#ffffff' : c, 0.95, 0, 0.4); }
+  if (u.form || v.sovG) { const m = lazyFx(v, 'sovG', () => { const q = new THREE.Mesh(FG.plane, fxMat(c, 0.5, { map: GX.tex.corona })); q.position.y = 0.05; return q; }); m.visible = !!u.form;
+    if (u.form) { const s = 3.3 + Math.sin(t * 4) * 0.15; m.scale.set(s, 1, s); m.rotation.y = t * 1.3; m.position.y = 0.05 - y0; m.material.opacity = 0.42 + 0.1 * Math.sin(t * 6);
+      if (Math.random() < dt * 26) { const a = Math.random() * TAU, d = 0.15 + Math.random() * 0.4, k2 = u.look.core || c; FX.add.emit(ux - fx * 0.25 + Math.cos(a) * d, y0 + 1.1 + Math.random() * 1.1, uz - fz * 0.25 + Math.sin(a) * d, -fx * 0.8 - (u.vx || 0) * S3 * 0.15, 1.3 + Math.random(), -fz * 0.8 - (u.vy || 0) * S3 * 0.15, 0.5 + Math.random() * 0.3, 0.17, 0.02, Math.random() < 0.2 ? k2 : Math.random() < 0.3 ? '#ffffff' : c, 0.9, -0.4, 0.6); } } }
 }
 function bloomExtras(v, u, t, dt, ux, uz, c) {       // the Nightbloom: a petal falls by her now and then, more as she runs and most while Quicksilver is on her; while she kneels they circle her and warm lights rise like lanterns let go
   if (u.gw) return;       // (in the glass there is nobody there)
@@ -321,6 +341,7 @@ function heroExtras(v, u, t, dt) {
   if (u.def.needle && u.kind === 'hero') { const a2 = senkaExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (u.def.aero && u.kind === 'hero') zephyrusExtras(v, u, t, dt, ux, uz);
   if (u.def.cannon && u.kind === 'hero') { const a2 = vanceExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
+  if (v.b.lant) halvarExtras(v, u, t, dt, ux, uz);
   if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
   { const sw = hasBuff(u, 'skyway'); if (sw && u.moving && Math.random() < dt * 24) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, sw.c || '#9ff3e6', 0.8, 0, 0); }       // on the quick air of a Skyward Dash: the wind at his back
   if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
@@ -502,12 +523,12 @@ function odileExtras(v, u, t, dt, ux, uz) {
 const _ov = new THREE.Vector3();
 /* How large a hero stands. The Ironwill Totem makes its bearer a third again as tall for as long as it works (he swells with a
    little bounce and settles back when it ends), so nobody can miss that it is on. Looks only: reach and hit size stay as they were. */
-const TOTEM_BIG = 1.34;
+const TOTEM_BIG = 1.34, SOV_BIG = 1.1;
 function heroSize(v, u, dt, cut) {
-  const want = !u.dead && immuneOf(u) ? TOTEM_BIG : 1; let b = v.big || 1;
+  const want = !u.dead && immuneOf(u) ? TOTEM_BIG : !u.dead && u.form && u.kind === 'hero' && (u.def.forms.sov || u.def.forms.beast) ? SOV_BIG : 1; let b = v.big || 1;       // (and Halvar stands a little taller with the Sovereign out)
   if (cut) { b = want; v.bigV = 0; }
   else if (b !== want || v.bigV) { const n = Math.max(1, Math.ceil(dt / 0.012)), h = dt / n; let w = v.bigV || 0; for (let i = 0; i < n; i++) { w += ((want - b) * 150 - w * 13) * h; b += w * h; } if (Math.abs(want - b) < 0.002 && Math.abs(w) < 0.02) { b = want; w = 0; } v.bigV = w; }
-  if (b !== v.big) { v.big = b; v.o.scale.setScalar(v.sc * b * (v.ramS || 1)); v.ring.scale.set(0.58 * (0.4 + 0.6 * b), 1, 0.58 * (0.4 + 0.6 * b)); v.top = v.top0 * (0.12 + 0.88 * b); }
+  if (b !== v.big) { v.big = b; v.o.scale.setScalar(v.sc * b); v.ring.scale.set(0.58 * (0.4 + 0.6 * b), 1, 0.58 * (0.4 + 0.6 * b)); v.top = v.top0 * (0.12 + 0.88 * b); }
   return b;
 }
 const ATK_STR = 2.4;       // a hero that has not attacked for this long (or, if its attacks come slower than that, for most of two of them) starts its string of attacks over
@@ -540,7 +561,7 @@ function syncViews(t, dt) {
       if (u.def.forms && v.form !== u.form) applyForm(v, u.form);
       if (cut) { v.castN = u.castN; v.rcK = 0; v.arrT = 0; if (v.cq) v.cq.on = false; v.lx = u.x; v.ly = u.y; }       // the picture jumped: no cast, no arrival, no cloth is carried across
       heroSize(v, u, dt, cut);
-      if (v.castN !== u.castN) { v.castN = u.castN; if (u.castI !== 3) startClip(v, u.castI > 3 ? u.castI - 1 : u.castI); if (v.rb && u.form && u.castI === 8) v.rClip = 1; }       // 4..6 are second casts: clips 3..5
+      if (v.castN !== u.castN) { v.castN = u.castN; if (u.castI !== 3) startClip(v, u.castI > 3 ? u.castI - 1 : u.castI); }       // 4..6 are second casts: clips 3..5
       if ((u.dash || u.leap) && !u.dead) { v.gT -= dt; if (v.gT <= 0) { v.gT = 0.07; const gc = skinColor(u.key, u.skin, v.clipI || 0); ghost3(v, gc, 0.32, 0.28); trail3(v.lx * S3, v.ly * S3, u.x * S3, u.y * S3, 0.75, 0.45, gc, 0.1 + (u.z || 0) * S3, 0.55); v.lx = u.x; v.ly = u.y; } } else { v.gT = 0; v.lx = u.x; v.ly = u.y; }
       v.kn = (v.kn || 0) + ((u.med ? 1 : 0) - (v.kn || 0)) * Math.min(1, dt * 9); st.kneel = v.kn > 0.003 ? v.kn : 0;
       { const sg = u.siege && !u.dead ? 1 : 0; v.sg = cut ? sg : (v.sg || 0) + (sg - (v.sg || 0)) * Math.min(1, dt * 8); st.siege = v.sg > 0.003 ? v.sg : 0; }       // (Vance at anchor)
@@ -548,21 +569,21 @@ function syncViews(t, dt) {
       if (v.rcK > 0.9 && !st.recall && !u.dead && hyp(u.x - v.rcX, u.y - v.rcY) > 400) v.arrT = 0.001;       // the recall went through: play the setting-down at the fountain
       v.rcK = st.recall; if (st.recall) { v.rcX = u.x; v.rcY = u.y; } if (v.arrT > 0) { v.arrT += dt / 0.6; if (v.arrT >= 1) v.arrT = 0; } st.arrive = v.arrT || 0;
       st.busy = t - (v.avT == null ? -9 : v.avT) < Math.max(1.2, 1.25 / (u.asp || 1)) || G.t - u.lastDmgT < 1.5;       // still in its fight: its next blow may be on its way, or it has just been struck
-      animHero(v, st, t, dt); if (v.rb && v.form) animRam(v, u, st, t, dt);
+      animHero(v, st, t, dt);
       if (v.style === 'rifle') { if (st.atk >= 0.6 && v.a0 >= 0 && v.a0 < 0.6 && !cut) rifleFlash(v, u); v.a0 = st.atk; }
       if (v.style === 'cannon') { if (st.atk >= 0.6 && v.a0 >= 0 && v.a0 < 0.6 && !cut) cannonFlash(v, u); v.a0 = st.atk; }
       if (v.style === 'long') { if (st.atk >= 0.42 && v.a0 >= 0 && v.a0 < 0.42 && !cut) { const sw = 0.3 * v.clipDur + 0.03, kn = !!hasBuff(u, 'keen'); bladeTrail(v, skinColor(u.key, u.skin, 0), sw, 0.2, { op: kn ? 0.6 : 0.42 }); bladeTrail(v, '#ffffff', sw, 0.12, { y0: kn ? 1.1 : 1.24, op: kn ? 0.7 : 0.45 }); } v.a0 = st.atk; }       // the path of her blade through each cut (and of its keen edge, when it has one)
       if (v.style === 'glaive') { if (st.atk >= 0.44 && v.a0 >= 0 && v.a0 < 0.44 && !cut) glaiveArc(v, u); v.a0 = st.atk; }       // the path of his blade through each cut
       if (v.style === 'hurl') { if (st.atk >= 0.6 && v.a0 >= 0 && v.a0 < 0.6 && !cut) slash3(u.x * S3 + Math.cos(u.face) * 0.25, u.y * S3 + Math.sin(u.face) * 0.25, u.face, 0.62, 1.05, 0.15, u.look.glow || u.look.trim, 1.25, { thin: 1, op: 0.5, edge: 0.7 }); v.a0 = st.atk; }       // the sweep of the throwing arm as the leaf leaves it
-      { const im = !u.dead && immuneOf(u); if (im && im.shell && !(u.flash > 0)) { v.mat.emissive.copy(lin(im.shell)).multiplyScalar(0.16 + 0.05 * Math.sin(t * 6)); v.glow = 1; } else if (u.flash > 0 && !u.dead) { v.mat.emissive.setScalar(0.13); v.glow = 1; } else if (!u.dead && u.buffs.length && hasBuff(u, 'stasis')) { v.mat.emissive.copy(lin(STASIS_C)).multiplyScalar(0.2 + 0.04 * Math.sin(t * 2)); v.glow = 1; } else if (v.glow !== 0) { v.mat.emissive.setScalar(0); v.glow = 0; } }
+      { const im = !u.dead && immuneOf(u); if (im && im.shell && !(u.flash > 0)) { v.mat.emissive.copy(lin(im.shell)).multiplyScalar(0.16 + 0.05 * Math.sin(t * 6)); v.glow = 1; } else if (u.flash > 0 && !u.dead) { v.mat.emissive.setScalar(0.13); v.glow = 1; } else if (!u.dead && u.buffs.length && hasBuff(u, 'stasis')) { v.mat.emissive.copy(lin(STASIS_C)).multiplyScalar(0.2 + 0.04 * Math.sin(t * 2)); v.glow = 1; } else if (v.lan && !u.dead) { v.mat.emissive.copy(lin(u.look.glow)).multiplyScalar(0.4 + 0.1 * Math.sin(t * 7 + v.seed)); v.glow = 1; } else if (v.form && v.b.sov && !u.dead) { v.mat.emissive.copy(lin(u.look.glow)).multiplyScalar(0.1 + 0.03 * Math.sin(t * 5)); v.glow = 1; } else if (v.glow !== 0) { v.mat.emissive.setScalar(0); v.glow = 0; } }
       { const quick = v.style === 'reap' || SKINS[u.key][u.skin].fx === 'C', f0 = quick ? 0.55 : 1.7, fd = quick ? 0.25 : 0.6, fading = u.dead && v.deadT > f0;
         const want = !u.dead && u.camo ? CAMO_OP : !u.dead && u.bush >= 0 ? BUSH_OP : 1; let bk = v.bk == null || cut ? want : v.bk; if (bk !== want) { bk += (want - bk) * Math.min(1, dt * 10); if (Math.abs(bk - want) < 0.012) bk = want; } v.bk = bk;       // in tall grass he goes see-through; the grass is left alone
         const gh = bk < 0.995; if (!!v.gh !== gh) heroBush(v, gh);
-        const op = (fading ? clamp(1 - (v.deadT - f0) / fd, 0, 1) : 1) * bk, tr = op < 0.999; if (v.mat.transparent !== tr) v.mat.transparent = tr; v.mat.opacity = op;
+        const op = (fading ? clamp(1 - (v.deadT - f0) / fd, 0, 1) : 1) * bk * (v.lan ? LAN_OP : 1), tr = op < 0.999; if (v.mat.transparent !== tr) v.mat.transparent = tr; v.mat.opacity = op;
         if (fading && quick && v.deadT > f0 + fd) v.o.visible = false; else if (!v.o.visible) v.o.visible = true; }       // the Eclipse skin is gone by the time its eclipse bursts
       v.ring.visible = !u.dead;
       if (st.moving && !v.hover && !u.leap && Math.random() < dt * 7) FX.alpha.emit(u.x * S3 + (Math.random() - .5) * 0.3, 0.06, u.y * S3 + (Math.random() - .5) * 0.3, 0, 0.35, 0, 0.45, 0.14, 0.4, '#d8cfb4', 0.3, -0.2, 1);
-      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; if (v.vnR) v.vnR.visible = false; if (v.vnH) v.vnH.visible = false; if (v.vnP) { v.vnP = 0; if (v.b.fill) v.b.fill.scale.z = VN_GLASS; } }
+      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; if (v.vnR) v.vnR.visible = false; if (v.vnH) v.vnH.visible = false; if (v.sovG) v.sovG.visible = false; if (v.vnP) { v.vnP = 0; if (v.b.fill) v.b.fill.scale.z = VN_GLASS; } }
     } else {
       animUnit(v, u, st, t, dt);
       const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
@@ -707,7 +728,11 @@ function drawOverlay(dt) {
       g.fillStyle = TAUNT_C; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,0.6)'; g.stroke();
       g.fillStyle = '#fff'; g.fillRect(cx - 1.4 * us, cy - 5 * us, 2.8 * us, 6.2 * us); g.beginPath(); g.arc(cx, cy + 3.9 * us, 1.6 * us, 0, TAU); g.fill(); }
     if (u.stunT > 0) { g.fillStyle = '#ffe36a'; for (let j = 0; j < 3; j++) { const a = t * 6 + j * TAU / 3; g.beginPath(); g.arc(px + Math.cos(a) * 15 * us, by + 16 * us + Math.sin(a) * 5 * us, 3.4 * us, 0, TAU); g.fill(); } }
-    if (u.kind === 'hero' || u.kind === 'clone') {
+    if (u.lan) {       // a Lantern Echo has no bar of life: only the blows it can still take, a pip for each, and under them how much longer it stands
+      const pw = 15 * us, ph = 5.5 * us, gap = 3 * us, tw = LAN_HITS * pw + (LAN_HITS - 1) * gap, x0 = px + 3 * us - tw / 2, y = by - ph - 2 * us;
+      for (let j = 0; j < LAN_HITS; j++) { const x = x0 + j * (pw + gap); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x - 1, y - 1, pw + 2, ph + 2); g.fillStyle = col; g.fillRect(x, y, pw * clamp(u.hp - j, 0, 1), ph); }
+      g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x0 - 1, y + ph + 2 * us, tw + 2, 2.5 * us); g.fillStyle = skinColor(u.key, u.skin, 1); g.fillRect(x0 - 1, y + ph + 2 * us, (tw + 2) * clamp(u.life / LAN_T, 0, 1), 2.5 * us);
+    } else if (u.kind === 'hero' || u.kind === 'clone') {
       const w = 80 * us, h = 8.5 * us, x = px - w / 2 + 7 * us, y = by - h - 4 * us, mine = u === me, mo = u.owner || u;       // (an echo shows his mana, not its own: its own would give it away)
       const wd = u.kind === 'hero' && hasBuff(u, 'wither');       // withered: a shield is drawn as what it is worth, and the bar is crossed with the mark's colour
       drawBar(g, x, y, w, h, u.hp / u.maxHp, mine ? COL.self : col, shieldOf(u) * (wd ? WITHER_K : 1) / u.maxHp, 500, u.kind === 'clone' && !v.echo ? mo.maxHp : u.maxHp);       // (nor do the marks along an echo's bar count its own health, to the side that must not know it from him)
@@ -726,7 +751,7 @@ function drawOverlay(dt) {
       else if (u.tp) { const k = 1 - u.tp.t / TP_T; g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = SPELLS.teleport.c; g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }       // on his way by Teleport
       else if (u.med) { const k = clamp(1 - u.med.t / AN_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = skinColor(u.key, u.skin, 1); g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }       // Odile on her knees: how much of it is done
       else if (u.def.kneel && hasBuff(u, 'quick')) { const k = clamp(hasBuff(u, 'quick').t / QS_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 3.5 * us); g.fillStyle = skinColor(u.key, u.skin, 2); g.fillRect(x, y + h + 7 * us, w * k, 3.5 * us); }       // how much longer Quicksilver lasts
-      else if (u.form && u.def.forms && u.def.forms.beast && u.pv.bt) { const k = clamp((u.pv.bt - G.t) / BEAST_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 3.5 * us); g.fillStyle = skinColor(u.key, u.skin, 2); g.fillRect(x, y + h + 7 * us, w * k, 3.5 * us); }       // how much longer he is the Stormhorn
+      else if (u.form && u.def.forms && (u.def.forms.sov ? u.pv.st : u.def.forms.beast && u.pv.bt)) { const k = u.def.forms.sov ? clamp((u.pv.st - G.t) / SOV_T, 0, 1) : clamp((u.pv.bt - G.t) / BEAST_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 3.5 * us); g.fillStyle = skinColor(u.key, u.skin, 2); g.fillRect(x, y + h + 7 * us, w * k, 3.5 * us); }       // how much longer the Sovereign is out (in a recording of an older match: how much longer he is the Stormhorn)
       if (u.recallT > 0) { const k = 1 - u.recallT / 6; g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = '#9fd8ff'; g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }
     } else if (u.kind === 'minion') {
       if (u.mtype === 'lord') drawBar(g, px - 62 * us, by - 8, 124 * us, 7.5 * us, u.hp / u.maxHp, col, 0);
