@@ -442,12 +442,27 @@ function claws3(x, y, z, ang, len, hex, dur) {       // three parallel strokes
   const rot = Math.atan2(Math.sin(ang), Math.cos(ang)) * 0 + 0.6;
   for (let i = -1; i <= 1; i++) { const ox = -Math.sin(ang) * i * 0.3, oz = Math.cos(ang) * i * 0.3; cut3(x + ox, y + i * 0.18, z + oz, len * (1 - Math.abs(i) * 0.15), rot, hex, dur); cut3(x + ox, y + i * 0.18, z + oz, len * 0.7, rot, '#ffffff', dur * 0.75, len * 0.03); }
 }
-function stoneFx(tid, dur) {       // Petrify: a shell of grey rock about whoever is held, which breaks when the hold is over
-  const mat = GX.mat.stone || (GX.mat.stone = new THREE.MeshLambertMaterial({ color: lin('#9a9da6'), flatShading: true })), g = new THREE.Group(); let R = 0.5, last = null;
-  for (let i = 0; i < 9; i++) { const m = shared(new THREE.Mesh(FG.oct, mat)), a = i / 9 * TAU + (i & 1) * 0.3, q = 0.26 + (i % 3) * 0.07; m.userData.a = a; m.userData.y = 0.35 + (i % 3) * 0.55; m.scale.set(q, q * 1.5, q); m.rotation.set(i * 0.9, i * 1.7, i * 0.5); g.add(m); }
-  fxAdd(g, dur, k => { const v = V.views.get(tid); g.visible = !!(v && v.u && !v.u.dead && v.root.visible); if (!g.visible) return; const u = v.u, grow = Math.min(1, k * dur / 0.12); R = u.r * S3 * 0.75 + 0.2; last = [u.x * S3, u.y * S3]; g.position.set(last[0], 0, last[1]);
-    for (const m of g.children) m.position.set(Math.cos(m.userData.a) * R * grow, m.userData.y * (0.8 + R * 0.4) * grow, Math.sin(m.userData.a) * R * grow); });
-  later(dur, () => { if (last) { shards3(last[0], 0.9, last[1], 12, '#aeb2bb', 3.2, 0.6); debris(last[0], 0.3, last[1], 10, '#8d9099', 3, 0.16, 0.5); } });
+function stoneFx(tid, dur) {       // Petrify: whoever is held stands as a statue of himself, grey and still, in the pose he was caught in; when the hold is over the stone cracks off him
+  const v = V.views.get(tid); if (!v || !v.o || !v.u || FX.list.length > 160) return;
+  const o = v.o, u = v.u, g = o.clone(true), H = new THREE.Group(), kill = [], R = u.r * S3 * 0.8 + 0.25;
+  const mat = (GX.mat.stone || (GX.mat.stone = new THREE.MeshStandardMaterial({ color: lin('#8d9199'), roughness: 0.95, metalness: 0, flatShading: true }))).clone();
+  g.traverse(x => { if (x.isSprite || x.userData.dz || (x.isMesh && (x.material.map || x.material.blending === THREE.AdditiveBlending))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = true; x.renderOrder = 0; x.userData.own = 0; x.userData.ownGeo = 0; } });       // (glows and textured planes are no part of a statue)
+  for (const k of kill) k.parent.remove(k);
+  o.updateWorldMatrix(true, false); o.matrixWorld.decompose(g.position, g.quaternion, g.scale); g.visible = true; const y0 = g.position.y; H.add(g);
+  for (let i = 0; i < 6; i++) { const m = shared(new THREE.Mesh(FG.oct, mat)), a = i / 6 * TAU + 0.4, q = 0.13 + (i % 3) * 0.05; m.position.set(Math.cos(a) * R * 0.85, q * 0.5, Math.sin(a) * R * 0.85); m.scale.set(q * 1.3, q, q * 1.1); m.rotation.set(i * 1.3, i * 0.7, i * 2.1); m.castShadow = true; m.userData.rub = 1; H.add(m); }       // rubble at his feet
+  let done = false, lx = g.position.x, lz = g.position.z;
+  const brk = () => { if (done) return; done = true; H.visible = false; if (v.o === o) o.visible = true; if (!v.root.visible) return;
+    shards3(lx, 0.9, lz, 16, '#c3c8d0', 3.6, 0.7); debris(lx, 0.5, lz, 16, '#8d9099', 3.6, 0.22, 0.65); smoke(lx, 0.5, lz, 7, '#a3a7af', 0.55, 0.7, 0.5); ring3(lx, lz, 0.2, R * 1.6, 0.3, '#d5dae2', 0.6, true); flash3(lx, 1, lz, 1.6, 0.16, '#e8ecf2'); };
+  smoke(lx, 0.3, lz, 6, '#a3a7af', 0.5, 0.6, R * 0.6); ring3(lx, lz, R * 2.4, R * 0.7, 0.2, '#d5dae2', 0.85, true); flash3(lx, 1, lz, 1.8, 0.18, '#e8ecf2');
+  decal3(GX.tex.crack, lx, lz, R * 1.7, dur + 0.7, '#1f160e', 0.75, { nb: 1, fin: 0.06, fout: 0.4, r0: R * 0.9, gk: 0.12 });
+  const e = fxAdd(H, dur + 0.05, k => {
+    if (done) return; if (V.views.get(tid) !== v || u.dead || v.o !== o) { brk(); return; }
+    o.visible = false; H.visible = v.root.visible; const t = k * (dur + 0.05), left = dur - t, jit = left < 0.2 ? 0.045 * (1 - left / 0.2) : 0;
+    lx = o.matrixWorld.elements[12]; lz = o.matrixWorld.elements[14]; g.position.set(lx + (Math.random() - .5) * jit, y0, lz + (Math.random() - .5) * jit);
+    for (const m of H.children) if (m.userData.rub) { m.position.x += lx - (m.userData.x || lx); m.position.z += lz - (m.userData.z || lz); m.userData.x = lx; m.userData.z = lz; }
+    mat.emissive.setScalar(t < 0.28 ? 0.5 * (1 - t / 0.28) : left < 0.2 ? 0.12 * (1 - left / 0.2) : 0);       // caught: a pale flash that sets grey; about to break: a faint glow in the cracks
+  });
+  e.mat = mat; later(dur, brk);
 }
 function latchFx(tid, c, dur) {       // a ward clinging to its catch: slips circling closer and faster until it bursts
   const g = new THREE.Group(), ring = new THREE.Mesh(FG.ringThin, fxMat(c, 0.9)), bits = []; ring.position.y = 0.08; g.add(ring);
@@ -627,7 +642,14 @@ const SKFX = {
     for (let i = 0; i < 3; i++) glint3(x + (Math.random() - .5) * 1.2, 0.6 + Math.random() * 1.4, z + (Math.random() - .5) * 1.2, 0.9, 0.4 + i * 0.1, '#ffffff'); },
   spS(e, x, z, c) { for (let i = 0; i < 3; i++) later(i * 0.08, () => ring3(x, z, 0.3, 1.1 + i * 0.35, 0.4, c, 0.8, true, 0.08 + i * 0.4)); decal3(GX.tex.swirl, x, z, 1.5, 0.6, c, 0.7, { spin: -8, r0: 0.5 }); rise3(x, z, 0.6, 10, c, 2.2, 0.6); },
   spI(e, x, z, c) { flash3(x, 1.2, z, 3.2, 0.3, c); for (let i = 0; i < 3; i++) later(i * 0.07, () => ring3(x, z, 1.3 - i * 0.3, 0.25, 0.32, i === 1 ? '#ffffff' : c, 0.85, true, 0.1 + i * 0.5)); pillar3(x, z, 0.7, 3.4, 0.6, c, 0.5); rise3(x, z, 0.6, 16, c, 2.8, 0.7, 0.14); glint3(x, 2.5, z, 1.5, 0.4, '#ffffff'); },       // Inspire: gathered in, and up
-  spP(e, x, z, c) { const r = (e.r || PETRIFY_R) * S3; ring3(x, z, 0.3, r, 0.4, c, 0.95); ring3(x, z, 0.2, r * 0.7, 0.5, '#ffffff', 0.5, true); decal3(GX.tex.rune, x, z, r * 0.8, 0.7, c, 0.6, { spin: -2 }); flash3(x, 1, z, 3.4, 0.25, '#e8ecf2'); debris(x, 0.2, z, 16, '#8d9099', 4.5, 0.2, 0.6); if (UI.state === 'play') snd('crash', 0.6); },
+  spP(e, x, z, c) {       // Petrify: the ground about the caster turns to stone and breaks: a grey wave out to its edge, cracks, and a ring of rock thrown up where it ends
+    const r = (e.r || PETRIFY_R) * S3, rot = Math.random() * TAU;
+    decal3(GX.tex.crack, x, z, r * 1.02, 2.2, '#1f160e', 0.8, { nb: 1, fin: 0.04, fout: 0.45, r0: r * 0.35, gk: 0.1, rot }); decal3(GX.tex.crack, x, z, r, 0.7, '#e8ecf2', 0.9, { fin: 0.03, fout: 0.75, r0: r * 0.35, gk: 0.16, rot });
+    disc3(x, z, r * 0.3, r, 0.4, '#9aa0aa', 0.28, true); ring3(x, z, r * 0.15, r, 0.32, c, 1); ring3(x, z, r * 0.1, r * 0.85, 0.45, '#ffffff', 0.5, true); later(0.1, () => ring3(x, z, r * 0.5, r * 1.08, 0.4, '#8d9199', 0.6, true));
+    flash3(x, 1, z, 3.6, 0.22, '#e8ecf2'); pillar3(x, z, 0.5, 2.6, 0.3, '#cfd4dc', 0.5);
+    later(0.12, () => { spikes3(x, z, r * 0.92, 16, '#8d9199', 0.85, 0.95, { lean: 0.5, w: 0.2 }); spikes3(x, z, r * 0.55, 7, '#a3a7af', 0.45, 0.7, { fill: true, w: 0.14 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + rot; smoke(x + Math.cos(a) * r * 0.9, 0.2, z + Math.sin(a) * r * 0.9, 2, '#a3a7af', 0.5, 0.7, 0.3); } });
+    debris(x, 0.2, z, 18, '#8d9099', 5, 0.2, 0.6); grit(x, 0.3, z, 14, '#b9bfc9', 5); shake(0.24); if (UI.state === 'play') snd('crash', 0.6);
+  },
   spPh(e, x, z, c) { stoneFx(e.tid, e.t || PETRIFY_STUN); text3(x, 2.6, z, 'PETRIFIED', '#d5dae2', false, 0.9); },
   spA(e, x, z, c) { dome3(x, z, 1.25, 0.7, c, 0.7, { sy: 1.25 }); ring3(x, z, 0.3, 1.5, 0.45, c, 0.9); decal3(GX.tex.rune, x, z, 1.3, 0.7, c, 0.7, { spin: 2 }); glint3(x, 2.3, z, 1.4, 0.45, '#ffffff'); },
   spE(e, x, z, c) { beam3(x + 0.3, 8, z - 0.5, x, 0.1, z, 0.34, 0.4, c, 0.9); decal3(GX.tex.mark, x, z, 1.5, 0.8, c, 0.9, { spin: 3, r0: 2.4 }); xcut(x, 1.0, z, 3.4, c, 0.32); flash3(x, 0.9, z, 3.6, 0.3, c);
