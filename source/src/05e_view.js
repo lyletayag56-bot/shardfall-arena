@@ -153,11 +153,16 @@ function heroBush(v, on) {
   });
 }
 const _white = new THREE.Color(1, 1, 1);
+/* A Lantern Echo is his shape in smoke: it throws no shadow, and of him it has only the body, without what hangs and swings from it or is alight on it (the braids, the flame in the lantern, the cracks, the Sovereign's fire). Two or three of them stand at once, and each was as much to draw as a hero. */
+function lanLite(v) {
+  v.o.traverse(x => { if (x.isMesh) { x.castShadow = false; if (!x.userData.cm) x.visible = false; } else if (x.isSprite) x.visible = false; });
+  for (const n of ['pony', 'scarf', 'wtail', 'lcore']) if (v.b[n]) v.b[n].visible = false;
+}
 function relHex(u) { return u === V.me ? COL.self : tcol(u.team, V.team); }
 function makeView(u) {
   let v;
   if (u.kind === 'hero' || u.kind === 'clone') {       // (clone: one of Halvar's Lantern Echoes: his own shape in smoke and fire, the colour of his lantern, seen through, and plainly not him to either side. In a recording of an older match, an echo as it was then: to the other side him to the life, to his own a shade paler)
-    v = heroInstance(u.key, u.skin); if (u.lan) { v.lan = 1; v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.2); } else if (u.kind === 'clone' && (V.team < 0 || u.team === V.team)) { v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.5); v.echo = 1; } v.sc = 1.16; v.top = v.top0 = 2.78 + v.hover; v.big = 1; v.bigV = 0; v.castN = u.castN; v.gT = 0; v.lx = u.x; v.ly = u.y;       // bars clear a crest or a hovering head
+    v = heroInstance(u.key, u.skin); if (u.lan) { v.lan = 1; v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.2); lanLite(v); } else if (u.kind === 'clone' && (V.team < 0 || u.team === V.team)) { v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.5); v.echo = 1; } v.sc = 1.16; v.top = v.top0 = 2.78 + v.hover; v.big = 1; v.bigV = 0; v.castN = u.castN; v.gT = 0; v.lx = u.x; v.ly = u.y;       // bars clear a crest or a hovering head
     v.ring = new THREE.Mesh(FG.ring, new THREE.MeshBasicMaterial({ color: lin(relHex(u)), transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
     v.ring.scale.set(0.58, 1, 0.58); v.ring.position.y = 0.05; v.ring.renderOrder = 2;
   } else { v = unitInstance(u); v.sc = u.kind === 'minion' && u.mtype !== 'lord' ? 1.12 : 1; v.top *= v.sc; }

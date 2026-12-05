@@ -1373,9 +1373,9 @@ function hvMark(tid, tex, c, dur, size, spin) {       // a sign over somebody's 
     const q = size * (k < 0.1 ? 2 - k / 0.1 : 1 + Math.sin(V.t * 6) * 0.05); s.scale.set(q, q, 1); s.material.rotation = spin * k * dur; s.material.opacity = Math.min(1, (1 - k) / 0.15);
     g.position.set(v.root.position.x, v.root.position.y + (v.top || 1.7) + 0.7, v.root.position.z); });
 }
-function hvShred(tid, c, dur) {       // armour broken by the Gyre: a ring in pieces round the feet of the one struck, for as long as it stays broken
-  const g = new THREE.Group(), geo = FG.hvBit || (FG.hvBit = new THREE.RingGeometry(0.86, 1, 8, 1, 0, 0.8).rotateX(-HP2)), mat = fxMat(c, 0.6);
-  for (let i = 0; i < 5; i++) { const m = shared(new THREE.Mesh(geo, mat)); m.rotation.y = i / 5 * TAU; g.add(m); } g.renderOrder = 3; g.visible = false;
+function hvShred(tid, c, dur) {       // armour broken by the Gyre: a ring in pieces round the feet of the one struck, for as long as it stays broken (its five pieces are one shape, drawn once)
+  if (!FG.hvBits) { const P = []; for (let i = 0; i < 5; i++) { const g = new THREE.RingGeometry(0.86, 1, 8, 1, i / 5 * TAU, 0.8).rotateX(-HP2).toNonIndexed(); P.push(...g.attributes.position.array); g.dispose(); } FG.hvBits = new THREE.BufferGeometry(); FG.hvBits.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); }
+  const mat = fxMat(c, 0.6), g = shared(new THREE.Mesh(FG.hvBits, mat)); g.renderOrder = 3; g.visible = false;
   const e = fxAdd(g, dur, k => { const v = V.views.get(tid), u = v && v.u, on = !!(u && !u.dead && v.root.visible && u.shredT > G.t); g.visible = on; if (!on) return;
     const rr = (u.r * S3 + 0.3) * (k < 0.05 ? 1.6 - k / 0.05 * 0.6 : 1); g.position.set(v.root.position.x, 0.07, v.root.position.z); g.scale.set(rr, 1, rr); g.rotation.y = -V.t * 0.8; mat.opacity = 0.6 * Math.min(1, (1 - k) / 0.12); });
   e.mat = mat;

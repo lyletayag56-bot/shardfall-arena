@@ -896,11 +896,12 @@ const HERO_BUILD = {
     T.box(0.01, 0.06, 0.01, rope, { x: -0.118, y: 0.475, z: zf - 0.012 }).sph(0.013, wrD, { x: -0.118, y: 0.44, z: zf - 0.008 }, 5, 4).box(0.01, 0.045, 0.01, rope, { x: 0.122, y: 0.485, z: zf - 0.014 });
     tag(T, -0.118, 0.385, zf - 0.004, 0.046, 0.085, { rz: 0.08 }); tag(T, 0.122, 0.425, zf - 0.008, 0.036, 0.06, { rz: -0.1 });
     // the lantern in his breastbone: a body of jade six-sided under a roof of brass, a foot of brass below, and a round window in it bound with brass, where the flame is
-    { R.nb('lant', 0, 0.315, zf + 0.004, R.B.spine); const Ln = R.P('lant');
+    { R.nb('lant', 0, 0.315, zf + 0.004, R.B.spine); const at = o => Object.assign({}, o, { y: (o.y || 0) + 0.315, z: (o.z || 0) + zf + 0.004 }),       // (the bone is only where the flame is hung: the lantern itself is of a piece with his chest, one thing to draw and not two)
+        Ln = { sph(r, c, o, w, h) { T.sph(r, c, at(o), w, h); return Ln; }, cone(r, h, c, o, n) { T.cone(r, h, c, at(o), n); return Ln; }, cyl(a, d, h, c, o, n) { T.cyl(a, d, h, c, at(o), n); return Ln; }, tor(r, t, c, o, a, d) { T.tor(r, t, c, at(o), a, d); return Ln; }, box(w, h, d, c, o) { T.box(w, h, d, c, at(o)); return Ln; } };
       Ln.sph(0.104, jade, { sy: 0.98, sz: 0.6, c2: jd2, flat: true }, 6, 4).cone(0.092, 0.056, brass, { y: 0.122, sz: 0.65, c2: br2, flat: true }, 6).cyl(0.04, 0.056, 0.022, brD, { y: 0.09, sz: 0.65 }, 6).sph(0.017, br2, { y: 0.158 }, 6, 5)
         .cyl(0.06, 0.04, 0.03, brass, { y: -0.103, sz: 0.65, c2: br2 }, 6).sph(0.016, brass, { y: -0.13, c2: br2 }, 6, 5).tor(0.043, 0.01, brass, { z: 0.056, c2: br2 }, 4, 10);
       for (const k of [-1, 1]) Ln.box(0.012, 0.15, 0.014, brass, { x: k * 0.092, z: 0.02, c2: br2 });
-      GP('lant', glow).cone(0.014, 0.05, '#fff', { x: 0.075, y: 0.085, z: 0.05, rz: -0.6 }, 4).cone(0.01, 0.035, '#fff', { x: 0.105, y: 0.125, z: 0.045, rz: -0.25 }, 4);       // (and a lick of it gets out)
+      GP('spine', glow).cone(0.014, 0.05, '#fff', at({ x: 0.075, y: 0.085, z: 0.05, rz: -0.6 }), 4).cone(0.01, 0.035, '#fff', at({ x: 0.105, y: 0.125, z: 0.045, rz: -0.25 }), 4);       // (and a lick of it gets out)
       R.nb('lcore', 0, 0, 0.042, R.B.lant); glowPart(R, 'lcore', new THREE.SphereGeometry(0.036, 8, 6), glow, 0, 0, 0, 0.5); }
     // his hips: the tunic over them; two turns of rope over the sash, knotted before; a pouch at his left hip; a tag of brass hung at his right
     Hp.cyl(0.204 * b, 0.23 * b, 0.13, cloth, { y: -0.045, sz: 0.85, c2: cl2, sh: 0.8 }, 10)
@@ -911,9 +912,9 @@ const HERO_BUILD = {
     for (const k of [-1, 1]) { Hp.box(0.024, 0.31, 0.17 * b, stain, { x: k * 0.25 * b, y: -0.2, z: -0.01, rz: k * 0.17, c2: cloth, sh: 0.95 });       // (the tunic's sides, down over his thighs)
       for (let i = 0; i < 3; i++) Hp.cone(0.034, 0.07 + (i % 2) * 0.05, stain, { x: k * (0.278 * b), y: -0.385 - (i % 2) * 0.02, z: -0.01 + (i - 1) * 0.055 * b, rx: Math.PI, rz: -k * 0.17, sx: 0.4 }, 4); }
     // the rope's two ends at his left hip behind the pouch, beads on them and a tassel
-    { R.nb('scarf', 0.215 * b, 0.02, 0.02, R.B.hips); strip(R, 'scarf', 0.024, 0.32, 0.024, rope, { x: 0.012, c2: rp2 }); strip(R, 'scarf', 0.024, 0.24, 0.024, rp2, { x: -0.014, z: -0.035, c2: rope });
-      const [Q, y] = onStrip(R, 'scarf', 0.32), [Q2, y2] = onStrip(R, 'scarf', 0.24), [Q3, y3] = onStrip(R, 'scarf', 0.14);
-      Q.sph(0.022, jade, { x: 0.012, y: y + 0.02, c2: jd2 }, 6, 5).cone(0.026, 0.07, rope, { x: 0.012, y: y - 0.035, rx: Math.PI, c2: rp2 }, 5); Q2.sph(0.02, brass, { x: -0.014, y: y2, z: -0.035, c2: br2 }, 6, 5); Q3.sph(0.02, wrD, { x: 0.012, y: y3 }, 6, 5); }
+    { const sx = 0.215 * b, sy = 0.02, sz = 0.02;       // (they hang as they are: a chain of their own to swing them was three more things to draw for two cords)
+      Hp.box(0.024, 0.32, 0.024, rp2, { x: sx + 0.012, y: sy - 0.16, z: sz, rz: 0.06, c2: rope }).box(0.024, 0.24, 0.024, rope, { x: sx - 0.014, y: sy - 0.12, z: sz - 0.035, rz: 0.04, c2: rp2 })
+        .sph(0.022, jade, { x: sx + 0.022, y: sy - 0.3, z: sz, c2: jd2 }, 6, 5).cone(0.026, 0.07, rope, { x: sx + 0.024, y: sy - 0.355, z: sz, rx: Math.PI, c2: rp2 }, 5).sph(0.02, brass, { x: sx - 0.009, y: sy - 0.24, z: sz - 0.035, c2: br2 }, 6, 5).sph(0.02, wrD, { x: sx + 0.016, y: sy - 0.14, z: sz }, 6, 5); }
     // the tunic's skirts, before and behind: torn into tongues of unequal length, darker and stained toward their ends, with the sash's two ends hanging between those in front
     R.nb('hvF', 0, -0.03, 0.176 * b, R.B.hips).rotation.x = -0.05; R.nb('hvB', 0, -0.03, -0.176 * b, R.B.hips).rotation.x = 0.05;
     { const tongue = (P, x, w, len, c, z, rz) => { P.box(w * b, len, 0.022, c === under ? under : stain, { x: x * b, y: -len / 2, z, rz: rz || 0, c2: c, sh: 0.95 }); const sn = Math.sin(rz || 0), xe = x * b + sn * len / 2;
