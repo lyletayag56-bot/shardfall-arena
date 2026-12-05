@@ -95,6 +95,14 @@ const ICONS = {
   fade: `<path stroke-dasharray="2.6 2.4" d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle ${F} cx="12" cy="12" r="2.600"/><path d="M4.500 19.500l15-15"/>`,
   charge: `<circle ${F} cx="10" cy="14.500" r="6"/><path d="M14.200 10.300l2.600-2.600M18.500 2.500v3M21.500 5.500h-3M20.800 3.200l-1.800 1.800"/>`,
   rounds: `<path ${F} d="M2.500 21V11.500c0-2.300.800-4.300 1.750-5.700.950 1.400 1.750 3.400 1.750 5.700V21zM7.830 21V11.500c0-2.300.800-4.300 1.750-5.700.950 1.400 1.750 3.400 1.750 5.700V21zM13.170 21V11.500c0-2.300.800-4.300 1.750-5.700.950 1.400 1.750 3.400 1.750 5.700V21zM18.500 21V11.500c0-2.300.800-4.300 1.750-5.700.950 1.400 1.750 3.400 1.750 5.700V21z"/>`,
+  gyre: `<circle ${F} cx="12" cy="12" r="3.2"/><path d="M12 3.5a8.5 8.5 0 0 1 7.4 4.3M19.4 16.2A8.5 8.5 0 0 1 12 20.5M4.6 16.2a8.5 8.5 0 0 1 0-8.4"/><path d="M19.4 7.8l.3-3.1M12 20.5l-2.8 1.3M4.6 7.8L2.3 5.7"/>`,       // Halvar: a fist in a turning ring
+  stardisc: `<circle ${F} cx="12" cy="12" r="4.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>`,
+  palm: `<path ${F} d="M7.2 13.5V6.3a1.3 1.3 0 0 1 2.6 0V11h.4V4.6a1.3 1.3 0 0 1 2.6 0V11h.4V5.6a1.3 1.3 0 0 1 2.6 0v5.9h.4V8.3a1.1 1.1 0 0 1 2.2 0v6.9c0 3.4-2.5 5.8-5.9 5.8-2.5 0-4.2-1.1-5.5-3.3l-2.7-3.8a1.25 1.25 0 0 1 2.1-1.3z"/>`,
+  incense: `<path d="M8 21h8M12 21v-4"/><path d="M12 17c-3.2-2.2 3.2-4.3 0-6.5S15.2 6.2 12 3"/><path d="M17.5 14c-1.5-1.2 1.5-2.3 0-3.5M6.5 14c-1.5-1.2 1.5-2.3 0-3.5"/>`,
+  vault: `<path d="M5 17C6.5 8 15 5 19.5 12.5"/><path ${F} d="M21.2 16.2l-4.9-.6 3.9-4z"/><path d="M2.5 21h6M3 17.5l1.2 1.2M8.5 17.5l-1.2 1.2"/>`,
+  sovereign: `<path ${F} d="M12 2.5c1 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.2 1-3.6 2.2-4.8.2 1.8 1 2.8 2 3.3-.5-3.5 0-6.800 1.300-9.500z"/><path d="M4.5 9.5c-.8 2.2-.4 4 .8 5.500M19.5 9.5c.8 2.2.4 4-.8 5.500M5 21.500h14"/>`,
+  collapse: `<circle ${F} cx="5.5" cy="12" r="3.2"/><path ${F} d="M10 10h11.5v4H10z"/><path d="M11 6.5h9M11 17.500h9"/>`,
+  wick: `<path d="M9.5 3.5h5M12 3.5v2.5"/><path d="M8.5 7.500h7l2 3v6l-2 3h-7l-2-3v-6z"/><path ${F} d="M12 10c.7 1.300 2 2.100 2 3.800a2 2 0 0 1-4 0c0-.9.5-1.500 1-2 .1.600.4.900.7 1.100-.2-1.100-.1-2 .3-2.900z"/>`,
   echo: `<circle ${F} cx="12" cy="7.5" r="3"/><path ${F} d="M6.5 20.5c0-4 2.4-6.5 5.5-6.5s5.5 2.5 5.5 6.5z"/><circle cx="4.5" cy="9.5" r="2.1"/><circle cx="19.5" cy="9.5" r="2.1"/><path d="M1.8 19c0-2.4.9-4.1 2.4-4.8M22.2 19c0-2.4-.9-4.1-2.4-4.8"/>`,
   fist: `<path ${F} d="M5.5 10h11a2.5 2.5 0 0 1 2.5 2.5V15a5 5 0 0 1-5 5H10a4.5 4.5 0 0 1-4.5-4.5z"/><path d="M8 10V6.5M11.4 10V5.5M14.8 10V6.5"/><path d="M19.5 3l-1.6 2.4h2.2L18.500 8"/>`,
   ram: `<path ${F} d="M9 9.5h6l-1.200 9.500h-3.600z"/><path d="M9.5 9C7.5 4.500 2.500 6 3 10.500c.4 3.4 4.200 3.800 4.800 1.300.3-1.300-1-2.100-1.900-1.300M14.500 9c2-4.500 7-3 6.500 1.500-.4 3.400-4.200 3.800-4.800 1.300-.3-1.300 1-2.100 1.900-1.300"/>`,
@@ -241,9 +249,15 @@ function playWorldSfx() {
 const GFX_NAMES = ['Low', 'Medium', 'High'], CAM_STEPS = [[0.84, 'Near'], [1, 'Standard'], [1.2, 'Far']];
 const camName = () => (CAM_STEPS.find(c => Math.abs(c[0] - V.zoomK) < 0.05) || [0, 'Custom'])[1];
 const SK_KEYS = ['Q', 'E', 'R'], SK_LABEL = ['Skill 1', 'Skill 2', 'Ultimate'];
+function skillParts(def, s, i) {       // what one button holds, in the order it is read: the skill, its second press where that is a technique of its own (card), and what the skill is in his other form
+  const out = [[s, SK_LABEL[i] + (s.alt ? ' · ' + def.forms.names[0] : ''), 0]];
+  if (s.two && s.two.card) out.push([s.two, SK_LABEL[i] + ' · second press', 1, 1]);
+  if (s.alt) { out.push([s.alt, SK_LABEL[i] + ' · ' + def.forms.names[1], 1]); if (s.alt.two && s.alt.two.card && s.alt.two !== s.two) out.push([s.alt.two, SK_LABEL[i] + ' · ' + def.forms.names[1] + ', second press', 1, 1]); }
+  return out;
+}
 function skillsHtml(def, lvFn) {
   const p = def.passive;
-  return (p ? `<div class="sk" style="--c:${p.c}"><div class="ii">${icon(p.ic, p.c)}</div><div><b>${esc(p.name)}<small>Passive</small></b><p>${esc(p.desc)}</p></div></div>` : '') + def.skills.map((s, i) => [s, s.alt].filter(Boolean).map((q, f) => `<div class="sk${f ? ' alt' : ''}" style="--c:${q.c}"><div class="ii">${icon(q.ic, q.c)}</div><div><b>${esc(q.name)}<small>${SK_LABEL[i]}${s.alt ? ' · ' + def.forms.names[f] : ''}</small></b><p>${esc(q.desc(lvFn ? lvFn(i) : 1))}</p></div></div>`).join('')).join('');
+  return (p ? `<div class="sk" style="--c:${p.c}"><div class="ii">${icon(p.ic, p.c)}</div><div><b>${esc(p.name)}<small>Passive</small></b><p>${esc(p.desc)}</p></div></div>` : '') + def.skills.map((s, i) => skillParts(def, s, i).map(([q, lab, f]) => `<div class="sk${f ? ' alt' : ''}" style="--c:${q.c}"><div class="ii">${icon(q.ic, q.c)}</div><div><b>${esc(q.name)}<small>${lab}</small></b><p>${esc(q.desc(lvFn ? lvFn(i) : 1))}</p></div></div>`).join('')).join('');
 }
 /* The menu has three views (UI.mview; #menu[data-view] lays each out): 'play', the lobby; 'heroes', choosing a hero and what it
    takes into a match; 'help'. menuView puts one up. The roster in 'heroes' can be narrowed to a class (UI.hfil) and by a word in a
@@ -255,8 +269,8 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
+  { hero: 'halvar', tag: 'Reworked', title: 'Halvar, the Lantern-Heart', line: 'All of him made over: a wanderer with a spirit-beast shut in the lantern in his chest.', text: 'Halvar is made over from head to foot. A wanderer who fights with his hands, with a spirit-beast shut in the jade lantern in his chest. Its smoke stands up as Lantern Echoes that fight beside him, and when he opens it he wears its golden flame. His skills: Solar Gyre, Aether Palm, Incense Echoes, Spark Vault, Unchained Sovereign and Sovereign Collapse.' },
   { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', line: 'A marksman who lays siege from further off than anyone reaches.', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
-  { go: 'play', ic: 'star', tag: 'Season', title: 'Winter in the arena', line: 'Dressed trees, wreaths and candy canes along the lanes. The Shardlord wears the hat.', text: 'The arena is dressed for the season: trees with lights and presents along the lanes and by the river pits, a wreath on every lantern, candy canes beside them. The Shardlord wears a Santa hat.' },
   { go: 'play', ic: 'stone', tag: 'New', title: 'Petrify', line: 'A new battle spell turns the enemies around you to stone. Hana and Hesta are changed.', text: 'A new battle spell: Petrify turns the enemies around you to stone, stunned and then slowed. Hana’s Thousand Fold is cast on heroes only. Hesta’s gong rings when anything hurts her: minions, creeps and turrets as well as heroes.' },
   { go: 'online', ic: 'globe', tag: 'New', title: 'Quick match', btn: 'Find a match', line: 'Queue for a 5v5, a Brawl or a 1v1. The top bar now counts who is online.', text: 'Queue for a 5v5, a Brawl or a 1v1 and play with whoever is online: the top bar counts them. Nobody needs a link, and bots take the places left.' },
 ];
@@ -356,10 +370,10 @@ function scaseSync() {       // the hero in the glade; its looks and its moves a
   scaseMoves();
 }
 const fmt1 = v => Math.round(v * 10) / 10;
-function skillMeta(d, q) {       // a skill's cooldown, cost and reach, from its first level to its last
+function skillMeta(d, q, sec) {       // a skill's cooldown, cost and reach, from its first level to its last (sec: a second press, which has the first one's cooldown and costs nothing more: only its reach)
   const r = a => Array.isArray(a) ? (fmt1(a[0]) === fmt1(a[a.length - 1]) ? '' + fmt1(a[0]) : fmt1(a[0]) + '–' + fmt1(a[a.length - 1])) : '' + fmt1(a), out = [], c = q.cost;
-  if (q.cd != null) out.push(`<li><b>${r(q.cd)}s</b> cooldown</li>`);
-  if (c != null && (Array.isArray(c) ? c.some(v => v > 0) : c > 0)) out.push(`<li><b>${r(c)}</b> ${d.energy ? 'Focus' : 'mana'}</li>`);
+  if (q.cd != null && !sec) out.push(`<li><b>${r(q.cd)}s</b> cooldown</li>`);
+  if (!sec && c != null && (Array.isArray(c) ? c.some(v => v > 0) : c > 0)) out.push(`<li><b>${r(c)}</b> ${d.energy ? 'Focus' : 'mana'}</li>`);
   if (q.range > 0) out.push(`<li><b>${q.range}</b> range</li>`);
   return out.length ? `<ul class="skm">${out.join('')}</ul>` : '';
 }
@@ -367,7 +381,7 @@ function skillCard(k, sk, i) {       // what one skill is, as the right column s
   const d = HEROES[k];
   if (!i) { const p = d.passive; return p ? `<div class="skh" style="--c:${p.c}"><span class="ii">${icon(p.ic, p.c)}</span><div><b>${esc(p.name)}</b><small>Passive</small></div></div><p>${esc(p.desc)}</p>` : ''; }
   const s = d.skills[i - 1]; if (!s) return '';
-  return [s, s.alt].filter(Boolean).map((q, f) => { const c = f ? q.c : skinColor(k, sk, i - 1); return `<div class="skh${f ? ' alt' : ''}" style="--c:${c}"><span class="ii">${icon(q.ic, c)}</span><div><b>${esc(q.name)}</b><small>${SK_LABEL[i - 1]}${s.alt ? ' · ' + d.forms.names[f] : ''}</small></div></div>${skillMeta(d, q)}<p>${esc(typeof q.desc === 'function' ? q.desc(1) : q.desc)}</p>`; }).join('');
+  return skillParts(d, s, i - 1).map(([q, lab, f, sec]) => { const c = f ? q.c : skinColor(k, sk, i - 1); return `<div class="skh${f ? ' alt' : ''}" style="--c:${c}"><span class="ii">${icon(q.ic, c)}</span><div><b>${esc(q.name)}</b><small>${lab}</small></div></div>${skillMeta(d, q, sec)}<p>${esc(typeof q.desc === 'function' ? q.desc(1) : q.desc)}</p>`; }).join('');
 }
 function scaseMoves() {       // which move is lit, and whether the turntable is on
   UI.scM = SCV.mode; const m = String(SCV.mode);
@@ -782,7 +796,7 @@ function buildTeams() {       // the portraits beside the score: whoever is on t
 function skillButtons() {
   const me = G.player, look = me.look;
   for (let i = 0; i < 3; i++) {
-    const s = skDef(me, i), c = me.def.forms ? (i === 2 ? (me.form ? look.heron : look.tiger) : me.form ? look.tiger : look.heron) || s.c : skinColor(me.key, me.skin, i), b = $('bS' + i);
+    const s = skDef(me, i), c = me.def.forms && look.heron ? (i === 2 ? (me.form ? look.heron : look.tiger) : me.form ? look.tiger : look.heron) || s.c : skinColor(me.key, me.skin, i), b = $('bS' + i);
     b.innerHTML = icon(s.ic) + `<span class="cd"></span><span class="cdn"></span><span class="pips">${'<i></i>'.repeat(s.max)}</span>` + `<span class="key">${SK_KEYS[i]}</span>`; b.style.setProperty('--c', c); b.setAttribute('aria-label', s.name);
     b.classList.remove('armed', 'st3', 'nd', 'full', 'nond', 'cg', 'cg0'); delete b.dataset.n; delete UI.last.nd; delete UI.last['cg' + i]; if (s.two) b.insertAdjacentHTML('beforeend', icon(s.two.ic).replace('<svg', '<svg class="alt"'));       // what the button shows while its second cast waits
     if (s.three) b.insertAdjacentHTML('beforeend', icon(s.three.ic).replace('<svg', '<svg class="alt alt3"'));       // and its third

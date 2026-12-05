@@ -379,6 +379,48 @@ const FIST_D = 330, FIST_W = 75, FIST_PUSH = 210, FIST_ECHO = 0.4;
 const BEAST_T = 12, BEAST_R = 52, BEAST_RANGE = 190, BEAST_TOUGH = 18, BEAST_MS = 1.12, BEAST_CLEAVE = 0.6, BEAST_ARC = 1.0;
 function beastHp(lv) { return L(lv, 500, 350); }
 const CHARGE_D = 540, CHARGE_W = 95, CHARGE_UP = 0.7, BELLOW_R = 430, BELLOW_A = 0.62, SKY_R = 620, SKY_AOE = 270, SKY_STUN = 1, RAM_REGEN = 0.016;
+/* Halvar, the Lantern-Heart (KIT_V 42: the hero made over; what is above is the drover he was, kept for matches of an older kit).
+   LAN: his Lantern Echoes: how many (N2: as the Sovereign), how long, how many blows of an enemy hero's one stands (a turret's is
+   worth all of them, a minion's or a creep's SMALL of one), how long one must have neither struck nor been struck to count as
+   idle (Still Flame), how far from him they may go and how far they look for somebody to hit; lanAd: what a blow of theirs is of
+   his Attack. WICK: Stoked Flame, the share of his max health and mana he mends a second, at full health and at AT of it or
+   less. SPARK, KIN: Returning Sparks: what an echo going out takes off his two skills' cooldowns, and Kindled Momentum (attack
+   speed in %, move speed as a share, for T seconds, MAX times over). GYRE: Solar Gyre: the lunge, its reach to either side and
+   its speed, how far the blow throws, the armour it takes and for how long; ECHO_R: how near an echo must be to go into the
+   blow, TWIN: what the blow is worth then, to everybody within AOE, with a STUN for the one struck. DISC: the Searing Star-Disc:
+   its flight, and the vortex it bursts into (R wide, T long, a part of the damage every TICK, the slow, the share of max health
+   and what that is at most on anything but a hero). PALM: Aether Palm: how long the button offers it, the breath before it and
+   what that turns of a blow, the cone, the time in the air, how far the lantern sees and for how long, and what Solar Gyre's
+   cooldown becomes once it is used ([first level, last]). TEMPER: Tempered Focus: how long, how many blows, and how much
+   shorter stuns, roots, taunts and throws are on him meanwhile. INC, VAULT: Incense Echoes' dash; Spark Vault: how long the
+   button offers it, how near an echo must be, how far from the echo he may land (REACH: from himself, at most), the flight and
+   the landing. SOV: Unchained Sovereign: how long, how long before the Collapse can be let go, the reach of his blows, what the
+   others in the arc take and how wide the arc is. COL: Sovereign Collapse: the drawing in, the beam, the share of missing health
+   and what that is at most on anything but a hero. */
+const LAN_N = 2, LAN_N2 = 3, LAN_T = 5, LAN_HITS = 2, LAN_SMALL = 0.25, LAN_IDLE = 1.5, LAN_RANGE = 150, LAN_APART = 80, LAN_DRIFT = 170;
+function lanAd(lv) { return L(lv, 0.25, 0.04); }
+const WICK_LO = 0.0025, WICK_HI = 0.012, WICK_AT = 0.3, SPARK_CD = 1.25, KIN_AS = 8, KIN_MS = 0.04, KIN_T = 4, KIN_MAX = 3;
+const GYRE_D = 375, GYRE_W = 75, GYRE_SPEED = 1500, GYRE_PUSH = 90, GYRE_SHRED = 0.15, GYRE_SHRED_T = 4, GYRE_ECHO_R = 300, GYRE_TWIN = 1.3, GYRE_AOE = 190, GYRE_STUN = 0.75;
+function gyreDmg(h, lv) { return L(lv, 150, 36) + 0.7 * h.ad; }
+const DISC_RANGE = 950, DISC_W = 90, DISC_SPEED = 1500, DISC_R = 230, DISC_T = 1.5, DISC_TICK = 0.25, DISC_SLOW = 0.4, DISC_HP = 0.06, DISC_CAP = 320;
+function discDmg(h, lv) { return L(lv, 230, 54) + 0.9 * h.ad; }
+const PALM_T = 3, PALM_ARM = 0.25, PALM_DRAW = 0.4, PALM_DR = 0.35, PALM_R = 325, PALM_A = 0.55, PALM_UP = 0.85, PALM_SEE = 850, PALM_SEE_T = 3, PALM_CD = [13, 9];
+function palmDmg(h, lv) { return L(lv, 140, 34) + 0.6 * h.ad; }
+function palmCd(lv) { return lerp(PALM_CD[0], PALM_CD[1], (lv - 1) / 5); }
+const TEMPER_T = 4, TEMPER_N = 3, TEMPER_TEN = 0.2;
+function temperDmg(h) { return 60 + 8 * (h.level - 1); }
+const INC_D = 450, INC_SPEED = 1400, VAULT_T = 3, VAULT_ARM = 0.38, VAULT_PICK = 520, VAULT_D = 475, VAULT_REACH = 700, VAULT_FLY = 0.42, VAULT_R = 190;
+function vaultDmg(h, lv) { return L(lv, 110, 26) + 0.45 * h.ad; }
+const SOV_T = 10, SOV_ARM = 2, SOV_RANGE = 230, SOV_CLEAVE = 0.5, SOV_ARC = 0.5, COL_T = 0.75, COL_LEN = 1200, COL_W = 210, COL_HP = 0.12, COL_CAP = 500;
+function sovShield(h, lv) { return L(lv, 350, 250) + 0.1 * h.maxHp; }
+function sovMs(lv) { return L(lv, 0.3, 0.08); }
+function sovAs(lv) { return L(lv, 25, 10); }
+function colDmg(h, lv) { return L(lv, 520, 280) + 1.1 * h.ad; }
+/* Aether Palm: the second press of Solar Gyre, and of the Star-Disc that the gyre is while he is the Sovereign */
+const AETHER_PALM = { name: 'Aether Palm', ic: 'palm', c: '#ffe7a8', cast: 'dir', range: PALM_R, noRoot: false, card: true,
+  ind: { t: 'cone', a: PALM_A }, ai: { t: 'palm' },
+  desc: lv => `Draw breath for ${PALM_DRAW}s, taking ${Math.round(PALM_DR * 100)}% less damage, then drive both palms out: enemies in a cone ${PALM_R} long take ${L(lv, 140, 34)} (+60% Attack) damage and are thrown into the air for ${PALM_UP}s. Lantern Sight: every enemy within ${PALM_SEE} is shown for ${PALM_SEE_T}s, hidden in the grass or not. Still Flame: an echo that has neither struck nor been struck for ${LAN_IDLE}s is drawn back into the lantern, for Tempered Focus: for ${TEMPER_T}s his next ${TEMPER_N} basic attacks deal 60 (+8 a level) true damage more, and stuns, roots, taunts and throws on him end ${Math.round(TEMPER_TEN * 100)}% sooner. Using the Palm makes Solar Gyre's cooldown ${PALM_CD[0]} to ${PALM_CD[1]}s.`,
+  fn(h, lv, tx, ty, ang) { aetherPalm(h, lv, ang); } };
 const SPELLS = {
   flicker: {
     name: 'Flicker', ic: 'blink', c: '#ffd76a', cd: 90, range: 420, cast: 'point', ind: { t: 'circle', r: 60 }, noRoot: true,
@@ -1516,66 +1558,44 @@ const HEROES = {
     ],
   },
   halvar: {
-    /* a drover of the high passes with a storm-ram's spirit in the shard on his breastbone. As a man (0) he calls up echoes of
-       himself, who fight beside him as units of their own (kind 'clone': echoSpawn, tickEcho), and drives a fist of thunder into
-       whoever he reaches. As the Stormhorn (1) he is the ram itself for a while: bigger, harder to kill, with three skills of its
-       own (alt) and blows that take in whoever else stands in front of him. Unlike Kiri's masks the second form is on a clock
-       (forms.beast): beastOn and beastOff, not setForm. His own two skills go on cooling in the meantime, and the ultimate's
-       cooldown only starts once he is a man again (cdNow: what a cast leaves on the button instead of the skill's cooldown). */
-    name: 'Halvar', title: 'Stormhorn Drover', cls: 'Fighter', spell: 'sprint', melee: true, rate: [7, 7, 6, 6],
-    forms: { names: ['Man', 'Stormhorn'], range: BEAST_RANGE, as: 0, tough: BEAST_TOUGH, beast: true, hp: h => beastHp(h.sk[2]) },
-    base: Object.assign({}, CLASS_BASE.Fighter, { hp: 2600, ms: 262 }),
-    look: { body: '#4a5a72', trim: '#c98a4a', skin: '#d9a47c', hair: '#6e2f22', hat: 'none', weapon: 'fists', cape: null, glow: '#b9a8ff', fur: '#e9e2d0', fleece: '#a9a4bc', horn: '#d8cfe8', hide: '#3a4256', pants: '#3b3440', boot: '#2a2228' },
+    /* the Lantern-Heart (KIT_V 42: all of him made over. The drover he was is HEROES_WAS.halvar, and a match of an older kit is
+       played by that: heroDef). A wanderer who fights with his hands, with a spirit-beast shut in the jade lantern set in his
+       breastbone. The smoke that bleeds from it stands up as Lantern Echoes: units of their own (kind 'clone' with `lan`:
+       lanSpawn, tickEcho) that count blows and not damage (lanStruck) and feed him as they go out (lanEnd: Returning Sparks).
+       His four techniques are on three buttons, each with a second press: Solar Gyre, then Aether Palm (two); Incense Echoes,
+       then Spark Vault (two); Unchained Sovereign (a form on a clock: sovOn, sovOff), then Sovereign Collapse (two), which ends
+       it. In the form Solar Gyre is the Searing Star-Disc (alt), which keeps the Palm for its second press. */
+    name: 'Halvar', title: 'Lantern-Heart', cls: 'Fighter', spell: 'sprint', melee: true, rate: [6, 7, 7, 8],
+    forms: { names: ['Wanderer', 'Sovereign'], range: SOV_RANGE, as: 0, tough: 0, sov: true },
+    base: Object.assign({}, CLASS_BASE.Fighter, { hp: 2560, mp: 420, ms: 264, range: 160 }),
+    look: { body: '#e08a2a', trim: '#c9923c', skin: '#c98f66', hair: '#3a2a22', hat: 'none', weapon: 'fists', cape: null, glow: '#ffb84a', pants: '#34312f', boot: '#2a2422', wrap: '#5a4030', rope: '#b89a6a', jade: '#3fae8a', cloth2: '#3d3936', bead: '#4fb88f', ember: '#ff8a2a', core: '#a070ff' },
     skills: [
-      { name: 'Echoes', ic: 'echo', c: '#b9a8ff', max: 6, cd: [15, 12], cost: [60, 85], cast: 'self',
-        ind: { t: 'self', r: 0 }, ai: { t: 'buff' },
-        desc: lv => `Call up ${ECHO_N} echoes of yourself for ${ECHO_T}s. Each has ${Math.round(ECHO_HP * 100)}% of your health, is as hurt as you are, and strikes whatever you are fighting for ${Math.round(echoAd(lv) * 100)}% of your Attack. As they appear the three of you change places, so nobody can be sure which is you. They can be hit and killed, and they go when their time is up, when you fall or when you become the Stormhorn.`,
-        fn(h, lv) {
-          for (const u of echoesOf(h)) echoEnd(u);
-          const a = h.face + Math.PI / 2, x0 = h.x, y0 = h.y, spots = [1, 0, -1].map(k => nearestWalkable(x0 + fcos(a) * ECHO_GAP * k, y0 + fsin(a) * ECHO_GAP * k));
-          const me = (rnd() * 3) | 0; let n = 0;
-          for (let i = 0; i < 3; i++) if (i !== me) echoSpawn(h, spots[i].x, spots[i].y, lv, n++);
-          if (me !== 1) { h.x = spots[me].x; h.y = spots[me].y; if (h.ai) h.ai.path = null; }       // (he is one of the three, and which of them is drawn afresh every time)
-          skfx(h, 'halvar0', x0, y0, { ang: h.face });
-        },
-        alt: { name: 'Headlong', ic: 'ramcharge', c: '#d8cfe8', cd: [6.5, 5], cost: [30, 40], cast: 'dir', range: CHARGE_D, noRoot: true,
-          ind: { t: 'line', w: CHARGE_W + 10 }, ai: { t: 'line', speed: 1300, esc: true, wave: true },
-          desc: lv => `Stormhorn: charge ${CHARGE_D} with your head down. Everyone in the way takes ${L(lv, 170, 38)} (+70% Attack) damage and is thrown into the air for ${CHARGE_UP}s.`,
-          fn(h, lv, tx, ty, ang) {
-            skfx(h, 'halvar0b', h.x, h.y, { ang });
-            startDash(h, ang, CHARGE_D, 1300, { w: CHARGE_W, hit(e) { dmg(h, e, L(lv, 170, 38) + 0.7 * h.ad, 'phys', { skill: true }); if (!e.dead) knockUp(e, CHARGE_UP, 120); skfx(h, 'halvar0h', e.x, e.y, { ang }); } });
-          } } },
-      { name: 'Stormknuckle', ic: 'fist', c: '#e6dcff', max: 6, cd: [9, 6.5], cost: [50, 75], range: FIST_D, cast: 'dir', noRoot: true,
-        ind: { t: 'line', w: FIST_W + 10 }, ai: { t: 'line', speed: 1500, r: FIST_D + 90 },
-        desc: lv => `Lunge ${FIST_D} with a fist full of thunder. The first enemy you meet takes ${L(lv, 200, 46)} (+90% Attack) damage and is knocked back. Each of your echoes that is near enough follows with a blow of its own at the same enemy, for ${Math.round(FIST_ECHO * 100)}% of that.`,
-        fn(h, lv, tx, ty, ang) {
-          skfx(h, 'halvar1', h.x, h.y, { ang });
-          startDash(h, ang, FIST_D, 1500, { w: FIST_W, stopOn: () => true, hit(e) {
-            const a = L(lv, 200, 46) + 0.9 * h.ad; dmg(h, e, a, 'phys', { skill: true });
-            if (!e.dead && !e.epic) pullTo(e, e.x + fcos(ang) * FIST_PUSH, e.y + fsin(ang) * FIST_PUSH, 0.22);
-            skfx(h, 'halvar1h', e.x, e.y, { ang, tid: e.id });
-            for (const u of echoesOf(h)) echoFist(u, e, a * FIST_ECHO);
-          } });
-        },
-        alt: { name: 'Thunderbleat', ic: 'bellow', c: '#b9a8ff', cd: [7, 5.5], cost: [35, 45], cast: 'dir', range: BELLOW_R, noRoot: false,
-          ind: { t: 'cone', a: BELLOW_A }, ai: { t: 'near', r: BELLOW_R - 110, wave: true },
-          desc: lv => `Stormhorn: a bellow with the storm in it. Everyone in front of you takes ${L(lv, 190, 42)} (+60% Attack) damage and is slowed 45% for 2s.`,
-          fn(h, lv, tx, ty, ang) {
-            skfx(h, 'halvar1b', h.x, h.y, { ang, r: BELLOW_R, a: BELLOW_A });
-            for (const e of enemiesInCone(h.team, h.x, h.y, BELLOW_R, ang, BELLOW_A)) { dmg(h, e, L(lv, 190, 42) + 0.6 * h.ad, 'phys', { skill: true }); slow(e, 0.45, 2); }
-          } } },
-      { name: 'Stormhorn', ic: 'ram', c: '#b9a8ff', max: 3, cd: [60, 48], cdNow: 0.6, cost: [100, 140], cast: 'self', ult: true,
-        ind: { t: 'self', r: 0 }, ai: { t: 'beast', ult: true },
-        desc: lv => `Let the ram out: for ${BEAST_T}s you are the Stormhorn. You gain ${beastHp(lv)} health, ${BEAST_TOUGH} Armor and Magic Resist and ${Math.round((BEAST_MS - 1) * 100)}% Move Speed, your blows reach further and strike everyone in front of you (the others for ${Math.round(BEAST_CLEAVE * 100)}%), and your three skills become the ram's own, ready at once. Your echoes go. The cooldown starts when you are a man again.`,
-        fn(h, lv) { beastOn(h, lv); skfx(h, 'halvar2', h.x, h.y, { dur: BEAST_T }); },
-        alt: { name: 'Skybreaker', ic: 'skyfall', c: '#e6dcff', cd: [30, 30], cdNow: null, cost: [0, 0], cast: 'point', range: SKY_R, noRoot: true,
-          ind: { t: 'circle', r: SKY_AOE }, ai: { t: 'point', r: SKY_AOE, delay: 0.5, ult: true },
-          desc: lv => `Stormhorn, once each time you take the form: leap up to ${SKY_R} away and come down horns first. Everyone within ${SKY_AOE} takes ${L(lv, 320, 130)} (+100% Attack) damage and is stunned for ${SKY_STUN}s.`,
-          fn(h, lv, tx, ty) {
-            if (h.pv.sky) return false; h.pv.sky = true; const x0 = h.x, y0 = h.y;
-            leapTo(h, tx, ty, 0.55, () => { skfx(h, 'halvar2l', h.x, h.y, { r: SKY_AOE }); for (const e of enemiesIn(h.team, h.x, h.y, SKY_AOE)) { dmg(h, e, L(lv, 320, 130) + 1.0 * h.ad, 'phys', { skill: true }); stun(e, SKY_STUN); } });
-            h.leap.h = 240; skfx(h, 'halvar2j', x0, y0, { x1: h.leap.x1, y1: h.leap.y1 });
-          } } },
+      { name: 'Solar Gyre', ic: 'gyre', c: '#ffb84a', max: 6, cd: [7, 5], cost: [45, 60], range: GYRE_D, cast: 'dir', noRoot: true,
+        ind: { t: 'line', w: GYRE_W + 10 }, ai: { t: 'line', speed: GYRE_SPEED, r: GYRE_D + 80, ok: gyreOk },
+        desc: lv => `Lunge ${GYRE_D} with a turning fist. The first enemy he meets takes ${L(lv, 150, 36)} (+70% Attack) damage, is knocked back a little and has ${Math.round(GYRE_SHRED * 100)}% less Armor for ${GYRE_SHRED_T}s. Twin Gyre: if a Lantern Echo is within ${GYRE_ECHO_R} of him it goes into the blow with him, which then deals ${Math.round((GYRE_TWIN - 1) * 100)}% more, to every enemy within ${GYRE_AOE} of the one struck, and stuns that one for ${GYRE_STUN}s. For ${PALM_T}s after, press again for Aether Palm.`,
+        fn(h, lv, tx, ty, ang) { solarGyre(h, lv, ang); },
+        two: AETHER_PALM,
+        alt: { name: 'Searing Star-Disc', ic: 'stardisc', c: '#ffd76a', range: DISC_RANGE, cast: 'dir', noRoot: false,
+          ind: { t: 'line', w: DISC_W }, ai: { t: 'line', speed: DISC_SPEED, wave: true },
+          desc: lv => `Sovereign: throw the gyre as a disc of sunfire, ${DISC_RANGE} far. It goes through minions and creeps and bursts on the first enemy hero it meets, or where its flight ends, into a vortex ${DISC_R} wide: over ${DISC_T}s enemies in it take ${L(lv, 230, 54)} (+90% Attack) damage and ${Math.round(DISC_HP * 100)}% of their max health, and are slowed by ${Math.round(DISC_SLOW * 100)}%. For ${PALM_T}s after, press again for Aether Palm.`,
+          fn(h, lv, tx, ty, ang) { starDisc(h, lv, ang); },
+          two: AETHER_PALM } },
+      { name: 'Incense Echoes', ic: 'incense', c: '#ffc96a', max: 6, cd: [14, 10], cost: [60, 80], range: INC_D, cast: 'dir', noRoot: true,
+        ind: { t: 'line', w: 90 }, ai: { t: 'echoes', esc: true },
+        desc: lv => `Dash ${INC_D} through incense smoke, and ${LAN_N} Lantern Echoes (${LAN_N2} while he is the Sovereign) stand up out of it for ${LAN_T}s. They go for whatever he is fighting and strike for ${Math.round(lanAd(lv) * 100)}% of his Attack. They can be struck in his place, and one goes out at the second blow from an enemy hero, or the first from a turret. For ${VAULT_T}s, press again for Spark Vault.`,
+        fn(h, lv, tx, ty, ang) { incenseEchoes(h, lv, ang); },
+        two: { name: 'Spark Vault', ic: 'vault', c: '#ffe08a', cast: 'point', range: VAULT_REACH, card: true,
+          ind: { t: 'circle', r: VAULT_R }, ai: { t: 'vault' }, needs: h => !!vaultPick(h, h.x, h.y), needsHint: 'No echo near enough to kick off',
+          desc: lv => `Kick off one of his echoes and vault to a spot within ${VAULT_D} of where it stood, over walls. Enemies within ${VAULT_R} of where he lands take ${L(lv, 110, 26)} (+45% Attack) damage. The echo goes out at once, which is a Returning Spark.`,
+          fn(h, lv, tx, ty) { return sparkVault(h, lv, tx, ty); } } },
+      { name: 'Unchained Sovereign', ic: 'sovereign', c: '#ffcf5a', max: 3, cd: [80, 60], cost: [100, 100], range: 0, cast: 'self', ult: true,
+        ind: { t: 'self', r: 0 }, ai: { t: 'sov', ult: true },
+        desc: lv => `Open the lantern: for ${SOV_T}s he wears the golden flame of the spirit-beast shut in it. A shield of ${L(lv, 350, 250)} (+10% of his max health), ${Math.round(sovMs(lv) * 100)}% Move Speed and ${sovAs(lv)}% Attack Speed. His blows reach ${SOV_RANGE} as claws of flame and cut everyone else in a narrow arc in front of him for ${Math.round(SOV_CLEAVE * 100)}% of the blow. Solar Gyre is the Searing Star-Disc, and Incense Echoes calls a third echo. After ${SOV_ARM}s, press again for Sovereign Collapse. The cooldown starts when the flame goes out.`,
+        fn(h, lv) { sovOn(h, lv); },
+        two: { name: 'Sovereign Collapse', ic: 'collapse', c: '#c9a0ff', cast: 'dir', range: COL_LEN, card: true,
+          ind: { t: 'line', w: COL_W }, ai: { t: 'collapse' },
+          desc: lv => `Draw the flame into one core of dark violet and gold for ${COL_T}s, then let it go as a beam ${COL_LEN} long and ${COL_W} wide: every enemy in it takes ${L(lv, 520, 280)} (+110% Attack) magic damage and ${Math.round(COL_HP * 100)}% of the health it is missing. Letting it go ends Unchained Sovereign.`,
+          fn(h, lv, tx, ty, ang) { collapse(h, lv, ang); } } },
     ],
   },
   odile: {
@@ -1863,6 +1883,77 @@ const HEROES = {
     ],
   },
 };
+/* Heroes as they were before they were made over. A match of an older kit than `kit` is played by `def` (heroDef), with the passive
+   and the sounds it had then: the old skills, the old numbers, and what the bots made of them. */
+const HEROES_WAS = {
+  halvar: { kit: 42, def: {
+    /* a drover of the high passes with a storm-ram's spirit in the shard on his breastbone. As a man (0) he calls up echoes of
+       himself, who fight beside him as units of their own (kind 'clone': echoSpawn, tickEcho), and drives a fist of thunder into
+       whoever he reaches. As the Stormhorn (1) he is the ram itself for a while: bigger, harder to kill, with three skills of its
+       own (alt) and blows that take in whoever else stands in front of him. Unlike Kiri's masks the second form is on a clock
+       (forms.beast): beastOn and beastOff, not setForm. His own two skills go on cooling in the meantime, and the ultimate's
+       cooldown only starts once he is a man again (cdNow: what a cast leaves on the button instead of the skill's cooldown). */
+    name: 'Halvar', title: 'Stormhorn Drover', cls: 'Fighter', spell: 'sprint', melee: true, rate: [7, 7, 6, 6],
+    forms: { names: ['Man', 'Stormhorn'], range: BEAST_RANGE, as: 0, tough: BEAST_TOUGH, beast: true, hp: h => beastHp(h.sk[2]) },
+    base: Object.assign({}, CLASS_BASE.Fighter, { hp: 2600, ms: 262 }),
+    look: { body: '#4a5a72', trim: '#c98a4a', skin: '#d9a47c', hair: '#6e2f22', hat: 'none', weapon: 'fists', cape: null, glow: '#b9a8ff', fur: '#e9e2d0', fleece: '#a9a4bc', horn: '#d8cfe8', hide: '#3a4256', pants: '#3b3440', boot: '#2a2228' },
+    skills: [
+      { name: 'Echoes', ic: 'echo', c: '#b9a8ff', max: 6, cd: [15, 12], cost: [60, 85], cast: 'self',
+        ind: { t: 'self', r: 0 }, ai: { t: 'buff' },
+        desc: lv => `Call up ${ECHO_N} echoes of yourself for ${ECHO_T}s. Each has ${Math.round(ECHO_HP * 100)}% of your health, is as hurt as you are, and strikes whatever you are fighting for ${Math.round(echoAd(lv) * 100)}% of your Attack. As they appear the three of you change places, so nobody can be sure which is you. They can be hit and killed, and they go when their time is up, when you fall or when you become the Stormhorn.`,
+        fn(h, lv) {
+          for (const u of echoesOf(h)) echoEnd(u);
+          const a = h.face + Math.PI / 2, x0 = h.x, y0 = h.y, spots = [1, 0, -1].map(k => nearestWalkable(x0 + fcos(a) * ECHO_GAP * k, y0 + fsin(a) * ECHO_GAP * k));
+          const me = (rnd() * 3) | 0; let n = 0;
+          for (let i = 0; i < 3; i++) if (i !== me) echoSpawn(h, spots[i].x, spots[i].y, lv, n++);
+          if (me !== 1) { h.x = spots[me].x; h.y = spots[me].y; if (h.ai) h.ai.path = null; }       // (he is one of the three, and which of them is drawn afresh every time)
+          skfx(h, 'halvar0', x0, y0, { ang: h.face });
+        },
+        alt: { name: 'Headlong', ic: 'ramcharge', c: '#d8cfe8', cd: [6.5, 5], cost: [30, 40], cast: 'dir', range: CHARGE_D, noRoot: true,
+          ind: { t: 'line', w: CHARGE_W + 10 }, ai: { t: 'line', speed: 1300, esc: true, wave: true },
+          desc: lv => `Stormhorn: charge ${CHARGE_D} with your head down. Everyone in the way takes ${L(lv, 170, 38)} (+70% Attack) damage and is thrown into the air for ${CHARGE_UP}s.`,
+          fn(h, lv, tx, ty, ang) {
+            skfx(h, 'halvar0b', h.x, h.y, { ang });
+            startDash(h, ang, CHARGE_D, 1300, { w: CHARGE_W, hit(e) { dmg(h, e, L(lv, 170, 38) + 0.7 * h.ad, 'phys', { skill: true }); if (!e.dead) knockUp(e, CHARGE_UP, 120); skfx(h, 'halvar0h', e.x, e.y, { ang }); } });
+          } } },
+      { name: 'Stormknuckle', ic: 'fist', c: '#e6dcff', max: 6, cd: [9, 6.5], cost: [50, 75], range: FIST_D, cast: 'dir', noRoot: true,
+        ind: { t: 'line', w: FIST_W + 10 }, ai: { t: 'line', speed: 1500, r: FIST_D + 90 },
+        desc: lv => `Lunge ${FIST_D} with a fist full of thunder. The first enemy you meet takes ${L(lv, 200, 46)} (+90% Attack) damage and is knocked back. Each of your echoes that is near enough follows with a blow of its own at the same enemy, for ${Math.round(FIST_ECHO * 100)}% of that.`,
+        fn(h, lv, tx, ty, ang) {
+          skfx(h, 'halvar1', h.x, h.y, { ang });
+          startDash(h, ang, FIST_D, 1500, { w: FIST_W, stopOn: () => true, hit(e) {
+            const a = L(lv, 200, 46) + 0.9 * h.ad; dmg(h, e, a, 'phys', { skill: true });
+            if (!e.dead && !e.epic) pullTo(e, e.x + fcos(ang) * FIST_PUSH, e.y + fsin(ang) * FIST_PUSH, 0.22);
+            skfx(h, 'halvar1h', e.x, e.y, { ang, tid: e.id });
+            for (const u of echoesOf(h)) echoFist(u, e, a * FIST_ECHO);
+          } });
+        },
+        alt: { name: 'Thunderbleat', ic: 'bellow', c: '#b9a8ff', cd: [7, 5.5], cost: [35, 45], cast: 'dir', range: BELLOW_R, noRoot: false,
+          ind: { t: 'cone', a: BELLOW_A }, ai: { t: 'near', r: BELLOW_R - 110, wave: true },
+          desc: lv => `Stormhorn: a bellow with the storm in it. Everyone in front of you takes ${L(lv, 190, 42)} (+60% Attack) damage and is slowed 45% for 2s.`,
+          fn(h, lv, tx, ty, ang) {
+            skfx(h, 'halvar1b', h.x, h.y, { ang, r: BELLOW_R, a: BELLOW_A });
+            for (const e of enemiesInCone(h.team, h.x, h.y, BELLOW_R, ang, BELLOW_A)) { dmg(h, e, L(lv, 190, 42) + 0.6 * h.ad, 'phys', { skill: true }); slow(e, 0.45, 2); }
+          } } },
+      { name: 'Stormhorn', ic: 'ram', c: '#b9a8ff', max: 3, cd: [60, 48], cdNow: 0.6, cost: [100, 140], cast: 'self', ult: true,
+        ind: { t: 'self', r: 0 }, ai: { t: 'beast', ult: true },
+        desc: lv => `Let the ram out: for ${BEAST_T}s you are the Stormhorn. You gain ${beastHp(lv)} health, ${BEAST_TOUGH} Armor and Magic Resist and ${Math.round((BEAST_MS - 1) * 100)}% Move Speed, your blows reach further and strike everyone in front of you (the others for ${Math.round(BEAST_CLEAVE * 100)}%), and your three skills become the ram's own, ready at once. Your echoes go. The cooldown starts when you are a man again.`,
+        fn(h, lv) { beastOn(h, lv); skfx(h, 'halvar2', h.x, h.y, { dur: BEAST_T }); },
+        alt: { name: 'Skybreaker', ic: 'skyfall', c: '#e6dcff', cd: [30, 30], cdNow: null, cost: [0, 0], cast: 'point', range: SKY_R, noRoot: true,
+          ind: { t: 'circle', r: SKY_AOE }, ai: { t: 'point', r: SKY_AOE, delay: 0.5, ult: true },
+          desc: lv => `Stormhorn, once each time you take the form: leap up to ${SKY_R} away and come down horns first. Everyone within ${SKY_AOE} takes ${L(lv, 320, 130)} (+100% Attack) damage and is stunned for ${SKY_STUN}s.`,
+          fn(h, lv, tx, ty) {
+            if (h.pv.sky) return false; h.pv.sky = true; const x0 = h.x, y0 = h.y;
+            leapTo(h, tx, ty, 0.55, () => { skfx(h, 'halvar2l', h.x, h.y, { r: SKY_AOE }); for (const e of enemiesIn(h.team, h.x, h.y, SKY_AOE)) { dmg(h, e, L(lv, 320, 130) + 1.0 * h.ad, 'phys', { skill: true }); stun(e, SKY_STUN); } });
+            h.leap.h = 240; skfx(h, 'halvar2j', x0, y0, { x1: h.leap.x1, y1: h.leap.y1 });
+          } } },
+    ],
+  }, snd: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'],
+    passive: { name: 'Ramsblood', ic: 'ram', c: '#b9a8ff',
+    desc: `Every second he mends ${RAM_REGEN * 100}% of the health he is missing, twice that as the Stormhorn. As the Stormhorn his basic attacks also strike everyone else in front of him, for ${Math.round(BEAST_CLEAVE * 100)}% of the blow.`,
+    tick(h, dt) { if (h.form && G.t >= h.pv.bt) beastOff(h); h.hp = Math.min(h.maxHp, h.hp + (h.maxHp - h.hp) * RAM_REGEN * (h.form ? 2 : 1) * dt * (hasBuff(h, 'wither') ? WITHER_K : 1)); },       // (withered: it mends him the less, as everything does)
+    basic(h, t, ctx) { if (h.form) ctx.after = (tgt, amt) => { for (const e of enemiesInCone(h.team, h.x, h.y, h.range + 110, h.face, BEAST_ARC)) if (e !== tgt) dmg(h, e, amt * BEAST_CLEAVE, 'phys', { n: 'Stormhorn', ic: 'ram' }); fx('cleave', h.x, h.y, { id: h.id, ang: h.face }); }; } } },
+};
 /* passives: small hooks the sim calls (basic, cast, hit, hurt, dmgMul, takedown, healMul, healed; tick: every step he is alive) */
 const PASSIVES = {
   bram: { name: 'Oathguard', ic: 'shield', c: '#e0b04a',
@@ -1921,10 +2012,10 @@ const PASSIVES = {
     desc: `She has Focus where others have mana: ${ENERGY_MAX} at most, quick to come back, and a basic attack that hits returns ${ENERGY_HIT}. When she has gone ${LETHAL_T}s without being hurt, her next basic attack is a Long Shot: it reaches ${LETHAL_RANGE} further, is ${Math.round(LETHAL_CRIT * 100)}% likelier to strike critically, deals ${Math.round(LETHAL_K * 100)}% of an attack's damage as true damage (${Math.round((LETHAL_PVE - 1) * 100)}% more again to minions and creeps) and returns twice the Focus. Casting any skill readies a Long Shot at once.`,
     cast(h) { h.pv.arm = true; },
     basic(h, t, ctx) { if (h.camo) camoOff(h); if (ctx.ls) { h.pv.arm = false; h.pv.shot = G.t; ctx.type = 'true'; ctx.amt *= LETHAL_K; if (t.kind !== 'hero') ctx.amt *= LETHAL_PVE; ctx.big = true; ctx.focus = ENERGY_HIT * 2; } else ctx.focus = ENERGY_HIT; } },
-  halvar: { name: 'Ramsblood', ic: 'ram', c: '#b9a8ff',
-    desc: `Every second he mends ${RAM_REGEN * 100}% of the health he is missing, twice that as the Stormhorn. As the Stormhorn his basic attacks also strike everyone else in front of him, for ${Math.round(BEAST_CLEAVE * 100)}% of the blow.`,
-    tick(h, dt) { if (h.form && G.t >= h.pv.bt) beastOff(h); h.hp = Math.min(h.maxHp, h.hp + (h.maxHp - h.hp) * RAM_REGEN * (h.form ? 2 : 1) * dt * (hasBuff(h, 'wither') ? WITHER_K : 1)); },       // (withered: it mends him the less, as everything does)
-    basic(h, t, ctx) { if (h.form) ctx.after = (tgt, amt) => { for (const e of enemiesInCone(h.team, h.x, h.y, h.range + 110, h.face, BEAST_ARC)) if (e !== tgt) dmg(h, e, amt * BEAST_CLEAVE, 'phys', { n: 'Stormhorn', ic: 'ram' }); fx('cleave', h.x, h.y, { id: h.id, ang: h.face }); }; } },
+  halvar: { name: 'Undying Wick', ic: 'wick', c: '#ffb84a',
+    desc: `Stoked Flame: he mends ${WICK_LO * 100}% of his max health and of his mana every second, and more the worse he is hurt: ${WICK_HI * 100}% a second at ${WICK_AT * 100}% health or less. Returning Sparks: every time one of his Lantern Echoes goes out (its time is up, it is broken, or he spends it on a Twin Gyre or a Spark Vault), Solar Gyre and Incense Echoes are ready ${SPARK_CD}s sooner and he gains Kindled Momentum for ${KIN_T}s: ${KIN_AS}% Attack Speed and ${KIN_MS * 100}% Move Speed, up to ${KIN_MAX} times over.`,
+    tick(h, dt) { wickTick(h, dt); },
+    basic(h, t, ctx) { wickBasic(h, t, ctx); } },
   odile: { name: 'Second Image', ic: 'twin', c: '#ff8fc0', stacks: 3,
     desc: `Every fourth basic attack her reflection strikes with her: a second blow a moment later for ${Math.round(TWIN_K * 100)}% of the damage, with whatever rides on her blows. The count is lost ${TWIN_HOLD}s after her last attack. Each basic attack also takes 1s off Glasswalk's cooldown.`,
     basic(h, t, ctx) {
@@ -2121,16 +2212,15 @@ const SKINS = {
       sk: ['#ff9a4a', '#ffc46a', '#ff5a2e'], parts: ['visor'], aura: '#ff7a2e' },
   ],
   halvar: [
-    { name: 'Stormhorn Drover' },
-    { name: 'Snowpass Drover', look: { body: '#dfe7ee', trim: '#7fb0d8', hair: '#f2f4f6', glow: '#bfeaff', fur: '#ffffff', fleece: '#e6eef5', horn: '#eaf6ff', hide: '#8fa6bb', pants: '#8ea2b4', boot: '#566a7c' },
-      sk: ['#bfeaff', '#e8f8ff', '#8fc8ff'], parts: ['gem'], aura: '#bfeaff' },
-    { name: 'Greenmoor Drover', look: { body: '#3f5a3c', trim: '#d9b45a', hair: '#2a1c14', glow: '#a8f08a', fur: '#cdbf9a', fleece: '#8f9a80', horn: '#e9f5c9', hide: '#2e3a2a', pants: '#2f2a22', boot: '#1f1a14' },
-      sk: ['#a8f08a', '#e3ffc9', '#6fd86a'], parts: ['visor'], aura: '#a8f08a' },
-    /* epic: a drover of the night sky. His sheepskin is the dark between the stars with stars caught in it and the Ram's own few
-       pinned across his chest; the ram he becomes is that constellation walking, gold-horned; and what is thunder in the other
-       three is starlight here: its own effect for every skill, for his blows and his recall (fx 'S'). */
-    { name: 'Starherd Drover', epic: true, look: { body: '#1b2150', trim: '#f2d27a', hair: '#e9eeff', glow: '#ffe9a8', wglow: '#fff3c4', fur: '#2b3478', fleece: '#232c6c', horn: '#f2d27a', hide: '#11163c', pants: '#12163a', boot: '#0b0e26', acc: '#9fb4ff', stars: 1 },
-      sk: ['#ffe9a8', '#fff6d8', '#9fb4ff'], parts: ['starherd'], aura: '#ffe9a8', fx: 'S' },
+    { name: 'Lantern-Heart' },
+    { name: 'Frostwick', look: { body: '#cfdfe9', trim: '#9fb4c8', hair: '#e8eef2', glow: '#8fe0ff', pants: '#3a4a5c', boot: '#28323e', wrap: '#5c6f84', rope: '#c9d6e0', jade: '#5fa8e0', cloth2: '#4a5c70', bead: '#bfe0f2', ember: '#bfeaff', core: '#6f8cff' },
+      sk: ['#8fe0ff', '#dff6ff', '#6fc0ff'], aura: '#8fe0ff' },
+    { name: 'Jadefire', look: { body: '#2f6a4a', trim: '#d9b45a', hair: '#1c1a16', glow: '#7dffb0', pants: '#26221e', boot: '#1a1714', wrap: '#4a3a26', rope: '#b9a878', jade: '#e8d9a0', cloth2: '#1f3a2c', bead: '#e8c96a', ember: '#b8ffd0', core: '#3fd0c0' },
+      sk: ['#7dffb0', '#d0ffe0', '#4fe090'], aura: '#7dffb0' },
+    /* epic: a wanderer of the night road. His wraps are the dark between the stars with stars caught in them (look.stars), and the
+       lantern in his chest burns the pale gold of one. */
+    { name: 'Starlit Wanderer', epic: true, look: { body: '#232a66', trim: '#f2d27a', hair: '#e9eeff', glow: '#ffe9a8', pants: '#12163a', boot: '#0b0e26', wrap: '#2b3478', rope: '#9fb4ff', jade: '#9fb4ff', cloth2: '#161b48', bead: '#f2d27a', ember: '#fff3c4', core: '#9fb4ff', acc: '#9fb4ff', stars: 1 },
+      sk: ['#ffe9a8', '#fff6d8', '#ffe9a8'], aura: '#ffe9a8', fx: 'S' },
   ],
   odile: [
     { name: 'Silverglass Duelist' },
@@ -2192,21 +2282,33 @@ function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (
 function skinColor(key, skin, i) { const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['holy', 'slam', 'roar', 0, 0, 0, 'whoosh', 'roar', 'slam'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'] };
+  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
-for (const k of HERO_KEYS) {
-  const d = HEROES[k]; d.key = k; d.base = d.base || CLASS_BASE[d.cls]; d.build = d.build || BUILDS[d.cls]; d.pos = POS_OF[d.cls];       // (build: a hero's own, where the class's would not suit: Odile's is all speed of hand)
+for (const k in HEROES_WAS) HEROES_WAS[k].def.passive = HEROES_WAS[k].passive;
+/* a hero as written, made ready: its key, what its class gives it, and each skill's later stages filled out from the skill itself
+   (two, three: its second and third press; alt: what the slot casts in the second form, which may have a second press of its own) */
+function heroSetup(k, d, S) {
+  d.key = k; d.base = d.base || CLASS_BASE[d.cls]; d.build = d.build || BUILDS[d.cls]; d.pos = POS_OF[d.cls];       // (build: a hero's own, where the class's would not suit: Odile's is all speed of hand)
   if (d.roles) for (const r of d.roles) r.build = BUILDS[r.cls];       // (the first role is the hero's own class: its lane and build are the hero's)
-  d.skills.forEach((s, i) => { s.snd = SKILL_SND[k][i] || null; if (s.three) s.three = Object.assign({}, s, s.three, { two: null, three: null, stage: 3, snd: SKILL_SND[k][i + 9] || s.snd }); if (s.two) s.two = Object.assign({}, s, s.two, { two: null, three: null, stage: 2, snd: SKILL_SND[k][i + 3] || s.snd }); if (s.alt) s.alt = Object.assign({}, s, s.alt, { alt: null, two: null, form: 1, snd: SKILL_SND[k][i + 6] || s.snd }); });
+  d.skills.forEach((s, i) => {
+    s.snd = S[i] || null; const a2 = s.alt && s.alt.two;
+    if (s.three) s.three = Object.assign({}, s, s.three, { two: null, three: null, stage: 3, snd: S[i + 9] || s.snd });
+    if (s.two) s.two = Object.assign({}, s, s.two, { two: null, three: null, stage: 2, snd: S[i + 3] || s.snd });
+    if (s.alt) { s.alt = Object.assign({}, s, s.alt, { alt: null, two: null, form: 1, snd: S[i + 6] || s.snd }); if (a2) s.alt.two = Object.assign({}, s.alt, a2, { two: null, three: null, stage: 2, snd: S[i + 3] || s.alt.snd }); }
+  });
 }
+for (const k of HERO_KEYS) heroSetup(k, HEROES[k], SKILL_SND[k]);
+for (const k in HEROES_WAS) heroSetup(k, HEROES_WAS[k].def, HEROES_WAS[k].snd);
+/* the hero a match of this kit is played with: as it is now, or as it was before it was made over */
+function heroDef(key) { const w = HEROES_WAS[key]; return w && G.kit < w.kit ? w.def : HEROES[key]; }
 
 /* These two numbers as they stood for every hero up to KIT_V 21. They are read off the skills as written, so rewriting a skill moves
    them; a match of an older kit is played by the numbers its bots went by then (defMagic, defCc). */
 const DEF_21 = { bram: [0.2222222222222222, 2], thorn: [0.6666666666666666, 2], kaela: [0, 3], rook: [0, 0], vex: [0, 0], tavi: [0, 0], kiri: [1, 1], lyra: [1, 2], zephyr: [1, 1], orin: [0, 2], mira: [0, 1], sera: [1, 1], miel: [1, 0], hesta: [0.2857142857142857, 1] };
 /* What each hero is to play against, worked out from its own skills: magic is the share of its damage that is magic (0..1), ccN how
    many of its skills stun, root, pull or throw. The bots read these when they choose what to buy. */
-for (const k of HERO_KEYS) {
-  const d = HEROES[k], caster = d.cls === 'Mage' || d.cls === 'Support'; let m = 0, p = caster ? 0 : 1.5, cc = 0;
+for (const d of HERO_KEYS.map(k => HEROES[k]).concat(Object.keys(HEROES_WAS).map(k => HEROES_WAS[k].def))) {
+  const k = d.key, caster = d.cls === 'Mage' || d.cls === 'Support'; let m = 0, p = caster ? 0 : 1.5, cc = 0;
   for (const s of d.skills) for (const q of [s, s.two, s.three, s.alt]) { if (!q) continue; const src = String(q.fn); m += (src.match(/'magic'/g) || []).length; p += (src.match(/'phys'/g) || []).length; if (/stun|root|pull|into the air|knock|taunt/i.test(q.desc(1))) cc++; }
   d.magic = m + p > 0 ? m / (m + p) : caster ? 1 : 0; if (caster && d.magic < 0.6) d.magic = 0.6; d.ccN = cc;
   { const q = DEF_21[k]; d.magic21 = q ? q[0] : d.magic; d.ccN21 = q ? q[1] : d.ccN; }

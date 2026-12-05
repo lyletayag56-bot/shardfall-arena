@@ -761,6 +761,20 @@ function aiRecast(h, t, foes, only) {
       const d = hyp(e.x - h.x, e.y - h.y) || 1, hop = prFull(h) ? RV_HOP2 : RV_HOP;
       if (h.rootT <= 0 && turretThreat(h.team, h.x - (e.x - h.x) / d * hop, h.y - (e.y - h.y) / d * hop, 40, h) && !turretThreat(h.team, h.x, h.y, 40, h)) continue;
       if (castSkill(h, i, e.x, e.y)) return true;
+    } else if (A.t === 'palm') {       // (Halvar: the Palm for a hero in front of him, or one of the great beasts; never for a creep or a minion, which would only make the Gyre wait)
+      if (t && !t.dead && (t.kind === 'hero' || t.epic) && hyp(t.x - h.x, t.y - h.y) - t.r * 0.5 <= PALM_R * 0.85 && castSkill(h, i, t.x, t.y)) return true;
+    } else if (A.t === 'vault') {       // (off an echo and down on whoever he is fighting: at once if that closes the gap, as the chance runs out if he is on them already; not hurt, and not under one of their turrets but for a kill)
+      if (!t || t.dead || t.kind === 'turret' || t.kind === 'crystal' || h.rootT > 0 || !vaultPick(h, t.x, t.y)) continue;
+      const d0 = hyp(t.x - h.x, t.y - h.y) - t.r;
+      if (d0 <= h.range + 60 && re.until - G.t > 0.9) continue;
+      if (t.kind === 'hero' && hpF < 0.3) continue;
+      if (turretThreat(h.team, t.x, t.y, 40, h) && !(h.ai.P.dive && t.kind === 'hero' && t.hp / t.maxHp < 0.3 && hpF > 0.6)) continue;
+      if (castSkill(h, i, t.x, t.y)) return true;
+    } else if (A.t === 'collapse') {       // (the beam at a hero it will finish; or at whoever he is fighting as the flame runs out, or when he is nearly done for himself)
+      if (!t || t.dead || t.kind !== 'hero') continue; const d0 = hyp(t.x - h.x, t.y - h.y); if (d0 > COL_LEN * 0.8) continue;
+      const est = (colDmg(h, h.sk[i]) + (t.maxHp - t.hp) * COL_HP) * 100 / (100 + Math.max(0, t.mr));
+      if (!(t.hp + shieldOf(t) <= est * 0.9 || h.pv.st - G.t < 1.3 || hpF < 0.25)) continue;
+      const c = aiAim(h, t, 0, COL_T * 0.6); if (castSkill(h, i, c.x, c.y)) return true;
     } else if (A.t === 'gap2' && t && t.kind === 'hero') {
       const d = hyp(t.x - h.x, t.y - h.y);
       if (d > h.range + 110 && d <= s.range + h.range && t.hp / t.maxHp < 0.45 && hpF > 0.35 && h.rootT <= 0 && !turretThreat(h.team, t.x, t.y, 40, h) && castSkill(h, i, t.x, t.y)) return true;
@@ -806,7 +820,11 @@ function aiCombat(h, t, foes) {
         if (A.rally && d <= 620 && foes.length >= 2) { let fr = 0, hurt = hpF < 0.8; for (const p of G.heroes) if (p !== h && p.team === h.team && !p.dead && hyp(p.x - h.x, p.y - h.y) <= A.r) { fr++; if (p.hp / p.maxHp < 0.8) hurt = true; } if (fr >= 1 && hurt) c = { x: h.x, y: h.y }; }
         break;
       case 'target': if (d <= s.range && (!A.finisher || tF < 0.62)) c = { x: t.x, y: t.y }; break;
-      case 'beast': if (!h.form && d <= 520) c = { x: h.x, y: h.y }; break;       // the Stormhorn, once somebody worth it is within a charge of him (what makes it worth it: the ult rule above)
+      case 'beast': if (!h.form && d <= 520) c = { x: h.x, y: h.y }; break;
+      case 'sov': if (!h.form && d <= 430) c = { x: h.x, y: h.y }; break;       // (Halvar: the lantern opened once somebody worth it is nearly in his reach)
+      case 'echoes':       // (Halvar: the dash that leaves his echoes: at whoever he is fighting from a way off, across in front of them from near, so that the Gyre that follows has an echo to take with it; and not into the fire of one of their turrets)
+        if (d <= INC_D + 140 && h.rootT <= 0) { const a0 = fatan2(t.y - h.y, t.x - h.x), an = d > INC_D * 0.8 ? a0 : a0 + (rnd() < 0.5 ? 1 : -1) * 0.9, x = h.x + fcos(an) * INC_D, y = h.y + fsin(an) * INC_D; if (!(turretThreat(h.team, x, y, 40, h) && !turretThreat(h.team, h.x, h.y, 40, h))) c = { x, y }; }
+        break;       // the Stormhorn, once somebody worth it is within a charge of him (what makes it worth it: the ult rule above)
       case 'form':       // two masks: go in as the Tiger once the far skills are spent on a marked, stunned or weak target; back out when the claws are spent or it gets too hot
         if (!h.form) { if (d <= 540 && hpF > 0.45 && (h.cds[0] > 0.5 && h.cds[1] > 0.5 || d < 260) && (t.stunT > 0.4 || (markOf(t) > 0 && tF < 0.8) || tF < 0.4) && foes.length <= 2 && hpF > tF - 0.25 && !turretThreat(h.team, t.x, t.y, 40, h)) c = { x: h.x, y: h.y }; }
         else if ((h.cds[0] > 1 && h.cds[1] > 1) || hpF < 0.33 || d > 700 || (foes.length > 2 && hpF < 0.6)) c = { x: h.x, y: h.y };
@@ -923,6 +941,12 @@ function needleOk(h, t) {
   if (n < 1 || !t) return false; if (t.kind !== 'hero') return n >= 3;
   const k = needlesAt(n, hyp(t.x - h.x, t.y - h.y), t.r); return k >= 3 || (k > 0 && t.hp <= k * needleDmg(h, h.sk[0], G.kit) * 0.8);
 }
+/* Halvar's Solar Gyre is worth more with an echo beside him: a bot that could call its echoes first holds the fist for them (not for
+   a hero who is nearly done for, and not when the dash cannot be made). */
+function gyreOk(h, t) {
+  if (h.form || t.kind !== 'hero' || h.sk[1] < 1 || h.cds[1] > 0 || h.rootT > 0 || h.mp < skillCost(h.def.skills[1], h.sk[1]) + skillCost(h.def.skills[0], h.sk[0])) return true;
+  return t.hp / t.maxHp < 0.25 || echoesOf(h).length > 0 || !!turretThreat(h.team, t.x, t.y, 40, h);
+}
 function aiCloak(h) { const s = skDef(h, 0), lv = h.sk[0]; if (lv && s.ai.t === 'camo' && h.cds[0] <= 0 && !h.camo && h.mp >= skillCost(s, lv)) castSkill(h, 0, h.x, h.y); }
 function aiPoke(h, t, foes) {
   const a = h.ai; if (rnd() > a.P.skill * 0.6 || h.mp / h.maxMp < 0.35) return;
@@ -951,14 +975,14 @@ function aiSupport(h) {
 /* nothing of theirs stands in the way of a shot that stops at the first thing it meets */
 function shotClear(h, c) { for (const u of G.units) { if (u.team === h.team || u.dead || u.kind === 'hero' || u.kind === 'turret' || u.kind === 'crystal') continue; if (segDist(u.x, u.y, h.x, h.y, c.x, c.y) < u.r + 40 && hyp(u.x - h.x, u.y - h.y) < hyp(c.x - h.x, c.y - h.y)) return false; } return true; }
 function aiWave(h, m, mpF) {
-  if (h.form && h.def.forms && !h.def.forms.beast && h.cds[2] <= 0 && h.cds[0] > 0.5 && h.cds[1] > 0.5 && castSkill(h, 2, h.x, h.y)) return;       // claws spent on the wave: back to range
+  if (h.form && h.def.forms && !h.def.forms.beast && !h.def.forms.sov && h.cds[2] <= 0 && h.cds[0] > 0.5 && h.cds[1] > 0.5 && castSkill(h, 2, h.x, h.y)) return;       // claws spent on the wave: back to range
   for (let i = 0; i < 2; i++) { const re = recastOf(h, i); if (re) { const A = stageDef(skDef(h, i), re).ai; if (A.t === 'chain' && aiChain(h, i, re, A, m)) return; } }       // a chain begun on the wave is finished on it
   const a = h.ai; if (mpF < 0.5 || rnd() > 0.45 * a.P.farm) return;
   const d = hyp(m.x - h.x, m.y - h.y);
   for (const i of [0, 1]) { const s = skDef(h, i), lv = h.sk[i]; if (lv && s.ai.t === 'camo' && h.cds[i] <= 0 && !h.camo && !lethalReady(h) && h.mp >= skillCost(s, lv) + 45 && d <= h.range + 120 && castSkill(h, i, h.x, h.y)) return; }       // (the cloak, for the next Long Shot at the wave; with the Focus for a fight kept back)
   let n = 0; for (const u of G.units) if (u.kind === 'minion' && u.team !== h.team && !u.dead && hyp(u.x - m.x, u.y - m.y) < 260) n++;
   if (n < 3) return;
-  if (h.def.forms && !h.def.forms.beast && !h.form && h.cds[2] <= 0 && d < 520 && !G.heroes.some(e => e.team !== h.team && !e.dead && hyp(e.x - h.x, e.y - h.y) < 760) && !turretThreat(h.team, m.x, m.y, 40, h)) { castSkill(h, 2, h.x, h.y); return; }       // nobody about: clear the wave with the claws
+  if (h.def.forms && !h.def.forms.beast && !h.def.forms.sov && !h.form && h.cds[2] <= 0 && d < 520 && !G.heroes.some(e => e.team !== h.team && !e.dead && hyp(e.x - h.x, e.y - h.y) < 760) && !turretThreat(h.team, m.x, m.y, 40, h)) { castSkill(h, 2, h.x, h.y); return; }       // nobody about: clear the wave with the claws
   for (const i of [0, 1]) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || !A.wave || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;
     if ((A.t === 'self' || A.t === 'near') ? d <= A.r : d <= (s.range || 300) * 0.9) { if (castSkill(h, i, m.x, m.y)) return; }
@@ -978,6 +1002,8 @@ function aiPve(h, m) {
     else if (A.t === 'buff' && !A.ult) ok = d <= h.range + 60;
     else if (A.t === 'buff' && m.epic) ok = d <= h.range + 60;
     else if (A.t === 'target' && A.any) ok = d <= (s.range || 300) * 0.8;       // (any: a skill aimed at one of them that a creep will do for: Glasswalk)
+    else if (A.t === 'echoes') ok = (m.epic || m.r > 40) && d <= h.range + 90;       // (Halvar: his echoes for anything big enough to be worth them)
+    else if (A.t === 'sov') ok = !h.form && d <= h.range + 80;
     if (ok && castSkill(h, i, m.x, m.y)) return;
   }
 }
@@ -991,6 +1017,7 @@ function aiEscape(h, foe) {
     if (recastOf(h, 1)) { if (fd < RV_R + 200 && castSkill(h, 1, h.x - ax * 200, h.y - ay * 200)) return; }
     else if (!h.re[1] && fd < 480 && h.cds[1] <= 0 && h.mp >= skillCost(skDef(h, 1), h.sk[1]) && castSkill(h, 1, foe.x, foe.y)) return;
   }
+  if (h.def.forms && h.def.forms.sov && h.rootT <= 0 && recastOf(h, 1) && castSkill(h, 1, h.x + ax * VAULT_REACH, h.y + ay * VAULT_REACH)) return;       // (Halvar: off an echo and away, the way he is going)
   const u = skDef(h, 2);       // an ultimate that is a leap gets a hero out as well as in
   if (u.ai.esc2 && h.rootT <= 0 && h.sk[2] > 0 && h.hp / h.maxHp < 0.4 && (recastOf(h, 2) || (h.cds[2] <= 0 && h.mp >= skillCost(u, h.sk[2]))) && castSkill(h, 2, h.x + ax * u.range, h.y + ay * u.range)) return;
   if (h.rootT <= 0) for (const i of h.def.lethal ? [1, 0] : [0, 1]) {       // (Sorrel: the charge first, then the cape; the other way about the charge would only bring her out from under it)
