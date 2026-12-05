@@ -24,6 +24,15 @@ function finishRig(R) {
   for (const k in R.pb) if (!R.pb[k].empty) { const m = R.pb[k].mesh(GX.mat.vc); m.userData.cm = 1; R.B[k].add(m); }
   return R.root;
 }
+/* What is alight on a hero, gathered by bone and colour (Gs: 'bone|colour' -> its pieces), made into one piece a bone whatever its
+   colours are: the colour goes into the corners of the pieces and one material shows them all. (A piece for each colour on each
+   bone was a thing to draw for each: on Halvar's three tails of flame alone, eighteen where nine will do.) */
+function glowParts(R, Gs) {
+  const by = {}, mat = GX.mat.gv || (GX.mat.gv = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+  for (const key in Gs) { const q = key.split('|'), pb = Gs[key], c = lin(q[1]), a = by[q[0]] || (by[q[0]] = new PB());
+    for (let i = 0; i < pb.p.length; i += 3) { a.p.push(pb.p[i], pb.p[i + 1], pb.p[i + 2]); a.n.push(pb.n[i], pb.n[i + 1], pb.n[i + 2]); a.c.push(c.r, c.g, c.b); } }
+  for (const bn in by) if (by[bn].p.length) R.B[bn].add(new THREE.Mesh(by[bn].geo(), mat));
+}
 function glowPart(R, boneName, geo, hex, x, y, z, haloSize) {
   const m = new THREE.Mesh(geo, glowMat(hex)); m.position.set(x || 0, y || 0, z || 0); R.B[boneName].add(m);
   if (haloSize) { const h = halo(hex, haloSize, 0.7); h.position.copy(m.position); R.B[boneName].add(h); }
@@ -957,11 +966,11 @@ const HERO_BUILD = {
       for (const [x, z, len] of [[-0.03, 0.035, 0.44], [-0.012, -0.05, 0.35]]) { strip(R, 'pony', 0.04, len, 0.04, hair, { x, z, c2: hi, sh: 0.85 });
         for (const [q, c] of [[len * 0.3, bead], [len * 0.58, brass], [len * 0.84, bead]]) { const [Q, y] = onStrip(R, 'pony', q); Q.cyl(0.03, 0.03, 0.03, c, { x, y, z, c2: shade(c, 0.35) }, 6); }
         const [Q, y] = onStrip(R, 'pony', len); Q.cone(0.03, 0.07, hair, { x, y: y - 0.03, z, rx: Math.PI, c2: hi }, 4); } }
-    if (L.stars) {       // the Starlit Wanderer: stars caught in the cloth, on his chest, his back and his skirts
-      const a2 = L.acc || glow, st = (bn, x, y, z, big) => GP(bn, big ? '#ffffff' : a2).oct(big ? 0.022 : 0.014, '#fff', { x, y, z });
-      for (const [x, y, k] of [[-0.14, 0.2, 0], [0.13, 0.26, 1], [0.15, 0.44, 0], [-0.16, 0.36, 0], [0.05, 0.17, 0]]) st('spine', x * b, y, zf + 0.012 - Math.abs(x) * 0.12, k);
-      for (const [x, y, k] of [[-0.12, 0.42, 1], [0.1, 0.3, 0], [-0.04, 0.2, 0], [0.14, 0.46, 0], [-0.15, 0.24, 0], [0.02, 0.36, 0]]) st('spine', x * b, y, -zf - 0.014 + Math.abs(x) * 0.12, k);
-      for (const [x, y, k] of [[-0.08, -0.08, 0], [0.07, -0.15, 1], [-0.02, -0.21, 0]]) { st('hvF', x * b, y, 0.016, k); st('hvB', -x * b, y - 0.05, -0.016, k); }
+    if (L.stars) {       // the Starlit Wanderer: stars caught in the cloth, on his chest, his back and his skirts. (Those on his body are alight with the cracks about the lantern, in one piece with them; those on his skirts are pale stitches in the cloth itself: as pieces of their own, in two colours on three bones, they were six more things to draw on him and on every afterimage of him)
+      const sg = GP('spine', glow), st = (x, y, z, big) => sg.oct(big ? 0.022 : 0.014, '#fff', { x, y, z }), F2 = R.P('hvF'), B2 = R.P('hvB'), pale = '#fff6dc';
+      for (const [x, y, k] of [[-0.14, 0.2, 0], [0.13, 0.26, 1], [0.15, 0.44, 0], [-0.16, 0.36, 0], [0.05, 0.17, 0]]) st(x * b, y, zf + 0.012 - Math.abs(x) * 0.12, k);
+      for (const [x, y, k] of [[-0.12, 0.42, 1], [0.1, 0.3, 0], [-0.04, 0.2, 0], [0.14, 0.46, 0], [-0.15, 0.24, 0], [0.02, 0.36, 0]]) st(x * b, y, -zf - 0.014 + Math.abs(x) * 0.12, k);
+      for (const [x, y, k] of [[-0.08, -0.08, 0], [0.07, -0.15, 1], [-0.02, -0.21, 0]]) { F2.oct(k ? 0.022 : 0.015, pale, { x: x * b, y, z: 0.016 }); B2.oct(k ? 0.022 : 0.015, pale, { x: -x * b, y: y - 0.05, z: -0.016 }); }
     }
     // ---- the Sovereign ----
     for (const [n, p, x, y, z] of [['sov', 'spine', 0, 0, 0], ['sovH', 'head', 0, 0, 0], ['sovL', 'handL', 0, 0, 0], ['sovR', 'handR', 0, 0, 0], ['sovT', 'spine', 0, 0.27, -0.15 * b]]) R.nb(n, x, y, z, R.B[p]).visible = false;
@@ -987,7 +996,7 @@ const HERO_BUILD = {
           GP(bn, glow).cyl(w0, w1, ln * 1.05, '#fff', { x, y, z, rz, rx, sz: 0.6 }, 8);       // the body of it, two lengths to a hinge, each as thick where it begins as the last was where it ended
           if (j > 0 && j < NT - 1) GP(bn, core).cyl(w0 * 0.22, w1 * 0.22, ln * 1.05, '#fff', { x, y, z: z - (w0 + w1) * 0.26, rz, rx }, 5);       // the heart of the flame, along the top of it
           if (j > 0 && j < NT - 1) GP(bn, glow).cone(w0 * 0.5, ln * 1.5, '#fff', { x: x + side * Math.cos(rz) * w0 * 0.6, y: y + side * Math.sin(rz) * w0 * 0.6, z, rx: Math.PI, rz: -(rz + side * 0.42), sz: 0.6 }, 5); } } }       // and a lick of flame off its edge, to one side and the other by turns
-    for (const key in Gs) { const q = key.split('|'); glowPart(R, q[0], Gs[key].geo(), q[1], 0, 0, 0, 0); }
+    glowParts(R, Gs);
     return { style: 'brawl' };
   },
   vance(R, L) {       // an alchemist with a siege gun: a wide hat curled up at either side, his goggles on its band; greying hair to the collar, a jaw gone unshaved; a scarf to the chin inside the turned-up collar of a long singed coat, open below the belt (ctL, ctR: its two fronts, lifted by his knees; tails: its back: animHero); a bandolier across it, four vials of his brew alight at the shoulder end; a brass gauntlet on his right arm; high on his back, over his left shoulder, a boiler with a grate of fire in it and two pipes (boil; pipe0, pipe1: where they smoke); tall buckled boots with a piston at each ankle; and in both hands a twin-barrelled cannon, its stock under his right arm (fill: the brew in its glass, as much of it as he has Pressure: the view)
@@ -1083,7 +1092,7 @@ const HERO_BUILD = {
       for (let i = 0; i < 3; i++) GP('wpnR', glow).box(0.02, 0.02, 0.02, glow, { x: x + ux * 0.068, y: y + uy * 0.068, z: 0.845 + i * 0.035 }); }       // (the holes in the shrouds, lit from inside)
     R.nb('fill', 0, -0.088, 0.135, R.B.wpnR); GP('fill', vial).cyl(0.048, 0.048, 0.16, vial, { z: 0.08, rx: HP2 }, 8);
     { const h = halo(vial, 0.45, 0.6); h.position.set(0, -0.088, 0.215); R.B.wpnR.add(h); }
-    for (const key in Gs) { const q = key.split('|'); glowPart(R, q[0], Gs[key].geo(), q[1], 0, 0, 0, 0); }
+    glowParts(R, Gs);
     return { style: 'cannon' };
   },
 };
