@@ -9,7 +9,7 @@
    it is goes back into src/06v_voice.js (SAY_AT, between its marks). After it: node build.js. */
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const SRC = path.join(__dirname, '..', 'src', '06v_voice.js'), OUT = path.join(__dirname, '..', '..', 'voice'), SR = 24000, GAP = 0.3;
-const KINDS = ['pick', 'start', 'gyre', 'palm', 'disc', 'echoes', 'vault', 'sov', 'collapse', 'kill', 'multi', 'death', 'respawn', 'low', 'recall', 'win', 'lose'];
+const KINDS = ['pick', 'start', 'gyre', 'palm', 'disc', 'echoes', 'vault', 'sov', 'collapse', 'atk', 'kill', 'multi', 'death', 'respawn', 'low', 'recall', 'roam', 'win', 'lose'];
 let src = fs.readFileSync(SRC, 'utf8');
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b); if (i < 0 || j < i) throw new Error('mark not found: ' + a); return [i + a.length, j]; };
 const [l0, l1] = cut('/*LINES<*/', '/*>LINES*/'), LINES = new Function('return ' + src.slice(l0, l1))();
@@ -34,7 +34,7 @@ for (const k of Object.keys(LINES)) {
   }
   const all = new Int16Array(pos); let o = 0; for (const q of parts) { all.set(q, o); o += q.length; }
   const raw = path.join(tmp, k + '.raw'), file = 'voice/' + k + '.mp3'; fs.writeFileSync(raw, Buffer.from(all.buffer));
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 's16le', '-ar', String(SR), '-ac', '1', '-i', raw, '-c:a', 'libmp3lame', '-b:a', '48k', path.join(OUT, k + '.mp3')]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 's16le', '-ar', String(SR), '-ac', '1', '-i', raw, '-c:a', 'libmp3lame', '-b:a', '40k', path.join(OUT, k + '.mp3')]);
   AT[k] = { file, at }; console.log(k + ': ' + Object.keys(at).length + ' lines, ' + (pos / SR).toFixed(1) + 's, ' + Math.round(fs.statSync(path.join(OUT, k + '.mp3')).size / 1024) + 'KB');
 }
 const [a0, a1] = cut('/*AT<*/', '/*>AT*/'); src = src.slice(0, a0) + JSON.stringify(AT).replace(/"(\w+)":/g, '$1: ').replace(/,(?=\w+: )/g, ', ').replace(/"/g, "'") + src.slice(a1); fs.writeFileSync(SRC, src);
