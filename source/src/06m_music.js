@@ -11,11 +11,13 @@
    bass and the strings come up when the player is fighting another hero and go down again some seconds after (MU.heat), and
    the tune is played softly outside a fight and fully in one.
 
-   Music has its own way out (MU.out, past a limiter) and its own switch in the menu's top row and in the pause menu
-   (UI.music), beside the one for all sound. It waits while the page is out of sight.
+   Music has its own way out (MU.out, past a limiter), its own switch (UI.music) beside the one for all sound, and its own
+   volume (UI.mvol): the note in the menu's top row opens both, and the pause menu has them too. It waits while the page is
+   out of sight.
    ============================================================ */
 const MU = { ctx: null, out: null, conv: null, cur: null, want: null, timer: 0, heat: 0, heatT: 0, lvl: -1 };
-const MU_VOL = 0.58, MU_AHEAD = 0.4;       // how loud music is beside the rest · how far ahead of the clock a bar is written, in seconds
+const MU_AHEAD = 0.4, MVOL_DEF = 0.7, MVOL_STEP = 0.05;       // how far ahead of the clock a bar is written, in seconds · where the volume stands until it is moved · a step of it
+const muVol = () => Math.pow(clamp(UI.mvol == null ? MVOL_DEF : UI.mvol, 0, 1), 1.6);       // the volume as the ear has it: the slider's middle is half as loud, not half the signal
 const mHz = m => 440 * Math.pow(2, (m - 69) / 12);
 function muInit() {       // the way out, and the room everything sounds in: made once the page may sound at all (auInit)
   const c = AU.ctx; if (!c || MU.ctx === c) return; MU.ctx = c; MU.cur = null; MU.want = null; MU.lvl = -1;
@@ -164,8 +166,8 @@ function muHot(me) {       // is he fighting another hero? (struck by one, or ha
 }
 function muFrame() {       // each frame: which piece, how loud, and how much of a fight is in it
   const c = AU.ctx; if (!c || c.state !== 'running') return; muInit();
-  const on = UI.music !== false && !UI.mute && !document.hidden, st = UI.state, fast = st === 'watch' && UI.w && UI.w.speed >= 4;
-  const lvl = !on || fast ? 0 : MU_VOL * (st === 'menu' ? 1 : UI.paused || UI.ended ? 0.35 : 0.75);       // (under a match it is quieter than in the menu, and quieter still while the match is held or over)
+  const vol = muVol(), on = UI.music !== false && vol > 0 && !UI.mute && !document.hidden, st = UI.state, fast = st === 'watch' && UI.w && UI.w.speed >= 4;
+  const lvl = !on || fast ? 0 : vol * (st === 'menu' ? 1 : UI.paused || UI.ended ? 0.35 : 0.75);       // (under a match it is quieter than in the menu, and quieter still while the match is held or over)
   if (lvl !== MU.lvl) { const up = lvl > 0 && MU.lvl <= 0; MU.lvl = lvl; MU.out.gain.setTargetAtTime(lvl, c.currentTime, 0.3); if (up && MU.cur) { MU.cur.nextT = 0; muTick(); } }
   muPlay(st === 'menu' ? 'menu' : 'battle');
   const T = MU.cur; if (!T || T.def !== MU_BATTLE) return;
@@ -178,8 +180,21 @@ function muFrame() {       // each frame: which piece, how loud, and how much of
   if (hot) T.hotT = c.currentTime + 9;       // (written for as long as a fight lasts, and while it dies away after)
 }
 function musicSet(on) { UI.music = !!on; prefs(true); musicShow(); if (on) auInit(); }
-function musicShow() {
-  const on = UI.music !== false, a = $('btnMusic'), b = $('btnMusicM');
-  if (a) a.textContent = on ? 'Music on' : 'Music off';
-  if (b) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Music: on. Turn it off' : 'Music: off. Turn it on'); b.innerHTML = icon(on ? 'note' : 'noteoff'); }
+function musicVol(v, save) { UI.mvol = clamp(Math.round(v / MVOL_STEP) * MVOL_STEP, 0, 1); if (UI.mvol > 0 && UI.music === false) UI.music = true; musicShow(); if (save) prefs(true); }       // (moved up from nothing while music is off: it is wanted, then)
+function musicShow() {       // the switches and the two sliders (the pause menu's, and the one the note in the menu opens) as things stand
+  const on = UI.music !== false, v = UI.mvol == null ? MVOL_DEF : UI.mvol, pc = Math.round(v * 100), b = $('btnMusicM'), heard = on && v > 0;
+  for (const id of ['btnMusic', 'btnMusicS']) { const a = $(id); if (a) { a.textContent = on ? 'Music on' : 'Music off'; a.setAttribute('aria-pressed', String(on)); } }
+  if (b) { b.setAttribute('aria-pressed', String(heard)); b.setAttribute('aria-label', 'Music: ' + (heard ? pc + '%' : 'off') + '. Volume, and on or off'); b.innerHTML = icon(heard ? 'note' : 'noteoff'); }
+  for (const k of ['Mu', 'Ms']) { const s = $('sl' + k); if (!s) continue; s.style.setProperty('--f', v.toFixed(4)); s.setAttribute('aria-valuenow', pc); s.setAttribute('aria-valuetext', pc + ' percent'); $('out' + k).textContent = pc + '%'; $('btn' + k + 'Dn').disabled = v <= 0; $('btn' + k + 'Up').disabled = v >= 1; }
+}
+function musicBind() {       // the sliders are the game's own, like the one for dragging (see there): followed under the finger, with a step button at each end
+  for (const k of ['Mu', 'Ms']) {
+    const sl = $('sl' + k), at = p => { const r = lrect(sl), pad = 13; musicVol(clamp((p.x - r.left - pad) / Math.max(1, r.width - pad * 2), 0, 1)); };
+    press(sl, { down(p) { sl.classList.add('on'); auInit(); at(p); }, move(p) { at(p); }, up() { sl.classList.remove('on'); prefs(true); } });
+    sl.addEventListener('keydown', e => { const d = { ArrowLeft: -MVOL_STEP, ArrowDown: -MVOL_STEP, ArrowRight: MVOL_STEP, ArrowUp: MVOL_STEP, PageDown: -0.2, PageUp: 0.2 }[e.key], v = UI.mvol == null ? MVOL_DEF : UI.mvol; if (d) { e.preventDefault(); e.stopPropagation(); musicVol(v + d, true); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); e.stopPropagation(); musicVol(e.key === 'Home' ? 0 : 1, true); } });
+    $('btn' + k + 'Dn').addEventListener('click', () => { musicVol((UI.mvol == null ? MVOL_DEF : UI.mvol) - MVOL_STEP, true); snd('ui'); }); $('btn' + k + 'Up').addEventListener('click', () => { musicVol((UI.mvol == null ? MVOL_DEF : UI.mvol) + MVOL_STEP, true); snd('ui'); });
+  }
+  for (const id of ['btnMusic', 'btnMusicS']) $(id).addEventListener('click', () => { musicSet(UI.music === false); snd('ui'); });
+  $('btnMusicM').addEventListener('click', () => { snd('ui'); $('snd').hidden = false; $('snd').querySelector('.x').innerHTML = icon('x'); musicShow(); });
+  musicShow();
 }
