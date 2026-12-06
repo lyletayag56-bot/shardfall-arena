@@ -1429,7 +1429,7 @@ function glassDoor(id, x, z, c) {
 
 /* sim effect events -> visuals */
 function ingestFx() {
-  const me = V.me, mid = me ? me.id : -1;
+  const me = V.me, mid = me ? me.id : -1; sayFx();       // (first, what a hero has to say about it: 06v_voice)
   for (const e of G.fx) {
     const x = e.x * S3, z = e.y * S3;
     if (e.k === 'dmg') {

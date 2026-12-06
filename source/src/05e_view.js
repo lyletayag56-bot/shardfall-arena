@@ -745,6 +745,7 @@ function drawOverlay(dt) {
       g.fillStyle = 'rgba(8,14,18,0.9)'; g.beginPath(); g.arc(x - 9 * us, y + h / 2 + 1, 9.5 * us, 0, TAU); g.fill(); g.strokeStyle = mine ? COL.self : col; g.lineWidth = 1.5; g.stroke();
       g.fillStyle = '#fff'; g.font = `700 ${12 * us}px ${F1}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(u.level, x - 9 * us, y + h / 2 + 1.5);
       label(mine ? 'You' : v.echo ? 'Echo' : u.name, px + 3 * us, y - 4 * us, 11 * us, mine ? '#d6ffe0' : u.team === V.team || (V.team < 0 && u.team === BLUE) ? '#cfe9ff' : '#ffd2d2');
+      if (u.kind === 'hero') sayAt(u, px + 3 * us, y - (u === V.focus ? 25 : 17) * us);       // (what he is saying goes over his name: sayDraw, below)
       if (u.sg) for (let j = 0; j < u.sg.n; j++) { const sx = x + w + (8 + j * 9.5) * us, sy = y + h / 2; g.fillStyle = '#ffb21e'; g.strokeStyle = 'rgba(24,14,0,0.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, sy - 5.5 * us); g.lineTo(sx + 3.8 * us, sy); g.lineTo(sx, sy + 5.5 * us); g.lineTo(sx - 3.8 * us, sy); g.closePath(); g.stroke(); g.fill(); }       // Miel's stings in this hero: a pip for each, at the end of the bar
       if (wd) { g.save(); g.beginPath(); g.rect(x, y, w * clamp(u.hp / u.maxHp, 0, 1), h); g.clip(); g.strokeStyle = 'rgba(54,30,110,0.6)'; g.lineWidth = 1.6 * us; g.beginPath(); for (let q = x - h; q < x + w; q += 5 * us) { g.moveTo(q, y + h); g.lineTo(q + h, y); } g.stroke(); g.restore(); }
       { let sx = x + w + (8 + (u.sg ? u.sg.n : 0) * 9.5) * us; const sy = y + h / 2;       // marks at the end of the bar, after the stings: withered, alight, leaden
@@ -777,6 +778,7 @@ function drawOverlay(dt) {
     if (u.kind === 'turret') { drawBar(g, px - 46 * us, by, 92 * us, 7.5 * us, u.hp / u.maxHp, col, 0); if (u.locked) { g.fillStyle = 'rgba(8,14,18,0.8)'; g.fillRect(px - 46 * us, by, 92 * us, 7.5 * us); g.fillStyle = '#9fb0b8'; g.font = `600 ${9 * us}px ${F2}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PROTECTED', px, by + 4.2 * us); } }
     else { drawBar(g, px - 84 * us, by, 168 * us, 9.5 * us, u.hp / u.maxHp, col, 0); if (u.locked) label('PROTECTED UNTIL A LANE FALLS', px, by - 6, 11 * us, '#cfd9de'); }
   }
+  sayDraw(g, us);
   for (let i = FX.texts.length - 1; i >= 0; i--) {
     const f = FX.texts[i]; f.t += dt; const k = f.t / f.dur; if (k >= 1) { FX.texts.splice(i, 1); continue; }
     if (!w2s(f.x, f.y + k * 0.7, f.z, p)) continue;
