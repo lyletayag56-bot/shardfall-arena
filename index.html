@@ -606,6 +606,9 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .mnb { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px calc(14px - .14em) 0 12px; font: 500 19px/1 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--text); border: 1px solid rgba(255,255,255,.18); transition: border-color .15s, color .15s; }
 .mnb i { width: 6px; height: 6px; margin-top: -4px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(242,193,78,.8); }
 .mnb:hover { border-color: var(--gold); color: var(--gold); }
+.mmu { flex: none; display: inline-grid; place-items: center; width: 34px; height: 32px; color: var(--text); border: 1px solid rgba(255,255,255,.18); transition: border-color .15s, color .15s; } .mmu svg { width: 17px; height: 17px; } .mmu:hover { border-color: var(--gold); color: var(--gold); } .mmu[aria-pressed="false"] { color: var(--mute); }       /* music, on or off */
+#app.h460 .mmu { width: 28px; height: 26px; } #app.h460 .mmu svg { width: 14px; height: 14px; }
+.mname .say { margin: 14px 0 0; max-width: 30ch; font-size: 14px; line-height: 1.35; font-style: italic; color: var(--text); opacity: .82; } #app.h460 .mname .say { display: none; } #app.port .mname .say { margin: 8px auto 0; }       /* what the hero says for itself (06v_voice) */
 .mwrap { flex: 1 0 auto; width: 100%; max-width: 1340px; margin: 0 auto; display: grid; gap: 16px 22px; align-items: start; grid-template-columns: minmax(0, 1fr); }
 #app #menu[data-view="help"] .mwrap { max-width: 980px; grid-template-areas: "how"; }
 .mhero { grid-area: hero; } .mstage { grid-area: stage; } .mside { grid-area: side; } .minfo { grid-area: info; } .mpick { grid-area: pick; } #how { grid-area: how; }
@@ -1048,7 +1051,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
         <button class="mtab" id="btnWatch" aria-label="Watch: one of your own matches again, or a match between bots">Watch</button>
         <button class="mtab" id="btnHow" aria-expanded="false" aria-label="How to play"><span class="lg">How to play</span><span class="sm">Help</span></button>
       </nav>
-      <div class="mtools"><button class="mon" id="mOn" hidden><i aria-hidden="true"></i><b>1</b><span>online</span></button><div class="mme" id="mMe"></div><button class="mnb" id="btnNews" aria-haspopup="dialog" aria-label="News: what is new in the game"><i aria-hidden="true"></i>News</button></div>
+      <div class="mtools"><button class="mon" id="mOn" hidden><i aria-hidden="true"></i><b>1</b><span>online</span></button><div class="mme" id="mMe"></div><button class="mmu" id="btnMusicM" aria-pressed="true" aria-label="Music"></button><button class="mnb" id="btnNews" aria-haspopup="dialog" aria-label="News: what is new in the game"><i aria-hidden="true"></i>News</button></div>
     </header>
     <div class="mwrap">
       <section class="mhero" aria-label="Your pick">
@@ -1162,7 +1165,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
   <div id="pause" class="modal" hidden><div class="sheet" style="width:min(100%,560px)"><header><h2 id="pauseH">Paused</h2><button class="x" data-close="pause" aria-label="Resume"></button></header><div class="body stack">
     <div id="pauseWd" hidden><p class="eyebrow">Bots</p><div class="wdr" id="wdPause"></div><p class="meta">A change takes hold at once: how fast that side thinks, how well it aims, how much it plays as a team.</p></div>
     <p class="mpnote" id="pauseNet" hidden>The match does not stop while this is open: the others are still playing, and your hero stands still.</p>
-    <div class="row"><button class="btn go" id="btnResume">Resume</button><button class="btn" id="btnSound">Sound on</button><button class="btn" id="btnGfx">Graphics: High</button><button class="btn" id="btnCam">Camera: Standard</button><button class="btn" id="btnFull">Full screen</button><button class="btn" id="btnFlip" hidden>Flip screen</button><button class="btn" id="btnLastRecap" hidden>Last death</button><button class="btn" id="btnQuit">Leave match</button></div>
+    <div class="row"><button class="btn go" id="btnResume">Resume</button><button class="btn" id="btnSound">Sound on</button><button class="btn" id="btnMusic">Music on</button><button class="btn" id="btnGfx">Graphics: High</button><button class="btn" id="btnCam">Camera: Standard</button><button class="btn" id="btnFull">Full screen</button><button class="btn" id="btnFlip" hidden>Flip screen</button><button class="btn" id="btnLastRecap" hidden>Last death</button><button class="btn" id="btnQuit">Leave match</button></div>
     <div class="camset"><p class="eyebrow">Camera</p>
       <div class="slide"><span id="lblPan">Drag sensitivity</span><button class="btn step" id="btnPanDn" aria-label="Lower drag sensitivity">&minus;</button><div class="sl" id="slPan" role="slider" tabindex="0" aria-labelledby="lblPan" aria-valuemin="0.5" aria-valuemax="6" aria-valuenow="3" aria-valuetext="3 times"><i></i><b></b></div><button class="btn step" id="btnPanUp" aria-label="Raise drag sensitivity">+</button><output id="outPan">3×</output></div>
       <p class="meta" id="panNote">How far the view travels when you drag the battlefield. Drag towards what you want to see; let go to return.</p>
@@ -12052,7 +12055,7 @@ function glassDoor(id, x, z, c) {
 
 /* sim effect events -> visuals */
 function ingestFx() {
-  const me = V.me, mid = me ? me.id : -1;
+  const me = V.me, mid = me ? me.id : -1; sayFx();       // (first, what a hero has to say about it: 06v_voice)
   for (const e of G.fx) {
     const x = e.x * S3, z = e.y * S3;
     if (e.k === 'dmg') {
@@ -13363,6 +13366,7 @@ function drawOverlay(dt) {
       g.fillStyle = 'rgba(8,14,18,0.9)'; g.beginPath(); g.arc(x - 9 * us, y + h / 2 + 1, 9.5 * us, 0, TAU); g.fill(); g.strokeStyle = mine ? COL.self : col; g.lineWidth = 1.5; g.stroke();
       g.fillStyle = '#fff'; g.font = `700 ${12 * us}px ${F1}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(u.level, x - 9 * us, y + h / 2 + 1.5);
       label(mine ? 'You' : v.echo ? 'Echo' : u.name, px + 3 * us, y - 4 * us, 11 * us, mine ? '#d6ffe0' : u.team === V.team || (V.team < 0 && u.team === BLUE) ? '#cfe9ff' : '#ffd2d2');
+      if (u.kind === 'hero') sayAt(u, px + 3 * us, y - (u === V.focus ? 25 : 17) * us);       // (what he is saying goes over his name: sayDraw, below)
       if (u.sg) for (let j = 0; j < u.sg.n; j++) { const sx = x + w + (8 + j * 9.5) * us, sy = y + h / 2; g.fillStyle = '#ffb21e'; g.strokeStyle = 'rgba(24,14,0,0.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, sy - 5.5 * us); g.lineTo(sx + 3.8 * us, sy); g.lineTo(sx, sy + 5.5 * us); g.lineTo(sx - 3.8 * us, sy); g.closePath(); g.stroke(); g.fill(); }       // Miel's stings in this hero: a pip for each, at the end of the bar
       if (wd) { g.save(); g.beginPath(); g.rect(x, y, w * clamp(u.hp / u.maxHp, 0, 1), h); g.clip(); g.strokeStyle = 'rgba(54,30,110,0.6)'; g.lineWidth = 1.6 * us; g.beginPath(); for (let q = x - h; q < x + w; q += 5 * us) { g.moveTo(q, y + h); g.lineTo(q + h, y); } g.stroke(); g.restore(); }
       { let sx = x + w + (8 + (u.sg ? u.sg.n : 0) * 9.5) * us; const sy = y + h / 2;       // marks at the end of the bar, after the stings: withered, alight, leaden
@@ -13395,6 +13399,7 @@ function drawOverlay(dt) {
     if (u.kind === 'turret') { drawBar(g, px - 46 * us, by, 92 * us, 7.5 * us, u.hp / u.maxHp, col, 0); if (u.locked) { g.fillStyle = 'rgba(8,14,18,0.8)'; g.fillRect(px - 46 * us, by, 92 * us, 7.5 * us); g.fillStyle = '#9fb0b8'; g.font = `600 ${9 * us}px ${F2}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PROTECTED', px, by + 4.2 * us); } }
     else { drawBar(g, px - 84 * us, by, 168 * us, 9.5 * us, u.hp / u.maxHp, col, 0); if (u.locked) label('PROTECTED UNTIL A LANE FALLS', px, by - 6, 11 * us, '#cfd9de'); }
   }
+  sayDraw(g, us);
   for (let i = FX.texts.length - 1; i >= 0; i--) {
     const f = FX.texts[i]; f.t += dt; const k = f.t / f.dur; if (k >= 1) { FX.texts.splice(i, 1); continue; }
     if (!w2s(f.x, f.y + k * 0.7, f.z, p)) continue;
@@ -13955,6 +13960,8 @@ function scvRender(dt) {
 const $ = id => document.getElementById(id);
 const F = 'fill="currentColor" stroke="none"';
 const ICONS = {
+  note: `<path d="M9 18V5.5l10.5-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>`,       // music
+  noteoff: `<path d="M9 18v-7M9 7.3V5.5l10.5-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/><path d="M3.5 3.5l17 17"/>`,
   dash: '<path d="M4 6l6 6-6 6M12 6l6 6-6 6"/>',
   pressure: `<path d="M4.6 17a8.4 8.4 0 1 1 14.8 0"/><path d="M12 13.5l4.2-5.2"/><circle ${F} cx="12" cy="13.5" r="1.7"/><path d="M7.5 20.5h9M4.3 9.6l1.6.8M12 5v1.8M19.7 9.6l-1.6.8"/>`,       // Vance: a dial, its needle well over
   siegeblast: `<path ${F} d="M2 6.5h5.5v4.2H2zM2 13.3h5.5v4.2H2z"/><path ${F} d="M9.5 9.2L22 12 9.5 14.8z"/><path d="M11 5.5l8 2.2M11 18.5l8-2.2"/>`,       // the two mouths, and the blast out of them
@@ -14118,8 +14125,8 @@ const UI = { state: 'menu', mview: 'play', hfil: 'All', hfind: '', paused: false
 const PAN_MIN = 0.5, PAN_MAX = 6, PAN_STEP = 0.25;
 function prefs(save) {
   try {
-    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, zoom: V.zoomK, cz: CINE.zk !== 1 ? +CINE.zk.toFixed(3) : undefined, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined, turned: UI.turned || undefined, gfx: UI.gfx == null ? undefined : UI.gfx }));
-    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.cz >= CINE_Z[0] && p.cz <= CINE_Z[1]) CINE.zk = CINE.z = +p.cz; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.turned) UI.turned = true; if (p.gfx === 0 || p.gfx === 1 || p.gfx === 2) UI.gfx = p.gfx; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
+    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, music: UI.music === false ? false : undefined, zoom: V.zoomK, cz: CINE.zk !== 1 ? +CINE.zk.toFixed(3) : undefined, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined, turned: UI.turned || undefined, gfx: UI.gfx == null ? undefined : UI.gfx }));
+    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; if (p.music === false) UI.music = false; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.cz >= CINE_Z[0] && p.cz <= CINE_Z[1]) CINE.zk = CINE.z = +p.cz; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.turned) UI.turned = true; if (p.gfx === 0 || p.gfx === 1 || p.gfx === 2) UI.gfx = p.gfx; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
       if (p.roles && typeof p.roles === 'object') for (const k of HERO_KEYS) { const n = p.roles[k] | 0, rs = HEROES[k].roles; if (rs && n > 0 && n < rs.length) UI.roles[k] = n; }
       if (p.lanes && typeof p.lanes === 'object') for (const k of HERO_KEYS) if (POS_KEYS.includes(p.lanes[k])) UI.lanes[k] = p.lanes[k]; }
   } catch (e) { /* storage unavailable: defaults are fine */ }
@@ -14221,6 +14228,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
   { hero: 'halvar', tag: 'Reworked', title: 'Halvar, the Lantern-Heart', line: 'All of him made over: a wanderer with a spirit-beast shut in the lantern in his chest.', text: 'Halvar is made over from head to foot. A wanderer who fights with his hands, with a spirit-beast shut in the jade lantern in his chest. Its smoke stands up as Lantern Echoes that fight beside him, and when he opens it he wears its golden flame. His skills: Solar Gyre, Aether Palm, Incense Echoes, Spark Vault, Unchained Sovereign and Sovereign Collapse.' },
+  { go: 'play', ic: 'note', tag: 'New', title: 'Music and a voice', line: 'A theme for the menu and one for the battle, which rises when you fight. Halvar speaks.', text: 'The game has music: the Lantern Road in the menu, and Shardfall in a match, where the drums come up when you are fighting another hero and go down again after. The note in the top row of the menu, or Music in the pause menu, turns it off. And Halvar has found his voice: he has something to say when he is chosen, as a match begins, over his skills and his kills, and when he falls.' },
   { go: 'play', ic: 'star', tag: 'New look', title: 'A richer picture', line: 'Light round everything that is alight, fuller colours, deeper shade. Graphics in the pause menu sets how much of it is drawn.', text: 'The battlefield is drawn with more to it. Whatever is alight has light round it: flames, lanterns, every skill. The colours are fuller, the shade is deeper, and the sun is warmer. Graphics in the pause menu chooses how much of it your device draws: High, Medium, or Low for the plain picture, which is the lightest to draw. What you choose there is kept.' },
   { hero: 'vance', tag: 'New hero', title: 'Vance, the Cinder-Shot', line: 'A marksman who lays siege from further off than anyone reaches.', text: 'A marksman who lays siege. His shots fill a pressure gauge, a full gauge fires a blast through everything in its way, his canister sets the ground alight, and anchored he shells from further off than anyone reaches.' },
   { go: 'play', ic: 'stone', tag: 'New', title: 'Petrify', line: 'A new battle spell turns the enemies around you to stone. Hana and Hesta are changed.', text: 'A new battle spell: Petrify turns the enemies around you to stone, stunned and then slowed. Hana’s Thousand Fold is cast on heroes only. Hesta’s gong rings when anything hurts her: minions, creeps and turrets as well as heroes.' },
@@ -14502,7 +14510,8 @@ function syncMenu() {
   const ri = roleIx(UI.hero), ro = d.roles && d.roles[ri];       // a hero with two roles: which to play is chosen here, and decides the lane and the build
   $('dhead').innerHTML = `<h3>${d.name}</h3><p class="ttl">${esc(d.title)}</p>` + (ro ? `<div class="roles" role="group" aria-label="Role to play ${d.name} in"><span>Play as</span>${d.roles.map((r, i) => `<button class="chip plain" data-r="${i}" aria-pressed="${i === ri}">${r.as || r.cls}</button>`).join('')}</div><p><b>${ro.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p><p class="does">${esc(ro.does)}</p>`
     : `<p><b>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p>`);
-  { const nm = $('mName'), h = `<p class="ey">${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls} · ${LANES[laneOf(UI.hero)].name}</p><h2 style="--n:${Math.max(4, d.name.length)}">${d.name}</h2><p class="ttl">${esc(sk ? SKINS[UI.hero][sk].name : d.title)}${SKINS[UI.hero][sk].epic ? '<em>Epic</em>' : ''}</p>`; if (nm._h !== h) { nm._h = h; nm.classList.toggle('in', nm._k !== UI.hero); nm._k = UI.hero; nm.innerHTML = h; } }       // the lobby's head: class and lane, the name as large as its column lets it be (--n: how many letters), and its title, or the name of the look it wears if that is not its own. in: another hero has come (the name comes in from the side)
+  if ($('mName')._k !== UI.hero) sayPick(UI.hero);       // (another hero has come: what it says for itself, 06v_voice)
+  { const nm = $('mName'), q = sayQuote(UI.hero), h = `<p class="ey">${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls} · ${LANES[laneOf(UI.hero)].name}</p><h2 style="--n:${Math.max(4, d.name.length)}">${d.name}</h2><p class="ttl">${esc(sk ? SKINS[UI.hero][sk].name : d.title)}${SKINS[UI.hero][sk].epic ? '<em>Epic</em>' : ''}</p>${q ? `<p class="say">&ldquo;${esc(q)}&rdquo;</p>` : ''}`; if (nm._h !== h) { nm._h = h; nm.classList.toggle('in', nm._k !== UI.hero); nm._k = UI.hero; nm.innerHTML = h; } }       // the lobby's head: class and lane, the name as large as its column lets it be (--n: how many letters), and its title, or the name of the look it wears if that is not its own. in: another hero has come (the name comes in from the side)
   { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('mLoad').innerHTML = `<div class="mld"><button class="mlc" data-pick="ln"><span class="ii">${icon(L.ic, L.c)}</span><span><small>Lane</small><b>${L.name}</b></span></button><button class="mlc" data-pick="sp"><span class="ii">${icon(S.ic, S.c)}</span><span><small>Battle spell</small><b>${S.name}</b></span></button></div><button class="mchg" data-pick>Change hero</button>`; }
   { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('hTabLn').innerHTML = icon(L.ic, L.c); $('hTabSp').innerHTML = icon(S.ic, S.c); $('hTabLn').parentNode.setAttribute('aria-label', 'Lane: ' + L.name); $('hTabSp').parentNode.setAttribute('aria-label', 'Battle spell: ' + S.name); }       // (the tabs say what is chosen)
   $('hRates').innerHTML = R4.map((n, i) => `<div class="rate"><span>${n}</span><i style="--v:${d.rate[i]}"></i></div>`).join('');
@@ -14978,7 +14987,7 @@ function banner(big, sub, c, k, v) { UI.banners.push({ big, sub, c: c || '#fff',
 function hint(t, dur) { if (UI.last.dead) return; $('hint').textContent = t; $('hint').hidden = false; UI.hintT = dur; }       // not while the death overlay holds the middle of the screen
 const MULTI = ['', '', 'Double kill', 'Triple kill', 'Quadra kill', 'Penta kill'];
 function drainEvents() {
-  const me = G.player, byId = id => G.heroes.find(h => h.id === id), T0 = myT();
+  const me = G.player, byId = id => G.heroes.find(h => h.id === id), T0 = myT(); sayEv();
   for (const e of G.events) {
     if (e.t === 'kill') {
       const v = byId(e.victim), k = byId(e.killer), allyKill = v.team !== T0;
@@ -15462,6 +15471,8 @@ function bindInput() {
   $('btnReplay').addEventListener('click', startReplay); $('btnSkip').addEventListener('click', () => { endReplay(); snd('ui'); });
   $('rcBody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'rcReplay') startReplay(); else if (b.id === 'rcMore') { const t = $('rcLog'); t.hidden = !t.hidden; b.setAttribute('aria-expanded', String(!t.hidden)); if (!t.hidden) t.scrollIntoView({ block: 'nearest' }); snd('ui'); } });
   $('btnSound').addEventListener('click', () => { UI.mute = !UI.mute; $('btnSound').textContent = UI.mute ? 'Sound off' : 'Sound on'; prefs(true); if (!UI.mute) { auInit(); snd('ui'); } });
+  $('btnMusic').addEventListener('click', () => { musicSet(UI.music === false); snd('ui'); }); $('btnMusicM').addEventListener('click', () => { musicSet(UI.music === false); snd('ui'); }); musicShow();
+  { const wake = () => { if (!UI.mute) auInit(); }; document.addEventListener('pointerdown', wake, true); document.addEventListener('keydown', wake, true); }       // the page may sound once it has been touched: from the first touch on there is music
   $('btnGfx').addEventListener('click', () => { setQuality((V.q + 2) % 3, true); UI.gfx = V.q; prefs(true); $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; snd('ui'); });       // (a level chosen by hand is kept for next time, and is not lowered by the game itself: UI.gfx)
   $('btnCam').addEventListener('click', () => { const i = CAM_STEPS.findIndex(c => Math.abs(c[0] - V.zoomK) < 0.05); V.zoomK = CAM_STEPS[(i + 1) % CAM_STEPS.length][0]; viewResize(cv); $('btnCam').textContent = 'Camera: ' + camName(); prefs(true); snd('ui'); });
   /* Drag sensitivity. Not a browser's own slider: on a touch screen every touch is taken at the document (bindTaps), so a built-in
@@ -15913,6 +15924,7 @@ function frame(now) {
 }
 function frameStep(dt) {       // one turn of the game, dt seconds long: the sim, then whatever is on screen (the live game or a recording), then the HUD
   UI.fdt = dt;       // (the length of this frame, for what moves on the screen while what it shows is held: the showcase camera)
+  try { muFrame(); sayWatch(); } catch (e) { /* the match goes on without them */ }       // the music, and what the heroes have to say
   AH.on = false;       // (only a networked match in progress has a forecast of the player's hero: see netAhead, below)
   if (UI.state === 'play') {
     const me = G.player;
@@ -15957,6 +15969,322 @@ function boot() {
 prefs(false); layoutApp();      // turn the frame before anything is drawn, so the loading screen is already the right way round
 const bootSoon = () => requestAnimationFrame(() => setTimeout(boot, 30));
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(bootSoon); else bootSoon();
+
+/* ============================================================
+   Music.
+
+   Two pieces, both in D minor so that one can give way to the other: the Lantern Road for the menu (slow: a pad, a harp, a
+   flute, the falling bell that is the game's own few notes) and Shardfall for a match. Like every other sound of the game they
+   are made here, as they play: nothing is downloaded. A piece is a function that writes one bar of itself into the audio
+   clock (muTick asks for the next bar a little before it is due), out of a handful of instruments (mPad, mPluck, mLead and
+   the rest: oscillators under an envelope).
+
+   The match's piece has three layers. What always plays is quiet: a pad, a plucked figure, a bass. The drums, the driven
+   bass and the strings come up when the player is fighting another hero and go down again some seconds after (MU.heat), and
+   the tune is played softly outside a fight and fully in one.
+
+   Music has its own way out (MU.out, past a limiter) and its own switch in the menu's top row and in the pause menu
+   (UI.music), beside the one for all sound. It waits while the page is out of sight.
+   ============================================================ */
+const MU = { ctx: null, out: null, conv: null, cur: null, want: null, timer: 0, heat: 0, heatT: 0, lvl: -1 };
+const MU_VOL = 0.58, MU_AHEAD = 0.4;       // how loud music is beside the rest · how far ahead of the clock a bar is written, in seconds
+const mHz = m => 440 * Math.pow(2, (m - 69) / 12);
+function muInit() {       // the way out, and the room everything sounds in: made once the page may sound at all (auInit)
+  const c = AU.ctx; if (!c || MU.ctx === c) return; MU.ctx = c; MU.cur = null; MU.want = null; MU.lvl = -1;
+  MU.out = c.createGain(); MU.out.gain.value = 0;
+  const lim = c.createDynamicsCompressor(); lim.threshold.value = -14; lim.knee.value = 10; lim.ratio.value = 5; lim.attack.value = 0.008; lim.release.value = 0.28; MU.out.connect(lim); lim.connect(c.destination);
+  const n = Math.floor(c.sampleRate * 2.6), b = c.createBuffer(2, n, c.sampleRate);       // the room: noise dying away
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.8); }
+  MU.conv = c.createConvolver(); MU.conv.buffer = b; const rv = c.createGain(); rv.gain.value = 0.55; MU.conv.connect(rv); rv.connect(MU.out);
+  if (!MU.timer && typeof setInterval === 'function' && !c.startRendering) MU.timer = setInterval(muTick, 110);       // (not for a context that is rendered rather than heard: that is written by hand)
+}
+/* ---- instruments: each writes one note at time t into a bus ---- */
+function mOsc(type, f, t, end, det) { const o = AU.ctx.createOscillator(); o.type = type; o.frequency.value = f; if (det) o.detune.value = det; o.start(t); o.stop(end); return o; }
+function mPad(bus, notes, t, dur, vol, cut) {       // a chord held: two saws to a note, a little apart, under a filter that opens and shuts with it
+  const c = AU.ctx, f = c.createBiquadFilter(), g = c.createGain(), end = t + dur + 1.5;
+  f.type = 'lowpass'; f.Q.value = 0.6; f.frequency.setValueAtTime(cut * 0.55, t); f.frequency.linearRampToValueAtTime(cut, t + dur * 0.5); f.frequency.linearRampToValueAtTime(cut * 0.6, t + dur + 1);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.8, dur * 0.4)); g.gain.setValueAtTime(vol, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 1.3);
+  for (const m of notes) { mOsc('sawtooth', mHz(m), t, end, -7).connect(f); mOsc('sawtooth', mHz(m), t, end, 7).connect(f); }
+  f.connect(g); g.connect(bus);
+}
+function mPluck(bus, m, t, vol, dec) {       // a string plucked: harp, or something like a koto
+  const c = AU.ctx, g = c.createGain(), g2 = c.createGain(), f = mHz(m), end = t + dec + 0.05;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+  g2.gain.setValueAtTime(0.7, t); g2.gain.exponentialRampToValueAtTime(0.01, t + dec * 0.4);       // (the brightness of it goes first)
+  mOsc('triangle', f, t, end).connect(g); const o = mOsc('sine', f * 3, t, end); o.connect(g2); g2.connect(g); g.connect(bus);
+}
+function mLead(bus, m, t, dur, vol, horn) {       // the tune: a flute, or (horn) something of brass. A long note is given a tremble once it has stood a while
+  const c = AU.ctx, g = c.createGain(), f = mHz(m), end = t + dur + 0.4, a = horn ? 0.05 : 0.085, os = [];
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.linearRampToValueAtTime(vol * 0.82, t + Math.max(a + 0.01, dur * 0.6)); g.gain.setValueAtTime(vol * 0.82, t + dur); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.3);
+  if (horn) { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.1; lp.frequency.setValueAtTime(f * 1.4, t); lp.frequency.linearRampToValueAtTime(f * 3.6, t + 0.1); lp.frequency.linearRampToValueAtTime(f * 2.2, t + Math.max(0.2, dur));
+    os.push(mOsc('sawtooth', f, t, end, -6), mOsc('sawtooth', f, t, end, 6)); os[0].connect(lp); os[1].connect(lp); lp.connect(g); }
+  else { const g2 = c.createGain(); g2.gain.value = 0.22; os.push(mOsc('triangle', f, t, end), mOsc('sine', f * 2, t, end)); os[0].connect(g); os[1].connect(g2); g2.connect(g); }
+  if (dur > 0.7) { const l = mOsc('sine', 5.3, t, end), lg = c.createGain(); lg.gain.setValueAtTime(0, t + 0.25); lg.gain.linearRampToValueAtTime(horn ? 7 : 11, t + 0.7); l.connect(lg); for (const o of os) lg.connect(o.detune); }
+  g.connect(bus);
+}
+function mBass(bus, m, t, dur, vol, drive) {       // the bottom of it: a sine, with an octave over it for speakers that have no bottom. drive: an edge on it
+  const c = AU.ctx, g = c.createGain(), f = mHz(m), end = t + dur + 0.2;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.linearRampToValueAtTime(vol * 0.7, t + dur * 0.5); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.12);
+  mOsc('sine', f, t, end).connect(g); const g2 = c.createGain(); g2.gain.value = 0.45; mOsc('triangle', f * 2, t, end).connect(g2); g2.connect(g);
+  if (drive) { const lp = c.createBiquadFilter(), g3 = c.createGain(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 1.4; g3.gain.value = 0.42; mOsc('sawtooth', f * 2, t, end).connect(lp); lp.connect(g3); g3.connect(g); }
+  g.connect(bus);
+}
+function mNoise(bus, t, dur, vol, type, freq, q) {       // a breath of noise through a filter: the skin of a drum, a shaker, a rim
+  const c = AU.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = AU.noise; f.type = type; f.frequency.value = freq; f.Q.value = q || 0.8; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * 0.5, dur + 0.03);
+}
+function mDrum(bus, t, vol, f0) {       // a great drum struck: the note of it drops as it sounds
+  const c = AU.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(f0 * 1.9, t); o.frequency.exponentialRampToValueAtTime(f0, t + 0.045); o.frequency.exponentialRampToValueAtTime(f0 * 0.62, t + 0.4);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.46);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.5); mNoise(bus, t, 0.09, vol * 0.5, 'bandpass', f0 * 3.2, 0.7); mNoise(bus, t, 0.02, vol * 0.3, 'bandpass', 1700, 1);
+}
+function mRim(bus, t, vol) { mNoise(bus, t, 0.11, vol, 'bandpass', 1900, 1.1); const g = AU.ctx.createGain(); g.gain.setValueAtTime(vol * 0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07); mOsc('triangle', 196, t, t + 0.09).connect(g); g.connect(bus); }
+function mBell(bus, m, t, vol) {       // a shard rung: a clear note with partials that are not quite its own
+  const c = AU.ctx, f = mHz(m);
+  for (const [k, v, d] of [[1, 1, 2.6], [2.76, 0.3, 1.3], [5.4, 0.1, 0.5]]) { const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d); mOsc('sine', f * k, t, t + d + 0.05).connect(g); g.connect(bus); }
+}
+function mStab(bus, notes, t, vol) {       // strings, short: a chord bowed once
+  const c = AU.ctx, f = c.createBiquadFilter(), g = c.createGain(), end = t + 0.3;
+  f.type = 'lowpass'; f.frequency.setValueAtTime(2600, t); f.frequency.exponentialRampToValueAtTime(900, t + 0.2); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+  for (const m of notes) { mOsc('sawtooth', mHz(m), t, end, -9).connect(f); mOsc('sawtooth', mHz(m), t, end, 9).connect(f); }
+  f.connect(g); g.connect(bus);
+}
+function mTune(bus, notes, t, beat, vol, horn, up) {       // a bar of the tune: [note, beats] one after the other, 0 for a rest
+  let at = 0; for (const [m, n] of notes) { if (m) mLead(bus, m + (up || 0), t + at * beat, n * beat * 0.94, vol, horn); at += n; }
+}
+/* ---- the two pieces ---- */
+const MU_CH = {       // chords: the bass note, then the pad's four
+  Dm: [38, 50, 57, 62, 65], Bb: [34, 53, 58, 62, 65], F: [41, 53, 57, 60, 65], C: [36, 52, 55, 60, 64], Gm: [43, 55, 58, 62, 67],
+  A: [45, 52, 57, 61, 64], As: [45, 52, 57, 62, 64], DmF: [41, 53, 57, 62, 65],
+};
+const MU_FALL = [[81, 0], [77, 1.5], [74, 3]];       // the falling bell: the game's own three notes, with the beat each comes on
+const MU_MENU = {       // the Lantern Road: 24 bars, in three eights (the harp alone; the flute comes; all of it)
+  bpm: 76, bars: 24,
+  ch: ['Dm', 'Dm', 'Bb', 'Bb', 'F', 'F', 'C', 'C', 'Dm', 'Bb', 'F', 'C', 'Gm', 'DmF', 'Bb', 'As', 'Bb', 'C', 'Dm', 'F', 'Gm', 'A', 'Dm', 'Dm'],
+  arp: [[0, 2, 1, 2, 3, 2, 1, 2], [0, 1, 2, 3, 2, 1, 2, 1], [0, 2, 3, 2, 1, 3, 2, 3]],
+  tune: [null, null, null, null, null, null, null, null,
+    [[74, 2], [77, 1], [76, 1]], [[74, 3], [70, 1]], [[72, 2], [69, 1], [72, 1]], [[67, 2], [64, 1], [67, 1]], [[70, 2], [69, 1], [67, 1]], [[69, 3], [74, 1]], [[77, 2], [76, 1], [74, 1]], [[74, 2], [73, 2]],
+    [[77, 1.5], [79, 0.5], [81, 2]], [[79, 2], [76, 1], [79, 1]], [[81, 3], [77, 1]], [[81, 1], [79, 1], [77, 2]], [[79, 1.5], [81, 0.5], [82, 2]], [[81, 2], [76, 1], [73, 1]], [[74, 4]], null],
+  bar(T, b, t) {
+    const D = MU_MENU, beat = 60 / D.bpm, sec = b >> 3, k = b & 7, ch = MU_CH[D.ch[b]], pad = ch.slice(1), ap = D.arp[sec], tn = D.tune[b], pad2 = D.ch[b] === 'As' ? MU_CH.A.slice(1) : pad;
+    if (D.ch[b] === 'As') { mPad(T.wet, pad, t, beat * 2, 0.03, 1500); mPad(T.wet, MU_CH.A.slice(1), t + beat * 2, beat * 2, 0.03, 1500); }       // the fourth held, then let down
+    else mPad(T.wet, pad, t, beat * 4, sec === 2 ? 0.034 : sec ? 0.028 : 0.036, sec === 2 ? 1900 : 1400);
+    for (let i = 0; i < 8; i++) { const hi = sec === 2 && (i === 3 || i === 7) ? 24 : 12; mPluck(T.wet, (i > 3 ? pad2 : pad)[ap[i]] + hi, t + i * beat * 0.5, (i % 2 ? 0.05 : 0.065) * (sec ? 0.9 : 1.4), 1.1); }
+    if (sec) mBass(T.dry, ch[0], t, beat * 3.6, 0.1);
+    if (sec) { mDrum(T.wet, t, 0.14, 62); if (sec === 2 || k % 2) mDrum(T.wet, t + beat * 2.5, 0.075, 62); }
+    if (sec === 2) for (let i = 0; i < 8; i++) mNoise(T.dry, t + i * beat * 0.5, 0.05, i % 2 ? 0.02 : 0.011, 'highpass', 7000);
+    if (tn) mTune(T.wet, tn, t, beat, sec === 2 ? 0.075 : 0.085, false);
+    if (sec === 2 && tn && k < 6) mTune(T.wet, tn, t, beat, 0.02, false, -12);       // (an octave under itself, barely)
+    if ((!sec && !(k & 3)) || b === 23) for (const [m, at] of MU_FALL) mBell(T.wet, m, t + at * beat, 0.06);
+    if (!sec && (k & 3) === 1) mBell(T.wet, 76, t + beat, 0.05);
+  },
+};
+const MU_BATTLE = {       // Shardfall: 32 bars in four eights (the march; the rise; the march again, higher; the hollow, where only the bell and the drum are left)
+  bpm: 104, bars: 32,
+  ch: ['Dm', 'Dm', 'Bb', 'C', 'Dm', 'Dm', 'Bb', 'A', 'F', 'C', 'Dm', 'Bb', 'F', 'C', 'A', 'A', 'Dm', 'Dm', 'Bb', 'C', 'Dm', 'Dm', 'Bb', 'A', 'Gm', 'Gm', 'Dm', 'Dm', 'Bb', 'Bb', 'A', 'A'],
+  march: [[[62, 1.5], [65, 0.5], [69, 2]], [[69, 1.5], [67, 0.5], [65, 1], [64, 1]], [[70, 2], [69, 1], [65, 1]], [[67, 2], [64, 1], [67, 1]], [[62, 1.5], [65, 0.5], [69, 2]], [[74, 1.5], [72, 0.5], [69, 2]], [[70, 1], [69, 1], [67, 1], [65, 1]], [[64, 2], [69, 1], [73, 1]]],
+  rise: [[[72, 2], [69, 1], [65, 1]], [[67, 1.5], [72, 0.5], [76, 2]], [[74, 2], [77, 1], [76, 1]], [[74, 3], [70, 1]], [[72, 1.5], [74, 0.5], [77, 2]], [[76, 2], [79, 2]], [[81, 2], [79, 1], [76, 1]], [[73, 3], [0, 1]]],
+  ost: [0, 2, 1, 3, 2, 1], at: [0, 3, 6, 8, 11, 14],       // the plucked figure: which of the chord's notes, and the sixteenth each comes on
+  bar(T, b, t) {
+    const D = MU_BATTLE, beat = 60 / D.bpm, s = beat / 4, sec = b >> 3, k = b & 7, ch = MU_CH[D.ch[b]], pad = ch.slice(1), hollow = sec === 3;
+    mPad(T.wet, pad, t, beat * 4, hollow ? 0.03 : 0.022, hollow ? 1100 : 1500);
+    for (let i = 0; i < 6; i++) mPluck(T.wet, pad[D.ost[i]] + (hollow ? 0 : 12), t + D.at[i] * s, (i === 0 || i === 3 ? 0.05 : 0.036) * (hollow ? 0.8 : 1), 0.5);
+    mBass(T.dry, ch[0], t, beat * 1.4, 0.09); if (!hollow) mBass(T.dry, ch[0], t + beat * 2.5, beat * 0.9, 0.07);
+    if (!hollow) for (let i = 0; i < 8; i++) mNoise(T.dry, t + i * beat * 0.5, 0.04, i % 2 ? 0.02 : 0.01, 'highpass', 7500);
+    if (hollow && !(k & 3)) for (const [m, at] of MU_FALL) mBell(T.wet, m - (k ? 5 : 0), t + at * beat, 0.055);
+    if (hollow && !(k & 1)) mDrum(T.wet, t, 0.12, 58);
+    const tn = sec === 1 ? D.rise[k] : hollow ? null : D.march[k];
+    if (tn) { mTune(T.lead, tn, t, beat, 0.06, true, sec === 2 ? 12 : 0); if (sec === 2) mTune(T.lead, tn, t, beat, 0.03, true); }
+    if (T.hotT > t) D.heat(T, b, t, 0);       // (a fight is on, or only just over)
+  },
+  heat(T, b, t, from) {       // what a fight brings to a bar: the drums, the driven bass, the strings. from: only what of it is still to come after that moment (a fight that begins in the middle of a bar)
+    const D = MU_BATTLE, beat = 60 / D.bpm, s = beat / 4, sec = b >> 3, k = b & 7, ch = MU_CH[D.ch[b]], pad = ch.slice(1), last = k === 7, H = T.heatD, at = i => t + i * s, due = i => at(i) >= from;
+    if (sec === 3) { if (due(0)) mDrum(H, t, 0.2, 60); if (due(8)) mDrum(H, at(8), 0.11, 60); if (last) for (let i = 0; i < 8; i++) if (due(8 + i)) mDrum(H, at(8 + i), 0.07 + i * 0.016, i % 2 ? 96 : 66); return; }       // (the hollow: two strokes, and a roll at the end of it, back into the march)
+    for (const [i, v, f] of [[0, 0.22, 60], [3, 0.1, 92], [6, 0.15, 60], [10, 0.1, 92], [12, 0.19, 60], [14, 0.09, 92]]) if (due(i)) mDrum(H, at(i), v, f);
+    if (last) for (let i = 13; i < 16; i++) if (due(i)) mDrum(H, at(i), 0.12, 80);
+    if (due(4)) mRim(H, at(4), 0.05); if (due(12)) mRim(H, at(12), 0.06);
+    for (let i = 0; i < 8; i++) if (due(i * 2)) mBass(H, ch[0] + (i === 3 || i === 7 ? 12 : 0), at(i * 2), beat * 0.36, 0.075, true);
+    for (const i of [0, 3, 6, 11]) if (due(i)) mStab(T.heatW, pad.slice(1), at(i), i ? 0.026 : 0.034);
+  },
+};
+const MU_DEFS = { menu: MU_MENU, battle: MU_BATTLE };
+/* ---- playing ---- */
+function muNodes(def) {       // a piece's own nodes, new each time it starts: what is left of the one before dies away in its own
+  const c = AU.ctx, T = { def, bar: 0, nextT: 0, hotT: 0, g: c.createGain(), gw: c.createGain(), dry: c.createGain(), wet: c.createGain(), heatD: c.createGain(), heatW: c.createGain(), lead: c.createGain() };
+  T.g.gain.value = 0; T.gw.gain.value = 0; T.dry.connect(T.g); T.wet.connect(T.gw); T.g.connect(MU.out); T.gw.connect(MU.out); T.gw.connect(MU.conv);       // (what is wet is heard as it is, and again in the room)
+  T.heatD.gain.value = 0; T.heatW.gain.value = 0; T.lead.gain.value = 0.45; T.heatD.connect(T.dry); T.heatW.connect(T.wet); T.lead.connect(T.wet);
+  return T;
+}
+function muFade(T, v, tc) { const t = AU.ctx.currentTime; for (const g of [T.g, T.gw]) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, tc); } }
+function muPlay(name) {       // the piece to be heard from here on (nothing: none)
+  if (!MU.ctx || MU.want === name) return; MU.want = name;
+  const was = MU.cur; if (was) { muFade(was, 0, 0.45); setTimeout(() => { try { was.g.disconnect(); was.gw.disconnect(); } catch (e) { /* gone already */ } }, 5000); }
+  MU.cur = null; if (!name) return;
+  const T = MU.cur = muNodes(MU_DEFS[name]); T.nextT = AU.ctx.currentTime + (was ? 0.9 : 0.15); muFade(T, 1, was ? 0.5 : 0.25); MU.heat = 0; muTick();
+}
+function muTick() {       // writes the bars that are about to be due
+  const c = AU.ctx, T = MU.cur; if (!c || !T || c.state !== 'running' || MU.lvl <= 0) return;
+  const now = c.currentTime; if (T.nextT < now - 0.05) T.nextT = now + 0.08;       // (the page was held up, or music was off: it goes on from here, not from where it would have been)
+  while (T.nextT < now + MU_AHEAD) { try { T.def.bar(T, T.bar % T.def.bars, T.nextT); } catch (e) { /* a bar that would not write is a bar of rest */ } T.nextT += 240 / T.def.bpm; T.bar++; }
+}
+function muHot(me) {       // is he fighting another hero? (struck by one, or having struck one, in the last few seconds)
+  if (!me || me.dead) return 0; const t = G.t; if (t - (me.lastHeroHitT == null ? -99 : me.lastHeroHitT) < 5 && me.lastHeroHit && me.lastHeroHit.kind === 'hero') return 1;
+  for (const h of G.heroes) if (h.team !== me.team && h.dmgLog && t - (h.dmgLog[me.id] == null ? -99 : h.dmgLog[me.id]) < 5) return 1;
+  return 0;
+}
+function muFrame() {       // each frame: which piece, how loud, and how much of a fight is in it
+  const c = AU.ctx; if (!c || c.state !== 'running') return; muInit();
+  const on = UI.music !== false && !UI.mute && !document.hidden, st = UI.state, fast = st === 'watch' && UI.w && UI.w.speed >= 4;
+  const lvl = !on || fast ? 0 : MU_VOL * (st === 'menu' ? 1 : UI.paused || UI.ended ? 0.35 : 0.75);       // (under a match it is quieter than in the menu, and quieter still while the match is held or over)
+  if (lvl !== MU.lvl) { const up = lvl > 0 && MU.lvl <= 0; MU.lvl = lvl; MU.out.gain.setTargetAtTime(lvl, c.currentTime, 0.3); if (up && MU.cur) { MU.cur.nextT = 0; muTick(); } }
+  muPlay(st === 'menu' ? 'menu' : 'battle');
+  const T = MU.cur; if (!T || T.def !== MU_BATTLE) return;
+  if (c.currentTime - MU.heatT < 0.25) return; MU.heatT = c.currentTime;
+  const hot = st === 'play' && !UI.ended ? muHot(G.player) : st === 'watch' && V.focus ? muHot(V.focus) : 0;
+  if (hot !== MU.heat) {
+    MU.heat = hot; const t = c.currentTime, tc = hot ? 0.35 : 2.2; T.heatD.gain.setTargetAtTime(hot, t, tc); T.heatW.gain.setTargetAtTime(hot, t, tc); T.lead.gain.setTargetAtTime(hot ? 1 : 0.45, t, tc);
+    if (hot && !(T.hotT > t) && T.bar > 0) { const len = 240 / T.def.bpm; try { T.def.heat(T, (T.bar - 1) % T.def.bars, T.nextT - len, t + 0.06); } catch (e) { /* it comes in with the next bar, then */ } }       // (nothing of the fight was written into the bar that is playing: the rest of it is written now)
+  }
+  if (hot) T.hotT = c.currentTime + 9;       // (written for as long as a fight lasts, and while it dies away after)
+}
+function musicSet(on) { UI.music = !!on; prefs(true); musicShow(); if (on) auInit(); }
+function musicShow() {
+  const on = UI.music !== false, a = $('btnMusic'), b = $('btnMusicM');
+  if (a) a.textContent = on ? 'Music on' : 'Music off';
+  if (b) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Music: on. Turn it off' : 'Music: off. Turn it on'); b.innerHTML = icon(on ? 'note' : 'noteoff'); }
+}
+
+/* ============================================================
+   What a hero says.
+
+   A hero with lines (SAY_LINES: so far Halvar alone) says one now and then: as a match begins, at some of his casts, over a
+   kill, as he falls and when he is back, when he is nearly spent, when he goes home, and when the match is won or lost. A
+   line is words in a bubble over his head, and his voice if the page has it.
+
+   Whoever plays him, he speaks, and whoever can see him hears it: a line belongs to the screen and not to the game. The sim
+   knows nothing of any of this. Lines are found in what the sim already tells the view (the effects of a cast, the events of
+   a kill: sayFx, sayEv) and in what can be read off the hero each frame (sayWatch). One line at a time for each hero: a
+   weightier one (SAY_PRI) cuts in on a lighter, and the light ones are left out more often than not (SAY_CH), so that a button
+   pressed often does not make a chatterbox of him.
+
+   The voice is one file for each hero, every line in it one after another with a silence between (made by
+   tools/voice_build.js, which also writes where each line lies in it: SAY_AT). It is fetched when the hero is first met and
+   is not waited for: until it is here, and wherever it cannot be had, there are the words alone.
+   ============================================================ */
+const SAY_LINES = /*LINES<*/{
+  halvar: {
+    voice: 'bm_george', speed: 0.9, pitch: 0.94,       // (for tools/voice_build.js: whose voice it is made with, how fast, and how much lower)
+    cast: { 0: 'gyre', 7: 'disc', 4: 'palm', 1: 'echoes', 5: 'vault', 2: 'sov', 6: 'collapse' },       // which line goes with which cast (h.castI)
+    pick: ['The road goes on. So do I.', 'A lantern and two hands. It is enough.'],
+    start: ['Easy now. We only just got here.', 'Another road. Another fight.'],
+    gyre: ['Turn with me.', 'Mind the fist.'],
+    palm: ['Breathe out.', 'Up you go.'],
+    disc: ['Catch.'],
+    echoes: ['Stand up, old friends.', 'Smoke remembers.'],
+    vault: ['Lend me your shoulder.'],
+    sov: ['The lantern is open.', 'Come out, then. Stretch.', 'Enough. Let it burn.'],
+    collapse: ['All of it. At once.', 'Back into the dark with you.'],
+    kill: ['You fought well. Rest now.', 'It was hungry. I am sorry.', 'One less on the road.'],
+    multi: ['Slow down. Leave some for me.'],
+    death: ['Keep the light... burning.', 'So this is where the road ends.'],
+    respawn: ['Not yet, it seems.', 'The wick still holds.'],
+    low: ['Hold, heart. Hold.'],
+    recall: ['A moment. Only a moment.'],
+    win: ['A good road. Let us walk another.'],
+    lose: ['A long road. No shame in it.'],
+  },
+}/*>LINES*/;
+const SAY_AT = /*AT<*/{halvar: {file: 'voice/halvar.mp3', at: {pick0: [0.3,2.73], pick1: [3.33,3.23], start0: [6.87,2.73], start1: [9.9,2.44], gyre0: [12.63,1.38], gyre1: [14.32,1.5], palm0: [16.12,1.36], palm1: [17.78,1.38], disc0: [19.46,0.98], echoes0: [20.73,2.06], echoes1: [23.09,1.72], vault0: [25.11,1.79], sov0: [27.19,2.24], sov1: [29.73,2.14], sov2: [32.17,1.91], collapse0: [34.38,1.89], collapse1: [36.57,2.09], kill0: [38.96,2.41], kill1: [41.67,2.6], kill2: [44.57,2.13], multi0: [47,2.51], death0: [49.81,2.1], death1: [52.2,2.86], respawn0: [55.36,1.98], respawn1: [57.65,1.84], low0: [59.78,2.11], recall0: [62.2,2.3], win0: [64.8,2.69], lose0: [67.8,2.71]}}}/*>AT*/;       // hero: { file, at: { 'kind' + n: [where it starts, how long it is], … } }, in seconds
+const SAY_CH = { gyre: 0.22, palm: 0.25, disc: 0.3, echoes: 0.4, vault: 0.35, collapse: 0.8, respawn: 0.8, recall: 0.5 };       // how often a line of a kind is said when it could be (not here: always)
+const SAY_PRI = { low: 1, sov: 2, collapse: 2, kill: 2, multi: 3, death: 4, win: 4, lose: 4 };       // what cuts in on what (not here: 0)
+const SAY_GAP = 6500, SAY_VOL = 0.75;       // ms between two light lines of one hero · how loud a voice is
+const SAY = { by: new Map(), G: null, vox: {}, quote: {}, pend: null, endSaid: false, begun: false, menu: { src: null }, out: null, ctx: null };
+const sayHas = k => !!SAY_LINES[k];
+/* ---- the voice ---- */
+function voxLoad(k) {       // fetch a hero's voice, once: from beside the page, or (a copy of the page that lives elsewhere) from where the game itself lives
+  const A = SAY_AT[k], c = AU.ctx; if (!A || !c || SAY.vox[k] || typeof fetch !== 'function') return; const X = SAY.vox[k] = { buf: null };
+  const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }), far = SITE_URL && location.href.indexOf(SITE_URL) !== 0 ? SITE_URL + A.file : null;
+  get(A.file).catch(e => { if (!far) throw e; return get(far); }).then(ab => new Promise((ok, no) => c.decodeAudioData(ab, ok, no))).then(b => { X.buf = b; const P = SAY.pend; SAY.pend = null; if (P && P.k === k && performance.now() < P.until) voxPlay(k, P.id, P.v, P.S); }).catch(() => { /* no voice: the words alone */ });
+}
+function voxPlay(k, id, v, S) {
+  const c = AU.ctx, A = SAY_AT[k], at = A && A.at[id]; if (!at || !c || c.state !== 'running' || UI.mute || !(v > 0.02)) return;
+  const X = SAY.vox[k]; if (!X || !X.buf) { voxLoad(k); SAY.pend = { k, id, v, S, until: performance.now() + 1500 }; return; }
+  if (!SAY.out || SAY.ctx !== c) { SAY.ctx = c; SAY.out = c.createGain(); SAY.out.gain.value = SAY_VOL; SAY.out.connect(c.destination); }
+  const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime, t0 = Math.max(0, at[0] - 0.06), d = at[1] + 0.2;
+  s.buffer = X.buf; g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + d - 0.05); g.gain.linearRampToValueAtTime(0.0001, t + d); s.connect(g); g.connect(SAY.out); s.start(t, t0, d);
+  if (S) { if (S.src) try { S.src.stop(); } catch (e) { /* done already */ } S.src = s; }
+}
+/* ---- saying ---- */
+function sayPickLine(k, kind, S) {       // one of the lines of a kind, not the one said last
+  const L = SAY_LINES[k][kind]; if (!L || !L.length) return -1; let n = (Math.random() * L.length) | 0; if (L.length > 1 && S && S.last === kind + n) n = (n + 1) % L.length; return n;
+}
+function sayHears(h) {       // how well this screen hears him: nothing if he is not to be seen on it
+  if (h === V.me) return 1; if (!seen(h) || !nearCam(h.x, h.y, 0)) return 0;
+  const d = hyp(h.x - V.cam.x, h.y - V.cam.y); return d > 1300 ? 0 : (1 - d / 1500) * 0.85;
+}
+function sayRec(h) { let S = SAY.by.get(h.id); if (!S) SAY.by.set(h.id, S = { u: h, txt: '', t0: -1e9, ms: 0, pri: 0, last: '', dead: h.dead, low: false, rc: false, lowT: -1e9, src: null }); return S; }       // what is kept about one hero: the line he is saying, and how he was a frame ago
+function sayLine(h, kind, sure) {
+  const k = h.key; if (!sayHas(k) || h.kind !== 'hero') return false;
+  const now = performance.now(), pri = SAY_PRI[kind] || 0, S = sayRec(h);
+  const busy = now < S.t0 + S.ms; if (busy ? pri <= S.pri : !pri && now < S.t0 + SAY_GAP) return false;
+  if (!sure && SAY_CH[kind] != null && Math.random() > SAY_CH[kind] * (h === V.me ? 1 : 0.6)) return false;       // (somebody else's Halvar says less)
+  const v = sayHears(h); if (!(v > 0)) return false;
+  const n = sayPickLine(k, kind, S); if (n < 0) return false; const txt = SAY_LINES[k][kind][n], id = kind + n, at = SAY_AT[k] && SAY_AT[k].at[id];
+  S.txt = txt; S.rows = null; S.t0 = now; S.ms = Math.max(1900, 900 + txt.length * 62, at ? at[1] * 1000 + 700 : 0); S.pri = pri; S.last = id; S.c = skinColor(k, h.skin, 0);
+  S.fix = kind === 'death' ? { x: h.x * S3, z: h.y * S3 } : null;       // (the dead have no bar to hang it on: it stays where he fell)
+  if (!(UI.state === 'watch' && UI.w && UI.w.speed >= 4)) voxPlay(k, id, v, S);
+  return true;
+}
+function sayReset() { for (const S of SAY.by.values()) if (S.src) try { S.src.stop(); } catch (e) { /* done already */ } SAY.by.clear(); SAY.G = G; SAY.endSaid = false; SAY.begun = false; }
+const sayOn = () => (UI.state === 'play' || UI.state === 'watch') && !RP.on;
+function sayFx() {       // the effects the sim has just reported: a cast of his
+  if (!sayOn() || !G.fx.length) return; if (SAY.G !== G) sayReset();
+  for (const e of G.fx) { if (e.k !== 'cast') continue; const h = heroById(e.id); if (!h || !sayHas(h.key)) continue; const kind = SAY_LINES[h.key].cast[h.castI]; if (kind) sayLine(h, kind); }
+}
+function sayEv() {       // the events: a kill of his, or his death
+  if (!sayOn() || !G.events.length) return; if (SAY.G !== G) sayReset();
+  for (const e of G.events) { if (e.t !== 'kill') continue; const v = heroById(e.victim), k = e.killer != null ? heroById(e.killer) : null; if (v && sayHas(v.key)) sayLine(v, 'death'); if (k && sayHas(k.key)) sayLine(k, e.multi >= 2 ? 'multi' : 'kill'); }
+}
+function sayWatch() {       // each frame, off the heroes themselves: the match beginning, back from the dead, nearly spent, going home, and the end of it
+  if (!sayOn() || !G || !G.heroes) return; if (SAY.G !== G) sayReset();
+  const begin = !SAY.begun && G.t > 1.5 && G.t < 12 && !loading();
+  for (const h of G.heroes) {
+    if (!sayHas(h.key)) continue; if (!SAY.vox[h.key]) voxLoad(h.key);
+    const S = sayRec(h);
+    if (begin) sayLine(h, 'start');
+    if (S.dead && !h.dead && G.t > 5) sayLine(h, 'respawn'); S.dead = h.dead;
+    const low = !h.dead && h.hp < h.maxHp * 0.25; if (low && !S.low && performance.now() - S.lowT > 40000 && sayLine(h, 'low')) S.lowT = performance.now(); S.low = low;
+    const rc = h.recallT > 0; if (rc && !S.rc) sayLine(h, 'recall'); S.rc = rc;
+  }
+  if (begin) SAY.begun = true;
+  if (UI.ended && !SAY.endSaid) { SAY.endSaid = true; const me = G.player; if (me && sayHas(me.key) && UI.state === 'play') { sayRec(me).pri = 0; sayLine(me, G.winner === me.team ? 'win' : 'lose', true); } }
+}
+/* ---- on the screen: the bubble over his head (drawOverlay tells where each hero's bar is: sayAt; then all of them are drawn over the bars: sayDraw) ---- */
+function sayAt(u, x, y) { const S = SAY.by.get(u.id); if (S) { S.sx = x; S.sy = y; S.tick = V.tick; } }
+function sayDraw(g, us) {
+  if (!SAY.by.size) return; const now = performance.now(), p = _sp;
+  for (const S of SAY.by.values()) {
+    if (!S.txt || now >= S.t0 + S.ms) continue; let x, y;
+    if (S.fix) { if (!w2s(S.fix.x, 2.4, S.fix.z, p)) continue; x = p.x; y = p.y; } else if (S.tick === V.tick) { x = S.sx; y = S.sy; } else continue;
+    const k = (now - S.t0) / S.ms, a = k < 0.05 ? k / 0.05 : k > 0.88 ? (1 - k) / 0.12 : 1, fs = 12.5 * us, lh = fs * 1.22, pad = 7 * us;
+    g.font = `500 ${fs}px 'Barlow Semi Condensed', 'Arial Narrow', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (!S.rows || S.us !== us) { S.us = us; const rows = [], maxW = 176 * us; let row = ''; for (const w of S.txt.split(' ')) { const t = row ? row + ' ' + w : w; if (row && g.measureText(t).width > maxW) { rows.push(row); row = w; } else row = t; } rows.push(row); S.rows = rows; S.w = Math.max(...rows.map(r => g.measureText(r).width)) + pad * 2; }
+    const w = S.w, h = S.rows.length * lh + pad * 1.2, tip = 6 * us, bx = clamp(x - w / 2, 6, Math.max(6, V.vw - w - 6)), by = y - tip - h - (1 - a) * 5 * us;
+    g.globalAlpha = a; g.fillStyle = 'rgba(9,14,18,0.9)'; g.strokeStyle = S.c; g.lineWidth = 1.3;
+    rr(g, bx, by, w, h, 6 * us); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(x - 5 * us, by + h - 0.5); g.lineTo(x, by + h + tip); g.lineTo(x + 5 * us, by + h - 0.5); g.fill(); g.beginPath(); g.moveTo(x - 5 * us, by + h); g.lineTo(x, by + h + tip); g.lineTo(x + 5 * us, by + h); g.stroke();
+    g.fillStyle = '#f4f7f6'; for (let i = 0; i < S.rows.length; i++) g.fillText(S.rows[i], bx + w / 2, by + pad * 0.6 + lh * (i + 0.5) + 0.5);
+    g.globalAlpha = 1;
+  }
+}
+/* ---- in the menu: the line under his name, and his voice when he is chosen ---- */
+function sayQuote(k) { if (!sayHas(k)) return ''; if (SAY.quote[k] == null) SAY.quote[k] = 0; return SAY_LINES[k].pick[SAY.quote[k]] || ''; }
+function sayPick(k) {       // he has been chosen: his next line of greeting, aloud if the page may sound
+  if (!sayHas(k)) return; const L = SAY_LINES[k].pick; SAY.quote[k] = SAY.quote[k] == null ? 0 : (SAY.quote[k] + 1) % L.length;
+  if (UI.state === 'menu' && AU.ctx) { voxLoad(k); voxPlay(k, 'pick' + SAY.quote[k], 1, SAY.menu); }
+}
 
 /* ============================================================
    Playing together, part three: the room, where the page is not inside Claude.

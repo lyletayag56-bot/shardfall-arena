@@ -606,6 +606,9 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .mnb { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px calc(14px - .14em) 0 12px; font: 500 19px/1 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--text); border: 1px solid rgba(255,255,255,.18); transition: border-color .15s, color .15s; }
 .mnb i { width: 6px; height: 6px; margin-top: -4px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(242,193,78,.8); }
 .mnb:hover { border-color: var(--gold); color: var(--gold); }
+.mmu { flex: none; display: inline-grid; place-items: center; width: 34px; height: 32px; color: var(--text); border: 1px solid rgba(255,255,255,.18); transition: border-color .15s, color .15s; } .mmu svg { width: 17px; height: 17px; } .mmu:hover { border-color: var(--gold); color: var(--gold); } .mmu[aria-pressed="false"] { color: var(--mute); }       /* music, on or off */
+#app.h460 .mmu { width: 28px; height: 26px; } #app.h460 .mmu svg { width: 14px; height: 14px; }
+.mname .say { margin: 14px 0 0; max-width: 30ch; font-size: 14px; line-height: 1.35; font-style: italic; color: var(--text); opacity: .82; } #app.h460 .mname .say { display: none; } #app.port .mname .say { margin: 8px auto 0; }       /* what the hero says for itself (06v_voice) */
 .mwrap { flex: 1 0 auto; width: 100%; max-width: 1340px; margin: 0 auto; display: grid; gap: 16px 22px; align-items: start; grid-template-columns: minmax(0, 1fr); }
 #app #menu[data-view="help"] .mwrap { max-width: 980px; grid-template-areas: "how"; }
 .mhero { grid-area: hero; } .mstage { grid-area: stage; } .mside { grid-area: side; } .minfo { grid-area: info; } .mpick { grid-area: pick; } #how { grid-area: how; }
@@ -1048,7 +1051,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
         <button class="mtab" id="btnWatch" aria-label="Watch: one of your own matches again, or a match between bots">Watch</button>
         <button class="mtab" id="btnHow" aria-expanded="false" aria-label="How to play"><span class="lg">How to play</span><span class="sm">Help</span></button>
       </nav>
-      <div class="mtools"><button class="mon" id="mOn" hidden><i aria-hidden="true"></i><b>1</b><span>online</span></button><div class="mme" id="mMe"></div><button class="mnb" id="btnNews" aria-haspopup="dialog" aria-label="News: what is new in the game"><i aria-hidden="true"></i>News</button></div>
+      <div class="mtools"><button class="mon" id="mOn" hidden><i aria-hidden="true"></i><b>1</b><span>online</span></button><div class="mme" id="mMe"></div><button class="mmu" id="btnMusicM" aria-pressed="true" aria-label="Music"></button><button class="mnb" id="btnNews" aria-haspopup="dialog" aria-label="News: what is new in the game"><i aria-hidden="true"></i>News</button></div>
     </header>
     <div class="mwrap">
       <section class="mhero" aria-label="Your pick">
@@ -1162,7 +1165,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
   <div id="pause" class="modal" hidden><div class="sheet" style="width:min(100%,560px)"><header><h2 id="pauseH">Paused</h2><button class="x" data-close="pause" aria-label="Resume"></button></header><div class="body stack">
     <div id="pauseWd" hidden><p class="eyebrow">Bots</p><div class="wdr" id="wdPause"></div><p class="meta">A change takes hold at once: how fast that side thinks, how well it aims, how much it plays as a team.</p></div>
     <p class="mpnote" id="pauseNet" hidden>The match does not stop while this is open: the others are still playing, and your hero stands still.</p>
-    <div class="row"><button class="btn go" id="btnResume">Resume</button><button class="btn" id="btnSound">Sound on</button><button class="btn" id="btnGfx">Graphics: High</button><button class="btn" id="btnCam">Camera: Standard</button><button class="btn" id="btnFull">Full screen</button><button class="btn" id="btnFlip" hidden>Flip screen</button><button class="btn" id="btnLastRecap" hidden>Last death</button><button class="btn" id="btnQuit">Leave match</button></div>
+    <div class="row"><button class="btn go" id="btnResume">Resume</button><button class="btn" id="btnSound">Sound on</button><button class="btn" id="btnMusic">Music on</button><button class="btn" id="btnGfx">Graphics: High</button><button class="btn" id="btnCam">Camera: Standard</button><button class="btn" id="btnFull">Full screen</button><button class="btn" id="btnFlip" hidden>Flip screen</button><button class="btn" id="btnLastRecap" hidden>Last death</button><button class="btn" id="btnQuit">Leave match</button></div>
     <div class="camset"><p class="eyebrow">Camera</p>
       <div class="slide"><span id="lblPan">Drag sensitivity</span><button class="btn step" id="btnPanDn" aria-label="Lower drag sensitivity">&minus;</button><div class="sl" id="slPan" role="slider" tabindex="0" aria-labelledby="lblPan" aria-valuemin="0.5" aria-valuemax="6" aria-valuenow="3" aria-valuetext="3 times"><i></i><b></b></div><button class="btn step" id="btnPanUp" aria-label="Raise drag sensitivity">+</button><output id="outPan">3×</output></div>
       <p class="meta" id="panNote">How far the view travels when you drag the battlefield. Drag towards what you want to see; let go to return.</p>
