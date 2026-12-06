@@ -5,11 +5,14 @@
    With heroes named, only theirs are made again and the others' files and tables are left as they are; with none, all of them.
 
    The lines are read out of src/06v_voice.js (SAY_LINES, between its two marks), spoken by voice_tts.py, and then each is
-   made the hero's own with ffmpeg: set lower or higher (pitch), given some weight (warm, dB at 180 Hz) and a small room, and,
-   for the kinds named in `under`, said again underneath itself by a second voice: underBy times as high (0.75 unless given,
+   made the hero's own with ffmpeg: set lower or higher (pitch), given some weight (warm, dB at 180 Hz), some breath (air, dB
+   above 6.5 kHz) and a small room, and, for the kinds named in `under`, said again underneath itself by a second voice: underBy times as high (0.75 unless given,
    a fourth lower, and then dulled: the thing in Halvar's lantern) and underLate seconds after (Odile's reflection). They are
    brought to one loudness and laid end to end with a silence between, as ../voice/<hero>.mp3, and the table of where each
-   begins and how long it is goes back into src/06v_voice.js (SAY_AT, between its marks). After it: node build.js. */
+   begins and how long it is goes back into src/06v_voice.js (SAY_AT, between its marks). After it: node build.js.
+
+   A voice may be a blend of Kokoro's ('af_nicole*0.6+af_sky*0.4'), and a kind of line may be said in its own way
+   (how: { kind: { speed, pitch } }, each times the hero's own): a blow quicker, a word to herself slower. */
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const SRC = path.join(__dirname, '..', 'src', '06v_voice.js'), OUT = path.join(__dirname, '..', '..', 'voice'), SR = 24000, GAP = 0.3;
 const KINDS = ['pick', 'start', 'atk', 'kill', 'multi', 'death', 'respawn', 'low', 'recall', 'roam', 'win', 'lose'];       // the kinds every hero may have; the others are his own, and must be named in his `cast` or `fx`
@@ -21,9 +24,9 @@ const WHO = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(L
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'voice-')), jobs = [];
 for (const k of WHO) {
   const H = LINES[k], own = Object.values(H.cast || {}).concat(Object.values(H.fx || {}));
-  for (const kind of Object.keys(H)) { const L = H[kind]; if (!Array.isArray(L) || typeof L[0] !== 'string' || kind === 'under') continue;
+  for (const kind of Object.keys(H)) { const L = H[kind]; if (!Array.isArray(L) || typeof L[0] !== 'string' || kind === 'under' || kind === 'ph') continue;
     if (!KINDS.includes(kind) && !own.includes(kind)) console.warn(k + ': a kind the game does not know: ' + kind);
-    L.forEach((text, n) => jobs.push({ id: k + '.' + kind + n, hero: k, key: kind + n, kind, text, voice: H.voice, speed: H.speed || 1, lang: H.lang, ph: H.ph })); }
+    L.forEach((text, n) => jobs.push({ id: k + '.' + kind + n, hero: k, key: kind + n, kind, text, voice: H.voice, speed: +((H.speed || 1) * ((H.how && H.how[kind] && H.how[kind].speed) || 1)).toFixed(3), lang: H.lang, ph: H.ph })); }
   for (const kind of own) if (!Array.isArray(H[kind])) console.warn(k + ': no lines of the kind ' + kind);
 }
 fs.writeFileSync(path.join(tmp, 'jobs.json'), JSON.stringify(jobs));
@@ -31,12 +34,13 @@ execFileSync(process.env.PYTHON || 'python3', [path.join(__dirname, 'voice_tts.p
 const pcm = (file, filter) => { const b = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-af', filter, '-ac', '1', '-ar', String(SR), '-f', 's16le', '-'], { maxBuffer: 1 << 28 }); return new Int16Array(b.buffer, b.byteOffset, b.length >> 1); };
 fs.mkdirSync(OUT, { recursive: true });
 for (const k of WHO) {
-  const H = LINES[k], p = H.pitch || 1, under = H.under || [], by = H.underBy || 0.75, late = Math.round((H.underLate || 0) * 1000), warm = H.warm || 0, parts = [], at = {}; let pos = Math.round(GAP * SR);
+  const H = LINES[k], p0 = H.pitch || 1, air = H.air || 0, under = H.under || [], by = H.underBy || 0.75, late = Math.round((H.underLate || 0) * 1000), warm = H.warm || 0, parts = [], at = {}; let pos = Math.round(GAP * SR);
   parts.push(new Int16Array(pos));
   for (const j of jobs.filter(j => j.hero === k)) {
+    const p = p0 * ((H.how && H.how[j.kind] && H.how[j.kind].pitch) || 1);
     const low = r => `asetrate=${SR}*${r},aresample=${SR},atempo=${(1 / r).toFixed(4)}`;
     const trim = 'silenceremove=start_periods=1:start_threshold=-48dB,areverse,silenceremove=start_periods=1:start_threshold=-48dB,areverse';
-    const body = `highpass=f=75,${warm ? `equalizer=f=180:t=q:w=1:g=${warm},` : ''}equalizer=f=3200:t=q:w=1.2:g=2,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=3,apad=pad_dur=0.25,aecho=0.85:0.5:41|67:0.2|0.12`;
+    const body = `highpass=f=75,${warm ? `equalizer=f=180:t=q:w=1:g=${warm},` : ''}equalizer=f=3200:t=q:w=1.2:g=2,${air ? `highshelf=f=6500:g=${air},` : ''}acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=3,apad=pad_dur=0.25,aecho=0.85:0.5:41|67:0.2|0.12`;
     const two = `${low(p * by)}${by < 1 ? ',lowpass=f=1800,volume=0.7' : ',volume=0.4'}${late ? `,adelay=${late}` : ''}`;
     const f = under.includes(j.kind) ? `${trim},asplit[a][b];[a]${low(p)}[a1];[b]${two}[b1];[a1][b1]amix=inputs=2:normalize=0:duration=longest,${body}` : `${trim},${low(p)},${body}`;
     const x = pcm(path.join(tmp, j.id + '.wav'), f); let ss = 0, pk = 1; for (const v of x) { ss += v * v; if (Math.abs(v) > pk) pk = Math.abs(v); }
