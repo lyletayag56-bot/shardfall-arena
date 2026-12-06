@@ -19,7 +19,7 @@ class PSys {
     this.mat = new THREE.ShaderMaterial({
       uniforms: { uScale: { value: 600 } }, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       vertexShader: 'attribute float aSize; attribute vec4 aCol; varying vec4 vC; uniform float uScale; void main(){ vC = aCol; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * uScale / -mv.z; gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'varying vec4 vC; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = 1.0 - smoothstep(' + (additive ? '0.15' : '0.55') + ', 1.0, d); gl_FragColor = vec4(vC.rgb, vC.a * a); }',
+      fragmentShader: 'varying vec4 vC; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; ' + (additive ? 'float q = 1.0 - min(d, 1.0); float a = q * q * q * 0.55 + (1.0 - smoothstep(0.0, 0.34, d)); gl_FragColor = vec4(vC.rgb + vec3(0.5) * (1.0 - smoothstep(0.0, 0.2, d)), vC.a * min(a, 1.0)); }' : 'float a = 1.0 - smoothstep(0.55, 1.0, d); gl_FragColor = vec4(vC.rgb, vC.a * a); }'),
     });
     this.pts = new THREE.Points(g, this.mat); this.pts.frustumCulled = false; this.pts.renderOrder = 5; g.setDrawRange(0, 0);
   }
@@ -55,10 +55,28 @@ function crossStrip() {      // unit strip along X made of two crossed quads; u 
   for (const [ay, az] of [[0, 1], [1, 0]]) for (const [u, k] of [[0, -1], [1, -1], [1, 1], [0, 1]]) { p.push(u - 0.5, k * 0.5 * ay, k * 0.5 * az); uv.push(u, (k + 1) / 2); }
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]); return g;
 }
+/* Version 69: the shapes most effects are made of are no longer flat bands of one brightness. Drawn as light, a band that is dark
+   at its inner edge and bright only along its rim reads as a wave going out, with a crisp front and a soft wake, and it puts far
+   less light over whatever stands inside it. gradRing: a ring of several loops, each [radius, brightness], lying flat (or upright
+   in XY: up). arcGeo: a band of a circle lying flat, from angle a0 through span, dark at its inner edge, running out to a point
+   at both ends (mode 1: a swung blade's wake), or of one width and only fading at its ends (mode 2: its bright rim). */
+function gradRing(L, N, up) {
+  const pos = [], col = [], idx = [], n = L.length;
+  for (let i = 0; i <= N; i++) { const a = i / N * TAU, c = Math.cos(a), sn = Math.sin(a); for (const [r, v] of L) { if (up) pos.push(c * r, sn * r, 0); else pos.push(c * r, 0, sn * r); col.push(v, v, v); } }
+  for (let i = 0; i < N; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + n; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g;
+}
+function arcGeo(ri, ro, a0, span, N, mode) {
+  const pos = [], col = [], idx = [];
+  for (let i = 0; i <= N; i++) { const u = i / N, a = a0 + span * u, c = Math.cos(a), sn = Math.sin(a), e = Math.pow(Math.sin(Math.PI * u), 0.55), rm = mode === 1 ? ro - (ro - ri) * (0.3 + 0.7 * e) : ri, v = mode === 1 ? 0 : e;
+    pos.push(c * rm, 0, sn * rm, c * ro, 0, sn * ro); col.push(v, v, v, e, e, e); if (i < N) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g;
+}
 function fxInit() {
   FX.group = new THREE.Group(); GX.scene.add(FX.group);
   FX.add = new PSys(2200, true); FX.alpha = new PSys(600, false); GX.scene.add(FX.add.pts); GX.scene.add(FX.alpha.pts);
   FG.ring = new THREE.RingGeometry(0.88, 1, 48).rotateX(-HP2);
+  FG.ringG = gradRing([[0.56, 0], [0.86, 0.16], [0.955, 0.6], [0.975, 1], [1, 1]], 56); FG.ringTG = gradRing([[0.9, 0], [0.968, 0.4], [0.98, 1], [1, 1]], 64); FG.ringVG = gradRing([[0.5, 0], [0.84, 0.22], [0.94, 1], [1, 1]], 32, true);
   FG.ringThin = new THREE.RingGeometry(0.965, 1, 64).rotateX(-HP2);
   FG.ringV = new THREE.RingGeometry(0.78, 1, 28);
   FG.disc = new THREE.CircleGeometry(1, 40).rotateX(-HP2);
@@ -161,13 +179,14 @@ const easeOut = k => 1 - (1 - k) * (1 - k);
 const lite = (c, f) => shade(c, f == null ? 0.5 : f);
 
 /* ---------- building blocks ---------- */
+const VC = { vertexColors: true }, FLASH_OP = 0.64;
 function flat(geo, hex, op, x, y, z, o) { const m = new THREE.Mesh(geo, fxMat(hex, op, o)); m.position.set(x, y, z); m.renderOrder = 3; return m; }
 function ring3(x, z, r0, r1, dur, hex, op, thin, y) {
-  const m = flat(thin ? FG.ringThin : FG.ring, hex, op, x, y || 0.07, z);
-  fxAdd(m, dur, k => { const r = r0 + (r1 - r0) * easeOut(k); m.scale.set(r, 1, r); m.material.opacity = op * (1 - k); });
+  const m = flat(thin ? FG.ringTG : FG.ringG, hex, op, x, y || 0.07, z, VC);       // (a wave: a crisp front, a soft wake behind it)
+  fxAdd(m, dur, k => { const r = r0 + (r1 - r0) * easeOut(k); m.scale.set(r, 1, r); m.material.opacity = op * (1 - k) * (1 - 0.35 * k); });
 }
 function vring3(x, y, z, ang, r0, r1, dur, hex, op) {      // upright ring facing along `ang` (gusts, muzzle rings)
-  const m = flat(FG.ringV, hex, op, x, y, z); m.rotation.y = HP2 - ang; m.renderOrder = 4;
+  const m = flat(FG.ringVG, hex, op, x, y, z, VC); m.rotation.y = HP2 - ang; m.renderOrder = 4;
   fxAdd(m, dur, k => { const r = r0 + (r1 - r0) * easeOut(k); m.scale.set(r, r, 1); m.material.opacity = op * (1 - k); });
 }
 function disc3(x, z, r0, r1, dur, hex, op, tex) {
@@ -186,7 +205,7 @@ function scorch3(x, z, r, dur) { decal3(GX.tex.blob, x, z, r, dur, '#000000', 0.
 function flash3(x, y, z, size, dur, hex) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.glow, color: lin(hex), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
   s.position.set(x, y, z); s.renderOrder = 4;
-  fxAdd(s, dur, k => { const q = size * (0.5 + 0.7 * easeOut(k)); s.scale.set(q, q, 1); s.material.opacity = 1 - k; });
+  fxAdd(s, dur, k => { const q = size * (0.45 + 0.6 * easeOut(k)), f = 1 - k; s.scale.set(q, q, 1); s.material.opacity = FLASH_OP * f * f; });       // (FLASH_OP: at its brightest a flash is two thirds of what it was, and it is gone sooner: it marks the blow and does not hide who struck it)
 }
 function glint3(x, y, z, size, dur, hex) {      // four-point sparkle
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.star, color: lin(hex), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, toneMapped: false }));
@@ -235,10 +254,10 @@ function trail3(x1, z1, x2, z2, w, dur, hex, y, op) {      // one soft-edged seg
 /* o: true or { thin } = narrow arc, { flat } = single layer, { op } */
 function slash3(x, z, ang, half, r, dur, hex, y, o) {
   const thin = o === true || !!(o && o.thin), op = (o && o.op) || 0.36, one = o && o.flat, eo = (o && o.edge) || 0.9;
-  const g = new THREE.Group(), a = new THREE.Mesh(new THREE.RingGeometry(r * (thin ? 0.74 : 0.45), r, 24, 1, -ang - half, half * 2).rotateX(-HP2), fxMat(hex, op)); a.userData.ownGeo = 1; g.add(a);
-  let b = null; if (!one) { b = new THREE.Mesh(new THREE.RingGeometry(r * 0.94, r, 24, 1, -ang - half, half * 2).rotateX(-HP2), fxMat('#ffffff', eo)); b.userData.ownGeo = 1; g.add(b); }
+  const g = new THREE.Group(), a = new THREE.Mesh(arcGeo(r * (thin ? 0.74 : 0.45), r, ang - half, half * 2, 24, 1), fxMat(hex, Math.min(0.85, op * 1.9), VC)); a.userData.ownGeo = 1; g.add(a);       // (the wake: nothing at its inner edge and at its two ends, brightest along the rim, so nearly twice the old flat band's brightness there and less than it over all)
+  let b = null; if (!one) { b = new THREE.Mesh(arcGeo(r * 0.95, r, ang - half, half * 2, 24, 2), fxMat('#ffffff', eo, VC)); b.userData.ownGeo = 1; g.add(b); }
   g.position.set(x, y || 0.8, z); g.renderOrder = 4;
-  fxAdd(g, dur, k => { const q = one ? 1 : 0.65 + 0.35 * easeOut(k); g.scale.set(q, 1, q); a.material.opacity = op * (1 - k); if (b) b.material.opacity = eo * (1 - k); });
+  const opA = a.material.opacity; fxAdd(g, dur, k => { const q = one ? 1 : 0.65 + 0.35 * easeOut(k); g.scale.set(q, 1, q); a.material.opacity = opA * (1 - k); if (b) b.material.opacity = eo * (1 - k) * (1 - k); });
 }
 /* The arc of a swung blade, drawn as it is swung: a bright head runs from one end of the arc to the other and its tail fades behind
    it. Flat arcs lie level, `half` to either side of `ang`; dir +1 runs with the rising angle (her left to her right), -1 against it.
