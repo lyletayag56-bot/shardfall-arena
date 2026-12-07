@@ -18,7 +18,8 @@ Nothing to install and no account needed. Press **Friends** to host a table; the
   `source/tools/` holds the map editor (a page fragment that writes a layout of the map as a short string of edits) and the
   tools that check such a layout with the game's own rules before it goes into the game. `voice_build.js` makes a hero's voice
   file out of the lines written in `source/src/06v_voice.js`. `source/voice_src/` holds the recordings of a hero whose lines
-  were spoken elsewhere (Odile), one for each line.
+  were spoken elsewhere (Odile), one for each line. `sfx/` and `source/sfx_src/` are the same for a hero's recorded sound effects
+  (`tools/sfx_build.js`).
 
 Playing together needs no server of the game's own: pages find each other through public MQTT relays and, where two devices
 can reach each other, talk directly over WebRTC.

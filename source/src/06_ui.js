@@ -243,7 +243,7 @@ function snd(n, v) {
 }
 function playWorldSfx() {
   if (RP.on) { for (const s of RP.sfx) { const d = hyp(s.x - V.cam.x, s.y - V.cam.y); if (d < 1300) snd(s.n, (1 - d / 1500) * 0.8); } RP.sfx.length = 0; G.sfx.length = 0; return; }
-  for (const s of G.sfx) { const d = hyp(s.x - V.cam.x, s.y - V.cam.y); if (d > 1300) continue; let v = 1 - d / 1500; if (s.n === 'level') v = 1; snd(s.n, v * (UI.state === 'menu' || (UI.state === 'watch' && UI.w.speed >= 4) ? 0 : 1)); }
+  for (const s of G.sfx) { const d = hyp(s.x - V.cam.x, s.y - V.cam.y); if (d > 1300 || sfxHush(s)) continue; let v = 1 - d / 1500; if (s.n === 'level') v = 1; snd(s.n, v * (UI.state === 'menu' || (UI.state === 'watch' && UI.w.speed >= 4) ? 0 : 1)); }
   G.sfx.length = 0;
 }
 
@@ -1970,7 +1970,7 @@ function frame(now) {
 }
 function frameStep(dt) {       // one turn of the game, dt seconds long: the sim, then whatever is on screen (the live game or a recording), then the HUD
   UI.fdt = dt;       // (the length of this frame, for what moves on the screen while what it shows is held: the showcase camera)
-  try { muFrame(); sayWatch(); } catch (e) { /* the match goes on without them */ }       // the music, and what the heroes have to say
+  try { muFrame(); sayWatch(); sfxWatch(); } catch (e) { /* the match goes on without them */ }       // the music, and what the heroes have to say
   AH.on = false;       // (only a networked match in progress has a forecast of the player's hero: see netAhead, below)
   if (UI.state === 'play') {
     const me = G.player;
