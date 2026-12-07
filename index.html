@@ -16252,7 +16252,8 @@ function musicBind() {       // the sliders are the game's own, like the one for
    and then to himself (or to what he carries) when nothing else is going on. A line is his voice and nothing else: nothing
    is written on the screen in a match. Under his name in the menu stands the line he greets the player with.
 
-   Whoever plays him, he speaks, and whoever can see him hears it: a line belongs to the screen and not to the game. The sim
+   He speaks to the one who plays him and to nobody else: a line belongs to the screen and not to the game, and on a
+   screen where he is somebody else's hero, or the game's, he is silent. The sim
    knows nothing of any of this. Lines are found in what the sim already tells the view (the effect of a cast, or another
    effect of the hero's own, as Odile's reflection striking; the events of a kill: sayFx, sayEv) and in what can be read off
    the hero each frame (sayWatch). One line at a time for each hero: a
@@ -16334,10 +16335,7 @@ function voxPlay(k, id, v, S) {
 }
 /* ---- saying ---- */
 function sayRec(h) { let S = SAY.by.get(h.id); if (!S) SAY.by.set(h.id, S = { u: h, until: 0, pri: 0, last: {}, dead: h.dead, low: false, rc: false, lowT: -1e9, atk: h.atkAnim || 0, roamT: 0, src: null }); return S; }       // what is kept about one hero: until when he is speaking, and how he was a frame ago
-function sayHears(h) {       // how well this screen hears him: nothing if he is not to be seen on it
-  if (h === V.me) return 1; if (!seen(h) || !nearCam(h.x, h.y, 0)) return 0;
-  const d = hyp(h.x - V.cam.x, h.y - V.cam.y); return d > 1300 ? 0 : (1 - d / 1500) * 0.85;
-}
+function sayHears(h) { return h === V.me && h === G.player ? 1 : 0; }       // who hears him: the one who plays him, and nobody else (a hero played by another, or by the game, says nothing on this screen)
 function sayLine(h, kind, sure) {
   const k = h.key; if (!sayHas(k) || h.kind !== 'hero') return false;
   const L = SAY_LINES[k][kind], A = SAY_AT[k], now = performance.now(), pri = SAY_PRI[kind] || 0, S = sayRec(h); if (!L || !L.length || !A) return false;
@@ -16362,7 +16360,7 @@ function sayWatch() {       // each frame, off the heroes themselves: the match 
   if (!sayOn() || !G || !G.heroes || (UI.paused && !NET.M)) return; if (SAY.G !== G) sayReset();
   const now = performance.now(), begin = !SAY.begun && G.t > 1.5 && G.t < 12 && !loading(), live = !UI.ended && !loading();
   for (const h of G.heroes) {
-    if (!sayHas(h.key)) continue; if (!SAY.vox[h.key]) voxLoad(h.key);
+    if (!sayHas(h.key) || h !== G.player) continue; if (!SAY.vox[h.key]) voxLoad(h.key);
     const S = sayRec(h);
     if (begin) sayLine(h, 'start');
     if (S.dead && !h.dead && G.t > 5) sayLine(h, 'respawn'); S.dead = h.dead;
