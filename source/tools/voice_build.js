@@ -11,6 +11,9 @@
    brought to one loudness and laid end to end with a silence between, as ../voice/<hero>.mp3, and the table of where each
    begins and how long it is goes back into src/06v_voice.js (SAY_AT, between its marks). After it: node build.js.
 
+   A hero whose lines were spoken elsewhere has `takes`: a folder (from source/) with one recording for each line, named as
+   the line is (pick0.mp3, atk3.mp3 …). Those are not spoken again here, only made the hero's own and laid end to end.
+
    A voice may be a blend of Kokoro's ('af_nicole*0.6+af_sky*0.4'), and a kind of line may be said in its own way
    (how: { kind: { speed, pitch } }, each times the hero's own): a blow quicker, a word to herself slower. */
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
@@ -28,9 +31,10 @@ for (const k of WHO) {
     if (!KINDS.includes(kind) && !own.includes(kind)) console.warn(k + ': a kind the game does not know: ' + kind);
     L.forEach((text, n) => jobs.push({ id: k + '.' + kind + n, hero: k, key: kind + n, kind, text, voice: H.voice, speed: +((H.speed || 1) * ((H.how && H.how[kind] && H.how[kind].speed) || 1)).toFixed(3), lang: H.lang, ph: H.ph })); }
   for (const kind of own) if (!Array.isArray(H[kind])) console.warn(k + ': no lines of the kind ' + kind);
+  if (H.takes) for (const j of jobs) if (j.hero === k) { j.file = path.join(__dirname, '..', H.takes, j.key + '.mp3'); if (!fs.existsSync(j.file)) throw new Error('no recording: ' + j.file); }
 }
-fs.writeFileSync(path.join(tmp, 'jobs.json'), JSON.stringify(jobs));
-execFileSync(process.env.PYTHON || 'python3', [path.join(__dirname, 'voice_tts.py'), path.join(tmp, 'jobs.json'), tmp], { stdio: 'inherit' });
+const speak = jobs.filter(j => !j.file); fs.writeFileSync(path.join(tmp, 'jobs.json'), JSON.stringify(speak));
+if (speak.length) execFileSync(process.env.PYTHON || 'python3', [path.join(__dirname, 'voice_tts.py'), path.join(tmp, 'jobs.json'), tmp], { stdio: 'inherit' });
 const pcm = (file, filter) => { const b = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-af', filter, '-ac', '1', '-ar', String(SR), '-f', 's16le', '-'], { maxBuffer: 1 << 28 }); return new Int16Array(b.buffer, b.byteOffset, b.length >> 1); };
 fs.mkdirSync(OUT, { recursive: true });
 for (const k of WHO) {
@@ -38,12 +42,12 @@ for (const k of WHO) {
   parts.push(new Int16Array(pos));
   for (const j of jobs.filter(j => j.hero === k)) {
     const p = p0 * ((H.how && H.how[j.kind] && H.how[j.kind].pitch) || 1);
-    const low = r => `asetrate=${SR}*${r},aresample=${SR},atempo=${(1 / r).toFixed(4)}`;
+    const low = r => r === 1 ? `aresample=${SR}` : `aresample=${SR},asetrate=${SR}*${r},aresample=${SR},atempo=${(1 / r).toFixed(4)}`;
     const trim = 'silenceremove=start_periods=1:start_threshold=-48dB,areverse,silenceremove=start_periods=1:start_threshold=-48dB,areverse';
     const body = `highpass=f=75,${warm ? `equalizer=f=180:t=q:w=1:g=${warm},` : ''}equalizer=f=3200:t=q:w=1.2:g=2,${air ? `highshelf=f=6500:g=${air},` : ''}acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=3,apad=pad_dur=0.25,aecho=0.85:0.5:41|67:0.2|0.12`;
     const two = `${low(p * by)}${by < 1 ? ',lowpass=f=1800,volume=0.7' : ',volume=0.4'}${late ? `,adelay=${late}` : ''}`;
     const f = under.includes(j.kind) ? `${trim},asplit[a][b];[a]${low(p)}[a1];[b]${two}[b1];[a1][b1]amix=inputs=2:normalize=0:duration=longest,${body}` : `${trim},${low(p)},${body}`;
-    const x = pcm(path.join(tmp, j.id + '.wav'), f); let ss = 0, pk = 1; for (const v of x) { ss += v * v; if (Math.abs(v) > pk) pk = Math.abs(v); }
+    const x = pcm(j.file || path.join(tmp, j.id + '.wav'), f); let ss = 0, pk = 1; for (const v of x) { ss += v * v; if (Math.abs(v) > pk) pk = Math.abs(v); }
     const rms = Math.sqrt(ss / x.length) / 32768, g = Math.min(0.16 / rms, 0.89 * 32768 / pk), y = new Int16Array(x.length); for (let i = 0; i < x.length; i++) y[i] = Math.round(x[i] * g);       // every line as loud as the next (−16 dB), none of them clipped
     at[j.key] = [+(pos / SR).toFixed(2), +(x.length / SR).toFixed(2)]; parts.push(y, new Int16Array(Math.round(GAP * SR))); pos += x.length + Math.round(GAP * SR);
   }
