@@ -116,7 +116,7 @@ function fxMat(hex, opacity, o) {      // additive, one per effect so opacity ca
 }
 function halo(hex, size, opacity) {
   const k = 's' + hex + (opacity || 1); let m = GX.mat[k];
-  if (!m) m = GX.mat[k] = new THREE.SpriteMaterial({ map: GX.tex.glow, color: lin(hex), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: opacity || 1, toneMapped: false });
+  if (!m) m = GX.mat[k] = new THREE.SpriteMaterial({ map: GX.tex.glow, color: lin(hex), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: (opacity || 1) * HALO_K, toneMapped: false });
   const s = new THREE.Sprite(m); s.scale.set(size, size, 1); return s;
 }
 
@@ -289,8 +289,8 @@ function gfxInit(cv) {
   GX.maxAniso = Math.min(8, r.capabilities.getMaxAnisotropy());
   makeFxTextures();
   const sc = GX.scene = new THREE.Scene();
-  GX.hemi = new THREE.HemisphereLight(lin('#dfeaff'), lin('#6c8a5c'), 0.6); sc.add(GX.hemi);       // (Version 68: less of the sky's even light and more of the sun's, so that what faces the sun is warm and bright and what is turned from it is cool and deep)
-  const sun = GX.sun = new THREE.DirectionalLight(lin('#fff0d2'), 1.07);
+  GX.hemi = new THREE.HemisphereLight(lin('#dfeaff'), lin('#6c8a5c'), 0.63); sc.add(GX.hemi);       // (Version 68: less of the sky's even light and more of the sun's, so that what faces the sun is warm and bright and what is turned from it is cool and deep)
+  const sun = GX.sun = new THREE.DirectionalLight(lin('#fff0d2'), 0.98);       // (Version 69: 1.07 bleached the pale paths)
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   const sc2 = sun.shadow.camera; sc2.left = -13; sc2.right = 13; sc2.top = 13; sc2.bottom = -13; sc2.near = 2; sc2.far = 60;
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035;
@@ -316,7 +316,8 @@ function gfxInit(cv) {
    - the vignette: the corners a little darker, which keeps the eye on the middle of the screen where the fight is.
    On Low nothing of this is done, and the picture goes to the screen as it always did. Where a device cannot make such a picture
    (no WebGL 2, or the frame is not whole: postCheck), it is not tried again and the game draws as on Low. */
-const POST = { ok: false, w: 0, h: 0, lv: 0, rt: null, dn: [], up: [] };
+const GLOW_K = [0, 0.3, 0.5], GLOW_NAMES = ['Off', 'Soft', 'Full'], HALO_K = 0.7;       // (Version 70) how much of the glow is laid over the picture at each setting of Glow in the pause menu (POST.glow; Soft unless the player chose otherwise); and how much of its light every halo on a hero or a thing gives, of what it gave before
+const POST = { glow: 1, ok: false, w: 0, h: 0, lv: 0, rt: null, dn: [], up: [] };
 function postInit() {
   const r = GX.r; if (!r.capabilities.isWebGL2 || typeof THREE.WebGLMultisampleRenderTarget !== 'function') return;
   { const gl = r.getContext(), bf = gl.blendFunc.bind(gl); gl.blendFunc = (s, d) => { if (s === gl.SRC_ALPHA && d === gl.ONE) gl.blendFuncSeparate(s, d, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); else bf(s, d); }; }       // (light added to the picture empties its fourth channel by as much as it adds: see above. On the screen itself that channel is not there, and nothing changes)
@@ -325,8 +326,8 @@ function postInit() {
   const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', HD = 'precision highp float; varying vec2 vUv; uniform sampler2D tA; uniform sampler2D tB; uniform vec2 uPx;\n';
   const mk = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: HD + fs, uniforms: Object.assign({ tA: { value: null }, tB: { value: null }, uPx: { value: new THREE.Vector2() } }, u), depthTest: false, depthWrite: false });
   P.mBright = mk(`uniform float uAll;
-    vec3 br(vec2 o) { vec4 c = texture2D(tA, vUv + o * uPx); float m = max(c.r, max(c.g, c.b)); return c.rgb * max(1.0 - c.a, uAll * smoothstep(0.86, 1.0, m)); }
-    void main() { gl_FragColor = vec4((br(vec2(-1.0, -1.0)) + br(vec2(1.0, -1.0)) + br(vec2(-1.0, 1.0)) + br(vec2(1.0, 1.0))) * 0.25, 1.0); }`, { uAll: { value: 0.12 } });       // (uAll: a little of the glow for whatever is nearly white, alight or not: the sun on water)
+    vec3 br(vec2 o) { vec4 c = texture2D(tA, vUv + o * uPx); float m = max(c.r, max(c.g, c.b)), k = 1.0 - c.a; return max(c.rgb - 0.3, 0.0) * 1.43 * max(k * k, uAll * smoothstep(0.86, 1.0, m)); }
+    void main() { gl_FragColor = vec4((br(vec2(-1.0, -1.0)) + br(vec2(1.0, -1.0)) + br(vec2(-1.0, 1.0)) + br(vec2(1.0, 1.0))) * 0.25, 1.0); }`, { uAll: { value: 0.08 } });       // (uAll: a little of the glow for whatever is nearly white, alight or not: the sun on water. Version 69: the mark of what is alight is squared, so that a thin wash of light over the ground, which is most of what a skill's effect is, gives next to nothing to the glow and only what is fully alight gives all of itself; and only what a colour has above a third counts, so that pale ground under an effect is not what glows)
   P.mDown = mk(`void main() { vec3 c = texture2D(tA, vUv).rgb * 4.0; c += texture2D(tA, vUv + uPx).rgb + texture2D(tA, vUv - uPx).rgb + texture2D(tA, vUv + vec2(uPx.x, -uPx.y)).rgb + texture2D(tA, vUv + vec2(-uPx.x, uPx.y)).rgb; gl_FragColor = vec4(c * 0.125, 1.0); }`);
   P.mUp = mk(`uniform float uK;
     void main() { vec2 h = uPx; vec3 c = texture2D(tB, vUv + vec2(-2.0 * h.x, 0.0)).rgb + texture2D(tB, vUv + vec2(2.0 * h.x, 0.0)).rgb + texture2D(tB, vUv + vec2(0.0, 2.0 * h.y)).rgb + texture2D(tB, vUv + vec2(0.0, -2.0 * h.y)).rgb;
@@ -334,13 +335,14 @@ function postInit() {
       gl_FragColor = vec4(texture2D(tA, vUv).rgb + c * (uK / 12.0), 1.0); }`, { uK: { value: 1 } });
   P.mOut = mk(`uniform float uBloom; uniform float uSat; uniform float uCon; uniform float uVig; uniform vec3 uCool; uniform vec3 uWarm;
     void main() { vec3 c = texture2D(tA, vUv).rgb, b = texture2D(tB, vUv).rgb * uBloom;
-      c = c + b * (1.0 - 0.7 * c);
+      b = b / (1.0 + 3.0 * b);       // (however much is alight in one place, the glow adds less than half a white: a hero standing in the middle of a fight is still to be seen)
+      c = c + b * (1.0 - 0.8 * c);
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat);
       c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), uCon);
       c *= mix(uCool, uWarm, smoothstep(0.1, 0.8, l));
       vec2 q = vUv - 0.5; c *= 1.0 - uVig * smoothstep(0.16, 0.62, dot(q, q) * 1.6);
       c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
-      gl_FragColor = vec4(c, 1.0); }`, { uBloom: { value: 0.56 }, uSat: { value: 1.12 }, uCon: { value: 0.26 }, uVig: { value: 0.26 }, uCool: { value: new THREE.Vector3(0.95, 0.98, 1.06) }, uWarm: { value: new THREE.Vector3(1.04, 1.01, 0.96) } });
+      gl_FragColor = vec4(c, 1.0); }`, { uBloom: { value: 0.5 }, uSat: { value: 1.12 }, uCon: { value: 0.26 }, uVig: { value: 0.26 }, uCool: { value: new THREE.Vector3(0.95, 0.98, 1.06) }, uWarm: { value: new THREE.Vector3(1.04, 1.01, 0.96) } });
   P.ok = true;
 }
 function postSize(W, H, lv) {
@@ -357,10 +359,11 @@ function postRender(scene, cam, lv) {       // lv: how small the glow begins (2:
   r.setRenderTarget(P.rt); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
   r.render(scene, cam);
   const n = P.dn.length, pass = (m, a, b, px, py, to) => { m.uniforms.tA.value = a; m.uniforms.tB.value = b; m.uniforms.uPx.value.set(px, py); P.quad.material = m; r.setRenderTarget(to); r.render(P.scene, P.cam); };
-  pass(P.mBright, P.rt.texture, null, 1 / W, 1 / H, P.dn[0]); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
-  for (let i = 1; i < n; i++) pass(P.mDown, P.dn[i - 1].texture, null, 1 / P.dn[i - 1].width, 1 / P.dn[i - 1].height, P.dn[i]);
-  for (let i = n - 2; i >= 0; i--) { const b = i === n - 2 ? P.dn[n - 1] : P.up[i + 1]; pass(P.mUp, P.dn[i].texture, b.texture, 0.5 / b.width, 0.5 / b.height, P.up[i]); }
-  pass(P.mOut, P.rt.texture, P.up[0].texture, 1 / W, 1 / H, null);
+  const gk = GLOW_K[P.glow] || 0;       // (Glow off: the glow is not made at all, which is also less to draw; the colours, the shade and the corners stay)
+  if (gk > 0 || P.fresh) { pass(P.mBright, P.rt.texture, null, 1 / W, 1 / H, P.dn[0]); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
+    for (let i = 1; i < n; i++) pass(P.mDown, P.dn[i - 1].texture, null, 1 / P.dn[i - 1].width, 1 / P.dn[i - 1].height, P.dn[i]);
+    for (let i = n - 2; i >= 0; i--) { const b = i === n - 2 ? P.dn[n - 1] : P.up[i + 1]; pass(P.mUp, P.dn[i].texture, b.texture, 0.5 / b.width, 0.5 / b.height, P.up[i]); } }
+  P.mOut.uniforms.uBloom.value = gk; pass(P.mOut, P.rt.texture, P.up[0].texture, 1 / W, 1 / H, null);
   P.fresh = false; return true;
 }
 const SUN_OFF = { x: -6.5, y: 14, z: 7.5 };
