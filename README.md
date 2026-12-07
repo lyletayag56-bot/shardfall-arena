@@ -10,14 +10,15 @@ Nothing to install and no account needed. Press **Friends** to host a table; the
 ## What is here
 
 - `index.html` is the whole game, one page (it loads three.js r128 and two fonts from public CDNs).
-- `voice/` holds what the heroes say aloud: one file for each hero that has lines (so far Halvar), fetched when he is first
-  met. The music is not a file: like every other sound it is made in the page as it plays.
+- `voice/` holds what the heroes say aloud: one file for each hero that has lines (so far Halvar and Odile), fetched when
+  he is first met. The music is not a file: like every other sound it is made in the page as it plays.
 - `cover.jpg`, the icons and `manifest.webmanifest` are what a link to the page shows elsewhere, and what a phone uses when the
   page is added to its home screen.
 - `source/` holds what `index.html` is built from: `source/src/` in the order `source/build.js` lists, joined into one script.
   `source/tools/` holds the map editor (a page fragment that writes a layout of the map as a short string of edits) and the
   tools that check such a layout with the game's own rules before it goes into the game. `voice_build.js` makes a hero's voice
-  file out of the lines written in `source/src/06v_voice.js`.
+  file out of the lines written in `source/src/06v_voice.js`. `source/voice_src/` holds the recordings of a hero whose lines
+  were spoken elsewhere (Odile), one for each line.
 
 Playing together needs no server of the game's own: pages find each other through public MQTT relays and, where two devices
 can reach each other, talk directly over WebRTC.
