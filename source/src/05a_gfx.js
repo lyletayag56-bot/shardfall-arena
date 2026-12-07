@@ -116,7 +116,7 @@ function fxMat(hex, opacity, o) {      // additive, one per effect so opacity ca
 }
 function halo(hex, size, opacity) {
   const k = 's' + hex + (opacity || 1); let m = GX.mat[k];
-  if (!m) m = GX.mat[k] = new THREE.SpriteMaterial({ map: GX.tex.glow, color: lin(hex), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: opacity || 1, toneMapped: false });
+  if (!m) m = GX.mat[k] = new THREE.SpriteMaterial({ map: GX.tex.glow, color: lin(hex), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: (opacity || 1) * HALO_K, toneMapped: false });
   const s = new THREE.Sprite(m); s.scale.set(size, size, 1); return s;
 }
 
@@ -316,7 +316,8 @@ function gfxInit(cv) {
    - the vignette: the corners a little darker, which keeps the eye on the middle of the screen where the fight is.
    On Low nothing of this is done, and the picture goes to the screen as it always did. Where a device cannot make such a picture
    (no WebGL 2, or the frame is not whole: postCheck), it is not tried again and the game draws as on Low. */
-const POST = { ok: false, w: 0, h: 0, lv: 0, rt: null, dn: [], up: [] };
+const GLOW_K = [0, 0.3, 0.5], GLOW_NAMES = ['Off', 'Soft', 'Full'], HALO_K = 0.7;       // (Version 70) how much of the glow is laid over the picture at each setting of Glow in the pause menu (POST.glow; Soft unless the player chose otherwise); and how much of its light every halo on a hero or a thing gives, of what it gave before
+const POST = { glow: 1, ok: false, w: 0, h: 0, lv: 0, rt: null, dn: [], up: [] };
 function postInit() {
   const r = GX.r; if (!r.capabilities.isWebGL2 || typeof THREE.WebGLMultisampleRenderTarget !== 'function') return;
   { const gl = r.getContext(), bf = gl.blendFunc.bind(gl); gl.blendFunc = (s, d) => { if (s === gl.SRC_ALPHA && d === gl.ONE) gl.blendFuncSeparate(s, d, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); else bf(s, d); }; }       // (light added to the picture empties its fourth channel by as much as it adds: see above. On the screen itself that channel is not there, and nothing changes)
@@ -334,7 +335,7 @@ function postInit() {
       gl_FragColor = vec4(texture2D(tA, vUv).rgb + c * (uK / 12.0), 1.0); }`, { uK: { value: 1 } });
   P.mOut = mk(`uniform float uBloom; uniform float uSat; uniform float uCon; uniform float uVig; uniform vec3 uCool; uniform vec3 uWarm;
     void main() { vec3 c = texture2D(tA, vUv).rgb, b = texture2D(tB, vUv).rgb * uBloom;
-      b = b / (1.0 + 2.2 * b);       // (however much is alight in one place, the glow adds less than half a white: a hero standing in the middle of a fight is still to be seen)
+      b = b / (1.0 + 3.0 * b);       // (however much is alight in one place, the glow adds less than half a white: a hero standing in the middle of a fight is still to be seen)
       c = c + b * (1.0 - 0.8 * c);
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat);
       c = clamp(c, 0.0, 1.0); c = mix(c, c * c * (3.0 - 2.0 * c), uCon);
@@ -358,10 +359,11 @@ function postRender(scene, cam, lv) {       // lv: how small the glow begins (2:
   r.setRenderTarget(P.rt); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
   r.render(scene, cam);
   const n = P.dn.length, pass = (m, a, b, px, py, to) => { m.uniforms.tA.value = a; m.uniforms.tB.value = b; m.uniforms.uPx.value.set(px, py); P.quad.material = m; r.setRenderTarget(to); r.render(P.scene, P.cam); };
-  pass(P.mBright, P.rt.texture, null, 1 / W, 1 / H, P.dn[0]); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
-  for (let i = 1; i < n; i++) pass(P.mDown, P.dn[i - 1].texture, null, 1 / P.dn[i - 1].width, 1 / P.dn[i - 1].height, P.dn[i]);
-  for (let i = n - 2; i >= 0; i--) { const b = i === n - 2 ? P.dn[n - 1] : P.up[i + 1]; pass(P.mUp, P.dn[i].texture, b.texture, 0.5 / b.width, 0.5 / b.height, P.up[i]); }
-  pass(P.mOut, P.rt.texture, P.up[0].texture, 1 / W, 1 / H, null);
+  const gk = GLOW_K[P.glow] || 0;       // (Glow off: the glow is not made at all, which is also less to draw; the colours, the shade and the corners stay)
+  if (gk > 0 || P.fresh) { pass(P.mBright, P.rt.texture, null, 1 / W, 1 / H, P.dn[0]); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
+    for (let i = 1; i < n; i++) pass(P.mDown, P.dn[i - 1].texture, null, 1 / P.dn[i - 1].width, 1 / P.dn[i - 1].height, P.dn[i]);
+    for (let i = n - 2; i >= 0; i--) { const b = i === n - 2 ? P.dn[n - 1] : P.up[i + 1]; pass(P.mUp, P.dn[i].texture, b.texture, 0.5 / b.width, 0.5 / b.height, P.up[i]); } }
+  P.mOut.uniforms.uBloom.value = gk; pass(P.mOut, P.rt.texture, P.up[0].texture, 1 / W, 1 / H, null);
   P.fresh = false; return true;
 }
 const SUN_OFF = { x: -6.5, y: 14, z: 7.5 };
