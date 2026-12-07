@@ -1,7 +1,7 @@
 /* ============================================================
    What a hero says.
 
-   A hero with lines (SAY_LINES: Halvar and Odile) talks: as a match begins, at his casts, at some of his blows, over a
+   A hero with lines (SAY_LINES: Halvar, Odile and, with a few, Vance) talks: as a match begins, at his casts, at some of his blows, over a
    kill, as he falls and when he is back, when he is nearly spent, when he goes home, when the match is won or lost, and now
    and then to himself (or to what he carries) when nothing else is going on. A line is his voice and nothing else: nothing
    is written on the screen in a match. Under his name in the menu stands the line he greets the player with.
@@ -64,10 +64,20 @@ const SAY_LINES = /*LINES<*/{
     win: ['Flawless! But you knew that.'],
     lose: ['Even the prettiest glass breaks...'],
   },
+  vance: {
+    takes: 'voice_src/vance',       // (recordings, one for each line)
+    cast: { 2: 'siege' }, ch: { atk: 0.14 },       // (ch: how often he says a kind of line, where that is not as often as the others do: he has one word for a blow)
+    pick: ["Pressure's up. Point me at something."],
+    start: ["Boiler's hot. Let's go to work."],
+    atk: ['Eat that!'],
+    siege: ['Braces down... now we lay siege!'],
+    kill: ['Burnt to a cinder. Shame.'],
+    death: ["Boiler's... gone cold..."],
+  },
 }/*>LINES*/;
-const SAY_AT = /*AT<*/{halvar: {file: 'voice/halvar.mp3', at: {pick0: [0.3,2.73], pick1: [3.33,3.23], start0: [6.87,2.73], start1: [9.9,2.44], gyre0: [12.63,1.38], gyre1: [14.32,1.5], gyre2: [16.12,1.46], palm0: [17.88,1.36], palm1: [19.54,1.38], disc0: [21.22,0.98], disc1: [22.5,1.34], echoes0: [24.13,2.06], echoes1: [26.49,1.72], echoes2: [28.51,1.93], vault0: [30.73,1.79], vault1: [32.82,1.52], sov0: [34.64,2.24], sov1: [37.18,2.14], sov2: [39.62,1.91], collapse0: [41.83,1.89], collapse1: [44.03,2.09], atk0: [46.41,1.1], atk1: [47.82,1.4], atk2: [49.52,1.36], atk3: [51.18,1.3], atk4: [52.78,1.53], atk5: [54.6,1.5], atk6: [56.4,1.25], kill0: [57.95,2.41], kill1: [60.66,2.6], kill2: [63.56,2.13], kill3: [65.98,2.13], multi0: [68.41,2.51], death0: [71.22,2.1], death1: [73.62,2.86], respawn0: [76.77,1.98], respawn1: [79.06,1.84], low0: [81.2,2.11], recall0: [83.61,2.3], roam0: [86.22,2.31], roam1: [88.82,1.57], roam2: [90.69,2.4], roam3: [93.39,2.18], roam4: [95.87,2.24], roam5: [98.41,2.21], roam6: [100.92,2.23], roam7: [103.45,1.5], win0: [105.25,2.69], lose0: [108.25,2.71]}}, odile: {file: 'voice/odile.mp3', at: {pick0: [0.3,2.64], pick1: [3.24,2.85], start0: [6.38,1.3], start1: [7.98,2.97], walk0: [11.25,0.91], walk1: [12.46,0.98], walk2: [13.74,1.63], walk3: [15.67,2.49], anneal0: [18.46,2.76], anneal1: [21.52,2.53], rise0: [24.35,1.95], rise1: [26.59,1.46], quick0: [28.36,1.27], quick1: [29.93,1.91], quick2: [32.14,2.26], twin0: [34.7,1.7], twin1: [36.7,1.62], twin2: [38.61,2.02], atk0: [40.93,1.01], atk1: [42.25,1.65], atk2: [44.2,1.39], atk3: [45.89,1.68], atk4: [47.88,1.1], atk5: [49.28,1.18], atk6: [50.76,1.19], atk7: [52.25,1.26], kill0: [53.81,1.94], kill1: [56.04,2.14], kill2: [58.48,2.91], kill3: [61.7,1.73], multi0: [63.72,2.98], death0: [67,1.86], death1: [69.15,3.24], respawn0: [72.69,0.83], respawn1: [73.82,2.12], low0: [76.24,2.14], recall0: [78.68,1.59], roam0: [80.57,2.82], roam1: [83.69,2.44], roam2: [86.42,3.16], roam3: [89.89,3.57], roam4: [93.76,1.98], roam5: [96.03,2.26], roam6: [98.59,2.95], roam7: [101.84,3.06], win0: [105.19,2.43], lose0: [107.92,2.34]}}}/*>AT*/;       // hero: { file, at: { 'kind' + n: [where it starts, how long it is], … } }, in seconds
+const SAY_AT = /*AT<*/{halvar: {file: 'voice/halvar.mp3', at: {pick0: [0.3,2.73], pick1: [3.33,3.23], start0: [6.87,2.73], start1: [9.9,2.44], gyre0: [12.63,1.38], gyre1: [14.32,1.5], gyre2: [16.12,1.46], palm0: [17.88,1.36], palm1: [19.54,1.38], disc0: [21.22,0.98], disc1: [22.5,1.34], echoes0: [24.13,2.06], echoes1: [26.49,1.72], echoes2: [28.51,1.93], vault0: [30.73,1.79], vault1: [32.82,1.52], sov0: [34.64,2.24], sov1: [37.18,2.14], sov2: [39.62,1.91], collapse0: [41.83,1.89], collapse1: [44.03,2.09], atk0: [46.41,1.1], atk1: [47.82,1.4], atk2: [49.52,1.36], atk3: [51.18,1.3], atk4: [52.78,1.53], atk5: [54.6,1.5], atk6: [56.4,1.25], kill0: [57.95,2.41], kill1: [60.66,2.6], kill2: [63.56,2.13], kill3: [65.98,2.13], multi0: [68.41,2.51], death0: [71.22,2.1], death1: [73.62,2.86], respawn0: [76.77,1.98], respawn1: [79.06,1.84], low0: [81.2,2.11], recall0: [83.61,2.3], roam0: [86.22,2.31], roam1: [88.82,1.57], roam2: [90.69,2.4], roam3: [93.39,2.18], roam4: [95.87,2.24], roam5: [98.41,2.21], roam6: [100.92,2.23], roam7: [103.45,1.5], win0: [105.25,2.69], lose0: [108.25,2.71]}}, odile: {file: 'voice/odile.mp3', at: {pick0: [0.3,2.64], pick1: [3.24,2.85], start0: [6.38,1.3], start1: [7.98,2.97], walk0: [11.25,0.91], walk1: [12.46,0.98], walk2: [13.74,1.63], walk3: [15.67,2.49], anneal0: [18.46,2.76], anneal1: [21.52,2.53], rise0: [24.35,1.95], rise1: [26.59,1.46], quick0: [28.36,1.27], quick1: [29.93,1.91], quick2: [32.14,2.26], twin0: [34.7,1.7], twin1: [36.7,1.62], twin2: [38.61,2.02], atk0: [40.93,1.01], atk1: [42.25,1.65], atk2: [44.2,1.39], atk3: [45.89,1.68], atk4: [47.88,1.1], atk5: [49.28,1.18], atk6: [50.76,1.19], atk7: [52.25,1.26], kill0: [53.81,1.94], kill1: [56.04,2.14], kill2: [58.48,2.91], kill3: [61.7,1.73], multi0: [63.72,2.98], death0: [67,1.86], death1: [69.15,3.24], respawn0: [72.69,0.83], respawn1: [73.82,2.12], low0: [76.24,2.14], recall0: [78.68,1.59], roam0: [80.57,2.82], roam1: [83.69,2.44], roam2: [86.42,3.16], roam3: [89.89,3.57], roam4: [93.76,1.98], roam5: [96.03,2.26], roam6: [98.59,2.95], roam7: [101.84,3.06], win0: [105.19,2.43], lose0: [107.92,2.34]}}, vance: {file: 'voice/vance.mp3', at: {pick0: [0.3,2.54], start0: [3.14,2.59], atk0: [6.03,0.98], siege0: [7.32,3.51], kill0: [11.13,4.08], death0: [15.5,3.14]}}}/*>AT*/;       // hero: { file, at: { 'kind' + n: [where it starts, how long it is], … } }, in seconds
 const SAY_CH = { atk: 0.45, gyre: 0.7, palm: 0.7, disc: 0.8, echoes: 0.85, vault: 0.8, walk: 0.75, anneal: 0.85, rise: 0.7, twin: 0.4 };       // how often a line of a kind is said when it could be (not here: always)
-const SAY_PRI = { twin: 0.5, start: 1, gyre: 1, palm: 1, disc: 1, echoes: 1, vault: 1, walk: 1, anneal: 1, rise: 1, respawn: 1, recall: 1, low: 2, sov: 3, collapse: 3, quick: 3, kill: 3, multi: 4, death: 5, win: 5, lose: 5 };       // what cuts in on what (not here: 0, which is a blow, or a word to himself; her reflection's blow comes right behind one of her own, and is heard over the word for that)
+const SAY_PRI = { twin: 0.5, start: 1, gyre: 1, palm: 1, disc: 1, echoes: 1, vault: 1, walk: 1, anneal: 1, rise: 1, respawn: 1, recall: 1, low: 2, sov: 3, collapse: 3, quick: 3, siege: 3, kill: 3, multi: 4, death: 5, win: 5, lose: 5 };       // what cuts in on what (not here: 0, which is a blow, or a word to himself; her reflection's blow comes right behind one of her own, and is heard over the word for that)
 const SAY_GAP = 1500, SAY_VOL = 0.75, SAY_ROAM = [8000, 14000];       // ms of quiet after a line before a light one may follow · how loud a voice is · ms of quiet before he says something to himself: his own hero, somebody else's (and up to 6 seconds more)
 const SAY = { by: new Map(), G: null, vox: {}, quote: {}, pend: null, endSaid: false, begun: false, menu: { src: null }, out: null, ctx: null };
 const sayHas = k => !!SAY_LINES[k];
@@ -94,7 +104,7 @@ function sayLine(h, kind, sure) {
   const k = h.key; if (!sayHas(k) || h.kind !== 'hero') return false;
   const L = SAY_LINES[k][kind], A = SAY_AT[k], now = performance.now(), pri = SAY_PRI[kind] || 0, S = sayRec(h); if (!L || !L.length || !A) return false;
   if (now < S.until ? pri <= S.pri : !pri && now < S.until + SAY_GAP) return false;
-  if (!sure && SAY_CH[kind] != null && Math.random() > SAY_CH[kind] * (h === V.me ? 1 : 0.6)) return false;       // (a hero somebody else plays says less)
+  const ch = SAY_LINES[k].ch && SAY_LINES[k].ch[kind] != null ? SAY_LINES[k].ch[kind] : SAY_CH[kind]; if (!sure && ch != null && Math.random() > ch * (h === V.me ? 1 : 0.6)) return false;       // (a hero somebody else plays says less)
   const v = sayHears(h); if (!(v > 0) || (UI.state === 'watch' && UI.w && UI.w.speed >= 4)) return false;
   let n = (Math.random() * L.length) | 0; if (L.length > 1 && S.last[kind] === n) n = (n + 1 + ((Math.random() * (L.length - 1)) | 0)) % L.length; const at = A.at[kind + n]; if (!at) return false;       // (one of the lines of its kind, not the one said last)
   S.last[kind] = n; S.until = now + at[1] * 1000; S.pri = pri; S.roamT = S.until + SAY_ROAM[h === V.me ? 0 : 1] + Math.random() * 6000; voxPlay(k, kind + n, v, S);
@@ -108,7 +118,7 @@ function sayFx() {       // the effects the sim has just reported: a cast of his
 }
 function sayEv() {       // the events: a kill of his, or his death
   if (!sayOn() || !G.events.length) return; if (SAY.G !== G) sayReset();
-  for (const e of G.events) { if (e.t !== 'kill') continue; const v = heroById(e.victim), k = e.killer != null ? heroById(e.killer) : null; if (v && sayHas(v.key)) sayLine(v, 'death'); if (k && sayHas(k.key)) sayLine(k, e.multi >= 2 ? 'multi' : 'kill'); }
+  for (const e of G.events) { if (e.t !== 'kill') continue; const v = heroById(e.victim), k = e.killer != null ? heroById(e.killer) : null; if (v && sayHas(v.key)) sayLine(v, 'death'); if (k && sayHas(k.key)) sayLine(k, e.multi >= 2 && SAY_LINES[k.key].multi ? 'multi' : 'kill'); }
 }
 function sayWatch() {       // each frame, off the heroes themselves: the match beginning, a blow, back from the dead, nearly spent, going home, a word to himself, and the end of it
   if (!sayOn() || !G || !G.heroes || (UI.paused && !NET.M)) return; if (SAY.G !== G) sayReset();
