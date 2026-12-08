@@ -271,6 +271,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
+  { go: 'play', ic: 'note', tag: 'New', title: 'The announcer', btn: 'Play a match', line: 'A voice over the match: first blood, streaks, turrets, the Shardlord, victory.', text: 'A match now has an announcer. She calls first blood and every kill, double kills up to a penta kill, killing sprees and shutdowns, a team wiped out, turrets falling, the Shardlord and Riverback waking and being slain, the walls weakening, and victory or defeat. She speaks from your side: what is “Enemy turret destroyed” to you is “Your turret has been destroyed” to them.' },
   { hero: 'vance', tag: 'New', title: 'Vance speaks', line: 'The Cinder-Shot has a few words of his own.', text: 'Vance has found his voice: a word when he is chosen, as a match begins, now and then as he fires, when the braces go down for his Siege Barrage, over a kill, and when he falls. A hero is now heard only by the one who plays him: on your screen it is your own hero who speaks, and nobody else.' },
   { hero: 'odile', tag: 'New', title: 'Odile speaks', line: 'The Silverglass Duelist has a voice of her own. So has her reflection.', text: 'Odile has found her voice. She has something to say when she is chosen, as a match begins, at her skills and her blows, over a kill, when she falls, and to herself when the lane is quiet. When her reflection strikes with her, the two of them say it together. Like Halvar she is heard and not read: nothing is written on the screen in a match.' },
   { hero: 'halvar', tag: 'Reworked', title: 'Halvar, the Lantern-Heart', line: 'All of him made over: a wanderer with a spirit-beast shut in the lantern in his chest.', text: 'Halvar is made over from head to foot. A wanderer who fights with his hands, with a spirit-beast shut in the jade lantern in his chest. Its smoke stands up as Lantern Echoes that fight beside him, and when he opens it he wears its golden flame: his chest bare and cracked with light, his hair and his fists alight, and wings of fire behind him. His skills: Solar Gyre, Aether Palm, Incense Echoes, Spark Vault, Unchained Sovereign and Sovereign Collapse.' },
@@ -461,7 +462,7 @@ function startBrawl() {
   const B = brawlHand(), k = B.offer[B.pick] || B.offer[0]; UI.bw = null; UI.mode = 'brawl';
   newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: UI.diff, mode: 'brawl', rec: true, player: { hero: k, spell: UI.spell, skin: UI.skins[k] | 0, role: roleIx(k) } });
   enterPlay(); UI.hints.lv = 1;       // (the first line says it: the points to spend)
-  loadShow('Brawl', 'One lane · five a side · ' + DIFFS[G.diff].name + ' bots', () => { banner('Brawl', 'One lane · everyone at level 4 · minions march in 10 seconds', '#f2c14e'); hint(BRAWL_HINT, 14); snd('horn'); });
+  loadShow('Brawl', 'One lane · five a side · ' + DIFFS[G.diff].name + ' bots', () => { banner('Brawl', 'One lane · everyone at level 4 · minions march in 10 seconds', '#f2c14e'); annSay('welcome', true); hint(BRAWL_HINT, 14); snd('horn'); });
 }
 const BRAWL_HINT = 'Buy now, and spend your four skill points (the gold +): the shop is open only inside this circle. Step out and the base shuts behind you. No recall. You shop again each time you fall.';
 function brawlBind() {
@@ -669,7 +670,7 @@ function startMatch() {
   newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: UI.diff, rec: true, player: { hero: UI.hero, spell: UI.spell, skin: UI.skins[UI.hero] | 0, role: roleIx(UI.hero), pos: laneOf(UI.hero) } });       // rec: the match is recorded, to be watched again
   enterPlay(); const me = G.player;
   loadShow('5v5 · Three lanes', 'Against bots · ' + DIFFS[G.diff].name, () => {
-    banner('Welcome to Shardfall', LANES[me.pos].name + ' · minions march in 10 seconds', '#f2c14e');
+    banner('Welcome to Shardfall', LANES[me.pos].name + ' · minions march in 10 seconds', '#f2c14e'); annSay('welcome', true);
     hint(laneHint(me), 10);
     snd('horn');
   });
@@ -744,7 +745,7 @@ function endMatch() {
   if (UI.state === 'play') UI.lastRep = keepMatch(false);
   UI.ended = true; UI.endT = 2.6; V.aim = null; UI.sk = null;
   const c = G.crystals[1 - G.winner]; V.peek = { x: c.x, y: c.y };
-  snd(G.winner === myT() || !G.player ? 'win' : 'lose');
+  snd(G.winner === myT() || !G.player ? 'win' : 'lose'); if (G.player) annSay(G.winner === myT() ? 'win' : 'lose');
 }
 function showEnd() {
   const win = G.winner === myT(), me = G.player, B = UI.state === 'watch' ? UI.pb : null, done = G.over, T0 = myT();       // B: this was a recording; it may stop short of the end (the match was left)
@@ -1035,6 +1036,7 @@ const MULTI = ['', '', 'Double kill', 'Triple kill', 'Quadra kill', 'Penta kill'
 function drainEvents() {
   const me = G.player, byId = id => G.heroes.find(h => h.id === id), T0 = myT(); sayEv();
   for (const e of G.events) {
+    try { annEv(e); } catch (x) { /* the match goes on without it */ }
     if (e.t === 'kill') {
       const v = byId(e.victim), k = byId(e.killer), allyKill = v.team !== T0;
       const fe = document.createElement('div'); fe.className = 'fe';
@@ -1971,7 +1973,7 @@ function frame(now) {
 }
 function frameStep(dt) {       // one turn of the game, dt seconds long: the sim, then whatever is on screen (the live game or a recording), then the HUD
   UI.fdt = dt;       // (the length of this frame, for what moves on the screen while what it shows is held: the showcase camera)
-  try { muFrame(); sayWatch(); sfxWatch(); } catch (e) { /* the match goes on without them */ }       // the music, and what the heroes have to say
+  try { muFrame(); sayWatch(); sfxWatch(); annTick(); } catch (e) { /* the match goes on without them */ }       // the music, and what the heroes have to say
   AH.on = false;       // (only a networked match in progress has a forecast of the player's hero: see netAhead, below)
   if (UI.state === 'play') {
     const me = G.player;

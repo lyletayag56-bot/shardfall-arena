@@ -28,7 +28,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'voice-')), jobs = [];
 for (const k of WHO) {
   const H = LINES[k], own = Object.values(H.cast || {}).concat(Object.values(H.fx || {}));
   for (const kind of Object.keys(H)) { const L = H[kind]; if (!Array.isArray(L) || typeof L[0] !== 'string' || kind === 'under' || kind === 'ph') continue;
-    if (!KINDS.includes(kind) && !own.includes(kind)) console.warn(k + ': a kind the game does not know: ' + kind);
+    if (!H.any && !KINDS.includes(kind) && !own.includes(kind)) console.warn(k + ': a kind the game does not know: ' + kind);
     L.forEach((text, n) => jobs.push({ id: k + '.' + kind + n, hero: k, key: kind + n, kind, text, voice: H.voice, speed: +((H.speed || 1) * ((H.how && H.how[kind] && H.how[kind].speed) || 1)).toFixed(3), lang: H.lang, ph: H.ph })); }
   for (const kind of own) if (!Array.isArray(H[kind])) console.warn(k + ': no lines of the kind ' + kind);
   if (H.takes) for (const j of jobs) if (j.hero === k) { j.file = path.join(__dirname, '..', H.takes, j.key + '.mp3'); if (!fs.existsSync(j.file)) throw new Error('no recording: ' + j.file); }
@@ -44,7 +44,7 @@ for (const k of WHO) {
     const p = p0 * ((H.how && H.how[j.kind] && H.how[j.kind].pitch) || 1);
     const low = r => r === 1 ? `aresample=${SR}` : `aresample=${SR},asetrate=${SR}*${r},aresample=${SR},atempo=${(1 / r).toFixed(4)}`;
     const trim = 'silenceremove=start_periods=1:start_threshold=-48dB,areverse,silenceremove=start_periods=1:start_threshold=-48dB,areverse';
-    const body = `highpass=f=75,${warm ? `equalizer=f=180:t=q:w=1:g=${warm},` : ''}equalizer=f=3200:t=q:w=1.2:g=2,${air ? `highshelf=f=6500:g=${air},` : ''}acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=3,apad=pad_dur=0.25,aecho=0.85:0.5:41|67:0.2|0.12`;
+    const body = `highpass=f=75,${warm ? `equalizer=f=180:t=q:w=1:g=${warm},` : ''}equalizer=f=3200:t=q:w=1.2:g=2,${air ? `highshelf=f=6500:g=${air},` : ''}acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=3,apad=pad_dur=${H.room === 'hall' ? 0.45 : 0.25},aecho=${H.room === 'hall' ? '0.85:0.6:70|130|210:0.26|0.16|0.08' : '0.85:0.5:41|67:0.2|0.12'}`;
     const two = `${low(p * by)}${by < 1 ? ',lowpass=f=1800,volume=0.7' : ',volume=0.4'}${late ? `,adelay=${late}` : ''}`;
     const f = under.includes(j.kind) ? `${trim},asplit[a][b];[a]${low(p)}[a1];[b]${two}[b1];[a1][b1]amix=inputs=2:normalize=0:duration=longest,${body}` : `${trim},${low(p)},${body}`;
     const x = pcm(j.file || path.join(tmp, j.id + '.wav'), f); let ss = 0, pk = 1; for (const v of x) { ss += v * v; if (Math.abs(v) > pk) pk = Math.abs(v); }
