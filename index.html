@@ -14298,7 +14298,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
-  { go: 'play', ic: 'note', tag: 'New', title: 'The announcer', btn: 'Play a match', line: 'A voice over the match: first blood, streaks, turrets, the Shardlord, victory.', text: 'A match now has an announcer. She calls first blood and every kill, double kills up to a penta kill, killing sprees and shutdowns, a team wiped out, turrets falling, the Shardlord and Riverback waking and being slain, the walls weakening, and victory or defeat. She speaks from your side: what is “Enemy turret destroyed” to you is “Your turret has been destroyed” to them.' },
+  { go: 'play', ic: 'note', tag: 'New', title: 'The announcer', btn: 'Play a match', line: 'A voice over the match: first blood, streaks, turrets, the Shardlord, victory.', text: 'A match now has an announcer. She calls first blood and every kill, double kills up to a penta kill, killing sprees and shutdowns, a team wiped out, turrets falling, the Shardlord and Riverback waking and being slain, the walls weakening, and victory or defeat. She speaks from your side: what is “Enemy turret destroyed” to you is “Your turret has been destroyed” to them. Watched matches have her too: with bots she speaks from Blue’s side until you pick a hero to follow, and then from that hero’s.' },
   { hero: 'vance', tag: 'New', title: 'Vance speaks', line: 'The Cinder-Shot has a few words of his own.', text: 'Vance has found his voice: a word when he is chosen, as a match begins, now and then as he fires, when the braces go down for his Siege Barrage, over a kill, and when he falls. A hero is now heard only by the one who plays him: on your screen it is your own hero who speaks, and nobody else.' },
   { hero: 'odile', tag: 'New', title: 'Odile speaks', line: 'The Silverglass Duelist has a voice of her own. So has her reflection.', text: 'Odile has found her voice. She has something to say when she is chosen, as a match begins, at her skills and her blows, over a kill, when she falls, and to herself when the lane is quiet. When her reflection strikes with her, the two of them say it together. Like Halvar she is heard and not read: nothing is written on the screen in a match.' },
   { hero: 'halvar', tag: 'Reworked', title: 'Halvar, the Lantern-Heart', line: 'All of him made over: a wanderer with a spirit-beast shut in the lantern in his chest.', text: 'Halvar is made over from head to foot. A wanderer who fights with his hands, with a spirit-beast shut in the jade lantern in his chest. Its smoke stands up as Lantern Echoes that fight beside him, and when he opens it he wears its golden flame: his chest bare and cracked with light, his hair and his fists alight, and wings of fire behind him. His skills: Solar Gyre, Aether Palm, Incense Echoes, Spark Vault, Unchained Sovereign and Sovereign Collapse.' },
@@ -14772,7 +14772,7 @@ function endMatch() {
   if (UI.state === 'play') UI.lastRep = keepMatch(false);
   UI.ended = true; UI.endT = 2.6; V.aim = null; UI.sk = null;
   const c = G.crystals[1 - G.winner]; V.peek = { x: c.x, y: c.y };
-  snd(G.winner === myT() || !G.player ? 'win' : 'lose'); if (G.player) annSay(G.winner === myT() ? 'win' : 'lose');
+  snd(G.winner === myT() || !G.player ? 'win' : 'lose'); annSay(G.winner === annSide() ? 'win' : 'lose');
 }
 function showEnd() {
   const win = G.winner === myT(), me = G.player, B = UI.state === 'watch' ? UI.pb : null, done = G.over, T0 = myT();       // B: this was a recording; it may stop short of the end (the match was left)
@@ -15663,13 +15663,13 @@ function startWatch(md) {       // md: 'brawl' for a brawl between them, 'std' f
   loadShow('Blue against Red', (brawl ? 'Brawl · One lane · ' : '5v5 · Three lanes · ') + wdSay(d, ' · '), () => {
     banner('Blue against Red', (brawl ? 'Brawl · everyone at level 4 · ' : '') + wdSay(d, ' · ') + ' · minions march in 10 seconds', '#f2c14e');
     hint((HAS_TOUCH ? 'The director follows the action. Tap a portrait or a hero to follow them, drag to look around, tap Auto to hand the view back.' : 'The director follows the action. Click a portrait or a hero to follow them, drag to look around, press A for Auto and Space to pause.') + ' The pause menu changes either side’s skill level.', 12);
-    snd('horn');
+    snd('horn'); annSay('welcome', true);
   });
 }
 function watchOff() { $('app').classList.remove('watch', 'pb', 'seek'); for (const id of ['btnAuto', 'btnSpeed', 'wCalls', 'wInfo', 'pbBar', 'pbWait']) $(id).hidden = true; $('status').classList.remove('e'); $('status').hidden = false; V.focus = null; UI.pb = null; }
 function watchButtons() { const w = UI.w; $('btnAuto').setAttribute('aria-pressed', String(w.mode === 'auto')); const b = $('btnSpeed'); b.textContent = w.speed + '×'; b.classList.toggle('fast', w.speed > 1); b.setAttribute('aria-label', 'Match speed: ' + w.speed + ' times'); }
 function watchFocus(h, byHand) {       // follow this hero; byHand: the viewer chose, so the director lets go
-  const w = UI.w; if (!h) return; if (byHand) { w.mode = 'hero'; watchButtons(); }
+  const w = UI.w; if (!h) return; if (byHand) { w.mode = 'hero'; w.side = h.team; watchButtons(); }       // (and the announcer speaks from his side from here on)
   if (w.focus !== h) { w.focus = h; w.heldT = 0; V.focus = h; }
   if (hyp(h.x - V.cam.x, h.y - V.cam.y) > 2000) { V.cam.x = h.x; V.cam.y = h.y; }       // far away: a cut, not a flight across the map
 }
@@ -15767,6 +15767,7 @@ const TEAM_SAY = ['Blue', 'Red'], TEAM_HEX = ['#46b4ff', '#ff5d5d'];
 function drainWatch() {
   const byId = id => G.heroes.find(h => h.id === id), ln = l => (l === 'mid' ? 'Mid' : l === 'top' ? 'Top' : 'Bottom') + ' lane';
   for (const e of G.events) {
+    try { annEv(e); } catch (x) { /* the match goes on without it */ }
     if (e.t === 'kill') {
       const v = byId(e.victim), k = byId(e.killer), col = TEAM_HEX[1 - v.team];
       feedLine((k ? `<span class="${k.team === BLUE ? 'a' : 'e'}" style="display:flex;align-items:center;gap:5px"><img src="${portrait(k.key, k.skin)}" alt="">${k.name}</span>` : `<span style="color:var(--mute)">${esc(e.by === 'turret' ? 'Turret' : e.by === 'minion' ? 'Minions' : e.by === 'monster' ? 'Creeps' : 'Crystal')}</span>`) + icon('sword') + `<span class="${v.team === BLUE ? 'a' : 'e'}" style="display:flex;align-items:center;gap:5px">${v.name}<img src="${portrait(v.key, v.skin)}" alt=""></span>`);
@@ -15879,7 +15880,7 @@ function startPlayback(e) {
   const tr = $('pbTrack'); tr.setAttribute('aria-valuemax', Math.round(e.rec.t)); tr.setAttribute('aria-valuenow', 0);
   banner('Replay', `${me.name} · ${e.win == null ? 'left at ' + fmtTime(e.t) : e.win ? 'victory' : 'defeat'} in ${fmtTime(e.t)}`, '#f2c14e');
   hint((HAS_TOUCH ? 'Your match again, from anywhere. The view starts on you: tap another hero to follow them, or Auto for the director. ' : 'Your match again, from anywhere. The view starts on you: click another hero to follow them, or press A for the director. ') + 'Drag the bar to jump, or use −15 and +15. A long jump takes a few seconds.', 12);
-  snd('horn');
+  snd('horn'); annSay('welcome', true);
 }
 function pbMarks() {       // kills (the player's own stand taller), turrets, the great beasts
   const B = UI.pb, T = B.rec.t || 1, me = G.player.id;
@@ -16513,32 +16514,39 @@ function sfxHush(s) {       // is this made sound one that a hero's recordings s
    ("Enemy turret destroyed" on one screen is "Your turret has been destroyed" on the other). The sim knows nothing of it:
    it is told of the same events the banners are drawn from (annEv, from drainEvents), and of a match beginning and ending.
 
+   A match that is watched has it too. A recording of the player's own match is told as it was told to him. Bots have no
+   side of the screen's own, so there it takes one (annSide): Blue's, until the viewer picks a hero to follow, and from then
+   on that hero's. Of the bots' kills it says what their banners say (first blood, a double kill, a streak), not every one.
+   It says nothing while a recording is being wound to another moment, or at four times the speed and over.
+
    One line at a time, in the order they came (ANN.q); a line that has waited too long is let go, so that a fight with much
    in it is not still being told when it is over. While it speaks, what the heroes say is turned down under it.
    ============================================================ */
 const ANN = { q: [], until: 0, out: null, ctx: null }, ANN_VOL = 0.95, ANN_DUCK = 0.35, ANN_WAIT = 5000, ANN_GAP = 220;       // how loud it is · how much of a hero's voice is left under it · ms a line may wait its turn · ms of quiet between two lines
 const annHas = () => !!(SAY_AT.announcer && SAY_LINES.announcer);
+const annLive = () => UI.state === 'play' || (UI.state === 'watch' && !!UI.w && UI.w.speed < 4 && !(UI.pb && UI.pb.seek));       // a match on the screen that can be told as it goes
+const annSide = () => (G.player ? G.player.team : UI.state === 'watch' && UI.w && UI.w.side != null ? UI.w.side : BLUE);       // the side it speaks from
 function annSay(kind, first) {       // a line to be said, in its turn (first: a match is beginning, and whatever was still to be said of the last one is not)
-  if (!annHas() || UI.state !== 'play' || !SAY_LINES.announcer[kind]) return; if (first) ANN.q.length = 0;
+  if (!annHas() || !annLive() || !SAY_LINES.announcer[kind]) return; if (first) ANN.q.length = 0;
   if (!SAY.vox.announcer) voxLoad('announcer');
   ANN.q.push({ kind, t: performance.now() }); if (ANN.q.length > 3) ANN.q.shift();
 }
 function annTick() {       // each frame: the next line, once the last is out
-  if (!ANN.q.length) return; const now = performance.now(); if (now < ANN.until) return;
+  if (!ANN.q.length) return; if (!annLive()) { ANN.q.length = 0; return; } const now = performance.now(); if (now < ANN.until) return;
   while (ANN.q.length && now - ANN.q[0].t > ANN_WAIT) ANN.q.shift(); if (!ANN.q.length) return;
   const X = SAY.vox.announcer, c = AU.ctx; if (!X || !X.buf) { if (!X) voxLoad('announcer'); return; }       // (its voice is still on the way: the line waits a little for it)
-  const it = ANN.q.shift(), at = SAY_AT.announcer.at[it.kind + '0']; if (!at || !c || c.state !== 'running' || UI.mute || UI.state !== 'play') return;
+  const it = ANN.q.shift(), at = SAY_AT.announcer.at[it.kind + '0']; if (!at || !c || c.state !== 'running' || UI.mute) return;
   if (!ANN.out || ANN.ctx !== c) { ANN.ctx = c; ANN.out = c.createGain(); ANN.out.gain.value = ANN_VOL; ANN.out.connect(c.destination); }
   const s = c.createBufferSource(), t = c.currentTime; s.buffer = X.buf; s.connect(ANN.out); s.start(t, Math.max(0, at[0] - 0.06), at[1] + 0.2); ANN.until = now + at[1] * 1000 + ANN_GAP;
   if (SAY.out && SAY.ctx === c) { const g = SAY.out.gain; g.cancelScheduledValues(t); g.setTargetAtTime(SAY_VOL * ANN_DUCK, t, 0.04); g.setTargetAtTime(SAY_VOL, t + at[1], 0.15); }       // the heroes, under it
 }
 function annEv(e) {       // an event of the match, as the banners read it: what there is to say of it on this screen
-  const me = G.player, T0 = myT(); if (!annHas() || !me) return;
+  const me = G.player, T0 = annSide(); if (!annHas()) return;
   if (e.t === 'kill') {
     const v = heroById(e.victim), k = e.killer != null ? heroById(e.killer) : null; if (!v) return;
-    if (e.first) annSay('first'); else if (e.multi >= 2) annSay('multi' + Math.min(e.multi, 5)); else if (v === me) annSay('slain_you'); else if (k === me) annSay('slain_enemy');
+    if (e.first) annSay('first'); else if (e.multi >= 2) annSay('multi' + Math.min(e.multi, 5)); else if (me && v === me) annSay('slain_you'); else if (me && k === me) annSay('slain_enemy');
     else if (e.shutdown) annSay('shutdown'); else if (e.streak === 3 || e.streak === 5 || e.streak >= 7) annSay(e.streak >= 7 ? 'spree7' : e.streak === 5 ? 'spree5' : 'spree3');
-    else if (k) annSay(v.team !== T0 ? 'slain_enemy' : 'slain_ally');
+    else if (k && me) annSay(v.team !== T0 ? 'slain_enemy' : 'slain_ally');
   } else if (e.t === 'turret') annSay(e.team === T0 ? 'turret_lost' : 'turret_win');
   else if (e.t === 'rush') annSay('rush'); else if (e.t === 'night') annSay('night');
   else if (e.t === 'spawn') annSay(e.which === 'lord' ? 'lord_spawn' : 'river_spawn');
