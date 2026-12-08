@@ -23,6 +23,3 @@ Nothing to install and no account needed. Press **Friends** to host a table; the
 
 Playing together needs no server of the game's own: pages find each other through public MQTT relays and, where two devices
 can reach each other, talk directly over WebRTC.
-
-`songbook/` is a separate app that shares this site: Chordfolio, chord charts and set lists for musicians
-(https://lyletayag56-bot.github.io/shardfall-arena/songbook/). Its own README says how it is built.
