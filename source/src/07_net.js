@@ -350,7 +350,7 @@ function netGo(go) {
   netMatchLeave(); NET.seats = peers; NET.M = ncNew(n, humans.length, me, performance.now(), go.ts === 1 ? 1 : 2); netMatchRoom(n);       // (ts 1: a match of quick turns, the host having found everyone joined by direct lines)
   if (NET.web) { const M = NET.M; let ms = 0, all = peers.length > 1; for (const q of peers) if (q !== NET.me) { const v = linkInfo(q); if (!v.direct) all = false; if (v.ms > ms) ms = v.ms; } if (all && ms > 0) M.D = Math.min(NC_D0 * M.k, Math.max(NC_DMIN, Math.ceil((ms / 2 + 25) / M.turn) + 1)); }       // (with a direct line to everyone, how short the road is, is known already: no need to begin a turn further ahead than it takes)
   NET.abs = humans.map(() => 0); NET.prev = new Map(); NET.ready = false; NET.quitN = 0; NET.note = ''; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; NET.via = null; NP.fill(null); NET.waitShown = false; NET.offT = 0; NET.say = { duel, brawl, df, n: humans.length, foes, qm: go.qm === 1 };
-  UI.mode = 'net'; $('mp').hidden = true; enterPlay();
+  UI.mode = 'net'; $('mp').hidden = true; enterPlay(); annSay('welcome', true);
   const head = duel ? '1v1 · Mid lane' : brawl ? 'Brawl' : go.qm === 1 ? 'Quick match' : foes ? 'Friends against friends' : 'Playing together', many = `${humans.length} ${humans.length === 1 ? 'player' : 'players'} · bots fill the other places`;
   loadShow(head, duel ? (foes ? 'Against ' + humans[1 - me].name : 'Against a bot') : brawl ? 'One lane · ' + many : go.qm === 1 || !foes ? '5v5 · ' + many : many, () => {
   banner(head, duel ? (foes ? 'Against ' + humans[1 - me].name : 'Break their turrets, then the crystal') : `${LANES[G.player.pos].name} · ${many}`, '#f2c14e');
