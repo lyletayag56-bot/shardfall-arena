@@ -811,13 +811,13 @@ function foldBlow(h, t, lv) {
    hides him (HIDE). SG_*: Siege Barrage: how long he stays anchored at the most (T), how long the braces take to go in (SET), the
    share of every blow that does not reach him (DR), the reach each level adds (RANGE), the attack speed (AS), how long a shell is in
    the air (DELAY), how wide it bursts (R), its crater: how wide, how long it burns and how often; and how far he can be moved
-   before the braces give (SLIP). */
+   before the braces give (SLIP). The burst and the crater are the wider as of KIT_V 43 (_WAS: as they were before it). */
 const PR_MAX = 100, PR_HIT = 8, PR_CRIT = 12, PR_CAST = 15, PR_SHELL = 20, PR_IDLE = 5, PR_DECAY = 15, PR_MS = 0.15,
   OVP_LEN = 720, OVP_W = 100, OVP_BURN = 0.02, OVP_BURN_T = 3, OVP_BURN_GAP = 0.5, OVP_BURN_CAP = 150,
   SB_RANGE = 860, SB_FAR = 1100, SB_W = 90, SB_SPEED = 2600, SB_LESS = 0.1, SB_MIN = 0.5, SB_PEN = 0.25, SB_PATH_T = 2.5, SB_PATH_W = 120, SB_PATH_TICK = 0.5, SB_SEE = 2,
   CZ_RANGE = 700, CZ_FLY = 0.45, CZ_R = 250, CZ_T = 4, CZ_TICK = 0.5, CZ_ROOT = 0.8,
   RV_T = 5, RV_ARM = 0.25, RV_R = 400, RV_A = 0.55, RV_PUSH = 110, RV_SLOW = 0.4, RV_SLOW_T = 1.5, RV_HOP = 300, RV_HOP2 = 430, RV_HIDE = 1,
-  SG_T = 6, SG_SET = 0.45, SG_DR = 0.35, SG_RANGE = [110, 180, 250], SG_AS = 25, SG_DELAY = 0.6, SG_R = 150, SG_PIT_R = 110, SG_PIT_T = 2, SG_PIT_TICK = 0.5, SG_SLIP = 40;
+  SG_T = 6, SG_SET = 0.45, SG_DR = 0.35, SG_RANGE = [110, 180, 250], SG_AS = 25, SG_DELAY = 0.6, SG_R = 220, SG_PIT_R = 160, SG_R_WAS = 150, SG_PIT_R_WAS = 110, SG_PIT_T = 2, SG_PIT_TICK = 0.5, SG_SLIP = 40;
 const ovpDmg = h => 50 + 12 * h.level + 0.25 * h.ad,
   sbDmg = (h, lv) => L(lv, 190, 44) + 0.85 * h.ad, sbBurn = (h, lv) => L(lv, 16, 5) + 0.06 * h.ad,
   czDmg = (h, lv) => (L(lv, 200, 48) + 1.0 * h.ap) / Math.round(CZ_T / CZ_TICK), czSlow = lv => 0.25 + 0.04 * (lv - 1), czBoom = (h, lv) => L(lv, 130, 36) + 0.5 * h.ad,
@@ -918,7 +918,10 @@ function recoilVent(h, lv, ang) {
    As of KIT_V 38 the stick no longer lifts the braces: it points the guns (siegePoint, from the sim's playerControl). While it is
    held he shells whoever of theirs in his reach stands nearest the way it points, within SG_AIM of it to either side (a hero
    before a minion or a wall that is SG_AIM_HERO nearer the line), and nobody if nobody is that way: he turns to where it points
-   and waits. Let go, he keeps to whoever he was shelling. Standing down is the second cast, Recoil Vent, or the time running out. */
+   and waits. Let go, he keeps to whoever he was shelling. Standing down is the second cast, Recoil Vent, or the time running out.
+   As of KIT_V 43, with nobody that way he does not wait: he shells the ground as far that way as he reaches (siegeGround: S.gx,
+   S.gy, the sim's tickHero), and so he does too when told to attack with nobody in his reach (straight ahead). Whoever of theirs
+   comes into his reach once the stick is let go is shelled before the ground. */
 const SG_AIM = 0.6, SG_AIM_COS = Math.cos(0.6), SG_AIM_HERO = 60;
 function siegePoint(h, mx, my) {
   let best = null, bs = 1e9;
@@ -929,9 +932,14 @@ function siegePoint(h, mx, my) {
     if (sc < bs) { bs = sc; best = u; }
   }
   h.atkTarget = best; h.chase = false; if (!best && h.windT <= 0) h.face = fatan2(my, mx);
+  if (G.kit >= 43) siegeGround(h, best ? null : fatan2(my, mx));
+}
+function siegeGround(h, ang) {       // where his guns are laid with nobody to shell (ang: the way; null: none)
+  const S = h.siege; if (!S) return; if (ang == null) { S.gx = S.gy = null; return; }
+  const r = h.range - 20; S.gx = clamp(h.x + fcos(ang) * r, 60, W - 60); S.gy = clamp(h.y + fsin(ang) * r, 60, W - 60);
 }
 function siegeOn(h, lv) {
-  h.siege = { until: G.t + SG_T, set: G.t + SG_SET, lv, x: h.x, y: h.y, free: false };
+  h.siege = { until: G.t + SG_T, set: G.t + SG_SET, lv, x: h.x, y: h.y, free: false, gx: null, gy: null };
   addBuff(h, { k: 'siege', t: SG_T + 0.3, range: sgRange(lv), as: SG_AS });
   h.castLock = SG_SET; h.atkTarget = null; h.windT = 0;
   h.re[2] = { until: G.t + SG_T, ready: G.t + SG_SET + 0.25 };
@@ -952,11 +960,12 @@ function siegeShell(h, t) {
   if (h.camo) camoOff(h); prAdd(h, PR_SHELL);
   G.cx = { h, n: def.name, ic: def.ic, c: def.c };
   skfx(h, 'vance2s', h.x, h.y, { x1: x, y1: y, t: SG_DELAY, id: h.id }); sfx('mortar', h.x, h.y);
-  delayAoE(h, x, y, { delay: SG_DELAY, r: SG_R, c: '#ff8a2a', ci: 2, n: 'vance2', look: 'shell',
+  const k43 = G.kit >= 43;
+  delayAoE(h, x, y, { delay: SG_DELAY, r: k43 ? SG_R : SG_R_WAS, c: '#ff8a2a', ci: 2, n: 'vance2', look: 'shell',
     hit(e) { dmg(h, e, sgDmg(h, lv), 'phys', { skill: true }); },
     done() {
       if (wall && !t.dead) dmg(h, t, sgDmg(h, lv), 'phys', { basic: true });
-      const z = zone(h, x, y, { dur: SG_PIT_T, r: SG_PIT_R, tick: SG_PIT_TICK, look: 'crater', c: '#ff8a2a', ci: 2, hit(e) { dmg(h, e, sgBurn(h, lv), 'magic', { skill: true }); } }); z.acc = 0;
+      const z = zone(h, x, y, { dur: SG_PIT_T, r: k43 ? SG_PIT_R : SG_PIT_R_WAS, tick: SG_PIT_TICK, look: 'crater', c: '#ff8a2a', ci: 2, hit(e) { dmg(h, e, sgBurn(h, lv), 'magic', { skill: true }); } }); z.acc = 0;
     } });
   G.cx = pc;
 }
@@ -1875,7 +1884,7 @@ const HEROES = {
           fn(h, lv, tx, ty, ang) { recoilVent(h, lv, ang); } } },
       { name: 'Siege Barrage', ic: 'siegebarrage', c: '#ff8a2a', max: 3, cd: [100, 70], cost: [100, 100], range: 0, cast: 'self', ult: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'siege', ult: true },
-        desc: lv => `Drive the braces in and stand anchored for up to ${SG_T}s: ${sgRange(lv)} more reach, ${SG_AS}% attack speed and ${Math.round(SG_DR * 100)}% less damage taken, but he cannot walk. His basic attacks are shells that come down after ${SG_DELAY}s where the target stood: ${L(lv, 110, 60)} (+100% Attack) damage to every enemy within ${SG_R}, a crater that burns for ${SG_PIT_T}s, and ${PR_SHELL} Pressure. A turret or a crystal he shells takes the whole of it. The stick points his guns: while it is held he shells the enemy nearest the way it points. Recoil Vent or a second cast ends it.`,
+        desc: lv => `Drive the braces in and stand anchored for up to ${SG_T}s: ${sgRange(lv)} more reach, ${SG_AS}% attack speed and ${Math.round(SG_DR * 100)}% less damage taken, but he cannot walk. His basic attacks are shells that come down after ${SG_DELAY}s where the target stood: ${L(lv, 110, 60)} (+100% Attack) damage to every enemy within ${SG_R}, a crater ${SG_PIT_R} wide that burns for ${SG_PIT_T}s, and ${PR_SHELL} Pressure. A turret or a crystal he shells takes the whole of it. The stick points his guns: while it is held he shells the enemy nearest the way it points, or with nobody that way the ground as far as he reaches. Recoil Vent or a second cast ends it.`,
         fn(h, lv) { siegeOn(h, lv); },
         two: { name: 'Stand Down', ic: 'standdown', quiet: true, ind: { t: 'self', r: 0 }, ai: { t: 'stand' },
           desc: () => `Lift the braces and walk again.`,

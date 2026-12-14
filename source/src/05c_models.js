@@ -1448,6 +1448,43 @@ const GLAIVE_X = 1.448, GLAIVE_Z = -0.929, GLAIVE_UP_X = 1.413, GLAIVE_UP_Z = 0.
    that shoulder is brought in and forward to reach */
 const VN = { hy: -0.25, hyA: -0.5, hyS: -0.42, tw: 0.2, twR: 0.4, psi: 0.5, wy: 0.2, aim: 0.84, aimS: 1.0, grip: [0.092, -0.06, 0.43], valve: [0, 0.215, 0.26], sh: [0.01, 0.05] };
 const _vnM = new THREE.Matrix4(), _vnV = new THREE.Vector3();
+/* Sorrel holds her long gun in both hands. Her arms are posed as ever, and the gun points where that pose has it; but she stands
+   to it with her left shoulder leading (SR_TW: her chest turned so, which the gun is turned back from, so that it still points the
+   way she faces), and the gun is moved (no further than it has to be) until her left hand can reach under its fore-end as well as
+   her right its grip, with the stock and her right hand kept out of her body; then her right arm is put where the grip now is (the
+   hand turned so the gun points as it should) and her left on the fore-end. Not while her left hand has work of its own (a grenade
+   lobbed: clip 1; the cape drawn across her face: clip 0; her cap pushed up, standing idle: I), nor when she is thrown, held,
+   dashing, called home or has fallen. SR_GRIP: where on the gun her left hand goes, in the gun's own frame; SR_REACH: how far from
+   each shoulder a hand is let go (short of a straight arm); SR_STOCK: points along the stock back from her right hand, kept SR_BODY
+   from her spine unless they are above her shoulders (SR_OVER). v.srK: her arms as the pose had them, put back before the next
+   pose (as Vance's left is); v.srH: how her right hand sits on her wrist. */
+const SR_TW = 0.55, SR_GRIP = [0, -0.045, 0.3], SR_REACH = 0.47, SR_STOCK = [[0, -0.035, -0.42], [0, -0.035, -0.28], [0, -0.035, -0.14], [0, -0.02, 0]], SR_BODY = 0.2, SR_OVER = 0.6;
+const _srM = new THREE.Matrix4(), _srA = new THREE.Vector3(), _srB = new THREE.Vector3(), _srH = new THREE.Vector3(), _srT = new THREE.Vector3(), _srD = new THREE.Vector3(), _srQ = new THREE.Quaternion(), _srQ2 = new THREE.Quaternion(), _srR = new THREE.Quaternion(), _srY = new THREE.Vector3(0, 1, 0);
+function srGrip(v, B, s, C, cu, I, dt) {
+  const free = !!s.stun || s.air > 0 || s.dead > 0 || s.recall > 0 || s.dash || s.leap || (!!C && (v.clipX === 0 || v.clipX === 1) && cu < 0.85);
+  const gw = free ? 0 : 1 - I, g0 = v.srG == null ? 1 : v.srG, g = v.srG = Math.abs(gw - g0) < 0.004 ? gw : g0 + (gw - g0) * Math.min(1, dt * (gw > g0 ? 9 : 18));
+  const K = v.srK || (v.srK = [0, 0, 0, 0, 0, 0]); K[0] = B.armL.rotation.x; K[1] = B.armL.rotation.z; K[2] = B.foreL.rotation.x; K[3] = B.armR.rotation.x; K[4] = B.armR.rotation.z; K[5] = B.foreR.rotation.x;
+  if (!v.srH) v.srH = B.handR.quaternion.clone();
+  B.handR.quaternion.copy(v.srH);
+  if (g <= 0) return;
+  _srR.setFromAxisAngle(_srY, SR_TW * g);       // (her chest is turned by -SR_TW * g: animHero)
+  B.armR.updateMatrix(); B.foreR.updateMatrix(); B.handR.updateMatrix(); B.wpnR.updateMatrix();
+  _srM.copy(B.armR.matrix).multiply(B.foreR.matrix).multiply(B.handR.matrix); _srH.setFromMatrixPosition(_srM).applyQuaternion(_srR);       // her right hand, as the pose has it,
+  _srQ.copy(B.armR.quaternion).multiply(B.foreR.quaternion).multiply(B.handR.quaternion).premultiply(_srR);       // and which way it holds the gun
+  _srM.multiply(B.wpnR.matrix); _srA.set(SR_GRIP[0], SR_GRIP[1], SR_GRIP[2]).applyMatrix4(_srM).applyQuaternion(_srR);       // the fore-end
+  const L = B.armL.position, R = B.armR.position, P = v.srP || (v.srP = SR_STOCK.map(() => new THREE.Vector3())); _srT.set(0, 0, 0);
+  for (let j = 0; j < P.length; j++) P[j].set(SR_STOCK[j][0], SR_STOCK[j][1], SR_STOCK[j][2]).applyMatrix4(_srM).applyQuaternion(_srR);
+  for (let i = 0; i < 10; i++) {       // the least move of the gun that puts the fore-end in reach of her left shoulder and the grip of her right, with the stock out of her
+    _srD.set(_srA.x + _srT.x - L.x, _srA.y + _srT.y - L.y, _srA.z + _srT.z - L.z); let d = _srD.length(); if (d > SR_REACH) _srT.addScaledVector(_srD, -(1 - SR_REACH / d));
+    _srD.set(_srH.x + _srT.x - R.x, _srH.y + _srT.y - R.y, _srH.z + _srT.z - R.z); d = _srD.length(); if (d > SR_REACH) _srT.addScaledVector(_srD, -(1 - SR_REACH / d));
+    for (const q of P) { const x = q.x + _srT.x, z = q.z + _srT.z, r = Math.hypot(x, z); if (q.y + _srT.y < SR_OVER && r < SR_BODY) { if (r < 1e-4) _srT.x -= SR_BODY; else { _srT.x += x * (SR_BODY / r - 1); _srT.z += z * (SR_BODY / r - 1); } } }
+  }
+  armReach(B.armR, B.foreR, _srH.x + _srT.x, _srH.y + _srT.y, _srH.z + _srT.z, -0.6, -0.75, -0.2, 0.27, g);
+  _srQ2.copy(B.armR.quaternion).multiply(B.foreR.quaternion).invert().multiply(_srQ); B.handR.quaternion.slerp(_srQ2, g);       // (the gun points as it should)
+  B.armR.updateMatrix(); B.foreR.updateMatrix(); B.handR.updateMatrix();
+  _srM.copy(B.armR.matrix).multiply(B.foreR.matrix).multiply(B.handR.matrix).multiply(B.wpnR.matrix); _srB.set(SR_GRIP[0], SR_GRIP[1], SR_GRIP[2]).applyMatrix4(_srM);
+  armReach(B.armL, B.foreL, _srB.x, _srB.y, _srB.z, 0.6, -0.75, -0.2, 0.28, g);
+}
 function tri(u, a, b, c) {       // stance -> wind-up -> strike (lands at 0.6) -> recover
   if (u < 0.42) return lerp(a, b, smooth(u / 0.42));
   if (u < 0.6) return lerp(b, c, smooth((u - 0.42) / 0.18));
@@ -1936,6 +1973,7 @@ function animHero(v, s, t, dt) {
   if (v.style === 'long') { const q = 1 - rk; p.lLx -= 0.24 * q; p.sLx += 0.12 * q; p.lRx += 0.2 * q; p.sRx += 0.16 * q; p.hipY -= 0.03 * q; p.spRy += 0.14 * q; }       // Odile stands to her guard: one foot before the other, her knees a little bent, her left shoulder leading
   let hipRy = 0;       // (his hips turned from the way he faces: Vance's alone)
   if (v.style === 'cannon') { const q = 1 - rk; hipRy = VN.hy * q; p.spRy -= lerp(VN.twR, VN.tw, q); p.lLx -= 0.14 * q; p.sLx += 0.1 * q; p.lRx += 0.16 * q; p.sRx += 0.12 * q; p.hipY -= 0.012 * q; }       // Vance carries the cannon across him, his left shoulder leading; standing, a foot before the other under its weight
+  if (v.style === 'rifle') p.spRy -= SR_TW * (v.srG == null ? 1 : v.srG);       // Sorrel stands to her gun, her left shoulder leading (srGrip)
   let headRz = 0, bodyRx = 0, bodyY = 0, spin = 0, orb = 0, atkSpin = -1, flare = 0, gx = 0, gz = GLAIVE_Z;       // flare: a gust in the clothes from what the body is doing, on top of the wind of moving
   const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' || v.style === 'cannon' ? 0.12 : v.style === 'weave' ? 0.3 : v.style === 'chrono' ? 0.2 : 1;
   p.aLx += sw * 0.55 * rk * light; p.aRx += -sw * 0.45 * rk * (v.style === 'bow' ? 1 : v.style === 'glaive' || v.style === 'cannon' ? 0.12 : 0.4);
@@ -2113,6 +2151,7 @@ function animHero(v, s, t, dt) {
   const k = Math.min(1, dt * (A >= 0 || C || s.dash || s.leap ? 38 : 16)), set = (o, ax, val) => { o.rotation[ax] += (val - o.rotation[ax]) * k; };
   if (v.lg) { const F = v.lg.fk; B.armL.rotation.set(F[0], 0, F[1]); B.foreL.rotation.set(F[2], 0, 0); B.armR.rotation.set(F[3], 0, F[4]); B.foreR.rotation.set(F[5], 0, 0); }       // (Odile: her arms as they would be without her sword to lead them, before it does)
   else if (v.vk) { const F = v.vk; B.armL.rotation.set(F[0], 0, F[1]); B.foreL.rotation.set(F[2], 0, 0); }       // (and Vance's left, before it is put on his cannon)
+  else if (v.srK) { const F = v.srK; B.armL.rotation.set(F[0], 0, F[1]); B.foreL.rotation.set(F[2], 0, 0); B.armR.rotation.set(F[3], 0, F[4]); B.foreR.rotation.set(F[5], 0, 0); }       // (and Sorrel's, before they are put on her gun: srGrip)
   set(B.armL, 'x', p.aLx); set(B.foreL, 'x', p.fLx); set(B.armL, 'z', p.aLz); set(B.armR, 'x', p.aRx); set(B.foreR, 'x', p.fRx); set(B.armR, 'z', p.aRz);
   set(B.legL, 'x', p.lLx); set(B.legR, 'x', p.lRx); set(B.shinL, 'x', p.sLx); set(B.shinR, 'x', p.sRx);
   B.hips.position.y += (p.hipY - B.hips.position.y) * k; set(B.hips, 'x', p.hipRx); set(B.spine, 'y', p.spRy);
@@ -2229,6 +2268,7 @@ function animHero(v, s, t, dt) {
     B.ctL.rotation.x += (-0.02 - Math.max(0, -p.lLx) * 0.92 + sway - B.ctL.rotation.x) * ck; B.ctR.rotation.x += (-0.02 - Math.max(0, -p.lRx) * 0.92 - sway - B.ctR.rotation.x) * ck;
     const pr = v.vnP || 0, sh = pr * pr * 0.014; B.boil.rotation.x = Math.sin(t * 33 + v.seed) * sh; B.boil.position.y = v.vnY + Math.sin(t * 41 + v.seed) * sh * 0.3;
   }
+  if (v.style === 'rifle') srGrip(v, B, s, C, cu, I, dt);
   if (B.lant) {       // Halvar. The flame in his lantern beats: slowly at rest, hard when he strikes or casts, and it burns up while he breathes with it (v.lnI) or waits for the way home. Each skirt of his tunic is lifted by whichever knee comes up under it. And while the Sovereign is out (v.form) its flames stand up out of him and waver, and his fists turn in theirs
     const busy = C || A >= 0 ? 1 : 0, bq = v.lnB = (v.lnB || 0) + (busy - (v.lnB || 0)) * Math.min(1, dt * 7), li = s.recall > 0 ? 0.6 + 0.4 * s.recall : I > 0 ? (v.lnI || 0) : 0, beat = 0.5 + 0.5 * Math.sin(t * (2.6 + bq * 9) + v.seed);
     B.lcore.scale.setScalar(s.dead > 0 ? 0.5 : 0.92 + 0.14 * beat + 0.3 * bq + 0.4 * li + (v.form ? 0.4 : 0));
