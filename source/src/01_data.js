@@ -363,7 +363,7 @@ function tpTick(h, dt) {       // true while he stands there on his way
   if (a.dead || h.mvx || h.mvy || (h.atkTarget && h.chase)) { tpStop(h, true); return false; }
   T.t -= dt; if (T.t > 0) return true;
   const sp = MAP.spawn[h.team], d = hyp(sp.x - a.x, sp.y - a.y) || 1, off = a.r + h.r + 30, p = nearestWalkable(a.x + (sp.x - a.x) / d * off, a.y + (sp.y - a.y) / d * off), x0 = h.x, y0 = h.y;
-  tpStop(h, false); h.x = p.x; h.y = p.y; h.face = fatan2(a.y - sp.y, a.x - sp.x); if (h.ai) h.ai.path = null;
+  tpStop(h, false); h.x = p.x; h.y = p.y; h.face = fatan2(a.y - sp.y, a.x - sp.x); if (h.ai) h.ai.path = null; if (h.siege) siegeMoved(h);
   for (let i = 1; i <= 3; i++) addBuff(h, { k: 'tp' + i, t: i, msMul: 1.2 });       // (three that end one after another: 60% more speed, fading over three seconds)
   fx('tpin', h.x, h.y, { id: h.id, x0, y0 }); sfx('skill', h.x, h.y); return false;
 }
@@ -894,12 +894,12 @@ function cinderBoom(h, a) {
 }
 /* Recoil Vent: the blast in front of him throws them back a little and slows them, and throws him back the other way (not while
    he is held fast). On a full gauge it throws him further and the smoke of it hides him (smokeOn: the cloak Sorrel's cape is, for
-   RV_HIDE seconds; a shot, a cast or a blow that lands shows him again). The gauge is not spent on it. Anchored, it pulls his
-   braces up. */
+   RV_HIDE seconds; a shot, a cast or a blow that lands shows him again). The gauge is not spent on it. Anchored, it pulled his
+   braces up before KIT_V 44; since, he takes them with him (siegeMoved). */
 function smokeOn(h) { addBuff(h, { k: 'camo', t: RV_HIDE }); h.camo = true; h.revealT = 0; h.vis[1 - h.team] = false; fx('camo', h.x, h.y, { id: h.id, on: 1 }); }
 function recoilVent(h, lv, ang) {
   const over = prFull(h), c = fcos(ang), s = fsin(ang), hop = over ? RV_HOP2 : RV_HOP;
-  if (h.siege) siegeEnd(h);
+  if (h.siege && G.kit < 44) siegeEnd(h);
   skfx(h, 'vance1v', h.x, h.y, { ang, r: RV_R, hop, over: over ? 1 : 0, id: h.id });
   for (const e of enemiesInCone(h.team, h.x, h.y, RV_R, ang, RV_A)) {
     dmg(h, e, rvDmg(h, lv), 'phys', { skill: true }); if (e.dead) continue;
@@ -921,7 +921,11 @@ function recoilVent(h, lv, ang) {
    and waits. Let go, he keeps to whoever he was shelling. Standing down is the second cast, Recoil Vent, or the time running out.
    As of KIT_V 43, with nobody that way he does not wait: he shells the ground as far that way as he reaches (siegeGround: S.gx,
    S.gy, the sim's tickHero), and so he does too when told to attack with nobody in his reach (straight ahead). Whoever of theirs
-   comes into his reach once the stick is let go is shelled before the ground. */
+   comes into his reach once the stick is let go is shelled before the ground.
+   As of KIT_V 44 the braces go with him wherever he takes himself (a Flicker, his Recoil Vent, a Teleport: siegeMoved, from the
+   sim's blink, its leaps and tpTick): they go in again where he is, and his guns are laid as they were. What ends it instead is
+   being held by an enemy: stunned, thrown into the air, pushed or pulled, or called out (Vance's tick: what breaks a Teleport on
+   its way breaks this too). Being moved some other way, more than SG_SLIP, still lifts them. */
 const SG_AIM = 0.6, SG_AIM_COS = Math.cos(0.6), SG_AIM_HERO = 60;
 function siegePoint(h, mx, my) {
   let best = null, bs = 1e9;
@@ -937,6 +941,10 @@ function siegePoint(h, mx, my) {
 function siegeGround(h, ang) {       // where his guns are laid with nobody to shell (ang: the way; null: none)
   const S = h.siege; if (!S) return; if (ang == null) { S.gx = S.gy = null; return; }
   const r = h.range - 20; S.gx = clamp(h.x + fcos(ang) * r, 60, W - 60); S.gy = clamp(h.y + fsin(ang) * r, 60, W - 60);
+}
+function siegeMoved(h) {       // he has moved himself, at anchor (KIT_V 44): the braces go in again where he is, the ground he was shelling moved with him
+  const S = h.siege; if (!S || G.kit < 44) return; const dx = h.x - S.x, dy = h.y - S.y; S.x = h.x; S.y = h.y;
+  if (S.gx != null) { S.gx = clamp(S.gx + dx, 60, W - 60); S.gy = clamp(S.gy + dy, 60, W - 60); }
 }
 function siegeOn(h, lv) {
   h.siege = { until: G.t + SG_T, set: G.t + SG_SET, lv, x: h.x, y: h.y, free: false, gx: null, gy: null };
@@ -1884,7 +1892,7 @@ const HEROES = {
           fn(h, lv, tx, ty, ang) { recoilVent(h, lv, ang); } } },
       { name: 'Siege Barrage', ic: 'siegebarrage', c: '#ff8a2a', max: 3, cd: [100, 70], cost: [100, 100], range: 0, cast: 'self', ult: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'siege', ult: true },
-        desc: lv => `Drive the braces in and stand anchored for up to ${SG_T}s: ${sgRange(lv)} more reach, ${SG_AS}% attack speed and ${Math.round(SG_DR * 100)}% less damage taken, but he cannot walk. His basic attacks are shells that come down after ${SG_DELAY}s where the target stood: ${L(lv, 110, 60)} (+100% Attack) damage to every enemy within ${SG_R}, a crater ${SG_PIT_R} wide that burns for ${SG_PIT_T}s, and ${PR_SHELL} Pressure. A turret or a crystal he shells takes the whole of it. The stick points his guns: while it is held he shells the enemy nearest the way it points, or with nobody that way the ground as far as he reaches. Recoil Vent or a second cast ends it.`,
+        desc: lv => `Drive the braces in and stand anchored for up to ${SG_T}s: ${sgRange(lv)} more reach, ${SG_AS}% attack speed and ${Math.round(SG_DR * 100)}% less damage taken, but he cannot walk. His basic attacks are shells that come down after ${SG_DELAY}s where the target stood: ${L(lv, 110, 60)} (+100% Attack) damage to every enemy within ${SG_R}, a crater ${SG_PIT_R} wide that burns for ${SG_PIT_T}s, and ${PR_SHELL} Pressure. A turret or a crystal he shells takes the whole of it. The stick points his guns: while it is held he shells the enemy nearest the way it points, or with nobody that way the ground as far as he reaches. Moving himself (Flicker, Recoil Vent) does not end it: the braces go in again where he lands. Being stunned, knocked up, pushed or pulled, or taunted by an enemy ends it, as does a second cast.`,
         fn(h, lv) { siegeOn(h, lv); },
         two: { name: 'Stand Down', ic: 'standdown', quiet: true, ind: { t: 'self', r: 0 }, ai: { t: 'stand' },
           desc: () => `Lift the braces and walk again.`,
@@ -2068,7 +2076,7 @@ const PASSIVES = {
     },
     tick(h, dt) {
       if (h.camo && !hasBuff(h, 'camo')) camoOff(h);       // the smoke of a Recoil Vent has thinned
-      const S = h.siege; if (S && (G.t >= S.until || hyp(h.x - S.x, h.y - S.y) > SG_SLIP)) siegeEnd(h);
+      const S = h.siege; if (S && (G.t >= S.until || hyp(h.x - S.x, h.y - S.y) > SG_SLIP || (G.kit >= 44 && (h.stunT > 0 || h.tauntT > 0 || h.disp || h.air)))) siegeEnd(h);       // (KIT_V 44: held by an enemy, the braces give)
       const p = h.pv.pr || 0; if (p > 0 && G.t - (h.pv.act || 0) >= PR_IDLE) { h.pv.pr = Math.max(0, p - PR_DECAY * dt); addBuff(h, { k: 'vent', t: 0.25, msMul: 1 + PR_MS }); }
     } },
 };
