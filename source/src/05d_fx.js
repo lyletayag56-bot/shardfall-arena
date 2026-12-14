@@ -655,6 +655,54 @@ function charTex() {
     q.addColorStop(0, 'rgba(0,0,0,0.9)'); q.addColorStop(0.6, 'rgba(0,0,0,0.8)'); q.addColorStop(0.86, 'rgba(0,0,0,0.42)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128);
     for (let i = 0; i < 26; i++) { const a = rnd() * TAU, d = 44 + rnd() * 14, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, r = 4 + rnd() * 7, w = g.createRadialGradient(x, y, 0, x, y, r); w.addColorStop(0, 'rgba(0,0,0,0.6)'); w.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = w; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } });       // (a ragged edge to it)
 }
+/* Golgoth's rot. gRootClump: a knot of his roots up out of the ground and back into it, with a light in one of them (along the way
+   Overgrowth goes: the shot's look, 'roots', puts one down every so far). gBind: roots up out of the ground round whoever Overgrowth
+   holds, bent over them and wound about by two bands of his light, for as long as it holds. gCloud: a cloud of spores about the head of
+   someone caught in a Spore Burst, who cannot see out of it. gRot: the rot of a Mycelial Onslaught in someone: a sick light at their
+   feet, and it smoulders on them and drips off them, for as long as it eats at them. (Halos are shared: only their size is changed.) */
+function gRootClump(x, z, bark, c, k) {
+  k = k || 1; spikes3(x, z, 0.3 * k, 3, bark, 0.95 * k, 0.9, { w: 0.12 * k, lean: 0.5 }); spikes3(x, z, 0.1 * k, 1, c, 0.6 * k, 0.75, { glow: true, w: 0.05 * k, lean: 0.2 });
+  debris(x, 0.05, z, 3, bark, 1.6, 0.11, 0.5); if (Math.random() < 0.5) FX.alpha.emit(x, 0.15, z, 0, 0.6, 0, 0.7, 0.25, 0.6, '#6b5a44', 0.35, -0.1, 1);
+}
+function gBind(tid, bark, c, dur) {
+  const g = new THREE.Group(), wood = new THREE.MeshLambertMaterial({ color: lin(bark) }), vine = fxMat(c, 0.85), P = [], R = [];
+  for (let i = 0; i < 6; i++) {       // (each root: a pivot at its foot, leaning in toward the one held; the thick of it; and a second pivot at the top of that, bending the thin of it further in)
+    const a = i / 6 * TAU + 0.3, p = new THREE.Group(), lo = shared(new THREE.Mesh(FG.spike, wood)), q = new THREE.Group(), hi = shared(new THREE.Mesh(FG.spike, wood));
+    p.rotation.set(0, -a, 0.22 + (i % 2) * 0.1); q.rotation.z = 0.75 + (i % 3) * 0.15; p.add(lo); p.add(q); q.add(hi); lo.castShadow = hi.castShadow = true; g.add(p);
+    P.push({ a, p, lo, q, hi, h: 0.75 + (i % 3) * 0.18, d: 0.5 + (i % 2) * 0.12 });
+  }
+  for (let i = 0; i < 2; i++) { const m = shared(new THREE.Mesh(FG.ring, vine)); m.position.y = 0.55 + i * 0.45; m.rotation.set((i ? 1 : -1) * 0.25, i * 2, (i ? -1 : 1) * 0.2); g.add(m); R.push(m); }
+  g.renderOrder = 4;
+  const e = fxAdd(g, dur, k => {
+    const v = V.views.get(tid), u = v && v.u; g.visible = !!(u && !u.dead && v.root.visible); if (!g.visible) return;
+    const t = k * dur, s = easeOut(Math.min(1, t / 0.16)) * Math.min(1, (dur - t) / 0.22), rr = u.r * S3;
+    g.position.set(u.x * S3, 0, u.y * S3);
+    for (const b of P) { const d = rr + b.d * (1.15 - 0.15 * s); b.p.position.set(Math.cos(b.a) * d, 0, Math.sin(b.a) * d); b.lo.scale.set(0.1, Math.max(0.001, b.h * s), 0.1); b.q.position.y = b.h * s * 0.72; b.hi.scale.set(0.06, Math.max(0.001, 0.5 * s), 0.06); }
+    R.forEach((m, i) => { const q = (rr + 0.42) * (1.5 - 0.5 * easeOut(Math.min(1, t / 0.3))); m.scale.set(q, 1, q); m.rotation.y += FX.dt * (i ? 3 : -3); m.visible = s > 0.5; }); vine.opacity = 0.85 * Math.min(1, (dur - t) / 0.22);
+  });
+  e.mat = wood; e.mat2 = vine;
+}
+function gCloud(tid, sp, dur) {
+  const g = new THREE.Group(), gl = shared(halo(sp, 1.6, 0.35)); g.add(gl);
+  fxAdd(g, dur, k => {
+    const v = V.views.get(tid), u = v && v.u, on = !!(u && !u.dead && v.root.visible); g.visible = on; if (!on) return;
+    const x = v.root.position.x, y = v.root.position.y + (v.top || 1.7) - 0.35, z = v.root.position.z, f = Math.min(1, (1 - k) * dur / 0.3), rnd = Math.random;
+    gl.position.set(x, y, z); gl.scale.setScalar(1.6 * f);
+    if (rnd() < FX.dt * 26) { const a = rnd() * TAU, d = 0.25 + rnd() * 0.35; FX.alpha.emit(x + Math.cos(a) * d, y + (rnd() - .5) * 0.4, z + Math.sin(a) * d, -Math.sin(a) * 0.7, 0.05, Math.cos(a) * 0.7, 0.7, 0.34, 0.66, rnd() < 0.5 ? '#2f3f22' : '#4f6a34', 0.62 * f, -0.05, 1.5); }       // the cloud, going round their head
+    if (rnd() < FX.dt * 14) { const a = rnd() * TAU, d = rnd() * 0.5; FX.add.emit(x + Math.cos(a) * d, y + (rnd() - .5) * 0.5, z + Math.sin(a) * d, -Math.sin(a) * 0.9, 0.1, Math.cos(a) * 0.9, 0.5, 0.09, 0.03, sp, 0.9 * f, 0, 1); }       // and the spores in it
+  });
+}
+function gRot(tid, c, sp, dur) {
+  const g = new THREE.Group(), ring = new THREE.Mesh(FG.ringThin, fxMat(c, 0.7)), pool = new THREE.Mesh(FG.plane, fxMat(c, 0.3, { map: GX.tex.glow }));
+  ring.position.y = 0.065; pool.position.y = 0.06; g.add(pool); g.add(ring); g.renderOrder = 3;
+  fxAdd(g, dur, k => {
+    const v = V.views.get(tid), u = v && v.u, on = !!(u && !u.dead && v.root.visible); g.visible = on; if (!on) return;
+    const t = k * dur, x = u.x * S3, z = u.y * S3, f = Math.min(1, t / 0.15) * Math.min(1, (dur - t) / 0.4), rr = u.r * S3 + 0.3, b = 0.5 + 0.5 * Math.sin(t * 9), top = (v.top || 1.7) * 0.8, y0 = v.root.position.y, rnd = Math.random;
+    g.position.set(x, 0, z); ring.scale.set(rr * (1 + 0.06 * b), 1, rr * (1 + 0.06 * b)); ring.material.opacity = (0.45 + 0.3 * b) * f; pool.scale.set(rr * 2.6, 1, rr * 2.6); pool.material.opacity = (0.2 + 0.1 * b) * f;
+    if (rnd() < FX.dt * 22) { const a = rnd() * TAU, d = rnd() * rr * 0.8; FX.add.emit(x + Math.cos(a) * d, y0 + 0.2 + rnd() * top, z + Math.sin(a) * d, 0, 0.7 + rnd() * 0.8, 0, 0.6, 0.12, 0.03, rnd() < 0.35 ? sp : c, 0.9 * f, -0.2, 0.5); }       // it smoulders on them
+    if (rnd() < FX.dt * 10) { const a = rnd() * TAU, d = rnd() * rr * 0.6; FX.alpha.emit(x + Math.cos(a) * d, y0 + 0.4 + rnd() * top * 0.8, z + Math.sin(a) * d, 0, -0.2, 0, 0.5, 0.1, 0.05, '#3b2a12', 0.75 * f, 6, 0.5); }       // and drips off them
+  });
+}
 const SKFX = {
   /* battle spells */
   spF(e, x, z, c) { const x0 = e.x0 * S3, z0 = e.y0 * S3; flash3(x0, 1, z0, 2.2, 0.3, c); smoke(x0, 0.3, z0, 5, '#fff3c8', 0.5, 0.5, 0.3); ring3(x0, z0, 0.9, 0.15, 0.3, c, 0.8, true);
@@ -1282,6 +1330,48 @@ const SKFX = {
     fxAdd(g, e.t, k => { const px = lerp(x0, x1, k), pz = lerp(z0, z1, k), py = lerp(y0, 0.15, k) + Math.sin(k * Math.PI) * H; g.position.set(px, py, pz); g.lookAt(px * 2 - lx, py * 2 - ly, pz * 2 - lz); lx = px; ly = py; lz = pz;
       FX.add.emit(px, py, pz, 0, 0, 0, 0.3, 0.22, 0.03, c, 0.9, 0, 0); FX.alpha.emit(px, py, pz, 0, 0.2, 0, 0.6, 0.14, 0.5, sm, 0.4, -0.1, 0.8); }); },
   vance2(e, x, z, c, h) { const r = e.r * S3; fireBurst(x, z, r, c, h, 1.2); decal3(GX.tex.crack, x, z, r * 0.9, 2.4, '#1f160e', 0.8, { nb: 1, fin: 0.03, fout: 0.45, r0: r * 0.5, gk: 0.06 }); shake(0.12); },       // and it lands (the fire it leaves: the area's look, 'crater')
+  /* Golgoth's (gRootClump, gBind, gCloud, gRot: above). Decomposition: a pod flung off his back, which comes down a little way off and
+     takes root there (the pod: the area's look, 'spore'). */
+  golgothP(e, x, z, c, h) {
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, sp = hvL(h, 'spore', '#9dff5a'), cp = hvL(h, 'cap', '#5ff2e0');
+    for (let i = 0; i < 8; i++) { const q = (i + 1) / 8; later(q * 0.28, () => FX.add.emit(lerp(x0, x, q), 2.1 - q * 1.8 + Math.sin(q * Math.PI) * 0.9, lerp(z0, z, q), 0, 0.2, 0, 0.35, 0.14, 0.04, i % 2 ? sp : cp, 0.9, 0, 0)); }
+    later(0.3, () => { ring3(x, z, 0.1, 0.9, 0.4, sp, 0.7, true); smoke(x, 0.1, z, 4, '#5f7a3a', 0.35, 0.6, 0.2); sparks(x, 0.3, z, 6, sp, 1.6, 0.1, 0.5, 1.2, 1); });
+  },
+  golgoth0(e, x, z, c, h) {       // Overgrowth: his claws driven into the ground before him, and it breaks open there (the roots going on from it: the shot's look, 'roots')
+    const a = e.ang || 0, x0 = x + Math.cos(a) * 0.7, z0 = z + Math.sin(a) * 0.7, bk = hvL(h, 'bark', '#66503a');
+    ring3(x0, z0, 0.2, 1.4, 0.4, c, 0.8); debris(x0, 0.05, z0, 8, bk, 2.4, 0.13, 0.6); smoke(x0, 0.05, z0, 5, '#8a7a5e', 0.45, 0.6, 0.4); decal3(GX.tex.crack, x0, z0, 0.9, 1.6, '#1f160e', 0.7, { nb: 1, fin: 0.03, fout: 0.5, gk: 0.08 }); gRootClump(x0, z0, bk, c, 1.1); shake(0.06);
+  },
+  golgoth0h(e, x, z, c, h) {       // and the first it meets is held: roots up round them
+    const bk = hvL(h, 'bark', '#66503a'); gBind(e.tid, bk, c, Math.max(0.3, e.dur || 1.2)); gRootClump(x, z, bk, c, 1.3); flash3(x, 1, z, 2, 0.2, c);
+    if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 2.9, z, 'ROOTED', c, false, 0.9);
+  },
+  golgoth1(e, x, z, c, h) {       // Spore Burst: the pods on his back burst, and a cloud of spores rolls out from him over the ground as far as it reaches
+    const r = (e.r || 320) * S3, sp = hvL(h, 'spore', '#9dff5a'), cp = hvL(h, 'cap', '#5ff2e0'), rnd = Math.random;
+    flash3(x, 2.0, z, 3.2, 0.25, c); ring3(x, z, 0.3, r * 1.02, 0.5, c, 0.9); ring3(x, z, 0.2, r * 0.8, 0.4, '#ffffff', 0.4, true); disc3(x, z, r * 0.3, r, 0.5, c, 0.22, true);
+    for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + rnd() * 0.2, v = r * (1.6 + rnd() * 0.8); FX.alpha.emit(x + Math.cos(a) * 0.4, 0.2 + rnd() * 0.5, z + Math.sin(a) * 0.4, Math.cos(a) * v, 0.3 + rnd() * 0.4, Math.sin(a) * v, 0.8 + rnd() * 0.3, 0.45, 1.1, i % 3 ? '#4f6a34' : '#6d8a3e', 0.45, -0.1, 2.2); }       // the cloud
+    for (let i = 0; i < 30; i++) { const a = rnd() * TAU, v = 1.5 + rnd() * r * 1.4; FX.add.emit(x + Math.cos(a) * 0.3, 1.6 + rnd() * 0.8, z + Math.sin(a) * 0.3, Math.cos(a) * v, 1.2 + rnd() * 2, Math.sin(a) * v, 0.7 + rnd() * 0.5, 0.13, 0.03, rnd() < 0.3 ? cp : rnd() < 0.5 ? sp : c, 0.95, 2.2, 1.6); }       // the spores, out of the pods on his back
+    smoke(x, 1.8, z, 6, '#5f7a3a', 0.6, 0.8, 0.5); shake(0.08);
+  },
+  golgoth1h(e, x, z, c, h) {       // somebody in it, who cannot see out of it
+    gCloud(e.tid, hvL(h, 'spore', '#9dff5a'), Math.max(0.3, e.dur || 1.5));
+    if (V.me && (e.id === V.me.id || e.tid === V.me.id)) later(0.2, () => text3(x, 3.1, z, 'BLINDED', c, false, 0.9));
+  },
+  golgoth2(e, x, z, c, h) {       // Mycelial Onslaught: his claws sunk in, and the rot goes away from him under the ground, heaving it up as it goes, to where it comes up (there: the area's look, 'mycelium', and then golgoth2x)
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, T = e.t || 0.6, bk = hvL(h, 'bark', '#66503a'), dx = x - x0, dz = z - z0, n = Math.max(2, Math.round(Math.hypot(dx, dz) / 0.7));
+    ring3(x0, z0, 0.3, 1.8, 0.45, c, 0.85); flash3(x0, 0.6, z0, 2.4, 0.25, c); debris(x0, 0.05, z0, 10, bk, 2.8, 0.15, 0.7); smoke(x0, 0.05, z0, 6, '#7a6a52', 0.5, 0.7, 0.5); shake(0.1);
+    for (let i = 1; i <= n; i++) { const q = i / n, px = x0 + dx * q, pz = z0 + dz * q; later(q * T * 0.8, () => { debris(px, 0.05, pz, 3, bk, 1.6, 0.12, 0.5); FX.add.emit(px, 0.1, pz, 0, 1.2, 0, 0.5, 0.2, 0.04, c, 0.85, 0, 1); decal3(GX.tex.crack, px, pz, 0.45, 1.2, '#1f160e', 0.6, { nb: 1, fin: 0.05, fout: 0.5, gk: 0.15 }); }); }
+  },
+  golgoth2x(e, x, z, c, h) {       // and it erupts: the ground thrown up, his roots out of it with the rot alight in them, and the rot left glowing in the cracks
+    const r = (e.r || 300) * S3, bk = hvL(h, 'bark', '#66503a'), sp = hvL(h, 'spore', '#9dff5a'), rnd = Math.random;
+    quakeFx(x, z, r, c, 1.2); spikes3(x, z, r * 0.75, 12, bk, 1.5, 1.2, { w: 0.16, lean: 0.75 }); spikes3(x, z, r * 0.4, 7, bk, 1.2, 1.1, { w: 0.13, lean: 0.5 }); spikes3(x, z, r * 0.55, 6, c, 0.9, 0.9, { glow: true, w: 0.07, lean: 0.6 });
+    pillar3(x, z, r * 0.55, 3.2, 0.5, c, 0.55); flash3(x, 0.8, z, r * 2.2, 0.3, c); sunburst3(x, z, r * 1.05, 12, c, 0.4, 0.13, 0.12); decal3(GX.tex.crack, x, z, r * 0.95, 3.4, c, 0.7, { fin: 0.03, fout: 0.6, r0: r * 0.5, gk: 0.1 });
+    for (let i = 0; i < 30; i++) { const a = rnd() * TAU, v = 1 + rnd() * 3.4; FX.add.emit(x + Math.cos(a) * r * 0.4, 0.3, z + Math.sin(a) * r * 0.4, Math.cos(a) * v, 2.5 + rnd() * 3.5, Math.sin(a) * v, 0.8 + rnd() * 0.5, 0.15, 0.03, rnd() < 0.3 ? sp : c, 0.95, 4, 0.5); }
+    smoke(x, 0.3, z, 10, '#5a4a32', 0.8, 1.1, r * 0.6); shake(0.24);
+  },
+  golgothR(e, x, z, c, h) {       // the rot in somebody (in the colour of the ultimate, whatever this was named for)
+    const c2 = h ? skinColor(h.key, h.skin, 2) : c; gRot(e.tid, c2, hvL(h, 'spore', '#9dff5a'), Math.max(0.3, e.dur || 4));
+    if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 3.4, z, 'ROT', c2, false, 0.9);
+  },
 };
 const TAUNT_C = '#ff6a4a';       // the colour of being called out: on the line that calls, on the mark over the head
 /* Bees for a place on the ground: n of them on rounds of their own within r, in three lanes that go opposite ways. With a queen, she
@@ -1615,6 +1705,7 @@ function projView(p) {
     case 'cinder': add(FG.oct, '#fff4d6', 0.2, 0.075, 0.075); add(FG.oct, c, 0.32, 0.11, 0.11).material = fxMat(c, 0.7); g.add(halo(c, 0.9, 0.85)); tail(1.5, 0.2, c, 0.75); tail(0.8, 0.08, '#ffffff', 0.9); v.ts = 0.11; v.ember = 1; break;       // what Vance's cannon throws: a gout of the burning brew, shedding embers
     case 'molten': add(FG.oct, lite(c, 0.7), 0.9, 0.13, 0.13); add(FG.oct, c, 1.3, 0.2, 0.2).material = fxMat(c, 0.75); g.add(halo(c, 2.2, 0.95)); g.add(halo(lite(c, 0.7), 0.9, 0.9)); v.tails = [[tail(2.4, 0.5, c, 0.8), 2.4], [tail(1.3, 0.2, lite(c, 0.6), 0.9), 1.3]]; v.rings = 0.045; v.ts = 0.26; v.ember = 2; break;       // his Siege Blast: the head of the bar of fire (the bar itself: SKFX vance0)
     case 'moltenx': add(FG.oct, lite(c, 0.7), 1.2, 0.2, 0.2); add(FG.oct, c, 1.7, 0.3, 0.3).material = fxMat(c, 0.8); g.add(halo(c, 3.2, 1)); g.add(halo(lite(c, 0.7), 1.4, 0.95)); v.tails = [[tail(3.2, 0.75, c, 0.85), 3.2], [tail(1.8, 0.3, lite(c, 0.6), 0.95), 1.8]]; v.rings = 0.03; v.ts = 0.34; v.ember = 3; break;       // and on a full gauge: the whole boiler behind it
+    case 'roots': add(FG.oct, lite(c, 0.5), 0.36, 0.1, 0.1); add(FG.oct, c, 0.5, 0.16, 0.16).material = fxMat(c, 0.6); g.add(halo(c, 1.2, 0.8)); tail(1.6, 0.36, c, 0.5); v.ts = 0.1; v.low = 0.28; v.roots = (S && S.look && S.look.bark) || '#66503a'; v.rd = 0.3; break;       // Golgoth's Overgrowth: the head of his roots, going along just under the ground (what it puts up behind it: syncProjs)
     default: add(FG.sphere, shade(c, 0.4), 0.1, 0.1, 0.1); g.add(halo(c, 0.8, 0.8)); tail(0.7, 0.14, c, 0.5); v.ts = 0.12;
   }
   if (p.back && p.src && p.src.kind === 'hero') { const wc = skinColor(p.src.key, p.src.skin, 1); g.add(halo(wc, 1.5, 0.75)); const q = new THREE.Mesh(FG.ringThin, fxMat(wc, 0.9)); q.rotation.z = HP2; q.scale.set(0.34, 1, 0.34); g.add(q); v.gust = q; }       // thrown back by Zephyrus' wind: a ring of it goes with the shot
@@ -1632,6 +1723,7 @@ function syncProjs(dt) {
       y = lerp(p.tgt.kind === 'minion' ? 0.6 : 0.95, v.y0, clamp(d / v.d0, 0, 1));
       if (v.arc) y += Math.sin(clamp(1 - d / v.d0, 0, 1) * Math.PI) * v.arc;       // a hop, not a straight line
     }
+    if (v.low) y = v.low;
     const vis = (V.team < 0 || p.team === V.team || nearCam(p.x, p.y, 0)) && !(p.wait > 0); let px = p.x * S3, pz = p.y * S3;       // (wait: a needle of Senka's that has not left his hand yet)
     if (p.nn && !p.fan) { const o = (p.nk - (p.nn - 1) / 2) * 0.1; px -= Math.sin(p.ang) * o; pz += Math.cos(p.ang) * o; y += p.nk & 1 ? 0.07 : -0.03; }       // his needles fly side by side (those of a fan go each its own way)
     v.m.visible = vis; v.m.position.set(px, y, pz); v.m.rotation.y = -p.ang;
@@ -1644,6 +1736,7 @@ function syncProjs(dt) {
     if (v.ts) FX.add.emit(px + (Math.random() - .5) * 0.08, y + (Math.random() - .5) * 0.08, pz + (Math.random() - .5) * 0.08, 0, 0, 0, 0.26, v.ts, 0.02, v.c, 0.8, 0, 0);
     if (v.leaf && Math.random() < dt * 34) FX.alpha.emit(px, y, pz, (Math.random() - .5) * 1.2, 0.2 + Math.random() * 0.7, (Math.random() - .5) * 1.2, 0.5, 0.1, 0.04, v.leaf === 2 ? (Math.random() < 0.6 ? v.c : '#ffffff') : Math.random() < 0.5 ? '#6f9a3a' : '#c9d86a', 0.9, 3, 1);
     if (v.buzz && Math.random() < dt * 70) { const q = Math.random() * TAU, d = 0.12 + Math.random() * 0.34, sx = -Math.sin(p.ang), sz = Math.cos(p.ang); FX.add.emit(px + sx * Math.cos(q) * d, y + Math.sin(q) * d, pz + sz * Math.cos(q) * d, sx * (Math.random() - .5) * 3, (Math.random() - .5) * 3, sz * (Math.random() - .5) * 3, 0.22 + Math.random() * 0.16, 0.085, 0.02, Math.random() < 0.3 ? '#ffffff' : v.c, 0.95, 0, 2); }       // stragglers
+    if (v.roots) { v.rd += p.speed * dt * S3; while (v.rd >= 0.6) { v.rd -= 0.6; gRootClump(px - Math.cos(p.ang) * v.rd, pz - Math.sin(p.ang) * v.rd, v.roots, v.c, 0.8 + Math.random() * 0.4); } if (Math.random() < dt * 30) FX.alpha.emit(px, 0.1, pz, (Math.random() - .5) * 1.2, 1 + Math.random(), (Math.random() - .5) * 1.2, 0.4, 0.12, 0.05, v.roots, 0.9, 9, 0.5); }       // Golgoth's roots, up out of the ground behind the head of them, and the earth thrown up over it
     if (v.ember && Math.random() < dt * 30 * v.ember) FX.add.emit(px, y, pz, (Math.random() - .5) * 1.6, 0.2 + Math.random() * 1.0, (Math.random() - .5) * 1.6, 0.4, 0.11, 0.02, Math.random() < 0.3 ? '#ffffff' : v.c, 0.95, 3, 1);       // embers off Vance's shot
     if (v.dust && Math.random() < dt * 40) FX.add.emit(px, y, pz, (Math.random() - .5) * 1.4, 0.3 + Math.random() * 0.8, (Math.random() - .5) * 1.4, 0.5, 0.13, 0.02, Math.random() < 0.4 ? STAR2 : '#ffffff', 0.95, 0.6, 1);
     if (v.rings) { v.acc += dt; if (v.acc >= v.rings) { v.acc = 0; vring3(px, y, pz, p.ang, 0.1, 0.5, 0.3, v.c, 0.7); } }
@@ -1824,6 +1917,17 @@ function areaView(a) {
     v.pool = put(FG.plane, GLASS_C[(a.sc | 0) % 5], 0.4, 0.05, { map: GX.tex.glow }); v.pool.scale.set(0.8, 1, 0.8);
     v.ring = put(FG.ringThin, hostile ? '#ff5a5a' : GLASS_C[(a.sc | 0) % 5], 0.6, 0.06); v.ring.scale.set(0.24, 1, 0.24); g.rotation.y = -a.ang; FX.group.add(g); return v;
   }
+  if (a.type === 'prop' && a.look === 'spore') {       // a pod of Golgoth's (Decomposition): a swollen sac of spores, alight, on a mound of rot with a few of his caps about it, and a ring as far out as it does him good (all fainter to the other side)
+    const L = (a.src && a.src.look) || {}, sp = L.spore || '#9dff5a', cp = L.cap || c, bk = L.bark || '#66503a', pod = v.pod = new THREE.Group();
+    const mound = new THREE.Mesh(FG.sphere, new THREE.MeshLambertMaterial({ color: lin(shade(bk, -0.2)) })); mound.scale.set(0.3, 0.1, 0.3); mound.position.y = 0.02; pod.add(mound);
+    v.sac = new THREE.Mesh(FG.sphere, fxMat(sp, 0.55)); v.sac.scale.set(0.2, 0.24, 0.2); v.sac.position.y = 0.24; pod.add(v.sac);
+    const core = shared(new THREE.Mesh(FG.sphere, glowMat(lite(sp, 0.4)))); core.scale.setScalar(0.1); core.position.y = 0.24; pod.add(core);
+    for (let i = 0; i < 3; i++) { const q = i / 3 * TAU + 0.5, st = shared(new THREE.Mesh(FG.oct, glowMat('#e6dab4'))), cap = shared(new THREE.Mesh(FG.sphere, glowMat(cp))); st.scale.set(0.02, 0.09, 0.02); st.position.set(Math.cos(q) * 0.24, 0.09, Math.sin(q) * 0.24); cap.scale.set(0.07, 0.035, 0.07); cap.position.set(Math.cos(q) * 0.24, 0.17, Math.sin(q) * 0.24); pod.add(st); pod.add(cap); }
+    v.gl = shared(halo(sp, 1.3, 0.7)); v.gl.position.y = 0.26; pod.add(v.gl); g.add(pod); v.sp = sp; v.dim = hostile ? 0.45 : 1;
+    v.pool = put(FG.plane, sp, 0.3 * v.dim, 0.055, { map: GX.tex.glow }); v.pool.scale.set(1.4, 1, 1.4);
+    v.ring = put(FG.ringThin, hostile ? '#ff8a6a' : sp, 0.3 * v.dim, 0.062); v.ring.scale.set(DC_R * S3, 1, DC_R * S3);
+    FX.group.add(g); return v;
+  }
   if (a.type === 'prop') {       // a ring blade hanging in the air where it stopped, turning slowly, waiting to be called back
     const star = a.src && a.src.kind === 'hero' && SKINS[a.src.key][a.src.skin].fx === 'C', tilt = new THREE.Group(), k = star ? starProp(c) : chakram(c, 0.21), gl = shared(halo(c, star ? 1.5 : 1.0, 0.8)); v.star = star;
     tilt.rotation.z = 0.32; tilt.position.y = 0.6; tilt.add(k); g.add(tilt); gl.position.y = 0.6; g.add(gl); v.spinY = k; v.tilt = tilt;
@@ -1875,6 +1979,7 @@ function areaView(a) {
     else if (a.look === 'hourglass') deco(GX.tex.clock || (GX.tex.clock = clockTex()), c, 1.0);       // (where the hourglass will land)
     else if (a.look === 'stars') { deco(GX.tex.rune, c); v.fill.material.opacity = 0.08; }
     else if (a.look === 'bramble') { deco(GX.tex.crack, hostile ? '#ff8a6a' : '#9fe05a', 1.0); v.fill.material.opacity = 0.07; }       // roots spreading under the ground
+    else if (a.look === 'mycelium') { deco(GX.tex.crack, hostile ? '#ff8a6a' : c, 1.0); v.fill.material.opacity = 0.09; }       // (Golgoth's Mycelial Onslaught: the ground about to break, the rot already alight in the cracks of it)
     else if (a.look === 'trap') { deco(GX.tex.mark, c, 0.8); v.trap = new THREE.Group(); v.trap.add(shared(new THREE.Mesh(FG.trap, GX.mat.trap))); for (const k of [-1, 1]) { const j = shared(new THREE.Mesh(FG.jaw, GX.mat.trap)); j.rotation.x = k * 1.45; v.trap.add(j); } v.trap.position.y = 0.06; v.trap.scale.setScalar(1.35); g.add(v.trap); v.lamp = shared(halo(c, 0.6, 0.9)); v.lamp.position.y = 0.25; g.add(v.lamp); }
     else if (a.look === 'comb') { deco(GX.tex.comb, c, 1.0); v.fill.material.opacity = 0.06; hiveBees(v, a, g, r * 0.8, 3, 0.3, false); }       // (three bees about their business over it)
     else if (a.look === 'bronze') { deco(GX.tex.rings, c, 1.0); v.fill.material.opacity = 0.05; v.dome = new THREE.Mesh(FG.dome, fxMat(c, 0.1, { map: GX.tex.hex })); v.dome.scale.set(r, r * 0.42, r); v.dome.renderOrder = 4; g.add(v.dome); }       // the shield a side shares: a low dome over the ground it covers
@@ -1962,11 +2067,20 @@ function syncAreas(t, dt) {
       v.acc += dt; while (v.acc > 0.04) { v.acc -= 0.04; const u = Math.random(), s = (Math.random() - .5) * w * 0.9; FX.add.emit(lerp(x0, x1, u) - Math.sin(ang) * s, 0.15 + Math.random() * 0.9, lerp(z0, z1, u) + Math.cos(ang) * s, Math.cos(ang) * 6, 0.1, Math.sin(ang) * 6, 0.3, 0.2, 0.03, Math.random() < 0.3 ? '#ffffff' : c, 0.7 * fade, 0, 0); }       // the wind in it, going the way he went
       continue;
     }
+    if (a.look === 'spore') {       // (the pod comes down onto the ground and swells as it comes, breathes while it lasts and shrinks away through its last half second; while Golgoth is near enough to it, its spores drift off it to him)
+      const age = a.dur - a.t, land = Math.min(1, age / 0.3), out = Math.min(1, Math.max(0, a.t) / 0.5), b = Math.sin(t * 4 + a.x), S = a.src, nr = !!S && !S.dead && Math.hypot(S.x - a.x, S.y - a.y) <= DC_R;
+      v.pod.position.y = (1 - land) * (1 - land) * 1.4; v.pod.scale.setScalar(Math.max(0.01, (0.4 + 0.6 * land) * out)); v.sac.scale.set(0.2 + 0.015 * b, 0.24 + 0.02 * b, 0.2 + 0.015 * b);
+      v.gl.scale.setScalar((1.1 + 0.25 * b) * (nr ? 1.3 : 1)); v.pool.material.opacity = (0.22 + 0.08 * b) * out * v.dim; v.ring.material.opacity = (nr ? 0.5 + 0.15 * Math.sin(t * 6) : 0.22) * out * v.dim;
+      if (Math.random() < dt * 5) FX.add.emit(x + (Math.random() - .5) * 0.3, 0.35, z + (Math.random() - .5) * 0.3, (Math.random() - .5) * 0.3, 0.4 + Math.random() * 0.5, (Math.random() - .5) * 0.3, 1.4, 0.1, 0.03, v.sp, 0.85 * out, -0.05, 0.3);
+      if (nr && Math.random() < dt * 9) { const hx = S.x * S3, hz = S.y * S3; FX.add.emit(x, 0.4, z, (hx - x) / 0.7, 0.6, (hz - z) / 0.7, 0.7, 0.11, 0.04, v.sp, 0.8 * out, 0, 0); }
+      continue;
+    }
     if (a.type === 'prop') { v.ring.material.opacity = 0.5 + 0.4 * Math.sin(t * 8 + a.x); g.scale.setScalar(0.6 + 0.4 * Math.min(1, a.t / 0.3)); v.spinY.rotation.y += dt * 7; v.tilt.position.y = 0.6 + Math.sin(t * 3 + a.x) * 0.06; if (Math.random() < dt * 3) FX.add.emit(x, 0.4 + Math.random() * 0.5, z, 0, 0.5, 0, 0.6, 0.1, 0.02, c, 0.8, 0, 0); continue; }
     if (a.type === 'trap') { const arm = Math.min(1, (a.dur - a.t) / a.arm); v.slip.rotation.y = Math.sin(t * 2.4 + a.x) * 0.5; v.slip.position.y = 0.62 + Math.sin(t * 3 + a.y) * 0.03; g.scale.setScalar(0.3 + 0.7 * arm); v.ring.material.opacity = v.op < 1 ? 0 : arm < 1 ? 0.2 : 0.28 + 0.14 * Math.sin(t * 3 + a.x); v.dot.material.opacity = v.op * (0.6 + 0.4 * Math.sin(t * 5)); continue; }
     if (a.type === 'delay') {
       const k = clamp(1 - a.t / a.dur, 0, 1); v.grow.scale.set(r * k, 1, r * k); v.rim.material.opacity = 0.7 + 0.3 * Math.sin(t * 18);
       if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : a.look === 'hourglass' ? -t * 3 : a.look === 'shell' ? t * 2.6 : a.look === 'canister' ? -t * 2 : 0; }
+      if (a.look === 'mycelium' && Math.random() < dt * 40) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; if (Math.random() < 0.6) FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.6 + k * 1.6, 0, 0.5, 0.12, 0.03, Math.random() < 0.3 ? '#ffffff' : c, 0.9, 0, 0); else FX.alpha.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, (Math.random() - .5) * 0.6, 1 + Math.random() * 1.5 * k, (Math.random() - .5) * 0.6, 0.45, 0.07, 0.04, '#5a4a32', 0.9, 9, 0.3); }       // (the rot going up out of it, and the earth starting to jump)
       if (a.look === 'frost' && Math.random() < dt * 30) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.9, 0, 0.7, 0.12, 0.03, '#e8f8ff', 0.9, 0, 0); }
       if (v.trap) { const on = a.dur - a.t > 0.28; v.trap.visible = on; v.lamp.visible = on && Math.sin(t * (6 + k * 22)) > 0; }
     } else if (a.type === 'beam') {

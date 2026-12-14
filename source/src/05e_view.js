@@ -162,7 +162,7 @@ function relHex(u) { return u === V.me ? COL.self : tcol(u.team, V.team); }
 function makeView(u) {
   let v;
   if (u.kind === 'hero' || u.kind === 'clone') {       // (clone: one of Halvar's Lantern Echoes: his own shape in smoke and fire, the colour of his lantern, seen through, and plainly not him to either side. In a recording of an older match, an echo as it was then: to the other side him to the life, to his own a shade paler)
-    v = heroInstance(u.key, u.skin); if (u.lan) { v.lan = 1; v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.2); lanLite(v); } else if (u.kind === 'clone' && (V.team < 0 || u.team === V.team)) { v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.5); v.echo = 1; } v.sc = 1.16; v.top = v.top0 = 2.78 + v.hover; v.big = 1; v.bigV = 0; v.castN = u.castN; v.gT = 0; v.lx = u.x; v.ly = u.y;       // bars clear a crest or a hovering head
+    v = heroInstance(u.key, u.skin); if (u.lan) { v.lan = 1; v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.2); lanLite(v); } else if (u.kind === 'clone' && (V.team < 0 || u.team === V.team)) { v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.5); v.echo = 1; } v.sc = 1.16 * v.size; v.top = v.top0 = 2.78 + v.hover; v.big = 1; v.bigV = 0; v.castN = u.castN; v.gT = 0; v.lx = u.x; v.ly = u.y;       // bars clear a crest or a hovering head
     v.ring = new THREE.Mesh(FG.ring, new THREE.MeshBasicMaterial({ color: lin(relHex(u)), transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
     v.ring.scale.set(0.58, 1, 0.58); v.ring.position.y = 0.05; v.ring.renderOrder = 2;
   } else { v = unitInstance(u); v.sc = u.kind === 'minion' && u.mtype !== 'lord' ? 1.12 : 1; v.top *= v.sc; }
@@ -184,7 +184,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c' };
+const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -203,6 +203,7 @@ function recallAccent(u, k, t, dt, c) {
     case 'hesta': if (Math.pow(Math.max(0, Math.sin(T * 3.2)), 5) > 0.9 && k < 0.8 && rnd() < dt * 26) ring3(x, z, 0.35, 1.5 + k, 0.7, c, 0.45, true, 0.5); if (rnd() < dt * 8) E.emit(x + Math.cos(a) * 0.9, 0.3 + rnd() * 1.4, z + Math.sin(a) * 0.9, Math.cos(a) * 0.6, 0.3, Math.sin(a) * 0.6, 0.7, 0.1, 0.02, rnd() < 0.4 ? '#ffffff' : c, 0.9, 0, 0.2); break;       // each stroke of the beater sends a ring out
     case 'sorrel': if (rnd() < dt * 9) { const r = 0.6 + rnd() * 1.3; FX.alpha.emit(x + Math.cos(a) * r, 0.05 + rnd() * 0.5, z + Math.sin(a) * r, 0.5, 0.25 + rnd() * 0.4, 0.2, 2.0, 0.1, 0.05, rnd() < 0.5 ? '#c9b8d8' : '#e8e2c8', 0.85, 0.05, 0.6); } if (rnd() < dt * (1 + k * 5)) glint3(x + Math.cos(a) * 1.2, 0.4 + rnd() * 1.4, z + Math.sin(a) * 1.2, 0.5, 0.35, c); break;       // heather and grass seed on the wind off the moor
     case 'vance': if (rnd() < dt * (8 + k * 24)) FX.alpha.emit(x + (rnd() - .5) * 0.5, 1.9 + rnd() * 0.3, z + (rnd() - .5) * 0.5, (rnd() - .5) * 0.4, 0.9 + rnd() * 0.8 + k, (rnd() - .5) * 0.4, 1.0, 0.16, 0.6, '#e9e4dc', 0.38, -0.3, 0.8); if (rnd() < dt * 9) E.emit(x + Math.cos(a) * 0.4, 1.7 + rnd() * 0.4, z + Math.sin(a) * 0.4, Math.cos(a) * 0.8, 1 + rnd(), Math.sin(a) * 0.8, 0.5, 0.1, 0.02, rnd() < 0.4 ? '#ffe28a' : c, 1, 2.5, 0.6); break;       // the boiler let off: its steam going up, and a spark or two
+    case 'golgoth': if (rnd() < dt * 18) { const r = 0.5 + rnd() * 1.1; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, (rnd() - .5) * 0.3, 0.5 + rnd() * 0.9 + k, (rnd() - .5) * 0.3, 1.5, 0.12, 0.04, rnd() < 0.35 ? (u.look.cap || c) : c, 0.9, -0.1, 0.4); } if (rnd() < dt * 4) FX.alpha.emit(x + Math.cos(a) * 0.8, 0.1, z + Math.sin(a) * 0.8, 0, 0.3, 0, 1.6, 0.3, 0.9, '#4f6a34', 0.3, -0.05, 0.5); break;       // spores going up out of the ground round him, as the rot takes him home
     case 'sera': if (rnd() < dt * 20) { const r = rnd() * 0.9; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 0.6, z + Math.sin(a) * r, 0, 1.1 + rnd() * 1.4 + k * 2, 0, 1.2, 0.12, 0.02, rnd() < 0.4 ? '#ffffff' : c, 0.95, 0, 0); } if (rnd() < dt * (1 + k * 6)) glint3(x + (rnd() - .5) * 1.2, 1.6 + rnd() * 1.6, z + (rnd() - .5) * 1.2, 0.6 + rnd() * 0.8, 0.4, '#ffffff'); break;       // light rising round her
   }
 }
@@ -347,6 +348,7 @@ function heroExtras(v, u, t, dt) {
   if (u.def.aero && u.kind === 'hero') zephyrusExtras(v, u, t, dt, ux, uz);
   if (u.def.cannon && u.kind === 'hero') { const a2 = vanceExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (v.b.lant) halvarExtras(v, u, t, dt, ux, uz);
+  if (v.b.gpods) golgothExtras(v, u, t, dt, ux, uz);
   if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
   { const sw = hasBuff(u, 'skyway'); if (sw && u.moving && Math.random() < dt * 24) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, sw.c || '#9ff3e6', 0.8, 0, 0); }       // on the quick air of a Skyward Dash: the wind at his back
   if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
@@ -481,6 +483,13 @@ function tieSync(v, u, t) {
    ground under him that closes as his time there runs out (it has a body, to be seen on any ground), and a ring as far as his
    shells reach. */
 const VN_GLASS = 0.05;
+function golgothExtras(v, u, t, dt, ux, uz) {       // Golgoth: spores going up off the caps on his back all the time (more as he moves, near his pods, and most in the shudder he gives standing about), and their light brighter near his pods (animHero: v.gnear)
+  v.gnear = !u.dead && !!(u.pv && u.pv.near);
+  if (u.dead || !v.root.visible || !nearCam(u.x, u.y, 100)) return;
+  const L = u.look || {}, sp = L.spore || '#9dff5a', cp = L.cap || L.glow || sp, rnd = Math.random, rate = 4 + (u.moving ? 3 : 0) + (v.gnear ? 7 : 0) + 22 * (v.gsI || 0);
+  if (rnd() < dt * rate) { v.b.spine.localToWorld(_ov.set((rnd() - .5) * 0.7, 0.62 + rnd() * 0.2, -0.15 - rnd() * 0.25)); FX.add.emit(_ov.x, _ov.y, _ov.z, (rnd() - .5) * 0.35, 0.45 + rnd() * 0.6, (rnd() - .5) * 0.35, 1.3 + rnd() * 0.6, 0.1, 0.03, rnd() < 0.3 ? cp : sp, 0.85, -0.08, 0.4); }
+  if (rnd() < dt * rate * 0.25) { v.b.spine.localToWorld(_ov.set((rnd() - .5) * 0.5, 0.7, -0.2)); FX.alpha.emit(_ov.x, _ov.y, _ov.z, 0, 0.35, 0, 1.4, 0.18, 0.45, '#5f7a3a', 0.22, -0.05, 0.5); }
+}
 function vanceExtras(v, u, t, dt, ux, uz) {
   const B = v.b, c0 = skinColor(u.key, u.skin, 0), pr = clamp((u.pv.pr || 0) / PR_MAX, 0, 1), full = pr >= 1, vent = !!hasBuff(u, 'vent');
   v.vnP = v.vnP == null ? pr : v.vnP + (pr - v.vnP) * Math.min(1, dt * 7);
@@ -979,7 +988,7 @@ function heroPoster(key, skin, w, h, slim) {       // slim: for a tall narrow pl
   for (let i = 0; i < 40; i++) animHero(v, { moving: false, speed: 2, atk: -1, cast: 0, busy: true }, i * 0.03, 0.03);
   v.o.rotation.y = -0.5; sc.add(v.o); sc.background = new THREE.Color(shade(L.body, -0.7));
   const glow = halo(gc, 8, 0.5); glow.position.set(0.3, 1.5 + v.hover, -2); sc.add(glow);
-  const span = slim ? slim / a : a < 0.95 ? 2.2 : a < 1.5 ? 1.7 : 1.15, top = 2.3 + v.hover, cy = top - span / 2, d = span / (2 * Math.tan(12 * Math.PI / 180));       // a tall place has most of the figure, a wide one its head and shoulders
+  const span = slim ? slim / a : a < 0.95 ? 2.2 : a < 1.5 ? 1.7 : 1.15, top = (v.ptop || 2.3) + v.hover, cy = top - span / 2, d = span / (2 * Math.tan(12 * Math.PI / 180));       // a tall place has most of the figure, a wide one its head and shoulders
   cam.position.set(0.5, cy - 0.25, d); cam.lookAt(0.02, cy, 0); cam.updateProjectionMatrix();
   r.setViewport(0, 0, cw, ch); r.setScissor(0, 0, cw, ch); r.setScissorTest(true); r.render(sc, cam); r.setScissorTest(false); r.setViewport(0, 0, V.vw, V.vh);
   const bw = Math.round(cw * pr), bh = Math.round(ch * pr), cv = document.createElement('canvas'); cv.width = bw; cv.height = bh;
@@ -1154,6 +1163,42 @@ function scvBuild() {
     for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide })); m.visible = false; m.frustumCulled = false; sc.add(m); B.fall.push({ m, wait: 0.6 + i * 1.1 + Math.random(), t: 0, T: 1, p0: new THREE.Vector3(), dir: new THREE.Vector3() }); } }
   { const az = Math.atan2(SCV_BIG[1], SCV_BIG[0]), mk = (hex, sz, op) => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.glow, color: lin(hex), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op, fog: false, toneMapped: false })); q.scale.set(sz, sz, 1); sc.add(q); return q; };       // the sun and the moon, each going up and over its own side of the valley (scvSky)
     B.sun = mk('#ffd9a0', 22, 0.95); B.sun.userData.az = az - 0.5; B.moon = mk('#dfe8ff', 8, 0.9); B.moon.userData.az = az + 0.62; }
+  { const g = B.fung = new THREE.Group(), Wd = new PB(), Cp = new PB(), Sf = new PB(), Ms = new PB(); g.visible = false; sc.add(g);       // Golgoth's, for him alone (scvTint): the glade gone to rot. Great caps alight on pale stems, out past where the camera goes, and small ones in the grass about the dais and on its edge, with moss over that; stumps and fallen trunks gone soft, shelves of fungus on them; and spores going up everywhere (scvRender)
+    let sd = 9; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647, rs = (a, b) => a + (b - a) * rr(); B.fungH = [];
+    const shroom = (x, z, h, cr, lean, an, lit, y0) => {       // a stem h high leaning out by lean toward an, and on it a cap cr across (Cp: in the colour of his caps) with its gills in shadow under it
+      const y = y0 != null ? y0 : scvGround(x, z) - 0.04, a = [x, y, z], t = [x + Math.cos(an) * lean, y + h, z + Math.sin(an) * lean], ln = Math.hypot(t[0] - x, h, t[2] - z), o = { x: t[0], y: t[1], z: t[2], rz: -Math.asin(clamp((t[0] - x) / ln, -1, 1)), rx: Math.atan2((t[2] - z) / ln, h / ln) };
+      cylOn(Wd, h * 0.075, h * 0.05, '#d4ccb6', a, t, { c2: '#ece6d4', sh: 0.7 }, 8);
+      Cp.dome(cr, '#c4c4c4', Object.assign({ sy: 0.55, c2: '#ffffff', sh: 0.75 }, o), Math.PI / 2, 14, 4); Wd.cyl(cr * 0.95, cr * 0.4, cr * 0.16, '#3a2e26', o, 14);
+      if (lit) { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.5, toneMapped: false })); q.position.set(t[0], t[1] + cr * 0.2, t[2]); q.scale.set(cr * 4.2, cr * 3.2, 1); g.add(q); B.fungH.push(q); }
+    };
+    const shelf = (x, y, z, nx, nz, r) => Sf.cyl(r, r * 1.06, 0.05 * r / 0.2, '#ffffff', { x, y, z, ry: Math.atan2(nx, nz), sz: 0.6, c2: '#ffffff', sh: 0.72 }, 12);       // a bracket of fungus standing out along (nx, nz)
+    for (let i = 0; i < 16; i++) {       // the great ones, some with a few small ones at their feet
+      const an = (i + rs(-0.3, 0.3)) / 16 * TAU, r = rs(8.2, 12.5), x = Math.cos(an) * r, z = Math.sin(an) * r; if (scvVista(x, z)) continue;
+      const h = rs(1.6, 3.6); shroom(x, z, h, h * rs(0.42, 0.55), rs(0.1, 0.5), rs(0, TAU), true);
+      if (rr() < 0.5) for (let j = 0; j < 2; j++) { const q = rs(0, TAU), d = rs(0.7, 1.3), h2 = h * rs(0.3, 0.55); shroom(x + Math.cos(q) * d, z + Math.sin(q) * d, h2, h2 * rs(0.45, 0.6), rs(0.1, 0.4), q, false); }
+    }
+    for (let i = 0; i < 26; i++) { const an = rs(0, TAU), r = rs(2.15, 3.6), h = rs(0.12, 0.34); shroom(Math.cos(an) * r, Math.sin(an) * r, h, h * rs(0.45, 0.7), rs(0, 0.08), rs(0, TAU), false); }       // small ones in the grass about the dais
+    for (let i = 0; i < 8; i++) { const an = rs(0, TAU), r = rs(1.8, 1.9), h = rs(0.08, 0.16); shroom(Math.cos(an) * r, Math.sin(an) * r, h, h * rs(0.5, 0.7), 0.02, an, false, 0.15); }       // and on its edge
+    for (let i = 0; i < 34; i++) { const an = i / 34 * TAU + rs(-0.08, 0.08), r = rs(1.86, 1.98); Ms.sph(rs(0.1, 0.2), '#3f6a2c', { x: Math.cos(an) * r, y: rs(0.1, 0.16), z: Math.sin(an) * r, sy: 0.4, c2: '#6f973c', sh: 0.7 }, 7, 5); }       // moss over the edge of it
+    for (const [an, r, s] of [[0.6, 5.2, 1], [2.3, 6.1, 1.3], [3.7, 5.0, 0.9], [5.2, 6.4, 1.2]]) {       // stumps gone soft, with roots out over the ground and shelves of fungus up them
+      const x = Math.cos(an) * r, z = Math.sin(an) * r, y = scvGround(x, z) - 0.05; if (scvVista(x, z)) continue;
+      Wd.cyl(0.38 * s, 0.48 * s, 0.9 * s, '#4a3a2a', { x, y: y + 0.45 * s, z, c2: '#5d4a35', sh: 0.65 }, 9).cyl(0.36 * s, 0.38 * s, 0.06 * s, '#7a6448', { x, y: y + 0.92 * s, z }, 9);
+      Ms.sph(0.3 * s, '#3f6a2c', { x, y: y + 0.93 * s, z, sy: 0.3, c2: '#6f973c', sh: 0.7 }, 8, 5);
+      for (let j = 0; j < 4; j++) { const q = j * 1.57 + rs(-0.4, 0.4); spikeOn(Wd, 0.12 * s, '#3d2e20', [x + Math.cos(q) * 0.35 * s, y + 0.2 * s, z + Math.sin(q) * 0.35 * s], [x + Math.cos(q) * 0.85 * s, y - 0.02, z + Math.sin(q) * 0.85 * s], { c2: '#4a3a2a' }, 5); }
+      for (let j = 0; j < 3; j++) { const q = rs(0, TAU), d = 0.42 * s; shelf(x + Math.cos(q) * d, y + (0.25 + j * 0.22) * s, z + Math.sin(q) * d, Math.cos(q), Math.sin(q), 0.2 * s); }
+      shroom(x, z, 0.25 * s, 0.14 * s, 0.05, rs(0, TAU), false, y + 0.95 * s);
+    }
+    for (const [an, r, ln, ry] of [[1.4, 6.6, 3.2, 0.4], [4.4, 7.2, 3.8, -0.6], [5.9, 5.6, 2.4, 1.1]]) {       // and trunks fallen and gone soft, moss along the top of them and fungus down their sides
+      const x = Math.cos(an) * r, z = Math.sin(an) * r, y = scvGround(x, z), ax = Math.cos(ry), az = -Math.sin(ry); if (scvVista(x, z)) continue;
+      Wd.cyl(0.3, 0.36, ln, '#4d3b29', { x, y: y + 0.26, z, rz: HP2, ry, c2: '#5f4a33', sh: 0.6 }, 9); Ms.sph(0.24, '#3f6a2c', { x, y: y + 0.5, z, sx: ln * 1.7, sy: 0.32, ry, c2: '#6f973c', sh: 0.7 }, 9, 5);
+      for (let j = -1; j <= 1; j++) { const sd2 = j & 1 ? 1 : -1, px = x + ax * j * ln * 0.3 + az * sd2 * 0.32, pz = z + az * j * ln * 0.3 - ax * sd2 * 0.32; shelf(px, y + 0.32, pz, az * sd2, -ax * sd2, 0.17); }
+    }
+    const wm = Wd.mesh(GX.mat.vc); wm.receiveShadow = true; g.add(wm); const mm = Ms.mesh(GX.mat.vc); mm.receiveShadow = true; g.add(mm);
+    B.fungCapM = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); g.add(new THREE.Mesh(Cp.geo(), B.fungCapM));
+    B.fungShelfM = new THREE.MeshLambertMaterial({ vertexColors: true }); g.add(Sf.mesh(B.fungShelfM));
+    const n = 150, pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); B.fsp = [];       // the spores
+    for (let i = 0; i < n; i++) B.fsp.push({ a: rr() * TAU, r: 1.2 + Math.pow(rr(), 0.7) * 11, y: rr() * 5.2, u: 0.12 + rr() * 0.25, w: (rr() - 0.5) * 0.12, ph: rr() * TAU });
+    B.fspM = new THREE.PointsMaterial({ size: 0.11, map: GX.tex.glow, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }); B.fspP = new THREE.Points(pg, B.fspM); B.fspP.frustumCulled = false; g.add(B.fspP); }
   sc.add(B.hemi = new THREE.HemisphereLight(lin('#b8cadb'), lin('#3e3427'), 0.62));
   { const k = B.kl = new THREE.DirectionalLight(lin('#ffe4c0'), 0.95), c = k.shadow.camera; k.position.set(-4.5, 8.5, 5.5); k.target.position.set(0, 0.9, 0); sc.add(k); sc.add(k.target);       // the light the hero is seen by, and its shadow on the dais
     k.castShadow = true; k.shadow.mapSize.set(2048, 2048); c.left = c.bottom = -3.6; c.right = c.top = 3.6; c.near = 2; c.far = 26; c.updateProjectionMatrix(); k.shadow.bias = -0.0005; k.shadow.normalBias = 0.02; }
@@ -1193,12 +1238,13 @@ function scvTint(key, skin) {       // the glade in the colours of a look: the s
   B.rim.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.35).convertSRGBToLinear());
   B.bigM.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.22).convertSRGBToLinear()); B.fallC.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.5).convertSRGBToLinear());
   const mc = [s.aura || glow].concat(s.sk || HEROES[key].skills.map(q => q.c)); B.motes.forEach((m, i) => m.c.set(mc[i % mc.length]).convertSRGBToLinear());
+  B.fung.visible = key === 'golgoth'; if (B.fung.visible) { const cp = lin(L.cap || glow); B.fungCapM.color.copy(cp); for (const h of B.fungH) h.material.color.copy(cp); B.fungShelfM.color.copy(lin(L.shelf || '#e08a3a')); B.fspM.color.copy(lin(L.spore || glow)); }       // (Golgoth's wood gone to rot, in the colours of his look)
 }
 function scvSet(key, skin) {       // the hero in the glade: a model of its own (the pedestal keeps its own)
   const B = SCV; skin |= 0;
   if (B.v) { B.scene.remove(B.v.o); B.v.mat.dispose(); if (B.v.wg) { wingsDrop(B.v.wg); B.v.wg = null; } }
   if (B.key !== key) B.fresh = true;
-  B.key = key; B.skin = skin; B.hy = null; B.v = heroInstance(key, skin); B.v.o.position.y = SCV_TOP; B.v.clipT = 9; B.scene.add(B.v.o);
+  B.key = key; B.skin = skin; B.hy = null; B.v = heroInstance(key, skin); B.v.o.position.y = SCV_TOP; B.v.o.scale.setScalar(B.v.size || 1); B.v.clipT = 9; B.scene.add(B.v.o);       // (one bigger than the rest, as big on the dais as in the field)
   B.mode = B.loop; B.mt = 0; B.n = -1; B.kn = 0; B.sg = 0; scvTint(key, skin);
 }
 function scvOpen(key, skin) {
@@ -1316,6 +1362,7 @@ function scvRender(dt) {
     P.setXYZ(i, x, m.y + scvGround(x, z), z); C.setXYZ(i, m.c.r * f, m.c.g * f, m.c.b * f);
   }
   B.mo.geometry.attributes.position.needsUpdate = true; B.mo.geometry.attributes.color.needsUpdate = true;
+  if (B.fung.visible) { const P = B.fspP.geometry.attributes.position; for (let i = 0; i < B.fsp.length; i++) { const m = B.fsp[i]; m.y += m.u * dt; if (m.y > 5.2) { m.y = 0; m.a = Math.random() * TAU; } const a = m.a + B.t * m.w, x = Math.cos(a) * m.r + Math.sin(B.t * 0.7 + m.ph) * 0.15, z = Math.sin(a) * m.r; P.setXYZ(i, x, m.y + scvGround(x, z), z); } P.needsUpdate = true; B.fungH.forEach((h, i) => { h.material.opacity = 0.42 + 0.12 * Math.sin(B.t * 1.3 + i * 1.7); }); }       // (Golgoth's spores going up, and the light of his caps breathing)
   { B.todA += dt; B.tod = B.todFix != null ? B.todFix : (B.tod0 + B.todA / SCV_DAY) % 1; if ((B.todT = (B.todT || 0) - dt) <= 0) { B.todT = 0.25; scvSky(); } }       // the hour goes round
   B.big.position.y = 10 + Math.sin(B.t * 0.4) * 0.35; B.big.children[0].rotation.y = B.t * 0.07;
   for (const f of B.fall) {

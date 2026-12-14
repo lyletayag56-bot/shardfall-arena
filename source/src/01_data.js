@@ -977,6 +977,58 @@ function siegeShell(h, t) {
     } });
   G.cx = pc;
 }
+/* Golgoth (KIT_V 45), the Rot-Behemoth: a hulk of root and bark under moss and glowing fungus. Decomposition: every DC_CD a spore pod
+   sprouts beside him (h.pv.sp: his pods, oldest first, each a place and the prop that is drawn there; DC_MAX at most, DC_T each),
+   and while he stands within DC_R of one he mends a share of his max health a second and has more armour and magic resist, more of
+   both at the levels in DC_LV (decompTick; h.pv.near: he is by one). Overgrowth: roots that run along the ground through everything
+   in their way and hold the first thing they reach. Spore Burst: a cloud round him that hurts, blinds the heroes in it (blindT, as
+   Hana's storm does) and mends him by a share of what it did. Mycelial Onslaught: the ground erupts where he points MO_DELAY later,
+   throws everybody there into the air and leaves the rot in them (u.rot: rotOn, rotTick), which burns and slows for MO_ROT_T. */
+const DC_CD = 5, DC_MAX = 3, DC_T = 6, DC_R = 280, DC_DROP = 90, DC_LV = [1, 7, 13], DC_HEAL = [0.015, 0.025, 0.035], DC_DEF = [15, 30, 45],
+  OG_RANGE = 760, OG_SPEED = 1400, OG_W = 100,
+  SPB_R = 320, SPB_BLIND = 1.5, SPB_HEAL = 0.35, SPB_PVE = 0.15,
+  MO_RANGE = 650, MO_R = 300, MO_DELAY = 0.6, MO_AIR = 1.25, MO_LIFT = 170, MO_ROT_T = 4, MO_ROT_GAP = 0.5, MO_ROT_HP = 0.02, MO_ROT_CAP = 120;
+/* what a hero has over what its level alone would give it: from what it carries and what is on it now */
+function bonusAd(h) { const b = h.def.base; return Math.max(0, h.ad - (b.ad + b.adG * (h.level - 1))); }
+function bonusHp(h) { const b = h.def.base; return Math.max(0, h.maxHp - (b.hp + b.hpG * (h.level - 1))); }
+const ogDmg = (h, lv) => L(lv, 80, 32) + 0.8 * bonusAd(h) + 0.04 * h.maxHp, ogRoot = lv => L(lv, 1.25, 0.12),
+  spbDmg = (h, lv) => L(lv, 65, 28) + 0.5 * h.ap + 0.05 * bonusHp(h),
+  moDmg = (h, lv) => L(lv, 180, 100) + 0.7 * h.ap + 0.08 * bonusHp(h), moRot = lv => L(lv, 25, 20), moSlow = lv => L(lv, 0.35, 0.1);
+function dcTier(h) { return h.level >= DC_LV[2] ? 2 : h.level >= DC_LV[1] ? 1 : 0; }
+function sporeLive(h) { const g = h.pv.sp || (h.pv.sp = []); for (let i = g.length - 1; i >= 0; i--) if (!(g[i].a.t > 0)) g.splice(i, 1); return g; }
+function sporeSprout(h) {
+  const g = sporeLive(h); while (g.length >= DC_MAX) g.shift().a.t = 0;
+  const n = h.pv.spN = (h.pv.spN | 0) + 1, ang = h.face + Math.PI * 0.5 + n * 2.39996;       // (round him, each a golden angle on from the one before)
+  const p = clampWalk(h.x, h.y, h.x + fcos(ang) * DC_DROP, h.y + fsin(ang) * DC_DROP), a = prop(h, p.x, p.y, { dur: DC_T, look: 'spore', ci: 1, ang });
+  g.push({ x: p.x, y: p.y, a }); skfx(h, 'golgothP', p.x, p.y, { x0: h.x, y0: h.y });
+}
+function decompTick(h, dt) {
+  if (G.t >= (h.pv.spAt || 0)) { h.pv.spAt = G.t + DC_CD; sporeSprout(h); }
+  const g = sporeLive(h); let near = false; for (const s of g) if (hyp(h.x - s.x, h.y - s.y) <= DC_R) { near = true; break; }
+  h.pv.near = near; if (!near) return;
+  const k = dcTier(h); addBuff(h, { k: 'decomp', t: 0.25, armor: DC_DEF[k], mr: DC_DEF[k], aura: '#8dff8a', ci: 1 });
+  let rg = h.maxHp * DC_HEAL[k]; if (hasBuff(h, 'wither')) rg *= WITHER_K; h.hp = Math.min(h.maxHp, h.hp + rg * dt);       // (withered: what he mends this way too)
+}
+/* Spore Burst on an enemy in the cloud that is still standing: a hero (or an echo of one) is blinded, unless nothing can hold him */
+function sporeHit(h, e, S) {
+  if (e.kind !== 'hero' && e.kind !== 'clone') return;
+  const im = immuneOf(e); if (im) { blocked(e, im); return; }
+  logHold(e, 'dark', SPB_BLIND); e.blindT = Math.max(e.blindT || 0, G.t + SPB_BLIND); skfx(h, 'golgoth1h', e.x, e.y, { tid: e.id, dur: SPB_BLIND });
+}
+/* The rot of a Mycelial Onslaught. u.rot = { by: whose, lv, left: how many parts are to come, next: when }: rotTick, every step. */
+function rotOn(h, e, lv) {
+  if (e.dead || e.kind === 'turret' || e.kind === 'crystal' || e.away === true) return;
+  e.rot = { by: h.id, lv, left: Math.round(MO_ROT_T / MO_ROT_GAP), next: G.t + MO_ROT_GAP };
+  slow(e, moSlow(lv), MO_ROT_T); skfx(h, 'golgothR', e.x, e.y, { tid: e.id, dur: MO_ROT_T });
+}
+function rotTick(u) {
+  const s = u.rot; if (u.dead) { u.rot = null; return; }
+  if (G.t >= s.next) {
+    s.next += MO_ROT_GAP; s.left--; const h = unitById(s.by);
+    if (h) { let p = u.maxHp * MO_ROT_HP; if (u.kind !== 'hero' && p > MO_ROT_CAP) p = MO_ROT_CAP; dmg(h, u, (moRot(s.lv) + p) * MO_ROT_GAP, 'magic', { n: 'Rot', ic: 'mycelial', dot: true, noVamp: true }); }
+  }
+  if (u.rot === s && (u.dead || s.left <= 0)) u.rot = null;
+}
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -1899,6 +1951,48 @@ const HEROES = {
           fn(h) { siegeEnd(h); } } },
     ],
   },
+  golgoth: {
+    /* the Rot-Behemoth (KIT_V 45): a hunched hulk of root and bark under a coat of moss, with long arms that end in claws of root, eyes
+       like lamps over a fanged maw, and fungus all over him: glowing caps on his back and shoulders, orange shelves on his shoulders,
+       purple caps at his wrists, and spores rising off him. A tank who holds his ground among his pods (DC_*, OG_*, SPB_*, MO_*). */
+    name: 'Golgoth', title: 'Rot-Behemoth', cls: 'Tank', spell: 'flicker', melee: true, rate: [10, 4, 8, 2],
+    base: Object.assign({}, CLASS_BASE.Tank, { hp: 3000, hpG: 240, ms: 250, range: 170, as: 0.78, asG: 1.1, armor: 26, armorG: 4.0 }),
+    look: { body: '#62503a', trim: '#7fa03e', skin: '#6a543c', hair: '#4f6e2c', hat: null, weapon: null, cape: null, glow: '#5ff2e0',
+      bark: '#66503a', bark2: '#3d2e20', moss: '#6f973c', moss2: '#4a6a2c', cap: '#5ff2e0', shelf: '#e08a3a', wrist: '#a35cd8', eye: '#ffd23a', maw: '#1c0f08', fang: '#e6dab4', spore: '#9dff5a', twig: '#5a4430' },
+    skills: [
+      { name: 'Overgrowth', ic: 'overgrowth', c: '#9be05a', max: 6, cd: [10, 6], cost: [55, 75], range: OG_RANGE, cast: 'dir',
+        ind: { t: 'line', w: OG_W }, ai: { t: 'line', speed: OG_SPEED },
+        desc: lv => `Drive his claws into the ground: roots tear along it in a line ${OG_RANGE} long, through everything in their way, for ${L(lv, 80, 32)} (+80% bonus Attack, +4% of his max health) physical damage. The first enemy they reach is rooted for ${+ogRoot(lv).toFixed(2)}s.`,
+        fn(h, lv, tx, ty, ang) {
+          let first = true; skfx(h, 'golgoth0', h.x, h.y, { ang, len: OG_RANGE });
+          lineProj(h, ang, { speed: OG_SPEED, range: OG_RANGE, w: OG_W, pierce: true, look: 'roots', c: '#9be05a', ci: 0,
+            hit(e) {
+              dmg(h, e, ogDmg(h, lv), 'phys', { skill: true });
+              if (!first) return; first = false; if (e.dead) return;
+              root(e, ogRoot(lv)); if (e.rootT > 0) skfx(h, 'golgoth0h', e.x, e.y, { tid: e.id, dur: e.rootT });
+            } });
+        } },
+      { name: 'Spore Burst', ic: 'sporeburst', c: '#7dff6a', max: 6, cd: [13, 9], cost: [60, 80], range: 0, cast: 'self',
+        ind: { t: 'self', r: SPB_R }, ai: { t: 'self', r: SPB_R },
+        desc: lv => `Burst the pods on his back: a cloud of spores ${SPB_R} round him. Enemies in it take ${L(lv, 65, 28)} (+50% Magic, +5% bonus health) magic damage, and enemy heroes in it are blinded for ${SPB_BLIND}s: they make out nothing further off than ${NIGHT_R}. He mends ${Math.round(SPB_HEAL * 100)}% of the damage it does to heroes, ${Math.round(SPB_PVE * 100)}% of what it does to minions and monsters.`,
+        fn(h, lv) {
+          skfx(h, 'golgoth1', h.x, h.y, { r: SPB_R, id: h.id }); let mend = 0;
+          for (const e of enemiesIn(h.team, h.x, h.y, SPB_R)) {
+            mend += dmg(h, e, spbDmg(h, lv), 'magic', { skill: true }) * (e.kind === 'hero' ? SPB_HEAL : SPB_PVE);
+            if (!e.dead) sporeHit(h, e);
+          }
+          if (mend > 0) heal(h, h, mend);
+        } },
+      { name: 'Mycelial Onslaught', ic: 'mycelial', c: '#ff9a3c', max: 3, cd: [100, 70], cost: [100, 100], range: MO_RANGE, cast: 'point', ult: true,
+        ind: { t: 'circle', r: MO_R }, ai: { t: 'point', r: MO_R, delay: MO_DELAY, ult: true },
+        desc: lv => `Sink his roots and send the rot through the ground to where he points, up to ${MO_RANGE} away: ${MO_DELAY}s later it erupts ${MO_R} round. Enemies there take ${L(lv, 180, 100)} (+70% Magic, +8% bonus health) magic damage and are knocked into the air for ${MO_AIR}s, and the rot stays in them for ${MO_ROT_T}s: ${moRot(lv)} (+${Math.round(MO_ROT_HP * 100)}% of their max health) magic damage a second, and they are slowed by ${Math.round(moSlow(lv) * 100)}%.`,
+        fn(h, lv, tx, ty) {
+          skfx(h, 'golgoth2', tx, ty, { x0: h.x, y0: h.y, r: MO_R, t: MO_DELAY, id: h.id });
+          delayAoE(h, tx, ty, { delay: MO_DELAY, r: MO_R, c: '#ff9a3c', ci: 2, n: 'golgoth2x', look: 'mycelium',
+            hit(e) { dmg(h, e, moDmg(h, lv), 'magic', { skill: true }); if (e.dead) return; knockUp(e, MO_AIR, MO_LIFT); rotOn(h, e, lv); } });
+        } },
+    ],
+  },
 };
 /* Heroes as they were before they were made over. A match of an older kit than `kit` is played by `def` (heroDef), with the passive
    and the sounds it had then: the old skills, the old numbers, and what the bots made of them. */
@@ -2079,6 +2173,9 @@ const PASSIVES = {
       const S = h.siege; if (S && (G.t >= S.until || hyp(h.x - S.x, h.y - S.y) > SG_SLIP || (G.kit >= 44 && (h.stunT > 0 || h.tauntT > 0 || h.disp || h.air)))) siegeEnd(h);       // (KIT_V 44: held by an enemy, the braces give)
       const p = h.pv.pr || 0; if (p > 0 && G.t - (h.pv.act || 0) >= PR_IDLE) { h.pv.pr = Math.max(0, p - PR_DECAY * dt); addBuff(h, { k: 'vent', t: 0.25, msMul: 1 + PR_MS }); }
     } },
+  golgoth: { name: 'Decomposition', ic: 'decomposition', c: '#8dff8a',
+    desc: `Every ${DC_CD}s a spore pod sprouts beside him (up to ${DC_MAX} at once, ${DC_T}s each). While he stands within ${DC_R} of one of his pods he restores ${+(DC_HEAL[0] * 100).toFixed(1)}% of his max health a second and has ${DC_DEF[0]} more armor and magic resist; from level ${DC_LV[1]} ${+(DC_HEAL[1] * 100).toFixed(1)}% and ${DC_DEF[1]}, from level ${DC_LV[2]} ${+(DC_HEAL[2] * 100).toFixed(1)}% and ${DC_DEF[2]}.`,
+    tick(h, dt) { decompTick(h, dt); } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -2293,13 +2390,20 @@ const SKINS = {
     { name: 'Verdigris Alchemist', look: { body: '#243a30', trim: '#b7a04a', hair: '#1a1f1a', glow: '#7dff9a', coat2: '#16261f', hatc: '#1b2a24', scarf: '#6a5a2a', brass: '#b7a04a', steel: '#4f5a55', dark: '#121c18', vial: '#8dffa8', lens: '#c8ff9a', strap: '#4a4028', pants: '#1f2a25', boot: '#161f1b', smoke: '#9fb8a4' },
       sk: ['#7dff9a', '#c8ff9a', '#7dff9a'], aura: '#7dff9a' },
   ],
+  golgoth: [
+    { name: 'Rot-Behemoth' },
+    { name: 'Ashen Rot', look: { body: '#2f2b29', trim: '#8a8279', skin: '#3a3431', hair: '#5e5953', glow: '#ff7a3a', bark: '#4a4541', bark2: '#26221f', moss: '#807a72', moss2: '#56514b', cap: '#ff7a3a', shelf: '#b9b1a5', wrist: '#ff5a2a', eye: '#ffb347', maw: '#120a06', fang: '#d8d0c4', spore: '#ffa060', twig: '#3a3532' },
+      sk: ['#ff9a5a', '#ffb070', '#ff6a2a'], aura: '#ff7a3a' },
+    { name: 'Frostbloom', look: { body: '#3e4e66', trim: '#b8dcef', skin: '#4a5b74', hair: '#8fb4cc', glow: '#9fe8ff', bark: '#41526b', bark2: '#27334a', moss: '#a9d2ea', moss2: '#7aa2c0', cap: '#9fe8ff', shelf: '#e2f6ff', wrist: '#7fb4ff', eye: '#e8fbff', maw: '#0e1626', fang: '#f2fbff', spore: '#cff4ff', twig: '#56667e' },
+      sk: ['#9fe8ff', '#dff8ff', '#7fb4ff'], aura: '#bff0ff' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
 function skinColor(key, skin, i) { const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'] };
+  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'], golgoth: ['roots', 'spore', 'erupt'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k in HEROES_WAS) HEROES_WAS[k].def.passive = HEROES_WAS[k].passive;
 /* a hero as written, made ready: its key, what its class gives it, and each skill's later stages filled out from the skill itself
