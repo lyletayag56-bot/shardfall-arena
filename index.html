@@ -1212,7 +1212,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = '7a2ed565';
+const SIM_ID = '3eeb8ba7';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -2028,13 +2028,13 @@ function foldBlow(h, t, lv) {
    hides him (HIDE). SG_*: Siege Barrage: how long he stays anchored at the most (T), how long the braces take to go in (SET), the
    share of every blow that does not reach him (DR), the reach each level adds (RANGE), the attack speed (AS), how long a shell is in
    the air (DELAY), how wide it bursts (R), its crater: how wide, how long it burns and how often; and how far he can be moved
-   before the braces give (SLIP). */
+   before the braces give (SLIP). The burst and the crater are the wider as of KIT_V 43 (_WAS: as they were before it). */
 const PR_MAX = 100, PR_HIT = 8, PR_CRIT = 12, PR_CAST = 15, PR_SHELL = 20, PR_IDLE = 5, PR_DECAY = 15, PR_MS = 0.15,
   OVP_LEN = 720, OVP_W = 100, OVP_BURN = 0.02, OVP_BURN_T = 3, OVP_BURN_GAP = 0.5, OVP_BURN_CAP = 150,
   SB_RANGE = 860, SB_FAR = 1100, SB_W = 90, SB_SPEED = 2600, SB_LESS = 0.1, SB_MIN = 0.5, SB_PEN = 0.25, SB_PATH_T = 2.5, SB_PATH_W = 120, SB_PATH_TICK = 0.5, SB_SEE = 2,
   CZ_RANGE = 700, CZ_FLY = 0.45, CZ_R = 250, CZ_T = 4, CZ_TICK = 0.5, CZ_ROOT = 0.8,
   RV_T = 5, RV_ARM = 0.25, RV_R = 400, RV_A = 0.55, RV_PUSH = 110, RV_SLOW = 0.4, RV_SLOW_T = 1.5, RV_HOP = 300, RV_HOP2 = 430, RV_HIDE = 1,
-  SG_T = 6, SG_SET = 0.45, SG_DR = 0.35, SG_RANGE = [110, 180, 250], SG_AS = 25, SG_DELAY = 0.6, SG_R = 150, SG_PIT_R = 110, SG_PIT_T = 2, SG_PIT_TICK = 0.5, SG_SLIP = 40;
+  SG_T = 6, SG_SET = 0.45, SG_DR = 0.35, SG_RANGE = [110, 180, 250], SG_AS = 25, SG_DELAY = 0.6, SG_R = 220, SG_PIT_R = 160, SG_R_WAS = 150, SG_PIT_R_WAS = 110, SG_PIT_T = 2, SG_PIT_TICK = 0.5, SG_SLIP = 40;
 const ovpDmg = h => 50 + 12 * h.level + 0.25 * h.ad,
   sbDmg = (h, lv) => L(lv, 190, 44) + 0.85 * h.ad, sbBurn = (h, lv) => L(lv, 16, 5) + 0.06 * h.ad,
   czDmg = (h, lv) => (L(lv, 200, 48) + 1.0 * h.ap) / Math.round(CZ_T / CZ_TICK), czSlow = lv => 0.25 + 0.04 * (lv - 1), czBoom = (h, lv) => L(lv, 130, 36) + 0.5 * h.ad,
@@ -2135,7 +2135,10 @@ function recoilVent(h, lv, ang) {
    As of KIT_V 38 the stick no longer lifts the braces: it points the guns (siegePoint, from the sim's playerControl). While it is
    held he shells whoever of theirs in his reach stands nearest the way it points, within SG_AIM of it to either side (a hero
    before a minion or a wall that is SG_AIM_HERO nearer the line), and nobody if nobody is that way: he turns to where it points
-   and waits. Let go, he keeps to whoever he was shelling. Standing down is the second cast, Recoil Vent, or the time running out. */
+   and waits. Let go, he keeps to whoever he was shelling. Standing down is the second cast, Recoil Vent, or the time running out.
+   As of KIT_V 43, with nobody that way he does not wait: he shells the ground as far that way as he reaches (siegeGround: S.gx,
+   S.gy, the sim's tickHero), and so he does too when told to attack with nobody in his reach (straight ahead). Whoever of theirs
+   comes into his reach once the stick is let go is shelled before the ground. */
 const SG_AIM = 0.6, SG_AIM_COS = Math.cos(0.6), SG_AIM_HERO = 60;
 function siegePoint(h, mx, my) {
   let best = null, bs = 1e9;
@@ -2146,9 +2149,14 @@ function siegePoint(h, mx, my) {
     if (sc < bs) { bs = sc; best = u; }
   }
   h.atkTarget = best; h.chase = false; if (!best && h.windT <= 0) h.face = fatan2(my, mx);
+  if (G.kit >= 43) siegeGround(h, best ? null : fatan2(my, mx));
+}
+function siegeGround(h, ang) {       // where his guns are laid with nobody to shell (ang: the way; null: none)
+  const S = h.siege; if (!S) return; if (ang == null) { S.gx = S.gy = null; return; }
+  const r = h.range - 20; S.gx = clamp(h.x + fcos(ang) * r, 60, W - 60); S.gy = clamp(h.y + fsin(ang) * r, 60, W - 60);
 }
 function siegeOn(h, lv) {
-  h.siege = { until: G.t + SG_T, set: G.t + SG_SET, lv, x: h.x, y: h.y, free: false };
+  h.siege = { until: G.t + SG_T, set: G.t + SG_SET, lv, x: h.x, y: h.y, free: false, gx: null, gy: null };
   addBuff(h, { k: 'siege', t: SG_T + 0.3, range: sgRange(lv), as: SG_AS });
   h.castLock = SG_SET; h.atkTarget = null; h.windT = 0;
   h.re[2] = { until: G.t + SG_T, ready: G.t + SG_SET + 0.25 };
@@ -2169,11 +2177,12 @@ function siegeShell(h, t) {
   if (h.camo) camoOff(h); prAdd(h, PR_SHELL);
   G.cx = { h, n: def.name, ic: def.ic, c: def.c };
   skfx(h, 'vance2s', h.x, h.y, { x1: x, y1: y, t: SG_DELAY, id: h.id }); sfx('mortar', h.x, h.y);
-  delayAoE(h, x, y, { delay: SG_DELAY, r: SG_R, c: '#ff8a2a', ci: 2, n: 'vance2', look: 'shell',
+  const k43 = G.kit >= 43;
+  delayAoE(h, x, y, { delay: SG_DELAY, r: k43 ? SG_R : SG_R_WAS, c: '#ff8a2a', ci: 2, n: 'vance2', look: 'shell',
     hit(e) { dmg(h, e, sgDmg(h, lv), 'phys', { skill: true }); },
     done() {
       if (wall && !t.dead) dmg(h, t, sgDmg(h, lv), 'phys', { basic: true });
-      const z = zone(h, x, y, { dur: SG_PIT_T, r: SG_PIT_R, tick: SG_PIT_TICK, look: 'crater', c: '#ff8a2a', ci: 2, hit(e) { dmg(h, e, sgBurn(h, lv), 'magic', { skill: true }); } }); z.acc = 0;
+      const z = zone(h, x, y, { dur: SG_PIT_T, r: k43 ? SG_PIT_R : SG_PIT_R_WAS, tick: SG_PIT_TICK, look: 'crater', c: '#ff8a2a', ci: 2, hit(e) { dmg(h, e, sgBurn(h, lv), 'magic', { skill: true }); } }); z.acc = 0;
     } });
   G.cx = pc;
 }
@@ -3092,7 +3101,7 @@ const HEROES = {
           fn(h, lv, tx, ty, ang) { recoilVent(h, lv, ang); } } },
       { name: 'Siege Barrage', ic: 'siegebarrage', c: '#ff8a2a', max: 3, cd: [100, 70], cost: [100, 100], range: 0, cast: 'self', ult: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'siege', ult: true },
-        desc: lv => `Drive the braces in and stand anchored for up to ${SG_T}s: ${sgRange(lv)} more reach, ${SG_AS}% attack speed and ${Math.round(SG_DR * 100)}% less damage taken, but he cannot walk. His basic attacks are shells that come down after ${SG_DELAY}s where the target stood: ${L(lv, 110, 60)} (+100% Attack) damage to every enemy within ${SG_R}, a crater that burns for ${SG_PIT_T}s, and ${PR_SHELL} Pressure. A turret or a crystal he shells takes the whole of it. The stick points his guns: while it is held he shells the enemy nearest the way it points. Recoil Vent or a second cast ends it.`,
+        desc: lv => `Drive the braces in and stand anchored for up to ${SG_T}s: ${sgRange(lv)} more reach, ${SG_AS}% attack speed and ${Math.round(SG_DR * 100)}% less damage taken, but he cannot walk. His basic attacks are shells that come down after ${SG_DELAY}s where the target stood: ${L(lv, 110, 60)} (+100% Attack) damage to every enemy within ${SG_R}, a crater ${SG_PIT_R} wide that burns for ${SG_PIT_T}s, and ${PR_SHELL} Pressure. A turret or a crystal he shells takes the whole of it. The stick points his guns: while it is held he shells the enemy nearest the way it points, or with nobody that way the ground as far as he reaches. Recoil Vent or a second cast ends it.`,
         fn(h, lv) { siegeOn(h, lv); },
         two: { name: 'Stand Down', ic: 'standdown', quiet: true, ind: { t: 'self', r: 0 }, ai: { t: 'stand' },
           desc: () => `Lift the braces and walk again.`,
@@ -5638,7 +5647,7 @@ function playerControl(h) {
   if (h.camo && h.atkTarget && !h.chase) h.atkTarget = null;       // (a target Sorrel fell to shooting at by herself is let go under her cape: see below)
   const fl = h.flurry ? flurryOf(h) : null, ft = fl && canTarget(h, fl.tgt) && hyp(fl.tgt.x - h.x, fl.tgt.y - h.y) < h.range + 340 ? fl.tgt : null;       // a marked hero close by: the flurry is for him
   if (I.atk || I.fresh) {
-    if (!h.atkTarget || I.fresh) { const hint = I.tgtHint && canTarget(h, I.tgtHint) ? I.tgtHint : null; h.atkTarget = hint || (I.atkMode === 0 && ft) || acquire(h, I.atkMode, false); }
+    if (!h.atkTarget || I.fresh) { const hint = I.tgtHint && canTarget(h, I.tgtHint) ? I.tgtHint : null; h.atkTarget = hint || (I.atkMode === 0 && ft) || acquire(h, I.atkMode, false); if (h.siege && G.kit >= 43) siegeGround(h, h.atkTarget ? null : h.face); }       // (Vance at anchor with nobody to shell: the ground ahead)
     I.fresh = false; I.tgtHint = null; h.chase = true;
   } else if (ft && h.recallT <= 0) { h.atkTarget = ft; h.chase = true; }
   else if (!h.atkTarget && h.recallT <= 0 && !h.camo) { h.atkTarget = acquire(h, 0, true); h.chase = false; }       // (under her cape Sorrel shoots when she is told to, not because somebody walked into reach: a shot gives her away)
@@ -5793,6 +5802,8 @@ function tickHero(h, dt) {
     if (d <= rg) { h.face = fatan2(t.y - h.y, t.x - h.x); attackStep(h, t); }
     else if (h.windT > 0 && d <= rg + 90) { /* finishing the swing */ }
     else if (h.chase && h.rootT <= 0) { h.windT = 0; chaseMove(h, t, dt); }
+  } else if (h.siege && h.siege.gx != null && G.kit >= 43) {       // Vance at anchor with nobody to shell: the ground his guns are laid on (siegeGround)
+    const S = h.siege, g = S.pt || (S.pt = { x: 0, y: 0, r: 0, ground: true }); g.x = S.gx; g.y = S.gy; h.face = fatan2(g.y - h.y, g.x - h.x); attackStep(h, g);
   }
 }
 function stepDash(h, dt) {
@@ -6015,7 +6026,7 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 42, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 43, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
@@ -9829,6 +9840,43 @@ const GLAIVE_X = 1.448, GLAIVE_Z = -0.929, GLAIVE_UP_X = 1.413, GLAIVE_UP_Z = 0.
    that shoulder is brought in and forward to reach */
 const VN = { hy: -0.25, hyA: -0.5, hyS: -0.42, tw: 0.2, twR: 0.4, psi: 0.5, wy: 0.2, aim: 0.84, aimS: 1.0, grip: [0.092, -0.06, 0.43], valve: [0, 0.215, 0.26], sh: [0.01, 0.05] };
 const _vnM = new THREE.Matrix4(), _vnV = new THREE.Vector3();
+/* Sorrel holds her long gun in both hands. Her arms are posed as ever, and the gun points where that pose has it; but she stands
+   to it with her left shoulder leading (SR_TW: her chest turned so, which the gun is turned back from, so that it still points the
+   way she faces), and the gun is moved (no further than it has to be) until her left hand can reach under its fore-end as well as
+   her right its grip, with the stock and her right hand kept out of her body; then her right arm is put where the grip now is (the
+   hand turned so the gun points as it should) and her left on the fore-end. Not while her left hand has work of its own (a grenade
+   lobbed: clip 1; the cape drawn across her face: clip 0; her cap pushed up, standing idle: I), nor when she is thrown, held,
+   dashing, called home or has fallen. SR_GRIP: where on the gun her left hand goes, in the gun's own frame; SR_REACH: how far from
+   each shoulder a hand is let go (short of a straight arm); SR_STOCK: points along the stock back from her right hand, kept SR_BODY
+   from her spine unless they are above her shoulders (SR_OVER). v.srK: her arms as the pose had them, put back before the next
+   pose (as Vance's left is); v.srH: how her right hand sits on her wrist. */
+const SR_TW = 0.55, SR_GRIP = [0, -0.045, 0.3], SR_REACH = 0.47, SR_STOCK = [[0, -0.035, -0.42], [0, -0.035, -0.28], [0, -0.035, -0.14], [0, -0.02, 0]], SR_BODY = 0.2, SR_OVER = 0.6;
+const _srM = new THREE.Matrix4(), _srA = new THREE.Vector3(), _srB = new THREE.Vector3(), _srH = new THREE.Vector3(), _srT = new THREE.Vector3(), _srD = new THREE.Vector3(), _srQ = new THREE.Quaternion(), _srQ2 = new THREE.Quaternion(), _srR = new THREE.Quaternion(), _srY = new THREE.Vector3(0, 1, 0);
+function srGrip(v, B, s, C, cu, I, dt) {
+  const free = !!s.stun || s.air > 0 || s.dead > 0 || s.recall > 0 || s.dash || s.leap || (!!C && (v.clipX === 0 || v.clipX === 1) && cu < 0.85);
+  const gw = free ? 0 : 1 - I, g0 = v.srG == null ? 1 : v.srG, g = v.srG = Math.abs(gw - g0) < 0.004 ? gw : g0 + (gw - g0) * Math.min(1, dt * (gw > g0 ? 9 : 18));
+  const K = v.srK || (v.srK = [0, 0, 0, 0, 0, 0]); K[0] = B.armL.rotation.x; K[1] = B.armL.rotation.z; K[2] = B.foreL.rotation.x; K[3] = B.armR.rotation.x; K[4] = B.armR.rotation.z; K[5] = B.foreR.rotation.x;
+  if (!v.srH) v.srH = B.handR.quaternion.clone();
+  B.handR.quaternion.copy(v.srH);
+  if (g <= 0) return;
+  _srR.setFromAxisAngle(_srY, SR_TW * g);       // (her chest is turned by -SR_TW * g: animHero)
+  B.armR.updateMatrix(); B.foreR.updateMatrix(); B.handR.updateMatrix(); B.wpnR.updateMatrix();
+  _srM.copy(B.armR.matrix).multiply(B.foreR.matrix).multiply(B.handR.matrix); _srH.setFromMatrixPosition(_srM).applyQuaternion(_srR);       // her right hand, as the pose has it,
+  _srQ.copy(B.armR.quaternion).multiply(B.foreR.quaternion).multiply(B.handR.quaternion).premultiply(_srR);       // and which way it holds the gun
+  _srM.multiply(B.wpnR.matrix); _srA.set(SR_GRIP[0], SR_GRIP[1], SR_GRIP[2]).applyMatrix4(_srM).applyQuaternion(_srR);       // the fore-end
+  const L = B.armL.position, R = B.armR.position, P = v.srP || (v.srP = SR_STOCK.map(() => new THREE.Vector3())); _srT.set(0, 0, 0);
+  for (let j = 0; j < P.length; j++) P[j].set(SR_STOCK[j][0], SR_STOCK[j][1], SR_STOCK[j][2]).applyMatrix4(_srM).applyQuaternion(_srR);
+  for (let i = 0; i < 10; i++) {       // the least move of the gun that puts the fore-end in reach of her left shoulder and the grip of her right, with the stock out of her
+    _srD.set(_srA.x + _srT.x - L.x, _srA.y + _srT.y - L.y, _srA.z + _srT.z - L.z); let d = _srD.length(); if (d > SR_REACH) _srT.addScaledVector(_srD, -(1 - SR_REACH / d));
+    _srD.set(_srH.x + _srT.x - R.x, _srH.y + _srT.y - R.y, _srH.z + _srT.z - R.z); d = _srD.length(); if (d > SR_REACH) _srT.addScaledVector(_srD, -(1 - SR_REACH / d));
+    for (const q of P) { const x = q.x + _srT.x, z = q.z + _srT.z, r = Math.hypot(x, z); if (q.y + _srT.y < SR_OVER && r < SR_BODY) { if (r < 1e-4) _srT.x -= SR_BODY; else { _srT.x += x * (SR_BODY / r - 1); _srT.z += z * (SR_BODY / r - 1); } } }
+  }
+  armReach(B.armR, B.foreR, _srH.x + _srT.x, _srH.y + _srT.y, _srH.z + _srT.z, -0.6, -0.75, -0.2, 0.27, g);
+  _srQ2.copy(B.armR.quaternion).multiply(B.foreR.quaternion).invert().multiply(_srQ); B.handR.quaternion.slerp(_srQ2, g);       // (the gun points as it should)
+  B.armR.updateMatrix(); B.foreR.updateMatrix(); B.handR.updateMatrix();
+  _srM.copy(B.armR.matrix).multiply(B.foreR.matrix).multiply(B.handR.matrix).multiply(B.wpnR.matrix); _srB.set(SR_GRIP[0], SR_GRIP[1], SR_GRIP[2]).applyMatrix4(_srM);
+  armReach(B.armL, B.foreL, _srB.x, _srB.y, _srB.z, 0.6, -0.75, -0.2, 0.28, g);
+}
 function tri(u, a, b, c) {       // stance -> wind-up -> strike (lands at 0.6) -> recover
   if (u < 0.42) return lerp(a, b, smooth(u / 0.42));
   if (u < 0.6) return lerp(b, c, smooth((u - 0.42) / 0.18));
@@ -10317,6 +10365,7 @@ function animHero(v, s, t, dt) {
   if (v.style === 'long') { const q = 1 - rk; p.lLx -= 0.24 * q; p.sLx += 0.12 * q; p.lRx += 0.2 * q; p.sRx += 0.16 * q; p.hipY -= 0.03 * q; p.spRy += 0.14 * q; }       // Odile stands to her guard: one foot before the other, her knees a little bent, her left shoulder leading
   let hipRy = 0;       // (his hips turned from the way he faces: Vance's alone)
   if (v.style === 'cannon') { const q = 1 - rk; hipRy = VN.hy * q; p.spRy -= lerp(VN.twR, VN.tw, q); p.lLx -= 0.14 * q; p.sLx += 0.1 * q; p.lRx += 0.16 * q; p.sRx += 0.12 * q; p.hipY -= 0.012 * q; }       // Vance carries the cannon across him, his left shoulder leading; standing, a foot before the other under its weight
+  if (v.style === 'rifle') p.spRy -= SR_TW * (v.srG == null ? 1 : v.srG);       // Sorrel stands to her gun, her left shoulder leading (srGrip)
   let headRz = 0, bodyRx = 0, bodyY = 0, spin = 0, orb = 0, atkSpin = -1, flare = 0, gx = 0, gz = GLAIVE_Z;       // flare: a gust in the clothes from what the body is doing, on top of the wind of moving
   const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' || v.style === 'cannon' ? 0.12 : v.style === 'weave' ? 0.3 : v.style === 'chrono' ? 0.2 : 1;
   p.aLx += sw * 0.55 * rk * light; p.aRx += -sw * 0.45 * rk * (v.style === 'bow' ? 1 : v.style === 'glaive' || v.style === 'cannon' ? 0.12 : 0.4);
@@ -10494,6 +10543,7 @@ function animHero(v, s, t, dt) {
   const k = Math.min(1, dt * (A >= 0 || C || s.dash || s.leap ? 38 : 16)), set = (o, ax, val) => { o.rotation[ax] += (val - o.rotation[ax]) * k; };
   if (v.lg) { const F = v.lg.fk; B.armL.rotation.set(F[0], 0, F[1]); B.foreL.rotation.set(F[2], 0, 0); B.armR.rotation.set(F[3], 0, F[4]); B.foreR.rotation.set(F[5], 0, 0); }       // (Odile: her arms as they would be without her sword to lead them, before it does)
   else if (v.vk) { const F = v.vk; B.armL.rotation.set(F[0], 0, F[1]); B.foreL.rotation.set(F[2], 0, 0); }       // (and Vance's left, before it is put on his cannon)
+  else if (v.srK) { const F = v.srK; B.armL.rotation.set(F[0], 0, F[1]); B.foreL.rotation.set(F[2], 0, 0); B.armR.rotation.set(F[3], 0, F[4]); B.foreR.rotation.set(F[5], 0, 0); }       // (and Sorrel's, before they are put on her gun: srGrip)
   set(B.armL, 'x', p.aLx); set(B.foreL, 'x', p.fLx); set(B.armL, 'z', p.aLz); set(B.armR, 'x', p.aRx); set(B.foreR, 'x', p.fRx); set(B.armR, 'z', p.aRz);
   set(B.legL, 'x', p.lLx); set(B.legR, 'x', p.lRx); set(B.shinL, 'x', p.sLx); set(B.shinR, 'x', p.sRx);
   B.hips.position.y += (p.hipY - B.hips.position.y) * k; set(B.hips, 'x', p.hipRx); set(B.spine, 'y', p.spRy);
@@ -10610,6 +10660,7 @@ function animHero(v, s, t, dt) {
     B.ctL.rotation.x += (-0.02 - Math.max(0, -p.lLx) * 0.92 + sway - B.ctL.rotation.x) * ck; B.ctR.rotation.x += (-0.02 - Math.max(0, -p.lRx) * 0.92 - sway - B.ctR.rotation.x) * ck;
     const pr = v.vnP || 0, sh = pr * pr * 0.014; B.boil.rotation.x = Math.sin(t * 33 + v.seed) * sh; B.boil.position.y = v.vnY + Math.sin(t * 41 + v.seed) * sh * 0.3;
   }
+  if (v.style === 'rifle') srGrip(v, B, s, C, cu, I, dt);
   if (B.lant) {       // Halvar. The flame in his lantern beats: slowly at rest, hard when he strikes or casts, and it burns up while he breathes with it (v.lnI) or waits for the way home. Each skirt of his tunic is lifted by whichever knee comes up under it. And while the Sovereign is out (v.form) its flames stand up out of him and waver, and his fists turn in theirs
     const busy = C || A >= 0 ? 1 : 0, bq = v.lnB = (v.lnB || 0) + (busy - (v.lnB || 0)) * Math.min(1, dt * 7), li = s.recall > 0 ? 0.6 + 0.4 * s.recall : I > 0 ? (v.lnI || 0) : 0, beat = 0.5 + 0.5 * Math.sin(t * (2.6 + bq * 9) + v.seed);
     B.lcore.scale.setScalar(s.dead > 0 ? 0.5 : 0.92 + 0.14 * beat + 0.3 * bq + 0.4 * li + (v.form ? 0.4 : 0));
