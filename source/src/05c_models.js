@@ -1140,6 +1140,85 @@ const HERO_BUILD = {
     glowParts(R, Gs);
     return { style: 'cannon' };
   },
+  golgoth(R, L) {       // the Rot-Behemoth: a hulk of root and bark hunched under a hump of moss, his head carried low before his shoulders (the head bone is set there, under the line of them), long arms of root and bark ending in great claws of root (each length of them longer than a man's: fore, hand), legs like stumps on feet of spread roots, and fungus all over him: glowing caps in clumps on his back and shoulders, orange shelves stepped up the back of his shoulders, purple caps at his wrists, twigs and branches out of his back, moss hanging from his arms and roots from his hips. Eyes like lamps under a heavy brow, and a fanged maw (jaw: a bone of its own, which opens: animHero). The light of the pods on his back breathes (gpods: animHero); his spores are the view's
+    let sd = 11; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647, rs = (a, b) => a + (b - a) * rr();       // (the same scatter of bark and fungus every time it is built)
+    const bark = L.bark || L.body, bark2 = L.bark2 || shade(bark, -0.35), barkL = shade(bark, 0.2), moss = L.moss || L.trim, moss2 = L.moss2 || shade(moss, -0.3), mossL = shade(moss, 0.22), cap = L.cap || L.glow, shelf = L.shelf || '#e08a3a', shelf2 = shade(shelf, 0.35),
+      wrist = L.wrist || '#a35cd8', eye = L.eye || '#ffd23a', maw = L.maw || '#1c0f08', fang = L.fang || '#e6dab4', twig = L.twig || shade(bark, 0.1), stem = shade(fang, -0.12), B = R.B, Gs = {}, GP = (bn, c) => Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB());
+    const T = R.P('spine'), Hp = R.P('hips'), Hd = R.P('head');
+    for (const [s, k] of [['L', 1], ['R', -1]]) { B['arm' + s].position.set(k * 0.45, 0.4, 0.1); B['fore' + s].position.y = -0.36; B['hand' + s].position.y = -0.4; B['leg' + s].position.x = k * 0.17; }
+    B.head.position.set(0, 0.34, 0.34);
+    const shroom = (bn, a, d, r, h, c) => {       // a mushroom out of bone bn at a, growing along d: a stem h long, a cap r across, alight, with its gills in shadow under it
+      const ln = Math.hypot(d[0], d[1], d[2]) || 1, ux = d[0] / ln, uy = d[1] / ln, uz = d[2] / ln, t = [a[0] + ux * h, a[1] + uy * h, a[2] + uz * h], o = { x: t[0], y: t[1], z: t[2], rz: -Math.asin(clamp(ux, -1, 1)), rx: Math.atan2(uz, uy) };
+      cylOn(R.P(bn), r * 0.34, r * 0.24, stem, a, t, { c2: shade(stem, 0.2) }, 5);
+      GP(bn, c).dome(r, c, Object.assign({ sy: 0.62 }, o), Math.PI / 2, 9, 3); R.P(bn).cyl(r * 0.94, r * 0.45, r * 0.14, shade(c, -0.6), o, 9);
+    };
+    const clump = (bn, c0, nm, n, r0, r1, sp, c) => { for (let i = 0; i < n; i++) { const r = rs(r0, r1); shroom(bn, [c0[0] + rs(-sp, sp), c0[1] + rs(-sp, sp) * 0.6, c0[2] + rs(-sp, sp)], [nm[0] + rs(-0.45, 0.45), nm[1] + rs(-0.1, 0.4), nm[2] + rs(-0.45, 0.45)], r, r * rs(0.9, 1.6), c); } };       // n of them about c0, leaning out along nm
+    const shelfOn = (P, x, y, z, nx, nz, r) => { const ry = Math.atan2(nx, nz); P.cyl(r, r * 1.06, 0.034, shelf, { x, y, z, ry, sz: 0.58, c2: shelf2, sh: 0.72 }, 12).cyl(r * 0.8, r * 0.86, 0.012, shade(shelf, -0.35), { x, y: y - 0.022, z, ry, sz: 0.52 }, 12); };       // a bracket of fungus standing out of him along (nx, nz)
+    const twigOn = (P, a, t, r) => { cylOn(P, r, r * 0.3, twig, a, t, { c2: shade(twig, 0.3) }, 5); const m = [lerp(a[0], t[0], 0.55), lerp(a[1], t[1], 0.55), lerp(a[2], t[2], 0.55)]; cylOn(P, r * 0.5, r * 0.15, twig, m, [m[0] + (t[0] - a[0]) * 0.3 + rs(-0.09, 0.09), m[1] + (t[1] - a[1]) * 0.5 + 0.06, m[2] + (t[2] - a[2]) * 0.2 + rs(-0.09, 0.09)], {}, 4); };       // a branch with a fork in it
+    // the trunk of him: belly, chest leaning out over it, the great breadth of his shoulders and back, and the hump of moss over all
+    T.sph(0.3, bark, { y: 0.08, z: 0.02, sx: 1.12, sy: 0.85, sz: 0.85, c2: barkL, sh: 0.7 }, 12, 9).sph(0.37, bark, { y: 0.3, z: 0.08, sx: 1.22, sy: 0.72, sz: 0.82, c2: barkL, sh: 0.7 }, 12, 9)
+      .sph(0.42, bark, { y: 0.45, z: -0.04, sx: 1.3, sy: 0.6, sz: 0.92, c2: barkL, sh: 0.72 }, 12, 9).sph(0.38, moss, { y: 0.56, z: -0.1, sx: 1.18, sy: 0.5, sz: 0.88, c2: mossL, sh: 0.7 }, 12, 8)
+      .sph(0.2, bark2, { y: 0.4, z: 0.27, sx: 1.4, sy: 0.75, sz: 0.9, c2: bark }, 9, 7);       // the root of his neck, low on his chest
+    for (let i = -2; i <= 2; i++) T.box(0.06, 0.32, 0.05, barkL, { x: i * 0.095, y: 0.25, z: 0.375 - Math.abs(i) * 0.045, ry: i * 0.28, rz: rs(-0.12, 0.12), c2: bark, sh: 0.65 });       // ridges of bark down his chest
+    for (let i = 0; i < 7; i++) { const a = -0.9 + i * 0.3; T.box(0.07, 0.3, 0.05, i % 2 ? barkL : bark2, { x: Math.sin(a) * 0.4, y: 0.3 + rs(-0.04, 0.04), z: -0.02 - Math.cos(a) * 0.36, ry: a, rx: -0.2, rz: rs(-0.15, 0.15), c2: bark }); }       // and down his back
+    for (const [x, y, z, rz, h] of [[0.06, 0.26, 0.385, 0.25, 0.2], [-0.13, 0.22, 0.36, -0.4, 0.14], [0.17, 0.33, 0.34, 0.6, 0.12]]) GP('spine', cap).box(0.018, h, 0.02, cap, { x, y, z, rz });       // a light in the cracks of it
+    for (let i = 0; i < 9; i++) { const a = rs(0, TAU), q = rs(0.2, 0.8); T.sph(rs(0.07, 0.13), i % 3 ? moss : moss2, { x: Math.cos(a) * 0.4 * q, y: 0.66 + rs(-0.04, 0.05) - q * 0.06, z: -0.1 + Math.sin(a) * 0.3 * q, sy: 0.55, c2: mossL }, 7, 5); }       // tufts of it
+    for (let i = 0; i < 12; i++) { const a = -2.6 + i * 0.47, x = Math.sin(a) * 0.5, z = -0.06 - Math.cos(a) * 0.33, y = 0.5 + rs(-0.04, 0.04); spikeOn(T, 0.032, moss2, [x, y, z], [x * 1.08, y - rs(0.14, 0.26), z * 1.08 - 0.02], { c2: moss }, 4); }       // moss hanging from the edge of it
+    for (const [a, t] of [[[0.15, 0.7, -0.22], [0.3, 1.05, -0.48]], [[-0.18, 0.72, -0.16], [-0.36, 1.0, -0.38]], [[0.0, 0.62, -0.36], [0.05, 0.86, -0.72]], [[-0.33, 0.55, -0.3], [-0.58, 0.72, -0.55]], [[0.36, 0.52, -0.3], [0.62, 0.66, -0.5]]]) twigOn(T, a, t, 0.034);       // branches out of his back
+    clump('spine', [0.27, 0.66, -0.2], [0.5, 0.8, -0.35], 5, 0.05, 0.09, 0.06, cap); clump('spine', [-0.25, 0.68, -0.15], [-0.45, 0.85, -0.3], 5, 0.05, 0.09, 0.06, cap);       // his glowing caps, in clumps on his back and shoulders
+    clump('spine', [0.03, 0.62, -0.36], [0.05, 0.95, -0.6], 4, 0.06, 0.1, 0.08, cap); clump('spine', [-0.14, 0.4, -0.38], [-0.3, 0.8, -0.7], 3, 0.035, 0.06, 0.06, cap); clump('spine', [0.06, 0.74, -0.03], [0, 1, -0.1], 4, 0.04, 0.075, 0.07, cap);
+    clump('spine', [0.4, 0.62, 0.04], [0.4, 1, 0], 3, 0.035, 0.06, 0.04, cap); clump('spine', [-0.4, 0.6, 0.02], [-0.4, 1, 0], 3, 0.035, 0.06, 0.04, cap);
+    for (let i = 0; i < 14; i++) { const a = rs(-2.5, 2.5); GP('spine', cap).sph(rs(0.01, 0.018), cap, { x: Math.sin(a) * 0.44, y: rs(0.28, 0.55), z: -0.04 - Math.cos(a) * 0.38 }, 4, 3); }       // and specks of the same light in his bark
+    for (const k of [-1, 1]) { shelfOn(T, k * 0.4, 0.5, -0.32, k * 0.6, -0.8, 0.13); shelfOn(T, k * 0.45, 0.6, -0.22, k * 0.7, -0.7, 0.1); shelfOn(T, k * 0.35, 0.4, -0.38, k * 0.5, -0.86, 0.11); shelfOn(T, k * 0.5, 0.68, -0.08, k * 0.9, -0.3, 0.08); }       // brackets of orange fungus stepped up the back of either shoulder
+    shelfOn(T, 0.18, 0.2, -0.32, 0.3, -1, 0.1); shelfOn(T, 0.24, 0.12, -0.28, 0.45, -0.9, 0.075);
+    // his hips: a knot of root, and roots hanging from it before and behind
+    Hp.sph(0.3, bark, { y: -0.02, sx: 1.15, sy: 0.7, sz: 0.88, c2: barkL, sh: 0.7 }, 12, 8);
+    for (let i = 0; i < 14; i++) { const a = -2.9 + i * 0.446 + rs(-0.08, 0.08), x = Math.sin(a) * 0.3, z = Math.cos(a) * 0.25; if (Math.abs(x) > 0.24 && Math.abs(z) < 0.12) continue; spikeOn(Hp, rs(0.035, 0.05), i % 2 ? bark2 : bark, [x, -0.06, z], [x * 1.12, -0.06 - rs(0.2, 0.36), z * 1.18], { c2: bark }, 5); }
+    // his legs: stumps of bark, a knot at the knee, and each foot a spread of roots over the ground
+    for (const [s, k] of [['L', 1], ['R', -1]]) {
+      const Lg = R.P('leg' + s), Sh = R.P('shin' + s);
+      Lg.sph(0.17, bark, { y: -0.02, sy: 0.9, c2: barkL }, 9, 7).cyl(0.165, 0.14, 0.36, bark, { y: -0.18, c2: barkL, sh: 0.75 }, 9);
+      for (let i = 0; i < 3; i++) Lg.box(0.05, 0.26, 0.04, barkL, { x: Math.sin(i * 2.1 + 0.5) * 0.15, y: -0.18, z: Math.cos(i * 2.1 + 0.5) * 0.15, ry: i * 2.1 + 0.5, c2: bark });
+      Lg.sph(0.1, moss, { x: k * 0.1, y: -0.02, z: 0.08, sy: 0.6, c2: mossL }, 7, 5);
+      Sh.sph(0.14, bark2, { c2: bark }, 8, 6).cyl(0.125, 0.17, 0.34, bark, { y: -0.19, c2: barkL, sh: 0.75 }, 9).dod(0.17, bark2, { y: -0.355, z: 0.05, sx: 1.15, sy: 0.48, sz: 1.3, c2: bark });
+      for (const [x0, x1, z1] of [[0.08, 0.15, 0.28], [0.0, 0.02, 0.31], [-0.08, -0.13, 0.27], [k * 0.12, k * 0.24, 0.05], [0, 0.02, -0.2]]) spikeOn(Sh, 0.05, bark2, [x0, -0.37, 0.06], [x1, -0.405, z1], { c2: bark }, 5);       // toes of root, and a spur behind
+    }
+    // his arms: a shoulder of bark under a cap of moss, the arm ridged with bark, a knot at the elbow, the forearm thickening to the wrist with roots wound round it, purple caps on the outside of the wrist, moss hanging under it; and a gnarled hand with four claws of root, long and curling under
+    for (const [s, k] of [['L', 1], ['R', -1]]) {
+      const A = R.P('arm' + s), F = R.P('fore' + s), H = R.P('hand' + s);
+      A.sph(0.21, bark, { sx: 1.05, sy: 0.95, c2: barkL, sh: 0.72 }, 10, 8).sph(0.2, moss, { x: k * 0.02, y: 0.09, sy: 0.5, c2: mossL, sh: 0.75 }, 10, 6).cyl(0.155, 0.125, 0.36, bark, { y: -0.18, c2: barkL, sh: 0.72 }, 9);
+      for (let i = 0; i < 4; i++) A.box(0.05, 0.24, 0.035, barkL, { x: Math.sin(i * 1.7) * 0.13, y: -0.2, z: Math.cos(i * 1.7) * 0.13, ry: i * 1.7, rz: rs(-0.12, 0.12), c2: bark });
+      shroom('arm' + s, [k * 0.12, 0.12, -0.08], [k * 0.4, 1, -0.3], 0.05, 0.06, cap); shroom('arm' + s, [k * 0.17, 0.06, 0.02], [k * 0.8, 0.8, 0.1], 0.035, 0.04, cap);
+      F.sph(0.135, bark2, { c2: bark }, 8, 6).cyl(0.125, 0.17, 0.4, bark, { y: -0.2, c2: barkL, sh: 0.72 }, 9).tor(0.165, 0.028, bark2, { y: -0.27, rx: HP2 + 0.25, c2: bark }, 5, 12).tor(0.172, 0.024, bark2, { y: -0.33, rx: HP2 - 0.2, c2: bark }, 5, 12);
+      for (let i = 0; i < 4; i++) F.box(0.05, 0.28, 0.04, barkL, { x: Math.sin(i * 1.57 + 0.4) * 0.14, y: -0.18, z: Math.cos(i * 1.57 + 0.4) * 0.14, ry: i * 1.57 + 0.4, c2: bark });
+      for (let i = 0; i < 4; i++) shroom('fore' + s, [k * 0.155, -0.24 - i * 0.04, rs(-0.06, 0.06)], [k, rs(0.1, 0.6), rs(-0.4, 0.4)], rs(0.035, 0.055), rs(0.035, 0.065), wrist);
+      for (let i = 0; i < 5; i++) { const x = rs(-0.1, 0.1); spikeOn(F, 0.028, moss2, [x, -0.08 - i * 0.055, -0.13], [x * 1.2, -0.22 - i * 0.055, -0.17], { c2: moss }, 4); }
+      for (let i = 0; i < 3; i++) GP('fore' + s, cap).sph(0.014, cap, { x: -k * 0.1 + i * 0.03, y: -0.12 - i * 0.07, z: 0.135 }, 4, 3);
+      H.dod(0.13, bark, { y: -0.06, sx: 1.25, sy: 0.85, sz: 1.05, c2: barkL });
+      for (let i = 0; i < 3; i++) { const x = k * (0.07 - i * 0.07), a = [x, -0.1, 0.03], m = [x * 1.2, -0.25, 0.08], tp = [x * 1.25, -0.36, 0.17];
+        cylOn(H, 0.038, 0.03, bark, a, m, { c2: barkL }, 6); spikeOn(H, 0.032, bark2, m, tp, { c2: shade(bark2, -0.3) }, 5); }
+      { const a = [-k * 0.11, -0.05, 0.05], m = [-k * 0.16, -0.15, 0.12], tp = [-k * 0.13, -0.24, 0.2]; cylOn(H, 0.036, 0.03, bark, a, m, { c2: barkL }, 6); spikeOn(H, 0.03, bark2, m, tp, { c2: shade(bark2, -0.3) }, 5); }       // and a thumb
+    }
+    // his head: a gnarled skull under a crown of moss with two branches out of it like antlers, a heavy brow, eyes like lamps deep under it, a wide upper jaw with fangs hanging over the lower, and the lower jaw (a bone of its own) heavy, with tusks standing up out of it
+    const J = R.P('jaw'); R.nb('jaw', 0, 0.02, 0.06, B.head);
+    Hd.dod(0.19, bark, { y: 0.1, z: 0.02, sx: 1.3, sy: 0.85, sz: 1.1, c2: barkL }).box(0.38, 0.085, 0.13, bark2, { y: 0.19, z: 0.15, rx: 0.25, c2: bark }).box(0.26, 0.09, 0.15, bark, { y: 0.065, z: 0.19, c2: barkL }).box(0.22, 0.012, 0.13, maw, { y: 0.022, z: 0.19 })
+      .sph(0.17, moss, { y: 0.22, z: -0.03, sx: 1.25, sy: 0.42, c2: mossL }, 9, 6);
+    for (const k of [-1, 1]) {
+      Hd.cone(0.045, 0.14, bark2, { x: k * 0.17, y: 0.21, z: 0.12, rz: -k * 1.1, rx: 0.2, c2: bark }, 5).box(0.1, 0.07, 0.03, bark2, { x: k * 0.085, y: 0.135, z: 0.205 });
+      GP('head', eye).sph(0.034, eye, { x: k * 0.085, y: 0.135, z: 0.226, sy: 0.7, sz: 0.6 }, 7, 5);
+      for (const [x, ln] of [[0.1, 0.075], [0.05, 0.05]]) Hd.cone(0.019, ln, fang, { x: k * x, y: 0.02 - ln / 2, z: 0.275, rx: Math.PI, c2: shade(fang, 0.2) }, 5);
+      twigOn(Hd, [k * 0.1, 0.22, -0.02], [k * 0.22, 0.44, -0.14], 0.026);
+      const h = halo(eye, 0.3, 0.8); h.position.set(k * 0.085, 0.135, 0.24); B.head.add(h);
+    }
+    clump('head', [0.02, 0.24, -0.05], [0, 1, -0.3], 3, 0.025, 0.045, 0.06, cap);
+    J.box(0.32, 0.075, 0.19, bark2, { y: -0.04, z: 0.115, c2: bark }).box(0.24, 0.02, 0.15, maw, { y: 0.0, z: 0.11 });
+    for (const k of [-1, 1]) for (const [x, z, ln] of [[0.14, 0.17, 0.09], [0.1, 0.19, 0.05]]) J.cone(0.02, ln, fang, { x: k * x, y: 0.0 + ln / 2, z, c2: shade(fang, 0.2) }, 5);
+    glowParts(R, Gs);
+    { const g = R.nb('gpods', 0, 0, 0, B.spine);       // the light of the pods on his back, which breathes
+      for (const [x, y, z, s] of [[0.3, 0.76, -0.27, 0.75], [-0.28, 0.78, -0.22, 0.75], [0.04, 0.7, -0.48, 0.9], [-0.12, 0.44, -0.44, 0.5], [0.06, 0.84, -0.05, 0.55]]) { const h = halo(cap, s, 0.55); h.position.set(x, y, z); h.userData.s0 = s; g.add(h); }
+      for (const k of [-1, 1]) { const h = halo(wrist, 0.32, 0.6); h.position.set(k * 0.2, -0.3, 0); B['fore' + (k > 0 ? 'L' : 'R')].add(h); } }
+    return { style: 'maul', size: 1.18, ptop: 2.08 };       // (ptop: how high his posters are framed from; he carries his head low)
+  },
 };
 /* where the long gun's muzzle is in the world right now (a hero whose weapon lies along its hand's z) */
 const _mz = new THREE.Vector3();
@@ -1236,13 +1315,13 @@ function wglow(R, key, c) {      // a glowing edge on the hero's weapon
   else if (key === 'mira') { const hf = 0.6; glowPart(R, 'wpnL', new THREE.BoxGeometry(0.016, hf * 2.04, 0.016), c, 0, 0, -0.21, 0); for (const k of [-1, 1]) aura('wpnL', k * hf * 1.02, 0.45, -0.21); }
 }
 function buildHeroTemplate(key, skin) {
-  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.02, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04 }[key] || 1;
+  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.02, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04, golgoth: 1.3 }[key] || 1;
   const R = mkRig(bulk); R.look = L; R.fig = FIGURE[key] || null; const info = HERO_BUILD[key](R, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
   if (info.wl != null) R.B.wpnL.rotation.x = info.wl; if (info.wr != null) R.B.wpnR.rotation.x = info.wr;
   finishRig(R);
-  R.root.userData.info = { style: sk.style || info.style, hover: sk.hover || info.hover || 0, stride: sk.stride != null ? sk.stride : info.stride == null ? 1 : info.stride };
+  R.root.userData.info = { style: sk.style || info.style, hover: sk.hover || info.hover || 0, stride: sk.stride != null ? sk.stride : info.stride == null ? 1 : info.stride, size: info.size || 1, ptop: info.ptop || 2.3 };       // (size: how much bigger than the rest he is drawn: Golgoth)
   return R.root;
 }
 function bonesOf(o) { const b = {}; o.traverse(x => { if (x.name) b[x.name] = x; }); return b; }
@@ -1251,7 +1330,7 @@ function heroInstance(key, skin) {
   if (!TPL.hero[tk]) TPL.hero[tk] = buildHeroTemplate(key, skin | 0);
   const o = TPL.hero[tk].clone(true), mat = charMat(), info = TPL.hero[tk].userData.info;
   o.traverse(x => { if (x.isMesh && x.userData.cm) { x.material = mat; x.castShadow = true; } });
-  return { o, b: bonesOf(o), mat, kind: 'hero', key, skin: skin | 0, style: info.style, hover: info.hover, stride: info.stride, hipY: 0.78, walk: 0, runK: 0, seed: Math.random() * 9, alt: 0, clipT: 9, clipDur: 0.4, lastAtk: 0, deadT: 0, face: null, clip: null, clipU: 0, clipD: 1, clipI: 0 };
+  return { o, b: bonesOf(o), mat, kind: 'hero', key, skin: skin | 0, style: info.style, hover: info.hover, stride: info.stride, size: info.size || 1, ptop: info.ptop || 2.3, hipY: 0.78, walk: 0, runK: 0, seed: Math.random() * 9, alt: 0, clipT: 9, clipDur: 0.4, lastAtk: 0, deadT: 0, face: null, clip: null, clipU: 0, clipD: 1, clipI: 0 };
 }
 
 /* ---------- minions ---------- */
@@ -1432,7 +1511,8 @@ const STANCE = {   // idle arm pose: [armL.x, foreL.x, armL.z, armR.x, foreR.x, 
   chrono: [-0.38, -1.12, 0.1, -0.2, -0.7, -0.2],       // Sari: her staff upright in her left hand, the gauntlet held a little before her, half closed
   weave: [-0.7, -0.95, -0.12, -0.3, -1.1, -0.18],       // Caelen: his crystal hand held up before him, open; the lance upright at his right side
   cannon: [-0.95, -0.5, -0.55, 0.5, -1.94, -0.5],       // Vance: the cannon at his hip and across him, his right hand at its grip (his left is put under its barrels wherever they are: animHero)
-  glaive: [-0.84, -1.01, -0.63, -0.42, -0.78, 0.15],       // Zephyrus: the glaive across his body in both hands, its upper blade over his left shoulder: the right hand low before his hip, the left higher on the shaft
+  glaive: [-0.84, -1.01, -0.63, -0.42, -0.78, 0.15],
+  maul: [-0.22, -0.32, 0.2, -0.22, -0.32, -0.2],       // Golgoth: his long arms hanging a little before him and out from his sides, the claws over the ground       // Zephyrus: the glaive across his body in both hands, its upper blade over his left shoulder: the right hand low before his hip, the left higher on the shaft
 };
 /* the colours of Caelen's stained glass: his shards, the pane in his coat, his mirrors and his storm are made of these */
 const GLASS_C = ['#ff8fb0', '#ffd76a', '#6fe6d6', '#b48cff', '#7ab8ff'];       // his five colours as light,
@@ -1581,6 +1661,12 @@ const CLIPS = {
   hvpalm:  { d: 0.78, aRx: [0, -0.2, 0.42, 0.1, 0.52, -1.5, 0.85, -1.5, 1, -1.0], aLx: [0, -0.2, 0.42, 0.1, 0.52, -1.5, 0.85, -1.5, 1, -1.0], fRx: [0, -1.6, 0.42, -2.1, 0.52, -0.08, 0.85, -0.08, 1, -0.6], fLx: [0, -1.6, 0.42, -2.1, 0.52, -0.08, 0.85, -0.08, 1, -0.6], aRz: [0, -0.1, 0.42, -0.15, 0.52, 0.22], aLz: [0, 0.1, 0.42, 0.15, 0.52, -0.22], hipRx: [0, -0.05, 0.42, -0.12, 0.52, 0.42, 0.85, 0.38, 1, 0.1], hipY: [0, -0.08, 0.42, -0.14, 0.52, -0.1, 1, 0], headRx: [0, 0.1, 0.42, 0.12, 0.52, -0.2, 1, 0], lLx: [0, -0.3, 0.42, -0.35, 0.52, -0.7, 0.85, -0.65, 1, 0], sLx: [0, 0.5, 0.42, 0.6, 0.52, 0.5, 1, 0], lRx: [0, 0.2, 0.42, 0.25, 0.52, 0.5, 0.85, 0.45, 1, 0], sRx: [0, 0.3, 0.52, 0.2, 1, 0] },
   hvcol:   { d: 1.25, aRx: [0, -0.9, 0.55, -0.8, 0.62, -1.55, 0.9, -1.55, 1, -1.0], aLx: [0, -0.9, 0.55, -0.8, 0.62, -1.55, 0.9, -1.55, 1, -1.0], fRx: [0, -1.9, 0.55, -2.05, 0.62, -0.06, 0.9, -0.06, 1, -0.6], fLx: [0, -1.9, 0.55, -2.05, 0.62, -0.06, 0.9, -0.06, 1, -0.6], aRz: [0, 0.35, 0.55, 0.4, 0.62, 0.16], aLz: [0, -0.35, 0.55, -0.4, 0.62, -0.16], hipRx: [0, -0.1, 0.55, -0.2, 0.62, 0.3, 0.9, 0.26, 1, 0.1], hipY: [0, -0.06, 0.55, -0.12, 0.62, -0.06, 1, 0], headRx: [0, 0.2, 0.55, 0.25, 0.62, -0.15, 1, 0], lLx: [0, -0.25, 0.62, -0.6, 0.9, -0.55, 1, 0], sLx: [0, 0.4, 0.62, 0.45, 1, 0], lRx: [0, 0.2, 0.62, 0.45, 0.9, 0.4, 1, 0], sRx: [0, 0.25, 1, 0] },
   hvdisc:  { d: 0.5, aRx: [0, -0.9, 0.2, -0.8, 0.4, -1.35, 1, -1.1], aRz: [0, 0.9, 0.2, 1.0, 0.4, -0.9, 1, -0.5], fRx: [0, -1.5, 0.2, -1.6, 0.4, -0.06, 1, -0.3], spRy: [0, -0.7, 0.2, -0.8, 0.4, 0.7, 1, 0.15], hipRx: [0, 0.05, 0.4, 0.26, 1, 0.05], aLx: [0, -0.4, 0.4, 0.3], aLz: [0, 0.3, 0.4, 0.8, 1, 0.3], fLx: [0, -1.0, 0.4, -0.4], headRy: [0, -0.25, 0.4, 0.15, 1, 0], lLx: [0, 0.1, 0.4, -0.5, 1, 0], lRx: [0, 0, 0.4, 0.3, 1, 0] },
+  /* Golgoth's: Overgrowth, both claws thrown up and driven into the ground before him as the roots go; Spore Burst, his arms flung wide
+     and his back arched as the pods on it burst; and Mycelial Onslaught, both claws high and then sunk deep, bent over them while the
+     rot goes down them into the earth (his jaw, open in each: animHero) */
+  groot:   { d: 0.6, aRx: [0, -2.3, 0.14, -2.7, 0.26, -0.5, 0.75, -0.5, 1, -0.35], aLx: [0, -2.1, 0.14, -2.6, 0.26, -0.55, 0.75, -0.55, 1, -0.35], fRx: [0, -0.7, 0.14, -0.6, 0.26, -0.1], fLx: [0, -0.7, 0.14, -0.6, 0.26, -0.1], aRz: [0, -0.3, 0.26, 0.05], aLz: [0, 0.3, 0.26, -0.05], hipRx: [0, -0.15, 0.14, -0.22, 0.26, 0.55, 0.75, 0.5, 1, 0.2], hipY: [0, 0.04, 0.14, 0.06, 0.26, -0.2, 0.75, -0.18, 1, 0], headRx: [0, -0.3, 0.26, -0.15], lLx: [0, 0, 0.26, -0.4], sLx: [0, 0, 0.26, 0.45], lRx: [0, 0, 0.26, 0.3], sRx: [0, 0, 0.26, 0.4] },
+  gburst:  { d: 0.66, aRx: [0, -0.6, 0.12, -0.9, 0.24, 0.25, 1, 0.2], aLx: [0, -0.6, 0.12, -0.9, 0.24, 0.25, 1, 0.2], aRz: [0, -0.4, 0.12, -0.2, 0.24, -1.25, 1, -1.1], aLz: [0, 0.4, 0.12, 0.2, 0.24, 1.25, 1, 1.1], fRx: [0, -1.4, 0.12, -1.6, 0.24, -0.5], fLx: [0, -1.4, 0.12, -1.6, 0.24, -0.5], hipRx: [0, 0.3, 0.12, 0.4, 0.24, -0.32, 1, -0.25], headRx: [0, 0.2, 0.12, 0.3, 0.24, -0.5, 1, -0.4], hipY: [0, -0.08, 0.12, -0.1, 0.24, 0.05, 1, 0.02] },
+  gsink:   { d: 1.0, hop: 0.08, aRx: [0, -2.7, 0.18, -3.0, 0.3, -0.4, 0.85, -0.4, 1, -0.3], aLx: [0, -2.7, 0.18, -3.0, 0.3, -0.4, 0.85, -0.4, 1, -0.3], fRx: [0, -0.4, 0.18, -0.3, 0.3, -0.05], fLx: [0, -0.4, 0.18, -0.3, 0.3, -0.05], aRz: [0, -0.25, 0.3, 0.1], aLz: [0, 0.25, 0.3, -0.1], hipRx: [0, -0.3, 0.18, -0.35, 0.3, 0.62, 0.85, 0.58, 1, 0.3], hipY: [0, 0.05, 0.18, 0.08, 0.3, -0.28, 0.85, -0.26, 1, 0], headRx: [0, -0.5, 0.18, -0.55, 0.3, -0.25], lLx: [0, 0, 0.3, -0.55], sLx: [0, 0, 0.3, 0.7], lRx: [0, 0, 0.3, 0.35], sRx: [0, 0, 0.3, 0.55] },
   lrise: { d: 0.44, hipRx: [0, 0.26, 0.46, 0.02, 1, 0], hipY: [0, -0.06, 0.46, 0.04, 1, 0], spRy: [0, 0.5, 0.2, 0.55, 0.46, -0.45, 1, 0], headRx: [0, 0.15, 0.46, -0.12, 1, 0] },
 };
 const CLIP_CH = ['aLx', 'fLx', 'aLz', 'aRx', 'fRx', 'aRz', 'lLx', 'lRx', 'sLx', 'sRx', 'hipRx', 'spRy', 'headRx', 'headRy'];
@@ -1594,7 +1680,7 @@ const HERO_CLIPS = { bram: ['rush', 'guard', 'leap', null, 'heave'], thorn: ['th
   odile: ['lthrust', null, 'lsalute', null, 'lrise'],
   senka: ['nfling', 'mothleap', 'snuff'],
   zephyrus: ['zdash', 'zgale', 'zcrash'], caelen: ['wspike', 'wmirror', 'wstorm'], sari: ['cgears', 'crift', 'cglass'], hana: ['hcrane', 'hstorm', 'hfold', null, 'hstep'],
-  vance: ['vblast', 'lobL', 'vanchor', null, 'vvent', null] };       // (vance 1: the canister, lobbed with his left hand; 4: Recoil Vent)       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (sorrel 5: each round of the four)
+  vance: ['vblast', 'lobL', 'vanchor', null, 'vvent', null], golgoth: ['groot', 'gburst', 'gsink'] };       // (vance 1: the canister, lobbed with his left hand; 4: Recoil Vent)       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (sorrel 5: each round of the four)
 /* a hero as it was before it was made over (a recording of an older match): the clips of the kit it had then */
 const CLIPS_WAS = { halvar: ['raise', 'lunge', 'roar', null, null, null, 'lunge', 'roar', 'leap'] };
 function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i += 2) if (u <= a[i]) return lerp(a[i - 1], a[i + 1], smooth((u - a[i - 2]) / (a[i] - a[i - 2]))); return a[a.length - 1]; }
@@ -1718,6 +1804,9 @@ const RECALL = {
     p.headRx = lerp(0.14, -0.4, u); p.headRy = lerp(-0.16, 0, u); p.hipRx = lerp(0.04, -0.08, u); R.y = u * 0.05; },
   halvar(p, R, T, k) {     // down on one knee, his head bowed, both hands cupped about the lantern while it burns up; at the last he opens them and looks up
     const u = smooth(seg01(k, 0.8, 0.94)); kneel(p, 1); p.aLx = lerp(-0.55, -0.2, u); p.fLx = lerp(-1.75, -0.9, u); p.aLz = lerp(-0.3, 0.7, u); p.aRx = lerp(-0.55, -0.2, u); p.fRx = lerp(-1.75, -0.9, u); p.aRz = lerp(0.3, -0.7, u); p.headRx = lerp(0.36, -0.3, u); p.hipRx = 0.14; R.y = Math.sin(T * 1.7) * 0.008; },
+  golgoth(p, R, T, k) {       // he roots himself: down on his knees with both claws sunk in the earth and his head bowed, breathing slow, the light of his pods swelling with each breath (the roots and the glow: the view). At the last he lifts his head
+    const u = smooth(seg01(k, 0.84, 0.95)), br = Math.sin(T * 1.25); kneel(p, 1);
+    p.aRx = -0.72; p.aLx = -0.72; p.fRx = p.fLx = -0.12; p.aRz = -0.12; p.aLz = 0.12; p.hipRx = lerp(0.36, 0.1, u); p.headRx = lerp(0.3 + br * 0.05, -0.3, u); R.y = br * 0.012; },
   vance(p, R, T, k) {      // the cannon up on his shoulder and his other hand on his hip; he looks the sky over while the boiler blows off what it holds (the steam: the view). At the last he straightens and his face lifts
     const u = smooth(seg01(k, 0.82, 0.94));
     p.aRx = -1.0; p.fRx = -2.4 + Math.sin(T * 1.3) * 0.03; p.aRz = -0.1; p.aLx = 0.3; p.fLx = -1.5; p.aLz = 0.62; p.spRy = 0.08; p.lLx = p.sLx = p.lRx = p.sRx = 0; p.hipY += 0.012;
@@ -1953,6 +2042,11 @@ const IDLE = {
   vance(p, Q, T, I, v) {       // the cannon let down a little while he looks its dials over; then his hand off its barrels to give the valve on top a turn or two (v.vnI: animHero puts the hand there)
     const u = (T % 7.6) / 7.6, look = I * win(u, 0.1, 0.82, 0.07), turn = win(u, 0.32, 0.72, 0.06);
     p.fRx += 0.12 * I; p.headRx = 0.32 * look; p.headRy = -0.3 * look; p.hipRx += 0.03 * look; p.hipY += 0.008 * I; v.vnI = turn; },
+  golgoth(p, Q, T, I, v) {       // a slow, heavy breath, the light of the pods on his back swelling with it; a claw dragged through the earth before him; then a shudder that shakes a cloud of spores off him (v.gsI: the view)
+    const u = (T % 8.4) / 8.4, br = Math.sin(T * 1.3), drag = I * win(u, 0.16, 0.5, 0.06), dr = smooth(seg01(u, 0.2, 0.46)), shake = I * win(u, 0.64, 0.82, 0.03);
+    p.hipY += 0.014 * I * br; p.headRx = I * 0.05 * br; p.aLz += 0.04 * I * br; p.aRz -= 0.04 * I * br;
+    p.aRx = lerp(p.aRx, -0.95 + 0.75 * dr, drag); p.fRx = lerp(p.fRx, -0.15, drag); p.aRz = lerp(p.aRz, 0.02, drag); p.hipRx += 0.2 * drag; p.headRy = -0.3 * drag; p.lRx -= 0.15 * drag;
+    Q.hz = 0.06 * shake * Math.sin(T * 34); p.spRy += 0.07 * shake * Math.sin(T * 27); p.hipY -= 0.02 * shake; v.gsI = shake; },
   caelen(p, Q, T, I, v) {       // he turns his crystal hand over before his eyes and watches the shards go round above it; then stands his lance on its foot and rolls it once between his fingers
     const u = (T % 8) / 8, hand = I * win(u, 0.06, 0.6, 0.07), turn = Math.sin(seg01(u, 0.14, 0.56) * TAU * 1.5), roll = win(u, 0.7, 0.92, 0.05);
     p.aLx = lerp(p.aLx, -1.3, hand); p.fLx = lerp(p.fLx, -1.3 + 0.12 * turn, hand); p.aLz = lerp(p.aLz, -0.25 + 0.15 * turn, hand);
@@ -1975,14 +2069,14 @@ function animHero(v, s, t, dt) {
   if (v.style === 'cannon') { const q = 1 - rk; hipRy = VN.hy * q; p.spRy -= lerp(VN.twR, VN.tw, q); p.lLx -= 0.14 * q; p.sLx += 0.1 * q; p.lRx += 0.16 * q; p.sRx += 0.12 * q; p.hipY -= 0.012 * q; }       // Vance carries the cannon across him, his left shoulder leading; standing, a foot before the other under its weight
   if (v.style === 'rifle') p.spRy -= SR_TW * (v.srG == null ? 1 : v.srG);       // Sorrel stands to her gun, her left shoulder leading (srGrip)
   let headRz = 0, bodyRx = 0, bodyY = 0, spin = 0, orb = 0, atkSpin = -1, flare = 0, gx = 0, gz = GLAIVE_Z;       // flare: a gust in the clothes from what the body is doing, on top of the wind of moving
-  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' || v.style === 'cannon' ? 0.12 : v.style === 'weave' ? 0.3 : v.style === 'chrono' ? 0.2 : 1;
+  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' || v.style === 'cannon' ? 0.12 : v.style === 'weave' ? 0.3 : v.style === 'chrono' ? 0.2 : v.style === 'maul' ? 0.7 : 1;
   p.aLx += sw * 0.55 * rk * light; p.aRx += -sw * 0.45 * rk * (v.style === 'bow' ? 1 : v.style === 'glaive' || v.style === 'cannon' ? 0.12 : 0.4);
   if (v.hover) { p.hipY += v.hover + Math.sin(t * 2.4 + v.seed) * 0.05; p.lLx = 0.12 + rk * 0.25; p.lRx = -0.1 + rk * 0.3; p.sLx = 0.4; p.sRx = 0.55; }
   /* at rest: nothing asked of it for a moment, and from then on what this hero does with time on its hands (IDLE) */
   const rest = !s.moving && !(s.atk >= 0) && !v.clip && !(s.cast > 0) && !s.stun && !(s.air > 0) && !(s.dead > 0) && !(s.recall > 0) && !(s.kneel > 0) && !(s.siege > 0) && !s.dash && !s.leap && !(s.arrive > 0) && !s.spin && !s.busy;
   v.idle = rest ? (v.idle || 0) + dt : 0;
   const I = v.idle > IDLE_AT ? smooth(Math.min(1, (v.idle - IDLE_AT) / 0.7)) : 0, Q = _iq; v.idW = I; Q.y = Q.rx = Q.hz = Q.spin = Q.wp = Q.wps = Q.wys = Q.wo = Q.orb = 0; Q.gz = null;
-  if (I > 0) { const fn = IDLE[v.key]; if (fn) fn(p, Q, v.idle - IDLE_AT, I, v); headRz += Q.hz; bodyY += Q.y; bodyRx += Q.rx; }
+  v.gsI = 0; if (I > 0) { const fn = IDLE[v.key]; if (fn) fn(p, Q, v.idle - IDLE_AT, I, v); headRz += Q.hz; bodyY += Q.y; bodyRx += Q.rx; }
   /* an attack: the first, second or third of this hero's string (v.av), each a different motion over the same timing (gathered by
      0.42, landing at 0.6) */
   const A = s.atk, av = v.av || 0;
@@ -2090,6 +2184,11 @@ function animHero(v, s, t, dt) {
         if (av === 1) { p.aLx = tri(A, p.aLx, -1.5, -0.5); p.fLx = tri(A, p.fLx, -0.25, -0.05); p.aLz = tri(A, p.aLz, 0.25, -0.15); p.aRx = tri(A, p.aRx, -0.3, 0.25); p.spRy = tri(A, p.spRy, 0.45, -0.4); p.hipRx += tri(A, 0, -0.1, 0.2); }
         else if (av === 2) { p.aRx = tri(A, p.aRx, -1.25, -1.4); p.fRx = tri(A, p.fRx, -1.7, -0.08); p.aRz = tri(A, p.aRz, 0.95, -0.45); p.spRy = tri(A, p.spRy, 0.5, -0.35); p.hipRx += tri(A, 0, 0.04, 0.16); }
         else { p.aRx = tri(A, p.aRx, 0.5, -1.5); p.fRx = tri(A, p.fRx, -1.1, -0.1); p.aRz = tri(A, p.aRz, -0.25, 0.1); p.spRy = tri(A, p.spRy, -0.45, 0.45); p.hipRx += tri(A, 0, 0.08, 0.2); p.hipY += tri(A, 0, -0.04, 0.02); }
+        break;
+      case 'maul':       // Golgoth: a slap down with the right claw from high on that side; the left brought across backhand; and both brought down together from over his head
+        if (av === 1) { p.aLx = tri(A, p.aLx, -1.5, -1.0); p.fLx = tri(A, p.fLx, -1.0, -0.2); p.aLz = tri(A, p.aLz, 1.2, -0.55); p.spRy = tri(A, p.spRy, 0.7, -0.55); p.hipRx += tri(A, 0, 0.05, 0.2); }
+        else if (av === 2) { p.aRx = tri(A, p.aRx, -2.8, -0.75); p.aLx = tri(A, p.aLx, -2.8, -0.75); p.fRx = tri(A, p.fRx, -0.7, -0.15); p.fLx = tri(A, p.fLx, -0.7, -0.15); p.aRz = tri(A, p.aRz, -0.35, 0.05); p.aLz = tri(A, p.aLz, 0.35, -0.05); p.hipRx += tri(A, 0, -0.22, 0.4); p.hipY += tri(A, 0, 0.04, -0.12); }
+        else { p.aRx = tri(A, p.aRx, -2.6, -0.85); p.fRx = tri(A, p.fRx, -0.9, -0.1); p.aRz = tri(A, p.aRz, -0.45, 0.2); p.spRy = tri(A, p.spRy, -0.5, 0.45); p.hipRx += tri(A, 0, -0.1, 0.3); }
         break;
       case 'orb':       // pushed out from both hands; swept across with one; and lifted over his head and brought down
         if (av === 1) { p.aRx = tri(A, p.aRx, -1.3, -1.35); p.fRx = tri(A, p.fRx, -1.2, -0.1); p.aRz = tri(A, p.aRz, 0.9, -0.7); p.aLx = tri(A, p.aLx, -0.3, -0.2); p.spRy = tri(A, p.spRy, 0.5, -0.5); orb = tri(A, 0, -0.1, 1); }
@@ -2277,6 +2376,12 @@ function animHero(v, s, t, dt) {
     if (v.form) { const e = v.sovK = Math.min(1, (v.sovK || 0.001) + dt / 0.35), up = e + 0.25 * Math.sin(e * Math.PI), f1 = Math.sin(t * 11 + v.seed), f2 = Math.sin(t * 7.3 + v.seed * 2);
       B.sov.scale.set(up * (1 + 0.04 * f2), up * (1 + 0.08 * f1), up * (1 + 0.04 * f2)); B.sovH.scale.set(1, up * (1 + 0.04 * f2), 1); B.sovT.scale.setScalar(up * (1 + 0.05 * f1));
       B.sovL.scale.setScalar(up * (1 + 0.06 * Math.sin(t * 13 + 1.7))); B.sovR.scale.setScalar(up * (1 + 0.06 * Math.sin(t * 13))); B.sovL.rotation.y = 0.3 * Math.sin(t * 6.1); B.sovR.rotation.y = 0.3 * Math.sin(t * 6.1 + 2); }       // (the gauntlets flicker and turn a little either way: they do not spin, now that they are claws)
+  }
+  if (B.jaw) {       // Golgoth. His jaw drops as he roars into a skill, a little with each blow and at the top of each breath; and the light of the pods on his back breathes with him, brighter while he is among his spore pods (v.gnear: the view) or recalling
+    const br = Math.sin(t * 1.3 + v.seed), want = s.dead > 0 ? 0.35 : C ? 0.55 * Math.sin(Math.min(1, cu / 0.5) * Math.PI) + 0.1 : A >= 0 ? 0.3 * Math.sin(Math.min(1, A) * Math.PI) : s.stun || s.air > 0 ? 0.3 : 0.04 + 0.04 * Math.max(0, br) + (I > 0 ? 0.25 * (v.gsI || 0) : 0);
+    B.jaw.rotation.x += (want - B.jaw.rotation.x) * Math.min(1, dt * 14);
+    const gl = 0.86 + 0.14 * br + (v.gnear ? 0.18 : 0) + (s.recall > 0 ? 0.3 * s.recall : 0) + (C ? 0.25 : 0);
+    for (const h of B.gpods.children) h.scale.setScalar(h.userData.s0 * gl);
   }
   if (B.bust) bustSpring(v, B, s, dt);
 }
