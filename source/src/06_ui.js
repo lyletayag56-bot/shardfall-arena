@@ -604,7 +604,7 @@ const myT = () => (G && G.player ? G.player.team : BLUE);       // the side this
    (loadFit) · sz: the measure the cards were drawn at (a window that changes has them drawn again). */
 const LD = { on: false, hold: false, el: 0, last: 0, n: 0, out: 0, then: null, list: [], todo: [], tip: -1, k: 0, seen: 0, bound: false, fit: -1, sz: '' }, LOAD_MIN = 7, LOAD_FR = 12, LOAD_LONG = 20, LOAD_FADE = 0.35, LOAD_WAIST = 1.55, LOAD_HEAD = 0.62;
 const LOAD_TIPS = {
-  std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the battlefield to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
+  std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the open space above the skill buttons to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
   brawl: ['Buy before you step out of the circle: the base shuts behind you.', 'Everyone starts at level 4. Spend your four skill points first.', 'There is no recall in a Brawl. You shop again each time you fall.'],
   duel: ['Two turrets, then the crystal. There is no jungle here.', 'From the sixth minute on, turrets and crystals take more and more damage.', 'Recall and Heal are built into every hero.'],
   watch: ['The director follows the action. Pick a portrait or a hero to follow them instead.', 'Drag the battlefield to look around. Auto hands the view back to the director.', 'The speed button plays the match at two or four times its pace.', 'The pause menu changes either side’s skill level while they play.'],
@@ -1478,6 +1478,13 @@ function bindInput() {
      to the right), UI.panK screens' worth for the finger's travel, and the camera returns to the hero when it lifts. The offset is kept
      from the hero, so he can walk while the look is held. The stick's corner and every button keep their own touches, so this is what
      the rest of the screen does; a mouse does the same with its middle button held. */
+  /* The look corner: while playing, a finger looks around only from the open strip on the right, between the gold and the skill
+     buttons, so a stray touch elsewhere on the battlefield never takes the view from the hero. Measured from the HUD as it stands. */
+  const inLookZone = p => {
+    const pad = lrect($('pad')), shop = lrect($('btnShop')), q = $('quick'), top = q.hidden ? shop.bottom : Math.max(shop.bottom, lrect(q).bottom);
+    const l = pad.left + pad.width * 0.4, t = Math.min(top + 4, pad.top - 48), b = pad.top + 4;
+    return p.x >= l && p.y >= t && p.y <= b;
+  };
   press(cv, {
     down(p, e) {
       if (UI.state === 'menu' || UI.ended || UI.paused || RP.on || mmId != null) return false;
@@ -1486,6 +1493,7 @@ function bindInput() {
         UI.pinch = { id: p.id, x: p.x, y: p.y, d: Math.max(24, hyp(p.x - P.px, p.y - P.py)) }; P.on = P.cine = true; return;
       }
       const watching = UI.state === 'watch';
+      if (p.type !== 'mouse' && !watching && !(CINE.k > 0 && CINE.on) && !inLookZone(p)) return false;       // playing: only the look corner moves the view (the showcase camera still turns from anywhere)
       if (p.type === 'mouse') { if (!e || (watching ? e.button === 2 : e.button !== 1)) return false; e.preventDefault(); } else setTouch(p);
       UI.pan = { id: p.id, x0: p.x, y0: p.y, px: p.x, py: p.y, ox: 0, oy: 0, on: false, cx: V.cam.x, cy: V.cam.y, w: watching };       // (px, py: where the finger is now)
     },
