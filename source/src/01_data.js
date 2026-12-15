@@ -1957,8 +1957,8 @@ const HEROES = {
        purple caps at his wrists, and spores rising off him. A tank who holds his ground among his pods (DC_*, OG_*, SPB_*, MO_*). */
     name: 'Golgoth', title: 'Rot-Behemoth', cls: 'Tank', spell: 'flicker', melee: true, rate: [10, 4, 8, 2],
     base: Object.assign({}, CLASS_BASE.Tank, { hp: 3000, hpG: 240, ms: 250, range: 170, as: 0.78, asG: 1.1, armor: 26, armorG: 4.0 }),
-    look: { body: '#62503a', trim: '#7fa03e', skin: '#6a543c', hair: '#4f6e2c', hat: null, weapon: null, cape: null, glow: '#5ff2e0',
-      bark: '#66503a', bark2: '#3d2e20', moss: '#6f973c', moss2: '#4a6a2c', cap: '#5ff2e0', shelf: '#e08a3a', wrist: '#a35cd8', eye: '#ffd23a', maw: '#1c0f08', fang: '#e6dab4', spore: '#9dff5a', twig: '#5a4430' },
+    look: { body: '#5c4a35', trim: '#767c3a', skin: '#6a543c', hair: '#4c5226', hat: null, weapon: null, cape: null, glow: '#5ff2e0',
+      bark: '#5c4a35', bark2: '#33281c', moss: '#767c3a', moss2: '#4c5226', cap: '#5ff2e0', shelf: '#c08c5e', wrist: '#a35cd8', eye: '#ffd23a', maw: '#1c0f08', fang: '#e6dab4', spore: '#9dff5a', twig: '#4e3c2a' },
     skills: [
       { name: 'Overgrowth', ic: 'overgrowth', c: '#9be05a', max: 6, cd: [10, 6], cost: [55, 75], range: OG_RANGE, cast: 'dir',
         ind: { t: 'line', w: OG_W }, ai: { t: 'line', speed: OG_SPEED },

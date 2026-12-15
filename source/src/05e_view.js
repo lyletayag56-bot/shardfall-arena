@@ -487,8 +487,9 @@ function golgothExtras(v, u, t, dt, ux, uz) {       // Golgoth: spores going up 
   v.gnear = !u.dead && !!(u.pv && u.pv.near);
   if (u.dead || !v.root.visible || !nearCam(u.x, u.y, 100)) return;
   const L = u.look || {}, sp = L.spore || '#9dff5a', cp = L.cap || L.glow || sp, rnd = Math.random, rate = 4 + (u.moving ? 3 : 0) + (v.gnear ? 7 : 0) + 22 * (v.gsI || 0);
-  if (rnd() < dt * rate) { v.b.spine.localToWorld(_ov.set((rnd() - .5) * 0.7, 0.62 + rnd() * 0.2, -0.15 - rnd() * 0.25)); FX.add.emit(_ov.x, _ov.y, _ov.z, (rnd() - .5) * 0.35, 0.45 + rnd() * 0.6, (rnd() - .5) * 0.35, 1.3 + rnd() * 0.6, 0.1, 0.03, rnd() < 0.3 ? cp : sp, 0.85, -0.08, 0.4); }
-  if (rnd() < dt * rate * 0.25) { v.b.spine.localToWorld(_ov.set((rnd() - .5) * 0.5, 0.7, -0.2)); FX.alpha.emit(_ov.x, _ov.y, _ov.z, 0, 0.35, 0, 1.4, 0.18, 0.45, '#5f7a3a', 0.22, -0.05, 0.5); }
+  if (rnd() < dt * rate) { if (v.b.gvent && rnd() < 0.45) { v.b.gvent.getWorldPosition(_ov); _ov.x += (rnd() - .5) * 0.08; _ov.z += (rnd() - .5) * 0.08; } else v.b.spine.localToWorld(_ov.set((rnd() - .5) * 0.7, 0.78 + rnd() * 0.16, 0.05 - rnd() * 0.45));       // (nearly half of them up out of the hollow stump on his back)
+    FX.add.emit(_ov.x, _ov.y, _ov.z, (rnd() - .5) * 0.35, 0.45 + rnd() * 0.6, (rnd() - .5) * 0.35, 1.3 + rnd() * 0.6, 0.1, 0.03, rnd() < 0.3 ? cp : sp, 0.85, -0.08, 0.4); }
+  if (rnd() < dt * rate * 0.25) { if (v.b.gvent) v.b.gvent.getWorldPosition(_ov); else v.b.spine.localToWorld(_ov.set((rnd() - .5) * 0.5, 0.7, -0.2)); FX.alpha.emit(_ov.x, _ov.y, _ov.z, 0, 0.35, 0, 1.4, 0.18, 0.45, '#5f7a3a', 0.22, -0.05, 0.5); }
 }
 function vanceExtras(v, u, t, dt, ux, uz) {
   const B = v.b, c0 = skinColor(u.key, u.skin, 0), pr = clamp((u.pv.pr || 0) / PR_MAX, 0, 1), full = pr >= 1, vent = !!hasBuff(u, 'vent');
