@@ -1213,7 +1213,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = '392f3f2c';
+const SIM_ID = '02ad58fc';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -3175,8 +3175,8 @@ const HEROES = {
        purple caps at his wrists, and spores rising off him. A tank who holds his ground among his pods (DC_*, OG_*, SPB_*, MO_*). */
     name: 'Golgoth', title: 'Rot-Behemoth', cls: 'Tank', spell: 'flicker', melee: true, rate: [10, 4, 8, 2],
     base: Object.assign({}, CLASS_BASE.Tank, { hp: 3000, hpG: 240, ms: 250, range: 170, as: 0.78, asG: 1.1, armor: 26, armorG: 4.0 }),
-    look: { body: '#62503a', trim: '#7fa03e', skin: '#6a543c', hair: '#4f6e2c', hat: null, weapon: null, cape: null, glow: '#5ff2e0',
-      bark: '#66503a', bark2: '#3d2e20', moss: '#6f973c', moss2: '#4a6a2c', cap: '#5ff2e0', shelf: '#e08a3a', wrist: '#a35cd8', eye: '#ffd23a', maw: '#1c0f08', fang: '#e6dab4', spore: '#9dff5a', twig: '#5a4430' },
+    look: { body: '#5c4a35', trim: '#767c3a', skin: '#6a543c', hair: '#4c5226', hat: null, weapon: null, cape: null, glow: '#5ff2e0',
+      bark: '#5c4a35', bark2: '#33281c', moss: '#767c3a', moss2: '#4c5226', cap: '#5ff2e0', shelf: '#c08c5e', wrist: '#a35cd8', eye: '#ffd23a', maw: '#1c0f08', fang: '#e6dab4', spore: '#9dff5a', twig: '#4e3c2a' },
     skills: [
       { name: 'Overgrowth', ic: 'overgrowth', c: '#9be05a', max: 6, cd: [10, 6], cost: [55, 75], range: OG_RANGE, cast: 'dir',
         ind: { t: 'line', w: OG_W }, ai: { t: 'line', speed: OG_SPEED },
@@ -7731,14 +7731,17 @@ class PB {
     if (o.flat) g.computeVertexNormals();
     const P = g.attributes.position.array, N = g.attributes.normal.array;
     let y0 = 1e9, y1 = -1e9; for (let i = 1; i < P.length; i += 3) { if (P[i] < y0) y0 = P[i]; if (P[i] > y1) y1 = P[i]; }
-    const a = lin(c), b = o.c2 ? lin(o.c2) : a, sh = o.sh == null ? 0.8 : o.sh, dy = (y1 - y0) || 1;
+    const a = lin(c), b = o.c2 ? lin(o.c2) : a, sh = o.sh == null ? 0.8 : o.sh, dy = (y1 - y0) || 1, cf = o.cf, GV = g.attributes.gv ? g.attributes.gv.array : null;
     for (let i = 0; i < P.length; i += 3) {
       const t = (P[i + 1] - y0) / dy, k = sh + (1 - sh) * t;
       this.p.push(P[i], P[i + 1], P[i + 2]); this.n.push(N[i], N[i + 1], N[i + 2]);
+      if (cf) { const q = cf(P[i], P[i + 1], P[i + 2], N[i], N[i + 1], N[i + 2], GV ? GV[i / 3] : 0); this.c.push(q.r * k, q.g * k, q.b * k); continue; }       // (o.cf: the colour of each corner from where it is, which way it faces and how deep in a groove it lies (rootGeo, flutedBall), linear: moss on what looks up, say)
       this.c.push((a.r + (b.r - a.r) * t) * k, (a.g + (b.g - a.g) * t) * k, (a.b + (b.b - a.b) * t) * k);
     }
     g.dispose(); return this;
   }
+  root(pts, r0, r1, c, o, n, seg) { return this.add(rootGeo(pts, r0, r1, n, seg, o), c, o); }       // a root, a branch, a finger, a fang: rootGeo
+  fball(c, o, fl, ws, hs) { return this.add(flutedBall(ws || 12, hs || 9, fl[0], fl[1], fl[2], fl[3] || 0), c, o); }       // a ball with grooves down it: flutedBall (fl: [how many, how deep, how far round they turn, where they start])
   box(w, h, d, c, o) { return this.add(new THREE.BoxGeometry(w, h, d), c, o); }
   cyl(rt, rb, h, c, o, n) { return this.add(new THREE.CylinderGeometry(rt, rb, h, n || 8, 1), c, o); }
   tube(rt, rb, h, c, o, n) { return this.add(new THREE.CylinderGeometry(rt, rb, h, n || 8, 1, true), c, o); }
@@ -7770,6 +7773,39 @@ function leafGeo(len, wid, th, n) {
     quad([w0, y0, 0], [0, y0, -h0], [0, y1, -h1], [w1, y1, 0]); quad([0, y0, -h0], [-w0, y0, 0], [-w1, y1, 0], [0, y1, -h1]);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
+}
+/* A root, a branch, a finger or a fang: a round tube along a smooth curve through pts ([x, y, z] each), r0 across at the first point
+   and r1 at the last (0: it comes to a point), closed at both ends; n round and seg along. o.pw: how the taper goes (1: evenly; more:
+   thick for longer); o.kn: knots along it, [t, how much fatter] each; o.en: how much of it at either end narrows (a fibre); o.fl: grooves
+   down it like the grain of a trunk, [how many, how deep, how far round they turn along it, where they start], how deep each corner
+   lies in one kept as the attribute gv (0 to 1) for the colour. Smooth-shaded, ready for PB.add. */
+function rootGeo(pts, r0, r1, n, seg, o) {
+  o = o || {}; n = n || 6; seg = seg || 8;
+  const cv = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])), false, 'centripetal'), fr = cv.computeFrenetFrames(seg, false), P = [], G = [], I = [], pw = o.pw || 1, fl = o.fl, en = o.en || 0;
+  for (let i = 0; i <= seg; i++) {
+    const t = i / seg, c = cv.getPointAt(t), N = fr.normals[i], B = fr.binormals[i]; let r = r0 + (r1 - r0) * Math.pow(t, pw);
+    if (o.kn) for (const [kt, kk] of o.kn) r *= 1 + kk * Math.exp(-(t - kt) * (t - kt) / 0.006);
+    if (en) r *= 0.3 + 0.7 * Math.min(1, t / en, (1 - t) / en);
+    for (let j = 0; j < n; j++) {
+      const a = j / n * TAU; let q = r, gv = 0;
+      if (fl) { const ph = fl[3] || 0, u = fl[0] * (a - fl[2] * t) + ph + 0.35 * Math.sin(t * 6 + a * 2 + ph); gv = Math.pow(0.5 + 0.5 * Math.cos(u), 2.5) * (0.6 + 0.4 * Math.sin((((Math.round(u / TAU) % fl[0]) + fl[0]) % fl[0]) * 2.7 + ph * 1.3)); q *= 1 - fl[1] * gv; }       // (each groove its own depth, so that they read as strands of root twisted together and not as the flutes of a column)
+      const ca = Math.cos(a) * q, sa = Math.sin(a) * q; P.push(c.x + ca * N.x + sa * B.x, c.y + ca * N.y + sa * B.y, c.z + ca * N.z + sa * B.z); G.push(gv);
+    }
+  }
+  for (let i = 0; i < seg; i++) for (let j = 0; j < n; j++) { const a = i * n + j, b = i * n + (j + 1) % n, c = a + n, d = b + n; I.push(a, b, d, a, d, c); }
+  const e = P.length / 3, p0 = cv.getPointAt(0), p1 = cv.getPointAt(1); P.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z); G.push(0, 0);
+  for (let j = 0; j < n; j++) I.push(e, (j + 1) % n, j, e + 1, seg * n + j, seg * n + (j + 1) % n);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('gv', new THREE.Float32BufferAttribute(G, 1)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+/* A ball (1 across, to be stretched by PB.add's sx, sy, sz) with grooves down it like the bark of a tree: k of them round it, d deep,
+   turning tw round from its foot to its top, ph where they start; shallow toward the poles, where they would crowd. gv: rootGeo. */
+function flutedBall(ws, hs, k, d, tw, ph) {
+  const g = new THREE.SphereGeometry(1, ws, hs), P = g.attributes.position, G = [];
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), pole = 1 - Math.pow(Math.abs(y), 3), u = k * (Math.atan2(x, z) - tw * (y + 1) / 2) + ph + 0.5 * Math.sin(y * 6 + ph), gv = pole * Math.pow(0.5 + 0.5 * Math.cos(u), 2.5) * (0.6 + 0.4 * Math.sin((((Math.round(u / TAU) % k) + k) % k) * 2.7 + ph * 1.3)), s = 1 - d * gv;       // (the strand counted round from the seam, so that the depth of each is the same on both sides of it)
+    P.setXYZ(i, x * s, y * s, z * s); G.push(gv);
+  }
+  g.setAttribute('gv', new THREE.Float32BufferAttribute(G, 1)); g.computeVertexNormals(); return g;
 }
 function bone(name, x, y, z, parent) { const g = new THREE.Group(); g.name = name; g.position.set(x || 0, y || 0, z || 0); if (parent) parent.add(g); return g; }
 
@@ -9646,84 +9682,146 @@ const HERO_BUILD = {
     glowParts(R, Gs);
     return { style: 'cannon' };
   },
-  golgoth(R, L) {       // the Rot-Behemoth: a hulk of root and bark hunched under a hump of moss, his head carried low before his shoulders (the head bone is set there, under the line of them), long arms of root and bark ending in great claws of root (each length of them longer than a man's: fore, hand), legs like stumps on feet of spread roots, and fungus all over him: glowing caps in clumps on his back and shoulders, orange shelves stepped up the back of his shoulders, purple caps at his wrists, twigs and branches out of his back, moss hanging from his arms and roots from his hips. Eyes like lamps under a heavy brow, and a fanged maw (jaw: a bone of its own, which opens: animHero). The light of the pods on his back breathes (gpods: animHero); his spores are the view's
+  golgoth(R, L) {       // the Rot-Behemoth: a hulk grown of root and bark, hunched like a great ape under a hump of moss. Every part of him is grown of roots twisted together, the grain of them running round him in deep dark grooves; his arms longest and thickest at the forearm, on great hands of long knotted root fingers that end in claws; a beast's skull of bark carried low before his shoulders, a heavy brow drawn down in a V over eyes like lamps, the maw gaping on fangs with a light in the throat of it, a mane of root tendrils swept back off it and branches out of the crown like antlers; on his back a stump gone hollow and alight, glowing caps standing about it in the moss, shelves of fungus stepped up his right shoulder, purple caps at his wrists
     let sd = 11; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647, rs = (a, b) => a + (b - a) * rr();       // (the same scatter of bark and fungus every time it is built)
-    const bark = L.bark || L.body, bark2 = L.bark2 || shade(bark, -0.35), barkL = shade(bark, 0.2), moss = L.moss || L.trim, moss2 = L.moss2 || shade(moss, -0.3), mossL = shade(moss, 0.22), cap = L.cap || L.glow, shelf = L.shelf || '#e08a3a', shelf2 = shade(shelf, 0.35),
-      wrist = L.wrist || '#a35cd8', eye = L.eye || '#ffd23a', maw = L.maw || '#1c0f08', fang = L.fang || '#e6dab4', twig = L.twig || shade(bark, 0.1), stem = shade(fang, -0.12), B = R.B, Gs = {}, GP = (bn, c) => Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB());
-    const T = R.P('spine'), Hp = R.P('hips'), Hd = R.P('head');
-    for (const [s, k] of [['L', 1], ['R', -1]]) { B['arm' + s].position.set(k * 0.45, 0.4, 0.1); B['fore' + s].position.y = -0.36; B['hand' + s].position.y = -0.4; B['leg' + s].position.x = k * 0.17; }
-    B.head.position.set(0, 0.34, 0.34);
-    const shroom = (bn, a, d, r, h, c) => {       // a mushroom out of bone bn at a, growing along d: a stem h long, a cap r across, alight, with its gills in shadow under it
-      const ln = Math.hypot(d[0], d[1], d[2]) || 1, ux = d[0] / ln, uy = d[1] / ln, uz = d[2] / ln, t = [a[0] + ux * h, a[1] + uy * h, a[2] + uz * h], o = { x: t[0], y: t[1], z: t[2], rz: -Math.asin(clamp(ux, -1, 1)), rx: Math.atan2(uz, uy) };
-      cylOn(R.P(bn), r * 0.34, r * 0.24, stem, a, t, { c2: shade(stem, 0.2) }, 5);
-      GP(bn, c).dome(r, c, Object.assign({ sy: 0.62 }, o), Math.PI / 2, 9, 3); R.P(bn).cyl(r * 0.94, r * 0.45, r * 0.14, shade(c, -0.6), o, 9);
+    const bark = L.bark || L.body, bark2 = L.bark2 || shade(bark, -0.35), barkL = shade(bark, 0.26), moss = L.moss || L.trim, moss2 = L.moss2 || shade(moss, -0.3), mossL = shade(moss, 0.2), cap = L.cap || L.glow, shelf = L.shelf || '#e08a3a', shelf2 = shade(shelf, 0.35),
+      wrist = L.wrist || '#a35cd8', eye = L.eye || '#ffd23a', maw = L.maw || '#1c0f08', fang = L.fang || '#e6dab4', twig = L.twig || shade(bark, 0.1), claw = shade(bark2, -0.4), spore = L.spore || '#9dff5a', B = R.B, Gs = {}, GP = (bn, c) => Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB());
+    // the colour of him, corner by corner: bark streaked light and dark along its grain, near black down in its grooves, and moss over whatever of it faces up (on his arms, out as well) and is not in a groove
+    const cB = lin(bark), cB2 = lin(bark2), cBL = lin(barkL), cDK = lin(shade(bark2, -0.55)), cM2 = lin(moss2), cML = lin(mossL), _q = new THREE.Color(), _m = new THREE.Color(), sq = v => v * v;
+    const sn = (x, y, z) => Math.sin(x * 9.1 + Math.sin(y * 7.3 + z * 3.1) * 1.9) * Math.sin(z * 8.7 + Math.sin(x * 5.9) * 1.6 + y * 2.3);
+    const W = (mk, up, ox) => (x, y, z, nx, ny, nz, gv) => {
+      const g = sn(x * 1.6, y * 0.55, z * 1.6); _q.copy(cB).lerp(g > 0 ? cBL : cB2, Math.min(1, Math.abs(g) * 0.6)).lerp(cBL, 0.4 * Math.max(0, 1 - gv * 5));       // (the ridges between the grooves catch the light)
+      if (gv > 0) _q.lerp(cDK, Math.min(1, gv * 1.5));
+      if (mk) { const f = ox ? Math.max(ny, nx * ox - 0.1) : ny, m = clamp((f - up) * 2.4 + 0.75 * sn(x * 2.2 + 3.1, y * 2.6, z * 2.2 - 1.7), 0, 1) * mk * (1 - Math.min(1, gv * 2));
+        if (m > 0) { _m.copy(cM2).lerp(cML, clamp(0.5 + 0.6 * sn(x * 3.7, y * 3.1 + 1, z * 3.3), 0, 1)); _q.lerp(_m, m); } }
+      return _q;
     };
-    const clump = (bn, c0, nm, n, r0, r1, sp, c) => { for (let i = 0; i < n; i++) { const r = rs(r0, r1); shroom(bn, [c0[0] + rs(-sp, sp), c0[1] + rs(-sp, sp) * 0.6, c0[2] + rs(-sp, sp)], [nm[0] + rs(-0.45, 0.45), nm[1] + rs(-0.1, 0.4), nm[2] + rs(-0.45, 0.45)], r, r * rs(0.9, 1.6), c); } };       // n of them about c0, leaning out along nm
-    const shelfOn = (P, x, y, z, nx, nz, r) => { const ry = Math.atan2(nx, nz); P.cyl(r, r * 1.06, 0.034, shelf, { x, y, z, ry, sz: 0.58, c2: shelf2, sh: 0.72 }, 12).cyl(r * 0.8, r * 0.86, 0.012, shade(shelf, -0.35), { x, y: y - 0.022, z, ry, sz: 0.52 }, 12); };       // a bracket of fungus standing out of him along (nx, nz)
-    const twigOn = (P, a, t, r) => { cylOn(P, r, r * 0.3, twig, a, t, { c2: shade(twig, 0.3) }, 5); const m = [lerp(a[0], t[0], 0.55), lerp(a[1], t[1], 0.55), lerp(a[2], t[2], 0.55)]; cylOn(P, r * 0.5, r * 0.15, twig, m, [m[0] + (t[0] - a[0]) * 0.3 + rs(-0.09, 0.09), m[1] + (t[1] - a[1]) * 0.5 + 0.06, m[2] + (t[2] - a[2]) * 0.2 + rs(-0.09, 0.09)], {}, 4); };       // a branch with a fork in it
-    // the trunk of him: belly, chest leaning out over it, the great breadth of his shoulders and back, and the hump of moss over all
-    T.sph(0.3, bark, { y: 0.08, z: 0.02, sx: 1.12, sy: 0.85, sz: 0.85, c2: barkL, sh: 0.7 }, 12, 9).sph(0.37, bark, { y: 0.3, z: 0.08, sx: 1.22, sy: 0.72, sz: 0.82, c2: barkL, sh: 0.7 }, 12, 9)
-      .sph(0.42, bark, { y: 0.45, z: -0.04, sx: 1.3, sy: 0.6, sz: 0.92, c2: barkL, sh: 0.72 }, 12, 9).sph(0.38, moss, { y: 0.56, z: -0.1, sx: 1.18, sy: 0.5, sz: 0.88, c2: mossL, sh: 0.7 }, 12, 8)
-      .sph(0.2, bark2, { y: 0.4, z: 0.27, sx: 1.4, sy: 0.75, sz: 0.9, c2: bark }, 9, 7);       // the root of his neck, low on his chest
-    for (let i = -2; i <= 2; i++) T.box(0.06, 0.32, 0.05, barkL, { x: i * 0.095, y: 0.25, z: 0.375 - Math.abs(i) * 0.045, ry: i * 0.28, rz: rs(-0.12, 0.12), c2: bark, sh: 0.65 });       // ridges of bark down his chest
-    for (let i = 0; i < 7; i++) { const a = -0.9 + i * 0.3; T.box(0.07, 0.3, 0.05, i % 2 ? barkL : bark2, { x: Math.sin(a) * 0.4, y: 0.3 + rs(-0.04, 0.04), z: -0.02 - Math.cos(a) * 0.36, ry: a, rx: -0.2, rz: rs(-0.15, 0.15), c2: bark }); }       // and down his back
-    for (const [x, y, z, rz, h] of [[0.06, 0.26, 0.385, 0.25, 0.2], [-0.13, 0.22, 0.36, -0.4, 0.14], [0.17, 0.33, 0.34, 0.6, 0.12]]) GP('spine', cap).box(0.018, h, 0.02, cap, { x, y, z, rz });       // a light in the cracks of it
-    for (let i = 0; i < 9; i++) { const a = rs(0, TAU), q = rs(0.2, 0.8); T.sph(rs(0.07, 0.13), i % 3 ? moss : moss2, { x: Math.cos(a) * 0.4 * q, y: 0.66 + rs(-0.04, 0.05) - q * 0.06, z: -0.1 + Math.sin(a) * 0.3 * q, sy: 0.55, c2: mossL }, 7, 5); }       // tufts of it
-    for (let i = 0; i < 12; i++) { const a = -2.6 + i * 0.47, x = Math.sin(a) * 0.5, z = -0.06 - Math.cos(a) * 0.33, y = 0.5 + rs(-0.04, 0.04); spikeOn(T, 0.032, moss2, [x, y, z], [x * 1.08, y - rs(0.14, 0.26), z * 1.08 - 0.02], { c2: moss }, 4); }       // moss hanging from the edge of it
-    for (const [a, t] of [[[0.15, 0.7, -0.22], [0.3, 1.05, -0.48]], [[-0.18, 0.72, -0.16], [-0.36, 1.0, -0.38]], [[0.0, 0.62, -0.36], [0.05, 0.86, -0.72]], [[-0.33, 0.55, -0.3], [-0.58, 0.72, -0.55]], [[0.36, 0.52, -0.3], [0.62, 0.66, -0.5]]]) twigOn(T, a, t, 0.034);       // branches out of his back
-    clump('spine', [0.27, 0.66, -0.2], [0.5, 0.8, -0.35], 5, 0.05, 0.09, 0.06, cap); clump('spine', [-0.25, 0.68, -0.15], [-0.45, 0.85, -0.3], 5, 0.05, 0.09, 0.06, cap);       // his glowing caps, in clumps on his back and shoulders
-    clump('spine', [0.03, 0.62, -0.36], [0.05, 0.95, -0.6], 4, 0.06, 0.1, 0.08, cap); clump('spine', [-0.14, 0.4, -0.38], [-0.3, 0.8, -0.7], 3, 0.035, 0.06, 0.06, cap); clump('spine', [0.06, 0.74, -0.03], [0, 1, -0.1], 4, 0.04, 0.075, 0.07, cap);
-    clump('spine', [0.4, 0.62, 0.04], [0.4, 1, 0], 3, 0.035, 0.06, 0.04, cap); clump('spine', [-0.4, 0.6, 0.02], [-0.4, 1, 0], 3, 0.035, 0.06, 0.04, cap);
-    for (let i = 0; i < 14; i++) { const a = rs(-2.5, 2.5); GP('spine', cap).sph(rs(0.01, 0.018), cap, { x: Math.sin(a) * 0.44, y: rs(0.28, 0.55), z: -0.04 - Math.cos(a) * 0.38 }, 4, 3); }       // and specks of the same light in his bark
-    for (const k of [-1, 1]) { shelfOn(T, k * 0.4, 0.5, -0.32, k * 0.6, -0.8, 0.13); shelfOn(T, k * 0.45, 0.6, -0.22, k * 0.7, -0.7, 0.1); shelfOn(T, k * 0.35, 0.4, -0.38, k * 0.5, -0.86, 0.11); shelfOn(T, k * 0.5, 0.68, -0.08, k * 0.9, -0.3, 0.08); }       // brackets of orange fungus stepped up the back of either shoulder
-    shelfOn(T, 0.18, 0.2, -0.32, 0.3, -1, 0.1); shelfOn(T, 0.24, 0.12, -0.28, 0.45, -0.9, 0.075);
+    const wd = W(1, 0.5), wh = W(0.8, 0.76), bk = W(0), wtw = W(0.6, 0.65), wft = W(0.5, 0.8), mos = (x, y, z, nx, ny, nz) => _q.copy(cM2).lerp(cML, clamp(0.35 + 0.5 * ny + 0.4 * sn(x * 4.1, y * 3.3, z * 3.9), 0, 1));
+    const T = R.P('spine'), Hp = R.P('hips'), Hd = R.P('head'), J = R.P('jaw');
+    for (const [s, k] of [['L', 1], ['R', -1]]) { B['arm' + s].position.set(k * 0.49, 0.42, 0.04); B['fore' + s].position.y = -0.34; B['hand' + s].position.y = -0.44; B['fore' + s].rotation.z = -k * 0.2; B['leg' + s].position.x = k * 0.23; B['shin' + s].position.set(k * 0.13, -0.31, 0.1); }
+    B.head.scale.setScalar(1.36); R.nb('jaw', 0, 0.02, 0.03, B.head);
+    B.spine.rotation.x = 0.36; { const nk = R.nb('gneck', 0, 0.39, 0.33, B.spine); nk.rotation.x = -0.36; nk.add(B.head); B.head.position.set(0, 0, 0); }       // he stoops: all of him above the hips leans out over his feet like an ape's, his head lifted again on its neck to look before him (the spine is not otherwise turned about x; gneck: the head's own place, under that turn)
+    const shroom = (bn, a, d, r, h, c, sp) => {       // a mushroom out of bone bn at a, growing along d: a pale stem h long, thick and flared at its foot, and a round cap r across, both alight, the cap lighter at its crown (sp: with pale spots on it), its gills in shadow under the cap
+      const ln = Math.hypot(d[0], d[1], d[2]) || 1, ux = d[0] / ln, uy = d[1] / ln, uz = d[2] / ln, t = [a[0] + ux * h, a[1] + uy * h, a[2] + uz * h], o = { x: t[0], y: t[1], z: t[2], rz: -Math.asin(clamp(ux, -1, 1)), rx: Math.atan2(uz, uy) }, sc = shade(c, 0.62);
+      cylOn(GP(bn, sc), r * 0.44, r * 0.27, sc, a, t, {}, 6);
+      GP(bn, c).dome(r, c, Object.assign({ sy: 0.82, c2: shade(c, 0.42), sh: 0.55 }, o), Math.PI / 2, 10, 4); R.P(bn).cyl(r * 0.97, r * 0.4, r * 0.16, shade(c, -0.6), o, 9);
+      if (sp) { const e = new THREE.Euler(o.rx, 0, o.rz), v = new THREE.Vector3();       // the spots: set over the cap, each a little flattened disc of paler light
+        for (let i = 0; i < sp; i++) { const az = i * 2.4 + r * 40, el = 0.35 + 0.8 * ((i * 0.618) % 1); v.set(Math.cos(az) * Math.cos(el) * r * 1.01, Math.sin(el) * r * 0.82 * 1.01, Math.sin(az) * Math.cos(el) * r * 1.01).applyEuler(e);
+          GP(bn, shade(c, 0.7)).sph(r * 0.16, shade(c, 0.7), { x: t[0] + v.x, y: t[1] + v.y, z: t[2] + v.z, sy: 0.45 }, 5, 3); } }
+    };
+    const shelfOn = (P, x, y, z, nx, nz, r) => { const ry = Math.atan2(nx, nz); P.dome(r, shelf, { x, y, z, ry, sy: 0.32, sz: 0.62, c2: shade(shelf, -0.18), sh: 0.85 }, Math.PI / 2, 12, 3).cyl(r * 0.97, r * 0.97, 0.012, shade(shelf, -0.45), { x, y: y - 0.004, z, ry, sz: 0.6, sh: 1 }, 12).tor(r * 0.97, 0.012, shelf2, { x, y, z, ry, rx: HP2, sy: 0.6, sh: 1 }, 3, 12); };       // a bracket of fungus standing out of him along (nx, nz)
+    const at = (p, s) => { const n = p.length - 1, i = Math.min(n - 1, Math.floor(s * n)), f = s * n - i; return [lerp(p[i][0], p[i + 1][0], f), lerp(p[i][1], p[i + 1][1], f), lerp(p[i][2], p[i + 1][2], f)]; };
+    const branch = (P, p, r, forks) => { P.root(p, r, r * 0.18, twig, { cf: wtw, pw: 0.8, fl: [3, 0.16, 1.2] }, 6, 8); for (const [s, e, fr] of forks || []) { const b = at(p, s); P.root([b, [lerp(b[0], e[0], 0.5), lerp(b[1], e[1], 0.6) + 0.02, lerp(b[2], e[2], 0.5)], e], r * (fr || 0.55), r * 0.1, twig, { cf: wtw }, 5, 5); } };       // a branch with forks off it (s: how far along; e: where the fork ends)
+    const vine = (P, y0, y1, q0, q1, a0, turns, r) => P.root([0, 0.2, 0.4, 0.6, 0.8, 1].map(t => { const a = a0 + turns * TAU * t, q = lerp(q0, q1, t); return [Math.cos(a) * q, lerp(y0, y1, t), Math.sin(a) * q]; }), r, r * 0.7, bark, { cf: wd }, 5, 11);       // a root wound round a limb
+    // the trunk of him, as a few great forms that run into one another, grooved like bark: belly, chest out over it, the root of his neck low before the hump, his shoulders, and the hump of his back rising over all
+    const EL = [[0, 0.05, 0, 0.29, 0.24, 0.23, 30, 10, 6], [0, 0.27, 0.1, 0.41, 0.29, 0.27, 35, 12, 7], [0, 0.47, -0.13, 0.51, 0.39, 0.41, 40, 14, 8], [0, 0.33, 0.3, 0.24, 0.15, 0.16, 25, 8, 5], [0.33, 0.47, 0.0, 0.25, 0.18, 0.23, 30, 10, 6], [-0.33, 0.47, 0.0, 0.25, 0.18, 0.23, 30, 10, 6]];       // (x, y, z, its three radii; then how many segments round it and down it, and how many grooves: five segments to a groove, or they are facets and not grooves)
+    EL.forEach(([x, y, z, a, b, c, ws, hs, k], i) => T.fball(bark, { x, y, z, sx: a, sy: b, sz: c, cf: wd, sh: 0.6 }, [k, 0.13, 0.9 * (i % 2 ? 1 : -1), i * 1.7], ws, hs));
+    const surf = (x, y, dir) => { let best = null; for (const [cx, cy, cz, a, b, c] of EL) { const q = 1 - sq((x - cx) / a) - sq((y - cy) / b); if (q <= 0) continue; const z = cz + dir * c * Math.sqrt(q); if (best == null || z * dir > best * dir) best = z; } return best; };       // where the front (dir 1) or back (-1) of him is, at x, y
+    const top = (x, z) => { let best = -1; for (const [cx, cy, cz, a, b, c] of EL) { const q = 1 - sq((x - cx) / a) - sq((z - cz) / c); if (q > 0) best = Math.max(best, cy + b * Math.sqrt(q)); } return best; };       // and the top of him, at x, z
+    const pad = (x, z, r, sink) => {       // a cushion of moss on the top of him at x, z: turned to lie along the slope there and sunk into it, a swelling of the moss and not a plate laid on him
+      let best = null; for (const [cx, cy, cz, a, b, c] of EL) { const q = 1 - sq((x - cx) / a) - sq((z - cz) / c); if (q > 0) { const y = cy + b * Math.sqrt(q); if (!best || y > best[1]) best = [x, y, z, (x - cx) / (a * a), (y - cy) / (b * b), (z - cz) / (c * c)]; } }
+      if (!best) return; const ln = Math.hypot(best[3], best[4], best[5]), ux = best[3] / ln, uy = best[4] / ln, uz = best[5] / ln, d = r * (sink || 0.3);
+      T.sph(1, moss, { x: x - ux * d, y: best[1] - uy * d, z: z - uz * d, sx: r, sy: r * 0.45, sz: r * rs(0.75, 0.95), rz: -Math.asin(clamp(ux, -1, 1)), rx: Math.atan2(uz, uy), cf: mos }, 10, 6);
+    };
+    const fib = (pts, r0, r1, dir) => { const p = []; for (const [x, y] of pts) { const z = surf(x, y, dir); if (z != null) p.push([x, y, z - dir * 0.012]); } if (p.length > 1) T.root(p, r0, r1, bark, { cf: wd, en: 0.25, fl: [2, 0.22, 0.6, r0 * 40] }, 10, 7); };       // a great root laid along his front or back
+    for (const k of [-1, 1]) {
+      fib([[k * 0.09, -0.12], [k * 0.18, 0.08], [k * 0.3, 0.3], [k * 0.44, 0.52]], 0.075, 0.065, 1); fib([[k * 0.3, -0.02], [k * 0.28, 0.17], [k * 0.15, 0.33], [k * 0.03, 0.4]], 0.07, 0.055, 1);       // roots across his chest to his shoulders, and up out of his sides to the root of his neck
+      fib([[k * 0.03, 0.36], [k * 0.16, 0.32], [k * 0.3, 0.36], [k * 0.43, 0.45]], 0.075, 0.06, 1); fib([[k * 0.05, 0.2], [k * 0.2, 0.18], [k * 0.34, 0.26], [k * 0.45, 0.38]], 0.07, 0.06, 1);       // and over the breast of him, two and two like the muscles there
+      fib([[k * 0.05, -0.16], [k * 0.08, -0.02], [k * 0.07, 0.13]], 0.06, 0.05, 1); fib([[k * 0.17, -0.14], [k * 0.21, 0.0], [k * 0.25, 0.13]], 0.058, 0.05, 1); fib([[k * 0.29, -0.1], [k * 0.35, 0.08], [k * 0.4, 0.26]], 0.06, 0.05, 1);       // and up his belly and his flanks
+      fib([[k * 0.48, 0.58], [k * 0.36, 0.4], [k * 0.22, 0.22], [k * 0.12, 0.02]], 0.07, 0.055, -1); fib([[k * 0.3, 0.74], [k * 0.2, 0.5], [k * 0.08, 0.28], [k * 0.02, 0.06]], 0.065, 0.05, -1);       // and down his back
+      T.root([[k * 0.36, 0.42, 0.2], [k * 0.43, 0.6, 0.08], [k * 0.44, 0.63, -0.08], [k * 0.4, 0.52, -0.24]], 0.06, 0.05, bark, { cf: wd, fl: [3, 0.2, 0.6] }, 8, 9);       // a root arched over each shoulder
+      for (const [x, z, r] of [[k * 0.4, 0.02, 0.14], [k * 0.3, -0.12, 0.12]]) pad(x, z, r);       // moss on them
+    }
+    for (let i = 0; i < 9; i++) { const a = -2.6 + i * 0.65 + rs(-0.1, 0.1), x = Math.sin(a) * 0.5, z = -0.13 - Math.cos(a) * 0.4, y = 0.47 + rs(-0.04, 0.05), h = rs(0.12, 0.24);
+      T.root([[x, y, z], [x * 1.07, y - h * 0.45, z * 1.07 - 0.01], [x * 1.09, y - h, z * 1.09]], 0.03, 0.004, moss2, { cf: mos }, 4, 4); }       // moss hanging from the edge of the hump
+    for (const [x, z, r] of [[0.0, -0.1, 0.22], [-0.22, -0.12, 0.18], [0.22, -0.2, 0.17], [0.08, -0.38, 0.15], [-0.14, 0.08, 0.15], [0.32, 0.0, 0.13], [-0.36, -0.03, 0.13], [-0.3, -0.32, 0.12], [0.38, -0.27, 0.11]]) pad(x, z, r);       // cushions of moss over the hump, uneven
+    // on his back: a stump gone hollow, rotten and alight inside (where the spores come up out of him: gvent, for the view), branches standing out of him, glowing caps about it all in the moss, shelves of fungus stepped up his right shoulder
+    { const a = [-0.2, top(-0.2, -0.34) - 0.08, -0.34], u = [-0.25, 1, -0.38], ln = Math.hypot(u[0], u[1], u[2]), h = 0.31; for (let i = 0; i < 3; i++) u[i] /= ln;
+      const t = [a[0] + u[0] * h, a[1] + u[1] * h, a[2] + u[2] * h], o = { rz: -Math.asin(u[0]), rx: Math.atan2(u[2], u[1]) }, ctr = d => ({ x: a[0] + u[0] * d, y: a[1] + u[1] * d, z: a[2] + u[2] * d });
+      T.root([a, t], 0.155, 0.125, bark, { cf: wd, fl: [7, 0.2, 0.5] }, 35, 6).cyl(0.1, 0.1, 0.02, maw, Object.assign(ctr(h + 0.003), o, { sh: 1 }), 10);
+      GP('spine', spore).cyl(0.075, 0.075, 0.01, spore, Object.assign(ctr(h + 0.013), o), 10);
+      for (let i = 0; i < 7; i++) { const q = i / 7 * TAU + rs(-0.2, 0.2), rx = Math.cos(q) * 0.112, rz = Math.sin(q) * 0.112, e = [t[0] + rx, t[1] - 0.01, t[2] + rz], hh = rs(0.05, 0.17); spikeOn(T, 0.036, bark, e, [e[0] + u[0] * hh + rx * 0.15, e[1] + u[1] * hh, e[2] + u[2] * hh + rz * 0.15], { c2: barkL }, 4); }       // its broken rim
+      R.nb('gvent', t[0], t[1] + 0.02, t[2], B.spine); const hv = halo(spore, 0.42, 0.6); hv.position.set(t[0], t[1] + 0.03, t[2]); B.spine.add(hv); }
+    branch(T, [[0.3, 0.72, -0.3], [0.38, 0.88, -0.42], [0.42, 1.02, -0.5], [0.5, 1.12, -0.52]], 0.05, [[0.45, [0.28, 1.02, -0.6]], [0.75, [0.58, 1.04, -0.4], 0.45]]);
+    branch(T, [[-0.03, 0.6, -0.48], [-0.06, 0.74, -0.64], [-0.02, 0.88, -0.75]], 0.046, [[0.5, [-0.16, 0.82, -0.72]]]);
+    branch(T, [[-0.44, 0.6, -0.12], [-0.54, 0.76, -0.2], [-0.58, 0.9, -0.3]], 0.04, [[0.55, [-0.66, 0.84, -0.12]]]);
+    branch(T, [[0.44, 0.58, 0.0], [0.54, 0.72, -0.04], [0.62, 0.8, -0.1]], 0.034);
+    for (const [x, z, r, h, lx, lz, sp] of [[0.0, -0.22, 0.15, 0.2, 0.05, -0.2, 7], [-0.2, -0.05, 0.1, 0.11, -0.3, 0.1, 5], [-0.33, -0.15, 0.09, 0.1, -0.5, -0.1, 4], [-0.11, 0.07, 0.08, 0.08, -0.1, 0.3, 4], [-0.39, 0.04, 0.068, 0.07, -0.6, 0.25, 3],
+      [0.22, -0.12, 0.08, 0.09, 0.35, -0.05, 4], [0.34, 0.02, 0.055, 0.06, 0.6, 0.2, 0], [0.15, -0.38, 0.06, 0.07, 0.3, -0.4, 0], [0.03, -0.45, 0.07, 0.08, 0, -0.6, 3], [0.1, 0.08, 0.05, 0.055, 0.2, 0.3, 0]]) shroom('spine', [x, top(x, z) - 0.02, z], [lx, 1, lz], r, h, cap, sp);       // the glowing caps, most of them over his right shoulder: one great one over all, and the rest stood about it
+    for (let i = 0; i < 3; i++) { const x = rs(-0.4, 0.4), z = rs(-0.4, 0.1), r = rs(0.024, 0.036); shroom('spine', [x, top(x, z) - 0.01, z], [x * 0.6, 1, z * 0.6], r, r * rs(1, 1.5), cap); }
+    for (const [x, z] of [[-0.06, -0.33], [-0.3, -0.36], [0.27, -0.27], [0.07, -0.1]]) { const r = rs(0.024, 0.036); shroom('spine', [x, top(x, z) - 0.01, z], [x, 1, z * 0.5], r, r * 1.4, wrist); }       // and small purple ones among them
+    for (let i = 0; i < 10; i++) { const a = rs(-2.4, 2.4), y = rs(0.22, 0.6), z = surf(Math.sin(a) * 0.3, y, -1); if (z != null) GP('spine', cap).sph(rs(0.01, 0.017), cap, { x: Math.sin(a) * 0.3, y, z: z - 0.005 }, 4, 3); }       // specks of the same light in his bark
+    for (const [y, th, r] of [[0.58, 0.35, 0.14], [0.58, 0.95, 0.12], [0.49, 0.15, 0.125], [0.49, 0.7, 0.13], [0.41, 0.45, 0.11], [0.41, 1.1, 0.09]]) {       // the shelves, stepped up the front and outside of his right shoulder
+      const s = Math.sqrt(Math.max(0.05, 1 - sq((y - 0.43) / 0.21))), dx = -Math.sin(th), dz = Math.cos(th); shelfOn(T, -0.36 + dx * 0.25 * s * 0.98, y, 0.02 + dz * 0.23 * s * 0.98, dx, dz, r); }
+    for (const [y, th, r] of [[0.55, 2.3, 0.1], [0.46, 2.0, 0.085], [0.46, 2.7, 0.08]]) { const s = Math.sqrt(Math.max(0.05, 1 - sq((y - 0.43) / 0.21))), dx = Math.sin(th), dz = Math.cos(th); shelfOn(T, 0.36 + dx * 0.25 * s * 0.98, y, 0.02 + dz * 0.23 * s * 0.98, dx, dz, r); }       // and a few behind the left
     // his hips: a knot of root, and roots hanging from it before and behind
-    Hp.sph(0.3, bark, { y: -0.02, sx: 1.15, sy: 0.7, sz: 0.88, c2: barkL, sh: 0.7 }, 12, 8);
-    for (let i = 0; i < 14; i++) { const a = -2.9 + i * 0.446 + rs(-0.08, 0.08), x = Math.sin(a) * 0.3, z = Math.cos(a) * 0.25; if (Math.abs(x) > 0.24 && Math.abs(z) < 0.12) continue; spikeOn(Hp, rs(0.035, 0.05), i % 2 ? bark2 : bark, [x, -0.06, z], [x * 1.12, -0.06 - rs(0.2, 0.36), z * 1.18], { c2: bark }, 5); }
-    // his legs: stumps of bark, a knot at the knee, and each foot a spread of roots over the ground
+    Hp.fball(bark, { y: -0.05, sx: 0.35, sy: 0.24, sz: 0.28, cf: wd, sh: 0.6 }, [7, 0.1, 0.8, 2.2], 28, 9);
+    for (const k of [-1, 1]) for (const [p, r] of [[[[k * 0.02, 0.12, 0.24], [k * 0.08, -0.02, 0.27], [k * 0.15, -0.14, 0.2], [k * 0.21, -0.2, 0.1]], 0.05], [[[k * 0.17, 0.1, 0.2], [k * 0.24, -0.02, 0.2], [k * 0.27, -0.13, 0.12]], 0.045]])
+      Hp.root(p, r, r * 0.7, bark, { cf: wd, en: 0.2, fl: [2, 0.2, 0.5, r * 60] }, 10, 9);       // roots down over the front of his hips and into his thighs
+    for (let i = 0; i < 12; i++) { const a = -2.9 + i * 0.527 + rs(-0.08, 0.08), x = Math.sin(a) * 0.31, z = Math.cos(a) * 0.25, h = rs(0.13, 0.24); if (Math.abs(x) > 0.18 && Math.abs(z) < 0.16 || i % 2) continue;
+      Hp.root([[x, -0.04, z], [x * 1.1, -0.04 - h * 0.45, z * 1.12], [x * 1.12 + rs(-0.03, 0.03), -0.04 - h, z * 1.16]], rs(0.05, 0.064), 0.01, bark, { cf: bk }, 7, 5); }
+    // his legs: trunks of twisted root, a knot at the knee, and each foot a spread of roots over the ground, clawed
     for (const [s, k] of [['L', 1], ['R', -1]]) {
       const Lg = R.P('leg' + s), Sh = R.P('shin' + s);
-      Lg.sph(0.17, bark, { y: -0.02, sy: 0.9, c2: barkL }, 9, 7).cyl(0.165, 0.14, 0.36, bark, { y: -0.18, c2: barkL, sh: 0.75 }, 9);
-      for (let i = 0; i < 3; i++) Lg.box(0.05, 0.26, 0.04, barkL, { x: Math.sin(i * 2.1 + 0.5) * 0.15, y: -0.18, z: Math.cos(i * 2.1 + 0.5) * 0.15, ry: i * 2.1 + 0.5, c2: bark });
-      Lg.sph(0.1, moss, { x: k * 0.1, y: -0.02, z: 0.08, sy: 0.6, c2: mossL }, 7, 5);
-      Sh.sph(0.14, bark2, { c2: bark }, 8, 6).cyl(0.125, 0.17, 0.34, bark, { y: -0.19, c2: barkL, sh: 0.75 }, 9).dod(0.17, bark2, { y: -0.355, z: 0.05, sx: 1.15, sy: 0.48, sz: 1.3, c2: bark });
-      for (const [x0, x1, z1] of [[0.08, 0.15, 0.28], [0.0, 0.02, 0.31], [-0.08, -0.13, 0.27], [k * 0.12, k * 0.24, 0.05], [0, 0.02, -0.2]]) spikeOn(Sh, 0.05, bark2, [x0, -0.37, 0.06], [x1, -0.405, z1], { c2: bark }, 5);       // toes of root, and a spur behind
+      const fz = -0.1, fx = -k * 0.03;       // (the knee is carried forward of the hip and out from it, and the foot set back under it again and in a little: he stands crouched, bow-legged)
+      Lg.root([[0, 0.1, 0], [k * 0.06, -0.12, 0.06], [k * 0.13, -0.31, 0.1]], 0.215, 0.155, bark, { cf: wd, en: 0.16, fl: [8, 0.22, 1.1 * k, 0.4] }, 40, 12);
+      Sh.fball(bark, { sx: 0.16, sy: 0.15, sz: 0.165, cf: wd }, [7, 0.12, 0.5, 1], 28, 8).root([[0, 0.02, 0.0], [fx * 0.45, -0.15, fz * 0.55], [fx, -0.32, fz]], 0.14, 0.17, bark, { cf: wd, fl: [8, 0.22, -0.9 * k, 1.3] }, 40, 12);
+      Sh.sph(1, bark, { x: fx, y: -0.335, z: 0.05 + fz, sx: 0.18, sy: 0.065, sz: 0.21, cf: wft }, 8, 5);
+      for (const [dx, dz, l] of [[0.12, 0.27, 1], [0.035, 0.31, 1.05], [-0.06, 0.28, 1], [0.17, 0.1, 0.8]]) {       // toes of root, clawed
+        const q = k * dx, x = q + fx, e = [x, -0.385, dz * l + fz]; Sh.root([[q * 0.3 + fx, -0.27, 0.04 + fz], [q * 0.75 + fx, -0.35, dz * 0.55 * l + fz], e], 0.066, 0.032, bark, { cf: wft }, 6, 5);
+        Sh.root([e, [x + q * 0.06, -0.39, e[2] + 0.045], [x + q * 0.08, -0.4, e[2] + 0.085]], 0.032, 0, claw, { c2: shade(claw, 0.35), sh: 0.6 }, 4, 3); }
+      Sh.root([[fx, -0.27, -0.04 + fz], [fx, -0.35, -0.13 + fz], [fx, -0.39, -0.19 + fz]], 0.06, 0.012, bark, { cf: wd }, 6, 5);       // and a spur behind
     }
-    // his arms: a shoulder of bark under a cap of moss, the arm ridged with bark, a knot at the elbow, the forearm thickening to the wrist with roots wound round it, purple caps on the outside of the wrist, moss hanging under it; and a gnarled hand with four claws of root, long and curling under
+    // his arms: a ball of shoulder under moss; the arm a trunk of roots twisted together, a knot at the elbow; the forearm thicker than the arm above it, with a root wound round it, broken branches out of it and purple caps at the outside of the wrist; and a great hand of four long fingers of root, knotted at the joints and curling under, each ending in a claw, and a thumb
     for (const [s, k] of [['L', 1], ['R', -1]]) {
-      const A = R.P('arm' + s), F = R.P('fore' + s), H = R.P('hand' + s);
-      A.sph(0.21, bark, { sx: 1.05, sy: 0.95, c2: barkL, sh: 0.72 }, 10, 8).sph(0.2, moss, { x: k * 0.02, y: 0.09, sy: 0.5, c2: mossL, sh: 0.75 }, 10, 6).cyl(0.155, 0.125, 0.36, bark, { y: -0.18, c2: barkL, sh: 0.72 }, 9);
-      for (let i = 0; i < 4; i++) A.box(0.05, 0.24, 0.035, barkL, { x: Math.sin(i * 1.7) * 0.13, y: -0.2, z: Math.cos(i * 1.7) * 0.13, ry: i * 1.7, rz: rs(-0.12, 0.12), c2: bark });
-      shroom('arm' + s, [k * 0.12, 0.12, -0.08], [k * 0.4, 1, -0.3], 0.05, 0.06, cap); shroom('arm' + s, [k * 0.17, 0.06, 0.02], [k * 0.8, 0.8, 0.1], 0.035, 0.04, cap);
-      F.sph(0.135, bark2, { c2: bark }, 8, 6).cyl(0.125, 0.17, 0.4, bark, { y: -0.2, c2: barkL, sh: 0.72 }, 9).tor(0.165, 0.028, bark2, { y: -0.27, rx: HP2 + 0.25, c2: bark }, 5, 12).tor(0.172, 0.024, bark2, { y: -0.33, rx: HP2 - 0.2, c2: bark }, 5, 12);
-      for (let i = 0; i < 4; i++) F.box(0.05, 0.28, 0.04, barkL, { x: Math.sin(i * 1.57 + 0.4) * 0.14, y: -0.18, z: Math.cos(i * 1.57 + 0.4) * 0.14, ry: i * 1.57 + 0.4, c2: bark });
-      for (let i = 0; i < 4; i++) shroom('fore' + s, [k * 0.155, -0.24 - i * 0.04, rs(-0.06, 0.06)], [k, rs(0.1, 0.6), rs(-0.4, 0.4)], rs(0.035, 0.055), rs(0.035, 0.065), wrist);
-      for (let i = 0; i < 5; i++) { const x = rs(-0.1, 0.1); spikeOn(F, 0.028, moss2, [x, -0.08 - i * 0.055, -0.13], [x * 1.2, -0.22 - i * 0.055, -0.17], { c2: moss }, 4); }
-      for (let i = 0; i < 3; i++) GP('fore' + s, cap).sph(0.014, cap, { x: -k * 0.1 + i * 0.03, y: -0.12 - i * 0.07, z: 0.135 }, 4, 3);
-      H.dod(0.13, bark, { y: -0.06, sx: 1.25, sy: 0.85, sz: 1.05, c2: barkL });
-      for (let i = 0; i < 3; i++) { const x = k * (0.07 - i * 0.07), a = [x, -0.1, 0.03], m = [x * 1.2, -0.25, 0.08], tp = [x * 1.25, -0.36, 0.17];
-        cylOn(H, 0.038, 0.03, bark, a, m, { c2: barkL }, 6); spikeOn(H, 0.032, bark2, m, tp, { c2: shade(bark2, -0.3) }, 5); }
-      { const a = [-k * 0.11, -0.05, 0.05], m = [-k * 0.16, -0.15, 0.12], tp = [-k * 0.13, -0.24, 0.2]; cylOn(H, 0.036, 0.03, bark, a, m, { c2: barkL }, 6); spikeOn(H, 0.03, bark2, m, tp, { c2: shade(bark2, -0.3) }, 5); }       // and a thumb
+      const A = R.P('arm' + s), F = R.P('fore' + s), H = R.P('hand' + s), wo = W(1, 0.45, k), cl = { c2: shade(claw, 0.35), sh: 0.6 };
+      A.fball(bark, { x: k * 0.02, sx: 0.225, sy: 0.21, sz: 0.22, cf: wd }, [6, 0.16, 0.7 * k, 0.5], 30, 10).sph(1, moss, { x: k * 0.05, y: 0.15, sx: 0.17, sy: 0.07, sz: 0.16, ry: k, cf: mos }, 8, 5).root([[0, 0.06, 0], [0, -0.15, 0.01], [0, -0.37, 0]], 0.16, 0.13, bark, { cf: wo, fl: [7, 0.24, 1.1 * k, 0.9] }, 35, 10);
+      vine(A, 0.02, -0.32, 0.145, 0.13, 2 - k, 0.22 * k, 0.032);
+      for (const [p, r] of [[[[k * 0.13, -0.22, 0.1], [k * 0.17, 0.0, 0.15], [k * 0.08, 0.19, 0.11], [-k * 0.07, 0.19, 0.06]], 0.048], [[[k * 0.2, -0.16, 0.0], [k * 0.235, 0.07, -0.01], [k * 0.11, 0.215, -0.02], [-k * 0.05, 0.2, -0.04]], 0.05], [[[k * 0.12, -0.22, -0.11], [k * 0.15, 0.0, -0.16], [k * 0.06, 0.18, -0.13], [-k * 0.08, 0.17, -0.09]], 0.045]])
+        A.root(p, r, r * 0.8, bark, { cf: wd, en: 0.2, fl: [2, 0.2, 0.5, r * 50] }, 10, 10);       // roots up over the ball of his shoulder and into him, so that it is all of a piece with him
+      A.fball(bark, { y: -0.35, z: -0.015, sx: 0.135, sy: 0.125, sz: 0.14, cf: wo }, [6, 0.12, 0.4, 2], 24, 7);
+      F.root([[0, 0.04, 0], [0, -0.2, 0.012], [0, -0.46, 0]], 0.145, 0.185, bark, { cf: wo, fl: [8, 0.22, -1.3 * k, 0.2], kn: [[0.55, 0.24]] }, 40, 12); vine(F, -0.02, -0.4, 0.175, 0.205, 1 + k, -0.25 * k, 0.034);
+      branch(F, [[k * 0.17, -0.3, -0.1], [k * 0.24, -0.27, -0.15], [k * 0.29, -0.2, -0.19]], 0.022); branch(F, [[k * 0.05, -0.1, 0.17], [k * 0.07, -0.05, 0.26], [k * 0.05, 0.02, 0.31]], 0.02);
+      branch(F, [[k * 0.13, -0.06, -0.07], [k * 0.22, 0.03, -0.13], [k * 0.28, 0.12, -0.13]], 0.036); branch(F, [[k * 0.16, -0.16, 0.03], [k * 0.26, -0.11, 0.05], [k * 0.33, -0.05, 0.03]], 0.03);
+      for (let i = 0; i < 5; i++) shroom('fore' + s, [k * 0.19, -0.27 - i * 0.033, rs(-0.08, 0.08)], [k, rs(0.1, 0.6), rs(-0.4, 0.4)], rs(0.04, 0.064), rs(0.04, 0.07), wrist);
+      for (let i = 0; i < 3; i++) GP('fore' + s, cap).sph(0.013, cap, { x: -k * 0.08 + i * 0.03, y: -0.12 - i * 0.08, z: 0.19 }, 4, 3);
+      H.fball(bark, { y: -0.07, z: 0.025, sx: 0.19, sy: 0.12, sz: 0.15, cf: wo }, [6, 0.1, 0.3, 1], 10, 7);
+      for (let i = 0; i < 4; i++) { const x = k * (0.12 - i * 0.08), l = i === 1 || i === 2 ? 1 : 0.88, p = [[x, -0.09, 0.06], [x * 1.15, -0.09 - 0.09 * l, 0.16], [x * 1.28, -0.09 - 0.21 * l, 0.22], [x * 1.34, -0.09 - 0.33 * l, 0.2]], e = p[3];
+        H.root(p, 0.054, 0.035, bark, { cf: wo, kn: [[0.3, 0.2], [0.68, 0.18]], fl: [3, 0.18, 0.5, i] }, 6, 8); H.root([e, [e[0] * 1.02, e[1] - 0.06, e[2] - 0.005], [e[0] * 1.03, e[1] - 0.1, e[2] - 0.055]], 0.036, 0, claw, cl, 5, 4); }
+      { const p = [[-k * 0.13, -0.05, 0.06], [-k * 0.19, -0.14, 0.12], [-k * 0.18, -0.24, 0.18]], e = p[2]; H.root(p, 0.05, 0.035, bark, { cf: wo, kn: [[0.5, 0.15]], fl: [3, 0.18, 0.5] }, 7, 7); H.root([e, [e[0] * 0.95, e[1] - 0.05, e[2] + 0.035], [e[0] * 0.85, e[1] - 0.07, e[2] + 0.085]], 0.036, 0, claw, cl, 5, 4); }
     }
-    // his head: a gnarled skull under a crown of moss with two branches out of it like antlers, a heavy brow, eyes like lamps deep under it, a wide upper jaw with fangs hanging over the lower, and the lower jaw (a bone of its own) heavy, with tusks standing up out of it
-    const J = R.P('jaw'); R.nb('jaw', 0, 0.02, 0.06, B.head);
-    Hd.dod(0.19, bark, { y: 0.1, z: 0.02, sx: 1.3, sy: 0.85, sz: 1.1, c2: barkL }).box(0.38, 0.085, 0.13, bark2, { y: 0.19, z: 0.15, rx: 0.25, c2: bark }).box(0.26, 0.09, 0.15, bark, { y: 0.065, z: 0.19, c2: barkL }).box(0.22, 0.012, 0.13, maw, { y: 0.022, z: 0.19 })
-      .sph(0.17, moss, { y: 0.22, z: -0.03, sx: 1.25, sy: 0.42, c2: mossL }, 9, 6);
+    // his head: a beast's skull of bark, wide at the brow and the cheeks: one heavy brow across it all, drawn down into a V over the lamps of his eyes, deep in their hollows under it; the hollow of his nose a dark cleft between them, the bones of his cheeks drawn back from it, under them the arch of his upper jaw, fangs hanging from it, and the maw gaping under that with a light in the throat of it; moss over the crown, a mane of root tendrils swept back off it close over his skull and down his neck, and branches out of the crown like antlers
+    Hd.fball(bark, { y: 0.13, z: -0.03, sx: 0.19, sy: 0.15, sz: 0.18, cf: wh, sh: 0.65 }, [7, 0.1, 0.6, 0.3], 28, 10).fball(bark, { y: 0.1, z: 0.085, sx: 0.15, sy: 0.1, sz: 0.105, cf: wh, sh: 0.62 }, [6, 0.1, 0.3, 1.1], 24, 8);       // the dome of his skull, and the face under the brow
+    for (const k of [-1, 1]) Hd.root([[k * 0.18, 0.205, -0.04], [k * 0.165, 0.228, 0.07], [k * 0.1, 0.214, 0.152], [k * 0.012, 0.166, 0.196]], 0.052, 0.022, bark, { cf: wh, kn: [[0.3, 0.18]], fl: [3, 0.2, 0.3, 0.7 + k] }, 12, 12);       // the brow, a ridge from each temple, thick there, coming down to meet the other in a V over his nose
+    for (const k of [-1, 1]) for (const [x, y, z, h] of [[0.15, 0.255, 0.06, 0.07], [0.11, 0.245, 0.12, 0.05], [0.06, 0.225, 0.165, 0.035]]) spikeOn(Hd, 0.016, bark, [k * x, y - 0.012, z], [k * (x + 0.02), y + h * 0.7, z - h * 0.7], { c2: barkL }, 4);       // thorns along the top of the brow
+    for (const k of [-1, 1]) for (const [p, r] of [[[[k * 0.035, 0.2, 0.185], [k * 0.05, 0.255, 0.135], [k * 0.06, 0.29, 0.05]], 0.013], [[[k * 0.125, 0.16, 0.135], [k * 0.165, 0.18, 0.075], [k * 0.185, 0.18, -0.01]], 0.012], [[[k * 0.05, 0.112, 0.18], [k * 0.1, 0.07, 0.162], [k * 0.15, 0.045, 0.12]], 0.011], [[[k * 0.11, 0.25, 0.08], [k * 0.12, 0.28, 0.0], [k * 0.12, 0.27, -0.09]], 0.012]])
+      Hd.root(p, r, r * 0.4, bark, { cf: wh }, 5, 6);       // and the wrinkles of his face: thin roots over his brow and cheeks and back from his eyes
+    Hd.root([[0.13, 0.03, -0.01], [0.125, 0.035, 0.1], [0.065, 0.045, 0.185], [0, 0.05, 0.205], [-0.065, 0.045, 0.185], [-0.125, 0.035, 0.1], [-0.13, 0.03, -0.01]], 0.033, 0.033, bark, { cf: bk, fl: [2, 0.16, 0.3] }, 10, 14);       // the arch of the upper jaw
+    Hd.sph(1, maw, { y: 0.018, z: 0.08, sx: 0.115, sy: 0.03, sz: 0.125, sh: 1 }, 10, 6); GP('head', eye).sph(1, eye, { y: -0.04, z: 0.09, sx: 0.088, sy: 0.042, sz: 0.088 }, 10, 6);       // the roof of his mouth, and the light in his throat
+    Hd.cone(0.034, 0.075, maw, { y: 0.112, z: 0.188, rx: Math.PI, sz: 0.5, sh: 1 }, 3);       // the hollow of his nose, under the V of the brow
     for (const k of [-1, 1]) {
-      Hd.cone(0.045, 0.14, bark2, { x: k * 0.17, y: 0.21, z: 0.12, rz: -k * 1.1, rx: 0.2, c2: bark }, 5).box(0.1, 0.07, 0.03, bark2, { x: k * 0.085, y: 0.135, z: 0.205 });
-      GP('head', eye).sph(0.034, eye, { x: k * 0.085, y: 0.135, z: 0.226, sy: 0.7, sz: 0.6 }, 7, 5);
-      for (const [x, ln] of [[0.1, 0.075], [0.05, 0.05]]) Hd.cone(0.019, ln, fang, { x: k * x, y: 0.02 - ln / 2, z: 0.275, rx: Math.PI, c2: shade(fang, 0.2) }, 5);
-      twigOn(Hd, [k * 0.1, 0.22, -0.02], [k * 0.22, 0.44, -0.14], 0.026);
-      const h = halo(eye, 0.3, 0.8); h.position.set(k * 0.085, 0.135, 0.24); B.head.add(h);
+      Hd.root([[k * 0.06, 0.1, 0.175], [k * 0.13, 0.095, 0.13], [k * 0.19, 0.11, 0.05], [k * 0.205, 0.13, -0.03]], 0.04, 0.03, bark, { cf: wh, en: 0.2, fl: [2, 0.18, 0.3] }, 10, 9);       // the bones of his cheeks, drawn back from his nose to the side of his skull
+      Hd.sph(1, maw, { x: k * 0.078, y: 0.143, z: 0.158, sx: 0.055, sy: 0.036, sz: 0.04, rz: k * 0.3 }, 8, 6);       // the hollows of his eyes
+      GP('head', eye).sph(1, eye, { x: k * 0.078, y: 0.143, z: 0.178, sx: 0.04, sy: 0.022, sz: 0.022, rz: k * 0.3 }, 8, 6);
+      const h = halo(eye, 0.34, 0.85); h.position.set(k * 0.078, 0.143, 0.196); B.head.add(h);
+      for (const [p, r] of [[[[k * 0.17, 0.24, 0.02], [k * 0.19, 0.265, -0.1], [k * 0.18, 0.21, -0.22], [k * 0.16, 0.09, -0.3], [k * 0.15, -0.04, -0.34]], 0.021], [[[k * 0.08, 0.275, 0.0], [k * 0.1, 0.292, -0.12], [k * 0.1, 0.225, -0.25], [k * 0.09, 0.1, -0.33], [k * 0.08, -0.02, -0.38]], 0.02],
+        [[[k * 0.2, 0.15, 0.03], [k * 0.215, 0.15, -0.07], [k * 0.205, 0.07, -0.17], [k * 0.19, -0.04, -0.23]], 0.018], [[[k * 0.13, 0.26, -0.05], [k * 0.15, 0.255, -0.17], [k * 0.14, 0.15, -0.28], [k * 0.12, 0.02, -0.35]], 0.018],
+        [[[k * 0.2, 0.09, 0.02], [k * 0.215, 0.06, -0.06], [k * 0.21, -0.02, -0.12], [k * 0.19, -0.1, -0.15]], 0.016], [[[k * 0.03, 0.288, -0.04], [k * 0.04, 0.282, -0.16], [k * 0.04, 0.2, -0.27], [k * 0.03, 0.08, -0.34]], 0.016]]) Hd.root(p, r, 0.004, bark, { cf: wd, pw: 0.6 }, 6, 9);       // the mane, swept back close over his skull and down his neck
+      branch(Hd, [[k * 0.06, 0.24, -0.02], [k * 0.1, 0.37, -0.06], [k * 0.13, 0.47, -0.14], [k * 0.17, 0.54, -0.25]], 0.036, [[0.35, [k * 0.24, 0.48, -0.04]]]);       // the antlers
+      branch(Hd, [[k * 0.13, 0.21, -0.1], [k * 0.2, 0.32, -0.17], [k * 0.26, 0.41, -0.21], [k * 0.31, 0.46, -0.3]], 0.03, [[0.4, [k * 0.22, 0.49, -0.1]]]);
     }
-    clump('head', [0.02, 0.24, -0.05], [0, 1, -0.3], 3, 0.025, 0.045, 0.06, cap);
-    J.box(0.32, 0.075, 0.19, bark2, { y: -0.04, z: 0.115, c2: bark }).box(0.24, 0.02, 0.15, maw, { y: 0.0, z: 0.11 });
-    for (const k of [-1, 1]) for (const [x, z, ln] of [[0.14, 0.17, 0.09], [0.1, 0.19, 0.05]]) J.cone(0.02, ln, fang, { x: k * x, y: 0.0 + ln / 2, z, c2: shade(fang, 0.2) }, 5);
+    const tooth = (P, x, y, z, ln, dn, r) => P.root([[x, y, z], [x * 1.03, y + dn * ln * 0.5, z + 0.012], [x * 1.06, y + dn * ln, z - 0.008]], r, 0, fang, { c2: shade(fang, 0.25), sh: 0.55 }, 5, 4);       // a fang: hooked a little, to a point
+    for (const [f, ln, r] of [[-0.95, 0.05, 0.015], [-0.72, 0.075, 0.018], [-0.45, 0.15, 0.027], [-0.2, 0.065, 0.016], [0.2, 0.065, 0.016], [0.45, 0.15, 0.027], [0.72, 0.075, 0.018], [0.95, 0.05, 0.015]]) { const a = f * 1.35; tooth(Hd, 0.118 * Math.sin(a), 0.025, 0.04 + 0.17 * Math.cos(a), ln, -1, r); }
+    // the lower jaw (a bone of its own, hung open: animHero): a heavy U of bark coming to a point at the chin, fangs standing up out of it, roots hanging from the chin
+    J.root([[0.13, 0.0, -0.03], [0.12, -0.04, 0.075], [0.075, -0.075, 0.165], [0, -0.092, 0.2], [-0.075, -0.075, 0.165], [-0.12, -0.04, 0.075], [-0.13, 0.0, -0.03]], 0.044, 0.044, bark, { cf: bk, kn: [[0.5, 0.3]], fl: [2, 0.16, 0.4] }, 10, 16);
+    J.sph(1, bark, { y: -0.105, z: 0.185, sx: 0.06, sy: 0.045, sz: 0.048, cf: bk }, 8, 6).sph(1, maw, { y: -0.045, z: 0.065, sx: 0.105, sy: 0.03, sz: 0.125, sh: 1 }, 10, 6);
+    for (const [f, ln, r] of [[-0.85, 0.05, 0.015], [-0.55, 0.15, 0.026], [-0.25, 0.055, 0.014], [0.25, 0.055, 0.014], [0.55, 0.15, 0.026], [0.85, 0.05, 0.015]]) { const a = f * 1.35; tooth(J, 0.108 * Math.sin(a), -0.04, 0.02 + 0.168 * Math.cos(a), ln, 1, r); }
+    for (const x of [-0.04, 0.045]) J.root([[x, -0.115, 0.165], [x * 1.3, -0.195, 0.145], [x * 1.5, -0.275, 0.095]], 0.024, 0.004, bark2, { cf: bk }, 6, 5);
     glowParts(R, Gs);
-    { const g = R.nb('gpods', 0, 0, 0, B.spine);       // the light of the pods on his back, which breathes
-      for (const [x, y, z, s] of [[0.3, 0.76, -0.27, 0.75], [-0.28, 0.78, -0.22, 0.75], [0.04, 0.7, -0.48, 0.9], [-0.12, 0.44, -0.44, 0.5], [0.06, 0.84, -0.05, 0.55]]) { const h = halo(cap, s, 0.55); h.position.set(x, y, z); h.userData.s0 = s; g.add(h); }
-      for (const k of [-1, 1]) { const h = halo(wrist, 0.32, 0.6); h.position.set(k * 0.2, -0.3, 0); B['fore' + (k > 0 ? 'L' : 'R')].add(h); } }
-    return { style: 'maul', size: 1.18, ptop: 2.08 };       // (ptop: how high his posters are framed from; he carries his head low)
+    { const g = R.nb('gpods', 0, 0, 0, B.spine);       // the light of the caps on his back, which breathes
+      for (const [x, z, s, dy] of [[0.0, -0.22, 0.9, 0.2], [-0.2, -0.05, 0.65, 0.1], [-0.33, -0.15, 0.55, 0.09], [0.22, -0.12, 0.5, 0.08], [-0.11, 0.07, 0.45, 0.07]]) { const h = halo(cap, s, 0.55); h.position.set(x, top(x, z) + dy, z); h.userData.s0 = s; g.add(h); }
+      for (const k of [-1, 1]) { const h = halo(wrist, 0.32, 0.6); h.position.set(k * 0.2, -0.32, 0); B['fore' + (k > 0 ? 'L' : 'R')].add(h); } }
+    return { style: 'maul', size: 1.18, ptop: 1.9 };       // (ptop: how high his posters are framed from; he carries his head low)
   },
 };
 /* where the long gun's muzzle is in the world right now (a hero whose weapon lies along its hand's z) */
@@ -10017,8 +10115,8 @@ const STANCE = {   // idle arm pose: [armL.x, foreL.x, armL.z, armR.x, foreR.x, 
   chrono: [-0.38, -1.12, 0.1, -0.2, -0.7, -0.2],       // Sari: her staff upright in her left hand, the gauntlet held a little before her, half closed
   weave: [-0.7, -0.95, -0.12, -0.3, -1.1, -0.18],       // Caelen: his crystal hand held up before him, open; the lance upright at his right side
   cannon: [-0.95, -0.5, -0.55, 0.5, -1.94, -0.5],       // Vance: the cannon at his hip and across him, his right hand at its grip (his left is put under its barrels wherever they are: animHero)
-  glaive: [-0.84, -1.01, -0.63, -0.42, -0.78, 0.15],
-  maul: [-0.22, -0.32, 0.2, -0.22, -0.32, -0.2],       // Golgoth: his long arms hanging a little before him and out from his sides, the claws over the ground       // Zephyrus: the glaive across his body in both hands, its upper blade over his left shoulder: the right hand low before his hip, the left higher on the shaft
+  glaive: [-0.84, -1.01, -0.63, -0.42, -0.78, 0.15],       // Zephyrus: the glaive across his body in both hands, its upper blade over his left shoulder: the right hand low before his hip, the left higher on the shaft
+  maul: [0.1, -0.3, 0.6, 0.1, -0.3, -0.6],       // Golgoth: his long arms hanging well out from his sides, the claws over the ground (drawn back a little at the shoulder against the stoop of him, which would carry them out before him)
 };
 /* the colours of Caelen's stained glass: his shards, the pane in his coat, his mirrors and his storm are made of these */
 const GLASS_C = ['#ff8fb0', '#ffd76a', '#6fe6d6', '#b48cff', '#7ab8ff'];       // his five colours as light,
@@ -10884,7 +10982,7 @@ function animHero(v, s, t, dt) {
       B.sovL.scale.setScalar(up * (1 + 0.06 * Math.sin(t * 13 + 1.7))); B.sovR.scale.setScalar(up * (1 + 0.06 * Math.sin(t * 13))); B.sovL.rotation.y = 0.3 * Math.sin(t * 6.1); B.sovR.rotation.y = 0.3 * Math.sin(t * 6.1 + 2); }       // (the gauntlets flicker and turn a little either way: they do not spin, now that they are claws)
   }
   if (B.jaw) {       // Golgoth. His jaw drops as he roars into a skill, a little with each blow and at the top of each breath; and the light of the pods on his back breathes with him, brighter while he is among his spore pods (v.gnear: the view) or recalling
-    const br = Math.sin(t * 1.3 + v.seed), want = s.dead > 0 ? 0.35 : C ? 0.55 * Math.sin(Math.min(1, cu / 0.5) * Math.PI) + 0.1 : A >= 0 ? 0.3 * Math.sin(Math.min(1, A) * Math.PI) : s.stun || s.air > 0 ? 0.3 : 0.04 + 0.04 * Math.max(0, br) + (I > 0 ? 0.25 * (v.gsI || 0) : 0);
+    const br = Math.sin(t * 1.3 + v.seed), want = 0.56 + (s.dead > 0 ? 0.16 : C ? 0.36 * Math.sin(Math.min(1, cu / 0.5) * Math.PI) + 0.06 : A >= 0 ? 0.24 * Math.sin(Math.min(1, A) * Math.PI) : s.stun || s.air > 0 ? 0.2 : 0.05 * Math.max(0, br) + (I > 0 ? 0.2 * (v.gsI || 0) : 0));       // (it hangs open always, gaping on its fangs)
     B.jaw.rotation.x += (want - B.jaw.rotation.x) * Math.min(1, dt * 14);
     const gl = 0.86 + 0.14 * br + (v.gnear ? 0.18 : 0) + (s.recall > 0 ? 0.3 * s.recall : 0) + (C ? 0.25 : 0);
     for (const h of B.gpods.children) h.scale.setScalar(h.userData.s0 * gl);
@@ -13565,8 +13663,9 @@ function golgothExtras(v, u, t, dt, ux, uz) {       // Golgoth: spores going up 
   v.gnear = !u.dead && !!(u.pv && u.pv.near);
   if (u.dead || !v.root.visible || !nearCam(u.x, u.y, 100)) return;
   const L = u.look || {}, sp = L.spore || '#9dff5a', cp = L.cap || L.glow || sp, rnd = Math.random, rate = 4 + (u.moving ? 3 : 0) + (v.gnear ? 7 : 0) + 22 * (v.gsI || 0);
-  if (rnd() < dt * rate) { v.b.spine.localToWorld(_ov.set((rnd() - .5) * 0.7, 0.62 + rnd() * 0.2, -0.15 - rnd() * 0.25)); FX.add.emit(_ov.x, _ov.y, _ov.z, (rnd() - .5) * 0.35, 0.45 + rnd() * 0.6, (rnd() - .5) * 0.35, 1.3 + rnd() * 0.6, 0.1, 0.03, rnd() < 0.3 ? cp : sp, 0.85, -0.08, 0.4); }
-  if (rnd() < dt * rate * 0.25) { v.b.spine.localToWorld(_ov.set((rnd() - .5) * 0.5, 0.7, -0.2)); FX.alpha.emit(_ov.x, _ov.y, _ov.z, 0, 0.35, 0, 1.4, 0.18, 0.45, '#5f7a3a', 0.22, -0.05, 0.5); }
+  if (rnd() < dt * rate) { if (v.b.gvent && rnd() < 0.45) { v.b.gvent.getWorldPosition(_ov); _ov.x += (rnd() - .5) * 0.08; _ov.z += (rnd() - .5) * 0.08; } else v.b.spine.localToWorld(_ov.set((rnd() - .5) * 0.7, 0.78 + rnd() * 0.16, 0.05 - rnd() * 0.45));       // (nearly half of them up out of the hollow stump on his back)
+    FX.add.emit(_ov.x, _ov.y, _ov.z, (rnd() - .5) * 0.35, 0.45 + rnd() * 0.6, (rnd() - .5) * 0.35, 1.3 + rnd() * 0.6, 0.1, 0.03, rnd() < 0.3 ? cp : sp, 0.85, -0.08, 0.4); }
+  if (rnd() < dt * rate * 0.25) { if (v.b.gvent) v.b.gvent.getWorldPosition(_ov); else v.b.spine.localToWorld(_ov.set((rnd() - .5) * 0.5, 0.7, -0.2)); FX.alpha.emit(_ov.x, _ov.y, _ov.z, 0, 0.35, 0, 1.4, 0.18, 0.45, '#5f7a3a', 0.22, -0.05, 0.5); }
 }
 function vanceExtras(v, u, t, dt, ux, uz) {
   const B = v.b, c0 = skinColor(u.key, u.skin, 0), pr = clamp((u.pv.pr || 0) / PR_MAX, 0, 1), full = pr >= 1, vent = !!hasBuff(u, 'vent');

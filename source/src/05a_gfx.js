@@ -40,14 +40,17 @@ class PB {
     if (o.flat) g.computeVertexNormals();
     const P = g.attributes.position.array, N = g.attributes.normal.array;
     let y0 = 1e9, y1 = -1e9; for (let i = 1; i < P.length; i += 3) { if (P[i] < y0) y0 = P[i]; if (P[i] > y1) y1 = P[i]; }
-    const a = lin(c), b = o.c2 ? lin(o.c2) : a, sh = o.sh == null ? 0.8 : o.sh, dy = (y1 - y0) || 1;
+    const a = lin(c), b = o.c2 ? lin(o.c2) : a, sh = o.sh == null ? 0.8 : o.sh, dy = (y1 - y0) || 1, cf = o.cf, GV = g.attributes.gv ? g.attributes.gv.array : null;
     for (let i = 0; i < P.length; i += 3) {
       const t = (P[i + 1] - y0) / dy, k = sh + (1 - sh) * t;
       this.p.push(P[i], P[i + 1], P[i + 2]); this.n.push(N[i], N[i + 1], N[i + 2]);
+      if (cf) { const q = cf(P[i], P[i + 1], P[i + 2], N[i], N[i + 1], N[i + 2], GV ? GV[i / 3] : 0); this.c.push(q.r * k, q.g * k, q.b * k); continue; }       // (o.cf: the colour of each corner from where it is, which way it faces and how deep in a groove it lies (rootGeo, flutedBall), linear: moss on what looks up, say)
       this.c.push((a.r + (b.r - a.r) * t) * k, (a.g + (b.g - a.g) * t) * k, (a.b + (b.b - a.b) * t) * k);
     }
     g.dispose(); return this;
   }
+  root(pts, r0, r1, c, o, n, seg) { return this.add(rootGeo(pts, r0, r1, n, seg, o), c, o); }       // a root, a branch, a finger, a fang: rootGeo
+  fball(c, o, fl, ws, hs) { return this.add(flutedBall(ws || 12, hs || 9, fl[0], fl[1], fl[2], fl[3] || 0), c, o); }       // a ball with grooves down it: flutedBall (fl: [how many, how deep, how far round they turn, where they start])
   box(w, h, d, c, o) { return this.add(new THREE.BoxGeometry(w, h, d), c, o); }
   cyl(rt, rb, h, c, o, n) { return this.add(new THREE.CylinderGeometry(rt, rb, h, n || 8, 1), c, o); }
   tube(rt, rb, h, c, o, n) { return this.add(new THREE.CylinderGeometry(rt, rb, h, n || 8, 1, true), c, o); }
@@ -79,6 +82,39 @@ function leafGeo(len, wid, th, n) {
     quad([w0, y0, 0], [0, y0, -h0], [0, y1, -h1], [w1, y1, 0]); quad([0, y0, -h0], [-w0, y0, 0], [-w1, y1, 0], [0, y1, -h1]);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
+}
+/* A root, a branch, a finger or a fang: a round tube along a smooth curve through pts ([x, y, z] each), r0 across at the first point
+   and r1 at the last (0: it comes to a point), closed at both ends; n round and seg along. o.pw: how the taper goes (1: evenly; more:
+   thick for longer); o.kn: knots along it, [t, how much fatter] each; o.en: how much of it at either end narrows (a fibre); o.fl: grooves
+   down it like the grain of a trunk, [how many, how deep, how far round they turn along it, where they start], how deep each corner
+   lies in one kept as the attribute gv (0 to 1) for the colour. Smooth-shaded, ready for PB.add. */
+function rootGeo(pts, r0, r1, n, seg, o) {
+  o = o || {}; n = n || 6; seg = seg || 8;
+  const cv = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])), false, 'centripetal'), fr = cv.computeFrenetFrames(seg, false), P = [], G = [], I = [], pw = o.pw || 1, fl = o.fl, en = o.en || 0;
+  for (let i = 0; i <= seg; i++) {
+    const t = i / seg, c = cv.getPointAt(t), N = fr.normals[i], B = fr.binormals[i]; let r = r0 + (r1 - r0) * Math.pow(t, pw);
+    if (o.kn) for (const [kt, kk] of o.kn) r *= 1 + kk * Math.exp(-(t - kt) * (t - kt) / 0.006);
+    if (en) r *= 0.3 + 0.7 * Math.min(1, t / en, (1 - t) / en);
+    for (let j = 0; j < n; j++) {
+      const a = j / n * TAU; let q = r, gv = 0;
+      if (fl) { const ph = fl[3] || 0, u = fl[0] * (a - fl[2] * t) + ph + 0.35 * Math.sin(t * 6 + a * 2 + ph); gv = Math.pow(0.5 + 0.5 * Math.cos(u), 2.5) * (0.6 + 0.4 * Math.sin((((Math.round(u / TAU) % fl[0]) + fl[0]) % fl[0]) * 2.7 + ph * 1.3)); q *= 1 - fl[1] * gv; }       // (each groove its own depth, so that they read as strands of root twisted together and not as the flutes of a column)
+      const ca = Math.cos(a) * q, sa = Math.sin(a) * q; P.push(c.x + ca * N.x + sa * B.x, c.y + ca * N.y + sa * B.y, c.z + ca * N.z + sa * B.z); G.push(gv);
+    }
+  }
+  for (let i = 0; i < seg; i++) for (let j = 0; j < n; j++) { const a = i * n + j, b = i * n + (j + 1) % n, c = a + n, d = b + n; I.push(a, b, d, a, d, c); }
+  const e = P.length / 3, p0 = cv.getPointAt(0), p1 = cv.getPointAt(1); P.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z); G.push(0, 0);
+  for (let j = 0; j < n; j++) I.push(e, (j + 1) % n, j, e + 1, seg * n + j, seg * n + (j + 1) % n);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('gv', new THREE.Float32BufferAttribute(G, 1)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+/* A ball (1 across, to be stretched by PB.add's sx, sy, sz) with grooves down it like the bark of a tree: k of them round it, d deep,
+   turning tw round from its foot to its top, ph where they start; shallow toward the poles, where they would crowd. gv: rootGeo. */
+function flutedBall(ws, hs, k, d, tw, ph) {
+  const g = new THREE.SphereGeometry(1, ws, hs), P = g.attributes.position, G = [];
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), pole = 1 - Math.pow(Math.abs(y), 3), u = k * (Math.atan2(x, z) - tw * (y + 1) / 2) + ph + 0.5 * Math.sin(y * 6 + ph), gv = pole * Math.pow(0.5 + 0.5 * Math.cos(u), 2.5) * (0.6 + 0.4 * Math.sin((((Math.round(u / TAU) % k) + k) % k) * 2.7 + ph * 1.3)), s = 1 - d * gv;       // (the strand counted round from the seam, so that the depth of each is the same on both sides of it)
+    P.setXYZ(i, x * s, y * s, z * s); G.push(gv);
+  }
+  g.setAttribute('gv', new THREE.Float32BufferAttribute(G, 1)); g.computeVertexNormals(); return g;
 }
 function bone(name, x, y, z, parent) { const g = new THREE.Group(); g.name = name; g.position.set(x || 0, y || 0, z || 0); if (parent) parent.add(g); return g; }
 
