@@ -1482,7 +1482,7 @@ function bindInput() {
      buttons, so a stray touch elsewhere on the battlefield never takes the view from the hero. Measured from the HUD as it stands. */
   const inLookZone = p => {
     const pad = lrect($('pad')), shop = lrect($('btnShop')), q = $('quick'), top = q.hidden ? shop.bottom : Math.max(shop.bottom, lrect(q).bottom);
-    const l = pad.left + pad.width * 0.4, t = Math.min(top + 4, pad.top - 48), b = pad.top + 4;
+    const l = pad.left - pad.width * 0.28, b = pad.top - pad.height * 0.06, t = Math.min(top + 4, b - 48);
     return p.x >= l && p.y >= t && p.y <= b;
   };
   press(cv, {
