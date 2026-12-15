@@ -184,7 +184,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
+const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -194,7 +194,7 @@ function recallAccent(u, k, t, dt, c) {
     case 'rook': if (rnd() < dt * 14) { const r = 0.3 + rnd() * 0.6; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, Math.cos(a) * 0.8, 1.6 + rnd() * 1.6, Math.sin(a) * 0.8, 0.7, 0.16, 0.08, rnd() < 0.5 ? '#8a7a66' : c, 0.9, 4.5, 0.6); } break;       // grit shaken off the ground
     case 'vex': if (rnd() < dt * 26) { const r = 1.5 - rnd() * 0.3; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 0.4, z + Math.sin(a) * r, -Math.cos(a) * 1.6 - Math.sin(a) * 1.2, 0.3, -Math.sin(a) * 1.6 + Math.cos(a) * 1.2, 0.8, 0.2, 0.03, rnd() < 0.5 ? '#3a2a5a' : c, 0.8, 0, 0.5); } break;       // dark drawn in along the ground
     case 'tavi': if (rnd() < dt * (16 + k * 50)) { const r = 0.7 + rnd() * 0.5, w = 2.4 + k * 4; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 1.3, z + Math.sin(a) * r, -Math.sin(a) * w, 0.3 + rnd() * 0.6, Math.cos(a) * w, 0.55, 0.11, 0.03, rnd() < 0.6 ? '#ecd9a6' : c, 0.9, 0.4, 0.5); } break;       // a dust devil, picking up with him
-    case 'kiri': if (rnd() < dt * 12) { const r = 0.8 + rnd() * 0.5; E.emit(x + Math.cos(a) * r, 0.3 + rnd() * 1.6, z + Math.sin(a) * r, -Math.sin(a) * 1.3, 0.25, Math.cos(a) * 1.3, 1.5, 0.14, 0.08, rnd() < 0.25 ? '#ffd0c8' : '#fbfaf5', 0.95, 0.12, 0.3); } break;       // paper slips circling
+    case 'kiri': if (rnd() < dt * 14) { const r = 0.8 + rnd() * 0.5; E.emit(x + Math.cos(a) * r, 0.3 + rnd() * 1.6, z + Math.sin(a) * r, -Math.sin(a) * 1.3, 0.25, Math.cos(a) * 1.3, 1.2, 0.12, 0.03, rnd() < 0.3 ? '#ffffff' : c, 0.9, -0.1, 0.3); } break;       // motes of her light circling
     case 'lyra': if (rnd() < dt * 6) glint3(x + Math.cos(a) * (0.5 + rnd()), 0.6 + rnd() * 2, z + Math.sin(a) * (0.5 + rnd()), 0.5 + rnd() * 0.6, 0.35, rnd() < 0.5 ? '#ffffff' : c); if (rnd() < dt * 14) E.emit(x + Math.cos(a) * 0.9, 0.2 + rnd() * 1.8, z + Math.sin(a) * 0.9, -Math.sin(a) * 0.7, 0.1, Math.cos(a) * 0.7, 1.1, 0.1, 0.01, c, 0.9, 0, 0); break;       // stars keeping her company
     case 'zephyr': if (rnd() < dt * (24 + k * 50)) { const r = 0.9 - k * 0.4, w = 3 + k * 5; E.emit(x + Math.cos(a) * r, rnd() * (1 + k * 2), z + Math.sin(a) * r, -Math.sin(a) * w, 1.6 + k * 3, Math.cos(a) * w, 0.5, 0.12, 0.02, rnd() < 0.5 ? '#ffffff' : c, 0.8, 0, 0.3); } break;       // the whirlwind that lifts him
     case 'orin': if (rnd() < dt * 12) E.emit(x + Math.cos(a) * rnd() * 0.9, 0.05, z + Math.sin(a) * rnd() * 0.9, (rnd() - .5) * 0.5, 0.9 + rnd() * 1.1, (rnd() - .5) * 0.5, 1.3, 0.09, 0.01, rnd() < 0.4 ? '#ffe9a0' : c, 1, -0.2, 0.3); break;       // embers, as from a camp fire
@@ -349,6 +349,7 @@ function heroExtras(v, u, t, dt) {
   if (u.def.cannon && u.kind === 'hero') { const a2 = vanceExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (v.b.lant) halvarExtras(v, u, t, dt, ux, uz);
   if (v.b.gpods) golgothExtras(v, u, t, dt, ux, uz);
+  if (v.b.korb && v.root.visible) kiriExtras(v, u, t, dt, ux, uz);
   if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
   { const sw = hasBuff(u, 'skyway'); if (sw && u.moving && Math.random() < dt * 24) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, sw.c || '#9ff3e6', 0.8, 0, 0); }       // on the quick air of a Skyward Dash: the wind at his back
   if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
@@ -483,6 +484,12 @@ function tieSync(v, u, t) {
    ground under him that closes as his time there runs out (it has a body, to be seen on any ground), and a ring as far as his
    shells reach. */
 const VN_GLASS = 0.05;
+function kiriExtras(v, u, t, dt, ux, uz) {       // Kiri: as the Mage, sparks of her light drifting up about her (more as she runs); as the Assassin, shadow coming off her like smoke and embers off her blades
+  const L = u.look, mv = u.moving ? 1 : 0;
+  if (!u.form) { if (Math.random() < dt * (4 + 4 * mv)) { const a = Math.random() * TAU, d = 0.3 + Math.random() * 0.5; FX.add.emit(ux + Math.cos(a) * d, 0.5 + Math.random() * 1.3, uz + Math.sin(a) * d, 0, 0.35 + Math.random() * 0.3, 0, 0.9, 0.08, 0.02, Math.random() < 0.35 ? (L.bfly2 || '#9fdcff') : (L.heron || '#b48cff'), 0.8, -0.05, 0.2); } return; }
+  if (Math.random() < dt * (7 + 6 * mv)) FX.alpha.emit(ux + (Math.random() - .5) * 0.5, 0.6 + Math.random() * 1.0, uz + (Math.random() - .5) * 0.5, 0, 0.5 + Math.random() * 0.4, 0, 0.8, 0.2, 0.4, '#1d1028', 0.45, -0.1, 1);
+  for (const n of ['handL', 'handR']) if (Math.random() < dt * 6) { v.b[n].getWorldPosition(_ov); FX.add.emit(_ov.x + (Math.random() - .5) * 0.3, _ov.y - Math.random() * 0.3, _ov.z + (Math.random() - .5) * 0.3, 0, 0.5, 0, 0.5, 0.07, 0.02, Math.random() < 0.3 ? '#ffffff' : (L.tiger || '#e052ff'), 0.9, -0.1, 0.4); }
+}
 function golgothExtras(v, u, t, dt, ux, uz) {       // Golgoth: spores going up off the caps on his back all the time (more as he moves, near his pods, and most in the shudder he gives standing about), and their light brighter near his pods (animHero: v.gnear)
   v.gnear = !u.dead && !!(u.pv && u.pv.near);
   if (u.dead || !v.root.visible || !nearCam(u.x, u.y, 100)) return;
