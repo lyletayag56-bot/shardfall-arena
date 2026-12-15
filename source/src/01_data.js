@@ -1281,12 +1281,13 @@ const HEROES = {
   kiri: {
     /* Two forms. Heron (0): a ranged caster who sets wards and looses one long arrow. Tiger (1): hand to hand, a leap and a dash.
        The ultimate swaps form, is known from level 1 (freeUlt) and makes the new form's two skills ready at once. */
-    name: 'Kiri', title: 'Twin-Mask Medium', cls: 'Mage', cls2: 'Assassin', spell: 'flicker', rate: [3, 9, 8, 10], freeUlt: true,
+    name: 'Kiri', title: 'Eclipse Weaver', cls: 'Mage', cls2: 'Assassin', spell: 'flicker', rate: [3, 9, 8, 10], freeUlt: true,
     forms: { names: ['Heron', 'Tiger'], range: 165, as: 25, tough: 16 },       // the Tiger: hand to hand, quicker hands, a thicker hide
     base: Object.assign({}, CLASS_BASE.Mage, { hp: 2480, hpG: 165, ad: 108, armor: 18, armorG: 2.9, as: 0.86, range: 520, ms: 256 }),
-    look: { body: '#f2efe6', trim: '#d8483a', skin: '#f0cfae', hair: '#1d1a24', hat: 'mask', weapon: 'charm', cape: '#2f7f86', glow: '#8fe6ff', heron: '#8fe6ff', tiger: '#ff8a3c', sash: '#d8483a', pants: '#27323a', boot: '#1c2228' },
+    look: { body: '#4b2f78', trim: '#d8b15c', skin: '#f2dccf', hair: '#e6e1f0', weapon: 'eclipse', cape: '#4b2f78', glow: '#c79bff', heron: '#b48cff', tiger: '#e052ff', boot: '#2b1c3f', shawl: '#c7b2f2', crystal: '#cdb0ff',       // the Mystic Mage (heron: her colour),
+      plate: '#1b1a24', under1: '#3f1a2c', skin1: '#6f6384', hair1: '#17121f', hair1b: '#35264f', horn: '#3a2c38', blade: '#c35cff' },       // and the Abyssal Assassin (tiger: hers)
     skills: [
-      { name: 'Paper Ward', ic: 'ward', c: '#8fe6ff', max: 6, cd: [9, 7], cost: [60, 85], range: 680, cast: 'point',
+      { name: 'Paper Ward', ic: 'ward', c: '#b48cff', max: 6, cd: [9, 7], cost: [60, 85], range: 680, cast: 'point',
         ind: { t: 'circle', r: 160 }, ai: { t: 'point', r: 200, delay: 0.8, wave: true },
         desc: lv => `Heron: set a ward on the ground (three at most, 40s). The first enemy to come near is caught, heroes before anything else: slowed 70% for 1s, then it bursts for ${L(lv, 250, 58)} (+80% Magic) damage around them and marks everyone hit.`,
         fn(h, lv, tx, ty) {
@@ -1295,7 +1296,7 @@ const HEROES = {
           const a = trap(h, p.x, p.y, { r: 150, arm: 0.6, dur: 40, look: 'ward', ci: 0, spring(e) { wardBurst(h, lv, e); }, gone(a) { const i = W0.indexOf(a); if (i >= 0) W0.splice(i, 1); } });
           W0.push(a); skfx(h, 'kiri0', p.x, p.y, { x0: h.x, y0: h.y });
         },
-        alt: { name: 'Pounce', ic: 'pounce', c: '#ff8a3c', cd: [7, 5.5], cost: [40, 60], range: 430, noRoot: true,
+        alt: { name: 'Pounce', ic: 'pounce', c: '#e052ff', cd: [7, 5.5], cost: [40, 60], range: 430, noRoot: true,
           ind: { t: 'circle', r: 180 }, ai: { t: 'gap', wave: true },
           desc: lv => `Tiger: leap to a spot, striking for ${L(lv, 240, 54)} (+90% Magic) damage, and gain a shield of ${L(lv, 170, 48)} (+60% Magic) for 3s. Each enemy hit spends one of its marks.`,
           fn(h, lv, tx, ty) {
@@ -1303,12 +1304,12 @@ const HEROES = {
             leapTo(h, tx, ty, 0.24, () => { skfx(h, 'kiri0t', h.x, h.y, { r: 180 }); for (const e of enemiesIn(h.team, h.x, h.y, 180)) { dmg(h, e, L(lv, 240, 54) + 0.9 * h.ap, 'magic', { skill: true }); useMark(h, e); } });
             skfx(h, 'kiri0j', x0, y0, { x1: h.leap.x1, y1: h.leap.y1 });
           } } },
-      { name: 'Far Flight', ic: 'longshot', c: '#b8f0ff', max: 6, cd: [12, 9], cost: [80, 110], range: 1500, cast: 'dir',
+      { name: 'Far Flight', ic: 'longshot', c: '#cdb0ff', max: 6, cd: [12, 9], cost: [80, 110], range: 1500, cast: 'dir',
         ind: { t: 'line', w: 70 }, ai: { t: 'line', speed: 1500, far: true },
         desc: lv => `Heron: loose a spirit arrow a very long way. The first enemy hit is marked, takes ${L(lv, 230, 52)} (+60% Magic) damage and is stunned 0.5s; the further it flew, the more of both, up to double damage and a 2.5s stun. An arrow that passes over one of your wards carries its burst along. A long hit quickens you for 2s.`,
         fn(h, lv, tx, ty, ang) {
           const ox = h.x, oy = h.y; skfx(h, 'kiri1', h.x, h.y, { ang });
-          lineProj(h, ang, { speed: 1500, range: 1500, w: 70, look: 'spirit', c: '#b8f0ff', ci: 1,
+          lineProj(h, ang, { speed: 1500, range: 1500, w: 70, look: 'vlance', c: '#cdb0ff', ci: 1,
             step(p) { p.k = clamp(hyp(p.x - ox, p.y - oy) / 1350, 0, 1); if (!p.ward && h.wards) for (const a of h.wards) if (a.t > 0 && hyp(a.x - p.x, a.y - p.y) < 90) { p.ward = true; a.t = 0; skfx(h, 'kiri1w', a.x, a.y, { ang }); break; } },
             hit(e, p) {
               const k = p.k || 0; dmg(h, e, (L(lv, 230, 52) + 0.6 * h.ap) * (1 + k), 'magic', { skill: true }); stun(e, 0.5 + 2 * k); mark(h, e);
@@ -1317,18 +1318,18 @@ const HEROES = {
               if (k > 0.45 && !h.dead) addBuff(h, { k: 'farflight', t: 2, msMul: 1.25 });
             } });
         },
-        alt: { name: 'Rake', ic: 'claws', c: '#ffb35c', cd: [10, 8], cost: [50, 70], range: 480, noRoot: true,
+        alt: { name: 'Rake', ic: 'claws', c: '#f07cff', cd: [10, 8], cost: [50, 70], range: 480, noRoot: true,
           ind: { t: 'line', w: 100 }, ai: { t: 'gap', esc: true, wave: true },
           desc: lv => `Tiger: rush through enemies for ${L(lv, 240, 54)} (+100% Magic) damage. Each enemy hit spends one of its marks, and spending a mark makes Rake ready again at once.`,
           fn(h, lv, tx, ty, ang) {
             skfx(h, 'kiri1t', h.x, h.y, { ang });
             startDash(h, ang, 480, 1500, { w: 95, hit(e) { dmg(h, e, L(lv, 240, 54) + 1.0 * h.ap, 'magic', { skill: true }); skfx(h, 'kiri1c', e.x, e.y, { ang }); if (useMark(h, e)) { h.cds[1] = 0; h.pv.rakeT = G.t; } } });
           } } },
-      { name: 'Tiger Mask', ic: 'mask', c: '#ff8a3c', max: 4, cd: [5, 3.8], cost: [20, 20], cast: 'self', noRoot: true, ult: true, swap: true,
+      { name: 'Tiger Mask', ic: 'mask', c: '#e052ff', max: 4, cd: [5, 3.8], cost: [20, 20], cast: 'self', noRoot: true, ult: true, swap: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'form' },
         desc: lv => `Turn the mask: become the Tiger. You fight hand to hand with 16 more armor and magic resist, your attacks hit for ${L(lv, 22, 14)} (+35% Magic) extra magic damage and spend marks, Pounce and Rake are ready at once, and you run 30% faster for 1s. Known from level 1; each level shortens the wait and sharpens the claws.`,
         fn(h, lv) { setForm(h, 1); addBuff(h, { k: 'maskturn', t: 1, msMul: 1.3 }); skfx(h, 'kiri2', h.x, h.y, { f: 1 }); },
-        alt: { name: 'Heron Mask', ic: 'mask', c: '#8fe6ff',
+        alt: { name: 'Heron Mask', ic: 'mask', c: '#b48cff',
           desc: lv => `Turn the mask back: become the Heron. Paper Ward and Far Flight are ready at once, and you run 30% faster for 1s.`,
           fn(h, lv) { setForm(h, 0); addBuff(h, { k: 'maskturn', t: 1, msMul: 1.3 }); skfx(h, 'kiri2', h.x, h.y, { f: 0 }); } } },
     ],
@@ -2084,7 +2085,7 @@ const PASSIVES = {
     desc: 'Deals 15% more damage to enemies below 40% HP. A kill or assist refunds half of his skill cooldowns.',
     dmgMul(h, t) { return t.hp < t.maxHp * 0.4 ? 1.15 : 1; },
     takedown(h) { for (let i = 0; i < 3; i++) h.cds[i] *= 0.5; } },
-  kiri: { name: 'Two Faces', ic: 'mask', c: '#8fe6ff',
+  kiri: { name: 'Two Faces', ic: 'mask', c: '#b48cff',
     desc: 'She wears two masks. Heron skills leave a spirit mark on what they hit (two at most, 8s). In Tiger form her attacks and skills each spend one mark for bonus magic damage of 100 (+14 per level, +40% Magic).',
     basic(h, t, ctx) { if (h.form) { ctx.magic += L(h.sk[2], 22, 14) + 0.35 * h.ap; ctx.claw = true; if (markOf(t) > 0) ctx.mark = true; } } },
   tavi: { name: 'Tempo', ic: 'slash', c: '#ffd76a', stacks: 4,
@@ -2252,11 +2253,13 @@ const SKINS = {
       fx: 'E', clips: ['hurlE', 'riftE', 'eclipseE'], style: 'reap', hover: 0.2, stride: 0.2, proj: { dart: 'eclipse' } },
   ],
   kiri: [
-    { name: 'Twin-Mask Medium' },
-    { name: 'Midnight Festival', look: { body: '#232a52', trim: '#ffd27a', cape: '#7a2f6b', sash: '#ffd27a', heron: '#ff9ad2', tiger: '#b48cff', glow: '#ff9ad2', pants: '#141832', boot: '#0f1226', hair: '#f1e9ff' },
-      sk: ['#ff9ad2', '#ffc4e6', '#b48cff'], parts: ['gem', 'scarf'], aura: '#ff9ad2' },
-    { name: 'Snow Crane', look: { body: '#ffffff', trim: '#c9272d', cape: '#cfe6f2', sash: '#c9272d', heron: '#bfe9ff', tiger: '#ffd23c', glow: '#bfe9ff', pants: '#3a4654', boot: '#28323c', hair: '#e9eef2' },
-      sk: ['#bfe9ff', '#e6f7ff', '#ffd23c'], parts: ['gem', 'ruff'], aura: '#bfe9ff' },
+    { name: 'Eclipse Weaver' },
+    { name: 'Midnight Festival', look: { body: '#232a52', trim: '#ffd27a', hair: '#f6eeff', boot: '#141832', glow: '#ff9ad2', heron: '#ff9ad2', tiger: '#b48cff', shawl: '#ffc4e6', crystal: '#ffc4e6', bfly: '#ffc4e6', bfly2: '#ffd27a',
+      plate: '#1a1d38', under1: '#3a2466', skin1: '#7a6c9c', hair1: '#f1e9ff', hair1b: '#c9b8ff', horn: '#e8d9ff', blade: '#b48cff' },
+      sk: ['#ff9ad2', '#ffc4e6', '#b48cff'], aura: '#ff9ad2' },
+    { name: 'Winter Eclipse', look: { body: '#e9eef6', trim: '#9fc4e8', skin: '#f6e6de', hair: '#ffffff', boot: '#3a4a66', glow: '#9fe0ff', heron: '#9fe0ff', tiger: '#58b8ff', shawl: '#d6efff', crystal: '#d6f4ff', bfly: '#d6f4ff', bfly2: '#ffffff',
+      plate: '#243048', under1: '#1d3a5c', skin1: '#8a9cb8', hair1: '#e9f4ff', hair1b: '#9fc4e8', horn: '#c8d8ea', blade: '#7fd0ff' },
+      sk: ['#9fe0ff', '#e6f7ff', '#58b8ff'], aura: '#9fe0ff' },
   ],
   tavi: [
     { name: 'Dune Strider' },

@@ -1213,7 +1213,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = '02ad58fc';
+const SIM_ID = '4280e3de';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -2499,12 +2499,13 @@ const HEROES = {
   kiri: {
     /* Two forms. Heron (0): a ranged caster who sets wards and looses one long arrow. Tiger (1): hand to hand, a leap and a dash.
        The ultimate swaps form, is known from level 1 (freeUlt) and makes the new form's two skills ready at once. */
-    name: 'Kiri', title: 'Twin-Mask Medium', cls: 'Mage', cls2: 'Assassin', spell: 'flicker', rate: [3, 9, 8, 10], freeUlt: true,
+    name: 'Kiri', title: 'Eclipse Weaver', cls: 'Mage', cls2: 'Assassin', spell: 'flicker', rate: [3, 9, 8, 10], freeUlt: true,
     forms: { names: ['Heron', 'Tiger'], range: 165, as: 25, tough: 16 },       // the Tiger: hand to hand, quicker hands, a thicker hide
     base: Object.assign({}, CLASS_BASE.Mage, { hp: 2480, hpG: 165, ad: 108, armor: 18, armorG: 2.9, as: 0.86, range: 520, ms: 256 }),
-    look: { body: '#f2efe6', trim: '#d8483a', skin: '#f0cfae', hair: '#1d1a24', hat: 'mask', weapon: 'charm', cape: '#2f7f86', glow: '#8fe6ff', heron: '#8fe6ff', tiger: '#ff8a3c', sash: '#d8483a', pants: '#27323a', boot: '#1c2228' },
+    look: { body: '#4b2f78', trim: '#d8b15c', skin: '#f2dccf', hair: '#e6e1f0', weapon: 'eclipse', cape: '#4b2f78', glow: '#c79bff', heron: '#b48cff', tiger: '#e052ff', boot: '#2b1c3f', shawl: '#c7b2f2', crystal: '#cdb0ff',       // the Mystic Mage (heron: her colour),
+      plate: '#1b1a24', under1: '#3f1a2c', skin1: '#6f6384', hair1: '#17121f', hair1b: '#35264f', horn: '#3a2c38', blade: '#c35cff' },       // and the Abyssal Assassin (tiger: hers)
     skills: [
-      { name: 'Paper Ward', ic: 'ward', c: '#8fe6ff', max: 6, cd: [9, 7], cost: [60, 85], range: 680, cast: 'point',
+      { name: 'Paper Ward', ic: 'ward', c: '#b48cff', max: 6, cd: [9, 7], cost: [60, 85], range: 680, cast: 'point',
         ind: { t: 'circle', r: 160 }, ai: { t: 'point', r: 200, delay: 0.8, wave: true },
         desc: lv => `Heron: set a ward on the ground (three at most, 40s). The first enemy to come near is caught, heroes before anything else: slowed 70% for 1s, then it bursts for ${L(lv, 250, 58)} (+80% Magic) damage around them and marks everyone hit.`,
         fn(h, lv, tx, ty) {
@@ -2513,7 +2514,7 @@ const HEROES = {
           const a = trap(h, p.x, p.y, { r: 150, arm: 0.6, dur: 40, look: 'ward', ci: 0, spring(e) { wardBurst(h, lv, e); }, gone(a) { const i = W0.indexOf(a); if (i >= 0) W0.splice(i, 1); } });
           W0.push(a); skfx(h, 'kiri0', p.x, p.y, { x0: h.x, y0: h.y });
         },
-        alt: { name: 'Pounce', ic: 'pounce', c: '#ff8a3c', cd: [7, 5.5], cost: [40, 60], range: 430, noRoot: true,
+        alt: { name: 'Pounce', ic: 'pounce', c: '#e052ff', cd: [7, 5.5], cost: [40, 60], range: 430, noRoot: true,
           ind: { t: 'circle', r: 180 }, ai: { t: 'gap', wave: true },
           desc: lv => `Tiger: leap to a spot, striking for ${L(lv, 240, 54)} (+90% Magic) damage, and gain a shield of ${L(lv, 170, 48)} (+60% Magic) for 3s. Each enemy hit spends one of its marks.`,
           fn(h, lv, tx, ty) {
@@ -2521,12 +2522,12 @@ const HEROES = {
             leapTo(h, tx, ty, 0.24, () => { skfx(h, 'kiri0t', h.x, h.y, { r: 180 }); for (const e of enemiesIn(h.team, h.x, h.y, 180)) { dmg(h, e, L(lv, 240, 54) + 0.9 * h.ap, 'magic', { skill: true }); useMark(h, e); } });
             skfx(h, 'kiri0j', x0, y0, { x1: h.leap.x1, y1: h.leap.y1 });
           } } },
-      { name: 'Far Flight', ic: 'longshot', c: '#b8f0ff', max: 6, cd: [12, 9], cost: [80, 110], range: 1500, cast: 'dir',
+      { name: 'Far Flight', ic: 'longshot', c: '#cdb0ff', max: 6, cd: [12, 9], cost: [80, 110], range: 1500, cast: 'dir',
         ind: { t: 'line', w: 70 }, ai: { t: 'line', speed: 1500, far: true },
         desc: lv => `Heron: loose a spirit arrow a very long way. The first enemy hit is marked, takes ${L(lv, 230, 52)} (+60% Magic) damage and is stunned 0.5s; the further it flew, the more of both, up to double damage and a 2.5s stun. An arrow that passes over one of your wards carries its burst along. A long hit quickens you for 2s.`,
         fn(h, lv, tx, ty, ang) {
           const ox = h.x, oy = h.y; skfx(h, 'kiri1', h.x, h.y, { ang });
-          lineProj(h, ang, { speed: 1500, range: 1500, w: 70, look: 'spirit', c: '#b8f0ff', ci: 1,
+          lineProj(h, ang, { speed: 1500, range: 1500, w: 70, look: 'vlance', c: '#cdb0ff', ci: 1,
             step(p) { p.k = clamp(hyp(p.x - ox, p.y - oy) / 1350, 0, 1); if (!p.ward && h.wards) for (const a of h.wards) if (a.t > 0 && hyp(a.x - p.x, a.y - p.y) < 90) { p.ward = true; a.t = 0; skfx(h, 'kiri1w', a.x, a.y, { ang }); break; } },
             hit(e, p) {
               const k = p.k || 0; dmg(h, e, (L(lv, 230, 52) + 0.6 * h.ap) * (1 + k), 'magic', { skill: true }); stun(e, 0.5 + 2 * k); mark(h, e);
@@ -2535,18 +2536,18 @@ const HEROES = {
               if (k > 0.45 && !h.dead) addBuff(h, { k: 'farflight', t: 2, msMul: 1.25 });
             } });
         },
-        alt: { name: 'Rake', ic: 'claws', c: '#ffb35c', cd: [10, 8], cost: [50, 70], range: 480, noRoot: true,
+        alt: { name: 'Rake', ic: 'claws', c: '#f07cff', cd: [10, 8], cost: [50, 70], range: 480, noRoot: true,
           ind: { t: 'line', w: 100 }, ai: { t: 'gap', esc: true, wave: true },
           desc: lv => `Tiger: rush through enemies for ${L(lv, 240, 54)} (+100% Magic) damage. Each enemy hit spends one of its marks, and spending a mark makes Rake ready again at once.`,
           fn(h, lv, tx, ty, ang) {
             skfx(h, 'kiri1t', h.x, h.y, { ang });
             startDash(h, ang, 480, 1500, { w: 95, hit(e) { dmg(h, e, L(lv, 240, 54) + 1.0 * h.ap, 'magic', { skill: true }); skfx(h, 'kiri1c', e.x, e.y, { ang }); if (useMark(h, e)) { h.cds[1] = 0; h.pv.rakeT = G.t; } } });
           } } },
-      { name: 'Tiger Mask', ic: 'mask', c: '#ff8a3c', max: 4, cd: [5, 3.8], cost: [20, 20], cast: 'self', noRoot: true, ult: true, swap: true,
+      { name: 'Tiger Mask', ic: 'mask', c: '#e052ff', max: 4, cd: [5, 3.8], cost: [20, 20], cast: 'self', noRoot: true, ult: true, swap: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'form' },
         desc: lv => `Turn the mask: become the Tiger. You fight hand to hand with 16 more armor and magic resist, your attacks hit for ${L(lv, 22, 14)} (+35% Magic) extra magic damage and spend marks, Pounce and Rake are ready at once, and you run 30% faster for 1s. Known from level 1; each level shortens the wait and sharpens the claws.`,
         fn(h, lv) { setForm(h, 1); addBuff(h, { k: 'maskturn', t: 1, msMul: 1.3 }); skfx(h, 'kiri2', h.x, h.y, { f: 1 }); },
-        alt: { name: 'Heron Mask', ic: 'mask', c: '#8fe6ff',
+        alt: { name: 'Heron Mask', ic: 'mask', c: '#b48cff',
           desc: lv => `Turn the mask back: become the Heron. Paper Ward and Far Flight are ready at once, and you run 30% faster for 1s.`,
           fn(h, lv) { setForm(h, 0); addBuff(h, { k: 'maskturn', t: 1, msMul: 1.3 }); skfx(h, 'kiri2', h.x, h.y, { f: 0 }); } } },
     ],
@@ -3302,7 +3303,7 @@ const PASSIVES = {
     desc: 'Deals 15% more damage to enemies below 40% HP. A kill or assist refunds half of his skill cooldowns.',
     dmgMul(h, t) { return t.hp < t.maxHp * 0.4 ? 1.15 : 1; },
     takedown(h) { for (let i = 0; i < 3; i++) h.cds[i] *= 0.5; } },
-  kiri: { name: 'Two Faces', ic: 'mask', c: '#8fe6ff',
+  kiri: { name: 'Two Faces', ic: 'mask', c: '#b48cff',
     desc: 'She wears two masks. Heron skills leave a spirit mark on what they hit (two at most, 8s). In Tiger form her attacks and skills each spend one mark for bonus magic damage of 100 (+14 per level, +40% Magic).',
     basic(h, t, ctx) { if (h.form) { ctx.magic += L(h.sk[2], 22, 14) + 0.35 * h.ap; ctx.claw = true; if (markOf(t) > 0) ctx.mark = true; } } },
   tavi: { name: 'Tempo', ic: 'slash', c: '#ffd76a', stacks: 4,
@@ -3470,11 +3471,13 @@ const SKINS = {
       fx: 'E', clips: ['hurlE', 'riftE', 'eclipseE'], style: 'reap', hover: 0.2, stride: 0.2, proj: { dart: 'eclipse' } },
   ],
   kiri: [
-    { name: 'Twin-Mask Medium' },
-    { name: 'Midnight Festival', look: { body: '#232a52', trim: '#ffd27a', cape: '#7a2f6b', sash: '#ffd27a', heron: '#ff9ad2', tiger: '#b48cff', glow: '#ff9ad2', pants: '#141832', boot: '#0f1226', hair: '#f1e9ff' },
-      sk: ['#ff9ad2', '#ffc4e6', '#b48cff'], parts: ['gem', 'scarf'], aura: '#ff9ad2' },
-    { name: 'Snow Crane', look: { body: '#ffffff', trim: '#c9272d', cape: '#cfe6f2', sash: '#c9272d', heron: '#bfe9ff', tiger: '#ffd23c', glow: '#bfe9ff', pants: '#3a4654', boot: '#28323c', hair: '#e9eef2' },
-      sk: ['#bfe9ff', '#e6f7ff', '#ffd23c'], parts: ['gem', 'ruff'], aura: '#bfe9ff' },
+    { name: 'Eclipse Weaver' },
+    { name: 'Midnight Festival', look: { body: '#232a52', trim: '#ffd27a', hair: '#f6eeff', boot: '#141832', glow: '#ff9ad2', heron: '#ff9ad2', tiger: '#b48cff', shawl: '#ffc4e6', crystal: '#ffc4e6', bfly: '#ffc4e6', bfly2: '#ffd27a',
+      plate: '#1a1d38', under1: '#3a2466', skin1: '#7a6c9c', hair1: '#f1e9ff', hair1b: '#c9b8ff', horn: '#e8d9ff', blade: '#b48cff' },
+      sk: ['#ff9ad2', '#ffc4e6', '#b48cff'], aura: '#ff9ad2' },
+    { name: 'Winter Eclipse', look: { body: '#e9eef6', trim: '#9fc4e8', skin: '#f6e6de', hair: '#ffffff', boot: '#3a4a66', glow: '#9fe0ff', heron: '#9fe0ff', tiger: '#58b8ff', shawl: '#d6efff', crystal: '#d6f4ff', bfly: '#d6f4ff', bfly2: '#ffffff',
+      plate: '#243048', under1: '#1d3a5c', skin1: '#8a9cb8', hair1: '#e9f4ff', hair1b: '#9fc4e8', horn: '#c8d8ea', blade: '#7fd0ff' },
+      sk: ['#9fe0ff', '#e6f7ff', '#58b8ff'], aura: '#9fe0ff' },
   ],
   tavi: [
     { name: 'Dune Strider' },
@@ -5099,7 +5102,7 @@ function fireBasic(u, t) {
     if (hyp(t.x - u.x, t.y - u.y) <= u.range + t.r + 110) { apply(t); fx('hit', t.x, t.y, { c: u.kind === 'hero' || u.kind === 'clone' ? (u.look.glow || u.look.trim) : '#ffffff', big: !!crit, ax: u.x, ay: u.y, hero: u.kind === 'hero' || u.epic, id: u.kind === 'hero' ? u.id : 0 }); sfx(u.kind === 'hero' ? 'hit' : 'tick', t.x, t.y); }
   } else {
     const sp = u.kind === 'hero' ? (ls ? 2300 : u.look.weapon === 'rifle' ? 1900 : u.look.weapon === 'cannon' ? 1750 : 1500) : u.kind === 'minion' ? 1000 : 1500;
-    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : u.look.weapon === 'lance' ? 'glass' : u.look.weapon === 'cogstaff' ? 'cog' : u.look.weapon === 'cannon' ? 'cinder' : 'shot') : 'pellet';
+    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : u.look.weapon === 'lance' ? 'glass' : u.look.weapon === 'cogstaff' ? 'cog' : u.look.weapon === 'cannon' ? 'cinder' : u.look.weapon === 'eclipse' ? 'void' : 'shot') : 'pellet';
     const c = u.kind === 'hero' ? (u.look.glow || u.look.trim) : u.team === BLUE ? '#7ac8ff' : '#ff8a7a';
     if (ctx && ctx.shot) ctx.shot(apply);       // (an Overpressure Round: Vance's own to fire, through everything in its way)
     else {
@@ -8731,6 +8734,44 @@ function strip(R, root, w, len, d, c, o) {
 function onStrip(R, root, y) { const seg = R.ch[root], i = Math.min(CLOTH_N - 1, Math.floor(y / seg + 1e-6)); return [R.P(i ? root + i : root), -(y - i * seg), i ? root + i : root]; }
 function capeGeo(R, w, len, c, x) { strip(R, 'cape', w, len, 0.035, c, { x: x || 0, c2: shade(c, 0.28), sh: 0.62 }); }
 
+/* A curved blade: a flat crescent along a smooth curve through pts, lying in the plane whose normal is nrm (its edge to the side
+   given by the turn of the curve, side: 1 or -1), wid across at its widest and th thick at its spine, coming to a point at both ends.
+   Flat-shaded, ready for PB.add. (Kiri's Abyssal blades) */
+function bladeGeo(pts, wid, th, nrm, side, n) {
+  n = n || 14; const cv = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])), false, 'centripetal'), N = new THREE.Vector3(nrm[0], nrm[1], nrm[2]).normalize(), P = [], ring = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, c = cv.getPointAt(t), T = cv.getTangentAt(t), W = new THREE.Vector3().crossVectors(T, N).normalize().multiplyScalar(side || 1), w = wid * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.62)), 0.75), h = th * (0.25 + 0.75 * Math.sin(Math.PI * Math.pow(t, 0.7)));
+    ring.push([c.clone().addScaledVector(W, -w * 0.18), c.clone().addScaledVector(N, h), c.clone().addScaledVector(W, w), c.clone().addScaledVector(N, -h)]);
+  }
+  const q = (a, b, c, d) => { for (const v of [a, b, c, a, c, d]) P.push(v.x, v.y, v.z); };
+  for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { const a = ring[i][j], b = ring[i][(j + 1) % 4], c = ring[i + 1][(j + 1) % 4], d = ring[i + 1][j]; q(a, d, c, b); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
+}
+/* A butterfly's wing on the bone that beats it: a fore wing and a hind one, flat, seen from either face (k: the side, 1 or -1). */
+function wingGeo(k, s) {
+  const F = [[0, 0, 0.012], [k * 0.07, 0, 0.075], [k * 0.112, 0, 0.03], [k * 0.085, 0, -0.005]], Hd = [[0, 0, -0.004], [k * 0.07, 0, -0.012], [k * 0.06, 0, -0.06], [k * 0.02, 0, -0.05]], P = [];
+  for (const W of [F, Hd]) for (const [a, b, c] of [[0, 1, 2], [0, 2, 3]]) for (const tri of [[a, b, c], [a, c, b]]) for (const i of tri) P.push(W[i][0] * s, W[i][1] * s, W[i][2] * s);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
+}
+/* Two looks on one rig (Kiri): what is built inside formOn(R, f, fn) goes on bones of its own under the bones it would have gone on
+   (spine_k0 under spine, and so on: each at the same place, so it moves with it), and whatever new bone is hung from one of those
+   hangs from the form's own; only the form she is in is shown (applyForm). fn(map, gp): map gives the form's own bone for a bone of
+   the rig; gp(bone, colour) a builder of what is alight on it. The bust is the one bone the two share (bustSpring moves it). */
+const KF_MAIN = new Set(['body', 'hips', 'spine', 'head', 'armL', 'armR', 'foreL', 'foreR', 'handL', 'handR', 'wpnL', 'wpnR', 'legL', 'legR', 'shinL', 'shinR', 'cape', 'bust']);
+function formOn(R, f, fn) {
+  const P0 = R.P, nb0 = R.nb, kf = R.kf || (R.kf = [[], []]), G = {};
+  const map = n => { if (!KF_MAIN.has(n) || !R.B[n]) return n; const s = n + '_k' + f; if (!R.B[s]) { nb0(s, 0, 0, 0, R.B[n]); kf[f].push(s); } return s; };
+  R.P = n => P0(map(n));
+  R.nb = (n, x, y, z, p) => R.B[n] || nb0(n, x, y, z, n !== 'bust' && p && KF_MAIN.has(p.name) ? R.B[map(p.name)] : p);
+  fn(map, (bn, c) => { const k = map(bn) + '|' + c; return G[k] || (G[k] = new PB()); });
+  glowParts(R, G); R.P = P0; R.nb = nb0;
+}
+/* a spike: a cone from (x, y, z) pointing along its turn (rx, rz), its last third alight (g: a builder of what is alight, or none) */
+function spikeG(P, g, r, len, c, c2, x, y, z, rx, rz, n) {
+  P.cone(r, len, c, { x: x, y: y, z: z, rx: rx || 0, rz: rz || 0, c2: c2 }, n || 5);
+  if (g) { const dx = -Math.sin(rz || 0), dy = Math.cos(rz || 0) * Math.cos(rx || 0), dz = Math.cos(rz || 0) * Math.sin(rx || 0), d = len * 0.36; g.cone(r * 0.36, len * 0.3, '#fff', { x: x + dx * d, y: y + dy * d, z: z + dz * d, rx: rx || 0, rz: rz || 0 }, n || 5); }
+}
+
 const HERO_BUILD = {
   bram(R, L) {
     baseBody(R, { body: L.body, trim: L.trim, skin: L.skin, sleeve: shade(L.body, 0.1), fore: shade(L.body, -0.25), glove: shade(L.body, -0.35), pants: '#3a4654', boot: '#4a5562' });
@@ -8845,49 +8886,152 @@ const HERO_BUILD = {
     }
     return { style: 'fans' };
   },
-  kiri(R, L) {       // a shrine medium with two spirit masks. Whichever she is wearing over her face is the form she is in; the other rides behind her head
-    const robe = L.body, red = L.sash || L.trim, hc = L.heron || '#8fe6ff', tc = L.tiger || '#ff8a3c', b = R.b, hair = L.hair, ink = '#1b1b22', paper = '#fbfaf5';
-    baseBody(R, { body: robe, trim: red, skin: L.skin, sleeve: robe, fore: L.skin, glove: L.skin, pants: L.pants || '#27323a', boot: L.boot || '#1c2228' });
-    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
-    bustOn(R, robe, { r: 0.1, z: 0.098 });       // (a slight figure in a loose robe: its crossed collar lies over it)
-    T.box(0.07, 0.42, 0.03, red, { x: 0.05, y: 0.32, z: 0.158 * b, rz: 0.45 }).box(0.07, 0.42, 0.03, shade(robe, -0.14), { x: -0.05, y: 0.32, z: 0.162 * b, rz: -0.45 });       // crossed collar
-    Hp.cyl(0.2 * b, 0.31 * b, 0.25, robe, { y: -0.12, sz: 0.86, c2: shade(robe, -0.1) }, 10).cyl(0.205 * b, 0.205 * b, 0.14, red, { y: 0.05, sz: 0.82, c2: shade(red, 0.25) }, 10)
-      .box(0.24, 0.13, 0.08, red, { y: 0.07, z: -0.19 * b }).box(0.08, 0.2, 0.05, shade(red, -0.15), { x: 0.07, y: -0.06, z: -0.2 * b, rz: 0.2 }).box(0.08, 0.2, 0.05, shade(red, -0.15), { x: -0.07, y: -0.06, z: -0.2 * b, rz: -0.2 });       // sash, tied in a bow behind
-    for (const s of ['L', 'R']) {
-      R.P('arm' + s).cyl(0.085 * b, 0.14 * b, 0.27, robe, { y: -0.16, c2: shade(robe, -0.08) }, 8).cyl(0.142 * b, 0.142 * b, 0.03, red, { y: -0.29 }, 8);       // wide sleeves, red at the cuff
-      R.P('shin' + s).cyl(0.1 * b, 0.096 * b, 0.05, red, { y: -0.05 }, 8);
-    }
-    H.dome(0.288, hair, { y: 0.31, rx: -0.22, c2: shade(hair, 0.3), sh: 0.8 }, Math.PI * 0.55).sph(0.245, hair, { y: 0.2, z: -0.1, sy: 1.1, sz: 0.72 }, 10, 8)       // a straight dark bob
-      .sph(0.085, hair, { x: 0.2, y: 0.57, z: -0.08, c2: shade(hair, 0.3) }, 7, 6).tor(0.055, 0.02, red, { x: 0.2, y: 0.51, z: -0.08, rx: HP2 }, 4, 10);
-    for (const k of [-1, 1]) H.sph(0.09, hair, { x: k * 0.235, y: 0.2, z: 0.03, sy: 1.9, sz: 0.9 }, 7, 6);
-    capeGeo(R, 0.42, 0.56, L.cape); { const [Q, y] = onStrip(R, 'cape', 0.55); Q.box(0.42, 0.04, 0.04, red, { y }); }
-    // the masks, each on a bone of its own so it can move between face and back of the head
-    R.nb('mask0', 0, 0.3, 0.205, R.B.head); R.nb('mask1', 0, 0.3, 0.205, R.B.head);
-    const M0 = R.P('mask0'), M1 = R.P('mask1');
-    M0.sph(0.215, paper, { sz: 0.42, sy: 1.14, c2: '#d9e6ee', sh: 0.85 }, 12, 8).cone(0.055, 0.36, '#f2c14e', { y: -0.07, z: 0.21, rx: HP2 + 0.38, c2: '#ffe9a8' }, 6).oct(0.042, red, { y: 0.18, z: 0.082, sz: 0.4 });       // the Heron: white, a long gold bill
-    M1.sph(0.225, tc, { sx: 1.08, sz: 0.42, sy: 1.02, c2: shade(tc, 0.35), sh: 0.85 }, 12, 8).sph(0.1, '#fff4e0', { y: -0.085, z: 0.068, sy: 0.8, sz: 0.6 }, 8, 6).oct(0.03, ink, { y: -0.045, z: 0.128 }).box(0.03, 0.11, 0.02, ink, { y: 0.17, z: 0.086 });       // the Tiger: striped, fanged, eared
-    for (const k of [-1, 1]) {
-      M0.box(0.1, 0.022, 0.02, ink, { x: k * 0.085, y: 0.05, z: 0.089, rz: -k * 0.2 }).box(0.045, 0.13, 0.02, hc, { x: k * 0.14, y: 0.14, z: 0.066, rz: k * 0.5 }).cone(0.03, 0.2, hc, { x: k * 0.06, y: 0.3, z: -0.01, rz: -k * 0.25 }, 4);
-      M1.box(0.095, 0.03, 0.02, ink, { x: k * 0.09, y: 0.045, z: 0.092, rz: k * 0.3 }).box(0.03, 0.1, 0.02, ink, { x: k * 0.075, y: 0.165, z: 0.082, rz: k * 0.35 }).box(0.03, 0.09, 0.02, ink, { x: k * 0.185, y: -0.02, z: 0.05, rz: k * 1.2 })
-        .cone(0.075, 0.15, tc, { x: k * 0.155, y: 0.25, z: -0.01, rz: -k * 0.3, c2: shade(tc, 0.3) }, 4).cone(0.022, 0.085, '#ffffff', { x: k * 0.05, y: -0.165, z: 0.1, rx: Math.PI }, 4);
-    }
-    // Heron's tool: a wand hung with folded paper
-    R.nb('gearA', 0, 0, 0, R.B.wpnR);
-    R.P('gearA').cyl(0.022, 0.027, 1.05, '#6b4f33', { y: 0.25 }, 6).tor(0.04, 0.016, red, { y: 0.72, rx: HP2 }, 4, 8).box(0.11, 0.17, 0.012, paper, { x: 0.075, y: 0.63, rz: -0.35 }).box(0.11, 0.17, 0.012, '#e9edf0', { x: 0.1, y: 0.5, rz: 0.3 }).box(0.11, 0.17, 0.012, paper, { x: 0.075, y: 0.37, rz: -0.35 })
-      .box(0.11, 0.17, 0.012, paper, { x: -0.075, y: 0.63, rz: 0.35 }).box(0.11, 0.17, 0.012, '#e9edf0', { x: -0.1, y: 0.5, rz: -0.3 });
-    glowPart(R, 'gearA', new THREE.OctahedronGeometry(0.07, 0), hc, 0, 0.84, 0, 0.7);
-    // Tiger's tools: spirit claws over both hands and a tail of flame
-    for (const [s, k] of [['L', 1], ['R', -1]]) {
-      R.nb('gear' + s, 0, 0, 0, R.B['hand' + s]);
-      const Gp = R.P('gear' + s); Gp.sph(0.105, shade(tc, -0.25), { y: -0.03, sx: 1.1, sz: 1.15, c2: tc, sh: 0.7 }, 8, 6);
-      for (let i = -1; i <= 1; i++) Gp.cone(0.03, 0.3, '#fff4e0', { x: i * 0.065, y: -0.22, z: 0.05, rx: Math.PI - 0.18, c2: tc }, 4);
-      glowPart(R, 'gear' + s, new THREE.ConeGeometry(0.11, 0.34, 5).rotateX(Math.PI).translate(0, -0.2, 0.04), tc, 0, 0, 0, 0.75);
-      R.B['gear' + s].visible = false;
-    }
-    R.nb('tails', 0, 0.0, -0.17, R.B.hips);
-    R.P('tails').cone(0.085, 0.34, tc, { y: -0.14, rx: Math.PI, c2: shade(tc, 0.4), sh: 0.7 }, 6).cone(0.065, 0.3, '#fff4e0', { y: -0.4, rx: Math.PI }, 6).box(0.1, 0.03, 0.1, ink, { y: -0.2 }).box(0.085, 0.03, 0.085, ink, { y: -0.31 });
-    R.B.tails.visible = false;
-    kiriMasks(R.B, 0);
+  kiri(R, L) {       // the Eclipse Weaver, in two forms on the one rig (formOn): the Mystic Mage (0), silver-haired and pointed of ear, in violet and gold, a dark orb ringed with light over one palm and a crystal turning by the other, butterflies of light about her; and the Abyssal Assassin (1), grey of skin and horned, in black plate cracked with light, a curved blade of it down each forearm, claws, and a spined tail
+    const b = R.b, gold = L.trim, gold2 = shade(gold, 0.35), V0 = L.heron, V1 = L.tiger;
+    formOn(R, 0, (m, gp) => {
+      const robe = L.body, robe2 = shade(robe, 0.2), deep = L.under || shade(robe, -0.42), skin = L.skin, hair = L.hair, hairS = shade(hair, -0.28), boot = L.boot, gem = L.glow;
+      baseBody(R, { body: robe, body2: robe2, trim: gold, skin, sleeve: robe, fore: robe, glove: skin, pants: boot, boot, noEyes: true });
+      const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
+      bustOn(R, robe, { r: 0.106, z: 0.1, c2: robe2 });
+      neckV(R, skin, { w: 0.058, h: 0.13, y: 0.44, z: 0.15 });
+      T.cone(0.08, 0.15, gold, { y: 0.215, z: 0.112, rx: Math.PI, sz: 0.22, c2: gold2 }, 4).cone(0.06, 0.11, deep, { y: 0.222, z: 0.118, rx: Math.PI, sz: 0.2 }, 4);       // a gold point under her breast, dark within,
+      gp('spine', gem).oct(0.024, gem, { y: 0.24, z: 0.135, sy: 1.5, sz: 0.5 });       // a violet stone set in it,
+      for (const k of [-1, 1]) T.box(0.016, 0.21, 0.016, gold, { x: k * 0.112, y: 0.37, z: 0.118, rz: k * 0.3, rx: -0.15, c2: gold2 });       // gold down either side of her bodice
+      T.tor(0.112, 0.022, gold, { y: 0.555, rx: HP2, rz: 2.41, c2: gold2 }, 5, 12, 4.6);       // a high collar, open at her throat,
+      for (const k of [-1, 1]) T.cone(0.05, 0.17, robe, { x: k * 0.13, y: 0.62, z: 0.02, rz: -k * 0.38, rx: 0.1, sz: 0.45, c2: gold }, 4).cone(0.045, 0.15, robe, { x: k * 0.11, y: 0.61, z: -0.085, rz: -k * 0.3, rx: -0.2, sz: 0.45, c2: gold }, 4);
+      T.oct(0.036, gold, { y: 0.478, z: 0.122, sy: 1.3, sz: 0.5, c2: gold2 }); gp('spine', gem).oct(0.02, gem, { y: 0.478, z: 0.137, sy: 1.4, sz: 0.5 });       // a stone at the collar,
+      T.cone(0.065, 0.11, gold, { y: -0.005, z: 0.128, rx: Math.PI, sz: 0.25, c2: gold2 }, 4); gp('spine', gem).oct(0.02, gem, { y: 0.0, z: 0.142, sy: 1.4, sz: 0.5 });       // and one at her belt
+      Hp.cyl(0.152 * b, 0.19 * b, 0.13, robe, { y: -0.025, sz: 0.84, c2: robe2 }, 12);       // about her hips,
+      Hp.box(0.15, 0.4, 0.02, deep, { y: -0.21, z: 0.16 * b + 0.02, rx: -0.2, c2: shade(deep, 0.3), sh: 0.8 }).cone(0.075, 0.12, deep, { y: -0.45, z: 0.16 * b + 0.07, rx: Math.PI - 0.2, sz: 0.13 }, 4);       // a dark panel to her knees before her, pointed,
+      for (const k of [-1, 1]) Hp.box(0.016, 0.4, 0.024, gold, { x: k * 0.075, y: -0.21, z: 0.16 * b + 0.024, rx: -0.2, c2: gold2 });       // edged in gold
+      gp('hips', gem).oct(0.02, gem, { y: -0.3, z: 0.16 * b + 0.06, rx: -0.2, sy: 1.5, sz: 0.5 });
+      for (const [s, k] of [['L', 1], ['R', -1]]) {
+        const A = R.P('arm' + s), Fo = R.P('fore' + s), Lg = R.P('leg' + s), Sh = R.P('shin' + s);
+        A.sph(0.118, gold, { x: k * 0.02, y: 0.0, sx: 1.22, sy: 0.34, sz: 1.1, c2: gold2 }, 10, 4).sph(0.114, robe, { x: k * 0.02, y: 0.035, sx: 1.2, sy: 0.62, sz: 1.06, c2: robe2, sh: 0.85 }, 10, 6);       // a pauldron of two plates on each shoulder, gold at their edges,
+        A.sph(0.105, gold, { x: k * 0.05, y: -0.058, sx: 1.16, sy: 0.3, sz: 1.04, rz: -k * 0.5 }, 10, 4).sph(0.1, robe, { x: k * 0.052, y: -0.04, sx: 1.12, sy: 0.5, sz: 1.0, rz: -k * 0.5, c2: robe2 }, 10, 5);
+        A.cone(0.05, 0.22, robe, { x: k * 0.11, y: 0.12, z: -0.01, rz: -k * 0.72, sz: 0.32, c2: gold }, 4).tor(0.034, 0.008, gold, { x: k * 0.128, y: 0.01, z: 0.05, ry: k * 0.8 }, 4, 10);       // swept up to a point, a curl of gold on its face
+        A.tor(0.066, 0.01, gold, { y: -0.245, rx: HP2 }, 4, 12);
+        Fo.cyl(0.066, 0.058, 0.17, robe2, { y: -0.15, c2: shade(robe2, 0.12) }, 8).tor(0.064, 0.011, gold, { y: -0.07, rx: HP2 }, 4, 12).tor(0.058, 0.012, gold, { y: -0.235, rx: HP2 }, 4, 12)       // her cuffs, gold-banded,
+          .cone(0.03, 0.1, gold, { x: k * 0.06, y: -0.15, rz: k * HP2, sz: 0.3 }, 4);
+        Lg.cyl(0.106, 0.098, 0.13, skin, { y: -0.075, c2: shade(skin, 0.05) }, 10).tor(0.1, 0.012, gold, { y: -0.142, rx: HP2 }, 4, 12).cone(0.04, 0.085, gold, { y: -0.17, z: 0.092, rx: Math.PI, sz: 0.3, c2: gold2 }, 4);       // bare above her boots, gold at their tops
+        Lg.box(0.2, 0.64, 0.018, robe, { x: k * 0.135, y: -0.3, z: -0.01, ry: k * 1.25, rz: k * 0.08, c2: robe2, sh: 0.72 }).box(0.022, 0.64, 0.024, gold, { x: k * 0.17, y: -0.3, z: 0.075, ry: k * 1.25, rz: k * 0.08, c2: gold2 });       // the long skirts of her coat, at her sides, gold at their front edge
+        Sh.oct(0.048, gold, { y: -0.02, z: 0.072, sy: 1.3, sz: 0.55, c2: gold2 }); gp('shin' + s, gem).oct(0.016, gem, { y: -0.02, z: 0.096, sy: 1.4, sz: 0.5 });       // her knees,
+        Sh.cone(0.028, 0.1, boot, { y: -0.39, z: -0.075 }, 5).cone(0.062, 0.13, boot, { y: -0.375, z: 0.225, rx: HP2, sz: 0.55 }, 5).cone(0.04, 0.06, gold, { y: -0.373, z: 0.27, rx: HP2, sz: 0.55 }, 5);       // a heel, a pointed toe tipped in gold
+      }
+      strip(R, 'cape', 0.42, 0.82, 0.024, robe, { y0: 0.44, c2: robe2, sh: 0.68 }); { const q = onStrip(R, 'cape', 1.24); q[0].box(0.44, 0.03, 0.034, gold, { y: q[1] }); const w = onStrip(R, 'cape', 0.86); w[0].cone(0.05, 0.12, gold, { y: w[1] - 0.05, z: -0.018, rx: Math.PI, sz: 0.2 }, 4); }
+      // her face: violet eyes, a small mouth; long pointed ears, a stone hung from each
+      for (const k of [-1, 1]) {
+        H.sph(0.04, '#2b1e3a', { x: k * 0.098, y: 0.315, z: 0.236, sx: 1.25, sy: 0.85, sz: 0.45 }, 8, 6).box(0.07, 0.01, 0.016, shade(hair, -0.5), { x: k * 0.1, y: 0.37, z: 0.247, rz: -k * 0.14 });
+        gp('head', gem).sph(0.021, gem, { x: k * 0.098, y: 0.313, z: 0.251, sz: 0.4 }, 6, 4);
+        H.cone(0.042, 0.22, skin, { x: k * 0.28, y: 0.35, z: -0.03, rz: -k * 1.02, rx: -0.28, sz: 0.4, c2: shade(skin, -0.06) }, 4);
+        gp('head', gem).oct(0.024, gem, { x: k * 0.262, y: 0.18, z: 0.02, sy: 1.9 });
+      }
+      H.sph(0.028, '#c27a86', { y: 0.175, z: 0.247, sx: 1.35, sy: 0.48, sz: 0.5 }, 8, 4).sph(0.013, skin, { y: 0.245, z: 0.264, sy: 1.3, sz: 0.6 }, 6, 4);
+      // her hair: silver, parted, falling past her shoulders before and down her back to her thighs
+      hairCap(H, hair, Math.PI * 0.53, -0.42);
+      H.sph(0.256, hair, { y: 0.28, z: -0.07, sy: 1.1, sz: 0.86, c2: shade(hair, 0.12) }, 12, 8);
+      for (const k of [-1, 1]) {
+        H.sph(0.12, hair, { x: k * 0.1, y: 0.45, z: 0.165, sx: 1.25, sy: 0.34, sz: 0.8, rz: k * 0.3, c2: shade(hair, 0.15) }, 8, 6);       // parted at the middle, swept to either side,
+        H.root([[k * 0.17, 0.46, 0.17], [k * 0.25, 0.32, 0.15], [k * 0.27, 0.1, 0.1], [k * 0.23, -0.2, 0.11]], 0.042, 0.01, hairS, { c2: hair, sh: 0.85 }, 6, 12);       // a lock before each ear down over her breast,
+        H.root([[k * 0.22, 0.44, 0.06], [k * 0.3, 0.24, 0.02], [k * 0.31, -0.02, -0.03], [k * 0.27, -0.3, -0.05]], 0.06, 0.012, hairS, { c2: hair, sh: 0.85 }, 6, 12);       // more behind it
+      }
+      H.sph(0.2, hair, { y: 0.08, z: -0.16, sx: 1.2, sy: 1.25, sz: 0.62, c2: shade(hair, 0.1) }, 10, 8);       // down the back of her head,
+      R.nb('pony', 0, 0.52, -0.15, R.B.spine);       // and on down her back to her thighs
+      strip(R, 'pony', 0.42, 0.82, 0.05, hairS, { c2: hair, sh: 0.8 });
+      for (const k of [-1, 1]) strip(R, 'pony', 0.2, 0.9, 0.04, hairS, { x: k * 0.15, rz: k * 0.06, z: -0.012, c2: shade(hair, 0.08), sh: 0.8 });
+      { const q = onStrip(R, 'pony', 0.82); for (const x of [-0.16, 0, 0.16]) q[0].cone(0.075, 0.15, hairS, { x, y: q[1] - 0.06, rx: Math.PI, sz: 0.45 }, 5); }
+      // a gold circlet, a stone at her brow, and wings of it at her temples
+      H.tor(0.248, 0.011, gold, { y: 0.43, rx: HP2 + 0.14, c2: gold2 }, 4, 24).oct(0.034, gold, { y: 0.415, z: 0.262, sy: 1.5, sz: 0.4, c2: gold2 });
+      gp('head', gem).oct(0.02, gem, { y: 0.418, z: 0.274, sy: 1.6, sz: 0.5 });
+      for (const k of [-1, 1]) H.cone(0.03, 0.15, gold, { x: k * 0.215, y: 0.5, z: 0.08, rz: -k * 0.45, rx: -0.8, sz: 0.3, c2: gold2 }, 4).cone(0.024, 0.11, gold, { x: k * 0.245, y: 0.45, z: 0.05, rz: -k * 0.9, rx: -0.7, sz: 0.3, c2: gold2 }, 4);
+      // the orb over her right palm: dark, ringed with light, two smaller ones going round it
+      R.nb('korb', 0, -0.05, 0.2, R.B.handR); R.nb('korb2', 0, 0, 0, R.B.korb);
+      R.P('korb').sph(0.098, '#1a1030', { c2: '#3b2466', sh: 0.75 }, 12, 10);
+      gp('korb', V0).tor(0.16, 0.008, V0, { rx: HP2 + 0.4, rz: 0.25 }, 4, 30); gp('korb', '#efe2ff').tor(0.122, 0.0045, '#fff', { rx: HP2 - 0.55, ry: 0.7 }, 3, 26);
+      R.B.korb.add(halo(V0, 0.62, 0.75));
+      for (const a of [0, 2.6]) { R.P('korb2').sph(0.026, '#1a1030', { x: Math.cos(a) * 0.22, y: Math.sin(a) * 0.05, z: Math.sin(a) * 0.22, c2: '#3b2466' }, 6, 5); gp('korb2', V0).tor(0.03, 0.004, V0, { x: Math.cos(a) * 0.22, y: Math.sin(a) * 0.05, z: Math.sin(a) * 0.22, rx: HP2 }, 3, 10); }
+      // the crystal by her left hand, in a broken ring
+      R.nb('kcrys', 0.15, -0.12, 0.05, R.B.handL);
+      gp('kcrys', L.crystal || '#c9a8ff').oct(0.07, '#fff', { sx: 0.55, sy: 1.55, sz: 0.55 }); gp('kcrys', '#ffffff').oct(0.03, '#fff', { sx: 0.6, sy: 1.6, sz: 0.6 });
+      for (let i = 0; i < 3; i++) gp('kcrys', V0).tor(0.12, 0.006, V0, { rx: HP2 + 0.25, rz: i * 2.1 }, 3, 8, 1.4);
+      for (const k of [-1, 1]) gp('kcrys', L.crystal || '#c9a8ff').oct(0.022, '#fff', { x: k * 0.075, y: -0.1, sy: 1.6, rz: k * 0.4 });
+      R.B.kcrys.add(halo(V0, 0.5, 0.7));
+      // butterflies of light about her (they fly: animHero)
+      R.nb('kbf', 0, 0, 0, R.B.body);
+      for (let i = 0; i < 3; i++) { const bn = 'kbf' + i, c = i === 1 ? (L.bfly2 || '#9fdcff') : (L.bfly || '#d8b8ff'); R.nb(bn, 0, 1.3, 0, R.B.kbf); gp(bn, '#ffffff').cyl(0.006, 0.004, 0.05, '#fff', { rx: HP2 }, 4);
+        for (const [w, k] of [['L', 1], ['R', -1]]) { const wn = bn + w; R.nb(wn, 0, 0, 0, R.B[bn]); gp(wn, c).add(wingGeo(k, 1.1), '#fff'); }
+        R.B[bn].add(halo(c, 0.32, 0.6)); }
+      R.nb('veil', 0, 0.44, -0.17, R.B.spine);       // a shawl of something like light across her back, hanging at her sides (see-through: below)
+      for (const k of [-1, 1]) { strip(R, 'veil', 0.34, 1.04, 0.012, shade(L.shawl || '#c7b2f2', -0.15), { x: k * 0.27, rz: k * 0.3, c2: L.shawl || '#c7b2f2', sh: 1 }); const q = onStrip(R, 'veil', 0.99); q[0].box(0.34, 0.05, 0.016, gem, { x: k * (0.27 + Math.sin(0.3) * (0.99 - q[1] * 0 - 0.52)), y: q[1], rz: k * 0.3 }); }
+    });
+    formOn(R, 1, (m, gp) => {
+      const plate = L.plate || '#2a2833', plate2 = shade(plate, 0.07), edge = shade(plate, 0.15), under = L.under1 || '#4a1f33', skin = L.skin1 || '#75688a', hair = L.hair1 || '#1b1526', hairH = L.hair1b || '#3b2a5a', horn = L.horn || '#4a3d4a', G1 = V1, blade = L.blade || V1, bladeHi = shade(blade, 0.6);
+      baseBody(R, { body: plate, body2: plate2, trim: plate2, skin, sleeve: under, fore: plate, glove: plate, pants: under, boot: plate, noEyes: true });
+      const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips'), g = c => gp('spine', c);
+      bustOn(R, plate, { r: 0.104, z: 0.1, c2: edge, k: 0.35 });
+      neckV(R, skin, { w: 0.06, h: 0.14, y: 0.445, z: 0.15 });
+      T.cone(0.05, 0.13, plate2, { y: 0.255, z: 0.118, rx: Math.PI, sz: 0.3, c2: edge }, 4); g(G1).oct(0.026, G1, { y: 0.262, z: 0.136, sy: 1.6, sz: 0.5 });       // a stone of light under her breast, in a setting of black spines
+      for (const k of [-1, 1]) { T.cone(0.022, 0.1, plate2, { x: k * 0.045, y: 0.27, z: 0.125, rz: k * 0.9, sz: 0.5 }, 4); g(G1).box(0.008, 0.13, 0.008, G1, { x: k * 0.035, y: 0.16, z: 0.106, rz: -k * 0.45 }).box(0.007, 0.08, 0.007, G1, { x: k * 0.08, y: 0.1, z: 0.1, rz: k * 0.6 }); }       // light running from it in cracks
+      T.box(0.11, 0.045, 0.022, plate2, { y: 0.135, z: 0.098, c2: edge }).box(0.1, 0.045, 0.022, plate2, { y: 0.082, z: 0.1, c2: edge });       // her belly in plates
+      for (const k of [-1, 1]) { spikeG(T, g(G1), 0.03, 0.2, plate2, edge, k * 0.1, 0.6, 0.03, -0.1, -k * 0.35); spikeG(T, null, 0.026, 0.16, plate2, edge, k * 0.08, 0.6, -0.09, -0.4, -k * 0.25); }       // spines standing at her collar
+      Hp.cone(0.085, 0.17, plate2, { y: -0.04, z: 0.15 * b + 0.02, rx: Math.PI - 0.15, sz: 0.25, c2: edge }, 4); gp('hips', G1).box(0.008, 0.11, 0.008, G1, { y: -0.03, z: 0.15 * b + 0.04, rx: -0.15 });
+      for (const k of [-1, 1]) { Hp.box(0.12, 0.17, 0.024, plate, { x: k * 0.155, y: -0.07, z: 0.03, ry: k * 1.25, rz: k * 0.28, c2: edge }); spikeG(Hp, gp('hips', G1), 0.022, 0.12, plate2, edge, k * 0.2, -0.17, 0.03, 0, -k * 2.6); }       // plates at her hips, a spine down from each
+      for (const [s, k] of [['L', 1], ['R', -1]]) {
+        const A = R.P('arm' + s), Fo = R.P('fore' + s), Hn = R.P('hand' + s), Lg = R.P('leg' + s), Sh = R.P('shin' + s), gA = gp('arm' + s, G1), gF = gp('fore' + s, blade);
+        A.sph(0.13, plate, { x: k * 0.03, y: 0.03, sx: 1.3, sy: 0.55, sz: 1.15, rz: -k * 0.2, c2: edge, sh: 0.8 }, 8, 5).sph(0.104, plate, { x: k * 0.055, y: -0.055, sx: 1.18, sy: 0.5, sz: 1.02, rz: -k * 0.55, c2: plate2 }, 10, 5);       // pauldrons of black plate,
+        spikeG(A, gA, 0.042, 0.27, plate2, edge, k * 0.05, 0.2, -0.02, -0.1, -k * 0.32); spikeG(A, gA, 0.032, 0.19, plate2, edge, k * 0.14, 0.12, 0.05, 0.25, -k * 0.95); spikeG(A, gA, 0.03, 0.17, plate2, edge, k * 0.1, 0.11, -0.09, -0.45, -k * 0.7); spikeG(A, null, 0.028, 0.15, plate2, edge, k * 0.16, 0.0, 0.0, 0.1, -k * 1.45); spikeG(A, null, 0.026, 0.13, plate2, edge, k * 0.14, -0.06, 0.07, 0.6, -k * 1.6);       // three spines each, lit at their points,
+        gA.box(0.008, 0.09, 0.008, G1, { x: k * 0.1, y: 0.02, z: 0.1, rz: k * 0.7 }).box(0.007, 0.07, 0.007, G1, { x: k * 0.06, y: -0.13, z: 0.065, rz: -k * 0.3 });       // and cracked with light
+        Fo.cyl(0.072, 0.064, 0.2, plate, { y: -0.13, c2: edge }, 8).tor(0.068, 0.012, plate2, { y: -0.03, rx: HP2 }, 4, 10);       // a bracer,
+        for (let i = 0; i < 3; i++) spikeG(Fo, null, 0.018, 0.1, plate2, edge, k * 0.06, -0.06 - i * 0.065, -0.03, -1.2, -k * 1.0);
+        gF.add(bladeGeo([[k * 0.045, 0.0, -0.02], [k * 0.085, -0.24, -0.03], [k * 0.15, -0.5, -0.03], [k * 0.29, -0.7, -0.01], [k * 0.47, -0.78, 0.01]], 0.085, 0.016, [0, 0, 1], -k, 16), '#fff');       // and down from it, past her hand, a curved blade of light
+        gp('fore' + s, bladeHi).add(bladeGeo([[k * 0.05, -0.03, -0.02], [k * 0.088, -0.25, -0.03], [k * 0.152, -0.5, -0.03], [k * 0.29, -0.69, -0.01], [k * 0.44, -0.76, 0.01]], 0.022, 0.022, [0, 0, 1], -k, 16), '#fff');
+        for (const [x, y] of [[0.12, -0.45], [0.3, -0.68]]) { const h = halo(blade, 0.42, 0.5); h.position.set(k * x, y, -0.02); R.B[m('fore' + s)].add(h); }
+        for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 0.024, c = [[x, -0.035, 0.03], [x * 1.15, -0.09, 0.055], [x * 1.25, -0.135, 0.075]];       // four clawed fingers and a thumb
+          Hn.root(c, 0.016, 0.012, plate, { c2: plate2 }, 5, 4); gp('hand' + s, G1).root([c[2], [x * 1.3, -0.17, 0.08], [x * 1.3, -0.2, 0.06]], 0.011, 0, '#fff', {}, 4, 4); }
+        Hn.root([[k * 0.04, -0.02, 0.03], [k * 0.07, -0.06, 0.06], [k * 0.07, -0.1, 0.08]], 0.016, 0.01, plate, {}, 5, 4);
+        Lg.box(0.075, 0.24, 0.11, plate, { x: k * 0.075, y: -0.17, rz: k * 0.08, c2: edge }); gp('leg' + s, G1).box(0.008, 0.16, 0.008, G1, { x: k * 0.02, y: -0.17, z: 0.092, rz: k * 0.25 });       // plate at her thighs, light in the cracks of them
+        Sh.sph(0.062, plate2, { y: -0.01, z: 0.045, sz: 0.9, c2: edge }, 8, 6); spikeG(Sh, gp('shin' + s, G1), 0.03, 0.15, plate2, edge, 0, 0.02, 0.1, 1.0, 0);       // a spined knee,
+        Sh.box(0.05, 0.26, 0.04, plate2, { y: -0.17, z: 0.075, c2: edge }); for (let i = 0; i < 2; i++) spikeG(Sh, null, 0.02, 0.11, plate2, edge, 0, -0.1 - i * 0.1, -0.08, -2.1, 0);       // a ridge down her shin, spines at her calf,
+        for (const x of [-0.045, 0, 0.045]) Sh.root([[x, -0.37, 0.17], [x * 1.2, -0.38, 0.25], [x * 1.3, -0.41, 0.3], [x * 1.3, -0.45, 0.31]], 0.028, 0.002, plate2, { c2: edge }, 5, 6);       // and talons for feet
+        Sh.cone(0.025, 0.13, plate2, { y: -0.4, z: -0.1, rx: -2.2 }, 4);
+      }
+      R.nb('ktb', 0, 0.02, -0.13, R.B.hips); R.B.ktb.rotation.x = 0.85; R.nb('wtail', 0, 0, 0, R.B.ktb);       // the tail: a chain of three, spined along its back
+      { const seg = chainOf(R, 'wtail', 0.99), r0 = 0.068;
+        for (let i = 0; i < 3; i++) { const P = R.P(i ? 'wtail' + i : 'wtail'), u0 = i / 3, u1 = (i + 1) / 3, ra = r0 * (1 - u0 * 0.82), rb = r0 * (1 - u1 * 0.82);
+          P.cyl(ra, rb, seg + 0.03, plate, { y: -seg / 2, c2: edge, sh: 0.85 }, 8).tor((ra + rb) / 2 + 0.004, 0.012, plate2, { y: -seg * 0.5, rx: HP2 }, 4, 10);
+          for (let j = 0; j < 2; j++) spikeG(P, null, 0.022 * (1 - u0 * 0.5), 0.1 * (1 - u0 * 0.45), plate2, edge, 0, -seg * (0.25 + j * 0.5), -(ra + rb) / 2, -2.0, 0, 4); }
+        spikeG(R.P('wtail2'), gp('wtail2', G1), 0.026, 0.2, plate2, edge, 0, -seg - 0.06, 0, Math.PI, 0); }
+      // her face: eyes alight, a dark mouth, brows drawn down; ears pointed; light in a crack on either cheek
+      for (const k of [-1, 1]) {
+        gp('head', G1).sph(0.03, G1, { x: k * 0.098, y: 0.315, z: 0.238, sx: 1.45, sy: 0.7, sz: 0.45 }, 8, 5); { const h = halo(G1, 0.22, 0.85); h.position.set(k * 0.1, 0.315, 0.26); R.B[m('head')].add(h); }
+        H.box(0.09, 0.02, 0.022, hair, { x: k * 0.098, y: 0.368, z: 0.245, rz: k * 0.3 });
+        H.cone(0.042, 0.22, skin, { x: k * 0.28, y: 0.35, z: -0.03, rz: -k * 1.02, rx: -0.28, sz: 0.4, c2: shade(skin, -0.1) }, 4);
+        gp('head', G1).box(0.007, 0.07, 0.007, G1, { x: k * 0.135, y: 0.24, z: 0.222, rz: k * 0.35 });
+      }
+      H.sph(0.028, '#2a1b33', { y: 0.175, z: 0.247, sx: 1.35, sy: 0.48, sz: 0.5 }, 8, 4).sph(0.013, skin, { y: 0.245, z: 0.264, sy: 1.3, sz: 0.6 }, 6, 4);
+      // her hair: black, wild, streaked with violet, flying back
+      hairCap(H, hair, Math.PI * 0.5, -0.5); H.sph(0.256, hair, { y: 0.29, z: -0.1, sy: 1.1, sz: 0.84, c2: hairH }, 12, 8).cone(0.06, 0.15, hair, { y: 0.49, z: 0.215, rx: Math.PI - 0.5, sz: 0.4 }, 4);
+      for (const k of [-1, 1]) {
+        H.sph(0.13, hair, { x: k * 0.12, y: 0.47, z: 0.11, sx: 1.2, sy: 0.5, sz: 0.85, rz: k * 0.55, c2: hairH }, 8, 6);
+        H.root([[k * 0.22, 0.42, -0.04], [k * 0.32, 0.28, -0.2], [k * 0.38, 0.06, -0.34], [k * 0.42, -0.16, -0.44]], 0.06, 0.008, hair, { c2: hairH }, 6, 12);
+        H.root([[k * 0.25, 0.3, -0.04], [k * 0.31, 0.08, -0.12], [k * 0.33, -0.16, -0.2], [k * 0.36, -0.4, -0.26]], 0.055, 0.008, hair, { c2: hairH }, 6, 12);
+        gp('head', G1).root([[k * 0.24, 0.36, -0.1], [k * 0.34, 0.2, -0.26], [k * 0.39, -0.02, -0.38], [k * 0.43, -0.24, -0.48]], 0.012, 0.002, '#fff', {}, 4, 10);
+      }
+      H.sph(0.2, hair, { y: 0.08, z: -0.17, sx: 1.25, sy: 1.25, sz: 0.62, c2: hairH }, 10, 8);
+      R.nb('scarf', 0, 0.52, -0.16, R.B.spine);
+      strip(R, 'scarf', 0.3, 0.66, 0.06, hair, { c2: hairH, sh: 0.8 });
+      for (const k of [-1, 1]) strip(R, 'scarf', 0.16, 0.6, 0.05, hair, { x: k * 0.17, rz: k * 0.28, z: -0.015, c2: hairH, sh: 0.8 });
+      { const q = onStrip(R, 'scarf', 0.64); for (const x of [-0.12, 0.12]) q[0].cone(0.07, 0.18, hair, { x, y: q[1] - 0.07, rx: Math.PI, rz: x, sz: 0.45 }, 5); }
+      // horns: up from above her temples, ridged, curling in at their tips, which are alight; and a crown of spines about her face
+      for (const k of [-1, 1]) {
+        H.root([[k * 0.12, 0.48, 0.12], [k * 0.23, 0.6, 0.02], [k * 0.3, 0.75, -0.02], [k * 0.29, 0.88, 0.04], [k * 0.21, 0.96, 0.13]], 0.074, 0.006, horn, { c2: shade(horn, 0.14), fl: [5, 0.22, 0.4, 1 + k], kn: [[0.12, 0.22], [0.3, 0.18], [0.48, 0.14], [0.64, 0.1]], sh: 0.75 }, 8, 22);
+        gp('head', G1).root([[k * 0.285, 0.875, 0.035], [k * 0.255, 0.925, 0.085], [k * 0.21, 0.96, 0.13]], 0.016, 0.002, '#fff', {}, 4, 4);
+        for (let j = 0; j < 3; j++) spikeG(H, null, 0.026 - j * 0.004, 0.13 - j * 0.02, horn, shade(horn, 0.3), k * (0.22 + 0.03 * j), 0.46 - 0.09 * j, 0.15 - 0.06 * j, -0.3, -k * (0.75 + 0.3 * j), 4);
+      }
+    });
+    for (const n of R.kf[1]) R.B[n].visible = false;
+    { const mat = GX.mat.kveil || (GX.mat.kveil = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false, roughness: 0.5, emissive: lin('#3a2766') }));       // the shawl: see-through
+      for (const n of ['veil', 'veil1', 'veil2']) if (R.pb[n]) { const pb = R.pb[n]; delete R.pb[n]; const ms = new THREE.Mesh(pb.geo(), mat); ms.renderOrder = 3; R.B[n].add(ms); } }
     return { style: 'cast' };
   },
   lyra(R, L) {
@@ -10103,7 +10247,7 @@ const STANCE = {   // idle arm pose: [armL.x, foreL.x, armL.z, armR.x, foreR.x, 
   fans: [-0.15, -1.25, 0.5, -0.15, -1.25, -0.5],
   reap: [0.2, -0.3, 0.62, 0.2, -0.3, -0.62],
   cast: [0.08, -0.3, 0.14, -0.35, -1.15, -0.1],
-  claw: [-0.5, -1.3, 0.42, -0.5, -1.3, -0.42],
+  claw: [-0.2, -1.0, 0.45, -0.2, -1.0, -0.45],       // Kiri's Abyssal Assassin: her arms out wide and low, the blades down them hanging point-outward
   orb: [0.05, -0.4, 0.2, -0.55, -0.7, -0.2],
   bow: [-0.4, -0.55, 0.12, 0.06, -0.35, -0.12],
   hurl: [0.1, -0.5, 0.18, -0.3, -0.85, -0.16],
@@ -10288,19 +10432,13 @@ const HERO_CLIPS = { bram: ['rush', 'guard', 'leap', null, 'heave'], thorn: ['th
 /* a hero as it was before it was made over (a recording of an older match): the clips of the kit it had then */
 const CLIPS_WAS = { halvar: ['raise', 'lunge', 'roar', null, null, null, 'lunge', 'roar', 'leap'] };
 function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i += 2) if (u <= a[i]) return lerp(a[i - 1], a[i + 1], smooth((u - a[i - 2]) / (a[i] - a[i - 2]))); return a[a.length - 1]; }
-/* which mask is over the face: the worn one sits on the face, the other is slung behind the head */
-function kiriMasks(B, f) {
-  const on = f ? B.mask1 : B.mask0, off = f ? B.mask0 : B.mask1;
-  on.position.set(0, 0.3, 0.205); on.rotation.set(0, 0, 0); on.scale.setScalar(1);
-  off.position.set(-0.19, 0.44, -0.17); off.rotation.set(0.35, Math.PI - 0.75, 0.25); off.scale.setScalar(0.86);
-}
-/* a two-form hero's view follows the unit's form: masks, what she holds, how she stands and strikes */
+/* a two-form hero's view follows the unit's form: which of Kiri's two looks is shown (formOn), how she stands and strikes */
 function applyForm(v, f) {
   const B = v.b; v.form = f;
   if (B.sov) { for (const n of ['sov', 'sovB', 'sovAL', 'sovAR', 'sovH', 'sovL', 'sovR', 'sovT']) B[n].visible = !!f; B.hvTop.visible = !f; v.sovK = f ? 0.001 : 0; return; }       // Halvar: the Sovereign let out, or gone back into the lantern (how it stands: animHero)
   if (v.style0 === undefined) v.style0 = v.style; v.style = f ? 'claw' : v.style0;
-  if (B.mask0) kiriMasks(B, f);
-  if (B.gearA) B.gearA.visible = !f; for (const n of ['gearL', 'gearR', 'tails']) if (B[n] && v.key === 'kiri') B[n].visible = !!f;
+  if (v.key === 'kiri') { for (const n in B) { if (n.endsWith('_k0')) B[n].visible = !f; else if (n.endsWith('_k1')) B[n].visible = !!f; }
+    B.legL.rotation.z = f ? 0.34 : 0; B.legR.rotation.z = f ? -0.34 : 0; B.shinL.rotation.z = f ? -0.3 : 0; B.shinR.rotation.z = f ? 0.3 : 0; }       // (the Assassin stands wide)
 }
 function startClip(v, i) {
   const was = CLIPS_WAS[v.key] && v.u && v.u.def && v.u.def !== HEROES[v.key], set = was ? CLIPS_WAS[v.key] : (SKINS[v.key][v.skin] || {}).clips || HERO_CLIPS[v.key], spec = set && (set[i] !== undefined ? set[i] : set[i % 3]); v.clipI = i % 3; v.clipX = i; if (!spec) { v.clip = null; return; }
@@ -10570,15 +10708,14 @@ const IDLE = {
     const b = Math.sin(T * 6.2), u = (T % 5) / 5, sp = I * win(u, 0.4, 0.88, 0.06);
     p.hipY += I * Math.abs(b) * 0.035; p.lLx -= I * 0.32 * Math.max(0, b); p.sLx += I * 0.5 * Math.max(0, b); p.lRx -= I * 0.32 * Math.max(0, -b); p.sRx += I * 0.5 * Math.max(0, -b);
     p.aLx += I * 0.25 * b; p.aRx -= I * 0.25 * b; p.aRx = lerp(p.aRx, -1.1, sp); p.fRx = lerp(p.fRx, -1.0, sp); p.aRz = lerp(p.aRz, -0.7, sp); Q.wps = 16 * sp; p.headRy = I * 0.3 * Math.sin(T * 1.1); },
-  kiri(p, Q, T, I, v) {       // the Heron stands on one leg and opens her arms like wings, and lets them down, looking about as a bird does, all at once; the Tiger sways low from foot to foot, then goes down on its haunches and rakes the ground with one set of claws and the other, and shakes its head
+  kiri(p, Q, T, I, v) {       // the Mage turns her orb over in her lifted hand; the Assassin sways low from foot to foot, then goes down on her haunches and rakes the ground with one blade and the other, and shakes her head
     if (v.form) { const u = (T % 6.5) / 6.5, rk = I * win(u, 0.1, 0.62, 0.08), a = seg01(u, 0.16, 0.58) * TAU * 2.5, sh = I * win(u, 0.72, 0.96, 0.03), sw = (I - rk) * Math.sin(T * 1.6), fx = Math.sin(T * 5) * 0.25 * (I - rk);
       p.hipRx += 0.12 * I + 0.36 * rk; p.lLx -= 1.38 * rk + 0.25 * Math.max(0, sw); p.lRx -= 1.38 * rk + 0.25 * Math.max(0, -sw); p.sLx += 0.3 * I + 0.9 * rk; p.sRx += 0.3 * I + 0.9 * rk; p.hipY += footed(p) - 0.78; p.spRy += 0.3 * sw + 0.14 * rk * Math.sin(a);
       p.aLx = lerp(p.aLx, -1.2 + 0.5 * Math.sin(a), rk); p.fLx = lerp(p.fLx, -0.45 - 0.45 * Math.max(0, Math.cos(a)), rk) + fx; p.aRx = lerp(p.aRx, -1.2 - 0.5 * Math.sin(a), rk); p.fRx = lerp(p.fRx, -0.45 - 0.45 * Math.max(0, -Math.cos(a)), rk) - fx; p.headRx -= 0.12 * rk;
       Q.hz = sh * Math.sin(T * 30) * 0.35; p.spRy += sh * Math.sin(T * 30 + 1) * 0.12; return; }
-    const st = Math.floor(((T % 8) / 8) * 4), wg = 0.5 - 0.5 * Math.cos(T * TAU / 4);       // (wg: her arms opened, 0..1, every four seconds)
-    p.lRx = lerp(p.lRx, -1.35, I); p.sRx = lerp(p.sRx, 2.0, I); p.hipY += I * (0.02 + 0.03 * wg); p.hipRx += I * 0.03 * Math.sin(T * 1.2); Q.hz = I * 0.08 * Math.sin(T * 1.2);
-    p.aLx = lerp(p.aLx, -0.12, I); p.fLx = lerp(p.fLx, -0.45 + 0.3 * wg, I); p.aLz = lerp(p.aLz, 0.22 + 1.12 * wg, I); p.aRx = lerp(p.aRx, -0.12, I); p.fRx = lerp(p.fRx, -0.45 + 0.3 * wg, I); p.aRz = lerp(p.aRz, -0.22 - 1.12 * wg, I);
-    p.headRy = I * (st === 0 ? 0.6 : st === 1 ? -0.5 : st === 2 ? 0.15 : -0.7); },
+    const u = (T % 9) / 9, ri = I * win(u, 0.08, 0.55, 0.1), sw = Math.sin(seg01(u, 0.1, 0.53) * TAU);       // (the Mage lifts the orb high and turns it in her fingers, watching it, and lets it down; the other hand sways by the crystal)
+    p.aRx = lerp(p.aRx, -0.9, ri); p.fRx = lerp(p.fRx, -1.4 + 0.2 * sw, ri); p.aRz = lerp(p.aRz, -0.35, ri); p.spRy += 0.15 * ri * sw; p.headRx -= 0.15 * ri; p.headRy = -0.25 * ri + I * 0.1 * Math.sin(T * 0.6);
+    p.aLz = lerp(p.aLz, 0.5 + 0.12 * Math.sin(T * 1.3), I); p.hipRx += I * 0.02 * Math.sin(T * 1.2); Q.hz = I * 0.05 * Math.sin(T * 0.9); },
   lyra(p, Q, T, I) {       // her staff stood upright beside her and her free hand held open before her, which she studies; then she turns the staff so that its crescent comes round
     const u = (T % 8) / 8, tw = win(u, 0.6, 0.94, 0.06), r = I * (1 - tw);
     p.aRx = lerp(p.aRx, -0.1, I); p.fRx = lerp(p.fRx, -0.2, I); p.aRz = lerp(p.aRz, -0.3, I); Q.wp = -1.27 * I; Q.wys = 5 * I * tw;
@@ -10667,7 +10804,8 @@ function animHero(v, s, t, dt) {
   p.aLx = st[0]; p.fLx = st[1]; p.aLz = st[2]; p.aRx = st[3]; p.fRx = st[4]; p.aRz = st[5];
   p.lLx = -sw * 0.8 * lk; p.lRx = sw * 0.8 * lk; p.sLx = Math.max(0, cw) * lk; p.sRx = Math.max(0, -cw) * lk;
   p.hipY = v.hipY + Math.abs(cw) * 0.045 * rk + Math.sin(t * 2.2 + v.seed) * 0.012; p.hipRx = 0.13 * rk; p.spRy = sw * 0.12 * rk; p.headRx = 0; p.headRy = 0;
-  if (v.style === 'claw') { p.hipRx += 0.2; p.headRx = -0.16; }       // the Tiger stalks: leaning in, chin up
+  if (v.style === 'claw') { const q = 1 - rk; p.hipRx += 0.2; p.headRx = -0.16; p.lLx -= 0.32 * q; p.lRx -= 0.32 * q; p.sLx += 0.55 * q; p.sRx += 0.55 * q; p.hipY += (footed(p) - 0.78) * q; }       // the Abyssal Assassin stalks: leaning in, chin up, low on bent knees
+  else if (B.korb) { p.aRx = -0.15; p.fRx = -1.7; p.aRz = -0.85; p.aLx = 0.05; p.fLx = -0.55; p.aLz = 0.5; }       // the Mystic Mage: her right palm lifted under the orb, her left hand out low by the crystal
   if (v.style === 'long') { const q = 1 - rk; p.lLx -= 0.24 * q; p.sLx += 0.12 * q; p.lRx += 0.2 * q; p.sRx += 0.16 * q; p.hipY -= 0.03 * q; p.spRy += 0.14 * q; }       // Odile stands to her guard: one foot before the other, her knees a little bent, her left shoulder leading
   let hipRy = 0;       // (his hips turned from the way he faces: Vance's alone)
   if (v.style === 'cannon') { const q = 1 - rk; hipRy = VN.hy * q; p.spRy -= lerp(VN.twR, VN.tw, q); p.lLx -= 0.14 * q; p.sLx += 0.1 * q; p.lRx += 0.16 * q; p.sRx += 0.12 * q; p.hipY -= 0.012 * q; }       // Vance carries the cannon across him, his left shoulder leading; standing, a foot before the other under its weight
@@ -10986,6 +11124,14 @@ function animHero(v, s, t, dt) {
     B.jaw.rotation.x += (want - B.jaw.rotation.x) * Math.min(1, dt * 14);
     const gl = 0.86 + 0.14 * br + (v.gnear ? 0.18 : 0) + (s.recall > 0 ? 0.3 * s.recall : 0) + (C ? 0.25 : 0);
     for (const h of B.gpods.children) h.scale.setScalar(h.userData.s0 * gl);
+  }
+  if (B.korb && !v.form) {       // Kiri the Mage: the orb turns over her palm and its two moons go round it (quicker as she casts or strikes), the crystal turns by her other hand, and her butterflies fly about her
+    const bq = v.kbB = (v.kbB || 0) + ((C || A >= 0 ? 1 : 0) - (v.kbB || 0)) * Math.min(1, dt * 8);
+    B.korb.rotation.y = t * 0.8; B.korb2.rotation.y = t * (2.2 + bq * 6); B.korb2.rotation.z = 0.3; B.korb.position.z = 0.2 + Math.sin(t * 2.2 + v.seed) * 0.02; B.korb.scale.setScalar(1 + bq * 0.25);
+    B.kcrys.rotation.y = t * 1.4; B.kcrys.position.y = -0.12 + Math.sin(t * 1.9 + v.seed + 1) * 0.025;
+    for (let i = 0; i < 3; i++) { const bf = B['kbf' + i], a = t * (0.85 + 0.18 * i) * (i === 1 ? -1 : 1) + i * 2.1 + v.seed, r = 0.62 + 0.12 * Math.sin(t * 0.7 + i * 1.7), fl = 0.25 + 0.95 * Math.abs(Math.sin(t * 13 + i * 1.3));
+      bf.position.set(Math.cos(a) * r, 1.25 + 0.32 * Math.sin(t * 1.1 + i * 2.3) + 0.05 * Math.sin(t * 7 + i), Math.sin(a) * r); bf.rotation.set(0.25 * Math.sin(t * 3 + i), -a + (i === 1 ? Math.PI : 0), 0);
+      B['kbf' + i + 'L'].rotation.z = fl; B['kbf' + i + 'R'].rotation.z = -fl; }
   }
   if (B.bust) bustSpring(v, B, s, dt);
 }
@@ -11501,8 +11647,15 @@ function starProp(c) {       // a star hanging in the air: a four-point spark in
   for (const k of [0.5, -0.7]) { const r = new THREE.Mesh(FG.ringThin, fxMat(k > 0 ? c : STAR2, 0.8)); r.scale.set(0.34, 1, 0.34); r.rotation.x = HP2 + k; r.rotation.z = k * 0.6; g.add(r); }
   return g;
 }
-/* ---- the two-mask medium ---- */
-function kc(h, f) { const L = h && h.look; return f ? (L && L.tiger) || '#ff8a3c' : (L && L.heron) || '#8fe6ff'; }
+/* ---- the Eclipse Weaver (Kiri): kc, the colour of either form ---- */
+function kc(h, f) { const L = h && h.look; return f ? (L && L.tiger) || '#e052ff' : (L && L.heron) || '#b48cff'; }
+function bflies3(x, y, z, n, c, sp, dur, up) {       // butterflies of light: flung out from a point, beating their wings, rising a little and fading
+  const g = new THREE.Group(), geo = FG.bwing || (FG.bwing = new THREE.PlaneGeometry(1, 0.8).translate(0.5, 0, 0)), B = []; g.position.set(x, y, z); g.renderOrder = 5; dur = dur || 1.4;
+  for (let i = 0; i < n; i++) { const b = new THREE.Group(), mat = fxMat(i % 3 === 2 ? '#ffffff' : c, 0.9), m1 = new THREE.Mesh(geo, mat), m2 = new THREE.Mesh(geo, mat), a = Math.random() * TAU, v = (sp || 1.5) * (0.35 + Math.random() * 0.65);
+    m2.scale.x = -1; b.add(m1); b.add(m2); g.add(b); B.push({ b, m1, m2, mat, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: (up || 0.9) * (0.4 + Math.random()), ph: Math.random() * 9, sz: 0.15 + Math.random() * 0.1, ry: a }); }
+  fxAdd(g, dur, k => { const t = k * dur, fade = k > 0.55 ? (1 - k) / 0.45 : Math.min(1, k * 10), dr = 1 - 0.55 * k;
+    for (const q of B) { const f = 0.2 + 1.1 * Math.abs(Math.sin(t * 16 + q.ph)); q.b.position.set(q.vx * t * dr + Math.sin(t * 4 + q.ph) * 0.1, q.vy * t * dr + Math.sin(t * 6 + q.ph) * 0.08, q.vz * t * dr); q.b.rotation.set(-0.9, q.ry, 0); q.m1.rotation.y = f; q.m2.rotation.y = -f; q.b.scale.setScalar(q.sz); q.mat.opacity = 0.95 * fade; } });
+}
 function papers(x, y, z, n, speed) {       // paper slips: thrown up, drifting down slowly
   for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = speed * (0.3 + Math.random() * 0.7); FX.add.emit(x, y + Math.random() * 0.3, z, Math.cos(a) * v, 1.2 + Math.random() * 1.6, Math.sin(a) * v, 0.8 + Math.random() * 0.6, 0.13, 0.06, i % 4 ? '#fbfaf5' : '#ffd0c8', 0.95, 1.6, 2.6); }
 }
@@ -11532,11 +11685,11 @@ function stoneFx(tid, dur) {       // Petrify: whoever is held stands as a statu
   });
   e.mat = mat; later(dur, brk);
 }
-function latchFx(tid, c, dur) {       // a ward clinging to its catch: slips circling closer and faster until it bursts
+function latchFx(tid, c, dur) {       // a ward clinging to its catch: shards of its light circling closer and faster until it bursts
   const g = new THREE.Group(), ring = new THREE.Mesh(FG.ringThin, fxMat(c, 0.9)), bits = []; ring.position.y = 0.08; g.add(ring);
-  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(FG.plane, fxMat('#ffffff', 0.95, { side: THREE.DoubleSide })); m.scale.set(0.16, 1, 0.3); g.add(m); bits.push(m); }
+  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(FG.oct, fxMat(i % 2 ? '#ffffff' : c, 0.95)); m.scale.set(0.07, 0.2, 0.07); g.add(m); bits.push(m); }
   fxAdd(g, dur, k => { const v = V.views.get(tid); g.visible = !!(v && v.u && !v.u.dead && v.root.visible); if (!g.visible) return; const u = v.u, t = V.t, r = (u.r * S3 + 1.1) * (1 - k * 0.75) + 0.25; g.position.set(u.x * S3, 0, u.y * S3); ring.scale.set(r, 1, r); ring.material.opacity = 0.5 + 0.5 * Math.sin(t * (10 + k * 30));
-    bits.forEach((m, i) => { const a = t * (4 + k * 14) + i * HP2; m.position.set(Math.cos(a) * r, 0.9 + Math.sin(t * 6 + i) * 0.25, Math.sin(a) * r); m.rotation.set(HP2, 0, a); }); });
+    bits.forEach((m, i) => { const a = t * (4 + k * 14) + i * HP2; m.position.set(Math.cos(a) * r, 0.9 + Math.sin(t * 6 + i) * 0.25, Math.sin(a) * r); m.rotation.set(0, -a, 0.35); }); });
 }
 function kmSync(v, u, n, t) {       // the marks over a marked unit's head: one or two small flames
   let g = v.kmG;
@@ -11874,19 +12027,20 @@ const SKFX = {
   deathE(e, x, z, c) { eclipseDecal(x, z, 1.5, 1.4, c, { shrink: 1, gk: 1, spin: -7, fout: 0.15 }); conv3(x, 1.0, z, 2.6, 30, c, 0.7, 0.17); eclipse3(x, 1.2, z, 3.2, 0.9, c, { shrink: 1, spin: -5, fout: 0.2 });       // it falls into its own eclipse, which then bursts
     later(0.75, () => { flash3(x, 1, z, 4.5, 0.4, c); ring3(x, z, 0.2, 2.4, 0.5, c, 1); sunburst3(x, z, 3, 14, c, 0.5, 0.2); shards3(x, 1, z, 16, c, 3.6, 0.9); }); },
   /* Tavi */
-  kiri0(e, x, z, c, h) { const x0 = e.x0 * S3, z0 = e.y0 * S3; streak3(x0, z0, x, z, 0.22, 0.3, c, 1.0, 0.7); flash3(x, 0.5, z, 1.6, 0.25, c); ring3(x, z, 1.5, 0.3, 0.4, c, 0.9, true); ring3(x, z, 0.2, 1.5, 0.5, '#ffffff', 0.4, true); papers(x, 0.3, z, 7, 1.2); glint3(x, 0.9, z, 1.2, 0.35, '#ffffff'); },
-  kiri0l(e, x, z, c) { flash3(x, 1, z, 2.2, 0.22, c); ring3(x, z, 0.3, 1.6, 0.3, c, 0.9); papers(x, 1, z, 10, 2.2); sparks(x, 1, z, 8, c, 3, 0.14, 0.4, 1); latchFx(e.tid, c, e.dur || 1); if (UI.state === 'play') snd('chain', 0.5); },
-  kiri0x(e, x, z, c) { const r = (e.r || 210) * S3; flash3(x, 1, z, r * 2.2, 0.3, c); ring3(x, z, 0.3, r * 1.1, 0.42, c, 1); ring3(x, z, 0.2, r * 0.7, 0.3, '#ffffff', 0.7); sunburst3(x, z, r * 1.1, 12, c, 0.4, 0.14, 0.12); decal3(GX.tex.swirl, x, z, r, 0.6, c, 0.6, { spin: 7, r0: r * 0.3 }); pillar3(x, z, 0.5, 3.2, 0.4, c, 0.6); papers(x, 0.8, z, 18, 3.4); sparks(x, 0.9, z, 16, c, 4.5, 0.16, 0.5, 1); shake(0.25); },
-  kiri1(e, x, z, c) { const a = e.ang, mx = x + Math.cos(a) * 0.8, mz = z + Math.sin(a) * 0.8; conv3(mx, 1.1, mz, 1.2, 10, c, 0.22, 0.12); flash3(mx, 1.1, mz, 2.2, 0.22, c); vring3(mx, 1.1, mz, a, 0.15, 0.9, 0.3, c, 0.9); vring3(x + Math.cos(a) * 1.6, 1.1, z + Math.sin(a) * 1.6, a, 0.1, 0.6, 0.36, '#ffffff', 0.7); streak3(x, z, x + Math.cos(a) * 4, z + Math.sin(a) * 4, 0.3, 0.3, c, 1.0, 0.6); papers(mx, 1, mz, 5, 1.4); },
-  kiri1w(e, x, z, c) { flash3(x, 0.8, z, 2, 0.25, c); ring3(x, z, 1.2, 0.2, 0.3, c, 0.9, true); papers(x, 0.6, z, 9, 2.4); sparks(x, 0.9, z, 8, '#ffffff', 3, 0.13, 0.4, 1); glint3(x, 1.2, z, 1.6, 0.3, '#ffffff'); },
-  kiri1h(e, x, z, c) { const k = e.k || 0, s = 1 + k * 1.4; flash3(x, 1, z, 1.8 * s, 0.24 + k * 0.1, c); ring3(x, z, 0.2, 0.9 * s, 0.34, c, 0.95); xcut(x, 1.05, z, 1.8 * s, c, 0.28); sparks(x, 1, z, Math.round(8 + k * 18), c, 3 + k * 3, 0.15, 0.45, 1); glint3(x, 1.6, z, 1.2 * s, 0.35, '#ffffff'); papers(x, 1, z, Math.round(4 + k * 10), 2 + k * 2);
-    if (k > 0.4) { pillar3(x, z, 0.4 * s, 3 + k * 2, 0.4, c, 0.6); sunburst3(x, z, 1.2 * s, 10, '#ffffff', 0.35, 0.1, 0.12); shake(0.15 + k * 0.25); } text3(x, 2.3, z, 'STUN ' + (e.dur || 0.5).toFixed(1) + 's', c, k > 0.5, 1.0); },
-  kiri0j(e, x, z, c, h) { const C = kc(h, 1), x1 = e.x1 * S3, z1 = e.y1 * S3, v = h && V.views.get(h.id); ghost3(v, C, 0.4, 0.55); ring3(x, z, 0.3, 1.2, 0.3, C, 0.9); streak3(x, z, x1, z1, 0.8, 0.4, C, 0.5, 0.7); streak3(x, z, x1, z1, 0.2, 0.3, '#ffffff', 0.9, 0.5); sparks(x, 0.4, z, 8, C, 3, 0.14, 0.4, 1); },
-  kiri0t(e, x, z, c, h) { const C = kc(h, 1), r = (e.r || 180) * S3; ring3(x, z, 0.3, r * 1.05, 0.36, C, 1); ring3(x, z, 0.2, r * 0.6, 0.26, '#ffffff', 0.7); decal3(GX.tex.swirl, x, z, r, 0.5, C, 0.6, { spin: -9, r0: r * 0.3 }); for (let i = 0; i < 3; i++) claws3(x, 0.9, z, i * 2.1 + 0.4, r * 1.5, C, 0.3); flash3(x, 0.8, z, r * 2, 0.24, C); sparks(x, 0.5, z, 16, C, 4.5, 0.16, 0.5, 1); smoke(x, 0.2, z, 6, '#c9b9a0', 0.9, 0.6, r * 0.7); shake(0.2); },
-  kiri1t(e, x, z, c, h) { const C = kc(h, 1), a = e.ang, v = h && V.views.get(h.id), x1 = x + Math.cos(a) * 4.8, z1 = z + Math.sin(a) * 4.8; ghost3(v, C, 0.42, 0.55); later(0.1, () => { const w = h && V.views.get(h.id); if (w) ghost3(w, C, 0.36, 0.4); }); streak3(x, z, x1, z1, 1.0, 0.4, C, 0.6, 0.7); streak3(x, z, x1, z1, 0.25, 0.3, '#ffffff', 0.95, 0.55); for (const k of [-1, 1]) streak3(x - Math.sin(a) * k * 0.35, z + Math.cos(a) * k * 0.35, x1 - Math.sin(a) * k * 0.35, z1 + Math.cos(a) * k * 0.35, 0.1, 0.34, C, 0.9, 0.7); vring3(x + Math.cos(a) * 0.6, 1, z + Math.sin(a) * 0.6, a, 0.2, 1.0, 0.3, C, 0.8); },
-  kiri1c(e, x, z, c, h) { const C = kc(h, 1); claws3(x, 1.0, z, e.ang, 2.4, C, 0.3); flash3(x, 1, z, 1.8, 0.2, C); sparks(x, 1, z, 9, C, 3.6, 0.14, 0.4, 1); },
-  kiri2(e, x, z, c, h) { const C = kc(h, e.f), O = kc(h, e.f ? 0 : 1), v = h && V.views.get(h.id); ghost3(v, O, 0.5, 0.6); flash3(x, 1.5, z, 3.2, 0.3, C); flash3(x, 1.5, z, 1.6, 0.2, '#ffffff'); ring3(x, z, 0.3, 1.9, 0.42, C, 1); ring3(x, z, 1.8, 0.2, 0.3, O, 0.6, true); decal3(GX.tex.swirl, x, z, 1.5, 0.6, C, 0.7, { spin: e.f ? -11 : 9, r0: 0.4 }); pillar3(x, z, 0.55, 3.4, 0.4, C, 0.55);
-    if (e.f) { sparks(x, 0.6, z, 18, C, 4.2, 0.17, 0.6, 2.4); rise3(x, z, 0.8, 12, C, 2.6, 0.6, 0.15); for (let i = 0; i < 3; i++) claws3(x, 1.3, z, i * 2.1, 2.4, C, 0.28); shake(0.15); } else { papers(x, 1.6, z, 16, 2.8); conv3(x, 1.4, z, 2, 14, C, 0.35, 0.13); glint3(x, 2.4, z, 2, 0.45, '#ffffff'); } },
+  kiri0(e, x, z, c, h) { const x0 = e.x0 * S3, z0 = e.y0 * S3; streak3(x0, z0, x, z, 0.22, 0.3, c, 1.0, 0.7); eclipse3(x, 0.7, z, 1.3, 0.45, c, { spin: 4 }); ring3(x, z, 1.5, 0.3, 0.4, c, 0.9, true); ring3(x, z, 0.2, 1.5, 0.5, '#ffffff', 0.4, true); decal3(GX.tex.rune, x, z, 1.1, 0.7, c, 0.7, { spin: 3, r0: 0.3 }); bflies3(x, 0.6, z, 4, c, 1.2, 1.3); glint3(x, 0.9, z, 1.2, 0.35, '#ffffff'); },       // Eclipse Sigil set: a small dark sun where it lands, a rune turning out from it, a few butterflies
+  kiri0l(e, x, z, c) { flash3(x, 1, z, 2.2, 0.22, c); ring3(x, z, 0.3, 1.6, 0.3, c, 0.9); eclipse3(x, 1.1, z, 1.2, 0.35, c, { spin: 6 }); bflies3(x, 1, z, 6, c, 1.8, 1.2); sparks(x, 1, z, 8, c, 3, 0.14, 0.4, 1); latchFx(e.tid, c, e.dur || 1); if (UI.state === 'play') snd('chain', 0.5); },
+  kiri0x(e, x, z, c) { const r = (e.r || 210) * S3; eclipse3(x, 1.1, z, r * 1.5, 0.6, c, { spin: 6, dark: 1 }); eclipseDecal(x, z, r * 0.5, 0.9, c, { spin: 3 }); flash3(x, 1, z, r * 1.6, 0.25, c); ring3(x, z, 0.3, r * 1.1, 0.42, c, 1); ring3(x, z, 0.2, r * 0.7, 0.3, '#ffffff', 0.7); sunburst3(x, z, r * 1.1, 12, c, 0.4, 0.14, 0.12); shards3(x, 1, z, 12, c, 3.4, 0.7); bflies3(x, 0.8, z, 8, c, 2.2, 1.4); sparks(x, 0.9, z, 16, c, 4.5, 0.16, 0.5, 1); shake(0.25); },       // and its burst: a black sun opening over them
+  kiri1(e, x, z, c) { const a = e.ang, mx = x + Math.cos(a) * 0.8, mz = z + Math.sin(a) * 0.8; conv3(mx, 1.1, mz, 1.2, 12, c, 0.22, 0.12); eclipse3(mx, 1.15, mz, 1.6, 0.35, c, { spin: 8 }); vring3(mx, 1.1, mz, a, 0.15, 1.0, 0.3, c, 0.9); vring3(x + Math.cos(a) * 1.6, 1.1, z + Math.sin(a) * 1.6, a, 0.1, 0.6, 0.36, '#ffffff', 0.7); streak3(x, z, x + Math.cos(a) * 4, z + Math.sin(a) * 4, 0.3, 0.3, c, 1.0, 0.6); bflies3(mx, 1.1, mz, 3, c, 1.0, 1.0); },
+  kiri1w(e, x, z, c) { flash3(x, 0.8, z, 2, 0.25, c); eclipse3(x, 0.9, z, 1.4, 0.4, c, { spin: 9 }); ring3(x, z, 1.2, 0.2, 0.3, c, 0.9, true); bflies3(x, 0.7, z, 5, c, 2, 1.2); sparks(x, 0.9, z, 8, '#ffffff', 3, 0.13, 0.4, 1); glint3(x, 1.2, z, 1.6, 0.3, '#ffffff'); },
+  kiri1h(e, x, z, c) { const k = e.k || 0, s = 1 + k * 1.4; eclipse3(x, 1.1, z, 1.3 * s, 0.4 + k * 0.25, c, { spin: 7, dark: k > 0.4 }); flash3(x, 1, z, 1.8 * s, 0.24 + k * 0.1, c); ring3(x, z, 0.2, 0.9 * s, 0.34, c, 0.95); xcut(x, 1.05, z, 1.8 * s, c, 0.28); sparks(x, 1, z, Math.round(8 + k * 18), c, 3 + k * 3, 0.15, 0.45, 1); glint3(x, 1.6, z, 1.2 * s, 0.35, '#ffffff'); shards3(x, 1, z, Math.round(4 + k * 10), c, 2 + k * 2, 0.6);
+    if (k > 0.4) { pillar3(x, z, 0.4 * s, 3 + k * 2, 0.4, c, 0.6); eclipseDecal(x, z, 0.5 * s, 1.0, c); sunburst3(x, z, 1.2 * s, 10, '#ffffff', 0.35, 0.1, 0.12); shake(0.15 + k * 0.25); } text3(x, 2.3, z, 'STUN ' + (e.dur || 0.5).toFixed(1) + 's', c, k > 0.5, 1.0); },
+  kiri0j(e, x, z, c, h) { const C = kc(h, 1), x1 = e.x1 * S3, z1 = e.y1 * S3, v = h && V.views.get(h.id); ghost3(v, C, 0.4, 0.55); ring3(x, z, 0.3, 1.2, 0.3, C, 0.9); streak3(x, z, x1, z1, 0.8, 0.4, C, 0.5, 0.7); streak3(x, z, x1, z1, 0.2, 0.3, '#ffffff', 0.9, 0.5); smoke(x, 0.4, z, 5, '#2a1838', 0.6, 0.6, 0.4); sparks(x, 0.4, z, 8, C, 3, 0.14, 0.4, 1); },       // Pounce: away in a wisp of shadow,
+  kiri0t(e, x, z, c, h) { const C = kc(h, 1), r = (e.r || 180) * S3, a0 = Math.random() * TAU; ring3(x, z, 0.3, r * 1.05, 0.36, C, 1); ring3(x, z, 0.2, r * 0.6, 0.26, '#ffffff', 0.7); decal3(GX.tex.crack, x, z, r * 1.1, 0.9, C, 0.75, { r0: r * 0.4 }); eclipseDecal(x, z, r * 0.3, 0.6, C, { spin: -4 }); for (let i = 0; i < 3; i++) slash3(x, z, a0 + i * 2.1, 0.9, r * 0.95, 0.3, C, 0.9, { thin: 1 }); flash3(x, 0.8, z, r * 2, 0.24, C); sparks(x, 0.5, z, 16, C, 4.5, 0.16, 0.5, 1); smoke(x, 0.2, z, 8, '#2a1838', 0.9, 0.7, r * 0.7); shake(0.2); },       // and down among them: the ground cracked, three sweeps of the blades
+  kiri1t(e, x, z, c, h) { const C = kc(h, 1), a = e.ang, v = h && V.views.get(h.id), x1 = x + Math.cos(a) * 4.8, z1 = z + Math.sin(a) * 4.8; ghost3(v, C, 0.42, 0.55); later(0.1, () => { const w = h && V.views.get(h.id); if (w) ghost3(w, C, 0.36, 0.4); }); streak3(x, z, x1, z1, 1.0, 0.4, C, 0.6, 0.7); streak3(x, z, x1, z1, 0.25, 0.3, '#ffffff', 0.95, 0.55); for (const k of [-1, 1]) streak3(x - Math.sin(a) * k * 0.35, z + Math.cos(a) * k * 0.35, x1 - Math.sin(a) * k * 0.35, z1 + Math.cos(a) * k * 0.35, 0.1, 0.34, C, 0.9, 0.7); slash3(x, z, a, 1.2, 1.3, 0.28, C, 1.0, { thin: 1 }); smoke(x, 0.4, z, 5, '#2a1838', 0.6, 0.6, 0.4); },       // Rake: a rush between the two blades,
+  kiri1c(e, x, z, c, h) { const C = kc(h, 1); xcut(x, 1.0, z, 2.2, C, 0.28); slash3(x - Math.cos(e.ang) * 1.1, z - Math.sin(e.ang) * 1.1, e.ang, 0.7, 1.6, 0.24, C, 1.0, { thin: 1 }); flash3(x, 1, z, 1.8, 0.2, C); sparks(x, 1, z, 9, C, 3.6, 0.14, 0.4, 1); },       // a cross of them through each one met
+  kiri2(e, x, z, c, h) { const C = kc(h, e.f), O = kc(h, e.f ? 0 : 1), v = h && V.views.get(h.id); ghost3(v, O, 0.5, 0.6); flash3(x, 1.5, z, 3.2, 0.3, C); flash3(x, 1.5, z, 1.6, 0.2, '#ffffff'); ring3(x, z, 0.3, 1.9, 0.42, C, 1); ring3(x, z, 1.8, 0.2, 0.3, O, 0.6, true); pillar3(x, z, 0.55, 3.4, 0.4, C, 0.55);       // the turn: into the Abyss in a black sun and a column of shadow; back into the light in a flight of butterflies
+    if (e.f) { eclipse3(x, 1.5, z, 3.4, 0.7, C, { spin: -6, dark: 1, shrink: 1 }); eclipseDecal(x, z, 0.9, 1.0, C, { spin: -9 }); decal3(GX.tex.crack, x, z, 1.6, 1.0, C, 0.7, { r0: 0.5 }); smoke(x, 0.5, z, 12, '#1d1028', 1.1, 1.0, 0.8); rise3(x, z, 0.8, 14, C, 2.6, 0.6, 0.15); shards3(x, 1.2, z, 10, C, 3, 0.7); sparks(x, 0.6, z, 18, C, 4.2, 0.17, 0.6, 2.4); shake(0.18); }
+    else { bflies3(x, 1.2, z, 14, C, 2.4, 1.8, 1.4); conv3(x, 1.4, z, 2, 14, C, 0.35, 0.13); decal3(GX.tex.rune, x, z, 1.6, 1.0, C, 0.7, { spin: 4, r0: 0.4 }); eclipse3(x, 2.2, z, 1.8, 0.6, C, { spin: 3 }); glint3(x, 2.4, z, 2, 0.45, '#ffffff'); } },
   markx(e, x, z, c, h) { const C = kc(h, 1); flash3(x, 1.5, z, 1.6, 0.2, C); ring3(x, z, 0.2, 0.9, 0.26, C, 0.9); sparks(x, 1.4, z, 8, C, 3.4, 0.13, 0.4, 1.2); glint3(x, 1.8, z, 1.1, 0.26, '#ffffff'); },
   mark(e, x, z, c) { glint3(x, 2.0, z, 0.9, 0.3, c); },
   tavi0C(e, x, z, c) { const a = e.ang, mx = x + Math.cos(a) * 0.7, mz = z + Math.sin(a) * 0.7; flash3(mx, 1.2, mz, 2.2, 0.2, c); vring3(mx, 1.15, mz, a, 0.1, 0.8, 0.28, c, 0.9); vring3(x + Math.cos(a) * 1.5, 1.15, z + Math.sin(a) * 1.5, a, 0.1, 0.5, 0.34, STAR2, 0.7); glint3(mx, 1.3, mz, 1.6, 0.3, '#ffffff'); stars3(mx, 1.1, mz, 8, c, 2.2, 0.5); starmap3(x, z, 0.9, 0.4, c, 6); },
@@ -12713,6 +12867,12 @@ function projView(p) {
   const v = { m: g, p, look, spin: null, chain: null, c, ts: 0.14, y0: 0, rings: 0, acc: 0, cor: null };
   switch (look) {
     case 'comet': add(FG.oct, '#ffffff', 0.34, 0.1, 0.1); add(FG.oct, c, 0.5, 0.16, 0.16).material = fxMat(c, 0.7); g.add(halo(c, 1.5, 0.9)); g.add(halo('#ffffff', 0.7, 0.9)); tail(2.6, 0.42, c, 0.8); tail(1.7, 0.24, STAR2, 0.7); tail(1.0, 0.1, '#ffffff', 0.95); v.ts = 0.17; v.dust = 1; break;       // a comet
+    case 'void': { const cor = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.corona, color: lin(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })), moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.moon, color: 0x000000, depthWrite: false, transparent: true, toneMapped: false }));       // Kiri's: a small dark orb ringed with light, a mote going round it
+      cor.scale.set(0.8, 0.8, 1); moon.scale.set(0.38, 0.38, 1); cor.renderOrder = 5; moon.renderOrder = 6; cor.userData.own = moon.userData.own = 1; g.add(cor); g.add(moon); v.cor = cor; tail(1.3, 0.24, c, 0.7); tail(0.7, 0.08, '#ffffff', 0.6);
+      v.spin = new THREE.Group(); { const m = new THREE.Mesh(FG.sphere, glowMat('#ffffff')); m.scale.setScalar(0.045); m.position.set(0, 0.26, 0); v.spin.add(m); } g.add(v.spin); v.ts = 0.16; break; }
+    case 'vlance': { const cor = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.corona, color: lin(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })), moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.moon, color: 0x000000, depthWrite: false, transparent: true, toneMapped: false }));       // Far Flight: a dark sun drawn out into a lance of light, shards of crystal going round it
+      cor.scale.set(1.3, 1.3, 1); moon.scale.set(0.6, 0.6, 1); cor.renderOrder = 5; moon.renderOrder = 6; cor.userData.own = moon.userData.own = 1; g.add(cor); g.add(moon); v.cor = cor; add(FG.oct, '#ffffff', 0.9, 0.04, 0.04).position.x = -0.3;
+      tail(3.0, 0.4, c, 0.85); tail(1.6, 0.14, '#ffffff', 0.9); v.spin = new THREE.Group(); for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(FG.oct, glowMat(i ? c : '#ffffff')), a = i * 2.094; m.scale.set(0.05, 0.13, 0.05); m.position.set(0, Math.cos(a) * 0.34, Math.sin(a) * 0.34); v.spin.add(m); } g.add(v.spin); v.ts = 0.16; v.rings = 0.09; v.grow = 1; break; }
     case 'spirit': add(FG.oct, '#ffffff', 0.62, 0.05, 0.05); add(FG.oct, c, 0.85, 0.035, 0.16).material = fxMat(c, 0.75); add(FG.oct, c, 0.3, 0.16, 0.03).position.x = -0.25; g.add(halo(c, 1.3, 0.8)); tail(2.2, 0.3, c, 0.8); tail(1.2, 0.12, '#ffffff', 0.9); v.ts = 0.14; v.rings = 0.09; v.grow = 1; break;       // a spirit arrow: it swells the further it flies
     case 'ring': v.spinY = chakram(c, 0.2); g.add(v.spinY); g.add(halo(c, 1.0, 0.7)); tail(1.2, 0.26, c, 0.7); v.ts = 0.1; break;       // a ring blade, spinning flat
     case 'stardisc': { const q = chakram(c, 0.42), d = new THREE.Mesh(FG.plane, fxMat(c, 0.9, { map: hvSunTex() })), d2 = new THREE.Mesh(FG.plane, fxMat('#ffffff', 0.8, { map: GX.tex.star })); d.scale.set(1.7, 1, 1.7); d2.scale.set(0.9, 1, 0.9); d2.position.y = 0.01; q.add(d); q.add(d2); const tilt = new THREE.Group(); tilt.rotation.set(0.18, 0, 0.22); tilt.add(q); g.add(tilt); v.spinY = q; g.add(halo(c, 2.4, 0.8)); g.add(halo('#ffffff', 0.9, 0.9)); tail(2.4, 0.5, c, 0.7); tail(1.3, 0.2, '#ffffff', 0.85); v.ts = 0.16; v.rings = 0.08; break; }       // Halvar's Searing Star-Disc: a sun with a toothed rim, spinning flat
@@ -12981,11 +13141,14 @@ function areaView(a) {
     tilt.rotation.z = 0.32; tilt.position.y = 0.6; tilt.add(k); g.add(tilt); gl.position.y = 0.6; g.add(gl); v.spinY = k; v.tilt = tilt;
     v.ring = put(FG.ringThin, rimC, 0.8, 0.06); v.ring.scale.set(0.3, 1, 0.3); g.rotation.y = -a.ang; FX.group.add(g); return v;
   }
-  if (a.type === 'trap') {       // a paper ward on a short stake; its owner's side sees the reach, the other side barely sees it at all
-    const op = hostile ? 0.16 : 1, st = new THREE.Mesh(FG.cyl || FG.oct, fxMat('#8a6a48', 0.9 * op, { blending: THREE.NormalBlending })); st.scale.set(0.02, 0.5, 0.02); st.position.y = 0.25; g.add(st);
-    v.slip = new THREE.Mesh(FG.plane, fxMat('#ffffff', 0.95 * op, { side: THREE.DoubleSide, blending: THREE.NormalBlending })); v.slip.scale.set(0.2, 1, 0.42); v.slip.rotation.x = HP2; v.slip.position.y = 0.62; g.add(v.slip);
-    const dot = new THREE.Mesh(FG.oct, fxMat(c, 0.9 * op)); dot.scale.set(0.05, 0.05, 0.05); dot.position.y = 0.66; dot.position.z = 0.012; g.add(dot); v.dot = dot;
-    v.ring = put(FG.ringThin, c, hostile ? 0 : 0.5, 0.06); v.ring.scale.set(r, 1, r); v.op = op; if (!hostile) { v.gl = shared(halo(c, 0.9, 0.5)); v.gl.position.y = 0.62; g.add(v.gl); }
+  if (a.type === 'trap') {       // an Eclipse Sigil (Kiri's ward): a small dark sun hanging over a rune that turns on the ground; its owner's side sees the reach, the other side barely sees it at all
+    const op = hostile ? 0.16 : 1;
+    v.slip = new THREE.Group(); v.slip.position.y = 0.6; g.add(v.slip);
+    const cor = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.corona, color: lin(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op, toneMapped: false })), moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.moon, color: 0x000000, depthWrite: false, transparent: true, opacity: op, toneMapped: false }));
+    cor.scale.set(0.75, 0.75, 1); moon.scale.set(0.34, 0.34, 1); cor.renderOrder = 5; moon.renderOrder = 6; v.slip.add(cor); v.slip.add(moon); v.cor = cor;
+    const dot = new THREE.Mesh(FG.oct, fxMat(c, 0.9 * op)); dot.scale.set(0.035, 0.035, 0.035); dot.position.set(0.24, 0, 0); v.slip.add(dot); v.dot = dot;
+    v.rune = put(FG.plane, c, 0.5 * op, 0.065, { map: GX.tex.rune }); v.rune.scale.set(1.1, 1, 1.1);
+    v.ring = put(FG.ringThin, c, hostile ? 0 : 0.5, 0.06); v.ring.scale.set(r, 1, r); v.op = op; if (!hostile) { v.gl = shared(halo(c, 0.9, 0.5)); v.gl.position.y = 0.6; g.add(v.gl); }
     FX.group.add(g); return v;
   }
   if (a.look === 'mirrors') {       // Caelen's row of mirrors: four arched panes of stained glass standing in the air along it (turned to the eye, so that they are seen whichever way the row runs), a line of light on the ground under them, and (laid out each frame) the beams his glass throws to them
@@ -13124,7 +13287,7 @@ function syncAreas(t, dt) {
       continue;
     }
     if (a.type === 'prop') { v.ring.material.opacity = 0.5 + 0.4 * Math.sin(t * 8 + a.x); g.scale.setScalar(0.6 + 0.4 * Math.min(1, a.t / 0.3)); v.spinY.rotation.y += dt * 7; v.tilt.position.y = 0.6 + Math.sin(t * 3 + a.x) * 0.06; if (Math.random() < dt * 3) FX.add.emit(x, 0.4 + Math.random() * 0.5, z, 0, 0.5, 0, 0.6, 0.1, 0.02, c, 0.8, 0, 0); continue; }
-    if (a.type === 'trap') { const arm = Math.min(1, (a.dur - a.t) / a.arm); v.slip.rotation.y = Math.sin(t * 2.4 + a.x) * 0.5; v.slip.position.y = 0.62 + Math.sin(t * 3 + a.y) * 0.03; g.scale.setScalar(0.3 + 0.7 * arm); v.ring.material.opacity = v.op < 1 ? 0 : arm < 1 ? 0.2 : 0.28 + 0.14 * Math.sin(t * 3 + a.x); v.dot.material.opacity = v.op * (0.6 + 0.4 * Math.sin(t * 5)); continue; }
+    if (a.type === 'trap') { const arm = Math.min(1, (a.dur - a.t) / a.arm); v.slip.rotation.y = t * 2.2 + a.x; v.slip.position.y = 0.6 + Math.sin(t * 3 + a.y) * 0.04; v.cor.material.rotation = t * 0.8; v.rune.rotation.y = t * 0.5; g.scale.setScalar(0.3 + 0.7 * arm); v.ring.material.opacity = v.op < 1 ? 0 : arm < 1 ? 0.2 : 0.28 + 0.14 * Math.sin(t * 3 + a.x); v.dot.material.opacity = v.op * (0.6 + 0.4 * Math.sin(t * 5)); continue; }
     if (a.type === 'delay') {
       const k = clamp(1 - a.t / a.dur, 0, 1); v.grow.scale.set(r * k, 1, r * k); v.rim.material.opacity = 0.7 + 0.3 * Math.sin(t * 18);
       if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : a.look === 'hourglass' ? -t * 3 : a.look === 'shell' ? t * 2.6 : a.look === 'canister' ? -t * 2 : 0; }
@@ -13360,7 +13523,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#8fe6ff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
+const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -13370,7 +13533,7 @@ function recallAccent(u, k, t, dt, c) {
     case 'rook': if (rnd() < dt * 14) { const r = 0.3 + rnd() * 0.6; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, Math.cos(a) * 0.8, 1.6 + rnd() * 1.6, Math.sin(a) * 0.8, 0.7, 0.16, 0.08, rnd() < 0.5 ? '#8a7a66' : c, 0.9, 4.5, 0.6); } break;       // grit shaken off the ground
     case 'vex': if (rnd() < dt * 26) { const r = 1.5 - rnd() * 0.3; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 0.4, z + Math.sin(a) * r, -Math.cos(a) * 1.6 - Math.sin(a) * 1.2, 0.3, -Math.sin(a) * 1.6 + Math.cos(a) * 1.2, 0.8, 0.2, 0.03, rnd() < 0.5 ? '#3a2a5a' : c, 0.8, 0, 0.5); } break;       // dark drawn in along the ground
     case 'tavi': if (rnd() < dt * (16 + k * 50)) { const r = 0.7 + rnd() * 0.5, w = 2.4 + k * 4; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 1.3, z + Math.sin(a) * r, -Math.sin(a) * w, 0.3 + rnd() * 0.6, Math.cos(a) * w, 0.55, 0.11, 0.03, rnd() < 0.6 ? '#ecd9a6' : c, 0.9, 0.4, 0.5); } break;       // a dust devil, picking up with him
-    case 'kiri': if (rnd() < dt * 12) { const r = 0.8 + rnd() * 0.5; E.emit(x + Math.cos(a) * r, 0.3 + rnd() * 1.6, z + Math.sin(a) * r, -Math.sin(a) * 1.3, 0.25, Math.cos(a) * 1.3, 1.5, 0.14, 0.08, rnd() < 0.25 ? '#ffd0c8' : '#fbfaf5', 0.95, 0.12, 0.3); } break;       // paper slips circling
+    case 'kiri': if (rnd() < dt * 14) { const r = 0.8 + rnd() * 0.5; E.emit(x + Math.cos(a) * r, 0.3 + rnd() * 1.6, z + Math.sin(a) * r, -Math.sin(a) * 1.3, 0.25, Math.cos(a) * 1.3, 1.2, 0.12, 0.03, rnd() < 0.3 ? '#ffffff' : c, 0.9, -0.1, 0.3); } break;       // motes of her light circling
     case 'lyra': if (rnd() < dt * 6) glint3(x + Math.cos(a) * (0.5 + rnd()), 0.6 + rnd() * 2, z + Math.sin(a) * (0.5 + rnd()), 0.5 + rnd() * 0.6, 0.35, rnd() < 0.5 ? '#ffffff' : c); if (rnd() < dt * 14) E.emit(x + Math.cos(a) * 0.9, 0.2 + rnd() * 1.8, z + Math.sin(a) * 0.9, -Math.sin(a) * 0.7, 0.1, Math.cos(a) * 0.7, 1.1, 0.1, 0.01, c, 0.9, 0, 0); break;       // stars keeping her company
     case 'zephyr': if (rnd() < dt * (24 + k * 50)) { const r = 0.9 - k * 0.4, w = 3 + k * 5; E.emit(x + Math.cos(a) * r, rnd() * (1 + k * 2), z + Math.sin(a) * r, -Math.sin(a) * w, 1.6 + k * 3, Math.cos(a) * w, 0.5, 0.12, 0.02, rnd() < 0.5 ? '#ffffff' : c, 0.8, 0, 0.3); } break;       // the whirlwind that lifts him
     case 'orin': if (rnd() < dt * 12) E.emit(x + Math.cos(a) * rnd() * 0.9, 0.05, z + Math.sin(a) * rnd() * 0.9, (rnd() - .5) * 0.5, 0.9 + rnd() * 1.1, (rnd() - .5) * 0.5, 1.3, 0.09, 0.01, rnd() < 0.4 ? '#ffe9a0' : c, 1, -0.2, 0.3); break;       // embers, as from a camp fire
@@ -13525,6 +13688,7 @@ function heroExtras(v, u, t, dt) {
   if (u.def.cannon && u.kind === 'hero') { const a2 = vanceExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (v.b.lant) halvarExtras(v, u, t, dt, ux, uz);
   if (v.b.gpods) golgothExtras(v, u, t, dt, ux, uz);
+  if (v.b.korb && v.root.visible) kiriExtras(v, u, t, dt, ux, uz);
   if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
   { const sw = hasBuff(u, 'skyway'); if (sw && u.moving && Math.random() < dt * 24) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, sw.c || '#9ff3e6', 0.8, 0, 0); }       // on the quick air of a Skyward Dash: the wind at his back
   if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
@@ -13659,6 +13823,12 @@ function tieSync(v, u, t) {
    ground under him that closes as his time there runs out (it has a body, to be seen on any ground), and a ring as far as his
    shells reach. */
 const VN_GLASS = 0.05;
+function kiriExtras(v, u, t, dt, ux, uz) {       // Kiri: as the Mage, sparks of her light drifting up about her (more as she runs); as the Assassin, shadow coming off her like smoke and embers off her blades
+  const L = u.look, mv = u.moving ? 1 : 0;
+  if (!u.form) { if (Math.random() < dt * (4 + 4 * mv)) { const a = Math.random() * TAU, d = 0.3 + Math.random() * 0.5; FX.add.emit(ux + Math.cos(a) * d, 0.5 + Math.random() * 1.3, uz + Math.sin(a) * d, 0, 0.35 + Math.random() * 0.3, 0, 0.9, 0.08, 0.02, Math.random() < 0.35 ? (L.bfly2 || '#9fdcff') : (L.heron || '#b48cff'), 0.8, -0.05, 0.2); } return; }
+  if (Math.random() < dt * (7 + 6 * mv)) FX.alpha.emit(ux + (Math.random() - .5) * 0.5, 0.6 + Math.random() * 1.0, uz + (Math.random() - .5) * 0.5, 0, 0.5 + Math.random() * 0.4, 0, 0.8, 0.2, 0.4, '#1d1028', 0.45, -0.1, 1);
+  for (const n of ['handL', 'handR']) if (Math.random() < dt * 6) { v.b[n].getWorldPosition(_ov); FX.add.emit(_ov.x + (Math.random() - .5) * 0.3, _ov.y - Math.random() * 0.3, _ov.z + (Math.random() - .5) * 0.3, 0, 0.5, 0, 0.5, 0.07, 0.02, Math.random() < 0.3 ? '#ffffff' : (L.tiger || '#e052ff'), 0.9, -0.1, 0.4); }
+}
 function golgothExtras(v, u, t, dt, ux, uz) {       // Golgoth: spores going up off the caps on his back all the time (more as he moves, near his pods, and most in the shudder he gives standing about), and their light brighter near his pods (animHero: v.gnear)
   v.gnear = !u.dead && !!(u.pv && u.pv.near);
   if (u.dead || !v.root.visible || !nearCam(u.x, u.y, 100)) return;
