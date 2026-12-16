@@ -9,7 +9,7 @@ function aiInit(h, pos, diff) {
 }
 function aiDead(h) { aiShop(h); aiLevel(h); }
 function aiShop(h) {       // parts first, then the item they make
-  const a = h.ai; if (a && a.org > 0 && !G.practice && G.t >= a.buildT) { a.buildT = G.t + 20; if (smart46(h, 64)) { a.build = aiBuild46(h); aiSwap(h); } else a.build = aiBuild(h); }
+  const a = h.ai; if (a && a.org > 0 && !G.practice && G.t >= a.buildT) { a.buildT = G.t + 20; if (smart47(h, 64)) { a.build = aiBuild47(h); aiSwap(h); } else a.build = aiBuild(h); }
   for (let n = 0; n < 4; n++) { const k = nextStep(h); if (!k || !buyItem(h, k)) break; }
 }
 function aiLevel(h) {
@@ -20,14 +20,14 @@ function aiLevel(h) {
     if (!levelSkill(h, p) && !levelSkill(h, 1 - p)) break;
   }
 }
-/* How much of a fight a hero is. keen (KIT_V 46, a bot that reckons more closely: smart46 bit 128): what it carries counts by what it cost, not
+/* How much of a fight a hero is. keen (KIT_V 47, a bot that reckons more closely: smart47 bit 128): what it carries counts by what it cost, not
    by how many things are in the bag (a bag of six parts is not six items), and a shield on it counts as health. */
 function aiPower(u, keen) {
   if (!keen) return (0.35 + u.hp / u.maxHp) * (1 + u.level * 0.18 + u.items.length * 0.28);
   let w = 0; for (const k of u.items) w += ITEMS[k].cost;
   return (0.35 + Math.min(1.25, (u.hp + shieldOf(u)) / u.maxHp)) * (1 + u.level * 0.18 + w / 2000 * 0.28);
 }
-/* How hard a keen bot presses (KIT_V 46). It does not take worse fights than it did: it presses the ones its bag says are better than
+/* How hard a keen bot presses (KIT_V 47). It does not take worse fights than it did: it presses the ones its bag says are better than
    they look. aiKeen: what its readiness to fight is multiplied by against this one of theirs: a shade more than before whoever it is,
    more with its Second Wind in hand, against somebody withered (what mends him mends less), and when it is two levels up on him.
    aiNerve: how much further down its health may go before it falls back, with something in the bag that brings it back from the
@@ -361,7 +361,7 @@ function aiBuild(h) {
 }
 
 /* ============================================================
-   What a bot buys, as of KIT_V 46 (aiBuild46; before it, and for a side told to play as before: aiBuild above).
+   What a bot buys, as of KIT_V 47 (aiBuild47; before it, and for a side told to play as before: aiBuild above).
    A bot starts from its class's build, as it always did, and every twenty seconds takes stock (aiScout) and puts the build together
    again piece by piece: each item is worth its place in the class's build (AI_PRIOR) and, on top of that, whatever it is worth
    MORE against this five and to this bot than it would be against five ordinary heroes to a bot that lacks nothing (aiWorth, AI_Q:
@@ -396,8 +396,8 @@ const AI_WITHER_BY = { Marksman: 1, Mage: 1, Fighter: 0.9, Tank: 0.8, Assassin: 
 const AI_WITHER = { glaive: { Marksman: 1, Fighter: 0.9, Assassin: 0.7 }, cinderbrand: { Mage: 1, Support: 0.7 }, bulwark: { Tank: 0.8, Fighter: 0.6, Support: 0.5 } };       // the items that wither, and how well each class keeps the other side withered with one
 const AI_EXP_A = { Tank: 75, Fighter: 35, Support: 10 }, AI_EXP_M = { Tank: 55, Fighter: 10, Support: 25 }, AI_EXP_H = { Tank: 1400, Fighter: 900, Support: 700, Mage: 300, Assassin: 300 };       // the armour, resist and health a class goes on to buy
 const AI_PLAIN = ['Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman'], AI_PLAIN_M = 0.3, AI_PLAIN_B = 0.38, AI_PLAIN_CC = 6;       // five ordinary heroes: their classes, how much of what they aim at a hero is magic and how much comes by basic attacks, how many of their skills hold
-function smartT(T, bit) { return G.kit >= 46 && G.dull !== T && !((G.aiOff | (G.aiOffT ? G.aiOffT[T] : 0)) & bit); }
-function smart46(h, bit) { return smartT(h.team, bit); }       // (64: it builds by aiBuild46; 128: it presses a fight harder, see aiKeen)
+function smartT(T, bit) { return G.kit >= 47 && G.dull !== T && !((G.aiOff | (G.aiOffT ? G.aiOffT[T] : 0)) & bit); }
+function smart47(h, bit) { return smartT(h.team, bit); }       // (64: it builds by aiBuild47; 128: it presses a fight harder, see aiKeen)
 /* how much of a healer or a shielder a hero is, read off its skills (a skill that mends its friends counts double one that mends only its caster) */
 function kitMend(d) {
   if (d._mend != null) return d._mend; let n = 0;
@@ -524,7 +524,7 @@ function aiFits(k, bag, X) {       // may k join this bag? (one of each, one tha
   return !(it.cat === 'Defense' && nd >= X.maxDef) && !(it.cat === 'Attack' && na >= X.maxAtk);
 }
 const aiSlotLv = (h, n) => Math.round(clamp(Math.max(h.level + 1, 4 + 2.5 * n), 1, 15));       // the level a bot will be at about when it comes to buy its n-th item after the boots
-function aiBuild46(h) {
+function aiBuild47(h) {
   const a = h.ai, foes = G.heroes.filter(e => e.team !== h.team); if (!foes.length) return (h.bld || h.def.build).slice();
   { const d = 0.8; a.oN = (a.oN || 0) * d; a.oDry = (a.oDry || 0) * d; a.oSore = (a.oSore || 0) * d; }       // (what it has felt of late counts; what it felt minutes ago fades)
   const X = aiCtx(h, foes); a.needs = { pM: X.pM, pB: X.pB, heal: X.heal, sus: X.sus, cc: X.cc, dry: X.dry, sore: X.sore, die: X.die, up: X.up, wOff: X.wOff, wDef: X.wDef };
@@ -622,7 +622,7 @@ function aiHunt(h, foes, hpF, mp, fp) {
   const a = h.ai, s = a.seen, e = s.e, T = h.team, P = a.P;
   if (e.dead || e.away === true || G.t - s.t > HUNT_T[a.org]) { a.seen = null; return null; }
   if (e.vis[T]) return null;       // (in sight: the rules of the fight have had their say about him)
-  if (hpF < a.retreatAt + 0.1 || !(s.kill || mp * P.aggro >= (fp + aiPower(e, smart46(h, 128))) * 0.95)) return null;
+  if (hpF < a.retreatAt + 0.1 || !(s.kill || mp * P.aggro >= (fp + aiPower(e, smart47(h, 128))) * 0.95)) return null;
   const B = MAP.bushes;
   if (s.b == null) { s.done = {}; s.nd = 0; s.b = huntBush(s.x, s.y, 170, s); }
   for (let n = 0; n < 3 && s.b >= 0; n++) {
@@ -754,7 +754,7 @@ function aiDecide(h) {
   if (aiRecast(h, null, foes, true)) return;
   const call = org && tm.call && tm.call.members.includes(h) ? tm.call : null;
 
-  const keen = smart46(h, 128), back = a.retreatAt - (keen ? aiNerve(h) : 0);       // (back: the share of its health at which it falls back)
+  const keen = smart47(h, 128), back = a.retreatAt - (keen ? aiNerve(h) : 0);       // (back: the share of its health at which it falls back)
   let fp = 0, mp = aiPower(h, keen);
   for (const e of foes) if (e._d < 950) fp += aiPower(e, keen);
   for (const p of G.heroes) if (p.team === T && p !== h && !p.dead && hyp(p.x - h.x, p.y - h.y) < 850) mp += aiPower(p, keen) * 0.85;
@@ -1172,7 +1172,7 @@ function gyreOk(h, t) {
 }
 function aiCloak(h) { const s = skDef(h, 0), lv = h.sk[0]; if (lv && s.ai.t === 'camo' && h.cds[0] <= 0 && !h.camo && h.mp >= skillCost(s, lv)) castSkill(h, 0, h.x, h.y); }
 function aiPoke(h, t, foes) {
-  const a = h.ai, keen = smart46(h, 128); if (rnd() > a.P.skill * (keen ? 0.8 : 0.6) || h.mp / h.maxMp < (keen ? 0.3 : 0.35)) return;       // (a keen bot harries whoever is in reach of its skills more often, and for longer into its mana: KIT_V 46)
+  const a = h.ai, keen = smart47(h, 128); if (rnd() > a.P.skill * (keen ? 0.8 : 0.6) || h.mp / h.maxMp < (keen ? 0.3 : 0.35)) return;       // (a keen bot harries whoever is in reach of its skills more often, and for longer into its mana: KIT_V 47)
   const d = hyp(t.x - h.x, t.y - h.y);
   for (const i of [0, 1]) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, t))) continue;

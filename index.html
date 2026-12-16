@@ -1213,7 +1213,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = '230be627';
+const SIM_ID = '5520a152';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -1457,6 +1457,17 @@ const FLURRY_N = 3, FLURRY_T = 4, FLURRY_WIND = 0.09, FLURRY_GAP = 0.13;
    The next cut must follow within CAD_WIN seconds and no sooner than CAD_GAP. The third is a leap instead of a step: CAD_JUMP seconds
    in the air, CAD_HOP high, and what the blow hits when she comes down on the ground is thrown CAD_LIFT high for CAD_AIR seconds. */
 const CAD_STEP = 150, CAD_REACH = 215, CAD_ARC = 1.05, CAD_WIN = 3, CAD_GAP = 0.3, CAD_AIR = 0.8, CAD_LIFT = 150, CAD_JUMP = 0.34, CAD_HOP = 150;
+/* Kaela's buffs. Lunging Strike raises a shield of LUNGE_SH (+ LUNGE_SHP of her max HP) for LUNGE_SHT seconds. Bloodrage stuns whoever
+   is in the eruption for RAGE_STUN seconds, and while she rages her basic attacks cleave: everyone else in a cone from her through
+   her target, RAGE_CLV_R beyond it and RAGE_CLV_A to either side, takes rageCleave of the blow. All three came with KIT_V 46: a match
+   recorded before it is played again without them (G.kit). */
+const LUNGE_SHT = 3, LUNGE_SHP = 0.06, RAGE_CLV_R = 250, RAGE_CLV_A = 0.75;
+const lungeShield = (h, lv) => L(lv, 120, 40) + LUNGE_SHP * h.maxHp, rageStun = lv => L(lv, 0.8, 0.2), rageCleave = lv => L(lv, 0.5, 0.15);
+function rageCleaveHit(h, tgt, amt, lv) {
+  const ang = fatan2(tgt.y - h.y, tgt.x - h.x), r = hyp(tgt.x - h.x, tgt.y - h.y) + RAGE_CLV_R, k = rageCleave(lv);
+  for (const e of enemiesInCone(h.team, h.x, h.y, r, ang, RAGE_CLV_A)) if (e !== tgt) dmg(h, e, amt * k, 'phys', { noVamp: true, n: 'Cleave', ic: 'rage' });
+  fx('cleave', h.x, h.y, { id: h.id, ang, r, a: RAGE_CLV_A });
+}
 function cadDmg(h, lv, n) { return n >= 3 ? L(lv, 135, 30) + 0.6 * h.ad : L(lv, 95, 22) + 0.45 * h.ad; }
 function cadence(h, lv, ang, n) {       // cut n of three
   const last = n >= 3, amt = cadDmg(h, lv, n), seen = {};
@@ -2340,9 +2351,9 @@ const HEROES = {
   },
   kaela: {
     name: 'Kaela', title: 'Crimson Duelist', cls: 'Fighter', spell: 'execute', melee: true, rate: [6, 7, 6, 7], wings: true,
-    look: { body: '#a23b3b', trim: '#f0d9a0', skin: '#edc6a2', hair: '#e9e2d5', hat: 'tail', weapon: 'sword', cape: '#5c1f27' },
+    look: { body: '#c41f30', trim: '#e8b04a', skin: '#efc9a6', hair: '#b3192b', hat: 'tail', weapon: 'sword', cape: '#7a1622', ivory: '#f2ece2', dark: '#26222b', pants: '#9e1b2b', boot: '#26222b', glow: '#ff7a2a', wglow: '#ff6a1f', blade: '#2c252d', eye: '#e0581f' },
     skills: [
-      { name: 'Triple Cadence', ic: 'cut1', c: '#ff8a5c', max: 6, cd: [9, 7], cost: [50, 75], range: CAD_STEP + CAD_REACH, cast: 'dir', chain: 3,
+      { name: 'Triple Cadence', ic: 'cut1', c: '#ff6a1f', max: 6, cd: [9, 7], cost: [50, 75], range: CAD_STEP + CAD_REACH, cast: 'dir', chain: 3,
         ind: { t: 'step', d: CAD_STEP, w: 150, r: CAD_REACH, a: CAD_ARC }, ai: { t: 'near', r: 320, wave: true, step: CAD_STEP },
         desc: lv => `Step in and cut, up to three times, each within ${CAD_WIN}s of the last. The first two cuts deal ${L(lv, 95, 22)} (+45% Attack) damage each; for the third she leaps and comes down on the ground for ${L(lv, 135, 30)} (+60% Attack), throwing enemies into the air for ${CAD_AIR}s. The cooldown starts when the combo ends.`,
         fn(h, lv, tx, ty, ang) { cadence(h, lv, ang, 1); },
@@ -2352,21 +2363,21 @@ const HEROES = {
         three: { tag: 'Falling blow', ic: 'cut3', ai: { t: 'chain', r: 320, step: CAD_STEP },
           desc: lv => `Leap and come down on the ground for ${L(lv, 135, 30)} (+60% Attack) damage, throwing enemies in front of her into the air for ${CAD_AIR}s.`,
           fn(h, lv, tx, ty, ang) { cadence(h, lv, ang, 3); } } },
-      { name: 'Lunging Strike', ic: 'dash', c: '#ffcf5c', max: 6, cd: [10, 8], cost: [55, 80], range: 400, cast: 'dir', noRoot: true,
+      { name: 'Lunging Strike', ic: 'dash', c: '#ffa424', max: 6, cd: [10, 8], cost: [55, 80], range: 400, cast: 'dir', noRoot: true,
         ind: { t: 'line', w: 110 }, ai: { t: 'gap', esc: true },
-        desc: lv => `Dash through enemies for ${L(lv, 180, 45)} (+70% Attack) damage, then gain ${L(lv, 30, 6)}% Attack Speed for 4s.`,
+        desc: lv => `Dash through enemies for ${L(lv, 180, 45)} (+70% Attack) damage, then gain ${L(lv, 30, 6)}% Attack Speed for 4s and a shield of ${L(lv, 120, 40)} (+${LUNGE_SHP * 100}% max HP) for ${LUNGE_SHT}s.`,
         fn(h, lv, tx, ty, ang) {
           skfx(h, 'kaela1', h.x, h.y, { ang });
           startDash(h, ang, 400, 1250, { w: 75, hit(e) { dmg(h, e, L(lv, 180, 45) + 0.7 * h.ad, 'phys', { skill: true }); skfx(h, 'kaela1h', e.x, e.y, { ang }); } });
-          addBuff(h, { k: 'lunge', t: 4, as: L(lv, 30, 6) });
+          addBuff(h, { k: 'lunge', t: 4, as: L(lv, 30, 6) }); if (G.kit >= 46) shield(h, lungeShield(h, lv), LUNGE_SHT);
         } },
-      { name: 'Bloodrage', ic: 'rage', c: '#ff5d5d', max: 3, cd: [50, 40], cost: [100, 140], cast: 'self', ult: true,
+      { name: 'Bloodrage', ic: 'rage', c: '#ff3a1a', max: 3, cd: [50, 40], cost: [100, 140], cast: 'self', ult: true,
         ind: { t: 'self', r: 280 }, ai: { t: 'buff', ult: true },
-        desc: lv => `Erupt for ${L(lv, 150, 100)} (+60% Attack) damage, then rage for 7s: +${L(lv, 40, 20)} Attack, +${L(lv, 25, 10)}% Lifesteal, +20% Move Speed. Wings of light stay on her back for as long as the rage lasts.`,
+        desc: lv => `Erupt for ${L(lv, 150, 100)} (+60% Attack) damage, stunning enemies caught in it for ${rageStun(lv).toFixed(1)}s, then rage for 7s: +${L(lv, 40, 20)} Attack, +${L(lv, 25, 10)}% Lifesteal, +20% Move Speed, and her basic attacks cleave, dealing ${Math.round(rageCleave(lv) * 100)}% of the blow to every other enemy in a cone behind her target. Wings of light stay on her back for as long as the rage lasts.`,
         fn(h, lv) {
           skfx(h, 'kaela2', h.x, h.y, { r: 280 });
-          for (const e of enemiesIn(h.team, h.x, h.y, 280)) dmg(h, e, L(lv, 150, 100) + 0.6 * h.ad, 'phys', { skill: true });
-          addBuff(h, { k: 'rage', t: 7, dur: 7, ad: L(lv, 40, 20), ls: L(lv, 25, 10), msMul: 1.2, aura: '#ff5d5d', ci: 2 });
+          for (const e of enemiesIn(h.team, h.x, h.y, 280)) { dmg(h, e, L(lv, 150, 100) + 0.6 * h.ad, 'phys', { skill: true }); if (!e.dead && G.kit >= 46) stun(e, rageStun(lv)); }
+          addBuff(h, { k: 'rage', t: 7, dur: 7, ad: L(lv, 40, 20), ls: L(lv, 25, 10), msMul: 1.2, aura: '#ff4a1f', ci: 2, lv });
         } },
     ],
   },
@@ -3293,9 +3304,9 @@ const PASSIVES = {
   thorn: { name: 'Ironhide', ic: 'armor', c: '#b9c2c8',
     desc: 'Each time an enemy hero damages him he gains 4 Armor and Magic Resist for 4s, stacking up to 6 times.',
     hurt(h) { if (G.t - (h.pv.t || -9) < 0.45) return; h.pv.t = G.t; const b = hasBuff(h, 'ironhide'), n = Math.min(6, (b ? b.n : 0) + 1); addBuff(h, { k: 'ironhide', t: 4, n, armor: 4 * n, mr: 4 * n }); } },
-  kaela: { name: 'Blade Dance', ic: 'slash', c: '#ff8a5c',
+  kaela: { name: 'Blade Dance', ic: 'slash', c: '#ff6a1f',
     desc: 'Every third basic attack strikes for 60% more damage and heals her for 5% of her missing HP.',
-    basic(h, t, ctx) { h.pv.n = (h.pv.n || 0) + 1; if (h.pv.n % 3 === 0) { ctx.amt *= 1.6; ctx.heal += 0.05 * (h.maxHp - h.hp); ctx.big = true; } } },
+    basic(h, t, ctx) { h.pv.n = (h.pv.n || 0) + 1; if (h.pv.n % 3 === 0) { ctx.amt *= 1.6; ctx.heal += 0.05 * (h.maxHp - h.hp); ctx.big = true; } const rg = G.kit >= 46 && hasBuff(h, 'rage'); if (rg) ctx.after = (tgt, amt) => rageCleaveHit(h, tgt, amt, rg.lv || 1); } },
   rook: { name: "Mountain's Weight", ic: 'quake', c: '#ffb35c',
     desc: 'His basic attacks deal bonus physical damage equal to 2.5% of his max HP.',
     basic(h, t, ctx) { ctx.amt += 0.025 * h.maxHp; } },
@@ -3446,9 +3457,9 @@ const SKINS = {
   ],
   kaela: [
     { name: 'Crimson Duelist' },
-    { name: 'Moonblade', look: { body: '#2b3a6b', trim: '#cfe0ff', hair: '#dfe9ff', cape: '#18203f', blade: '#bfe0ff', acc: '#7ab8ff', wglow: '#7ab8ff', glow: '#9fc8ff', pants: '#1c2238', boot: '#232a45' },
+    { name: 'Moonblade', look: { body: '#2b3a6b', trim: '#cfe0ff', hair: '#dfe9ff', cape: '#18203f', blade: '#bfe0ff', acc: '#7ab8ff', wglow: '#7ab8ff', glow: '#9fc8ff', pants: '#1c2238', boot: '#232a45', eye: '#4f9dff' },
       sk: ['#7ab8ff', '#cfe0ff', '#5f8fff'], parts: ['scarf', 'gem'], aura: '#9fc8ff', wing: 'mote' },
-    { name: 'Blossom Ronin', look: { body: '#f4eee8', trim: '#ff8fb0', hair: '#3a2a3a', cape: '#d9567f', blade: '#ffe9f1', acc: '#ff8fb0', wglow: '#ff9ac0', glow: '#ffb3cc', pants: '#5a3a4a', boot: '#3a2a32' },
+    { name: 'Blossom Ronin', look: { body: '#f4eee8', trim: '#ff8fb0', hair: '#3a2a3a', cape: '#d9567f', blade: '#ffe9f1', acc: '#ff8fb0', wglow: '#ff9ac0', glow: '#ffb3cc', pants: '#5a3a4a', boot: '#3a2a32', eye: '#d9567f' },
       sk: ['#ff9ac0', '#ffc8dc', '#ff5d8f'], parts: ['banner', 'scarf'], aura: '#ffb3cc', wing: 'petal' },
   ],
   rook: [
@@ -6144,11 +6155,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 46, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 46: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild46, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 47, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; and the one before this, kit 45, whose matches the bots of kit 46 leave as they were)
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; and the two before this, kits 45 and 46, whose matches the bots of kit 47 leave as they were)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -6301,7 +6312,7 @@ function aiInit(h, pos, diff) {
 }
 function aiDead(h) { aiShop(h); aiLevel(h); }
 function aiShop(h) {       // parts first, then the item they make
-  const a = h.ai; if (a && a.org > 0 && !G.practice && G.t >= a.buildT) { a.buildT = G.t + 20; if (smart46(h, 64)) { a.build = aiBuild46(h); aiSwap(h); } else a.build = aiBuild(h); }
+  const a = h.ai; if (a && a.org > 0 && !G.practice && G.t >= a.buildT) { a.buildT = G.t + 20; if (smart47(h, 64)) { a.build = aiBuild47(h); aiSwap(h); } else a.build = aiBuild(h); }
   for (let n = 0; n < 4; n++) { const k = nextStep(h); if (!k || !buyItem(h, k)) break; }
 }
 function aiLevel(h) {
@@ -6312,14 +6323,14 @@ function aiLevel(h) {
     if (!levelSkill(h, p) && !levelSkill(h, 1 - p)) break;
   }
 }
-/* How much of a fight a hero is. keen (KIT_V 46, a bot that reckons more closely: smart46 bit 128): what it carries counts by what it cost, not
+/* How much of a fight a hero is. keen (KIT_V 47, a bot that reckons more closely: smart47 bit 128): what it carries counts by what it cost, not
    by how many things are in the bag (a bag of six parts is not six items), and a shield on it counts as health. */
 function aiPower(u, keen) {
   if (!keen) return (0.35 + u.hp / u.maxHp) * (1 + u.level * 0.18 + u.items.length * 0.28);
   let w = 0; for (const k of u.items) w += ITEMS[k].cost;
   return (0.35 + Math.min(1.25, (u.hp + shieldOf(u)) / u.maxHp)) * (1 + u.level * 0.18 + w / 2000 * 0.28);
 }
-/* How hard a keen bot presses (KIT_V 46). It does not take worse fights than it did: it presses the ones its bag says are better than
+/* How hard a keen bot presses (KIT_V 47). It does not take worse fights than it did: it presses the ones its bag says are better than
    they look. aiKeen: what its readiness to fight is multiplied by against this one of theirs: a shade more than before whoever it is,
    more with its Second Wind in hand, against somebody withered (what mends him mends less), and when it is two levels up on him.
    aiNerve: how much further down its health may go before it falls back, with something in the bag that brings it back from the
@@ -6653,7 +6664,7 @@ function aiBuild(h) {
 }
 
 /* ============================================================
-   What a bot buys, as of KIT_V 46 (aiBuild46; before it, and for a side told to play as before: aiBuild above).
+   What a bot buys, as of KIT_V 47 (aiBuild47; before it, and for a side told to play as before: aiBuild above).
    A bot starts from its class's build, as it always did, and every twenty seconds takes stock (aiScout) and puts the build together
    again piece by piece: each item is worth its place in the class's build (AI_PRIOR) and, on top of that, whatever it is worth
    MORE against this five and to this bot than it would be against five ordinary heroes to a bot that lacks nothing (aiWorth, AI_Q:
@@ -6688,8 +6699,8 @@ const AI_WITHER_BY = { Marksman: 1, Mage: 1, Fighter: 0.9, Tank: 0.8, Assassin: 
 const AI_WITHER = { glaive: { Marksman: 1, Fighter: 0.9, Assassin: 0.7 }, cinderbrand: { Mage: 1, Support: 0.7 }, bulwark: { Tank: 0.8, Fighter: 0.6, Support: 0.5 } };       // the items that wither, and how well each class keeps the other side withered with one
 const AI_EXP_A = { Tank: 75, Fighter: 35, Support: 10 }, AI_EXP_M = { Tank: 55, Fighter: 10, Support: 25 }, AI_EXP_H = { Tank: 1400, Fighter: 900, Support: 700, Mage: 300, Assassin: 300 };       // the armour, resist and health a class goes on to buy
 const AI_PLAIN = ['Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman'], AI_PLAIN_M = 0.3, AI_PLAIN_B = 0.38, AI_PLAIN_CC = 6;       // five ordinary heroes: their classes, how much of what they aim at a hero is magic and how much comes by basic attacks, how many of their skills hold
-function smartT(T, bit) { return G.kit >= 46 && G.dull !== T && !((G.aiOff | (G.aiOffT ? G.aiOffT[T] : 0)) & bit); }
-function smart46(h, bit) { return smartT(h.team, bit); }       // (64: it builds by aiBuild46; 128: it presses a fight harder, see aiKeen)
+function smartT(T, bit) { return G.kit >= 47 && G.dull !== T && !((G.aiOff | (G.aiOffT ? G.aiOffT[T] : 0)) & bit); }
+function smart47(h, bit) { return smartT(h.team, bit); }       // (64: it builds by aiBuild47; 128: it presses a fight harder, see aiKeen)
 /* how much of a healer or a shielder a hero is, read off its skills (a skill that mends its friends counts double one that mends only its caster) */
 function kitMend(d) {
   if (d._mend != null) return d._mend; let n = 0;
@@ -6816,7 +6827,7 @@ function aiFits(k, bag, X) {       // may k join this bag? (one of each, one tha
   return !(it.cat === 'Defense' && nd >= X.maxDef) && !(it.cat === 'Attack' && na >= X.maxAtk);
 }
 const aiSlotLv = (h, n) => Math.round(clamp(Math.max(h.level + 1, 4 + 2.5 * n), 1, 15));       // the level a bot will be at about when it comes to buy its n-th item after the boots
-function aiBuild46(h) {
+function aiBuild47(h) {
   const a = h.ai, foes = G.heroes.filter(e => e.team !== h.team); if (!foes.length) return (h.bld || h.def.build).slice();
   { const d = 0.8; a.oN = (a.oN || 0) * d; a.oDry = (a.oDry || 0) * d; a.oSore = (a.oSore || 0) * d; }       // (what it has felt of late counts; what it felt minutes ago fades)
   const X = aiCtx(h, foes); a.needs = { pM: X.pM, pB: X.pB, heal: X.heal, sus: X.sus, cc: X.cc, dry: X.dry, sore: X.sore, die: X.die, up: X.up, wOff: X.wOff, wDef: X.wDef };
@@ -6914,7 +6925,7 @@ function aiHunt(h, foes, hpF, mp, fp) {
   const a = h.ai, s = a.seen, e = s.e, T = h.team, P = a.P;
   if (e.dead || e.away === true || G.t - s.t > HUNT_T[a.org]) { a.seen = null; return null; }
   if (e.vis[T]) return null;       // (in sight: the rules of the fight have had their say about him)
-  if (hpF < a.retreatAt + 0.1 || !(s.kill || mp * P.aggro >= (fp + aiPower(e, smart46(h, 128))) * 0.95)) return null;
+  if (hpF < a.retreatAt + 0.1 || !(s.kill || mp * P.aggro >= (fp + aiPower(e, smart47(h, 128))) * 0.95)) return null;
   const B = MAP.bushes;
   if (s.b == null) { s.done = {}; s.nd = 0; s.b = huntBush(s.x, s.y, 170, s); }
   for (let n = 0; n < 3 && s.b >= 0; n++) {
@@ -7046,7 +7057,7 @@ function aiDecide(h) {
   if (aiRecast(h, null, foes, true)) return;
   const call = org && tm.call && tm.call.members.includes(h) ? tm.call : null;
 
-  const keen = smart46(h, 128), back = a.retreatAt - (keen ? aiNerve(h) : 0);       // (back: the share of its health at which it falls back)
+  const keen = smart47(h, 128), back = a.retreatAt - (keen ? aiNerve(h) : 0);       // (back: the share of its health at which it falls back)
   let fp = 0, mp = aiPower(h, keen);
   for (const e of foes) if (e._d < 950) fp += aiPower(e, keen);
   for (const p of G.heroes) if (p.team === T && p !== h && !p.dead && hyp(p.x - h.x, p.y - h.y) < 850) mp += aiPower(p, keen) * 0.85;
@@ -7464,7 +7475,7 @@ function gyreOk(h, t) {
 }
 function aiCloak(h) { const s = skDef(h, 0), lv = h.sk[0]; if (lv && s.ai.t === 'camo' && h.cds[0] <= 0 && !h.camo && h.mp >= skillCost(s, lv)) castSkill(h, 0, h.x, h.y); }
 function aiPoke(h, t, foes) {
-  const a = h.ai, keen = smart46(h, 128); if (rnd() > a.P.skill * (keen ? 0.8 : 0.6) || h.mp / h.maxMp < (keen ? 0.3 : 0.35)) return;       // (a keen bot harries whoever is in reach of its skills more often, and for longer into its mana: KIT_V 46)
+  const a = h.ai, keen = smart47(h, 128); if (rnd() > a.P.skill * (keen ? 0.8 : 0.6) || h.mp / h.maxMp < (keen ? 0.3 : 0.35)) return;       // (a keen bot harries whoever is in reach of its skills more often, and for longer into its mana: KIT_V 47)
   const d = hyp(t.x - h.x, t.y - h.y);
   for (const i of [0, 1]) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, t))) continue;
@@ -9028,21 +9039,70 @@ const HERO_BUILD = {
     R.P('foreL').sph(0.11, '#3d4347', { y: -0.27 });
     return { style: 'slash' };
   },
-  kaela(R, L) {
-    baseBody(R, { body: L.body, trim: L.trim, skin: L.skin, sleeve: L.body, fore: L.skin, glove: '#3a2a2a', pants: '#2c2433', boot: '#3b2c2c' });
-    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
-    Hp.cyl(0.19, 0.275, 0.25, L.body, { y: -0.1, sz: 0.82, c2: shade(L.body, 0.12) }, 10).cyl(0.278, 0.282, 0.04, L.trim, { y: -0.22, sz: 0.82 }, 10);
-    { const U = bustOn(R, L.body, { r: 0.128, sy: 0.9 }); U.P.box(0.05, 0.16, 0.022, L.trim, { y: -0.03, z: U.cleft + 0.012 }); neckV(R, L.skin); }       // (her tunic open at the neck)
-    T.box(0.11, 0.2, 0.03, L.trim, { y: 0.16, z: 0.153 }).tor(0.105, 0.024, L.trim, { y: 0.5, rx: HP2 }, 5, 10).sph(0.135, L.trim, { x: -0.31, y: 0.51, sy: 0.7 });
-    for (const s of ['L', 'R']) R.P('fore' + s).cyl(0.076, 0.07, 0.13, L.trim, { y: -0.17 }, 8);
-    hairCap(H, L.hair, Math.PI * 0.57, -0.32);
-    H.sph(0.12, L.hair, { x: 0.04, y: 0.475, z: 0.185, sx: 1.9, sy: 0.5, sz: 0.55, rz: 0.12 });
-    for (const k of [-1, 1]) H.sph(0.07, L.hair, { x: k * 0.235, y: 0.22, z: 0.08, sy: 2.1, sz: 0.85 });
-    H.sph(0.075, L.acc || '#d2553f', { y: 0.58, z: -0.18 });
-    R.nb('pony', 0, 0.56, -0.2, R.B.head);
-    R.P('pony').sph(0.115, L.hair, { y: -0.04, z: -0.05 }).sph(0.105, L.hair, { y: -0.2, z: -0.1 }).sph(0.09, L.hair, { y: -0.36, z: -0.12 }).sph(0.065, L.hair, { y: -0.5, z: -0.11 });
-    capeGeo(R, 0.34, 0.62, L.cape, 0.08);
-    R.P('wpnR').cyl(0.026, 0.026, 0.17, '#3a2a2a', {}, 6).sph(0.04, L.trim, { y: -0.1 }, 6, 5).box(0.3, 0.05, 0.075, L.trim, { y: 0.1 }).box(0.08, 0.76, 0.024, L.blade || '#e9eef2', { y: 0.5, c2: '#ffffff', sh: 0.9 }).cone(0.057, 0.15, '#f7f9fb', { y: 0.955, sz: 0.3, ry: Math.PI / 4 }, 4).box(0.022, 0.6, 0.03, '#aab6c2', { y: 0.45 });
+  kaela(R, L) {       // the Crimson Duelist: a fire-swordswoman with a long crimson tail of hair caught up high in a flame of gold, a sleeveless crimson top under a high ivory collar, a pleated skirt of charcoal with a sash at one hip, a heavy gauntlet on her left arm with an ember burning in its back, and a greatsword too big for her, dark, with fire in its core
+    const b = R.b, gold = L.trim, gold2 = shade(gold, 0.35), red = L.body, red2 = shade(red, 0.16), ivory = L.ivory || '#f2ece2', dark = L.dark || '#26222b', dark2 = shade(dark, 0.18),
+      skin = L.skin, hair = L.hair, hairS = shade(hair, -0.3), hairH = shade(hair, 0.14), stock = L.pants || '#9e1b2b', boot = L.boot || '#26222b', ember = L.glow || '#ff7a2a', sash = L.cape || '#7a1622';
+    baseBody(R, { body: red, body2: red2, trim: dark, skin, sleeve: skin, fore: dark, glove: dark, pants: stock, boot: stock, noEyes: true });
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips'), Gs = {}, gp = (bn, c) => (Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB()));
+    { const U = bustOn(R, red, { r: 0.122, sy: 0.9, c2: red2 }); U.P.box(0.07, 0.2, 0.02, ivory, { y: -0.02, z: U.cleft + 0.01, c2: shade(ivory, -0.05) }); }       // her top: crimson, a strip of ivory down the front,
+    for (const y of [0.25, 0.33, 0.41]) T.sph(0.014, gold, { y, z: 0.17 * b + 0.012 }, 6, 4);       // buttoned in gold,
+    T.cyl(0.1, 0.118, 0.12, ivory, { y: 0.55, c2: shade(ivory, -0.08) }, 12).tor(0.118, 0.012, gold, { y: 0.495, rx: HP2 }, 4, 14).tor(0.1, 0.01, gold, { y: 0.61, rx: HP2 }, 4, 14).oct(0.026, gold, { y: 0.55, z: 0.118, sy: 1.3, sz: 0.5, c2: gold2 });       // a high ivory collar, gold-edged, a clasp at her throat
+    gp('spine', ember).oct(0.013, ember, { y: 0.55, z: 0.134, sy: 1.3, sz: 0.5 });
+    T.cyl(0.178 * b, 0.178 * b, 0.07, dark, { y: 0.045, sz: 0.8, c2: dark2 }, 12).box(0.07, 0.06, 0.02, gold, { y: 0.045, z: 0.178 * b * 0.8 + 0.006, c2: gold2 });       // a dark belt, a gold buckle
+    T.box(0.05, 0.62, 0.022, dark, { x: -0.03, y: 0.28, z: 0.152 * b + 0.035, rz: -0.62, c2: dark2 }).box(0.05, 0.62, 0.022, dark, { x: -0.03, y: 0.28, z: -0.152 * b - 0.02, rz: 0.62, c2: dark2 }).box(0.045, 0.045, 0.026, gold, { x: 0.06, y: 0.39, z: 0.17 * b + 0.04, rz: -0.62 });       // the strap of her sword across her, from her right shoulder to her left hip
+    // her skirt: short, pleated, charcoal, crimson in its folds and gold at its hem; a crimson sash hung from her right hip
+    Hp.cyl(0.19 * b, 0.32 * b, 0.27, dark, { y: -0.1, sz: 0.84, c2: dark2, sh: 0.7 }, 16).cyl(0.322 * b, 0.326 * b, 0.03, gold, { y: -0.225, sz: 0.84 }, 16);
+    for (let i = 0; i < 10; i++) { const a = (i + 0.5) / 10 * TAU; spikeOn(Hp, 0.022, i % 2 ? red : dark2, [Math.sin(a) * 0.2 * b, 0.02, Math.cos(a) * 0.2 * b * 0.84], [Math.sin(a) * 0.318 * b, -0.215, Math.cos(a) * 0.318 * b * 0.84], { sx: 1.6, sz: 0.5, ry: 0 }, 4); }       // its pleats
+    Hp.box(0.13, 0.24, 0.02, red, { y: -0.1, z: 0.25 * b * 0.84 + 0.012, rx: -0.43, c2: shade(red, -0.15) }).box(0.135, 0.025, 0.024, gold, { y: -0.215, z: 0.31 * b * 0.84 + 0.015, rx: -0.43 });       // a crimson panel before
+    Hp.cyl(0.33 * b, 0.336 * b, 0.035, ivory, { y: -0.248, sz: 0.84 }, 16);
+    R.nb('tails', -0.2 * b, 0.0, 0.08, R.B.hips);
+    strip(R, 'tails', 0.11, 0.62, 0.016, sash, { c2: shade(sash, 0.22), sh: 0.7, rz: 0.1 }); { const q = onStrip(R, 'tails', 0.6); q[0].box(0.12, 0.035, 0.02, gold, { x: 0.02, y: q[1] }); R.P('tails').box(0.07, 0.07, 0.03, gold, { y: -0.01, z: 0.01, c2: gold2 }); }
+    for (const [s, k] of [['L', 1], ['R', -1]]) {
+      const A = R.P('arm' + s), Fo = R.P('fore' + s), Lg = R.P('leg' + s), Sh = R.P('shin' + s);
+      A.tor(0.077 * b, 0.012, gold, { y: -0.21, rx: HP2 }, 4, 12);       // bare arms, a band of gold above the elbow
+      Lg.tor(0.11 * b, 0.014, dark, { y: -0.05, rx: HP2 }, 4, 12);
+      Sh.cyl(0.1 * b, 0.093 * b, 0.16, boot, { y: -0.27, c2: shade(boot, 0.12) }, 10).box(0.2 * b, 0.12, 0.33, boot, { y: -0.365, z: 0.055, c2: shade(boot, 0.14), sh: 0.9 })       // short boots over crimson stockings,
+        .tor(0.098 * b, 0.013, gold, { y: -0.21, rx: HP2 }, 4, 12).tor(0.1 * b, 0.012, gold, { y: -0.3, rx: HP2 }, 4, 12).box(0.16 * b, 0.03, 0.05, gold, { y: -0.33, z: 0.17 }).box(0.2 * b, 0.04, 0.12, shade(boot, -0.3), { y: -0.425, z: -0.06 });       // gold-strapped, a heel
+      Sh.cyl(0.103 * b, 0.097 * b, 0.22, stock, { y: -0.1, c2: shade(stock, 0.12) }, 10);       // crimson stockings above them
+    }
+    // her right forearm: a dark guard to the elbow, a gold cuff; her left: a heavy gauntlet of dark plate and gold, an ember burning in its back
+    R.P('foreR').tor(0.066 * b, 0.012, gold, { y: -0.22, rx: HP2 }, 4, 12).tor(0.07 * b, 0.01, gold, { y: -0.02, rx: HP2 }, 4, 12);
+    R.P('foreL').cyl(0.092 * b, 0.084 * b, 0.2, dark, { y: -0.15, c2: dark2, sh: 0.85 }, 10).cyl(0.098 * b, 0.098 * b, 0.05, gold, { y: -0.21, c2: gold2 }, 10).cyl(0.094 * b, 0.094 * b, 0.025, gold, { y: -0.06, c2: gold2 }, 10)
+      .box(0.05, 0.05, 0.04, gold, { x: 0.085 * b, y: -0.21, c2: gold2 }).box(0.11, 0.09, 0.05, dark, { y: -0.31, z: 0.05, rx: 0.2, c2: dark2 });
+    gp('foreL', ember).oct(0.03, ember, { y: -0.31, z: 0.08, rx: 0.2, sy: 1.4, sz: 0.4 }); gp('foreL', ember).box(0.008, 0.06, 0.008, ember, { x: 0.02, y: -0.3, z: 0.078, rz: 0.6 }).box(0.008, 0.06, 0.008, ember, { x: -0.02, y: -0.3, z: 0.078, rz: -0.6 });
+    R.P('armL').sph(0.115 * b, dark, { x: 0.02, y: 0.03, sx: 1.2, sy: 0.6, sz: 1.08, c2: dark2, sh: 0.85 }, 10, 6).tor(0.105 * b, 0.012, gold, { x: 0.02, y: 0.0, rx: HP2, sz: 0.9 }, 4, 14);       // a small dark guard on her left shoulder
+    // her face: amber eyes, crimson brows, a small sure smile
+    for (const k of [-1, 1]) {
+      H.sph(0.043, '#2a1216', { x: k * 0.098, y: 0.312, z: 0.236, sx: 1.12, sy: 1.12, sz: 0.45 }, 8, 6).sph(0.024, L.eye || '#e0581f', { x: k * 0.096, y: 0.3, z: 0.252, sy: 1.15, sz: 0.4 }, 8, 5).sph(0.011, '#fff4e0', { x: k * 0.108, y: 0.328, z: 0.258, sz: 0.4 }, 6, 4)
+        .box(0.075, 0.013, 0.016, hairS, { x: k * 0.103, y: 0.378, z: 0.246, rz: k * 0.18 });
+      H.sph(0.016, gold, { x: k * 0.268, y: 0.2, z: 0.04 }, 6, 4);       // gold studs in her ears
+    }
+    H.tor(0.026, 0.006, '#8a2c2a', { x: 0.01, y: 0.205, z: 0.257, rz: Math.PI + 0.2, rx: -0.25 }, 3, 8, Math.PI * 0.8).sph(0.011, shade(skin, -0.08), { y: 0.245, z: 0.27, sy: 1.2, sz: 0.6 }, 6, 4);
+    // her hair: crimson, swept to the side across her brow, locks down beside her face, and caught up high behind in a long tail
+    hairCap(H, hair, Math.PI * 0.56, -0.36); H.sph(0.262, hair, { y: 0.32, z: -0.08, sy: 1.06, sz: 0.9, c2: hairH }, 12, 8);
+    H.sph(0.13, hair, { x: 0.02, y: 0.475, z: 0.165, sx: 1.9, sy: 0.55, sz: 0.62, rz: 0.12, c2: hairH }, 10, 6);       // her fringe, swept to one side,
+    for (const [x0, x1, y1, r] of [[-0.2, -0.235, 0.27, 0.05], [-0.13, -0.17, 0.355, 0.055], [-0.05, -0.1, 0.375, 0.055], [0.03, -0.03, 0.385, 0.05], [0.11, 0.06, 0.38, 0.05], [0.18, 0.15, 0.36, 0.045], [0.22, 0.235, 0.26, 0.045]])       // in pointed locks over her brow
+      spikeOn(H, r, hair, [x0, 0.47, 0.2 - Math.abs(x0) * 0.25], [x1, y1, 0.262 - Math.abs(x1) * 0.28], { sz: 0.5, c2: hairS }, 5);
+    for (const k of [-1, 1]) { spikeOn(H, 0.06, hair, [k * 0.23, 0.36, 0.1], [k * 0.27, -0.06, 0.13], { sz: 0.5, c2: hairS }, 5); spikeOn(H, 0.045, hair, [k * 0.2, 0.3, 0.17], [k * 0.22, 0.04, 0.2], { sz: 0.45, c2: hairS }, 5); }       // locks beside her face
+    H.tor(0.07, 0.022, gold, { y: 0.56, z: -0.2, rx: 0.5, c2: gold2 }, 5, 12).sph(0.085, hair, { y: 0.56, z: -0.2, sy: 0.9 }, 8, 6);       // the tie: a ring of gold,
+    for (const [x, rz, s] of [[0.05, -0.5, 1], [-0.05, 0.5, 1], [0, 0, 1.25]]) H.cone(0.035 * s, 0.17 * s, gold, { x, y: 0.62 + 0.03 * s, z: -0.22, rz, sz: 0.4, c2: gold2 }, 4);       // a flame of gold standing up from it
+    gp('head', ember).oct(0.022, ember, { y: 0.565, z: -0.135, sy: 1.3, sz: 0.5, rx: 0.5 });
+    R.nb('pony', 0, 0.56, -0.25, R.B.head);       // the tail: three lengths, swinging behind her
+    { const seg = chainOf(R, 'pony', 1.02), r0 = 0.115;
+      for (let i = 0; i < 3; i++) { const P = R.P(i ? 'pony' + i : 'pony'), u0 = i / 3, u1 = (i + 1) / 3, ra = r0 * (1 - u0 * 0.55), rb = r0 * (1 - u1 * 0.55);
+        P.cyl(ra, rb, seg + 0.06, hair, { y: -seg / 2, sz: 0.85, c2: i ? hairS : hairH, sh: 0.82 }, 10);
+        for (const k of [-1, 1]) P.cyl(ra * 0.6, rb * 0.5, seg + 0.02, i % 2 ? hairH : hairS, { x: k * ra * 0.6, y: -seg / 2, z: -0.03, sz: 0.8, rz: k * 0.06 }, 6); }
+      R.P('pony').sph(0.13, hair, { y: -0.02, sy: 0.8, sz: 0.85, c2: hairH }, 10, 6);
+      const q = R.P('pony2'); for (const [x, rz, ln] of [[-0.04, 0.28, 0.24], [0.04, -0.3, 0.22], [0, 0.02, 0.32]]) q.cone(0.04, ln, hairS, { x: x + Math.sin(rz) * ln * 0.4, y: -seg - ln / 2 + 0.03, rz: Math.PI + rz, sz: 0.55, c2: hair }, 5); }
+    // the greatsword: a long grip bound in crimson, a gold guard of three flames, a broad dark blade with a hook near its foot, pale edges, and fire in the channel down its middle (wglow)
+    const W = R.P('wpnR'), bl = L.blade || '#2c252d', edge = L.edge || '#e7ddd6';
+    W.cyl(0.03, 0.03, 0.3, sash, { y: 0.03, c2: shade(sash, 0.25) }, 6).tor(0.032, 0.008, gold, { y: -0.05, rx: HP2 }, 4, 8).tor(0.032, 0.008, gold, { y: 0.08, rx: HP2 }, 4, 8).oct(0.05, gold, { y: -0.15, sy: 1.3, c2: gold2 });
+    W.box(0.34, 0.06, 0.08, gold, { y: 0.2, c2: gold2 }).cone(0.035, 0.14, gold, { x: 0.18, y: 0.25, rz: -0.55, sz: 0.5 }, 4).cone(0.035, 0.14, gold, { x: -0.18, y: 0.25, rz: 0.55, sz: 0.5 }, 4).oct(0.04, gold, { y: 0.24, z: 0, sy: 1.4, sz: 0.6 });
+    gp('wpnR', ember).oct(0.026, ember, { y: 0.22, z: 0.045, sy: 1.3, sz: 0.4 });
+    W.box(0.17, 1.1, 0.034, bl, { y: 0.8, c2: shade(bl, 0.22), sh: 0.85 }).box(0.016, 1.08, 0.028, edge, { x: 0.09, y: 0.8, c2: shade(edge, 0.3), sh: 0.9 }).box(0.016, 1.0, 0.028, edge, { x: -0.09, y: 0.76, c2: shade(edge, 0.3), sh: 0.9 })
+      .cone(0.12, 0.28, bl, { x: 0.02, y: 1.48, sz: 0.14, ry: 0, rz: -0.18, c2: edge }, 4)       // the tip, cut aslant
+      .cone(0.05, 0.16, bl, { x: -0.11, y: 0.36, rz: 2.3, sz: 0.3, c2: edge }, 4).box(0.05, 0.05, 0.04, gold, { y: 0.29 });       // the hook at its foot
+    glowParts(R, Gs);
     return { style: 'slash' };
   },
   rook(R, L) {
@@ -10274,7 +10334,7 @@ const SKIN_PARTS = {
 function wglow(R, key, c) {      // a glowing edge on the hero's weapon
   const slab = (bn, y, len, w) => glowPart(R, bn, new THREE.BoxGeometry(w || 0.03, len, 0.036), c, 0, y, 0, 0);
   const aura = (bn, y, k, z) => { const h = halo(c, k, 0.7); h.position.set(0, y, z || 0); R.B[bn].add(h); };
-  if (key === 'kaela') { slab('wpnR', 0.5, 0.72); aura('wpnR', 0.6, 0.9); }
+  if (key === 'kaela') { slab('wpnR', 0.78, 1.04, 0.036); aura('wpnR', 0.55, 0.9); aura('wpnR', 1.1, 0.9); }
   else if (key === 'vex' && R.look.crescent) for (const k of ['L', 'R']) { const m = glowPart(R, 'wpn' + k, new THREE.TorusGeometry(0.25, 0.022, 4, 14, Math.PI * 0.95), c, 0.2, 0.32, 0, 0); m.rotation.z = 1.25; m.scale.z = 0.5; aura('wpn' + k, 0.4, 0.55); }
   else if (key === 'vex') for (const k of ['L', 'R']) { slab('wpn' + k, 0.28, 0.34, 0.026); aura('wpn' + k, 0.32, 0.6); }
   else if (key === 'tavi') for (const k of ['L', 'R']) { glowPart(R, 'wpn' + k, new THREE.TorusGeometry(0.24, 0.014, 4, 22), c, 0, 0.06, 0, 0); aura('wpn' + k, 0.06, 0.75); }
@@ -12174,34 +12234,47 @@ const SKFX = {
     for (let i = 0; i < P.length; i += 2) { const px = P[i] * S3, pz = P[i + 1] * S3, d = Math.hypot(px - x, pz - z) || 1; chainFx(x, z, px, pz, x + (px - x) / d * 1.3, z + (pz - z) / d * 1.3, 0.34, lite(c, 0.6), 0.95); }
     later(0.3, () => quakeFx(x, z, 1.7, c, 0.8)); FX.shake = Math.max(FX.shake, 0.12); },
   /* Kaela */
-  /* Triple Cadence. kaela0: the step in, or for the third the leap (st: which); kaela0c: the cut itself where she stops, or the blow on
-     the ground where she lands; kaela0h: on each enemy it lands on */
-  kaela0(e, x, z, c) { const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), d = (e.d || 0) * S3, last = e.st === 3;
-    if (last) {       // the leap: dust where she left the ground, and the blade's arc on its way down to where she will land
-      ring3(x, z, 0.25, 0.95, 0.28, c, 0.6, true); smoke(x, 0.08, z, 3, '#d8cfb4', 0.3, 0.4, 0.3);
+  /* Triple Cadence, in fire. kaela0: the step in, or for the third the leap (st: which); kaela0c: the cut itself where she stops, or
+     the blow on the ground where she lands; kaela0h: on each enemy it lands on. kArc: fire left along an arc of the blade (dir: the
+     way it swings, for the order it catches in). Everything is in the colour of her skin for the skill, a white heat at its heart. */
+  kaela0(e, x, z, c) { const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), d = (e.d || 0) * S3, last = e.st === 3, hot = lite(c, 0.6);
+    if (last) {       // the leap: fire bursts from where she left the ground, and the blade comes down through the air ablaze
+      ring3(x, z, 0.25, 1.05, 0.3, c, 0.75, true); vnFire(x, 0.1, z, 8, c, 0.45, 2.4, 0.55, 0.45); smoke(x, 0.08, z, 3, '#3d3632', 0.35, 0.45, 0.3);
       const lx = x + ca * d, lz = z + sa * d, t = e.t || 0.34;
-      later(Math.max(0, t - 0.16), () => { sweep3(lx + ca * 0.15, lz + sa * 0.15, a, 0, 1.95, -1, 0.3, c, { up: 1, y: 0.25, a0: -0.05, span: 2.2, lean: 0.22, swing: 0.5, r0: 0.5, op: 0.8 }); sweep3(lx + ca * 0.15, lz + sa * 0.15, a, 0, 1.5, -1, 0.26, '#ffffff', { up: 1, y: 0.25, a0: 0, span: 2.0, lean: 0.22, swing: 0.5, r0: 0.82, op: 0.3, edge: 0.5 }); });
+      later(Math.max(0, t - 0.16), () => { sweep3(lx + ca * 0.15, lz + sa * 0.15, a, 0, 1.95, -1, 0.32, c, { up: 1, y: 0.25, a0: -0.05, span: 2.2, lean: 0.22, swing: 0.5, r0: 0.5, op: 0.9 }); sweep3(lx + ca * 0.15, lz + sa * 0.15, a, 0, 1.5, -1, 0.26, hot, { up: 1, y: 0.25, a0: 0, span: 2.0, lean: 0.22, swing: 0.5, r0: 0.82, op: 0.5, edge: 0.5 }); });
       return; }
-    streak3(x - ca * 0.2, z - sa * 0.2, x + ca * d, z + sa * d, 0.5, 0.26, c, 0.1, 0.55); ring3(x, z, 0.25, 0.7, 0.25, c, 0.6, true);
-    for (let i = 0; i < 3; i++) FX.alpha.emit(x + (Math.random() - .5) * 0.3, 0.08, z + (Math.random() - .5) * 0.3, -ca * (0.8 + Math.random()), 0.3 + Math.random() * 0.3, -sa * (0.8 + Math.random()), 0.35, 0.14, 0.34, '#d8cfb4', 0.3, -0.2, 1); },
-  kaela0c(e, x, z, c) { const r = e.r * S3, a = e.ang, ca = Math.cos(a), sa = Math.sin(a);
-    if (e.st === 3) {       // the blow on the ground: it cracks under the blade and the shock runs out ahead of her through the whole arc
+    fireBeam(x - ca * 0.2, 0.25, z - sa * 0.2, x + ca * d, 0.25, z + sa * d, 0.22, 0.26, c, 0.1); ring3(x, z, 0.25, 0.75, 0.25, c, 0.7, true);       // a streak of fire along the step
+    for (let i = 0; i < 4; i++) later(i * 0.03, () => vnFire(x + ca * d * i / 3, 0.1, z + sa * d * i / 3, 2, c, 0.15, 1.6, 0.4, 0.35)); },
+  kaela0c(e, x, z, c) { const r = e.r * S3, a = e.ang, ca = Math.cos(a), sa = Math.sin(a), hot = lite(c, 0.6);
+    const kArc = (dir, y, n, rk, up) => { for (let i = 0; i < n; i++) { const u = i / (n - 1), q = a + dir * (u * 2 - 1) * e.a, rr = r * (rk + Math.random() * (1 - rk)); later(u * 0.1, () => vnFire(x + Math.cos(q) * rr, y, z + Math.sin(q) * rr, 2, c, 0.12, up, 0.42, 0.42)); } };
+    if (e.st === 3) {       // the blow on the ground: it cracks and burns under the blade, and a wave of fire runs out ahead of her through the whole arc
       const ix = x + ca * 0.85, iz = z + sa * 0.85;
-      decal3(GX.tex.crack, ix, iz, 1.5, 2.4, '#1f160e', 0.85, { nb: 1, fin: 0.03, fout: 0.45, r0: 0.6, gk: 0.06 }); decal3(GX.tex.crack, ix, iz, 1.45, 0.8, c, 0.95, { fin: 0.03, fout: 0.8, r0: 0.6, gk: 0.1 });
-      slash3(x, z, a, e.a, r, 0.5, c, 0.075, { op: 0.42, flat: 1 }); later(0.04, () => slash3(x, z, a, e.a, r * 1.04, 0.34, '#ffffff', 0.09, { thin: 1, op: 0.3, edge: 0.75 }));
-      flash3(ix, 0.35, iz, 2.6, 0.2, c); ring3(ix, iz, 0.3, 1.5, 0.36, '#ffffff', 0.55, true, 0.08); debris(ix, 0.1, iz, 9, '#7a7468', 3.2, 0.17, 0.7); smoke(ix, 0.1, iz, 7, '#cfc6b0', 0.5, 0.6, 0.8);
-      for (let i = 0; i < 14; i++) { const q = a + (Math.random() - .5) * 2 * e.a, rr = r * (0.25 + Math.random() * 0.7); later(rr * 0.05, () => FX.add.emit(x + Math.cos(q) * rr, 0.1 + Math.random() * 0.3, z + Math.sin(q) * rr, Math.cos(q) * 1.2, 2.6 + Math.random() * 2.6, Math.sin(q) * 1.2, 0.4, 0.14, 0.02, i % 3 ? c : '#ffffff', 1, 3.5, 0.6)); }
-      FX.shake = Math.max(FX.shake, 0.12); return; }
+      decal3(GX.tex.crack, ix, iz, 1.5, 2.4, '#1f160e', 0.85, { nb: 1, fin: 0.03, fout: 0.45, r0: 0.6, gk: 0.06 }); decal3(GX.tex.crack, ix, iz, 1.45, 1.1, c, 0.95, { fin: 0.03, fout: 0.8, r0: 0.6, gk: 0.1 }); scorch3(ix, iz, 1.1, 2.5);
+      slash3(x, z, a, e.a, r, 0.55, c, 0.075, { op: 0.55, flat: 1 }); later(0.04, () => slash3(x, z, a, e.a, r * 1.04, 0.34, hot, 0.09, { thin: 1, op: 0.45, edge: 0.75 }));
+      flash3(ix, 0.35, iz, 2.8, 0.22, c); flash3(ix, 0.35, iz, 1.4, 0.14, hot); ring3(ix, iz, 0.3, 1.6, 0.38, hot, 0.55, true, 0.08); debris(ix, 0.1, iz, 7, '#5a5048', 3.2, 0.17, 0.7); smoke(ix, 0.3, iz, 6, '#3d3632', 0.55, 0.8, 0.8);
+      for (let w = 0; w < 3; w++) later(0.03 + w * 0.06, () => { const rr = r * (0.35 + w * 0.3); for (let i = 0; i < 7; i++) { const q = a + (i / 6 * 2 - 1) * e.a; vnFire(x + Math.cos(q) * rr, 0.05, z + Math.sin(q) * rr, 2, c, 0.15, 2.4 - w * 0.4, 0.55 - w * 0.08, 0.5); } });
+      sparks(ix, 0.4, iz, 14, c, 4, 0.15, 0.6, 1.6); FX.shake = Math.max(FX.shake, 0.13); return; }
     const dir = e.st === 2 ? 1 : -1;       // forehand: from her right hand across to the left; backhand: back again
-    sweep3(x, z, a, e.a, r, dir, 0.34, c, { y: e.st === 2 ? 1.0 : 0.85 }); slash3(x, z, a, e.a, r, 0.5, c, 0.075, { op: 0.2, flat: 1 });
-    for (let i = 0; i < 9; i++) { const u = i / 8, q = a + dir * (u * 2 - 1) * e.a; later(u * 0.1, () => FX.add.emit(x + Math.cos(q) * r * 0.95, 0.6 + Math.random() * 0.5, z + Math.sin(q) * r * 0.95, Math.cos(q) * 2.6 - Math.sin(q) * dir * 1.6, 0.7, Math.sin(q) * 2.6 + Math.cos(q) * dir * 1.6, 0.3, 0.14, 0.03, i % 3 ? c : '#ffffff', 1, 2, 1)); }
-    later(0.1, () => glint3(x + Math.cos(a + dir * e.a * 0.85) * r * 0.93, 1.0, z + Math.sin(a + dir * e.a * 0.85) * r * 0.93, 1.3, 0.28, '#ffffff')); },
-  kaela0h(e, x, z, c) { const up = e.st === 3;
-    cut3(x, 1.0, z, up ? 2.6 : 1.9, up ? 1.4 : e.st === 2 ? -0.45 : 0.45, c, 0.24); cut3(x, 1.0, z, up ? 2.0 : 1.5, up ? 1.4 : e.st === 2 ? -0.45 : 0.45, '#ffffff', 0.18, 0.07);
-    flash3(x, 1, z, up ? 1.9 : 1.2, 0.16, c); sparks(x, 1, z, up ? 9 : 6, c, 3.2, 0.13, 0.32, 1); },
-  kaela1(e, x, z, c) { ring3(x, z, 0.3, 1.1, 0.3, c, 0.8, true); glint3(x + Math.cos(e.ang) * 0.7, 1.1, z + Math.sin(e.ang) * 0.7, 1.4, 0.3, '#ffffff'); },
-  kaela1h(e, x, z, c) { xcut(x, 1.0, z, 2.2, c, 0.28); flash3(x, 1, z, 1.6, 0.2, c); sparks(x, 1, z, 8, c, 3.5, 0.14, 0.35, 1); },
-  kaela2(e, x, z, c) { const r = e.r * S3; quakeFx(x, z, r, c, 0.9); pillar3(x, z, 0.9, 3.8, 0.6, c, 0.6); rise3(x, z, r * 0.7, 26, c, 2.6, 0.9, 0.16); glint3(x, 2.4, z, 2.4, 0.5, '#ffffff'); later(0.12, () => ring3(x, z, 0.3, r * 1.15, 0.5, '#ffffff', 0.6, true, 0.9)); },       // (her wings open out of this: see rageWings)
+    sweep3(x, z, a, e.a, r, dir, 0.36, c, { y: e.st === 2 ? 1.0 : 0.85, op: 0.75 }); sweep3(x, z, a, e.a, r * 0.92, dir, 0.26, hot, { y: e.st === 2 ? 1.0 : 0.85, op: 0.4, edge: 0.5 }); slash3(x, z, a, e.a, r, 0.5, c, 0.075, { op: 0.25, flat: 1 });
+    kArc(dir, e.st === 2 ? 0.75 : 0.6, 7, 0.75, 1.2);
+    for (let i = 0; i < 8; i++) { const u = i / 7, q = a + dir * (u * 2 - 1) * e.a; later(u * 0.1, () => FX.add.emit(x + Math.cos(q) * r * 0.95, 0.6 + Math.random() * 0.5, z + Math.sin(q) * r * 0.95, Math.cos(q) * 2.6 - Math.sin(q) * dir * 1.6, 0.9, Math.sin(q) * 2.6 + Math.cos(q) * dir * 1.6, 0.35, 0.12, 0.02, i % 3 ? c : hot, 1, 1.2, 1)); } },
+  kaela0h(e, x, z, c) { const up = e.st === 3, hot = lite(c, 0.6);
+    cut3(x, 1.0, z, up ? 2.6 : 1.9, up ? 1.4 : e.st === 2 ? -0.45 : 0.45, c, 0.26); cut3(x, 1.0, z, up ? 2.0 : 1.5, up ? 1.4 : e.st === 2 ? -0.45 : 0.45, hot, 0.18, 0.07);
+    flash3(x, 1, z, up ? 2.0 : 1.3, 0.16, c); vnFire(x, 0.6, z, up ? 6 : 4, c, 0.25, 2.0, 0.45, 0.4); sparks(x, 1, z, up ? 9 : 6, c, 3.2, 0.13, 0.4, 1.4); },
+  /* Lunging Strike: a wall of fire left along the dash, the ground scorched under it; on each enemy she passes through, a cross of
+     fire and a gout of it. Her shield, raised as she goes, is drawn with every other (05e_view). */
+  kaela1(e, x, z, c) { const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), d = 400 * S3, hot = lite(c, 0.6);
+    ring3(x, z, 0.3, 1.2, 0.3, c, 0.85, true); vnFire(x, 0.1, z, 6, c, 0.35, 2.2, 0.5, 0.4); glint3(x + ca * 0.7, 1.1, z + sa * 0.7, 1.4, 0.3, hot);
+    fireBeam(x, 0.55, z, x + ca * d, 0.55, z + sa * d, 0.3, 0.32, c, 0.32); charLine(x, z, x + ca * d, z + sa * d, 0.7, 2.2, 0.45);
+    for (let i = 1; i <= 7; i++) later(i * 0.045, () => vnFire(x + ca * d * i / 7, 0.05, z + sa * d * i / 7, 3, c, 0.2, 2.0, 0.5, 0.55)); },
+  kaela1h(e, x, z, c) { const hot = lite(c, 0.6); xcut(x, 1.0, z, 2.3, c, 0.3); flash3(x, 1, z, 1.7, 0.2, c); vnFire(x, 0.5, z, 6, c, 0.3, 2.2, 0.5, 0.45); sparks(x, 1, z, 9, hot, 3.5, 0.14, 0.4, 1.4); },
+  /* Bloodrage: she erupts. A burst of fire about her the width of the blow, a column of it straight up, a ring of flame running out
+     along the ground, and the ground left scorched. (Her wings of fire open out of this: rageWings.) */
+  kaela2(e, x, z, c, h) { const r = e.r * S3, hot = lite(c, 0.6), f2 = h ? skinColor(h.key, h.skin, 1) : lite(c, 0.4);       // (f2: the brighter fire of her other skill, for the body of the flames)
+    fireBurst(x, z, r * 0.55, f2, null, 1.6); quakeFx(x, z, r, c, 0.9); pillar3(x, z, 0.9, 4.2, 0.65, c, 0.7); pillar3(x, z, 0.45, 4.6, 0.45, hot, 0.5);
+    vnFire(x, 0.4, z, 10, f2, 0.5, 4.2, 0.8, 0.6); vnFire(x, 0.6, z, 6, c, 0.4, 3.6, 0.7, 0.55); sparks(x, 0.8, z, 16, f2, 4.5, 0.15, 0.7, 1.4); rise3(x, z, r * 0.7, 26, c, 2.8, 0.9, 0.16); glint3(x, 2.4, z, 2.4, 0.5, hot);
+    for (let w = 0; w < 2; w++) later(0.06 + w * 0.12, () => { const rr = r * (0.55 + w * 0.42); for (let i = 0; i < 14; i++) { const q = i / 14 * TAU + w * 0.2; vnFire(x + Math.cos(q) * rr, 0.05, z + Math.sin(q) * rr, 2, i % 3 ? f2 : c, 0.12, 2.6 - w * 0.6, 0.55, 0.5); } });
+    later(0.12, () => ring3(x, z, 0.3, r * 1.15, 0.5, hot, 0.65, true, 0.9)); FX.shake = Math.max(FX.shake, 0.14); },
   /* Rook */
   rook0(e, x, z, c) { const r = e.r * S3; quakeFx(x, z, r, c, 1); spikes3(x, z, r * 0.7, 8, '#8d806c', 0.75, 1.0, { fill: 1, w: 0.17 }); },
   rook1(e, x, z, c) { const a = e.ang; for (let i = 0; i < 3; i++) later(i * 0.08, () => { ring3(x, z, 0.3, 1.3 + i * 0.5, 0.42, c, 0.85, true, 0.3 + i * 0.55); slash3(x + Math.cos(a) * 0.35 * i, z + Math.sin(a) * 0.35 * i, a, 0.75, 1.1 + i * 0.5, 0.36, '#ffffff', 1.25, { thin: 1 }); });
@@ -13012,7 +13085,9 @@ function ingestFx() {
         const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 0) : '#ff8fc0', ax = e.ax * S3, az = e.ay * S3, v = V.views.get(e.id), rot = (Math.random() - .5) * 1.6;
         if (v) ghost3(v, '#ffffff', 0.3, 0.6, 2 * x - ax, 2 * z - az, false, true); cut3(x, 1.1, z, 2.6, rot, '#ffffff', 0.2, 0.22); cut3(x, 1.1, z, 3.0, rot, hc, 0.26, 0.36); flash3(x, 1.0, z, 1.5, 0.14, hc); shards3(x, 1.0, z, 4, hc, 3, 0.35); glint3(2 * x - ax, 1.3, 2 * z - az, 1.2, 0.24, '#ffffff'); break; }
       case 'quickMore': { const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 2) : '#ffd0e4'; ring3(x, z, 0.4, 2.0, 0.35, hc, 0.8); flash3(x, 1.2, z, 2.2, 0.2, '#ffffff'); if (h && h === V.me) text3(x, 3.0, z, '+' + e.v + 's', hc, false, 1.0); break; }
-      case 'cleave': { const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 2) : '#b9a8ff'; slash3(x, z, e.ang, BEAST_ARC, (BEAST_RANGE + 110) * S3, 0.18, hc, 0.9, { op: 0.4 }); break; }
+      case 'cleave': { const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 2) : '#b9a8ff', ha = e.a || BEAST_ARC, hr = (e.r || BEAST_RANGE + 110) * S3; slash3(x, z, e.ang, ha, hr, 0.18, hc, 0.9, { op: 0.4 });
+        if (h && h.key === 'kaela') { slash3(x, z, e.ang, ha, hr * 0.96, 0.22, lite(hc, 0.6), 0.95, { thin: 1, op: 0.45 }); for (let i = 0; i < 7; i++) { const q = e.ang + (i / 6 * 2 - 1) * ha, rr = hr * (0.6 + Math.random() * 0.35); later(i * 0.012, () => vnFire(x + Math.cos(q) * rr, 0.6, z + Math.sin(q) * rr, 2, i % 2 ? hc : skinColor(h.key, h.skin, 1), 0.1, 1.4, 0.38, 0.32)); } }       // Kaela's in Bloodrage: the arc goes up in fire
+        break; }       // (the Stormhorn's blows, and Kaela's in Bloodrage: e.r, e.a)
       /* Halvar's Lantern Echoes, and what else his passive and his form say: */
       case 'lan': { const x0 = e.x0 * S3, z0 = e.y0 * S3; streak3(x0, z0, x, z, 0.4, 0.3, c, 0.9, 0.45); ring3(x, z, 0.2, 0.9, 0.3, c, 0.7, true); flash3(x, 1.0, z, 1.4, 0.2, c); hvSmoke(x, 0.3, z, 8, c, 0.35, 1.5, 0.7, 0.7); rise3(x, z, 0.4, 5, lite(c, 0.4), 1.6, 0.6, 0.11); break; }       // one stands up out of the smoke
       case 'lanHit': flash3(x, 1.0, z, 1.3, 0.14, '#ffffff'); sparks(x, 1.0, z, 6, c, 3.4, 0.13, 0.3, 1); hvSmoke(x, 0.9, z, 4, c, 0.3, 1.0, 0.5, 0.4); ring3(x, z, 0.3, 0.8, 0.22, c, 0.6, true, 0.9); break;       // a blow on one
@@ -13747,13 +13822,13 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a8a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
+const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a2a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
     case 'bram': if (Math.pow(Math.max(0, Math.sin(T * 4.4)), 6) > 0.8 && rnd() < dt * 60) E.emit(x + (rnd() - .5) * 0.3, 1.25, z + (rnd() - .5) * 0.3, Math.cos(a) * 1.6, 1 + rnd(), Math.sin(a) * 1.6, 0.4, 0.11, 0.02, c, 1, 3, 1); if (rnd() < dt * 8) E.emit(x, 2.7, z, Math.cos(a) * 0.5, 1.2, Math.sin(a) * 0.5, 0.6, 0.12, 0.02, '#ffffff', 0.9, 0.5, 0.5); break;       // sparks off the breastplate, a glint on the raised head of the hammer
     case 'thorn': if (rnd() < dt * 22) { const r = 0.4 + rnd() * 0.9; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, 0, 0.7 + rnd() * 0.9, 0, 1.3, 0.13, 0.04, rnd() < 0.3 ? '#e6d36a' : c, 0.9, -0.1, 0.3); } break;       // green rising out of the ground he touches
-    case 'kaela': if (rnd() < dt * 16) { const r = rnd() * 1.3; E.emit(x + Math.cos(a) * r, 2.6 + rnd() * 0.6, z + Math.sin(a) * r, 0.5, -0.9, 0.2, 2.2, 0.13, 0.08, rnd() < 0.3 ? '#ffd0d8' : c, 0.95, 0.15, 0.8); } break;       // petals
+    case 'kaela': if (rnd() < dt * 18) { const r = 0.3 + rnd() * 1.0; E.emit(x + Math.cos(a) * r, 0.15 + rnd() * 0.4, z + Math.sin(a) * r, 0, 1.3 + rnd() * 0.9, 0, 1.3, 0.11, 0.02, rnd() < 0.3 ? '#fff0c0' : c, 0.95, -0.15, 0.8); } break;       // embers going up
     case 'rook': if (rnd() < dt * 14) { const r = 0.3 + rnd() * 0.6; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, Math.cos(a) * 0.8, 1.6 + rnd() * 1.6, Math.sin(a) * 0.8, 0.7, 0.16, 0.08, rnd() < 0.5 ? '#8a7a66' : c, 0.9, 4.5, 0.6); } break;       // grit shaken off the ground
     case 'vex': if (rnd() < dt * 26) { const r = 1.5 - rnd() * 0.3; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 0.4, z + Math.sin(a) * r, -Math.cos(a) * 1.6 - Math.sin(a) * 1.2, 0.3, -Math.sin(a) * 1.6 + Math.cos(a) * 1.2, 0.8, 0.2, 0.03, rnd() < 0.5 ? '#3a2a5a' : c, 0.8, 0, 0.5); } break;       // dark drawn in along the ground
     case 'tavi': if (rnd() < dt * (16 + k * 50)) { const r = 0.7 + rnd() * 0.5, w = 2.4 + k * 4; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 1.3, z + Math.sin(a) * r, -Math.sin(a) * w, 0.3 + rnd() * 0.6, Math.cos(a) * w, 0.55, 0.11, 0.03, rnd() < 0.6 ? '#ecd9a6' : c, 0.9, 0.4, 0.5); } break;       // a dust devil, picking up with him
@@ -13913,6 +13988,7 @@ function heroExtras(v, u, t, dt) {
   if (v.b.lant) halvarExtras(v, u, t, dt, ux, uz);
   if (v.b.gpods) golgothExtras(v, u, t, dt, ux, uz);
   if (v.b.korb && v.root.visible) kiriExtras(v, u, t, dt, ux, uz);
+  if (u.key === 'kaela' && v.root.visible && !u.dead && v.b.wpnR) kaelaExtras(v, u, t, dt);
   if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
   { const sw = hasBuff(u, 'skyway'); if (sw && u.moving && Math.random() < dt * 24) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, sw.c || '#9ff3e6', 0.8, 0, 0); }       // on the quick air of a Skyward Dash: the wind at his back
   if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
@@ -14047,6 +14123,13 @@ function tieSync(v, u, t) {
    ground under him that closes as his time there runs out (it has a body, to be seen on any ground), and a ring as far as his
    shells reach. */
 const VN_GLASS = 0.05;
+function kaelaExtras(v, u, t, dt) {       // Kaela: embers drifting off her blade now and then; in Bloodrage the whole length of it burns
+  const rg = hasBuff(u, 'rage'), c = skinColor(u.key, u.skin, rg ? 2 : 0), W = v.b.wpnR, n = rg ? 34 : 2.5 + (u.moving ? 2 : 0);
+  if (!nearCam(u.x, u.y, 100)) return;
+  for (let k = 0; k < 3 && Math.random() < dt * n / (k + 1); k++) { W.localToWorld(_ov.set((Math.random() - .5) * 0.1, 0.35 + Math.random() * 1.1, 0)); const hot = Math.random() < 0.3;
+    if (rg) FX.alpha.emit(_ov.x, _ov.y, _ov.z, (Math.random() - .5) * 0.4, 0.9 + Math.random() * 0.8, (Math.random() - .5) * 0.4, 0.35, 0.2 + Math.random() * 0.12, 0.05, hot ? lite(c, 0.6) : c, 0.85, -0.3, 1.4);
+    else FX.add.emit(_ov.x, _ov.y, _ov.z, (Math.random() - .5) * 0.3, 0.5 + Math.random() * 0.5, (Math.random() - .5) * 0.3, 0.7, 0.07, 0.01, hot ? '#fff0c0' : c, 0.9, -0.1, 0.8); }
+}
 function kiriExtras(v, u, t, dt, ux, uz) {       // Kiri: as the Mage, sparks of her light drifting up about her (more as she runs); as the Assassin, shadow coming off her like smoke and embers off her blades
   const L = u.look, mv = u.moving ? 1 : 0;
   if (!u.form) { if (Math.random() < dt * (4 + 4 * mv)) { const a = Math.random() * TAU, d = 0.3 + Math.random() * 0.5; FX.add.emit(ux + Math.cos(a) * d, 0.5 + Math.random() * 1.3, uz + Math.sin(a) * d, 0, 0.35 + Math.random() * 0.3, 0, 0.9, 0.08, 0.02, Math.random() < 0.35 ? (L.bfly2 || '#9fdcff') : (L.heron || '#b48cff'), 0.8, -0.05, 0.2); } return; }
@@ -15229,6 +15312,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
+  { hero: 'kaela', tag: 'Buffed', title: 'Kaela, the Crimson Duelist', line: 'Lunging Strike shields her, Bloodrage stuns, and her rage cleaves.', text: 'Kaela hits harder and holds longer. Lunging Strike now raises a shield as she lands. Bloodrage stuns every enemy caught in its eruption, and for as long as she rages, each of her basic attacks cleaves: everyone else in a cone behind her target takes part of the blow.' },
   { hero: 'golgoth', tag: 'New hero', title: 'Golgoth, the Rot-Behemoth', line: 'A hulk of root and rot who grows spore pods about him and stands among them.', text: 'A tank of root and bark under a hump of moss, alight with fungus. Every few seconds a spore pod sprouts beside him, and while he stands among his pods he mends fast and is the harder to hurt. Overgrowth tears a line of roots through the ground and roots the first enemy it reaches; Spore Burst blinds the heroes round him and mends him by what it does; and Mycelial Onslaught sends the rot under the ground to erupt where he points, throwing everyone there into the air and leaving the rot in them, which burns and slows them.' },
   { go: 'play', ic: 'note', tag: 'New', title: 'The announcer', btn: 'Play a match', line: 'A voice over the match: first blood, streaks, turrets, the Shardlord, victory.', text: 'A match now has an announcer. She calls first blood and every kill, double kills up to a penta kill, killing sprees and shutdowns, a team wiped out, turrets falling, the Shardlord and Riverback waking and being slain, the walls weakening, and victory or defeat. She speaks from your side: what is “Enemy turret destroyed” to you is “Your turret has been destroyed” to them. Watched matches have her too: with bots she speaks from Blue’s side until you pick a hero to follow, and then from that hero’s.' },
   { hero: 'vance', tag: 'New', title: 'Vance speaks', line: 'The Cinder-Shot has a few words of his own.', text: 'Vance has found his voice: a word when he is chosen, as a match begins, now and then as he fires, when the braces go down for his Siege Barrage, over a kill, and when he falls. A hero is now heard only by the one who plays him: on your screen it is your own hero who speaks, and nobody else.' },
