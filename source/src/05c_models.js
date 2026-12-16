@@ -259,21 +259,70 @@ const HERO_BUILD = {
     R.P('foreL').sph(0.11, '#3d4347', { y: -0.27 });
     return { style: 'slash' };
   },
-  kaela(R, L) {
-    baseBody(R, { body: L.body, trim: L.trim, skin: L.skin, sleeve: L.body, fore: L.skin, glove: '#3a2a2a', pants: '#2c2433', boot: '#3b2c2c' });
-    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
-    Hp.cyl(0.19, 0.275, 0.25, L.body, { y: -0.1, sz: 0.82, c2: shade(L.body, 0.12) }, 10).cyl(0.278, 0.282, 0.04, L.trim, { y: -0.22, sz: 0.82 }, 10);
-    { const U = bustOn(R, L.body, { r: 0.128, sy: 0.9 }); U.P.box(0.05, 0.16, 0.022, L.trim, { y: -0.03, z: U.cleft + 0.012 }); neckV(R, L.skin); }       // (her tunic open at the neck)
-    T.box(0.11, 0.2, 0.03, L.trim, { y: 0.16, z: 0.153 }).tor(0.105, 0.024, L.trim, { y: 0.5, rx: HP2 }, 5, 10).sph(0.135, L.trim, { x: -0.31, y: 0.51, sy: 0.7 });
-    for (const s of ['L', 'R']) R.P('fore' + s).cyl(0.076, 0.07, 0.13, L.trim, { y: -0.17 }, 8);
-    hairCap(H, L.hair, Math.PI * 0.57, -0.32);
-    H.sph(0.12, L.hair, { x: 0.04, y: 0.475, z: 0.185, sx: 1.9, sy: 0.5, sz: 0.55, rz: 0.12 });
-    for (const k of [-1, 1]) H.sph(0.07, L.hair, { x: k * 0.235, y: 0.22, z: 0.08, sy: 2.1, sz: 0.85 });
-    H.sph(0.075, L.acc || '#d2553f', { y: 0.58, z: -0.18 });
-    R.nb('pony', 0, 0.56, -0.2, R.B.head);
-    R.P('pony').sph(0.115, L.hair, { y: -0.04, z: -0.05 }).sph(0.105, L.hair, { y: -0.2, z: -0.1 }).sph(0.09, L.hair, { y: -0.36, z: -0.12 }).sph(0.065, L.hair, { y: -0.5, z: -0.11 });
-    capeGeo(R, 0.34, 0.62, L.cape, 0.08);
-    R.P('wpnR').cyl(0.026, 0.026, 0.17, '#3a2a2a', {}, 6).sph(0.04, L.trim, { y: -0.1 }, 6, 5).box(0.3, 0.05, 0.075, L.trim, { y: 0.1 }).box(0.08, 0.76, 0.024, L.blade || '#e9eef2', { y: 0.5, c2: '#ffffff', sh: 0.9 }).cone(0.057, 0.15, '#f7f9fb', { y: 0.955, sz: 0.3, ry: Math.PI / 4 }, 4).box(0.022, 0.6, 0.03, '#aab6c2', { y: 0.45 });
+  kaela(R, L) {       // the Crimson Duelist: a fire-swordswoman with a long crimson tail of hair caught up high in a flame of gold, a sleeveless crimson top under a high ivory collar, a pleated skirt of charcoal with a sash at one hip, a heavy gauntlet on her left arm with an ember burning in its back, and a greatsword too big for her, dark, with fire in its core
+    const b = R.b, gold = L.trim, gold2 = shade(gold, 0.35), red = L.body, red2 = shade(red, 0.16), ivory = L.ivory || '#f2ece2', dark = L.dark || '#26222b', dark2 = shade(dark, 0.18),
+      skin = L.skin, hair = L.hair, hairS = shade(hair, -0.3), hairH = shade(hair, 0.14), stock = L.pants || '#9e1b2b', boot = L.boot || '#26222b', ember = L.glow || '#ff7a2a', sash = L.cape || '#7a1622';
+    baseBody(R, { body: red, body2: red2, trim: dark, skin, sleeve: skin, fore: dark, glove: dark, pants: stock, boot: stock, noEyes: true });
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips'), Gs = {}, gp = (bn, c) => (Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB()));
+    { const U = bustOn(R, red, { r: 0.122, sy: 0.9, c2: red2 }); U.P.box(0.07, 0.2, 0.02, ivory, { y: -0.02, z: U.cleft + 0.01, c2: shade(ivory, -0.05) }); }       // her top: crimson, a strip of ivory down the front,
+    for (const y of [0.25, 0.33, 0.41]) T.sph(0.014, gold, { y, z: 0.17 * b + 0.012 }, 6, 4);       // buttoned in gold,
+    T.cyl(0.1, 0.118, 0.12, ivory, { y: 0.55, c2: shade(ivory, -0.08) }, 12).tor(0.118, 0.012, gold, { y: 0.495, rx: HP2 }, 4, 14).tor(0.1, 0.01, gold, { y: 0.61, rx: HP2 }, 4, 14).oct(0.026, gold, { y: 0.55, z: 0.118, sy: 1.3, sz: 0.5, c2: gold2 });       // a high ivory collar, gold-edged, a clasp at her throat
+    gp('spine', ember).oct(0.013, ember, { y: 0.55, z: 0.134, sy: 1.3, sz: 0.5 });
+    T.cyl(0.178 * b, 0.178 * b, 0.07, dark, { y: 0.045, sz: 0.8, c2: dark2 }, 12).box(0.07, 0.06, 0.02, gold, { y: 0.045, z: 0.178 * b * 0.8 + 0.006, c2: gold2 });       // a dark belt, a gold buckle
+    T.box(0.05, 0.62, 0.022, dark, { x: -0.03, y: 0.28, z: 0.152 * b + 0.035, rz: -0.62, c2: dark2 }).box(0.05, 0.62, 0.022, dark, { x: -0.03, y: 0.28, z: -0.152 * b - 0.02, rz: 0.62, c2: dark2 }).box(0.045, 0.045, 0.026, gold, { x: 0.06, y: 0.39, z: 0.17 * b + 0.04, rz: -0.62 });       // the strap of her sword across her, from her right shoulder to her left hip
+    // her skirt: short, pleated, charcoal, crimson in its folds and gold at its hem; a crimson sash hung from her right hip
+    Hp.cyl(0.19 * b, 0.32 * b, 0.27, dark, { y: -0.1, sz: 0.84, c2: dark2, sh: 0.7 }, 16).cyl(0.322 * b, 0.326 * b, 0.03, gold, { y: -0.225, sz: 0.84 }, 16);
+    for (let i = 0; i < 10; i++) { const a = (i + 0.5) / 10 * TAU; spikeOn(Hp, 0.022, i % 2 ? red : dark2, [Math.sin(a) * 0.2 * b, 0.02, Math.cos(a) * 0.2 * b * 0.84], [Math.sin(a) * 0.318 * b, -0.215, Math.cos(a) * 0.318 * b * 0.84], { sx: 1.6, sz: 0.5, ry: 0 }, 4); }       // its pleats
+    Hp.box(0.13, 0.24, 0.02, red, { y: -0.1, z: 0.25 * b * 0.84 + 0.012, rx: -0.43, c2: shade(red, -0.15) }).box(0.135, 0.025, 0.024, gold, { y: -0.215, z: 0.31 * b * 0.84 + 0.015, rx: -0.43 });       // a crimson panel before
+    Hp.cyl(0.33 * b, 0.336 * b, 0.035, ivory, { y: -0.248, sz: 0.84 }, 16);
+    R.nb('tails', -0.2 * b, 0.0, 0.08, R.B.hips);
+    strip(R, 'tails', 0.11, 0.62, 0.016, sash, { c2: shade(sash, 0.22), sh: 0.7, rz: 0.1 }); { const q = onStrip(R, 'tails', 0.6); q[0].box(0.12, 0.035, 0.02, gold, { x: 0.02, y: q[1] }); R.P('tails').box(0.07, 0.07, 0.03, gold, { y: -0.01, z: 0.01, c2: gold2 }); }
+    for (const [s, k] of [['L', 1], ['R', -1]]) {
+      const A = R.P('arm' + s), Fo = R.P('fore' + s), Lg = R.P('leg' + s), Sh = R.P('shin' + s);
+      A.tor(0.077 * b, 0.012, gold, { y: -0.21, rx: HP2 }, 4, 12);       // bare arms, a band of gold above the elbow
+      Lg.tor(0.11 * b, 0.014, dark, { y: -0.05, rx: HP2 }, 4, 12);
+      Sh.cyl(0.1 * b, 0.093 * b, 0.16, boot, { y: -0.27, c2: shade(boot, 0.12) }, 10).box(0.2 * b, 0.12, 0.33, boot, { y: -0.365, z: 0.055, c2: shade(boot, 0.14), sh: 0.9 })       // short boots over crimson stockings,
+        .tor(0.098 * b, 0.013, gold, { y: -0.21, rx: HP2 }, 4, 12).tor(0.1 * b, 0.012, gold, { y: -0.3, rx: HP2 }, 4, 12).box(0.16 * b, 0.03, 0.05, gold, { y: -0.33, z: 0.17 }).box(0.2 * b, 0.04, 0.12, shade(boot, -0.3), { y: -0.425, z: -0.06 });       // gold-strapped, a heel
+      Sh.cyl(0.103 * b, 0.097 * b, 0.22, stock, { y: -0.1, c2: shade(stock, 0.12) }, 10);       // crimson stockings above them
+    }
+    // her right forearm: a dark guard to the elbow, a gold cuff; her left: a heavy gauntlet of dark plate and gold, an ember burning in its back
+    R.P('foreR').tor(0.066 * b, 0.012, gold, { y: -0.22, rx: HP2 }, 4, 12).tor(0.07 * b, 0.01, gold, { y: -0.02, rx: HP2 }, 4, 12);
+    R.P('foreL').cyl(0.092 * b, 0.084 * b, 0.2, dark, { y: -0.15, c2: dark2, sh: 0.85 }, 10).cyl(0.098 * b, 0.098 * b, 0.05, gold, { y: -0.21, c2: gold2 }, 10).cyl(0.094 * b, 0.094 * b, 0.025, gold, { y: -0.06, c2: gold2 }, 10)
+      .box(0.05, 0.05, 0.04, gold, { x: 0.085 * b, y: -0.21, c2: gold2 }).box(0.11, 0.09, 0.05, dark, { y: -0.31, z: 0.05, rx: 0.2, c2: dark2 });
+    gp('foreL', ember).oct(0.03, ember, { y: -0.31, z: 0.08, rx: 0.2, sy: 1.4, sz: 0.4 }); gp('foreL', ember).box(0.008, 0.06, 0.008, ember, { x: 0.02, y: -0.3, z: 0.078, rz: 0.6 }).box(0.008, 0.06, 0.008, ember, { x: -0.02, y: -0.3, z: 0.078, rz: -0.6 });
+    R.P('armL').sph(0.115 * b, dark, { x: 0.02, y: 0.03, sx: 1.2, sy: 0.6, sz: 1.08, c2: dark2, sh: 0.85 }, 10, 6).tor(0.105 * b, 0.012, gold, { x: 0.02, y: 0.0, rx: HP2, sz: 0.9 }, 4, 14);       // a small dark guard on her left shoulder
+    // her face: amber eyes, crimson brows, a small sure smile
+    for (const k of [-1, 1]) {
+      H.sph(0.043, '#2a1216', { x: k * 0.098, y: 0.312, z: 0.236, sx: 1.12, sy: 1.12, sz: 0.45 }, 8, 6).sph(0.024, L.eye || '#e0581f', { x: k * 0.096, y: 0.3, z: 0.252, sy: 1.15, sz: 0.4 }, 8, 5).sph(0.011, '#fff4e0', { x: k * 0.108, y: 0.328, z: 0.258, sz: 0.4 }, 6, 4)
+        .box(0.075, 0.013, 0.016, hairS, { x: k * 0.103, y: 0.378, z: 0.246, rz: k * 0.18 });
+      H.sph(0.016, gold, { x: k * 0.268, y: 0.2, z: 0.04 }, 6, 4);       // gold studs in her ears
+    }
+    H.tor(0.026, 0.006, '#8a2c2a', { x: 0.01, y: 0.205, z: 0.257, rz: Math.PI + 0.2, rx: -0.25 }, 3, 8, Math.PI * 0.8).sph(0.011, shade(skin, -0.08), { y: 0.245, z: 0.27, sy: 1.2, sz: 0.6 }, 6, 4);
+    // her hair: crimson, swept to the side across her brow, locks down beside her face, and caught up high behind in a long tail
+    hairCap(H, hair, Math.PI * 0.56, -0.36); H.sph(0.262, hair, { y: 0.32, z: -0.08, sy: 1.06, sz: 0.9, c2: hairH }, 12, 8);
+    H.sph(0.13, hair, { x: 0.02, y: 0.475, z: 0.165, sx: 1.9, sy: 0.55, sz: 0.62, rz: 0.12, c2: hairH }, 10, 6);       // her fringe, swept to one side,
+    for (const [x0, x1, y1, r] of [[-0.2, -0.235, 0.27, 0.05], [-0.13, -0.17, 0.355, 0.055], [-0.05, -0.1, 0.375, 0.055], [0.03, -0.03, 0.385, 0.05], [0.11, 0.06, 0.38, 0.05], [0.18, 0.15, 0.36, 0.045], [0.22, 0.235, 0.26, 0.045]])       // in pointed locks over her brow
+      spikeOn(H, r, hair, [x0, 0.47, 0.2 - Math.abs(x0) * 0.25], [x1, y1, 0.262 - Math.abs(x1) * 0.28], { sz: 0.5, c2: hairS }, 5);
+    for (const k of [-1, 1]) { spikeOn(H, 0.06, hair, [k * 0.23, 0.36, 0.1], [k * 0.27, -0.06, 0.13], { sz: 0.5, c2: hairS }, 5); spikeOn(H, 0.045, hair, [k * 0.2, 0.3, 0.17], [k * 0.22, 0.04, 0.2], { sz: 0.45, c2: hairS }, 5); }       // locks beside her face
+    H.tor(0.07, 0.022, gold, { y: 0.56, z: -0.2, rx: 0.5, c2: gold2 }, 5, 12).sph(0.085, hair, { y: 0.56, z: -0.2, sy: 0.9 }, 8, 6);       // the tie: a ring of gold,
+    for (const [x, rz, s] of [[0.05, -0.5, 1], [-0.05, 0.5, 1], [0, 0, 1.25]]) H.cone(0.035 * s, 0.17 * s, gold, { x, y: 0.62 + 0.03 * s, z: -0.22, rz, sz: 0.4, c2: gold2 }, 4);       // a flame of gold standing up from it
+    gp('head', ember).oct(0.022, ember, { y: 0.565, z: -0.135, sy: 1.3, sz: 0.5, rx: 0.5 });
+    R.nb('pony', 0, 0.56, -0.25, R.B.head);       // the tail: three lengths, swinging behind her
+    { const seg = chainOf(R, 'pony', 1.02), r0 = 0.115;
+      for (let i = 0; i < 3; i++) { const P = R.P(i ? 'pony' + i : 'pony'), u0 = i / 3, u1 = (i + 1) / 3, ra = r0 * (1 - u0 * 0.55), rb = r0 * (1 - u1 * 0.55);
+        P.cyl(ra, rb, seg + 0.06, hair, { y: -seg / 2, sz: 0.85, c2: i ? hairS : hairH, sh: 0.82 }, 10);
+        for (const k of [-1, 1]) P.cyl(ra * 0.6, rb * 0.5, seg + 0.02, i % 2 ? hairH : hairS, { x: k * ra * 0.6, y: -seg / 2, z: -0.03, sz: 0.8, rz: k * 0.06 }, 6); }
+      R.P('pony').sph(0.13, hair, { y: -0.02, sy: 0.8, sz: 0.85, c2: hairH }, 10, 6);
+      const q = R.P('pony2'); for (const [x, rz, ln] of [[-0.04, 0.28, 0.24], [0.04, -0.3, 0.22], [0, 0.02, 0.32]]) q.cone(0.04, ln, hairS, { x: x + Math.sin(rz) * ln * 0.4, y: -seg - ln / 2 + 0.03, rz: Math.PI + rz, sz: 0.55, c2: hair }, 5); }
+    // the greatsword: a long grip bound in crimson, a gold guard of three flames, a broad dark blade with a hook near its foot, pale edges, and fire in the channel down its middle (wglow)
+    const W = R.P('wpnR'), bl = L.blade || '#2c252d', edge = L.edge || '#e7ddd6';
+    W.cyl(0.03, 0.03, 0.3, sash, { y: 0.03, c2: shade(sash, 0.25) }, 6).tor(0.032, 0.008, gold, { y: -0.05, rx: HP2 }, 4, 8).tor(0.032, 0.008, gold, { y: 0.08, rx: HP2 }, 4, 8).oct(0.05, gold, { y: -0.15, sy: 1.3, c2: gold2 });
+    W.box(0.34, 0.06, 0.08, gold, { y: 0.2, c2: gold2 }).cone(0.035, 0.14, gold, { x: 0.18, y: 0.25, rz: -0.55, sz: 0.5 }, 4).cone(0.035, 0.14, gold, { x: -0.18, y: 0.25, rz: 0.55, sz: 0.5 }, 4).oct(0.04, gold, { y: 0.24, z: 0, sy: 1.4, sz: 0.6 });
+    gp('wpnR', ember).oct(0.026, ember, { y: 0.22, z: 0.045, sy: 1.3, sz: 0.4 });
+    W.box(0.17, 1.1, 0.034, bl, { y: 0.8, c2: shade(bl, 0.22), sh: 0.85 }).box(0.016, 1.08, 0.028, edge, { x: 0.09, y: 0.8, c2: shade(edge, 0.3), sh: 0.9 }).box(0.016, 1.0, 0.028, edge, { x: -0.09, y: 0.76, c2: shade(edge, 0.3), sh: 0.9 })
+      .cone(0.12, 0.28, bl, { x: 0.02, y: 1.48, sz: 0.14, ry: 0, rz: -0.18, c2: edge }, 4)       // the tip, cut aslant
+      .cone(0.05, 0.16, bl, { x: -0.11, y: 0.36, rz: 2.3, sz: 0.3, c2: edge }, 4).box(0.05, 0.05, 0.04, gold, { y: 0.29 });       // the hook at its foot
+    glowParts(R, Gs);
     return { style: 'slash' };
   },
   rook(R, L) {
@@ -1505,7 +1554,7 @@ const SKIN_PARTS = {
 function wglow(R, key, c) {      // a glowing edge on the hero's weapon
   const slab = (bn, y, len, w) => glowPart(R, bn, new THREE.BoxGeometry(w || 0.03, len, 0.036), c, 0, y, 0, 0);
   const aura = (bn, y, k, z) => { const h = halo(c, k, 0.7); h.position.set(0, y, z || 0); R.B[bn].add(h); };
-  if (key === 'kaela') { slab('wpnR', 0.5, 0.72); aura('wpnR', 0.6, 0.9); }
+  if (key === 'kaela') { slab('wpnR', 0.78, 1.04, 0.036); aura('wpnR', 0.55, 0.9); aura('wpnR', 1.1, 0.9); }
   else if (key === 'vex' && R.look.crescent) for (const k of ['L', 'R']) { const m = glowPart(R, 'wpn' + k, new THREE.TorusGeometry(0.25, 0.022, 4, 14, Math.PI * 0.95), c, 0.2, 0.32, 0, 0); m.rotation.z = 1.25; m.scale.z = 0.5; aura('wpn' + k, 0.4, 0.55); }
   else if (key === 'vex') for (const k of ['L', 'R']) { slab('wpn' + k, 0.28, 0.34, 0.026); aura('wpn' + k, 0.32, 0.6); }
   else if (key === 'tavi') for (const k of ['L', 'R']) { glowPart(R, 'wpn' + k, new THREE.TorusGeometry(0.24, 0.014, 4, 22), c, 0, 0.06, 0, 0); aura('wpn' + k, 0.06, 0.75); }
