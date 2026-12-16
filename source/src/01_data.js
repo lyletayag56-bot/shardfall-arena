@@ -1133,9 +1133,9 @@ const HEROES = {
   },
   kaela: {
     name: 'Kaela', title: 'Crimson Duelist', cls: 'Fighter', spell: 'execute', melee: true, rate: [6, 7, 6, 7], wings: true,
-    look: { body: '#a23b3b', trim: '#f0d9a0', skin: '#edc6a2', hair: '#e9e2d5', hat: 'tail', weapon: 'sword', cape: '#5c1f27' },
+    look: { body: '#c41f30', trim: '#e8b04a', skin: '#efc9a6', hair: '#b3192b', hat: 'tail', weapon: 'sword', cape: '#7a1622', ivory: '#f2ece2', dark: '#26222b', pants: '#9e1b2b', boot: '#26222b', glow: '#ff7a2a', wglow: '#ff6a1f', blade: '#2c252d', eye: '#e0581f' },
     skills: [
-      { name: 'Triple Cadence', ic: 'cut1', c: '#ff8a5c', max: 6, cd: [9, 7], cost: [50, 75], range: CAD_STEP + CAD_REACH, cast: 'dir', chain: 3,
+      { name: 'Triple Cadence', ic: 'cut1', c: '#ff6a1f', max: 6, cd: [9, 7], cost: [50, 75], range: CAD_STEP + CAD_REACH, cast: 'dir', chain: 3,
         ind: { t: 'step', d: CAD_STEP, w: 150, r: CAD_REACH, a: CAD_ARC }, ai: { t: 'near', r: 320, wave: true, step: CAD_STEP },
         desc: lv => `Step in and cut, up to three times, each within ${CAD_WIN}s of the last. The first two cuts deal ${L(lv, 95, 22)} (+45% Attack) damage each; for the third she leaps and comes down on the ground for ${L(lv, 135, 30)} (+60% Attack), throwing enemies into the air for ${CAD_AIR}s. The cooldown starts when the combo ends.`,
         fn(h, lv, tx, ty, ang) { cadence(h, lv, ang, 1); },
@@ -1145,7 +1145,7 @@ const HEROES = {
         three: { tag: 'Falling blow', ic: 'cut3', ai: { t: 'chain', r: 320, step: CAD_STEP },
           desc: lv => `Leap and come down on the ground for ${L(lv, 135, 30)} (+60% Attack) damage, throwing enemies in front of her into the air for ${CAD_AIR}s.`,
           fn(h, lv, tx, ty, ang) { cadence(h, lv, ang, 3); } } },
-      { name: 'Lunging Strike', ic: 'dash', c: '#ffcf5c', max: 6, cd: [10, 8], cost: [55, 80], range: 400, cast: 'dir', noRoot: true,
+      { name: 'Lunging Strike', ic: 'dash', c: '#ffa424', max: 6, cd: [10, 8], cost: [55, 80], range: 400, cast: 'dir', noRoot: true,
         ind: { t: 'line', w: 110 }, ai: { t: 'gap', esc: true },
         desc: lv => `Dash through enemies for ${L(lv, 180, 45)} (+70% Attack) damage, then gain ${L(lv, 30, 6)}% Attack Speed for 4s and a shield of ${L(lv, 120, 40)} (+${LUNGE_SHP * 100}% max HP) for ${LUNGE_SHT}s.`,
         fn(h, lv, tx, ty, ang) {
@@ -1153,13 +1153,13 @@ const HEROES = {
           startDash(h, ang, 400, 1250, { w: 75, hit(e) { dmg(h, e, L(lv, 180, 45) + 0.7 * h.ad, 'phys', { skill: true }); skfx(h, 'kaela1h', e.x, e.y, { ang }); } });
           addBuff(h, { k: 'lunge', t: 4, as: L(lv, 30, 6) }); if (G.kit >= 46) shield(h, lungeShield(h, lv), LUNGE_SHT);
         } },
-      { name: 'Bloodrage', ic: 'rage', c: '#ff5d5d', max: 3, cd: [50, 40], cost: [100, 140], cast: 'self', ult: true,
+      { name: 'Bloodrage', ic: 'rage', c: '#ff3a1a', max: 3, cd: [50, 40], cost: [100, 140], cast: 'self', ult: true,
         ind: { t: 'self', r: 280 }, ai: { t: 'buff', ult: true },
         desc: lv => `Erupt for ${L(lv, 150, 100)} (+60% Attack) damage, stunning enemies caught in it for ${rageStun(lv).toFixed(1)}s, then rage for 7s: +${L(lv, 40, 20)} Attack, +${L(lv, 25, 10)}% Lifesteal, +20% Move Speed, and her basic attacks cleave, dealing ${Math.round(rageCleave(lv) * 100)}% of the blow to every other enemy in a cone behind her target. Wings of light stay on her back for as long as the rage lasts.`,
         fn(h, lv) {
           skfx(h, 'kaela2', h.x, h.y, { r: 280 });
           for (const e of enemiesIn(h.team, h.x, h.y, 280)) { dmg(h, e, L(lv, 150, 100) + 0.6 * h.ad, 'phys', { skill: true }); if (!e.dead && G.kit >= 46) stun(e, rageStun(lv)); }
-          addBuff(h, { k: 'rage', t: 7, dur: 7, ad: L(lv, 40, 20), ls: L(lv, 25, 10), msMul: 1.2, aura: '#ff5d5d', ci: 2, lv });
+          addBuff(h, { k: 'rage', t: 7, dur: 7, ad: L(lv, 40, 20), ls: L(lv, 25, 10), msMul: 1.2, aura: '#ff4a1f', ci: 2, lv });
         } },
     ],
   },
@@ -2086,7 +2086,7 @@ const PASSIVES = {
   thorn: { name: 'Ironhide', ic: 'armor', c: '#b9c2c8',
     desc: 'Each time an enemy hero damages him he gains 4 Armor and Magic Resist for 4s, stacking up to 6 times.',
     hurt(h) { if (G.t - (h.pv.t || -9) < 0.45) return; h.pv.t = G.t; const b = hasBuff(h, 'ironhide'), n = Math.min(6, (b ? b.n : 0) + 1); addBuff(h, { k: 'ironhide', t: 4, n, armor: 4 * n, mr: 4 * n }); } },
-  kaela: { name: 'Blade Dance', ic: 'slash', c: '#ff8a5c',
+  kaela: { name: 'Blade Dance', ic: 'slash', c: '#ff6a1f',
     desc: 'Every third basic attack strikes for 60% more damage and heals her for 5% of her missing HP.',
     basic(h, t, ctx) { h.pv.n = (h.pv.n || 0) + 1; if (h.pv.n % 3 === 0) { ctx.amt *= 1.6; ctx.heal += 0.05 * (h.maxHp - h.hp); ctx.big = true; } const rg = G.kit >= 46 && hasBuff(h, 'rage'); if (rg) ctx.after = (tgt, amt) => rageCleaveHit(h, tgt, amt, rg.lv || 1); } },
   rook: { name: "Mountain's Weight", ic: 'quake', c: '#ffb35c',
@@ -2239,9 +2239,9 @@ const SKINS = {
   ],
   kaela: [
     { name: 'Crimson Duelist' },
-    { name: 'Moonblade', look: { body: '#2b3a6b', trim: '#cfe0ff', hair: '#dfe9ff', cape: '#18203f', blade: '#bfe0ff', acc: '#7ab8ff', wglow: '#7ab8ff', glow: '#9fc8ff', pants: '#1c2238', boot: '#232a45' },
+    { name: 'Moonblade', look: { body: '#2b3a6b', trim: '#cfe0ff', hair: '#dfe9ff', cape: '#18203f', blade: '#bfe0ff', acc: '#7ab8ff', wglow: '#7ab8ff', glow: '#9fc8ff', pants: '#1c2238', boot: '#232a45', eye: '#4f9dff' },
       sk: ['#7ab8ff', '#cfe0ff', '#5f8fff'], parts: ['scarf', 'gem'], aura: '#9fc8ff', wing: 'mote' },
-    { name: 'Blossom Ronin', look: { body: '#f4eee8', trim: '#ff8fb0', hair: '#3a2a3a', cape: '#d9567f', blade: '#ffe9f1', acc: '#ff8fb0', wglow: '#ff9ac0', glow: '#ffb3cc', pants: '#5a3a4a', boot: '#3a2a32' },
+    { name: 'Blossom Ronin', look: { body: '#f4eee8', trim: '#ff8fb0', hair: '#3a2a3a', cape: '#d9567f', blade: '#ffe9f1', acc: '#ff8fb0', wglow: '#ff9ac0', glow: '#ffb3cc', pants: '#5a3a4a', boot: '#3a2a32', eye: '#d9567f' },
       sk: ['#ff9ac0', '#ffc8dc', '#ff5d8f'], parts: ['banner', 'scarf'], aura: '#ffb3cc', wing: 'petal' },
   ],
   rook: [
