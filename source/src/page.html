@@ -430,7 +430,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .tbl th { text-align: right; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); padding: 4px 8px; font-weight: 700; white-space: nowrap; }
 .tbl th:first-child, .tbl td:first-child { text-align: left; }
 .tbl td { padding: 5px 8px; text-align: right; border-top: 1px solid rgba(44,72,82,.6); white-space: nowrap; }
-.tbl .who { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.tbl .who { display: flex; align-items: center; gap: 8px; font-weight: 600; width: max-content; }
 .tbl .who img { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ally); }
 .tbl .who .ln { flex: none; width: 17px; height: 17px; margin: 0 -2px 0 -3px; } .tbl .who .ln svg { display: block; width: 100%; height: 100%; }       /* the lane each of the side has */
 .tbl tr.e .who img { border-color: var(--enemy); } .tbl tr.me td { background: rgba(95,224,138,.09); } .tbl tr.me .who img { border-color: var(--self); }
@@ -439,6 +439,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .tbl :is(th, td).sp { text-align: left; } .tbl .spl { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; } .tbl .spl .ii { width: 22px; height: 22px; } .tbl .spl .nm { font-size: 13px; }       /* each hero's battle spell, and how long until it is ready */
 .tbl .spl.cd .ii { opacity: .42; filter: grayscale(.6); } .tbl .spl b { min-width: 3ch; font-size: 12.5px; font-weight: 700; color: var(--mute); } #app.w720 .tbl .spl .nm { display: none; }
 .tag { font: 700 10px var(--f-ui); letter-spacing: .1em; padding: 1px 5px; background: var(--gold); color: #1c1403; margin-left: 6px; }
+.tag.lo { background: none; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }       /* the best of the side that lost */
 #end h2 { font-size: clamp(54px, 11vmin, 96px); font-weight: 700; line-height: .85; }
 #end .win { color: var(--gold); text-shadow: 0 0 40px rgba(242,193,78,.5); } #end .lose { color: var(--enemy); }
 #end .meta { color: var(--mute); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
