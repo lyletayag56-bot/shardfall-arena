@@ -756,34 +756,47 @@ const SKFX = {
     for (let i = 0; i < P.length; i += 2) { const px = P[i] * S3, pz = P[i + 1] * S3, d = Math.hypot(px - x, pz - z) || 1; chainFx(x, z, px, pz, x + (px - x) / d * 1.3, z + (pz - z) / d * 1.3, 0.34, lite(c, 0.6), 0.95); }
     later(0.3, () => quakeFx(x, z, 1.7, c, 0.8)); FX.shake = Math.max(FX.shake, 0.12); },
   /* Kaela */
-  /* Triple Cadence. kaela0: the step in, or for the third the leap (st: which); kaela0c: the cut itself where she stops, or the blow on
-     the ground where she lands; kaela0h: on each enemy it lands on */
-  kaela0(e, x, z, c) { const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), d = (e.d || 0) * S3, last = e.st === 3;
-    if (last) {       // the leap: dust where she left the ground, and the blade's arc on its way down to where she will land
-      ring3(x, z, 0.25, 0.95, 0.28, c, 0.6, true); smoke(x, 0.08, z, 3, '#d8cfb4', 0.3, 0.4, 0.3);
+  /* Triple Cadence, in fire. kaela0: the step in, or for the third the leap (st: which); kaela0c: the cut itself where she stops, or
+     the blow on the ground where she lands; kaela0h: on each enemy it lands on. kArc: fire left along an arc of the blade (dir: the
+     way it swings, for the order it catches in). Everything is in the colour of her skin for the skill, a white heat at its heart. */
+  kaela0(e, x, z, c) { const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), d = (e.d || 0) * S3, last = e.st === 3, hot = lite(c, 0.6);
+    if (last) {       // the leap: fire bursts from where she left the ground, and the blade comes down through the air ablaze
+      ring3(x, z, 0.25, 1.05, 0.3, c, 0.75, true); vnFire(x, 0.1, z, 8, c, 0.45, 2.4, 0.55, 0.45); smoke(x, 0.08, z, 3, '#3d3632', 0.35, 0.45, 0.3);
       const lx = x + ca * d, lz = z + sa * d, t = e.t || 0.34;
-      later(Math.max(0, t - 0.16), () => { sweep3(lx + ca * 0.15, lz + sa * 0.15, a, 0, 1.95, -1, 0.3, c, { up: 1, y: 0.25, a0: -0.05, span: 2.2, lean: 0.22, swing: 0.5, r0: 0.5, op: 0.8 }); sweep3(lx + ca * 0.15, lz + sa * 0.15, a, 0, 1.5, -1, 0.26, '#ffffff', { up: 1, y: 0.25, a0: 0, span: 2.0, lean: 0.22, swing: 0.5, r0: 0.82, op: 0.3, edge: 0.5 }); });
+      later(Math.max(0, t - 0.16), () => { sweep3(lx + ca * 0.15, lz + sa * 0.15, a, 0, 1.95, -1, 0.32, c, { up: 1, y: 0.25, a0: -0.05, span: 2.2, lean: 0.22, swing: 0.5, r0: 0.5, op: 0.9 }); sweep3(lx + ca * 0.15, lz + sa * 0.15, a, 0, 1.5, -1, 0.26, hot, { up: 1, y: 0.25, a0: 0, span: 2.0, lean: 0.22, swing: 0.5, r0: 0.82, op: 0.5, edge: 0.5 }); });
       return; }
-    streak3(x - ca * 0.2, z - sa * 0.2, x + ca * d, z + sa * d, 0.5, 0.26, c, 0.1, 0.55); ring3(x, z, 0.25, 0.7, 0.25, c, 0.6, true);
-    for (let i = 0; i < 3; i++) FX.alpha.emit(x + (Math.random() - .5) * 0.3, 0.08, z + (Math.random() - .5) * 0.3, -ca * (0.8 + Math.random()), 0.3 + Math.random() * 0.3, -sa * (0.8 + Math.random()), 0.35, 0.14, 0.34, '#d8cfb4', 0.3, -0.2, 1); },
-  kaela0c(e, x, z, c) { const r = e.r * S3, a = e.ang, ca = Math.cos(a), sa = Math.sin(a);
-    if (e.st === 3) {       // the blow on the ground: it cracks under the blade and the shock runs out ahead of her through the whole arc
+    fireBeam(x - ca * 0.2, 0.25, z - sa * 0.2, x + ca * d, 0.25, z + sa * d, 0.22, 0.26, c, 0.1); ring3(x, z, 0.25, 0.75, 0.25, c, 0.7, true);       // a streak of fire along the step
+    for (let i = 0; i < 4; i++) later(i * 0.03, () => vnFire(x + ca * d * i / 3, 0.1, z + sa * d * i / 3, 2, c, 0.15, 1.6, 0.4, 0.35)); },
+  kaela0c(e, x, z, c) { const r = e.r * S3, a = e.ang, ca = Math.cos(a), sa = Math.sin(a), hot = lite(c, 0.6);
+    const kArc = (dir, y, n, rk, up) => { for (let i = 0; i < n; i++) { const u = i / (n - 1), q = a + dir * (u * 2 - 1) * e.a, rr = r * (rk + Math.random() * (1 - rk)); later(u * 0.1, () => vnFire(x + Math.cos(q) * rr, y, z + Math.sin(q) * rr, 2, c, 0.12, up, 0.42, 0.42)); } };
+    if (e.st === 3) {       // the blow on the ground: it cracks and burns under the blade, and a wave of fire runs out ahead of her through the whole arc
       const ix = x + ca * 0.85, iz = z + sa * 0.85;
-      decal3(GX.tex.crack, ix, iz, 1.5, 2.4, '#1f160e', 0.85, { nb: 1, fin: 0.03, fout: 0.45, r0: 0.6, gk: 0.06 }); decal3(GX.tex.crack, ix, iz, 1.45, 0.8, c, 0.95, { fin: 0.03, fout: 0.8, r0: 0.6, gk: 0.1 });
-      slash3(x, z, a, e.a, r, 0.5, c, 0.075, { op: 0.42, flat: 1 }); later(0.04, () => slash3(x, z, a, e.a, r * 1.04, 0.34, '#ffffff', 0.09, { thin: 1, op: 0.3, edge: 0.75 }));
-      flash3(ix, 0.35, iz, 2.6, 0.2, c); ring3(ix, iz, 0.3, 1.5, 0.36, '#ffffff', 0.55, true, 0.08); debris(ix, 0.1, iz, 9, '#7a7468', 3.2, 0.17, 0.7); smoke(ix, 0.1, iz, 7, '#cfc6b0', 0.5, 0.6, 0.8);
-      for (let i = 0; i < 14; i++) { const q = a + (Math.random() - .5) * 2 * e.a, rr = r * (0.25 + Math.random() * 0.7); later(rr * 0.05, () => FX.add.emit(x + Math.cos(q) * rr, 0.1 + Math.random() * 0.3, z + Math.sin(q) * rr, Math.cos(q) * 1.2, 2.6 + Math.random() * 2.6, Math.sin(q) * 1.2, 0.4, 0.14, 0.02, i % 3 ? c : '#ffffff', 1, 3.5, 0.6)); }
-      FX.shake = Math.max(FX.shake, 0.12); return; }
+      decal3(GX.tex.crack, ix, iz, 1.5, 2.4, '#1f160e', 0.85, { nb: 1, fin: 0.03, fout: 0.45, r0: 0.6, gk: 0.06 }); decal3(GX.tex.crack, ix, iz, 1.45, 1.1, c, 0.95, { fin: 0.03, fout: 0.8, r0: 0.6, gk: 0.1 }); scorch3(ix, iz, 1.1, 2.5);
+      slash3(x, z, a, e.a, r, 0.55, c, 0.075, { op: 0.55, flat: 1 }); later(0.04, () => slash3(x, z, a, e.a, r * 1.04, 0.34, hot, 0.09, { thin: 1, op: 0.45, edge: 0.75 }));
+      flash3(ix, 0.35, iz, 2.8, 0.22, c); flash3(ix, 0.35, iz, 1.4, 0.14, hot); ring3(ix, iz, 0.3, 1.6, 0.38, hot, 0.55, true, 0.08); debris(ix, 0.1, iz, 7, '#5a5048', 3.2, 0.17, 0.7); smoke(ix, 0.3, iz, 6, '#3d3632', 0.55, 0.8, 0.8);
+      for (let w = 0; w < 3; w++) later(0.03 + w * 0.06, () => { const rr = r * (0.35 + w * 0.3); for (let i = 0; i < 7; i++) { const q = a + (i / 6 * 2 - 1) * e.a; vnFire(x + Math.cos(q) * rr, 0.05, z + Math.sin(q) * rr, 2, c, 0.15, 2.4 - w * 0.4, 0.55 - w * 0.08, 0.5); } });
+      sparks(ix, 0.4, iz, 14, c, 4, 0.15, 0.6, 1.6); FX.shake = Math.max(FX.shake, 0.13); return; }
     const dir = e.st === 2 ? 1 : -1;       // forehand: from her right hand across to the left; backhand: back again
-    sweep3(x, z, a, e.a, r, dir, 0.34, c, { y: e.st === 2 ? 1.0 : 0.85 }); slash3(x, z, a, e.a, r, 0.5, c, 0.075, { op: 0.2, flat: 1 });
-    for (let i = 0; i < 9; i++) { const u = i / 8, q = a + dir * (u * 2 - 1) * e.a; later(u * 0.1, () => FX.add.emit(x + Math.cos(q) * r * 0.95, 0.6 + Math.random() * 0.5, z + Math.sin(q) * r * 0.95, Math.cos(q) * 2.6 - Math.sin(q) * dir * 1.6, 0.7, Math.sin(q) * 2.6 + Math.cos(q) * dir * 1.6, 0.3, 0.14, 0.03, i % 3 ? c : '#ffffff', 1, 2, 1)); }
-    later(0.1, () => glint3(x + Math.cos(a + dir * e.a * 0.85) * r * 0.93, 1.0, z + Math.sin(a + dir * e.a * 0.85) * r * 0.93, 1.3, 0.28, '#ffffff')); },
-  kaela0h(e, x, z, c) { const up = e.st === 3;
-    cut3(x, 1.0, z, up ? 2.6 : 1.9, up ? 1.4 : e.st === 2 ? -0.45 : 0.45, c, 0.24); cut3(x, 1.0, z, up ? 2.0 : 1.5, up ? 1.4 : e.st === 2 ? -0.45 : 0.45, '#ffffff', 0.18, 0.07);
-    flash3(x, 1, z, up ? 1.9 : 1.2, 0.16, c); sparks(x, 1, z, up ? 9 : 6, c, 3.2, 0.13, 0.32, 1); },
-  kaela1(e, x, z, c) { ring3(x, z, 0.3, 1.1, 0.3, c, 0.8, true); glint3(x + Math.cos(e.ang) * 0.7, 1.1, z + Math.sin(e.ang) * 0.7, 1.4, 0.3, '#ffffff'); },
-  kaela1h(e, x, z, c) { xcut(x, 1.0, z, 2.2, c, 0.28); flash3(x, 1, z, 1.6, 0.2, c); sparks(x, 1, z, 8, c, 3.5, 0.14, 0.35, 1); },
-  kaela2(e, x, z, c) { const r = e.r * S3; quakeFx(x, z, r, c, 0.9); pillar3(x, z, 0.9, 3.8, 0.6, c, 0.6); rise3(x, z, r * 0.7, 26, c, 2.6, 0.9, 0.16); glint3(x, 2.4, z, 2.4, 0.5, '#ffffff'); later(0.12, () => ring3(x, z, 0.3, r * 1.15, 0.5, '#ffffff', 0.6, true, 0.9)); },       // (her wings open out of this: see rageWings)
+    sweep3(x, z, a, e.a, r, dir, 0.36, c, { y: e.st === 2 ? 1.0 : 0.85, op: 0.75 }); sweep3(x, z, a, e.a, r * 0.92, dir, 0.26, hot, { y: e.st === 2 ? 1.0 : 0.85, op: 0.4, edge: 0.5 }); slash3(x, z, a, e.a, r, 0.5, c, 0.075, { op: 0.25, flat: 1 });
+    kArc(dir, e.st === 2 ? 0.75 : 0.6, 7, 0.75, 1.2);
+    for (let i = 0; i < 8; i++) { const u = i / 7, q = a + dir * (u * 2 - 1) * e.a; later(u * 0.1, () => FX.add.emit(x + Math.cos(q) * r * 0.95, 0.6 + Math.random() * 0.5, z + Math.sin(q) * r * 0.95, Math.cos(q) * 2.6 - Math.sin(q) * dir * 1.6, 0.9, Math.sin(q) * 2.6 + Math.cos(q) * dir * 1.6, 0.35, 0.12, 0.02, i % 3 ? c : hot, 1, 1.2, 1)); } },
+  kaela0h(e, x, z, c) { const up = e.st === 3, hot = lite(c, 0.6);
+    cut3(x, 1.0, z, up ? 2.6 : 1.9, up ? 1.4 : e.st === 2 ? -0.45 : 0.45, c, 0.26); cut3(x, 1.0, z, up ? 2.0 : 1.5, up ? 1.4 : e.st === 2 ? -0.45 : 0.45, hot, 0.18, 0.07);
+    flash3(x, 1, z, up ? 2.0 : 1.3, 0.16, c); vnFire(x, 0.6, z, up ? 6 : 4, c, 0.25, 2.0, 0.45, 0.4); sparks(x, 1, z, up ? 9 : 6, c, 3.2, 0.13, 0.4, 1.4); },
+  /* Lunging Strike: a wall of fire left along the dash, the ground scorched under it; on each enemy she passes through, a cross of
+     fire and a gout of it. Her shield, raised as she goes, is drawn with every other (05e_view). */
+  kaela1(e, x, z, c) { const a = e.ang, ca = Math.cos(a), sa = Math.sin(a), d = 400 * S3, hot = lite(c, 0.6);
+    ring3(x, z, 0.3, 1.2, 0.3, c, 0.85, true); vnFire(x, 0.1, z, 6, c, 0.35, 2.2, 0.5, 0.4); glint3(x + ca * 0.7, 1.1, z + sa * 0.7, 1.4, 0.3, hot);
+    fireBeam(x, 0.55, z, x + ca * d, 0.55, z + sa * d, 0.3, 0.32, c, 0.32); charLine(x, z, x + ca * d, z + sa * d, 0.7, 2.2, 0.45);
+    for (let i = 1; i <= 7; i++) later(i * 0.045, () => vnFire(x + ca * d * i / 7, 0.05, z + sa * d * i / 7, 3, c, 0.2, 2.0, 0.5, 0.55)); },
+  kaela1h(e, x, z, c) { const hot = lite(c, 0.6); xcut(x, 1.0, z, 2.3, c, 0.3); flash3(x, 1, z, 1.7, 0.2, c); vnFire(x, 0.5, z, 6, c, 0.3, 2.2, 0.5, 0.45); sparks(x, 1, z, 9, hot, 3.5, 0.14, 0.4, 1.4); },
+  /* Bloodrage: she erupts. A burst of fire about her the width of the blow, a column of it straight up, a ring of flame running out
+     along the ground, and the ground left scorched. (Her wings of fire open out of this: rageWings.) */
+  kaela2(e, x, z, c, h) { const r = e.r * S3, hot = lite(c, 0.6), f2 = h ? skinColor(h.key, h.skin, 1) : lite(c, 0.4);       // (f2: the brighter fire of her other skill, for the body of the flames)
+    fireBurst(x, z, r * 0.55, f2, null, 1.6); quakeFx(x, z, r, c, 0.9); pillar3(x, z, 0.9, 4.2, 0.65, c, 0.7); pillar3(x, z, 0.45, 4.6, 0.45, hot, 0.5);
+    vnFire(x, 0.4, z, 10, f2, 0.5, 4.2, 0.8, 0.6); vnFire(x, 0.6, z, 6, c, 0.4, 3.6, 0.7, 0.55); sparks(x, 0.8, z, 16, f2, 4.5, 0.15, 0.7, 1.4); rise3(x, z, r * 0.7, 26, c, 2.8, 0.9, 0.16); glint3(x, 2.4, z, 2.4, 0.5, hot);
+    for (let w = 0; w < 2; w++) later(0.06 + w * 0.12, () => { const rr = r * (0.55 + w * 0.42); for (let i = 0; i < 14; i++) { const q = i / 14 * TAU + w * 0.2; vnFire(x + Math.cos(q) * rr, 0.05, z + Math.sin(q) * rr, 2, i % 3 ? f2 : c, 0.12, 2.6 - w * 0.6, 0.55, 0.5); } });
+    later(0.12, () => ring3(x, z, 0.3, r * 1.15, 0.5, hot, 0.65, true, 0.9)); FX.shake = Math.max(FX.shake, 0.14); },
   /* Rook */
   rook0(e, x, z, c) { const r = e.r * S3; quakeFx(x, z, r, c, 1); spikes3(x, z, r * 0.7, 8, '#8d806c', 0.75, 1.0, { fill: 1, w: 0.17 }); },
   rook1(e, x, z, c) { const a = e.ang; for (let i = 0; i < 3; i++) later(i * 0.08, () => { ring3(x, z, 0.3, 1.3 + i * 0.5, 0.42, c, 0.85, true, 0.3 + i * 0.55); slash3(x + Math.cos(a) * 0.35 * i, z + Math.sin(a) * 0.35 * i, a, 0.75, 1.1 + i * 0.5, 0.36, '#ffffff', 1.25, { thin: 1 }); });
@@ -1594,7 +1607,9 @@ function ingestFx() {
         const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 0) : '#ff8fc0', ax = e.ax * S3, az = e.ay * S3, v = V.views.get(e.id), rot = (Math.random() - .5) * 1.6;
         if (v) ghost3(v, '#ffffff', 0.3, 0.6, 2 * x - ax, 2 * z - az, false, true); cut3(x, 1.1, z, 2.6, rot, '#ffffff', 0.2, 0.22); cut3(x, 1.1, z, 3.0, rot, hc, 0.26, 0.36); flash3(x, 1.0, z, 1.5, 0.14, hc); shards3(x, 1.0, z, 4, hc, 3, 0.35); glint3(2 * x - ax, 1.3, 2 * z - az, 1.2, 0.24, '#ffffff'); break; }
       case 'quickMore': { const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 2) : '#ffd0e4'; ring3(x, z, 0.4, 2.0, 0.35, hc, 0.8); flash3(x, 1.2, z, 2.2, 0.2, '#ffffff'); if (h && h === V.me) text3(x, 3.0, z, '+' + e.v + 's', hc, false, 1.0); break; }
-      case 'cleave': { const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 2) : '#b9a8ff'; slash3(x, z, e.ang, BEAST_ARC, (BEAST_RANGE + 110) * S3, 0.18, hc, 0.9, { op: 0.4 }); break; }
+      case 'cleave': { const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 2) : '#b9a8ff', ha = e.a || BEAST_ARC, hr = (e.r || BEAST_RANGE + 110) * S3; slash3(x, z, e.ang, ha, hr, 0.18, hc, 0.9, { op: 0.4 });
+        if (h && h.key === 'kaela') { slash3(x, z, e.ang, ha, hr * 0.96, 0.22, lite(hc, 0.6), 0.95, { thin: 1, op: 0.45 }); for (let i = 0; i < 7; i++) { const q = e.ang + (i / 6 * 2 - 1) * ha, rr = hr * (0.6 + Math.random() * 0.35); later(i * 0.012, () => vnFire(x + Math.cos(q) * rr, 0.6, z + Math.sin(q) * rr, 2, i % 2 ? hc : skinColor(h.key, h.skin, 1), 0.1, 1.4, 0.38, 0.32)); } }       // Kaela's in Bloodrage: the arc goes up in fire
+        break; }       // (the Stormhorn's blows, and Kaela's in Bloodrage: e.r, e.a)
       /* Halvar's Lantern Echoes, and what else his passive and his form say: */
       case 'lan': { const x0 = e.x0 * S3, z0 = e.y0 * S3; streak3(x0, z0, x, z, 0.4, 0.3, c, 0.9, 0.45); ring3(x, z, 0.2, 0.9, 0.3, c, 0.7, true); flash3(x, 1.0, z, 1.4, 0.2, c); hvSmoke(x, 0.3, z, 8, c, 0.35, 1.5, 0.7, 0.7); rise3(x, z, 0.4, 5, lite(c, 0.4), 1.6, 0.6, 0.11); break; }       // one stands up out of the smoke
       case 'lanHit': flash3(x, 1.0, z, 1.3, 0.14, '#ffffff'); sparks(x, 1.0, z, 6, c, 3.4, 0.13, 0.3, 1); hvSmoke(x, 0.9, z, 4, c, 0.3, 1.0, 0.5, 0.4); ring3(x, z, 0.3, 0.8, 0.22, c, 0.6, true, 0.9); break;       // a blow on one
