@@ -461,7 +461,7 @@ function mapYards() {
    looks at it); remade, whether the ground is from the outlines; yards, how many cells of rock the turrets' yards have made ground
    (mapYards; plain: a tool wants the ground without them); base, the classic layout kept; w0, the classic outlines.
    Only sums, products, quotients and roots are used on the way (and sines from a table): every machine gets the same ground. */
-const MAP_DAY = 'SFM1;t6:3078,3873;r6:450;t7:3834,3039;r7:450;g4:966,1398,124;g7:724,1075,130;g17:5868,6197,130;g27:1044,715,130;g34:5946,5514,124;g37:6188,5837,130;w9:138,457,0,100;w14:-138,-457,0,100';       // the layout of the day: what a match is played on that names none (a map update writes it here; this one: patch/p46z_day.py)
+const MAP_DAY = 'SFM1;t6:2944,4008;r6:450;t7:3968,2904;r7:450;g4:966,1398,124;g7:724,1075,130;g17:5868,6197,130;g27:1044,715,130;g34:5946,5514,124;g37:6188,5837,130;w9:138,457,0,100;w14:-138,-457,0,100';       // the layout of the day: what a match is played on that names none (a map update writes it here; this one: patch/p46z_day.py)
 /* What a match is played on that names no layout. In the page: the layout of the day. A test names its own (SF_MAP, set before this
    runs; the page built for the tests names the classic one). Outside a page, where a tool or a test runs the rules alone, it is the
    classic layout unless the environment names another: what the tests know of the map stays true whatever the layout of the day. */
