@@ -239,6 +239,17 @@ const FLURRY_N = 3, FLURRY_T = 4, FLURRY_WIND = 0.09, FLURRY_GAP = 0.13;
    The next cut must follow within CAD_WIN seconds and no sooner than CAD_GAP. The third is a leap instead of a step: CAD_JUMP seconds
    in the air, CAD_HOP high, and what the blow hits when she comes down on the ground is thrown CAD_LIFT high for CAD_AIR seconds. */
 const CAD_STEP = 150, CAD_REACH = 215, CAD_ARC = 1.05, CAD_WIN = 3, CAD_GAP = 0.3, CAD_AIR = 0.8, CAD_LIFT = 150, CAD_JUMP = 0.34, CAD_HOP = 150;
+/* Kaela's buffs. Lunging Strike raises a shield of LUNGE_SH (+ LUNGE_SHP of her max HP) for LUNGE_SHT seconds. Bloodrage stuns whoever
+   is in the eruption for RAGE_STUN seconds, and while she rages her basic attacks cleave: everyone else in a cone from her through
+   her target, RAGE_CLV_R beyond it and RAGE_CLV_A to either side, takes rageCleave of the blow. All three came with KIT_V 46: a match
+   recorded before it is played again without them (G.kit). */
+const LUNGE_SHT = 3, LUNGE_SHP = 0.06, RAGE_CLV_R = 250, RAGE_CLV_A = 0.75;
+const lungeShield = (h, lv) => L(lv, 120, 40) + LUNGE_SHP * h.maxHp, rageStun = lv => L(lv, 0.8, 0.2), rageCleave = lv => L(lv, 0.5, 0.15);
+function rageCleaveHit(h, tgt, amt, lv) {
+  const ang = fatan2(tgt.y - h.y, tgt.x - h.x), r = hyp(tgt.x - h.x, tgt.y - h.y) + RAGE_CLV_R, k = rageCleave(lv);
+  for (const e of enemiesInCone(h.team, h.x, h.y, r, ang, RAGE_CLV_A)) if (e !== tgt) dmg(h, e, amt * k, 'phys', { noVamp: true, n: 'Cleave', ic: 'rage' });
+  fx('cleave', h.x, h.y, { id: h.id, ang, r, a: RAGE_CLV_A });
+}
 function cadDmg(h, lv, n) { return n >= 3 ? L(lv, 135, 30) + 0.6 * h.ad : L(lv, 95, 22) + 0.45 * h.ad; }
 function cadence(h, lv, ang, n) {       // cut n of three
   const last = n >= 3, amt = cadDmg(h, lv, n), seen = {};
@@ -1136,19 +1147,19 @@ const HEROES = {
           fn(h, lv, tx, ty, ang) { cadence(h, lv, ang, 3); } } },
       { name: 'Lunging Strike', ic: 'dash', c: '#ffcf5c', max: 6, cd: [10, 8], cost: [55, 80], range: 400, cast: 'dir', noRoot: true,
         ind: { t: 'line', w: 110 }, ai: { t: 'gap', esc: true },
-        desc: lv => `Dash through enemies for ${L(lv, 180, 45)} (+70% Attack) damage, then gain ${L(lv, 30, 6)}% Attack Speed for 4s.`,
+        desc: lv => `Dash through enemies for ${L(lv, 180, 45)} (+70% Attack) damage, then gain ${L(lv, 30, 6)}% Attack Speed for 4s and a shield of ${L(lv, 120, 40)} (+${LUNGE_SHP * 100}% max HP) for ${LUNGE_SHT}s.`,
         fn(h, lv, tx, ty, ang) {
           skfx(h, 'kaela1', h.x, h.y, { ang });
           startDash(h, ang, 400, 1250, { w: 75, hit(e) { dmg(h, e, L(lv, 180, 45) + 0.7 * h.ad, 'phys', { skill: true }); skfx(h, 'kaela1h', e.x, e.y, { ang }); } });
-          addBuff(h, { k: 'lunge', t: 4, as: L(lv, 30, 6) });
+          addBuff(h, { k: 'lunge', t: 4, as: L(lv, 30, 6) }); if (G.kit >= 46) shield(h, lungeShield(h, lv), LUNGE_SHT);
         } },
       { name: 'Bloodrage', ic: 'rage', c: '#ff5d5d', max: 3, cd: [50, 40], cost: [100, 140], cast: 'self', ult: true,
         ind: { t: 'self', r: 280 }, ai: { t: 'buff', ult: true },
-        desc: lv => `Erupt for ${L(lv, 150, 100)} (+60% Attack) damage, then rage for 7s: +${L(lv, 40, 20)} Attack, +${L(lv, 25, 10)}% Lifesteal, +20% Move Speed. Wings of light stay on her back for as long as the rage lasts.`,
+        desc: lv => `Erupt for ${L(lv, 150, 100)} (+60% Attack) damage, stunning enemies caught in it for ${rageStun(lv).toFixed(1)}s, then rage for 7s: +${L(lv, 40, 20)} Attack, +${L(lv, 25, 10)}% Lifesteal, +20% Move Speed, and her basic attacks cleave, dealing ${Math.round(rageCleave(lv) * 100)}% of the blow to every other enemy in a cone behind her target. Wings of light stay on her back for as long as the rage lasts.`,
         fn(h, lv) {
           skfx(h, 'kaela2', h.x, h.y, { r: 280 });
-          for (const e of enemiesIn(h.team, h.x, h.y, 280)) dmg(h, e, L(lv, 150, 100) + 0.6 * h.ad, 'phys', { skill: true });
-          addBuff(h, { k: 'rage', t: 7, dur: 7, ad: L(lv, 40, 20), ls: L(lv, 25, 10), msMul: 1.2, aura: '#ff5d5d', ci: 2 });
+          for (const e of enemiesIn(h.team, h.x, h.y, 280)) { dmg(h, e, L(lv, 150, 100) + 0.6 * h.ad, 'phys', { skill: true }); if (!e.dead && G.kit >= 46) stun(e, rageStun(lv)); }
+          addBuff(h, { k: 'rage', t: 7, dur: 7, ad: L(lv, 40, 20), ls: L(lv, 25, 10), msMul: 1.2, aura: '#ff5d5d', ci: 2, lv });
         } },
     ],
   },
@@ -2077,7 +2088,7 @@ const PASSIVES = {
     hurt(h) { if (G.t - (h.pv.t || -9) < 0.45) return; h.pv.t = G.t; const b = hasBuff(h, 'ironhide'), n = Math.min(6, (b ? b.n : 0) + 1); addBuff(h, { k: 'ironhide', t: 4, n, armor: 4 * n, mr: 4 * n }); } },
   kaela: { name: 'Blade Dance', ic: 'slash', c: '#ff8a5c',
     desc: 'Every third basic attack strikes for 60% more damage and heals her for 5% of her missing HP.',
-    basic(h, t, ctx) { h.pv.n = (h.pv.n || 0) + 1; if (h.pv.n % 3 === 0) { ctx.amt *= 1.6; ctx.heal += 0.05 * (h.maxHp - h.hp); ctx.big = true; } } },
+    basic(h, t, ctx) { h.pv.n = (h.pv.n || 0) + 1; if (h.pv.n % 3 === 0) { ctx.amt *= 1.6; ctx.heal += 0.05 * (h.maxHp - h.hp); ctx.big = true; } const rg = G.kit >= 46 && hasBuff(h, 'rage'); if (rg) ctx.after = (tgt, amt) => rageCleaveHit(h, tgt, amt, rg.lv || 1); } },
   rook: { name: "Mountain's Weight", ic: 'quake', c: '#ffb35c',
     desc: 'His basic attacks deal bonus physical damage equal to 2.5% of his max HP.',
     basic(h, t, ctx) { ctx.amt += 0.025 * h.maxHp; } },
