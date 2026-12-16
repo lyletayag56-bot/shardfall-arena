@@ -5,7 +5,7 @@
 const PAL = {
   top: '#2c6a40', top2: '#3a8749', top3: '#215436',
   rock: '#8a7f6d', rockHi: '#b0a48d', rockLo: '#585247',
-  floor: '#5c9c53', lane: '#cbb383', lane2: '#dcc798', laneEdge: '#a18c63', path: '#a59a6c',
+  floor: '#5c9c53', lane: '#cbb383', lane2: '#dcc798', laneEdge: '#a18c63', yard: '#c2ad84', path: '#a59a6c',
   river: '#2c88a0', river2: '#45adbf', camp: '#8f8a66', pit: '#236a84', stone: '#8d96a0', stone2: '#aab3bc',
   blue: '#46b4ff', red: '#ff5d5d',
 };
@@ -28,13 +28,13 @@ function worldSide(swap) {
 /* Does the layout look the same turned half round? Then one painting serves both sides, as with the classic layout (worldSide). */
 function worldHalf() {
   if (!MAPS.key) return true;
-  const n = FN * FN; if (MAPS.remade) for (let k = 0; k < n >> 1; k++) if (Math.abs(sdg[k] - sdg[n - 1 - k]) > 8) return false;
+  const n = FN * FN; if (MAPS.remade || MAPS.yards) for (let k = 0; k < n >> 1; k++) if (Math.abs(sdg[k] - sdg[n - 1 - k]) > 8) return false;
   const near = (a, b) => Math.abs(a - b) < 5, pair = (A, B, same) => A.length === B.length && A.every(a => B.some(b => near(b.x, W - a.x) && near(b.y, W - a.y) && (!same || same(a, b)))), pts = L => L.map(p => ({ x: p[0], y: p[1] }));
   return pair(MAP.bushes, MAP.bushes, (a, b) => near(a.r, b.r)) && pair(MAP.circles, MAP.circles, (a, b) => a.kind === b.kind) && pair(MAP.turrets, MAP.turrets) && pair(MAP.crystal, MAP.crystal) && pair(MAP.spawn, MAP.spawn) &&
     pair(pts(MAP.lanes.top), pts(MAP.lanes.bot)) && pair(pts(MAP.lanes.mid), pts(MAP.lanes.mid));
 }
-/* The ground of a layout whose walls are not the classic ones is not a list of roads and clearings any more, so it is measured off
-   the game's collision field. WORLD.far is, for every fine cell, what sdWalk says there: how far it is to the walkable ground, below
+/* The ground of a layout whose walls are not the classic ones is not a list of roads and clearings any more, and neither is ground
+   that the turrets' yards have been opened in (mapYards: every layout of three lanes), so it is measured off the game's collision field. WORLD.far is, for every fine cell, what sdWalk says there: how far it is to the walkable ground, below
    zero on it. The field knows that to 96 units; further into the rock the distance is carried on from cell to cell (two sweeps). */
 function worldFar() {
   const n = FN, F = new Float32Array(n * n), deep = k => sdg[k] <= 0.01 - SDC, a = FC, b = FC * Math.SQRT2;
@@ -86,6 +86,13 @@ function traceWalk(g, grow) {
   for (const c of MAP.corridors) { g.lineWidth = c.w + grow * 2; g.beginPath(); c.pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
   for (const c of MAP.circles) { g.beginPath(); g.arc(c.x, c.y, c.r + grow, 0, TAU); g.fill(); }
 }
+/* The turrets' yards (mapYards), drawn in by so much from their edges, as a path to fill: where a yard runs on into its road there
+   is no edge, so paving laid by this joins the road's without a seam. */
+function traceYard(g, inset) {
+  const key = 'yard' + MAPS.rev + ':' + inset; let L = WORLD.loops[key];
+  if (!L) { const F = new Float32Array(FN * FN); for (let k = 0; k < F.length; k++) F[k] = -yard[k]; L = WORLD.loops[key] = mapLoops(F, -inset, 1e6); }
+  g.beginPath(); for (const l of L) { g.moveTo(l[0][0], l[0][1]); for (let i = 1; i < l.length; i++) g.lineTo(l[i][0], l[i][1]); g.closePath(); }
+}
 function clipBounds(g, grow) { const b0 = MAP.bounds[0] - grow, b1 = MAP.bounds[1] + grow; g.beginPath(); g.rect(b0, b0, b1 - b0, b1 - b0); g.clip(); }
 function strokePoly(g, pts, w, col, dash) {
   g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = w; g.strokeStyle = col; g.setLineDash(dash || []);
@@ -117,6 +124,8 @@ function paintFloor(g) {
   // lanes: stone road with paving seams
   const lanes = MAP.corridors.filter(c => c.kind === 'lane');
   for (const c of lanes) strokePoly(g, c.pts, c.w - 26, PAL.laneEdge);
+  // the turrets' yards: paved like the road they open off, a shade greyer, with a kerb where the rock begins (laid over the road's own kerb: where a yard opens there is none)
+  if (MAPS.yards) { g.fillStyle = PAL.laneEdge; traceYard(g, 13); g.fill('evenodd'); g.fillStyle = PAL.yard; traceYard(g, 33); g.fill('evenodd'); }
   for (const c of lanes) strokePoly(g, c.pts, c.w - 66, PAL.lane);
   for (const c of lanes) { strokePoly(g, c.pts, c.w - 180, PAL.lane2); strokePoly(g, c.pts, c.w - 70, 'rgba(110,88,54,0.22)', [9, 87]); strokePoly(g, c.pts, c.w - 200, 'rgba(255,246,214,0.18)', [44, 52]); strokePoly(g, c.pts, 40, 'rgba(120,96,60,0.13)', [60, 36]); }
   // river bed (the animated water sits on top), with fords where lanes cross
@@ -188,6 +197,7 @@ function paintWorld(size) {
   kg.save(); clipBounds(kg, 0); kg.fillStyle = '#000'; kg.strokeStyle = '#000'; traceWalk(kg, 0); kg.restore();
   for (const c of MAP.corridors) if (c.kind === 'path') strokePoly(kg, c.pts, c.w - 90, '#555');
   for (const c of MAP.circles) if (c.kind === 'camp') { kg.fillStyle = '#666'; kg.beginPath(); kg.arc(c.x, c.y, c.r * 0.8, 0, TAU); kg.fill(); }
+  if (MAPS.yards) { kg.fillStyle = '#fff'; traceYard(kg, 20); kg.fill('evenodd'); }
   for (const c of MAP.corridors) if (c.kind === 'lane') strokePoly(kg, c.pts, c.w - 40, '#fff');
   for (const c of MAP.corridors) if (c.kind === 'river') strokePoly(kg, c.pts, c.w - 30, '#444');
   for (const c of MAP.circles) if (c.kind === 'base') { kg.fillStyle = '#fff'; kg.beginPath(); kg.arc(c.x, c.y, c.r - 14, 0, TAU); kg.fill(); }
@@ -426,7 +436,7 @@ function buildProps() {
   const gm = new THREE.Mesh(glow.geo(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })); gm.matrixAutoUpdate = false; WORLD.group.add(gm);
 }
 function buildWorld(texSize) {
-  WORLD.tsize = texSize; WORLD.key = MAPS.key; WORLD.half = worldHalf(); WORLD.far = MAPS.remade ? worldFar() : null; WORLD.loops = {};       // (which layout it is built for: worldSide)
+  WORLD.tsize = texSize; WORLD.key = MAPS.key; WORLD.half = worldHalf(); WORLD.far = MAPS.remade || MAPS.yards ? worldFar() : null; WORLD.loops = {};       // (which layout it is built for: worldSide)
   WORLD.group = new THREE.Group(); GX.scene.add(WORLD.group);
   buildTerrain(texSize); buildWater(); buildForest(); buildBushes(); buildDecor(); buildProps();
 }

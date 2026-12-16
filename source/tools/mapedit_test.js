@@ -1,6 +1,7 @@
 // The map editor against the game: does the editor's picture of the classic map match the game's, and does a layout it writes
 // make the game build what the editor showed?   node tools/mapedit_test.js [file]   (SRC=dir: another tree of the game's sources)
 const A = require('./maplib.js')(), E = require('./mapedit_model.js')(process.argv[2] || __dirname + '/mapedit.html'), { MAP, W } = A;
+A.MAPS.plain = true; A.mapSet('SFM1'); A.mapSet('');       // (the editor draws the ground a layout is written in: the roads, the clearings and the walls. The yards the game opens round the turrets afterwards (mapYards) are not its to draw, so the game leaves them out here: the classic layout is set again without them.)
 let bad = 0; const ok = (c, s) => { if (!c) { bad++; console.log('FAIL', s); } }, near = (a, b, e) => Math.hypot(a[0] - b[0], a[1] - b[1]) <= (e || 0.01);
 const haus = (P, Q) => { let m = 0; for (const p of P) { let d = 1e9; for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length]; d = Math.min(d, A.segDist(p[0], p[1], a[0], a[1], b[0], b[1])); } m = Math.max(m, d); } return m; };
 const same = (label, edits) => {       // the editor's state (E.S) beside the game standing by `edits`
