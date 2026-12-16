@@ -151,12 +151,20 @@ const fine = new Uint8Array(FN * FN), sdg = new Float32Array(FN * FN).fill(-SDC)
   }
 })();
 /* Turrets and crystals guard the road, not the woods: laneSd is how far inside lane or base ground a point is (negative off it).
-   Jungle paths, camps, the river and the pits are all off it, so nobody roaming the jungle is ever shot at. */
-function laneSd(x, y) {
+   Jungle paths, camps, the river and the pits are all off it, so nobody roaming the jungle is ever shot at. roadSd is the roads and
+   the bases as they are drawn; a turret's yard (mapYards) is road as well. */
+function roadSd(x, y) {
   let m = -1e9;
   for (const c of MAP.corridors) if (c.kind === 'lane') { const d = c.w / 2 - polyDist(x, y, c.pts); if (d > m) m = d; }
   for (const c of MAP.circles) if (c.kind === 'base') { const d = c.r - hyp(x - c.x, y - c.y); if (d > m) m = d; }
   return m;
+}
+const yard = new Float32Array(FN * FN).fill(-SDC); let yardN = 0;       // for every fine cell how far inside a turret's yard it is (below zero outside, within +-SDC), and how many cells of rock the yards have made ground
+function laneSd(x, y) {
+  const m = roadSd(x, y); if (!yardN) return m;
+  const fx = x / FC - 0.5, fy = y / FC - 0.5, i = Math.floor(fx), j = Math.floor(fy); if (!(i >= 0 && j >= 0 && i < FN - 1 && j < FN - 1)) return m;
+  const tx = fx - i, ty = fy - j, k = j * FN + i, a = yard[k], b = yard[k + 1], c = yard[k + FN], d = yard[k + FN + 1], v = (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty;
+  return v > m ? v : m;
 }
 let _sgx = 0, _sgy = 0, _wx = 0, _wy = 0;
 function sdAt(x, y) {       // distance to the nearest wall at any point; leaves the field's gradient in _sgx, _sgy
@@ -321,6 +329,110 @@ function findPath(x0, y0, x1, y1, cost) {
   return out;
 }
 
+/* ---------- turret yards ----------
+   A turret shoots as far as its reach, but only at whoever stands on road (laneSd), and a road is narrower than the reach is long:
+   most of the ring round a turret was rock. A yard is the ground opened round a turret so that its whole reach is ground it guards:
+   everything within its reach and YARD_PAD more, except the woods. The woods (all ground that is not road: paths, clearings, the
+   river, the pits, whatever a layout has opened) keep their own walls: a yard stays YARD_WALL of rock away from them, so no way into
+   the jungle is opened and nothing of the jungle is guarded. Of what is left, only what a ball of YARD_ROOM fits into is opened (no
+   slivers), and of that only pieces of YARD_MIN cells or more that lie against ground there was already (no nooks, no islands).
+   The yards are worked out from the ground a layout has made (the classic field, or mapField's) and laid over it: the field only
+   ever gains ground by them, and the walls a layout is written in (mapWalls0) are the ones without them. A brawl has none.
+   They are worked out on the corners of every other fine cell (YC apart: a yard's edge is all wide curves, and this is a quarter of
+   the work) and read off between those for the cells. Only sums, products, quotients and roots on the way, as with the ground
+   itself, and nothing that tells left from right or top from bottom: the yards of a layout that is the same turned half round are. */
+const YARD_PAD = 30, YARD_WALL = 110, YARD_ROOM = 70, YARD_MIN = 120, YARD_FAR = YARD_WALL + YARD_ROOM + 48;       // (YARD_FAR: further from the woods than this is all one to a yard)
+const YC = FC * 2, YN = FN / 2 + 1, YARD_M = 12, YARD_DW = 2 * YARD_M + 1, YARD_D = new Float32Array(YARD_DW * YARD_DW);       // YARD_D: how far it is from a corner to the one (a, b) corners on, at (b + YARD_M) * YARD_DW + a + YARD_M
+for (let b = -YARD_M; b <= YARD_M; b++) for (let a = -YARD_M; a <= YARD_M; a++) YARD_D[(b + YARD_M) * YARD_DW + a + YARD_M] = Math.sqrt((a * a + b * b) * (YC * YC));
+/* (The work is cut into small pieces that are each called many times, the two innermost a row at a time: a browser makes such a
+   piece fast after a few calls, where one long piece run once is walked through slowly from end to end.) */
+function yardLess(dst, w, a0, a1, o, s) { for (let a = a0; a <= a1; a++) { const d = YARD_D[o + a] - s; if (d < dst[w + a]) dst[w + a] = d; } }       // a row of corners: no further from the woods than this corner of theirs says
+function yardMore(dst, w, a0, a1, o, v) { for (let a = a0; a <= a1; a++) { const u = v - YARD_D[o + a]; if (u > dst[w + a]) dst[w + a] = u; } }       // a row of corners: as deep in the yard as this ball reaches
+function yardStamp(r2, x0, y0, x1, y1, f) {       // the corners in a box: as deep in the road as f says, if that is deeper than they were
+  const i0 = Math.max(0, Math.ceil(x0 / YC)), i1 = Math.min(YN - 1, Math.floor(x1 / YC)), j0 = Math.max(0, Math.ceil(y0 / YC)), j1 = Math.min(YN - 1, Math.floor(y1 / YC));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = f(i * YC, j * YC), k = j * YN + i; if (d > r2[k]) r2[k] = d; }
+}
+/* The woods: ground that is more than the road alone would be there. s2 is how deep in the ground every corner is, r2 how deep in
+   the road (the roads and the bases stamped as the classic field stamps them, each only over what it covers; elsewhere there is no
+   road); jun marks the corners that are woods. */
+function yardWoods(s2, jun) {
+  const SH = 16, nn = YN * YN, r2 = new Float32Array(nn).fill(-1e6);
+  for (let J = 1; J < YN - 1; J++) for (let I = 1; I < YN - 1; I++) { const k = (2 * J - 1) * FN + 2 * I - 1; s2[J * YN + I] = (sdg[k] + sdg[k + 1] + sdg[k + FN] + sdg[k + FN + 1]) / 4; }
+  for (const c of MAP.circles) if (c.kind === 'base') yardStamp(r2, c.x - c.r, c.y - c.r, c.x + c.r, c.y + c.r, (x, y) => c.r - SH - hyp(x - c.x, y - c.y));
+  for (const c of MAP.corridors) if (c.kind === 'lane') for (let q = 0; q < c.pts.length - 1; q++) {
+    const p0 = c.pts[q], p1 = c.pts[q + 1], dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = hyp(dx, dy), m = c.w / 2, f = (x, y) => m - SH - segDist(x, y, p0[0], p0[1], p1[0], p1[1]);
+    if (Math.abs(dy) * 4 < len) { yardStamp(r2, Math.min(p0[0], p1[0]) - m, Math.min(p0[1], p1[1]) - m, Math.max(p0[0], p1[0]) + m, Math.max(p0[1], p1[1]) + m, f); continue; }
+    const hw = m * len / Math.abs(dy), j0 = Math.max(0, Math.ceil((Math.min(p0[1], p1[1]) - m) / YC)), j1 = Math.min(YN - 1, Math.floor((Math.max(p0[1], p1[1]) + m) / YC));
+    for (let j = j0; j <= j1; j++) { const y = j * YC, xc = p0[0] + dx * clamp((y - p0[1]) / dy, 0, 1); yardStamp(r2, xc - hw, y, xc + hw, y, f); }
+  }
+  for (let k = 0; k < nn; k++) { const s = s2[k]; if (s > 0 && s > (r2[k] < SDC ? r2[k] : SDC) + 6) jun[k] = 1; }
+}
+/* The yard of one turret, on the corners about it (i0..i1, j0..j1): into Yn, for every corner, how deep in the yard it is. */
+function yardAbout(t, s2, jun, Yn, i0, i1, j0, j1) {
+  const SH = 16, M = YARD_M, DW = YARD_DW, far = YARD_FAR, R = (t.range || TURRET_RANGE) + YARD_PAD, S = Math.ceil((far + SDC + SH) / YC), nw = i1 - i0 + 1, nh = j1 - j0 + 1;
+  const dJ = new Float32Array(nw * nh).fill(far + 1), ys = new Float32Array(nw * nh), yo = new Float32Array(nw * nh).fill(-1e6);
+  // how far every corner is from the woods: each corner at the woods' edge knows how much ground it has round it
+  for (let j = Math.max(1, j0 - S), je = Math.min(YN - 2, j1 + S); j <= je; j++) for (let i = Math.max(1, i0 - S), ie = Math.min(YN - 2, i1 + S); i <= ie; i++) {
+    const k = j * YN + i; if (!jun[k]) continue; const s = s2[k] + SH;
+    if (i >= i0 && i <= i1 && j >= j0 && j <= j1) { const q = (j - j0) * nw + i - i0; if (-s < dJ[q]) dJ[q] = -s; }
+    if (jun[k - 1] & jun[k + 1] & jun[k - YN] & jun[k + YN] & jun[k - YN - 1] & jun[k - YN + 1] & jun[k + YN - 1] & jun[k + YN + 1]) continue;
+    const m = Math.min(M, Math.ceil((far + s) / YC)), a0 = Math.max(i0, i - m), a1 = Math.min(i1, i + m);
+    if (a0 <= a1) for (let b = Math.max(j0, j - m), be = Math.min(j1, j + m); b <= be; b++) yardLess(dJ, (b - j0) * nw - i0, a0, a1, (b - j + M) * DW + M - i, s);
+  }
+  for (let b = 0; b < nh; b++) for (let a = 0; a < nw; a++) { const q = b * nw + a, d = R - hyp((a + i0) * YC - t.x, (b + j0) * YC - t.y), e = dJ[q] - YARD_WALL; ys[q] = d < e ? d : e; }
+  // what a ball of YARD_ROOM fits into: the corners that deep in are it, and the balls about those just that deep reach the rest (and tell how far outside it a corner is, to 48)
+  for (let b = 0; b < nh; b++) for (let a = 0; a < nw; a++) {
+    const q = b * nw + a, v = ys[q]; if (v < YARD_ROOM) continue; if (v > yo[q]) yo[q] = v; if (v >= YARD_ROOM + 48) continue;
+    const m = Math.min(M, Math.ceil((v + 48) / YC)), c0 = Math.max(0, a - m), c1 = Math.min(nw - 1, a + m);
+    for (let d = Math.max(0, b - m), de = Math.min(nh - 1, b + m); d <= de; d++) yardMore(yo, d * nw, c0, c1, (d - b + M) * DW + M - a, v);
+  }
+  for (let b = 0; b < nh; b++) for (let a = 0; a < nw; a++) { const q = b * nw + a, k = (b + j0) * YN + a + i0, v = yo[q] >= ys[q] - 4 ? ys[q] : yo[q]; if (v > Yn[k]) Yn[k] = v; }       // (where the balls reach, the yard is as it was drawn, to the unit)
+}
+function yardCells(Yn, Y, w) {       // the cells between the corners i0..i1, j0..j1: each read off between its four
+  const LOW = -80;
+  for (let j = 2 * w[2], je = 2 * w[3]; j < je; j++) for (let i = 2 * w[0], ie = 2 * w[1]; i < ie; i++) {
+    const q = (j >> 1) * YN + (i >> 1), tx = i & 1 ? 0.75 : 0.25, ty = j & 1 ? 0.75 : 0.25; let a = Yn[q], b = Yn[q + 1], c = Yn[q + YN], d = Yn[q + YN + 1];
+    if (a < LOW) a = LOW; if (b < LOW) b = LOW; if (c < LOW) c = LOW; if (d < LOW) d = LOW; Y[j * FN + i] = (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty;
+  }
+}
+function yardMade(Y, k) { if (!(Y[k] > 16) || sdg[k] > 0) return false; const x = (k % FN) * FC + FC / 2, y = ((k / FN) | 0) * FC + FC / 2, B0 = MAP.bounds[0], B1 = MAP.bounds[1]; return x > B0 && y > B0 && x < B1 && y < B1; }       // rock that a yard would make ground
+function yardPieces(Y, seen, drop, w) {       // the pieces of rock that would become ground: one too small, or one that lies against no ground, stays rock (drop)
+  const st = [];
+  for (let j = 2 * w[2], je = 2 * w[3]; j < je; j++) for (let i = 2 * w[0], ie = 2 * w[1]; i < ie; i++) {
+    const k0 = j * FN + i; if (!(Y[k0] > 16) || seen[k0] || !yardMade(Y, k0)) continue; const cells = [k0]; let touch = false; seen[k0] = 1; st.push(k0);
+    while (st.length) {
+      const k = st.pop(), ci = k % FN, cj = (k / FN) | 0;
+      for (let q = 0; q < 4; q++) { const a = ci + (q === 0 ? 1 : q === 1 ? -1 : 0), b = cj + (q === 2 ? 1 : q === 3 ? -1 : 0); if (a < 0 || b < 0 || a >= FN || b >= FN) continue; const p = b * FN + a; if (sdg[p] > 0) touch = true; else if (!seen[p] && yardMade(Y, p)) { seen[p] = 1; st.push(p); cells.push(p); } }
+    }
+    if (!touch || cells.length < YARD_MIN) for (const k of cells) drop.push(k);
+  }
+}
+function yardLay(Y, w) {       // the field takes the yard's ground (it only gains), and the yard is kept for laneSd
+  const B0 = MAP.bounds[0], B1 = MAP.bounds[1]; let made = 0;
+  for (let j = 2 * w[2], je = 2 * w[3]; j < je; j++) for (let i = 2 * w[0], ie = 2 * w[1]; i < ie; i++) {
+    const k = j * FN + i, v = Y[k]; if (!(v > -SDC)) continue; yard[k] = v > SDC ? SDC : v;
+    const x = i * FC + FC / 2, y = j * FC + FC / 2, d = Math.min(v - 16, SDC, x - B0, y - B0, B1 - x, B1 - y); if (d > sdg[k]) { if (!(sdg[k] > 0) && d > 0) { made++; fine[k] = 1; } sdg[k] = d; }
+  }
+  return made;
+}
+function mapYards() {
+  yard.fill(-SDC); yardN = 0; MAPS.yards = 0; if (MAPS.plain || !MAP.turrets.length) return;
+  const nn = YN * YN, n = FN * FN, s2 = new Float32Array(nn).fill(-SDC), jun = new Uint8Array(nn), Yn = new Float32Array(nn).fill(-1e6), Y = new Float32Array(n).fill(-1e6), wins = [];
+  yardWoods(s2, jun);
+  for (const t of MAP.turrets) {
+    const R = (t.range || TURRET_RANGE) + YARD_PAD, i0 = Math.max(0, Math.floor((t.x - R) / YC) - 1), i1 = Math.min(YN - 1, Math.ceil((t.x + R) / YC) + 1), j0 = Math.max(0, Math.floor((t.y - R) / YC) - 1), j1 = Math.min(YN - 1, Math.ceil((t.y + R) / YC) + 1);
+    if (i1 - i0 < 1 || j1 - j0 < 1) continue; wins.push([i0, i1, j0, j1]); yardAbout(t, s2, jun, Yn, i0, i1, j0, j1);
+  }
+  for (const w of wins) yardCells(Yn, Y, w);
+  const seen = new Uint8Array(n), drop = []; for (const w of wins) yardPieces(Y, seen, drop, w);       // (the field is still as the layout made it: nothing is laid before all the pieces are told)
+  for (const k of drop) {       // (rock again, and the yard about it ends at it)
+    const i = k % FN, j = (k / FN) | 0, m = 5;
+    for (let b = Math.max(0, j - m), be = Math.min(FN - 1, j + m); b <= be; b++) for (let a = Math.max(0, i - m), ae = Math.min(FN - 1, i + m); a <= ae; a++) { const d = YARD_D[(b - j + YARD_M) * YARD_DW + a - i + YARD_M] / 2 - FC * 1.5, p = b * FN + a; if (d < Y[p]) Y[p] = d; }
+  }
+  for (const w of wins) yardN += yardLay(Y, w);
+  MAPS.yards = yardN; if (yardN) navBuild(); else yard.fill(-SDC);
+}
+
 /* ---------- the map laid out anew (Version 45, kit 36) ----------
    Everything above draws the classic layout. A layout is that one with changes, written as a string of them with ';' between
    (the "edits"; '' is the classic layout itself). Numbers are whole world units; i is the piece's place in the classic lists.
@@ -339,20 +451,22 @@ function findPath(x0, y0, x1, y1, cost) {
    Turns are in fifteens of a degree. A lane always runs from crystal to crystal. What cannot be read is left out (MAPS.bad counts it).
    The ground. The classic ground is drawn as roads and clearings, and what is left over is wall: 24 blocks of it, and the rim round
    the whole. mapWalls0 takes their outlines off the classic collision field (the line where it is 0) and numbers the blocks by where
-   they lie, top row first. As long as the edits only move turrets and grass the classic field stands as it is. Otherwise the ground
+   they lie, top row first. As long as the edits only move turrets and grass the classic field stands as it is (and the turrets'
+   yards are laid over it where the turrets stand now: mapYards). Otherwise the ground
    is made again (mapField), in this order: all is ground inside the rim; the walls are taken out of it; and then the lanes, the two
    bases, the pits, the camps' clearings (a little ground about a river camp too) and the openings are ground whatever stands there. So a road cuts through a wall that is
    dragged onto it, and a base or a lane moved out into the rim has its ground. An untouched wall stands where it stood to within a
    fraction of a unit.
    MAPS: key, the edits the map stands by now; rev, counts every change of it (whoever keeps something worked out from the map
-   looks at it); remade, whether the ground is from the outlines; base, the classic layout kept; w0, the classic outlines.
+   looks at it); remade, whether the ground is from the outlines; yards, how many cells of rock the turrets' yards have made ground
+   (mapYards; plain: a tool wants the ground without them); base, the classic layout kept; w0, the classic outlines.
    Only sums, products, quotients and roots are used on the way (and sines from a table): every machine gets the same ground. */
-const MAP_DAY = 'SFM1;t6:3078,3873;r6:450;t7:3834,3039;r7:450;g4:966,1398,124;g7:724,1075,130;g17:5868,6197,130;g27:1044,715,130;g34:5946,5514,124;g37:6188,5837,130;w9:138,457,0,100;w14:-138,-457,0,100';       // the layout of the day: what a match is played on that names none (a map update writes it here; this one: patch/p46z_day.py)
+const MAP_DAY = 'SFM1;t6:2944,4008;r6:450;t7:3968,2904;r7:450;g4:966,1398,124;g7:724,1075,130;g17:5868,6197,130;g27:1044,715,130;g34:5946,5514,124;g37:6188,5837,130;w9:138,457,0,100;w14:-138,-457,0,100';       // the layout of the day: what a match is played on that names none (a map update writes it here; this one: patch/p46z_day.py)
 /* What a match is played on that names no layout. In the page: the layout of the day. A test names its own (SF_MAP, set before this
    runs; the page built for the tests names the classic one). Outside a page, where a tool or a test runs the rules alone, it is the
    classic layout unless the environment names another: what the tests know of the map stays true whatever the layout of the day. */
 const MAP_NOW = typeof SF_MAP === 'string' ? SF_MAP : typeof document !== 'undefined' ? MAP_DAY : typeof process !== 'undefined' && process.env && typeof process.env.SF_MAP === 'string' ? process.env.SF_MAP : '';
-const MAPS = { key: '', rev: 0, remade: false, brawl: false, bad: 0, w0: null,
+const MAPS = { key: '', rev: 0, remade: false, yards: 0, plain: false, brawl: false, bad: 0, w0: null,
   base: { bushes: MAP.bushes.map(b => [b.x, b.y, b.r]), camps: MAP.camps.map(c => [c.x, c.y]), turrets: MAP.turrets.map(t => [t.x, t.y]), crystal: MAP.crystal.map(c => [c.x, c.y]), spawn: MAP.spawn.map(c => [c.x, c.y]),
     circles: MAP.circles.map(c => [c.x, c.y]), lanes: { top: MAP.lanes.top.map(p => [p[0], p[1]]), mid: MAP.lanes.mid.map(p => [p[0], p[1]]), bot: MAP.lanes.bot.map(p => [p[0], p[1]]) }, turtle: [MAP.turtle.x, MAP.turtle.y], lord: [MAP.lord.x, MAP.lord.y],
     campCircle: MAP.camps.map(c => MAP.circles.findIndex(q => q.kind === 'camp' && q.x === c.x && q.y === c.y)), sdg: sdg.slice(), fine: fine.slice(), nav: nav.slice() } };
@@ -525,10 +639,10 @@ function mapSet(edits) {
   M.crystal.forEach((c, i) => { c.x = B.crystal[i][0]; c.y = B.crystal[i][1]; }); M.spawn.forEach((c, i) => { c.x = B.spawn[i][0]; c.y = B.spawn[i][1]; }); M.circles.forEach((c, i) => { c.x = B.circles[i][0]; c.y = B.circles[i][1]; });
   for (const n of LANE_NAMES) { const L = M.lanes[n]; L.length = 0; for (const p of B.lanes[n]) L.push([p[0], p[1]]); }
   M.turtle.x = B.turtle[0]; M.turtle.y = B.turtle[1]; M.lord.x = B.lord[0]; M.lord.y = B.lord[1];
-  if (MAPS.remade) { sdg.set(B.sdg); fine.set(B.fine); nav.set(B.nav); }
-  MAPS.remade = false; MAPS.bad = 0;
-  if (edits === MAP_BRAWL) mapBrawl(); else if (edits) mapEdit(edits);
+  if (MAPS.remade || MAPS.yards) { sdg.set(B.sdg); fine.set(B.fine); nav.set(B.nav); }
+  MAPS.remade = false; MAPS.bad = 0; MAPS.yards = yardN = 0;
+  if (edits === MAP_BRAWL) mapBrawl(); else { if (edits) mapEdit(edits); mapYards(); }
   for (const n of LANE_NAMES) { LANE_PATH[BLUE][n] = makePath(M.lanes[n]); LANE_PATH[RED][n] = makePath(M.lanes[n].slice().reverse()); }
   MAPS.key = edits; MAPS.rev++; return edits;
 }
-if (MAP_NOW) mapSet(MAP_NOW);
+if (MAP_NOW) mapSet(MAP_NOW); else mapYards();
