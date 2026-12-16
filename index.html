@@ -430,7 +430,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .tbl th { text-align: right; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); padding: 4px 8px; font-weight: 700; white-space: nowrap; }
 .tbl th:first-child, .tbl td:first-child { text-align: left; }
 .tbl td { padding: 5px 8px; text-align: right; border-top: 1px solid rgba(44,72,82,.6); white-space: nowrap; }
-.tbl .who { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.tbl .who { display: flex; align-items: center; gap: 8px; font-weight: 600; width: max-content; }
 .tbl .who img { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ally); }
 .tbl .who .ln { flex: none; width: 17px; height: 17px; margin: 0 -2px 0 -3px; } .tbl .who .ln svg { display: block; width: 100%; height: 100%; }       /* the lane each of the side has */
 .tbl tr.e .who img { border-color: var(--enemy); } .tbl tr.me td { background: rgba(95,224,138,.09); } .tbl tr.me .who img { border-color: var(--self); }
@@ -439,6 +439,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .tbl :is(th, td).sp { text-align: left; } .tbl .spl { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; } .tbl .spl .ii { width: 22px; height: 22px; } .tbl .spl .nm { font-size: 13px; }       /* each hero's battle spell, and how long until it is ready */
 .tbl .spl.cd .ii { opacity: .42; filter: grayscale(.6); } .tbl .spl b { min-width: 3ch; font-size: 12.5px; font-weight: 700; color: var(--mute); } #app.w720 .tbl .spl .nm { display: none; }
 .tag { font: 700 10px var(--f-ui); letter-spacing: .1em; padding: 1px 5px; background: var(--gold); color: #1c1403; margin-left: 6px; }
+.tag.lo { background: none; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }       /* the best of the side that lost */
 #end h2 { font-size: clamp(54px, 11vmin, 96px); font-weight: 700; line-height: .85; }
 #end .win { color: var(--gold); text-shadow: 0 0 40px rgba(242,193,78,.5); } #end .lose { color: var(--enemy); }
 #end .meta { color: var(--mute); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
@@ -15951,17 +15952,18 @@ function toMenu() {
   $('vig').className = ''; $('netWait').hidden = true; startDemo(); prefs(true);       // (what was set in the match, the zooms among it, kept)
 }
 const fmtTime = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-function mvpScore(h) { return h.kills * 3 + h.assists * 1.5 - h.deaths * 1.5 + h.stats.dmgHero / 2500 + h.stats.dmgTurret / 1200 + h.stats.heal / 4000; }
+function mvpScore(h) { return h.kills * 3 + h.assists * 1.5 - h.deaths * 1.5 + h.stats.dmgHero / 2500 + h.stats.dmgTurret / 1200 + h.stats.heal / 4000 + h.stats.taken / 6000; }       // (taken: the damage it has stood in, so that whoever held the front line counts beside whoever dealt the most)
 function spellCell(h, full) {       // a hero's battle spell on the scoreboard: its icon and name, and (your own side's, or everyone's when you only watch, while the match is on) how long until it is ready
   const s = SPELLS[h.spell]; if (!s) return '';
   const cd = !full && (!G.player || h.team === myT()) && h.spellCd > 0 ? Math.ceil(h.spellCd) : 0;
   return `<span class="spl${cd ? ' cd' : ''}" title="${s.name}${cd ? ': ready in ' + cd + 's' : ''}"><span class="ii">${icon(s.ic, s.c)}</span><span class="nm">${s.name}</span>${cd ? `<b>${cd}s</b>` : ''}</span>`;
 }
 function boardHtml(full) {
-  let mvp = null; if (full) for (const h of G.heroes) if (h.team === G.winner && (!mvp || mvpScore(h) > mvpScore(mvp))) mvp = h;
-  const T0 = myT(), lanes = !G.duel && !G.brawl && !G.practice, row = h => `<tr class="${h.team === T0 ? 'a' : 'e'}${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${lanes && (h.team === T0 || !G.player) && LANES[h.pos] ? `<i class="ln" title="${LANES[h.pos].name}" role="img" aria-label="${LANES[h.pos].name}">${icon(LANES[h.pos].ic, LANES[h.pos].c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : ''}</div></td><td class="sp">${spellCell(h, full)}</td><td>${h.level}</td><td>${h.kills} / ${h.deaths} / ${h.assists}</td><td>${h.stats.cs}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round(h.stats.dmgHero / 100) / 10}k</td><td>${Math.round(h.stats.dmgTurret / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`;
-  const head = `<tr><th>Hero</th><th class="sp">Spell</th><th>Lvl</th><th>K / D / A</th><th>CS</th><th>Gold</th>${full ? '<th>Hero dmg</th><th>Turret dmg</th>' : ''}<th>Items</th></tr>`;
-  const n = full ? 9 : 7, wd = !G.player && !G.practice && UI.state === 'watch' && UI.w && UI.w.diffs, lv = T => wd ? ' (' + DIFFS[wd[T]].name + ')' : '';       // bots watched: each side's level beside its name
+  let mvp = null, mvpL = null;       // the best of the side that won, and the best of the side that lost (where it had more than one hero)
+  if (full && G.winner >= 0) { for (const h of G.heroes) if (h.team === G.winner) { if (!mvp || mvpScore(h) > mvpScore(mvp)) mvp = h; } else if (!mvpL || mvpScore(h) > mvpScore(mvpL)) mvpL = h; if (mvpL && G.heroes.filter(h => h.team === mvpL.team).length < 2) mvpL = null; }
+  const T0 = myT(), lanes = !G.duel && !G.brawl && !G.practice, row = h => `<tr class="${h.team === T0 ? 'a' : 'e'}${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${lanes && (h.team === T0 || !G.player) && LANES[h.pos] ? `<i class="ln" title="${LANES[h.pos].name}" role="img" aria-label="${LANES[h.pos].name}">${icon(LANES[h.pos].ic, LANES[h.pos].c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : h === mvpL ? '<span class="tag lo" title="Best of the losing team">MVP</span>' : ''}</div></td><td class="sp">${spellCell(h, full)}</td><td>${h.level}</td><td>${h.kills} / ${h.deaths} / ${h.assists}</td><td>${h.stats.cs}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round(h.stats.dmgHero / 100) / 10}k</td><td>${Math.round(h.stats.dmgTurret / 100) / 10}k</td><td>${Math.round(h.stats.taken / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`;
+  const head = `<tr><th>Hero</th><th class="sp">Spell</th><th>Lvl</th><th>K / D / A</th><th>CS</th><th>Gold</th>${full ? '<th>Hero<br>dmg</th><th>Turret<br>dmg</th><th>Dmg<br>taken</th>' : ''}<th>Items</th></tr>`;
+  const n = full ? 10 : 7, wd = !G.player && !G.practice && UI.state === 'watch' && UI.w && UI.w.diffs, lv = T => wd ? ' (' + DIFFS[wd[T]].name + ')' : '';       // bots watched: each side's level beside its name
   return `<table class="tbl">${head}<tr class="sep"><td colspan="${n}" style="color:var(--ally)">${G.player || G.practice ? 'Your team' : 'Blue team' + lv(BLUE)} · ${G.kills[T0]}</td></tr>${G.heroes.filter(h => h.team === T0).map(row).join('')}<tr class="sep"><td colspan="${n}" style="color:var(--enemy)">${G.player || G.practice ? 'Enemy team' : 'Red team' + lv(RED)} · ${G.kills[1 - T0]}</td></tr>${G.heroes.filter(h => h.team === 1 - T0).map(row).join('')}</table>`;
 }
 
