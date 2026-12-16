@@ -9,7 +9,7 @@ function aiInit(h, pos, diff) {
 }
 function aiDead(h) { aiShop(h); aiLevel(h); }
 function aiShop(h) {       // parts first, then the item they make
-  const a = h.ai; if (a && a.org > 0 && !G.practice && G.t >= a.buildT) { a.buildT = G.t + 20; a.build = aiBuild(h); }
+  const a = h.ai; if (a && a.org > 0 && !G.practice && G.t >= a.buildT) { a.buildT = G.t + 20; if (smart47(h, 64)) { a.build = aiBuild47(h); aiSwap(h); } else a.build = aiBuild(h); }
   for (let n = 0; n < 4; n++) { const k = nextStep(h); if (!k || !buyItem(h, k)) break; }
 }
 function aiLevel(h) {
@@ -20,7 +20,26 @@ function aiLevel(h) {
     if (!levelSkill(h, p) && !levelSkill(h, 1 - p)) break;
   }
 }
-function aiPower(u) { return (0.35 + u.hp / u.maxHp) * (1 + u.level * 0.18 + u.items.length * 0.28); }
+/* How much of a fight a hero is. keen (KIT_V 47, a bot that reckons more closely: smart47 bit 128): what it carries counts by what it cost, not
+   by how many things are in the bag (a bag of six parts is not six items), and a shield on it counts as health. */
+function aiPower(u, keen) {
+  if (!keen) return (0.35 + u.hp / u.maxHp) * (1 + u.level * 0.18 + u.items.length * 0.28);
+  let w = 0; for (const k of u.items) w += ITEMS[k].cost;
+  return (0.35 + Math.min(1.25, (u.hp + shieldOf(u)) / u.maxHp)) * (1 + u.level * 0.18 + w / 2000 * 0.28);
+}
+/* How hard a keen bot presses (KIT_V 47). It does not take worse fights than it did: it presses the ones its bag says are better than
+   they look. aiKeen: what its readiness to fight is multiplied by against this one of theirs: a shade more than before whoever it is,
+   more with its Second Wind in hand, against somebody withered (what mends him mends less), and when it is two levels up on him.
+   aiNerve: how much further down its health may go before it falls back, with something in the bag that brings it back from the
+   brink (Second Wind, Last Stand, Rally) or that mends it as it fights. */
+function aiKeen(h, t) {
+  let k = 1.04; if (h.has.bastion && h.reviveCd <= G.t) k += 0.07; if (t && t.kind === 'hero') { if (hasBuff(t, 'wither')) k += 0.05; if (h.level >= t.level + 2) k += 0.05; }
+  return Math.min(1.2, k);
+}
+function aiNerve(h) {
+  let n = 0; if (h.has.bastion && h.reviveCd <= G.t) n += 0.04; if ((h.has.dawnshard && !(h.lastCd > G.t)) || (h.has.hauberk && !(h.rallyCd > G.t))) n += 0.02; if (h.ls >= 0.15 || h.sv >= 0.15) n += 0.015;
+  return Math.min(0.06, n);
+}
 function aiFoes(h, r) {
   const out = [];
   const dark = G.night[h.team] > G.t || h.blindT > G.t;       // (its side's lamps are out, or it is blinded: it knows of nobody further off than it can see itself)
@@ -115,7 +134,7 @@ function callEnd(T, tm, c, why) {
 function callOver(T, tm, c, up, foes) {
   if (G.t > c.until) return 'time';
   const E = 1 - T, live = c.members.filter(h => !h.dead && h.hp / h.maxHp > 0.3 && h.ai.mode !== 'retreat'), foeUp = foes.filter(e => !e.dead);
-  const power = (list, x, y, r) => { let p = 0; for (const u of list) if (hyp(u.x - x, u.y - y) < r) p += aiPower(u); return p; };
+  const keen = smartT(T, 128), power = (list, x, y, r) => { let p = 0; for (const u of list) if (hyp(u.x - x, u.y - y) < r) p += aiPower(u, keen); return p; };
   switch (c.type) {
     case 'gank': {
       const t = c.tgt; if (t.dead) return 'done';
@@ -341,6 +360,207 @@ function aiBuild(h) {
   return out;
 }
 
+/* ============================================================
+   What a bot buys, as of KIT_V 47 (aiBuild47; before it, and for a side told to play as before: aiBuild above).
+   A bot starts from its class's build, as it always did, and every twenty seconds takes stock (aiScout) and puts the build together
+   again piece by piece: each item is worth its place in the class's build (AI_PRIOR) and, on top of that, whatever it is worth
+   MORE against this five and to this bot than it would be against five ordinary heroes to a bot that lacks nothing (aiWorth, AI_Q:
+   the sharper the bot, the more of it). So with nothing to answer a bot builds as its class does, and what moves an item up, down,
+   in or out is only what is different about this match:
+     what the other side is: how much of what they aim at it is magic and how much comes by basic attacks (their kits at first,
+       then more and more what has really been aimed at this bot and its side: stats.inP, inM, inB), how much armour, resist and
+       health each of them has and is likely to buy, how many of their skills stun or hold, who of them is fed;
+     how much of the hurt they take is undone by healing and shields (their kits at first, then what the match shows: stats.got
+       and shd against taken). Past a fifth of it an item that withers is worth carrying, by the two of a side best placed to;
+     what the bot itself lacks: mana (how often it has stood with none), mending (how often it has been out and hurt), safety
+       (it keeps dying) or damage (its side has too few who deal it; or it is fed, and presses that).
+   The worth of an item is what it adds to the damage the bot deals to these five and to the blows it can take from them, each as
+   a share of what the bot has without it (so a third resist is worth less than the first), weighed by its class; and beside
+   that what the item's passive answers.
+   Nothing here draws a random number or uses anything but sums, products and square roots: every machine arrives at the same build.
+   ============================================================ */
+const AI_Q = [0.5, 0.5, 0.8, 1];       // how sharply a bot answers the other side, by how organised it is
+const AI_OFF = { Tank: 0.3, Fighter: 0.75, Assassin: 1, Marksman: 1, Mage: 1, Support: 0.65 }, AI_DEF = { Tank: 1, Fighter: 0.55, Assassin: 0.22, Marksman: 0.2, Mage: 0.2, Support: 0.4 };       // what damage and what staying alive are worth to each class
+const AI_BASIC = { Tank: 0.35, Fighter: 0.4, Assassin: 0.3, Marksman: 0.75, Mage: 0.1, Support: 0.1 };       // how much of a class's damage is its basic attacks
+const AI_PRIOR = [0.5, 0.24, 0.18, 0.12, 0.06], AI_ODD = 0, AI_CDR = 0.6;       // what its place in the class's build is worth to an item, first to last (the first is what the class stands on: it is not given up lightly); what an item from outside the build starts with; and how much of its cooldown reduction a bot turns into casts
+const AI_POOL = {       // what a class may carry besides its own build
+  Tank:     ['ironbark', 'spellward', 'titan', 'bastion', 'hauberk', 'bulwark', 'totem', 'sunder'],
+  Fighter:  ['warblade', 'sunder', 'giantslayer', 'fang', 'dawnshard', 'glaive', 'ruinblade', 'totem', 'ironbark', 'spellward', 'bastion', 'hauberk', 'bulwark', 'titan'],
+  Assassin: ['warblade', 'giantslayer', 'sunder', 'reaver', 'fang', 'ruinblade', 'glaive', 'dawnshard', 'totem', 'bastion', 'spellward', 'ironbark'],
+  Marksman: ['galebow', 'reaver', 'quickblade', 'squallsong', 'fang', 'dawnshard', 'giantslayer', 'glaive', 'ruinblade', 'totem', 'bastion', 'spellward', 'ironbark'],
+  Mage:     ['scepter', 'stormorb', 'voidcrystal', 'zenith', 'frostdiadem', 'soultome', 'victorglass', 'wellspring', 'cinderbrand', 'bastion', 'spellward', 'ironbark'],
+  Support:  ['scepter', 'frostdiadem', 'soultome', 'wellspring', 'victorglass', 'cinderbrand', 'bastion', 'titan', 'spellward', 'ironbark', 'bulwark', 'hauberk'],
+};
+const AI_BOOTS = ['swift', 'greaves', 'wardboots', 'treads'];
+const AI_WITHER_BY = { Marksman: 1, Mage: 1, Fighter: 0.9, Tank: 0.8, Assassin: 0.7, Support: 0.7 };       // who of a side is best placed to keep the other side withered
+const AI_WITHER = { glaive: { Marksman: 1, Fighter: 0.9, Assassin: 0.7 }, cinderbrand: { Mage: 1, Support: 0.7 }, bulwark: { Tank: 0.8, Fighter: 0.6, Support: 0.5 } };       // the items that wither, and how well each class keeps the other side withered with one
+const AI_EXP_A = { Tank: 75, Fighter: 35, Support: 10 }, AI_EXP_M = { Tank: 55, Fighter: 10, Support: 25 }, AI_EXP_H = { Tank: 1400, Fighter: 900, Support: 700, Mage: 300, Assassin: 300 };       // the armour, resist and health a class goes on to buy
+const AI_PLAIN = ['Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman'], AI_PLAIN_M = 0.3, AI_PLAIN_B = 0.38, AI_PLAIN_CC = 6;       // five ordinary heroes: their classes, how much of what they aim at a hero is magic and how much comes by basic attacks, how many of their skills hold
+function smartT(T, bit) { return G.kit >= 47 && G.dull !== T && !((G.aiOff | (G.aiOffT ? G.aiOffT[T] : 0)) & bit); }
+function smart47(h, bit) { return smartT(h.team, bit); }       // (64: it builds by aiBuild47; 128: it presses a fight harder, see aiKeen)
+/* how much of a healer or a shielder a hero is, read off its skills (a skill that mends its friends counts double one that mends only its caster) */
+function kitMend(d) {
+  if (d._mend != null) return d._mend; let n = 0;
+  for (const s of d.skills) { let src = ''; for (const q of [s, s.two, s.three, s.alt]) if (q) src += String(q.fn); const t = s.ai.t;
+    if (/\bheal\(/.test(src)) n += t === 'heal' || t === 'allyAoE' || t === 'comb' ? 1 : 0.5; if (/\bshield\(|shields\.push\(/.test(src)) n += 0.4; }
+  return d._mend = Math.min(2.2, n);
+}
+/* What a bot is up against, and what it lacks. pM: the share of what is aimed at it that is magic; pB: the share that comes by basic
+   attacks; cc: how many of their skills hold; heal: how much an item that withers is wanted (0 to 1); dry, sore: how much it wants
+   mana and mending (0 to 1); die, up: how badly it is doing, and how well; wOff, wDef: what damage and staying alive are worth to
+   it; F(lv): the five of them as it will meet them at level lv. X.plain: the same for five ordinary heroes and a bot that lacks nothing. */
+function aiScout(h, foes) {
+  const a = h.ai, T = h.team, cls = h.cls || h.def.cls, st = h.stats, carry = cls === 'Marksman' || cls === 'Mage' || cls === 'Assassin';
+  let wS = 0, mg = 0, bs = 0, cc = 0, kit = 0, tk = 0, hs = 0, fed = null;
+  for (const e of foes) {
+    const w = 1 + e.goldEarned / 5000 + e.kills * 0.12; wS += w; mg += w * defMagic(e.def); bs += w * AI_BASIC[e.cls || e.def.cls]; cc += defCc(e.def);
+    kit += kitMend(e.def) + (e.ls + e.sv) * 2.8; tk += e.stats.taken; hs += e.stats.got + e.stats.shd;
+    if (e.kills >= 4 && e.kills >= e.deaths * 2 && (!fed || e.kills > fed.kills)) fed = e;
+  }
+  // what is aimed at us: their kits, then what the match has shown of this side, then of this bot
+  let tP = 0, tM = 0, tB = 0, nTank = 0, nDeal = 0, slots = 2; const rank = [];
+  for (const p of G.heroes) { if (p.team !== T) continue; tP += p.stats.inP; tM += p.stats.inM; tB += p.stats.inB; const c = p.cls || p.def.cls; if (c === 'Tank') nTank++; else if (c === 'Marksman' || c === 'Mage' || c === 'Assassin') nDeal++;
+    if (p.ai) rank.push(p); else if (p.has.glaive || p.has.cinderbrand || p.has.bulwark) slots--; }
+  /* Who of a side carries the items that wither: two of it at the most (one hero is not withered twice over), the two bots best placed to
+     keep the other side withered. A player chooses for himself, and one who has chosen so takes one of the two places. */
+  rank.sort((p, q) => AI_WITHER_BY[q.cls || q.def.cls] - AI_WITHER_BY[p.cls || p.def.cls] || p.id - q.id);
+  const ri = rank.indexOf(h), share = ri < 0 || ri >= slots ? 0 : ri === 0 ? 1 : 0.6;
+  const tT = tP + tM, mT = st.inP + st.inM, kT = tT / (tT + 30000), kM = mT / (mT + 12000);
+  let pM = mg / wS, pB = bs / wS;
+  if (tT > 0) { pM = lerp(pM, tM / tT, kT); pB = lerp(pB, tB / tT, kT); }
+  if (mT > 0) { pM = lerp(pM, st.inM / mT, kM); pB = lerp(pB, st.inB / mT, kM); }
+  // how much of their hurt is undone: about a fifth of it on any side (the heal every hero has, a shield here and there), a third and more with a healer
+  let sus = 0.18 + 0.055 * kit; if (tk > 0) sus = lerp(sus, Math.min(0.6, hs / tk), tk / (tk + 25000));
+  const n = a.oN || 0, dry = h.def.energy || n < 150 ? 0 : clamp(((a.oDry || 0) / n - 0.06) / 0.2, 0, 1), sore = n < 150 ? 0 : clamp(((a.oSore || 0) / n - 0.1) / 0.25, 0, 1);
+  const die = clamp((h.deaths - (h.kills + h.assists * 0.5) * 0.6 - 1) / 4, 0, 1), up = clamp((h.kills + h.assists * 0.3 - h.deaths * 1.5 - 2) / 6, 0, 1);
+  let wOff = AI_OFF[cls], wDef = AI_DEF[cls];
+  if (carry) { wDef += 0.3 * die - 0.06 * up + (fed ? 0.1 : 0); wOff += 0.15 * up; } else { wDef += 0.2 * die; wOff += 0.2 * up; }
+  if (nTank === 0 && (cls === 'Fighter' || cls === 'Support')) wDef += 0.15;       // nobody of ours to stand in front: whoever can, does
+  if (nDeal <= 1 && !carry) wOff += 0.15;       // too few of ours who deal damage: the others bring some
+  const atk = (h.bld || h.def.build).some(k => ITEMS[k].as > 0) ? Math.max(0.6, AI_BASIC[cls]) : AI_BASIC[cls], ap = cls === 'Mage' || cls === 'Support', front = cls === 'Tank' || cls === 'Fighter';
+  const X = { cls, ap, carry, front, atk, pM: clamp(pM, 0.04, 0.96), pB: clamp(pB, 0, 1), cc, heal: clamp((sus - 0.2) / 0.2, 0, 1) * share, sus, dry, sore, die, up, fed, wOff, wDef, nDeal, fs: {}, F: null };
+  X.F = lv => X.fs[lv] || (X.fs[lv] = foes.map(e => foeAt(e.def.base, e.cls || e.def.cls, Math.max(e.level, lv), e, lv, cls)));
+  const P = X.plain = { cls, ap, carry, front, atk, pM: AI_PLAIN_M, pB: AI_PLAIN_B, cc: AI_PLAIN_CC, heal: 0, sus: 0.2, dry: 0, sore: 0, die: 0, up: 0, fed: null, wOff: AI_OFF[cls], wDef: AI_DEF[cls], nDeal: 3, fs: {}, F: null };
+  P.F = lv => P.fs[lv] || (P.fs[lv] = AI_PLAIN.map(c => foeAt(CLASS_BASE[c], c, lv, null, lv, cls)));
+  return X;
+}
+/* what a hero of level lv would be with these items in the bag (the numbers recalc would give it, and what of them it holds) */
+function bagNum(h, bag, lv) {
+  const b = h.def.base, l = lv - 1, s = { hp: 0, ad: 0, ap: 0, armor: 0, mr: 0, as: 0, crit: 0, cdr: 0, ppen: 0, ppenP: 0, mpen: 0, mpenP: 0 }, has = {};
+  for (const k of bag) { const it = ITEMS[k]; has[k] = 1; for (const p in s) if (it[p]) s[p] += it[p]; }
+  return { has, lv, ihp: s.hp, hp: b.hp + b.hpG * l + s.hp, ad: b.ad + b.adG * l + s.ad, ap: s.ap * (has.zenith ? 1.2 : 1), armor: b.armor + b.armorG * l + s.armor, mr: b.mr + b.mrG * l + s.mr,
+    asp: Math.min(2.5, b.as * (1 + (b.asG * l + s.as) / 100)), crit: Math.min(1, s.crit / 100), critDmg: has.reaver ? 2.2 : 1.85, cdr: Math.min(has.wellspring ? WELL_CAP : CDR_CAP, s.cdr / 100),
+    ppen: s.ppen, ppenP: s.ppenP / 100, mpen: s.mpen, mpenP: s.mpenP / 100 };
+}
+/* One of theirs as a bot of class `mine` will meet it when the bot has reached level lv: its base numbers at its own level then (el), what
+   it carries (e: the hero; none for an ordinary one), and what its class goes on to buy. w: how much of the bot's damage goes its way
+   (an assassin's at the soft ones, a marksman's at whoever stands in front). */
+function foeAt(b, c, el, e, lv, mine) {
+  const l = el - 1, it = e ? e.itemStats : null; let n = 0; if (e) for (const k of e.items) if (!ITEMS[k].part && !ITEMS[k].boots) n++;
+  const rem = clamp(1 - n / 4, 0, 1) * clamp((lv - 4) / 8, 0, 1), ia = it ? it.armor || 0 : 0, im = it ? it.mr || 0 : 0, ih = it ? it.hp || 0 : 0;
+  return { w: mine === 'Assassin' ? (c === 'Tank' ? 0.4 : c === 'Fighter' ? 0.8 : 1.3) : mine === 'Marksman' ? (c === 'Tank' || c === 'Fighter' ? 1.2 : 0.9) : 1,
+    armor: b.armor + b.armorG * l + ia + (AI_EXP_A[c] || 0) * rem, mr: b.mr + b.mrG * l + im + (AI_EXP_M[c] || 0) * rem, ihp: ih + (AI_EXP_H[c] || 0) * rem, hp: b.hp + b.hpG * l + ih + (AI_EXP_H[c] || 0) * rem };
+}
+/* the damage a bag deals, in three parts that multiply: its basic attacks, its skills, and how much of either gets through what the five of them wear */
+function bagOff(S, X, F) {
+  const lv = S.lv, has = S.has; let basic, skill, mit = 0, ws = 0, hpE = 0;
+  if (X.ap) {
+    const k = 300 + 30 * lv + S.ap; for (const f of F) { ws += f.w; hpE += f.w * f.hp; mit += f.w * 100 / (100 + Math.max(0, f.mr * (1 - S.mpenP) - S.mpen)); } hpE /= ws;
+    basic = S.ad * S.asp; skill = k / (1 - S.cdr * AI_CDR) * (has.stormorb ? 1.04 : 1) * (has.cinderbrand ? 1 + 0.03 * hpE / (2 * k) : 1);
+  } else {
+    const ad = S.ad * (has.ruinblade ? 1.1 : 1);
+    for (const f of F) { ws += f.w; mit += f.w * 100 / (100 + Math.max(0, f.armor * (1 - S.ppenP) - S.ppen)) * (has.giantslayer && f.hp > S.hp ? 1.1 : 1) * (has.glaive && f.ihp > S.ihp ? 1 + TOPPLE_K : 1); }
+    basic = ad * S.asp * (1 + S.crit * (S.critDmg - 1)) * (has.quickblade ? 1.25 : 1) + (has.galebow ? (30 + 4 * lv) * S.asp : 0) + (has.squallsong ? squallDmg({ level: lv }) * 0.37 : 0); skill = (380 + 30 * lv + ad) / (1 - S.cdr * AI_CDR);
+  }
+  return { basic, skill, mit: mit / ws };
+}
+/* the blows a bag can take from them: its health against what their mix of damage leaves of itself on its armour and resist */
+function bagDef(S, X) {
+  const has = S.has, rk = has.bulwark ? (X.front ? RANKS_DEF * 2 : RANKS_DEF) : 0, pB = Math.min(1, X.pB / (1 - X.pM + 0.001));
+  const hp = S.hp + (has.spellward ? 0.8 * (250 + 0.1 * S.hp) * Math.min(1, 0.45 + X.pM) : 0) + (has.dawnshard ? 0.6 * lastShield({ level: S.lv }) : 0);
+  const inc = 0.96 * (1 - X.pM) * 100 / (100 + S.armor + rk) * (has.hauberk ? 1 - (1 - LEAD_K) * 0.8 * pB : 1) + 0.96 * X.pM * 100 / (100 + S.mr + rk) + 0.04;
+  return hp / inc * (has.bastion ? 1.1 : 1) * (has.hauberk ? 1 + RALLY_PCT * 0.4 : 1) * (has.titan ? 1.05 : 1);
+}
+/* what an item's passive answers, beside its numbers */
+function aiUtil(k, X) {
+  const w = AI_WITHER[k]; let u = 0;
+  if (w) u += X.heal * 0.5 * (w[X.cls] || 0.5);
+  switch (k) {
+    case 'totem': u += 0.03 * X.cc * (X.front || X.cls === 'Assassin' ? 1 : 0.8); break;
+    case 'scepter': u += 0.28 * X.dry; break;
+    case 'wellspring': u += 0.34 * X.dry; break;
+    case 'victorglass': u += 0.1 * X.dry; break;
+    case 'fang': u += 0.25 * X.sore * (X.atk + 0.2); break;
+    case 'dawnshard': u += 0.14 * X.sore * (X.atk + 0.2); break;
+    case 'soultome': u += 0.25 * X.sore; break;
+    case 'titan': u += 0.2 * X.sore; break;
+    case 'spellward': u += 0.06 * X.sore; break;
+    case 'ironbark': u += 0.1 * X.pB; break;
+    case 'bastion': if (X.fed && X.carry) u += 0.08; break;
+    case 'wardboots': u += 0.01 * X.cc; break;
+  }
+  return u;
+}
+/* what item k is worth as the next piece of a bag to a bot in the place X describes (lv: the level it will have then; price: what it would pay) */
+function bagWorth(h, k, bag, X, lv, price) {
+  const S0 = bagNum(h, bag, lv), S1 = bagNum(h, bag.concat(k), lv), F = X.F(lv);
+  const o0 = bagOff(S0, X, F), o1 = bagOff(S1, X, F), off = X.atk * (o1.basic / o0.basic - 1) + (1 - X.atk) * (o1.skill / o0.skill - 1) + (o1.mit / o0.mit - 1);
+  return (X.wOff * off + X.wDef * (bagDef(S1, X) / bagDef(S0, X) - 1)) * Math.sqrt(2000 / Math.max(500, price)) + aiUtil(k, X);
+}
+/* what it is worth to this bot in this match: its place in the class's build, and what it is worth more here than in an ordinary match */
+function aiWorth(h, k, bag, X, lv, price) { return X.pr[k] + X.q * (bagWorth(h, k, bag, X, lv, price) - bagWorth(h, k, bag, X.plain, lv, price)); }
+function aiCtx(h, foes) {       // aiScout, with how sharp the bot is, what its class's build counts for and what its class bears
+  const X = aiScout(h, foes), base = h.bld || h.def.build; X.q = AI_Q[h.ai.org] || 0.5; X.pr = {}; X.pool = [];
+  let i = 0; for (const k of base) { if (ITEMS[k].boots) { X.pr[k] = 0.05; continue; } X.pr[k] = AI_PRIOR[Math.min(i++, AI_PRIOR.length - 1)]; X.pool.push(k); }
+  for (const k of AI_POOL[X.cls]) if (X.pr[k] == null) { X.pr[k] = AI_ODD; X.pool.push(k); }
+  for (const k of AI_BOOTS) if (X.pr[k] == null) X.pr[k] = 0;
+  X.maxDef = X.carry ? (X.die > 0.6 ? 3 : 2) : X.cls === 'Fighter' ? 3 : 9; X.maxAtk = X.cls === 'Tank' ? (X.nDeal <= 1 ? 2 : 1) : 9;
+  return X;
+}
+function aiFits(k, bag, X) {       // may k join this bag? (one of each, one that withers, and no more armour on a carry or blades on a tank than its class bears)
+  if (bag.includes(k)) return false; const it = ITEMS[k]; let nd = 0, na = 0, w = 0;
+  for (const q of bag) { const c = ITEMS[q].cat; if (c === 'Defense') nd++; else if (c === 'Attack') na++; if (AI_WITHER[q]) w++; }
+  if (AI_WITHER[k] && w) return false; if (k === 'treads' && !X.ap) return false;
+  return !(it.cat === 'Defense' && nd >= X.maxDef) && !(it.cat === 'Attack' && na >= X.maxAtk);
+}
+const aiSlotLv = (h, n) => Math.round(clamp(Math.max(h.level + 1, 4 + 2.5 * n), 1, 15));       // the level a bot will be at about when it comes to buy its n-th item after the boots
+function aiBuild47(h) {
+  const a = h.ai, foes = G.heroes.filter(e => e.team !== h.team); if (!foes.length) return (h.bld || h.def.build).slice();
+  { const d = 0.8; a.oN = (a.oN || 0) * d; a.oDry = (a.oDry || 0) * d; a.oSore = (a.oSore || 0) * d; }       // (what it has felt of late counts; what it felt minutes ago fades)
+  const X = aiCtx(h, foes); a.needs = { pM: X.pM, pB: X.pB, heal: X.heal, sus: X.sus, cc: X.cc, dry: X.dry, sore: X.sore, die: X.die, up: X.up, wOff: X.wOff, wDef: X.wDef };
+  // what is owned keeps its place, and so does the item being saved for if a part of it is already in the bag
+  const mine = h.items.filter(k => !ITEMS[k].part), cur = (a.build || h.bld || h.def.build).find(k => !mine.includes(k)), begun = cur && !ITEMS[cur].boots && missingParts(h, cur).length < (ITEMS[cur].from || []).length ? cur : null;
+  const out = mine.slice(); if (begun && out.length < 6) out.push(begun);
+  if (cur && ITEMS[cur].boots && ITEMS[cur].from.length > 1 && !missingParts(h, cur).length && out.length < 6) out.push(cur);       // (boots whose own part is bought, beside the worn pair every pair is made from: those are the boots)
+  const nb = () => { let n = 0; for (const k of out) if (!ITEMS[k].boots) n++; return n; };
+  if (!out.some(k => ITEMS[k].boots)) {       // the boots first, as every build has them: the pair that answers them best
+    let best = null, bs = -1e9; const lv = aiSlotLv(h, 0), bag = out.filter(k => k !== begun);
+    for (const k of AI_BOOTS) { if (!aiFits(k, bag, X)) continue; const s = aiWorth(h, k, bag, X, lv, ITEMS[k].cost); if (s > bs) { bs = s; best = k; } }
+    if (best) out.push(best);
+  }
+  while (out.length < 6) {
+    let best = null, bs = -1e9; const lv = aiSlotLv(h, nb());
+    for (const k of X.pool) { if (!aiFits(k, out, X)) continue; const s = aiWorth(h, k, out, X, lv, ITEMS[k].cost); if (s > bs) { bs = s; best = k; } }
+    if (!best) break; out.push(best);
+  }
+  return out;
+}
+/* A bag of six finished items is not the end of it. A bot of a side that plays as a team looks, each time it takes stock, whether one
+   of the six is worth clearly less to it now than something it does not have (they have bought armour since; a healer of theirs has
+   come into her own), and if what the old one sells for and its purse together pay for the new one, it sells and buys. One piece
+   at a time, and not twice within a minute. */
+function aiSwap(h) {
+  const a = h.ai; if (a.org < 2 || h.items.length < 6 || G.t < (a.swapT || 0) || (G.brawl && h.out) || h.items.some(k => ITEMS[k].part)) return false;
+  const foes = G.heroes.filter(e => e.team !== h.team); if (!foes.length) return false;
+  const X = aiCtx(h, foes), base = h.bld || h.def.build; let best = null, bs = 0.1;       // (the new one has to be worth a clear tenth more; and here an item's place in the class's build counts for nothing: the bag is full, there is no order left to keep)
+  for (let i = 0; i < h.items.length; i++) {
+    const x = h.items[i]; if (ITEMS[x].boots) continue; const bag = h.items.filter((k, j) => j !== i), sx = aiWorth(h, x, bag, X, 15, 2000) - X.pr[x] + (base.includes(x) ? 0.06 : 0);
+    for (const k of X.pool) { if (!aiFits(k, bag, X) || h.gold + Math.round(ITEMS[x].cost * 0.6) < ITEMS[k].cost) continue; const s = aiWorth(h, k, bag, X, 15, 2000) - X.pr[k] + (base.includes(k) ? 0.06 : 0) - sx; if (s > bs) { bs = s; best = { i, k }; } }
+  }
+  if (!best) return false;
+  a.swapT = G.t + 60; const old = h.items[best.i]; sellItem(h, best.i); a.build = h.items.concat(best.k); a.swapped = (a.swapped || 0) + 1; a.swap = old + '>' + best.k; return true;
+}
+
 /* Counting out her four rounds, a bot does nothing else; unless somebody is right on top of her, and then he gets the charge in his
    face (which breaks the count off, and looses a round as it does) or, with no charge to throw, she goes under her cape and away. */
 function aiSnipe(h) {
@@ -384,7 +604,7 @@ const DIFFS34 = [       // what a bot is like at each difficulty in a match of k
   { name: 'Hard',   think: 0.16, aim: 0.06, skill: 1.0,  aggro: 1.2,  dive: true,  farm: 1.0,  org: 3 },
 ];
 function aiP(h, diff) { return smart(h, 32) ? DIFFS34[diff] : DIFFS[diff]; }
-function smart(h, bit) { return G.kit >= 34 && G.dull !== h.team && !(G.aiOff & bit); }
+function smart(h, bit) { return G.kit >= 34 && G.dull !== h.team && !((G.aiOff | (G.aiOffT ? G.aiOffT[h.team] : 0)) & bit); }
 /* Whom a bot was fighting, and where and when it last saw him (h.ai.seen: e, x, y, t, vx, vy; kill: he was nearly dead; b: the
    bush it is searching, -1 for none; done: the bushes it has been through; shot: it has sent its shot after him). aiSeen keeps
    it while he is in sight. aiHunt, once he is not: where to go to find him, or null when it is not worth it or time is up
@@ -402,7 +622,7 @@ function aiHunt(h, foes, hpF, mp, fp) {
   const a = h.ai, s = a.seen, e = s.e, T = h.team, P = a.P;
   if (e.dead || e.away === true || G.t - s.t > HUNT_T[a.org]) { a.seen = null; return null; }
   if (e.vis[T]) return null;       // (in sight: the rules of the fight have had their say about him)
-  if (hpF < a.retreatAt + 0.1 || !(s.kill || mp * P.aggro >= (fp + aiPower(e)) * 0.95)) return null;
+  if (hpF < a.retreatAt + 0.1 || !(s.kill || mp * P.aggro >= (fp + aiPower(e, smart47(h, 128))) * 0.95)) return null;
   const B = MAP.bushes;
   if (s.b == null) { s.done = {}; s.nd = 0; s.b = huntBush(s.x, s.y, 170, s); }
   for (let n = 0; n < 3 && s.b >= 0; n++) {
@@ -525,6 +745,7 @@ function aiDecide(h) {
   a.tgt = null; a.kite = null; a.goal = null; a.plan = '';
   const hpF = h.hp / h.maxHp, mpF = h.def.energy ? 1 : h.mp / h.maxMp, home = MAP.spawn[T], dHome = hyp(h.x - home.x, h.y - home.y);       // (Focus is never a reason to go home)
   const foes = aiFoes(h, 1100), nf = foes[0] || null;
+  a.oN = (a.oN || 0) + 1; if (mpF < 0.22) a.oDry = (a.oDry || 0) + 1; if (hpF < 0.5 && dHome > 900) a.oSore = (a.oSore || 0) + 1;       // (how often it stands with its mana gone, and out in the field hurt: what it buys goes by that, see aiScout)
   if (h.recallT > 0) { a.plan = 'Recalling'; if (nf && nf._d < 650) h.recallT = 0; else return; }
   if (h.healCd <= 0 && dHome > 500 && (hpF < 0.45 || (hpF < 0.62 && G.t - h.lastDmgT < 4))) castMend(h);       // the built-in heal, once it is worth most of its worth
   if (h.def.kneel && aiKneel(h, nf, hpF)) { a.plan = 'Mending'; return; }
@@ -533,9 +754,10 @@ function aiDecide(h) {
   if (aiRecast(h, null, foes, true)) return;
   const call = org && tm.call && tm.call.members.includes(h) ? tm.call : null;
 
-  let fp = 0, mp = aiPower(h);
-  for (const e of foes) if (e._d < 950) fp += aiPower(e);
-  for (const p of G.heroes) if (p.team === T && p !== h && !p.dead && hyp(p.x - h.x, p.y - h.y) < 850) mp += aiPower(p) * 0.85;
+  const keen = smart47(h, 128), back = a.retreatAt - (keen ? aiNerve(h) : 0);       // (back: the share of its health at which it falls back)
+  let fp = 0, mp = aiPower(h, keen);
+  for (const e of foes) if (e._d < 950) fp += aiPower(e, keen);
+  for (const p of G.heroes) if (p.team === T && p !== h && !p.dead && hyp(p.x - h.x, p.y - h.y) < 850) mp += aiPower(p, keen) * 0.85;
   if (nearOwnTurret(h)) mp += 1.6;
 
   // ---- the Shardlord is half a minute off, or one has just fallen and will march: whoever is hurt goes home now and comes back whole ----
@@ -545,7 +767,7 @@ function aiDecide(h) {
   // ---- retreat ----
   if (a.mode === 'retreat') { if (G.brawl ? hpF > 0.6 || G.t - (a.backT || 0) > 10 : hpF > 0.85 && mpF > 0.55) { a.mode = 'lane'; if (G.brawl) a.braveT = G.t + 16; } }       // (a brawl: there is no mending to wait for; after a while back it fights on, and falling is how it gets to the shop)
   else if (G.brawl && G.t < (a.braveT || 0)) { /* it has just been back */ }
-  else if (hpF < a.retreatAt + (careful ? 0.1 : 0) || (hpF < 0.45 && fp > mp * 1.5) || (mpF < 0.1 && hpF < 0.6 && !nf)) {
+  else if (hpF < back + (careful ? 0.1 : 0) || (hpF < 0.45 && fp > mp * 1.5) || (mpF < 0.1 && hpF < 0.6 && !nf)) {
     if (!(tm.pushAll && hpF > 0.18 && G.crystals[1 - T].hp < G.crystals[1 - T].maxHp * 0.35)) { a.mode = 'retreat'; a.backT = G.t; }
   }
   if (a.mode === 'retreat') {
@@ -601,13 +823,14 @@ function aiDecide(h) {
         let on = 0; for (const p of G.heroes) if (p.team === T && p !== h && !p.dead && p.ai && p.ai.tgt === e) on++;
         s -= 0.2 * Math.min(on, 2); if (e.stunT > 0.3 || e.rootT > 0.3 || e.tauntT > 0.3) s -= 0.12; if (call && call.tgt === e) s -= 0.5;       // (taunted: as good as held)
       }
+      if (keen) { if (kitMend(e.def) >= 1) s -= 0.1; if (hasBuff(e, 'wither')) s -= 0.05; }       // (and a keen bot would rather have their healer first, or whoever is withered: what he is given back is worth less)
       if (s < ts) { ts = s; tgt = e; }
     }
     if (tgt) {
       const tF = tgt.hp / tgt.maxHp;
       const cover = turretThreat(T, tgt.x, tgt.y, -40, h);
-      const killable = tF < 0.28 && hpF > 0.35;
-      let engage = mp * P.aggro >= fp * (careful ? 1.2 : 0.95) || killable;       // with the Shardlord a minute off, only the fights that are clearly ours
+      const killable = tF < (keen ? 0.3 : 0.28) && hpF > 0.35, ag = P.aggro * (keen ? aiKeen(h, tgt) : 1);
+      let engage = mp * ag >= fp * (careful ? 1.2 : 0.95) || killable;       // with the Shardlord a minute off, only the fights that are clearly ours
       if (cover && !(P.dive && killable && hpF > 0.6)) engage = false;
       if (engage && org >= 2 && !killable) {       // nobody is chased past a turret of theirs that still stands: the way back leads under it
         const ln = laneAt(tgt.x, tgt.y), q = ln && nextStructure(1 - T, ln);
@@ -620,7 +843,7 @@ function aiDecide(h) {
         if (!h.melee) { const m = foes.find(e => e.melee && e._d < 330); if (m) { const an = fatan2(h.y - m.y, h.x - m.x); const kx = h.x + fcos(an) * 220, ky = h.y + fsin(an) * 220; if (walkable(kx, ky)) a.kite = { x: kx, y: ky }; } }
         return;
       }
-      if (fp > mp * P.aggro * 1.25 && nf._d < 700) {
+      if (fp > mp * ag * 1.25 && nf._d < 700) {
         a.plan = 'Backing off';
         if (nf._d < 380 && hpF < 0.55) aiEscape(h, nf);
         else aiPoke(h, tgt, foes);
@@ -949,7 +1172,7 @@ function gyreOk(h, t) {
 }
 function aiCloak(h) { const s = skDef(h, 0), lv = h.sk[0]; if (lv && s.ai.t === 'camo' && h.cds[0] <= 0 && !h.camo && h.mp >= skillCost(s, lv)) castSkill(h, 0, h.x, h.y); }
 function aiPoke(h, t, foes) {
-  const a = h.ai; if (rnd() > a.P.skill * 0.6 || h.mp / h.maxMp < 0.35) return;
+  const a = h.ai, keen = smart47(h, 128); if (rnd() > a.P.skill * (keen ? 0.8 : 0.6) || h.mp / h.maxMp < (keen ? 0.3 : 0.35)) return;       // (a keen bot harries whoever is in reach of its skills more often, and for longer into its mana: KIT_V 47)
   const d = hyp(t.x - h.x, t.y - h.y);
   for (const i of [0, 1]) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, t))) continue;
