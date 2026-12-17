@@ -610,7 +610,7 @@ const myT = () => (G && G.player ? G.player.team : BLUE);       // the side this
    (loadFit) · sz: the measure the cards were drawn at (a window that changes has them drawn again). */
 const LD = { on: false, hold: false, el: 0, last: 0, n: 0, out: 0, then: null, list: [], todo: [], tip: -1, k: 0, seen: 0, bound: false, fit: -1, sz: '' }, LOAD_MIN = 7, LOAD_FR = 12, LOAD_LONG = 20, LOAD_FADE = 0.35, LOAD_WAIST = 1.55, LOAD_HEAD = 0.62;
 const LOAD_TIPS = {
-  std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'Riverback surfaces as Wind, Shield, then Chaos, and every one after as the Elder. Slay it and your whole team is blessed.', 'A Riverback blessing lasts until the next Riverback surfaces. Die and you lose it, unless you struck the last blow.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the open space above the skill buttons to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
+  std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'Both teams go for Riverback. Be at the upper river a few seconds before it surfaces, or the enemy takes its blessing.', 'A team whose crystal is under attack comes home to hold it. Bring a wave and bring numbers.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'Riverback surfaces as Wind, Shield, then Chaos, and every one after as the Elder. Slay it and your whole team is blessed.', 'A Riverback blessing lasts until the next Riverback surfaces. Die and you lose it, unless you struck the last blow.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the open space above the skill buttons to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
   brawl: ['Buy before you step out of the circle: the base shuts behind you.', 'Everyone starts at level 4. Spend your four skill points first.', 'There is no recall in a Brawl. You shop again each time you fall.'],
   duel: ['Two turrets, then the crystal. There is no jungle here.', 'From the sixth minute on, turrets and crystals take more and more damage.', 'Recall and Heal are built into every hero.'],
   watch: ['The director follows the action. Pick a portrait or a hero to follow them instead.', 'Drag the battlefield to look around. Auto hands the view back to the director.', 'The speed button plays the match at two or four times its pace.', 'The pause menu changes either side’s skill level while they play.'],
@@ -1104,8 +1104,8 @@ function callText(c) {
     case 'gank': return 'Ganking ' + L + (who ? ': ' + who : '');
     case 'counter': return 'Answering a gank ' + L;
     case 'lord': return !G.epic.lord ? 'Setting up for the Shardlord' : c.phase === 'gather' ? 'Gathering for the Shardlord' : 'Taking the Shardlord';
-    case 'turtle': return c.phase === 'gather' ? 'Gathering for Riverback' : 'Taking Riverback';
-    case 'contest': return 'Contesting ' + (c.which === 'lord' ? 'the Shardlord' : 'Riverback');
+    case 'turtle': return !G.epic.turtle ? 'Setting up for Riverback' : c.phase === 'gather' ? 'Gathering for Riverback' : 'Taking Riverback';
+    case 'contest': return c.steal ? 'Going for the steal on Riverback' : 'Contesting ' + (c.which === 'lord' ? 'the Shardlord' : 'Riverback');
     case 'siege': return 'Sieging ' + L;
     case 'push': return 'Pushing ' + L;
     case 'regroup': return 'Falling back together';

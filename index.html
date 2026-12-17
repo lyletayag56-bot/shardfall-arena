@@ -1218,7 +1218,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = '7d8704f1';
+const SIM_ID = 'ddb53de8';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -6325,11 +6325,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 48, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 48: Riverback comes up as four kinds, one after another and for the whole match, and leaves the side that slays it half as much again and a blessing (TURTLES; before, there was the one, which gave gold and experience and came up no more after 470 s). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 49, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 49: the bots fight each other for Riverback, hold their base when it is attacked, and are bolder (04_ai.js: smart49 bits 256, 512, 1024; nothing but the bots is changed). 48: Riverback comes up as four kinds, one after another and for the whole match, and leaves the side that slays it half as much again and a blessing (TURTLES; before, there was the one, which gave gold and experience and came up no more after 470 s). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; and the one before this, kit 47, whose Riverback is the one it had)
+const SIM_SAME = { '7d8704f1': 1, '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; and the one before this, kit 47, whose Riverback is the one it had)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -6555,11 +6555,106 @@ function aiTeam() {
     tm.escort = null; tm.escortU = null;
     for (const u of G.units) if (u.kind === 'minion' && u.mtype === 'lord' && u.team === T && !u.dead) { tm.escort = u.lane; tm.escortU = u; }
     tm.org = 0; if (!G.practice) for (const h of mine) if (h.ai && h.ai.org > tm.org) tm.org = h.ai.org;
+    if (smart49(T, 512) && !G.brawl && !G.duel && !G.practice) baseWatch(T, tm, mine); else tm.base = null;
     if (G.pending.length) tm.healT = G.t + 2;       // a Shardlord has just fallen and will march in a moment: time to go home and come back whole
     if (tm.org > 0 && !G.brawl) teamPlan(T, tm); else tm.call = null;       // (a brawl is one lane and one fight: nothing to call)
   }
 }
 
+/* ---------------- what the bots have learnt since (KIT_V 49) ----------------
+   smart49(T, bit): does this side do the thing `bit` stands for? In a match of kit 49 or later, unless a test has told it otherwise
+   (G.dull, G.aiOff, G.aiOffT). 256: Riverback is fought for (riverCall): both sides are at the pit when it surfaces, whoever is
+   there fights for it, and a jungler who cannot win the fight may still take the beast from under them. 512: the base is held
+   (baseWatch, aiStand): with the crystal or a base turret under attack, those it needs come home and stand at it, and do not run
+   to and fro between it and the fountain. 1024: bolder: a bot joins a fight a friend is already in on less, and one that backs off
+   backs off to the nearest cover, not all the way home. */
+function smart49(T, bit) { return G.kit >= 49 && G.dull !== T && !((G.aiOff | (G.aiOffT ? G.aiOffT[T] : 0)) & bit); }
+/* Is the base under attack, and who comes? tm.base: the structure to stand at: the crystal when it has been hit in the last few
+   seconds (or one of theirs is in the base with a wave, and it is open), else a base turret that has. For the crystal tm.baseWho
+   says which bots it calls home: one more than they have brought, more still against their Shardlord or with the crystal low;
+   those who can be there soonest, and never one who is at their crystal with it no better off than ours (that is a race, and he is
+   winning it). The rest go on with what the team was doing: a push of ours is an answer too. */
+function baseWatch(T, tm, mine) {
+  const E = 1 - T, cr = G.crystals[T], al = G.alert[T]; let st = null;
+  if (cr.dead) { tm.base = null; return; }
+  if (al && G.t - al.t < 5 && al.tier >= 3) { if (al.tier >= 4) st = cr; else for (const q of G.turrets) if (q.team === T && !q.dead && q.tier === 3 && hyp(q.x - al.x, q.y - al.y) < 10) st = q; }
+  const at = st || cr; let n = 0, lord = false;
+  for (const e of G.heroes) if (e.team === E && !e.dead && e.vis[T] && hyp(e.x - at.x, e.y - at.y) < 1200) n++;
+  for (const u of G.units) if (u.kind === 'minion' && u.mtype === 'lord' && u.team === E && !u.dead && hyp(u.x - at.x, u.y - at.y) < 1300) lord = true;
+  if (!st && !cr.locked && n && minionsNear(E, cr.x, cr.y, cr.range + 250) >= 1) st = cr;
+  if (!st) { if (G.t >= (tm.baseT || 0) || (tm.base && tm.base.dead)) { tm.base = null; tm.baseWho = null; } return; }
+  tm.base = st; tm.baseT = G.t + 4; tm.baseWho = null;
+  if (st !== cr) return;
+  const ec = G.crystals[E]; let need = Math.min(5, n + 1 + (lord ? 2 : 0) + (cr.hp < cr.maxHp * 0.45 ? 1 : 0)); const c = [];
+  for (const h of mine) {
+    if (h.dead) { if (h.respawnT < 4) need--; continue; }       // (back in a moment, and at the fountain when he is)
+    const d = hyp(cr.x - h.x, cr.y - h.y);
+    if (!h.ai) { if (d < 1500) need--; continue; }       // a human who is there counts; one who is not is not sent for
+    if (!ec.dead && !ec.locked && hyp(ec.x - h.x, ec.y - h.y) < 1300 && ec.hp / ec.maxHp <= cr.hp / cr.maxHp + 0.1) continue;
+    c.push({ h, t: h.recallT > 0 ? h.recallT + 2 : Math.min(d / Math.max(200, h.ms), 9) });
+  }
+  c.sort((p, q) => p.t - q.t || p.h.id - q.h.id); tm.baseWho = c.slice(0, Math.max(1, need)).map(q => q.h);
+}
+/* A bot at the stand. Whoever of theirs has come inside is fought, on better terms than in the field (the structure is shooting too,
+   and with the crystal low there is nothing left to save itself for); failing that their Shardlord, if it is what is at the gate;
+   failing that the wave, because a structure with no wave on it turns on the heroes and they have to step out. With nothing in
+   reach it stands just behind the structure and harries them from there. It does not go home to think it over. */
+function aiStand(h, st, foes, hpF, mpF, mp, fp, keen) {
+  const a = h.ai, T = h.team, E = 1 - T, cry = st.kind === 'crystal', dire = cry && st.hp < st.maxHp * 0.45, home = MAP.spawn[T];
+  a.plan = cry ? 'Defending the crystal' : 'Holding the turret';
+  if (cry && hyp(st.x - h.x, st.y - h.y) < st.range + 200) mp += 1.4;       // (a turret's fire is counted already: nearOwnTurret)
+  let tgt = null, ts = 1e9;
+  for (const e of foes) {
+    const de = hyp(e.x - st.x, e.y - st.y); if (de > st.range + 420 || e._d > 950) continue;
+    let s = e.hp / e.maxHp + e._d / 1500 + de / 2500, on = 0; for (const p of G.heroes) if (p.team === T && p !== h && !p.dead && p.ai && p.ai.tgt === e) on++;
+    s -= 0.2 * Math.min(on, 2); if (st.tgt === e) s -= 0.25; if (e.atkTarget === st) s -= 0.1; if (e.stunT > 0.3 || e.rootT > 0.3 || e.tauntT > 0.3) s -= 0.12;
+    if (s < ts) { ts = s; tgt = e; }
+  }
+  if (tgt) {
+    const killable = tgt.hp / tgt.maxHp < 0.3 && hpF > 0.25, ag = a.P.aggro * (keen ? aiKeen(h, tgt) : 1) * (dire ? 1.5 : 1.25);
+    if (mp * ag >= fp * 0.95 || killable || (dire && hpF > 0.4)) {
+      a.tgt = tgt; a.mode = 'fight'; if (smart(h, 1)) aiSeen(h, tgt, killable); aiCombat(h, tgt, foes);
+      if (!h.melee) { const m = foes.find(e => e.melee && e._d < 330); if (m) { const an = fatan2(h.y - m.y, h.x - m.x); const kx = h.x + fcos(an) * 220, ky = h.y + fsin(an) * 220; if (walkable(kx, ky)) a.kite = { x: kx, y: ky }; } }
+      return true;
+    }
+  }
+  let best = null, bs = 1e9;
+  for (const u of G.units) {
+    if (u.kind !== 'minion' || u.team !== E || u.dead || !u.vis[T]) continue;
+    const ds = hyp(u.x - st.x, u.y - st.y); if (ds > st.range + 300) continue;
+    if (u.mtype === 'lord') { best = u; bs = -1; break; }
+    const sc = u.hp * 0.5 + hyp(u.x - h.x, u.y - h.y) + ds * 0.5; if (sc < bs) { bs = sc; best = u; }
+  }
+  if (best) { a.tgt = best; a.mode = 'fight'; if (best.mtype === 'lord') aiPve(h, best); else { aiWave(h, best, mpF); if (tgt) aiPoke(h, tgt, foes); } return true; }
+  if (tgt) aiPoke(h, tgt, foes);
+  const d = hyp(home.x - st.x, home.y - st.y) || 1; a.goal = { x: st.x + (home.x - st.x) / d * 230, y: st.y + (home.y - st.y) / d * 230 }; return true;
+}
+/* Where a bot that backs off backs off to (bolder, kit 49): the ground just behind the nearest structure of its side that stands, where
+   it has cover and can turn round; home only when it is behind that already. */
+function aiCover(h) {
+  const T = h.team, b = MAP.spawn[T], st = nearStruct(T, h.x, h.y); if (!st) return b;
+  const d = hyp(b.x - st.x, b.y - st.y) || 1; if (hyp(b.x - h.x, b.y - h.y) < d + 60) return b;
+  return { x: st.x + (b.x - st.x) / d * 200, y: st.y + (b.y - st.y) / d * 200 };
+}
+/* Riverback (kit 49, bit 256). What it leaves is worth a fight, so both sides want it. A few seconds before it surfaces (RIVER_SETUP,
+   by how organised the side is) whoever of ours is fit and near enough is called to the pit: jungler, roamer, the mid and top
+   laners, the carry too once the match is old; they gather a little to our side of it and go in when enough are there. If they
+   have started on it first, it is a contest. Either way, whoever of theirs comes to the pit is fought there (aiCall, aiDecide).
+   And with too few of ours for that, a jungler with Retribution in hand goes alone for the beast once it is half down: `steal`. */
+const RIVER_SETUP = [-1, 8, 14, 18];
+function riverCall(T, tm, fit, theirsAt) {
+  const E = 1 - T, ep = G.epic, tur = ep.turtle, pit = MAP.turtle, up = !!tur && !tur.dead;
+  if (ep.turtleDone || (!up && !(ep.turtleT <= RIVER_SETUP[tm.org]))) return null;
+  const late = G.t > 540, theirs = up && !!tur.aggro && tur.aggro.team === E, seen = theirsAt(pit.x, pit.y, 1300), cool = G.t < (tm.turtleT || 0);       // (cool: we have just given it up: only the steal is still on)
+  const who = fit.filter(h => (h.ai.pos !== 'carry' || late) && hyp(h.x - pit.x, h.y - pit.y) < (h.ai.pos === 'jungle' || h.ai.pos === 'roam' ? 4200 : 3300));
+  let lv = 0; for (const h of who) lv += h.level;
+  if (!cool && who.length >= 2 && lv >= 7 && who.length >= seen - (theirs && tur.hp < tur.maxHp * 0.75 ? 1 : 0)) {       // (the beast has been at them: one fewer of us will do)
+    if (theirs) return { type: 'contest', which: 'turtle', x: tur.x, y: tur.y, members: who, until: G.t + 26, rv: true };
+    const r = rallyAt(T, pit); return { type: 'turtle', x: r.x, y: r.y, members: who, need: Math.min(who.length, seen >= 2 ? 3 : 2), phase: 'gather', until: G.t + 55 + (up ? 0 : ep.turtleT), rv: true };
+  }
+  if (theirs && tm.org >= 2 && tur.hp < tur.maxHp * 0.55) { const j = fit.find(h => h.spell === 'retribution' && h.spellCd < 6 && h.hp / h.maxHp > 0.6 && hyp(h.x - pit.x, h.y - pit.y) < 3000); if (j) return { type: 'contest', which: 'turtle', x: tur.x, y: tur.y, members: [j], until: G.t + 18, rv: true, steal: true }; }
+  return null;
+}
 /* ============================================================
    Team play. Once a second each side's bots take stock together and may make a call: a plan with a place, a purpose and the bots
    it is for. A bot on a call follows it ahead of its own laning (never ahead of its own survival), and the call is over when it
@@ -6583,22 +6678,25 @@ function teamPlan(T, tm) {
   if (c) { const why = tm.escort ? 'march' : tm.lordSoon && G.epic.lordT <= LORD_SETUP[tm.org] && c.type !== 'lord' && c.type !== 'defend' ? 'lordtime' : callOver(T, tm, c, up, foes); if (why) { callEnd(T, tm, c, why); c = tm.call; if (why === 'lordtime') tm.callT = 0; } }
   if (!c && G.t >= (tm.callT || 0)) { c = pickCall(T, tm, up, fit, foes); if (c) callStart(T, tm, c); }
   if (c && (c.type === 'lord' || c.type === 'defend')) for (const h of fit) if (!c.members.includes(h) && (c.type === 'defend' || hyp(h.x - MAP.lord.x, h.y - MAP.lord.y) < 4400)) c.members.push(h);       // whoever is fit again joins
+  if (c && c.rv && !c.steal) for (const h of fit) if (!c.members.includes(h) && (h.ai.pos !== 'carry' || G.t > 540) && hyp(h.x - MAP.turtle.x, h.y - MAP.turtle.y) < 3300) c.members.push(h);
   if (c && c.type === 'lord' && c.phase === 'gather') tm.lordWait = true;
   if (c && c.phase === 'gather') {
     let n = 0; for (const h of c.members) if (!h.dead && hyp(h.x - c.x, h.y - c.y) < 640) n++;
     for (const h of up) if (!h.ai && hyp(h.x - c.x, h.y - c.y) < 800) n++;       // a human who has come along counts
     if (c.type === 'lord') {       // the Shardlord is taken when it is there and enough of us are: four, or three with more of us standing than of them
       const l = G.epic.lord; if (l && !l.dead) { if (!c.upT) c.upT = G.t; const adv = up.length - foes.filter(e => !e.dead).length; if ((n >= 4 && adv >= 0) || (n >= 3 && adv >= 1) || (n >= 2 && adv >= 2) || (n >= 3 && l.aggro && l.aggro.team === 1 - T)) c.phase = 'go'; }       // or they have started on it with us standing there
+    } else if (c.rv) {       // Riverback: in when it is up and enough of us are at the rally; or they have started on it; or we have waited long enough
+      const t = G.epic.turtle; if (t && !t.dead) { if (!c.upT) c.upT = G.t; if (n >= c.need || (n >= 2 && G.t - c.upT > 7) || (n >= 1 && t.aggro && t.aggro.team === 1 - T)) c.phase = 'go'; }
     } else if (n >= c.need || G.t - c.t0 > 15) c.phase = 'go';
   }
 }
-function callStart(T, tm, c) { c.t0 = G.t; c.team = T; tm.call = c; tm.calls = (tm.calls || 0) + 1; ev({ t: 'call', team: T, type: c.type, which: c.which || null, lane: c.lane || null, who: c.tgt ? c.tgt.name : null, x: c.x, y: c.y, n: c.members.length }); }
+function callStart(T, tm, c) { c.t0 = G.t; c.team = T; tm.call = c; tm.calls = (tm.calls || 0) + 1; ev({ t: 'call', team: T, type: c.type, steal: !!c.steal, which: c.which || null, lane: c.lane || null, who: c.tgt ? c.tgt.name : null, x: c.x, y: c.y, n: c.members.length }); }
 function callEnd(T, tm, c, why) {
   tm.call = null; tm.callT = G.t + 2; const q = tm.org >= 3 ? 0.75 : 1;
   { const w = tm.why || (tm.why = {}), k = c.type + ':' + why; w[k] = (w[k] || 0) + 1; }       // how calls ended, for the record
   if (c.type === 'gank') { tm.gankT = G.t + (why === 'done' ? 16 : 26) * q; tm.ganks = (tm.ganks || 0) + 1; if (why === 'done') tm.gankKills = (tm.gankKills || 0) + 1; }
   if (c.type === 'counter') tm.counterT = G.t + 12;
-  if (c.type === 'lord' && why !== 'done') tm.lordT = G.t + 22; if (c.type === 'turtle' && why !== 'done') tm.turtleT = G.t + 22;
+  if (c.type === 'lord' && why !== 'done') tm.lordT = G.t + 22; if ((c.type === 'turtle' || (c.rv && c.type === 'contest')) && why !== 'done') tm.turtleT = G.t + (c.rv ? 8 : 22);
   if (c.type === 'gank' && why === 'done' && !tm.escort) {       // he is down: his lane is open for a moment, so the same bots lean on it
     const m = c.members.filter(h => !h.dead && h.hp / h.maxHp > 0.4); if (m.length) callStart(T, tm, { type: 'push', lane: c.lane, members: m, until: G.t + 14, x: c.x, y: c.y });
   }
@@ -6621,6 +6719,7 @@ function callOver(T, tm, c, up, foes) {
     case 'lord': case 'turtle': {
       const m = G.epic[c.type];
       if (c.type === 'lord' && !m) return c.upT ? (G.pending.some(p => p.team === T) ? 'done' : 'lost') : null;       // waiting for it at the pit
+      if (!m && c.rv && !c.upT) return null;       // (Riverback has not surfaced yet: at the pit when it does)
       if (!m || m.dead) return 'done';
       if (c.type === 'lord') {
         if (c.phase === 'gather') return c.upT && G.t - c.upT > 35 ? 'thin' : null;
@@ -6629,11 +6728,12 @@ function callOver(T, tm, c, up, foes) {
         return null;
       }
       if (live.length < Math.max(2, c.need - 1)) return 'hurt';
-      const them = foeUp.filter(e => e.vis[T]), pt = power(them, m.x, m.y, 1100); if (pt > 0 && pt > power(live, m.x, m.y, 1300) * 1.25) return 'odds';
+      const them = foeUp.filter(e => e.vis[T]), pt = power(them, m.x, m.y, 1100); if (pt > 0 && pt > power(live, m.x, m.y, 1300) * (c.rv ? 1.45 : 1.25)) return 'odds';
       return null;
     }
     case 'contest': {
-      const m = G.epic[c.which]; if (!m || m.dead) return 'done'; if (live.length < 2) return 'hurt';
+      const m = G.epic[c.which]; if (!m || m.dead) return 'done'; if (live.length < (c.steal ? 1 : 2)) return 'hurt';
+      if (c.steal) return c.members[0].spellCd > 6 || G.t - c.t0 > 4 && !(m.aggro && m.aggro.team === E) ? 'clear' : null;
       if (!m.aggro && G.t - c.t0 > 6 && !foeUp.some(e => e.vis[T] && hyp(e.x - m.x, e.y - m.y) < 1200)) return 'clear';
       return null;
     }
@@ -6679,10 +6779,12 @@ function pickCall(T, tm, up, fit, foes) {
     if (us.length >= 3 && (!lordUp || (us.length >= 4 ? adv >= 0 : adv >= 1 || tm.avg >= 10 || (far && tm.avg >= 9)))) { const r = rallyAt(T, pit); return { type: 'lord', x: r.x, y: r.y, members: us, need: 3, phase: 'gather', until: G.t + 75 + (lordUp ? 0 : G.epic.lordT) }; }
   }
   if (tm.lordSoon) return null;       // nothing else is started with the Shardlord this close
-  if (org >= 2) { const q = contest('turtle'); if (q) return q; }
+  const rv = smart49(T, 256);
+  if (rv) { const q = riverCall(T, tm, fit, theirsAt); if (q) return q; }       // (kit 49: Riverback is set up for and fought for)
+  if (org >= 2 && !rv) { const q = contest('turtle'); if (q) return q; }
   // 3. Riverback: two or more of ours near it and fewer of theirs
   const tur = G.epic.turtle;
-  if (tur && !tur.dead && !tur.aggro && G.t >= (tm.turtleT || 0)) {
+  if (!rv && tur && !tur.dead && !tur.aggro && G.t >= (tm.turtleT || 0)) {
     const us = near(fit, tur.x, tur.y, 3000).filter(h => h.ai.pos === 'jungle' || h.ai.pos === 'mid' || h.ai.pos === 'top'), lv = us.reduce((s, h) => s + h.level, 0);
     if (us.length >= 2 && lv >= 7 && (us.some(h => h.retri) || us.length >= 3) && theirsAt(tur.x, tur.y, 1500) < us.length) { const r = rallyAt(T, tur); return { type: 'turtle', x: r.x, y: r.y, members: us, need: 2, phase: 'gather', until: G.t + 45 }; }
   }
@@ -6778,13 +6880,20 @@ function aiCall(h, c, foes, hpF, late) {
       return false;       // there before it: the wave and whoever comes with it, by the ordinary rules
     }
     case 'lord': case 'turtle': case 'contest': {
-      const which = c.which || c.type, m = G.epic[which], pit = MAP[which], wait = c.type === 'lord' && !m;
-      if (wait) { if (G.epic.lordT > hyp(c.x - h.x, c.y - h.y) / Math.max(200, h.ms) * 1.3 + 4) return false; }       // not there yet: at the pit when it comes, leaving the lane no sooner than the walk takes
+      const which = c.which || c.type, m = G.epic[which], pit = MAP[which], wait = !m && (c.type === 'lord' || (!!c.rv && c.type === 'turtle'));
+      if (wait) { if ((c.type === 'lord' ? G.epic.lordT : G.epic.turtleT) > hyp(c.x - h.x, c.y - h.y) / Math.max(200, h.ms) * 1.3 + (c.rv ? 7 : 4)) return false; }       // not there yet: at the pit when it comes, leaving the lane no sooner than the walk takes
       else if (!m || m.dead) return false;
+      if (c.steal) {       // alone, for the beast and not for them: to within reach of it, and the Retribution the moment that would finish it
+        if (!late && nf && nf._d < 260 && hpF < 0.5) return false;
+        a.plan = 'Stealing Riverback'; const d = hyp(m.x - h.x, m.y - h.y) - m.r;
+        if (h.spell === 'retribution' && h.spellCd <= 0 && d < 480 && m.hp <= retriDmg(h) && castSkill(h, 3, m.x, m.y)) return true;
+        if (d > 400) a.goal = { x: m.x, y: m.y }; else if (m.hp < retriDmg(h) * 2.2) { a.tgt = m; } else a.goal = { x: h.x, y: h.y };
+        return true;
+      }
       // heroes first, by the ordinary rules, but only those who are in it: on the way one who is on top of us, at the pit whoever has come to the pit.
       // (Whoever of theirs is merely in sight, in a lane near by, is not worth leaving a beast half done for: it heals.)
-      if (!late && (hyp(pit.x - h.x, pit.y - h.y) > 1300 ? nf && nf._d < 320 : foes.some(e => e._d < 430 || hyp(e.x - pit.x, e.y - pit.y) < 720))) return false;
-      a.plan = wait ? 'Setting up for the Shardlord' : c.type === 'contest' ? 'Contesting ' + (c.which === 'lord' ? 'the Shardlord' : 'Riverback') : c.type === 'lord' ? (c.phase === 'gather' ? 'Gathering for the Shardlord' : 'Taking the Shardlord') : 'Taking Riverback';
+      if (!late && (hyp(pit.x - h.x, pit.y - h.y) > 1300 ? nf && nf._d < 320 : foes.some(e => e._d < 430 || hyp(e.x - pit.x, e.y - pit.y) < (c.rv ? 950 : 720)))) return false;
+      a.plan = wait ? (c.type === 'lord' ? 'Setting up for the Shardlord' : 'Setting up for Riverback') : c.type === 'contest' ? 'Contesting ' + (c.which === 'lord' ? 'the Shardlord' : 'Riverback') : c.type === 'lord' ? (c.phase === 'gather' ? 'Gathering for the Shardlord' : 'Taking the Shardlord') : 'Taking Riverback';
       if (wait || (c.type !== 'contest' && c.phase === 'gather')) { a.goal = { x: c.x, y: c.y }; return true; }
       if (hyp(m.x - h.x, m.y - h.y) > 900) { a.goal = { x: m.x, y: m.y }; return true; }
       a.tgt = m; aiPve(h, m); return true;
@@ -7226,6 +7335,8 @@ function aiDecide(h) {
   aiSupport(h);
   if (aiRecast(h, null, foes, true)) return;
   const call = org && tm.call && tm.call.members.includes(h) ? tm.call : null;
+  const base = tm.base && !tm.base.dead && smart49(T, 512) ? tm.base : null, dBase = base ? hyp(base.x - h.x, base.y - h.y) : 1e9;       // (kit 49) the base is under attack: see baseWatch
+  const hold = !!base && (dBase < 1500 || (!!tm.baseWho && tm.baseWho.includes(h))), stand = hold && dBase < 1500, bold = smart49(T, 1024);
 
   const keen = smart47(h, 128), back = a.retreatAt - (keen ? aiNerve(h) : 0);       // (back: the share of its health at which it falls back)
   let fp = 0, mp = aiPower(h, keen);
@@ -7238,9 +7349,9 @@ function aiDecide(h) {
   if (org && a.mode !== 'retreat' && !nf && dHome > 1500 && G.t - h.lastDmgT > 2 && (((tm.lordSoon || tm.lordWait) && (hpF < 0.42 || ((hpF < 0.58 || mpF < 0.25) && (tm.lordWait ? !G.epic.lord : G.epic.lordT > 16)))) || (G.t < (tm.healT || 0) && hpF < 0.6))) a.mode = 'retreat';
 
   // ---- retreat ----
-  if (a.mode === 'retreat') { if (G.brawl ? hpF > 0.6 || G.t - (a.backT || 0) > 10 : hpF > 0.85 && mpF > 0.55) { a.mode = 'lane'; if (G.brawl) a.braveT = G.t + 16; } }       // (a brawl: there is no mending to wait for; after a while back it fights on, and falling is how it gets to the shop)
+  if (a.mode === 'retreat') { if (G.brawl ? hpF > 0.6 || G.t - (a.backT || 0) > 10 : (hpF > 0.85 && mpF > 0.55) || (hold && hpF > 0.7)) { a.mode = 'lane'; if (G.brawl) a.braveT = G.t + 16; } }       // (a brawl: there is no mending to wait for; after a while back it fights on, and falling is how it gets to the shop)
   else if (G.brawl && G.t < (a.braveT || 0)) { /* it has just been back */ }
-  else if (hpF < back + (careful ? 0.1 : 0) || (hpF < 0.45 && fp > mp * 1.5) || (mpF < 0.1 && hpF < 0.6 && !nf)) {
+  else if (hpF < (stand ? Math.max(0.15, back - 0.07) : back + (careful ? 0.1 : 0)) || (!stand && hpF < 0.45 && fp > mp * 1.5) || (mpF < 0.1 && hpF < 0.6 && !nf)) {       // (at the stand it holds on longer: the fountain is a few steps behind it)
     if (!(tm.pushAll && hpF > 0.18 && G.crystals[1 - T].hp < G.crystals[1 - T].maxHp * 0.35)) { a.mode = 'retreat'; a.backT = G.t; }
   }
   if (a.mode === 'retreat') {
@@ -7262,6 +7373,12 @@ function aiDecide(h) {
      the march only the crystal calls it back (the march is worth more than a turret), at the pit only the base. What is right
      beside it, it always helps with. */
   if (alarm && org && hyp(al.x - h.x, al.y - h.y) > 1300) { if (tm.escort) alarm = al.tier >= 4; else if (call && (call.type === 'lord' || call.type === 'contest' || call.type === 'defend')) alarm = al.tier >= 3 && call.type !== 'defend'; }
+  if (stand) { if (aiStand(h, base, foes, hpF, mpF, mp, fp, keen)) return; }
+  else if (hold && !(nf && nf._d < 520)) {       // called home for the crystal: by the quickest way, and nothing on the road is worth stopping for
+    a.plan = 'Defending the base';
+    if (dHome > 2800 && !nf && G.t - h.lastDmgT > 2) { startRecall(h); return; }
+    a.goal = { x: base.x, y: base.y }; return;
+  }
   if (alarm) {
     if (hyp(al.x - h.x, al.y - h.y) > 700) {
       a.plan = 'Defending';
@@ -7302,8 +7419,10 @@ function aiDecide(h) {
     if (tgt) {
       const tF = tgt.hp / tgt.maxHp;
       const cover = turretThreat(T, tgt.x, tgt.y, -40, h);
-      const killable = tF < (keen ? 0.3 : 0.28) && hpF > 0.35, ag = P.aggro * (keen ? aiKeen(h, tgt) : 1);
-      let engage = mp * ag >= fp * (careful ? 1.2 : 0.95) || killable;       // with the Shardlord a minute off, only the fights that are clearly ours
+      const killable = tF < (keen ? 0.3 : 0.28) && hpF > 0.35; let ag = P.aggro * (keen ? aiKeen(h, tgt) : 1), odds = careful ? 1.2 : 0.95;
+      if (bold && !careful) { ag *= 1.05; let on = 0; for (const p of G.heroes) if (p.team === T && p !== h && !p.dead && p.ai && p.ai.tgt === tgt && hyp(p.x - tgt.x, p.y - tgt.y) < 700) on++; if (on) odds = 0.85; }       // (kit 49) a friend is on him already: in with him on less
+      if (call && call.rv && !call.steal && hyp(tgt.x - MAP.turtle.x, tgt.y - MAP.turtle.y) < 1150) odds = Math.min(odds, 0.8);       // and at Riverback's pit the team has come to fight
+      let engage = mp * ag >= fp * odds || killable;       // with the Shardlord a minute off, only the fights that are clearly ours
       if (cover && !(P.dive && killable && hpF > 0.6)) engage = false;
       if (engage && org >= 2 && !killable) {       // nobody is chased past a turret of theirs that still stands: the way back leads under it
         const ln = laneAt(tgt.x, tgt.y), q = ln && nextStructure(1 - T, ln);
@@ -7320,7 +7439,7 @@ function aiDecide(h) {
         a.plan = 'Backing off';
         if (nf._d < 380 && hpF < 0.55) aiEscape(h, nf);
         else aiPoke(h, tgt, foes);
-        a.goal = home; return;
+        a.goal = bold ? aiCover(h) : home; return;
       }
       if (h.def.lethal && aiLongShot(h, tgt, foes)) return;
       aiPoke(h, tgt, foes);
@@ -16187,7 +16306,7 @@ const myT = () => (G && G.player ? G.player.team : BLUE);       // the side this
    (loadFit) · sz: the measure the cards were drawn at (a window that changes has them drawn again). */
 const LD = { on: false, hold: false, el: 0, last: 0, n: 0, out: 0, then: null, list: [], todo: [], tip: -1, k: 0, seen: 0, bound: false, fit: -1, sz: '' }, LOAD_MIN = 7, LOAD_FR = 12, LOAD_LONG = 20, LOAD_FADE = 0.35, LOAD_WAIST = 1.55, LOAD_HEAD = 0.62;
 const LOAD_TIPS = {
-  std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'Riverback surfaces as Wind, Shield, then Chaos, and every one after as the Elder. Slay it and your whole team is blessed.', 'A Riverback blessing lasts until the next Riverback surfaces. Die and you lose it, unless you struck the last blow.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the open space above the skill buttons to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
+  std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'Both teams go for Riverback. Be at the upper river a few seconds before it surfaces, or the enemy takes its blessing.', 'A team whose crystal is under attack comes home to hold it. Bring a wave and bring numbers.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'Riverback surfaces as Wind, Shield, then Chaos, and every one after as the Elder. Slay it and your whole team is blessed.', 'A Riverback blessing lasts until the next Riverback surfaces. Die and you lose it, unless you struck the last blow.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the open space above the skill buttons to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
   brawl: ['Buy before you step out of the circle: the base shuts behind you.', 'Everyone starts at level 4. Spend your four skill points first.', 'There is no recall in a Brawl. You shop again each time you fall.'],
   duel: ['Two turrets, then the crystal. There is no jungle here.', 'From the sixth minute on, turrets and crystals take more and more damage.', 'Recall and Heal are built into every hero.'],
   watch: ['The director follows the action. Pick a portrait or a hero to follow them instead.', 'Drag the battlefield to look around. Auto hands the view back to the director.', 'The speed button plays the match at two or four times its pace.', 'The pause menu changes either side’s skill level while they play.'],
@@ -16681,8 +16800,8 @@ function callText(c) {
     case 'gank': return 'Ganking ' + L + (who ? ': ' + who : '');
     case 'counter': return 'Answering a gank ' + L;
     case 'lord': return !G.epic.lord ? 'Setting up for the Shardlord' : c.phase === 'gather' ? 'Gathering for the Shardlord' : 'Taking the Shardlord';
-    case 'turtle': return c.phase === 'gather' ? 'Gathering for Riverback' : 'Taking Riverback';
-    case 'contest': return 'Contesting ' + (c.which === 'lord' ? 'the Shardlord' : 'Riverback');
+    case 'turtle': return !G.epic.turtle ? 'Setting up for Riverback' : c.phase === 'gather' ? 'Gathering for Riverback' : 'Taking Riverback';
+    case 'contest': return c.steal ? 'Going for the steal on Riverback' : 'Contesting ' + (c.which === 'lord' ? 'the Shardlord' : 'Riverback');
     case 'siege': return 'Sieging ' + L;
     case 'push': return 'Pushing ' + L;
     case 'regroup': return 'Falling back together';
