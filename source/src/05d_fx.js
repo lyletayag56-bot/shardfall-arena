@@ -529,6 +529,35 @@ function frostBurst(x, z, r, c) {      // a crown of ice that erupts and melts
   const e = fxAdd(g, 1.3, k => { const up = k < 0.1 ? k / 0.1 : 1, f = k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1; mat.opacity = 0.85 * f; for (const m of g.children) m.scale.set(0.15, m.userData.h * up, 0.15); });
   e.mat = mat;
 }
+function iceFall(x, z, hex) {      // a star of ice: a crystal dropped out of the sky, which shatters where it lands (Lyra's Starfall)
+  const g = new THREE.Group(), core = shared(new THREE.Mesh(FG.oct, glowMat('#ffffff'))), shell = new THREE.Mesh(FG.oct, fxMat(lite(hex, 0.3), 0.75)), tl = new THREE.Mesh(FG.beam, fxMat(hex, 0.6));
+  core.scale.set(0.06, 0.06, 0.3); shell.scale.set(0.13, 0.13, 0.46); g.add(core); g.add(shell); g.add(shared(halo(hex, 1.0, 0.85))); tl.scale.set(0.045, 0.045, 1.9); tl.position.z = -0.95; g.add(tl);
+  const sx = x + 0.9, sy = 5.6, sz = z - 0.5; g.position.set(sx, sy, sz); g.lookAt(x, 0.1, z);
+  fxAdd(g, 0.3, k => { g.position.set(lerp(sx, x, k), lerp(sy, 0.15, k), lerp(sz, z, k)); });
+  later(0.3, () => { ring3(x, z, 0.08, 0.7, 0.3, hex, 0.9); flash3(x, 0.3, z, 1.3, 0.18, hex); sparks(x, 0.2, z, 4, '#ffffff', 2.2, 0.12, 0.4, 1.6);
+    if (Math.random() < 0.55) shards3(x, 0.25, z, 3, lite(hex, 0.45), 2.0, 0.45); else FX.alpha.emit(x, 0.2, z, 0, 0.5, 0, 0.6, 0.25, 0.6, '#eef9ff', 0.5, -0.1, 1); });
+}
+/* a prison of ice about whoever Starfall has rooted: crystals standing up round them, leaning in, on a ring of frost; it follows them,
+   and when the root is spent it breaks */
+function iceBind(tid, c, dur) {
+  const g = new THREE.Group(), N = 7, cr = fxMat(shade(c, -0.12), 0.82, { blending: THREE.NormalBlending }), gl = fxMat('#ffffff', 0.7), fl = new THREE.Mesh(FG.plane, fxMat(lite(c, 0.25), 0.7, { map: GX.tex.frost })), P = [];
+  fl.position.y = 0.06; g.add(fl);
+  for (let i = 0; i < N; i++) { const m = shared(new THREE.Mesh(FG.oct, cr)), h = shared(new THREE.Mesh(FG.oct, gl)); g.add(m); g.add(h); P.push({ a: i / N * TAU + Math.random() * 0.3, m, h, s: 0.7 + Math.random() * 0.5 }); }
+  g.renderOrder = 4; let done = false; const life = dur + 0.3;
+  const e = fxAdd(g, life, k => {
+    const v = V.views.get(tid), u = v && v.u, T = k * life, on = !!(u && !u.dead && v.root.visible) && (u.rootT > 0 || T < 0.2);
+    g.visible = on;
+    if (!on) { if (!done && u && T > 0.2) { done = true; if (v.root.visible && !u.dead) { const x = u.x * S3, z = u.y * S3; shards3(x, 0.9, z, 12, lite(c, 0.45), 3.6, 0.6); sparks(x, 0.8, z, 12, '#ffffff', 3.2, 0.13, 0.45, 1.2); ring3(x, z, 0.4, 1.5, 0.3, c, 0.7, true, 0.1); smoke(x, 0.3, z, 5, '#eaf8ff', 0.5, 0.6, 0.5); } } return; }
+    const t = V.t, grip = easeOut(Math.min(1, T / 0.22)), R = (u.r * S3 + 0.32) * (1.5 - 0.5 * grip), ht = ((v.top || 1.7) * 0.62 + 0.15) * grip, ux = u.x * S3, uz = u.y * S3, pulse = 0.8 + 0.2 * Math.sin(t * 7);
+    g.position.set(ux, 0, uz); fl.scale.set(R * 2.4, 1, R * 2.4); fl.rotation.y = t * 0.4; fl.material.opacity = 0.7 * Math.min(1, T / 0.15);
+    for (const p of P) { const px = Math.cos(p.a) * R, pz = Math.sin(p.a) * R, hh = Math.max(0.001, ht * p.s * 0.5);
+      p.m.position.set(px, hh * 0.85, pz); p.m.scale.set(0.2, hh, 0.2); p.m.rotation.set(-Math.sin(p.a) * 0.32, p.a, Math.cos(p.a) * 0.32);
+      p.h.position.copy(p.m.position); p.h.scale.set(0.08, hh * 0.92, 0.08); p.h.rotation.copy(p.m.rotation); }
+    gl.opacity = 0.7 * pulse;
+    if (Math.random() < FX.dt * 14) { const q = Math.random() * TAU; FX.add.emit(ux + Math.cos(q) * R, 0.1 + Math.random() * ht, uz + Math.sin(q) * R, 0, 0.6 + Math.random() * 0.6, 0, 0.6, 0.1, 0.02, Math.random() < 0.5 ? '#ffffff' : c, 0.9, 0, 0); }
+  });
+  e.mat = cr; e.mat2 = gl;
+}
 function starFall(x, z, hex) {      // one falling star and its splash
   const g = new THREE.Group(), core = shared(new THREE.Mesh(FG.oct, glowMat('#ffffff'))), tl = new THREE.Mesh(FG.beam, fxMat(hex, 0.7));
   core.scale.set(0.11, 0.11, 0.28); g.add(core); g.add(shared(halo(hex, 1.1, 0.9))); tl.scale.set(0.05, 0.05, 1.7); tl.position.z = -0.85; g.add(tl);
@@ -894,13 +923,14 @@ const SKFX = {
   /* the built-in heal */
   mend(e, x, z, c) { ring3(x, z, 0.3, 1.5, 0.5, c, 0.9); ring3(x, z, 0.2, 1.15, 0.6, MEND.c2, 0.8, true); decal3(GX.tex.rune, x, z, 1.25, 0.9, c, 0.75, { spin: 2, r0: 0.4 }); pillar3(x, z, 0.6, 3.0, 0.8, c, 0.4); rise3(x, z, 0.7, 22, c, 2.0, 1.0, 0.15); rise3(x, z, 0.5, 12, MEND.c2, 1.7, 1.0, 0.13);       /* green for health, blue for the mana that comes with it */ for (let i = 0; i < 3; i++) later(i * 0.1, () => glint3(x + (Math.random() - .5) * 0.9, 0.9 + Math.random() * 1.4, z + (Math.random() - .5) * 0.9, 1.0, 0.45, '#ffffff')); },
   /* Lyra */
-  lyra0c(e, x, z, c) { const mx = x + Math.cos(e.ang) * 0.7, mz = z + Math.sin(e.ang) * 0.7; flash3(mx, 1.5, mz, 1.8, 0.22, c); vring3(mx, 1.3, mz, e.ang, 0.15, 0.7, 0.3, c, 0.9); glint3(mx, 1.5, mz, 1.2, 0.3, '#ffffff'); },
-  lyra0(e, x, z, c) { const r = e.r * S3; decal3(GX.tex.rune, x, z, r, 0.55, c, 0.9, { spin: 5, r0: r * 0.3, gk: 0.3 }); disc3(x, z, r * 0.3, r, 0.4, c, 0.2, true); ring3(x, z, r * 0.3, r * 1.05, 0.4, c, 0.9); flash3(x, 0.8, z, r * 1.25, 0.26, c);
-    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + Math.random() * 0.6; bolt3(x, 0.8, z, x + Math.cos(a) * r * 0.95, 0.15 + Math.random() * 0.5, z + Math.sin(a) * r * 0.95, c, 0.034, 0.26, 0.22, 5); }
-    glint3(x, 1.0, z, 2.4, 0.4, '#ffffff'); sparks(x, 0.6, z, 14, c, r * 3, 0.16, 0.5, 0.9); },
-  lyra1(e, x, z, c) { const r = e.r * S3; frostBurst(x, z, r, c); decal3(GX.tex.frost, x, z, r, 1.7, lite(c, 0.3), 0.9, { fin: 0.04, fout: 0.5, r0: r * 0.6, gk: 0.08 }); ring3(x, z, r * 0.3, r * 1.03, 0.45, c, 0.9); ring3(x, z, r * 0.2, r * 0.8, 0.6, '#ffffff', 0.5, true);
+  lyra0c(e, x, z, c) { const mx = x + Math.cos(e.ang) * 0.7, mz = z + Math.sin(e.ang) * 0.7; flash3(mx, 1.5, mz, 1.6, 0.2, c); vring3(mx, 1.3, mz, e.ang, 0.15, 0.7, 0.3, c, 0.9); glint3(mx, 1.6, mz, 1.3, 0.3, '#ffffff');
+    shards3(mx, 1.4, mz, 4, lite(c, 0.5), 2.2, 0.35); smoke(mx, 1.3, mz, 3, '#eaf8ff', 0.3, 0.5, 0.3); },       // (a breath of frost off her staff)
+  lyra0(e, x, z, c) { const r = e.r * S3; decal3(GX.tex.frost, x, z, r * 1.05, 1.3, lite(c, 0.3), 0.85, { fin: 0.04, fout: 0.6, r0: r * 0.5, gk: 0.1 }); ring3(x, z, r * 0.3, r * 1.05, 0.4, c, 0.9); flash3(x, 0.8, z, r * 1.2, 0.24, c);       // Arc Bolt bursts: the ground frosted, ice standing up out of it, splinters flung out
+    spikes3(x, z, r * 0.55, 8, lite(c, 0.45), 0.9, 0.8, { glow: 1, lean: 0.55, w: 0.13 }); shards3(x, 0.9, z, 10, lite(c, 0.5), r * 2.6, 0.6); smoke(x, 0.2, z, 6, '#eaf8ff', r * 0.45, 0.7, r * 0.5);
+    sparks(x, 0.6, z, 12, '#ffffff', r * 2.6, 0.14, 0.5, 0.9); glint3(x, 1.0, z, 2.2, 0.35, '#ffffff'); },
+  lyra1(e, x, z, c) { const r = e.r * S3; frostBurst(x, z, r, c); spikes3(x, z, r * 0.95, 16, lite(c, 0.4), 1.3, 1.4, { glow: 1, lean: 0.25, w: 0.17 });       // Frost Ring: a crown of ice inside, a ring of spikes at its edge decal3(GX.tex.frost, x, z, r, 1.7, lite(c, 0.3), 0.9, { fin: 0.04, fout: 0.5, r0: r * 0.6, gk: 0.08 }); ring3(x, z, r * 0.3, r * 1.03, 0.45, c, 0.9); ring3(x, z, r * 0.2, r * 0.8, 0.6, '#ffffff', 0.5, true);
     flash3(x, 0.5, z, r * 1.4, 0.25, c); smoke(x, 0.1, z, 9, '#e8f8ff', r * 0.5, 0.9, r * 0.7); sparks(x, 0.4, z, 14, '#ffffff', r * 2.4, 0.14, 0.6, 1.4); FX.shake = Math.max(FX.shake, 0.12); },
-  lyra2c(e, x, z, c) { pillar3(x, z, 0.5, 5, 0.6, c, 0.5); flash3(x, 2.2, z, 2.4, 0.35, c); glint3(x, 2.5, z, 2, 0.5, '#ffffff'); },
+  lyra2c(e, x, z, c) { pillar3(x, z, 0.45, 5, 0.6, lite(c, 0.3), 0.5); flash3(x, 2.2, z, 2.4, 0.35, c); glint3(x, 2.6, z, 2.2, 0.5, '#ffffff'); shards3(x, 2.4, z, 6, lite(c, 0.5), 2.6, 0.5); rise3(x, z, 0.8, 14, '#eaf8ff', 1.6, 0.9, 0.12); },
   /* Zephyr */
   zephyr0(e, x, z, c) { const a = e.ang, mx = x + Math.cos(a) * 0.8, mz = z + Math.sin(a) * 0.8; for (let i = 0; i < 3; i++) later(i * 0.04, () => vring3(mx + Math.cos(a) * i * 0.5, 1.15, mz + Math.sin(a) * i * 0.5, a, 0.15, 0.6 + i * 0.25, 0.3, c, 0.85)); flash3(mx, 1.2, mz, 1.8, 0.2, c); ring3(x, z, 0.3, 1.0, 0.3, c, 0.6, true); },
   zephyr1(e, x, z, c) { const r = e.r * S3; ring3(x, z, r * 1.2, r * 0.3, 0.35, c, 0.8, true); flash3(x, 1, z, r * 1.2, 0.25, c); smoke(x, 0.1, z, 6, '#dff6ff', 0.6, 0.6, r * 0.6); },
@@ -938,9 +968,9 @@ const SKFX = {
     for (let i = 0; i < 40; i++) { const q = Math.random() * TAU, sp = 3 + Math.random() * 5; FX.add.emit(x, 0.8 + Math.random() * 1.2, z, Math.cos(q) * sp - Math.sin(q) * 2.5, 0.5 + Math.random() * 1.5, Math.sin(q) * sp + Math.cos(q) * 2.5, 0.5 + Math.random() * 0.3, 0.13, 0.02, Math.random() < 0.3 ? '#ffffff' : c, 1, 0, 1.2); }
     FX.shake = Math.max(FX.shake, 0.1); },
   /* Hesta */
-  lyra2r(e, x, z, c) {       // a Starfall has taken hold of somebody
-    starBind(e.tid, c, e.dur || 2); flash3(x, 1.0, z, 2.6, 0.25, c); pillar3(x, z, 0.5, 3.4, 0.45, c, 0.45); ring3(x, z, 1.9, 0.5, 0.3, c, 0.9, true, 0.1); glint3(x, 2.4, z, 1.5, 0.4, '#ffffff'); sparks(x, 0.3, z, 10, c, 2.2, 0.13, 0.5, 2.2, -1);
-    if (UI.state === 'play') snd('ice', 0.5); if (V.me && e.tid === V.me.id) text3(x, 3.0, z, 'STARBOUND', c, true, 1.1); },
+  lyra2r(e, x, z, c) {       // a Starfall has taken hold of somebody: ice closes round them
+    iceBind(e.tid, c, e.dur || 2); flash3(x, 1.0, z, 2.6, 0.25, c); pillar3(x, z, 0.5, 3.0, 0.45, lite(c, 0.3), 0.4); ring3(x, z, 1.9, 0.5, 0.3, c, 0.9, true, 0.1); glint3(x, 2.2, z, 1.5, 0.4, '#ffffff'); smoke(x, 0.2, z, 6, '#eaf8ff', 0.7, 0.8, 0.6);
+    if (UI.state === 'play') snd('ice', 0.5); if (V.me && e.tid === V.me.id) text3(x, 3.0, z, 'FROZEN', c, true, 1.1); },
   sorrel0(e, x, z, c) {       // Fade Out: the cape drawn over, and the air closes where she stood
     ring3(x, z, 1.5, 0.3, 0.32, c, 0.7, true, 0.1); ring3(x, z, 1.1, 0.2, 0.42, '#ffffff', 0.4, true, 0.6); smoke(x, 0.2, z, 6, '#cfd8cc', 0.7, 0.6, 0.5);
     for (let i = 0; i < 12; i++) { const a = Math.random() * TAU, r = 0.9 + Math.random() * 0.6; FX.alpha.emit(x + Math.cos(a) * r, 0.2 + Math.random() * 1.4, z + Math.sin(a) * r, -Math.cos(a) * 1.9, 0.3, -Math.sin(a) * 1.9, 0.45, 0.1, 0.04, i % 3 ? '#b9a8c8' : '#dfe6c8', 0.85, 0.3, 1); } },
@@ -1725,6 +1755,9 @@ function projView(p) {
     case 'lance': add(FG.oct, '#ffffff', 0.95, 0.09, 0.09); add(FG.oct, c, 1.3, 0.05, 0.24); g.add(halo(c, 1.3, 0.6)); tail(2.4, 0.3, c, 0.7); v.rings = 0.06; v.ts = 0.2; break;
     case 'hook': add(FG.hook, '#eef2f5', 1, 1, 1); g.add(halo(c, 1.0, 0.6)); v.chain = chainStrip('#c9d0d5', false); FX.group.add(v.chain); v.ts = 0.1; break;
     case 'chain': add(FG.sphere, '#ffffff', 0.12, 0.12, 0.12); v.spin = add(FG.oct, c, 0.26, 0.26, 0.26); v.spin.material = fxMat(c, 0.6); g.add(halo(c, 1.5, 0.9)); v.chain = chainStrip(lite(c, 0.3), true); FX.group.add(v.chain); v.ts = 0.16; break;
+    case 'frostbolt': { add(FG.oct, '#ffffff', 0.34, 0.07, 0.07); add(FG.oct, c, 0.48, 0.14, 0.14).material = fxMat(c, 0.6); g.add(halo(c, 1.4, 0.85)); tail(1.8, 0.3, c, 0.65); tail(1.0, 0.1, '#ffffff', 0.9);       // Lyra's Arc Bolt: a lance of ice, three splinters of it going round it
+      v.spin = new THREE.Group(); for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(FG.oct, glowMat(i ? lite(c, 0.5) : '#ffffff')), a = i * 2.094; m.scale.set(0.12, 0.035, 0.035); m.position.set(-0.08, Math.cos(a) * 0.24, Math.sin(a) * 0.24); v.spin.add(m); } g.add(v.spin); v.ts = 0.18; break; }
+    case 'icicle': add(FG.oct, '#ffffff', 0.28, 0.045, 0.045); add(FG.oct, c, 0.36, 0.08, 0.08).material = fxMat(c, 0.6); g.add(halo(c, 0.8, 0.75)); tail(1.0, 0.15, c, 0.6); v.ts = 0.1; break;       // and what she throws when she attacks: a splinter of it
     case 'orb': { add(FG.sphere, '#ffffff', 0.13, 0.13, 0.13); add(FG.sphere, c, 0.21, 0.21, 0.21).material = fxMat(c, 0.55); g.add(halo(c, 1.6, 0.9)); tail(1.4, 0.3, c, 0.6);
       v.spin = new THREE.Group(); for (const k of [-1, 1]) { const m = new THREE.Mesh(FG.sphere, glowMat('#ffffff')); m.scale.setScalar(0.05); m.position.set(0, k * 0.32, 0); v.spin.add(m); } g.add(v.spin); v.ts = 0.2; break; }
     case 'swarm': { v.sw = []; const pal = S && S.look ? S.look.bee : null;       // bees in a knot, a leader and those behind her, weaving about the line they fly
@@ -2009,6 +2042,7 @@ function areaView(a) {
     else if (a.look === 'storm') deco(GX.tex.shatter, lite(c, 0.3));       // (Crystal Storm, gathering)
     else if (a.look === 'hourglass') deco(GX.tex.clock || (GX.tex.clock = clockTex()), c, 1.0);       // (where the hourglass will land)
     else if (a.look === 'stars') { deco(GX.tex.rune, c); v.fill.material.opacity = 0.08; }
+    else if (a.look === 'icefall') { deco(GX.tex.frost, lite(c, 0.35), 1.05); v.fill.material.opacity = 0.08; }
     else if (a.look === 'bramble') { deco(GX.tex.crack, hostile ? '#ff8a6a' : '#9fe05a', 1.0); v.fill.material.opacity = 0.07; }       // roots spreading under the ground
     else if (a.look === 'mycelium') { deco(GX.tex.crack, hostile ? '#ff8a6a' : c, 1.0); v.fill.material.opacity = 0.09; }       // (Golgoth's Mycelial Onslaught: the ground about to break, the rot already alight in the cracks of it)
     else if (a.look === 'trap') { deco(GX.tex.mark, c, 0.8); v.trap = new THREE.Group(); v.trap.add(shared(new THREE.Mesh(FG.trap, GX.mat.trap))); for (const k of [-1, 1]) { const j = shared(new THREE.Mesh(FG.jaw, GX.mat.trap)); j.rotation.x = k * 1.45; v.trap.add(j); } v.trap.position.y = 0.06; v.trap.scale.setScalar(1.35); g.add(v.trap); v.lamp = shared(halo(c, 0.6, 0.9)); v.lamp.position.y = 0.25; g.add(v.lamp); }
@@ -2120,7 +2154,7 @@ function syncAreas(t, dt) {
       const mx = x + Math.cos(a.ang) * 0.85, mz = z + Math.sin(a.ang) * 0.85; v.acc += dt; while (v.acc > 0.025) { v.acc -= 0.025; conv3(mx, 1.3, mz, 1.5, 1, c, 0.3, 0.15); }
       if (Math.random() < dt * 9) bolt3(mx, 1.3, mz, mx + (Math.random() - .5) * 1.6, 0.2 + Math.random() * 2, mz + (Math.random() - .5) * 1.6, lite(c, 0.4), 0.03, 0.14, 0.25, 4);
     } else {
-      const fade = Math.min(1, (a.dur - a.t) / 0.3) * Math.min(1, Math.max(0, a.t) / 0.25 + 0.2); v.fill.material.opacity = (a.look === 'stars' ? 0.08 : 0.16) * fade; v.rim.material.opacity = 0.9 * fade;
+      const fade = Math.min(1, (a.dur - a.t) / 0.3) * Math.min(1, Math.max(0, a.t) / 0.25 + 0.2); v.fill.material.opacity = (a.look === 'stars' || a.look === 'icefall' ? 0.08 : 0.16) * fade; v.rim.material.opacity = 0.9 * fade;
       v.acc += dt;
       if (a.look === 'cinder' || a.look === 'crater') { const pit = a.look === 'crater', fl = 0.75 + 0.25 * Math.sin(t * 11 + a.x) * Math.sin(t * 7.3 + a.y), gap = pit ? 0.045 : 0.022;       // (the coals breathe; flames stand up off them, embers go up, and it smokes)
         v.under.material.opacity = (pit ? 1 : 0.92) * fade; v.coal.material.opacity = (0.72 + 0.25 * fl) * fade; v.dec.material.opacity = 0.5 * fl * fade; v.dec2.material.opacity = 0.4 * (1.5 - fl) * fade; v.pool.material.opacity = (pit ? 0.24 : 0.18) * fl * fade; v.fill.material.opacity = 0.07 * fade;
@@ -2130,6 +2164,10 @@ function syncAreas(t, dt) {
           else if (w < 0.88) FX.add.emit(px, 0.1, pz, (Math.random() - .5) * 0.6, 1.6 + Math.random() * 1.6, (Math.random() - .5) * 0.6, 0.7 + Math.random() * 0.5, 0.09, 0.02, lite(c, 0.4), 0.95 * fade, -0.3, 0.4);
           else FX.alpha.emit(px, 0.3, pz, 0, 0.6 + Math.random() * 0.5, 0, 1.0 + Math.random() * 0.5, 0.3, 0.9, '#3a332e', 0.3 * fade, -0.2, 0.7); } }
       else if (a.look === 'stars') { v.dec.material.opacity = 0.58 * fade; v.dec.rotation.y = t * 0.8; while (v.acc > 0.075) { v.acc -= 0.075; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.92; starFall(x + Math.cos(q) * d, z + Math.sin(q) * d, Math.random() < 0.3 ? '#ffffff' : c); } if (Math.random() < dt * 16) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 1.4, 0, 0.7, 0.13, 0.03, c, 0.9, 0, 0); } }
+      else if (a.look === 'icefall') { v.dec.material.opacity = 0.38 * fade; v.dec.rotation.y = t * 0.3;       // Starfall: stars of ice coming down, and snow
+        while (v.acc > 0.075) { v.acc -= 0.075; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.92; iceFall(x + Math.cos(q) * d, z + Math.sin(q) * d, Math.random() < 0.3 ? '#ffffff' : c); }
+        if (Math.random() < dt * 40) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.alpha.emit(x + Math.cos(q) * d, 3 + Math.random() * 2, z + Math.sin(q) * d, 0.25, -1.1, 0.1, 2.8, 0.08, 0.07, '#f4fbff', 0.9 * fade, 0, 0); }
+        if (Math.random() < dt * 14) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 1.0, 0, 0.7, 0.12, 0.03, c, 0.9, 0, 0); } }
       else if (a.look === 'comb') { v.dec.material.opacity = (0.46 + 0.1 * Math.sin(t * 3 + a.x)) * fade; v.dec.rotation.y = 0.3 + t * 0.1; v.fill.material.opacity = 0.06 * fade;
         for (const b of v.bees) { const q = b.ph + t * b.w * 0.6; b.m.position.set(Math.cos(q) * b.r, 0.5 + (b.y - 0.5) * 0.35 + Math.sin(t * 4 + b.ph) * 0.1, Math.sin(q) * b.r); b.m.rotation.set(0, -q - (b.w > 0 ? HP2 : -HP2), 0); b.m.scale.setScalar(b.s * Math.min(1, fade * 1.2)); b.wing.scale.y = Math.cos(t * 50 + b.ph); }
         if (v.acc > 0.1) { v.acc = 0; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.92; FX.add.emit(x + Math.cos(q) * d, 0.08, z + Math.sin(q) * d, 0, 0.8 + Math.random() * 0.6, 0, 0.9, 0.13, 0.03, Math.random() < 0.3 ? '#ffffff' : c, 0.9, 0, 0); } }

@@ -538,19 +538,132 @@ const HERO_BUILD = {
       for (const n of ['veil', 'veil1', 'veil2']) if (R.pb[n]) { const pb = R.pb[n]; delete R.pb[n]; const ms = new THREE.Mesh(pb.geo(), mat); ms.renderOrder = 3; R.B[n].add(ms); } }
     return { style: 'cast' };
   },
-  lyra(R, L) {
-    baseBody(R, { body: L.body, trim: L.trim, skin: L.skin, sleeve: L.body, fore: shade(L.body, 0.12), glove: L.skin, pants: '#2a3a6a', boot: '#3a2f4a', robe: 0.6 });
-    const T = R.P('spine'), H = R.P('head');
-    { const U = bustOn(R, L.body, { r: 0.122 }); U.P.box(0.042, 0.15, 0.022, L.trim, { y: -0.03, z: U.cleft + 0.012 }); neckV(R, L.skin, { w: 0.075 }); }       // (her robe open at the neck, under its collar)
-    T.tor(0.12, 0.03, L.trim, { y: 0.5, rx: HP2 }, 5, 10).box(0.075, 0.22, 0.03, L.trim, { y: 0.15, z: 0.155 });
-    for (const s of ['L', 'R']) R.P('fore' + s).cyl(0.07, 0.118, 0.2, L.body, { y: -0.16 }, 8).cyl(0.12, 0.12, 0.035, L.trim, { y: -0.255 }, 8);
-    H.sph(0.25, L.hair, { y: 0.16, z: -0.12, sx: 1.08, sy: 1.5, sz: 0.6 });
-    for (const k of [-1, 1]) H.sph(0.08, L.hair, { x: k * 0.21, y: 0.2, z: 0.1, sy: 1.8, sz: 0.7 });
-    H.cyl(0.45, 0.47, 0.035, L.body, { y: 0.5, rx: -0.12 }, 14).cyl(0.28, 0.305, 0.07, L.trim, { y: 0.545, rx: -0.12 }, 12)
-      .cone(0.275, 0.44, shade(L.body, 0.1), { y: 0.76, z: -0.03, rx: -0.2 }, 10).cone(0.135, 0.32, shade(L.body, 0.2), { y: 1.0, z: -0.15, rx: -0.78 }, 8).oct(0.065, L.trim, { y: 0.565, z: 0.295, sz: 0.4 });
-    capeGeo(R, 0.5, 0.9, L.cape);
-    R.P('wpnR').cyl(0.027, 0.032, 1.55, '#6b4f33', { y: 0.2 }, 6).tor(0.13, 0.032, L.trim, { y: 1.09, rz: -3.77 }, 5, 12, 4.4).sph(0.05, L.trim, { y: -0.58 }, 6, 5);
-    glowPart(R, 'wpnR', new THREE.SphereGeometry(0.092, 10, 8), L.glow, 0, 1.09, 0, 0.8);
+  lyra(R, L) {       // the Frostborn Sovereign: platinum hair in a long side braid under a crown of ice, a collar of white fur, silver plate over a corset of blue, an open coat of night-blue with a panel of clear ice before, boots of crystal, a mantle of glacier ice that hangs in shards behind her, a staff with a snowflake caught in its antlers, and a wolf pup at her heel
+    const b = R.b, sil = L.trim, sil2 = shade(sil, 0.3), silD = shade(sil, -0.32), blue = L.body, blue2 = shade(blue, 0.18), navy = L.cape, navy2 = shade(navy, 0.22), fur = L.fur || '#f2f5fa', furS = shade(fur, -0.16),
+      ice = L.glow || '#8fe0ff', crys = L.crys || '#cdeeff', crys2 = L.crys2 || '#7cc4ee', skin = L.skin, hair = L.hair, hairS = shade(hair, -0.22), hairH = shade(hair, 0.12), dark = L.shaft || '#2e2a45';
+    baseBody(R, { body: blue, body2: blue2, trim: sil, skin, sleeve: blue, fore: blue, glove: L.glove || '#d4e4f4', pants: L.pants || '#232c52', boot: L.boot || crys, noEyes: true });
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips'), Gs = {}, gp = (bn, c) => (Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB())), TP = {}, tp = bn => (TP[bn] || (TP[bn] = new PB()));
+    // an open tube of cloth (thetaStart t0, round t1), drawn inside as well as out (lin: the colour of its lining)
+    const shell = (P, rt, rb, h, c, lin2, o, t0, t1, n) => { P.add(new THREE.CylinderGeometry(rt, rb, h, n || 14, 1, true, t0, t1), c, o);
+      const g = new THREE.CylinderGeometry(rt * 0.985, rb * 0.985, h, n || 14, 1, true, t0, t1).toNonIndexed(), p = g.attributes.position.array, nm = g.attributes.normal.array;
+      for (let i = 0; i < p.length; i += 9) for (let j = 0; j < 3; j++) { const a = i + 3 + j, z = i + 6 + j, tp0 = p[a]; p[a] = p[z]; p[z] = tp0; const tn = nm[a]; nm[a] = nm[z]; nm[z] = tn; }
+      for (let i = 0; i < nm.length; i++) nm[i] = -nm[i]; P.add(g, lin2, Object.assign({}, o, { c2: null })); };
+    // her breastplate: silver over her bust, a great gem of ice between, her throat bare under the collar
+    { const U = bustOn(R, shade(sil, -0.48), { r: 0.124, sy: 0.9, c2: sil, k: 0.3 }); U.P.oct(0.058, silD, { y: -0.02, z: U.cleft + 0.016, sy: 1.5, sz: 0.4, c2: sil });
+      gp('bust', ice).oct(0.04, ice, { y: -0.02, z: U.cleft + 0.03, sy: 1.5, sz: 0.4 }); }
+    // the corset: blue, a darker panel before, silver worked over it in a V, a belt of silver and a gem in its clasp
+    T.box(0.15, 0.2, 0.02, shade(blue, -0.18), { y: 0.13, z: 0.108 * b + 0.01, rx: -0.12, c2: blue });
+    for (const k of [-1, 1]) { T.box(0.016, 0.26, 0.014, sil, { x: k * 0.055, y: 0.15, z: 0.118 * b + 0.012, rz: k * 0.32, rx: -0.12 }).box(0.014, 0.12, 0.012, sil2, { x: k * 0.1, y: 0.2, z: 0.124 * b + 0.006, rz: -k * 0.5, rx: -0.12 }); }
+    T.cyl(0.18 * b, 0.18 * b, 0.06, sil, { y: 0.03, sz: 0.8, c2: sil2 }, 12).oct(0.062, silD, { y: 0.03, z: 0.18 * b * 0.8 + 0.008, sy: 1.4, sz: 0.4, c2: sil });
+    gp('spine', ice).oct(0.038, ice, { y: 0.03, z: 0.18 * b * 0.8 + 0.022, sy: 1.4, sz: 0.4 });
+    // the collar of white fur, deep about her shoulders and standing up behind her neck
+    for (let i = 0; i < 13; i++) { const a = i / 13 * TAU, ca = Math.cos(a); if (ca > 0.72) continue; const back = Math.max(0, -ca);
+      T.sph(0.092 + 0.02 * back, i % 2 ? fur : shade(fur, -0.06), { x: Math.sin(a) * 0.205, y: 0.5 + 0.07 * back, z: ca * 0.16 - 0.02, sy: 0.85 + 0.35 * back, c2: furS, sh: 0.85 }, 7, 5); }
+    T.sph(0.17, fur, { y: 0.6, z: -0.13, sx: 1.4, sy: 0.85, sz: 0.55, c2: furS, sh: 0.85 }, 10, 7);
+    // her pauldrons: three plates of silver, a gem of ice in each, crystals standing up from them; her forearms in silver with fur at the elbow
+    for (const [s, k] of [['L', 1], ['R', -1]]) {
+      const A = R.P('arm' + s), Fo = R.P('fore' + s), Sh = R.P('shin' + s), Lg = R.P('leg' + s);
+      A.sph(0.128 * b, sil, { x: k * 0.02, y: 0.05, sx: 1.12, sy: 0.6, sz: 1.06, c2: sil2, sh: 0.8 }, 8, 5).sph(0.118 * b, blue, { x: k * 0.045, y: -0.025, sx: 1.08, sy: 0.55, sz: 1.0, c2: blue2, sh: 0.8 }, 8, 5).sph(0.1 * b, silD, { x: k * 0.06, y: -0.09, sx: 1.0, sy: 0.5, sz: 0.92, c2: sil, sh: 0.8 }, 8, 5)
+        .tor(0.118 * b, 0.01, blue2, { x: k * 0.02, y: 0.03, rx: HP2, sz: 0.95 }, 4, 14);
+      A.oct(0.034, silD, { x: k * 0.135, y: 0.04, sx: 0.5, sy: 1.3 }); gp('arm' + s, ice).oct(0.022, ice, { x: k * 0.15, y: 0.04, sx: 0.5, sy: 1.3 });
+      for (const [dx, dz, h, r] of [[0.06, -0.04, 0.2, 0.03], [0.1, 0.03, 0.14, 0.024], [0.02, 0.05, 0.11, 0.02]]) spikeOn(A, r, crys, [k * dx, 0.09, dz], [k * (dx + h * 0.45), 0.09 + h, dz - 0.02], { c2: '#ffffff', sh: 0.9 }, 4);
+      Fo.cyl(0.074 * b, 0.066 * b, 0.19, sil, { y: -0.16, c2: sil2, sh: 0.8 }, 8).tor(0.075 * b, 0.026, fur, { y: -0.04, rx: HP2, c2: furS }, 5, 10).tor(0.068 * b, 0.01, blue2, { y: -0.25, rx: HP2 }, 4, 10)
+        .oct(0.026, silD, { y: -0.16, z: 0.07 * b, sz: 0.5, sy: 1.4 });
+      gp('fore' + s, ice).oct(0.016, ice, { y: -0.16, z: 0.07 * b + 0.01, sz: 0.5, sy: 1.4 });
+      // leggings of night-blue, boots of crystal with fur at their tops, a point of crystal at the knee
+      Sh.cyl(0.104 * b, 0.094 * b, 0.25, crys, { y: -0.2, c2: crys2, sh: 0.85 }, 8).box(0.19 * b, 0.11, 0.3, crys, { y: -0.37, z: 0.055, c2: crys2, sh: 0.85 }).cone(0.05, 0.14, crys, { y: -0.37, z: 0.25, rx: HP2, sx: 1.4, sz: 0.6, c2: '#ffffff' }, 4)
+        .tor(0.1 * b, 0.04, fur, { y: -0.07, rx: HP2, c2: furS }, 5, 10).oct(0.05, crys, { y: 0.0, z: 0.085, sy: 1.6, sz: 0.5, c2: '#ffffff' }).cone(0.035, 0.12, crys2, { y: -0.2, x: k * 0.085, rz: -k * 0.5, sz: 0.5 }, 4);
+      Lg.tor(0.104 * b, 0.01, sil, { y: -0.3, rx: HP2 }, 4, 10);
+    }
+    // the coat: night-blue, open before over a panel of clear ice, long behind, edged in silver; a plate of silver at either hip
+    { const h = 0.74, rt = 0.19 * b, rb = 0.37 * b, t0 = 0.58, sz = 0.86, oo = { y: -h / 2 + 0.03, sz, c2: navy2, sh: 0.7 };
+      shell(Hp, rt, rb, h, navy, shade(blue, -0.25), oo, t0, TAU - 2 * t0, 16);
+      Hp.add(new THREE.CylinderGeometry(rb * 1.01, rb * 1.03, 0.05, 16, 1, true, t0, TAU - 2 * t0), sil, { y: -h + 0.055, sz });
+      for (const k of [-1, 1]) cylOn(Hp, 0.012, 0.014, sil, [k * Math.sin(t0) * rt * 1.01, 0.03, Math.cos(t0) * rt * sz], [k * Math.sin(t0) * rb * 1.02, -h + 0.04, Math.cos(t0) * rb * sz], {}, 4);
+      tp('hips').add(new THREE.CylinderGeometry(rt * 0.96, rb * 0.9, h - 0.12, 8, 1, true, -t0 - 0.12, 2 * t0 + 0.24), L.mantle || '#e6f7ff', { y: -(h - 0.12) / 2 + 0.02, sz, c2: L.mantle3 || '#aee4ff', sh: 1 });
+      for (const [y, s] of [[-0.3, 0.06], [-0.5, 0.045]]) { const r = rt + (rb - rt) * (-y / h), z = r * 0.9 * sz + 0.004; for (let i = 0; i < 3; i++) Hp.box(0.008, s * 2, 0.006, '#f4fbff', { x: (y < -0.4 ? 0.07 : -0.03), y, z, rz: i * Math.PI / 3, rx: -0.18 }); }
+      for (const k of [-1, 1]) { Hp.sph(0.115, silD, { x: k * 0.2 * b, y: -0.07, z: 0.02, sx: 0.55, sy: 1.05, sz: 1.0, c2: sil, sh: 0.8 }, 9, 6).oct(0.03, silD, { x: k * (0.2 * b + 0.06), y: -0.08, z: 0.02, sx: 0.5, sy: 1.3 });
+        gp('hips', ice).oct(0.019, ice, { x: k * (0.2 * b + 0.07), y: -0.08, z: 0.02, sx: 0.5, sy: 1.3 }); } }
+    // her face: eyes of ice that shine, pale brows, a gem on her brow
+    for (const k of [-1, 1]) {
+      H.sph(0.043, '#1c2440', { x: k * 0.098, y: 0.312, z: 0.236, sx: 1.12, sy: 1.12, sz: 0.45 }, 8, 6).sph(0.011, '#ffffff', { x: k * 0.108, y: 0.33, z: 0.262, sz: 0.4 }, 6, 4)
+.box(0.03, 0.01, 0.01, '#1c2440', { x: k * 0.15, y: 0.34, z: 0.22, rz: -k * 0.5 });
+      gp('head', L.eye || '#7fe0ff').sph(0.026, L.eye || '#7fe0ff', { x: k * 0.096, y: 0.302, z: 0.252, sy: 1.15, sz: 0.4 }, 8, 5);
+      H.oct(0.02, crys, { x: k * 0.268, y: 0.18, z: 0.04, sy: 1.6 });       // drops of ice at her ears
+    }
+    H.tor(0.022, 0.006, '#c46a7a', { y: 0.205, z: 0.257, rz: Math.PI, rx: -0.25 }, 3, 8, Math.PI * 0.8).sph(0.01, shade(skin, -0.08), { y: 0.245, z: 0.27, sy: 1.2, sz: 0.6 }, 6, 4);
+    // her hair: platinum, parted, falling either side of her face and long down her back, one braid over her shoulder
+    hairCap(H, hair, Math.PI * 0.56, -0.36); H.sph(0.262, hair, { y: 0.32, z: -0.08, sy: 1.06, sz: 0.9, c2: hairH }, 12, 8);
+    for (const k of [-1, 1]) { H.sph(0.12, hair, { x: k * 0.1, y: 0.47, z: 0.15, sx: 1.4, sy: 0.55, sz: 0.62, rz: -k * 0.42, c2: hairH }, 10, 6);
+      spikeOn(H, 0.065, hair, [k * 0.2, 0.42, 0.13], [k * 0.25, -0.08, 0.14], { sz: 0.5, c2: hairS }, 5); spikeOn(H, 0.05, hair, [k * 0.15, 0.44, 0.19], [k * 0.21, 0.08, 0.21], { sz: 0.45, c2: hairS }, 5);
+      spikeOn(H, 0.09, hair, [k * 0.24, 0.32, -0.02], [k * 0.29, -0.4, -0.06], { sz: 0.55, c2: hairS }, 5); }
+    H.sph(0.25, hair, { y: 0.12, z: -0.16, sx: 1.12, sy: 1.5, sz: 0.62, c2: hairH }, 10, 8);
+    R.nb('scarf', 0, 0.5, -0.21, R.B.spine);
+    for (const [x, len, rz] of [[-0.09, 0.5, 0.1], [0, 0.6, 0], [0.09, 0.52, -0.1]]) { strip(R, 'scarf', 0.11, len, 0.06, x ? hairH : hair, { x, rz, c2: hairS, sh: 0.85 });
+      const q = onStrip(R, 'scarf', len - 0.01); q[0].cone(0.056, 0.17, x ? hair : hairH, { x: x + Math.sin(rz) * len / 2, y: q[1] - 0.07, rx: Math.PI, rz, sz: 0.5, c2: hairS }, 5); }
+    R.nb('pony', 0.22, 0.26, -0.06, R.B.head);       // the braid
+    { const seg = chainOf(R, 'pony', 0.78);
+      for (let i = 0; i < 3; i++) { const P = R.P(i ? 'pony' + i : 'pony'); for (let j = 0; j < 4; j++) { const u = (i * 4 + j) / 12, r = 0.062 * (1 - u * 0.45); P.sph(r, j % 2 ? hair : hairH, { x: (j % 2 ? 1 : -1) * r * 0.28, y: -seg * (j + 0.5) / 4, sy: 1.25, rz: (j % 2 ? 1 : -1) * 0.45, c2: hairS, sh: 0.85 }, 7, 5); } }
+      const q = R.P('pony2'); q.tor(0.03, 0.012, sil, { y: -seg - 0.01, rx: HP2 }, 4, 8); q.cone(0.045, 0.14, hair, { y: -seg - 0.08, rx: Math.PI, c2: hairS }, 5); }
+    // the crown: a band of silver, crystals of ice standing up from it, tallest before; a gem on her brow
+    H.tor(0.252, 0.017, sil, { y: 0.46, z: -0.01, rx: HP2 - 0.3, c2: sil2 }, 5, 20);
+    for (let i = 0; i < 7; i++) { const d = Math.abs(i - 3), a = HP2 + (i - 3) * 0.3, ht = [0.36, 0.2, 0.15, 0.1][d], x = Math.cos(a) * 0.25, z = Math.sin(a) * 0.25 - 0.01, y = 0.535 - d * 0.02 + ht / 2;
+      H.oct(0.05 - d * 0.006, crys, { x, y, z, sy: ht / (0.1 - d * 0.012), sz: 0.6, rz: -Math.cos(a) * 0.5, c2: '#ffffff', sh: 0.9 });
+      if (d < 2) gp('head', ice).oct(0.022 - d * 0.004, ice, { x, y: y - ht * 0.15, z: z + 0.015, sy: 2.4, sz: 0.5, rz: -Math.cos(a) * 0.5 }); }
+    for (const k of [-1, 1]) H.oct(0.024, ice === '#8fe0ff' ? '#4fa9e6' : ice, { x: k * 0.13, y: 0.5, z: 0.21, sz: 0.5 });
+    H.oct(0.034, sil, { y: 0.455, z: 0.245, sy: 1.5, sz: 0.4 }); gp('head', ice).oct(0.022, ice, { y: 0.455, z: 0.258, sy: 1.5, sz: 0.4 });
+    // the glacier mantle: shards of ice hung edge to edge from her collar, jagged at their ends, catching teal and violet in them
+    { const m1 = L.mantle || '#d6f6ff', m2 = L.mantle2 || '#9a8cff', m3 = L.mantle3 || '#6fe6d8', P = [[-0.31, 1.0, -0.3], [-0.19, 1.12, -0.17], [-0.065, 1.22, -0.05], [0.065, 1.2, 0.05], [0.19, 1.1, 0.17], [0.31, 0.98, 0.3]];
+      P.forEach(([x, len, rz], i) => { const cb = i % 2 ? m2 : m3; strip(R, 'cape', 0.15, len, 0.02, m1, { x, rz, c2: cb, sh: 1 });
+        const q = onStrip(R, 'cape', len - 0.02), dx = Math.sin(rz) * len / 2;
+        q[0].cone(0.062, 0.26, cb, { x: x + dx + Math.sin(rz) * 0.1, y: q[1] - 0.1, rx: Math.PI, rz, sz: 0.3, c2: m1 }, 4);
+        for (const f of [0.35, 0.65]) { const r = onStrip(R, 'cape', len * f), sx = x + Math.sin(rz) * (len * f - len / 2), side = (i + (f > 0.5 ? 1 : 0)) % 2 ? 1 : -1;
+          r[0].cone(0.035, 0.17, i % 2 ? m3 : m2, { x: sx + side * 0.07, y: r[1] - 0.05, rz: Math.PI - side * 0.7, sz: 0.3 }, 4);
+          r[0].oct(0.04, '#ffffff', { x: sx, y: r[1], z: -0.012, sy: 1.8, sz: 0.25 }); } });
+      const mat = GX.mat['lyice' + ice] || (GX.mat['lyice' + ice] = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false, roughness: 0.2, metalness: 0.15, emissive: lin(shade(ice, -0.45)) }));
+      for (const n of ['cape', 'cape1', 'cape2']) if (R.pb[n]) { TP[n] = R.pb[n]; delete R.pb[n]; }
+      for (const n in TP) { const ms = new THREE.Mesh(TP[n].geo(), mat); ms.renderOrder = 3; R.B[n].add(ms); } }
+    // the Staff of the North Star: a dark shaft, ice from its middle up, antlers of ice at its head and a snowflake alight between them
+    const W = R.P('wpnR');
+    W.cyl(0.027, 0.03, 0.92, dark, { y: -0.16, c2: shade(dark, 0.3) }, 6).cone(0.034, 0.2, crys, { y: -0.7, rx: Math.PI, c2: '#ffffff' }, 5);
+    for (const y of [-0.58, -0.12, 0.27]) W.cyl(0.036, 0.036, 0.035, sil, { y, c2: sil2 }, 6);
+    W.cyl(0.03, 0.042, 0.66, crys, { y: 0.62, c2: crys2, sh: 0.85 }, 6);
+    for (const [y, r, rz] of [[0.42, 0.05, 0.2], [0.6, 0.056, -0.25], [0.78, 0.052, 0.3], [0.9, 0.06, 0]]) W.oct(r, crys, { y, rz, sy: 1.7, sz: 0.8, c2: '#ffffff', sh: 0.85 });
+    for (const [pts, r] of [
+      [[[0, 0.92, 0], [0.09, 1.02, 0], [0.19, 1.17, 0], [0.22, 1.36, 0], [0.16, 1.52, 0]], 0.036],
+      [[[0, 0.92, 0], [-0.1, 1.03, 0], [-0.2, 1.19, 0], [-0.21, 1.38, 0], [-0.14, 1.5, 0]], 0.036],
+      [[[0.17, 1.13, 0], [0.28, 1.15, 0], [0.37, 1.24, 0]], 0.022],
+      [[[-0.18, 1.15, 0], [-0.3, 1.19, 0], [-0.36, 1.31, 0]], 0.022]])
+      W.root(pts, r, 0.006, crys, { c2: '#ffffff', sh: 0.85 }, 5, 10);
+    W.cone(0.03, 0.2, crys, { y: 1.6, c2: '#ffffff' }, 4).oct(0.034, crys, { x: 0.16, y: 1.55, sy: 1.8, rz: -0.4 }).oct(0.034, crys, { x: -0.14, y: 1.53, sy: 1.8, rz: 0.4 });
+    for (const [x, y] of [[0.13, 1.0], [-0.13, 1.02], [0.33, 1.12]]) { W.box(0.004, 0.06, 0.004, sil, { x, y: y - 0.02 }); W.oct(0.022, crys, { x, y: y - 0.08, sy: 2.2, c2: '#ffffff' }); }
+    R.nb('flake', 0, 1.25, 0, R.B.wpnR);
+    { const F = gp('flake', '#ffffff'), F2 = gp('flake', ice);
+      for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, ca = Math.cos(a), sa = Math.sin(a);
+        F.box(0.016, 0.13, 0.008, '#fff', { x: -sa * 0.07, y: ca * 0.07, rz: a });
+        for (const s of [-1, 1]) F2.box(0.01, 0.045, 0.006, '#fff', { x: -sa * 0.085 + Math.cos(a + s * 0.9) * 0.0, y: ca * 0.085, rz: a + s * 0.85 });
+        F2.oct(0.018, '#fff', { x: -sa * 0.14, y: ca * 0.14, rz: a, sy: 1.6, sz: 0.4 }); }
+      F.oct(0.03, '#fff', { sz: 0.5 }); glowPart(R, 'flake', new THREE.SphereGeometry(0.02, 6, 5), ice, 0, 0, 0, 1.0); }
+    // the frost wolf pup: grey and white, blue runes in its coat, eyes of ice, a tail curled over its back; it keeps at her left side
+    { const g1 = L.pup || '#97a6bd', g2 = shade(g1, 0.18), wh = '#f3f6fb', whS = '#d6dee9', nose = '#1c1f2b', rn = ice;
+      R.nb('pup', 0.66, 0, 0.16, R.root); R.nb('pupB', 0, 0.235, -0.08, R.B.pup);
+      const PB_ = R.P('pupB');
+      PB_.sph(0.12, g1, { y: 0.03, z: 0.13, sx: 0.95, sy: 0.88, sz: 1.5, c2: g2, sh: 0.85 }, 10, 8).sph(0.1, wh, { y: -0.025, z: 0.15, sx: 0.85, sy: 0.72, sz: 1.3, c2: whS }, 8, 6)
+        .sph(0.1, wh, { y: 0.04, z: 0.28, sx: 1.1, sy: 1.15, sz: 0.8, c2: whS }, 8, 6).sph(0.1, g1, { y: 0.04, z: -0.01, sx: 1.05, sy: 0.95, sz: 0.9, c2: g2 }, 8, 6);
+      for (const k of [-1, 1]) gp('pupB', rn).box(0.008, 0.05, 0.03, rn, { x: k * 0.112, y: 0.05, z: 0.1, rx: 0.5 }).box(0.008, 0.035, 0.025, rn, { x: k * 0.112, y: 0.05, z: 0.15, rx: -0.5 });
+      [['pupL1', 0.068, 0.27, g1], ['pupL2', -0.068, 0.27, g1], ['pupL3', 0.072, 0.02, g1], ['pupL4', -0.072, 0.02, g1]].forEach(([n, x, z, c]) => { R.nb(n, x, -0.03, z, R.B.pupB);
+        R.P(n).cyl(0.04, 0.033, 0.16, c, { y: -0.08, c2: wh, sh: 0.9 }, 7).sph(0.04, wh, { y: -0.17, z: 0.015, sy: 0.7, sz: 1.3 }, 7, 5); });
+      R.nb('pupH', 0, 0.12, 0.31, R.B.pupB); const Hh = R.P('pupH');
+      Hh.sph(0.13, g1, { y: 0.06, sx: 1.06, sy: 0.95, sz: 0.95, c2: g2, sh: 0.85 }, 10, 8).sph(0.11, wh, { y: 0.015, z: 0.05, sx: 1.02, sy: 0.78, sz: 0.9, c2: whS }, 8, 6)
+        .sph(0.062, wh, { y: 0.0, z: 0.13, sx: 1.0, sy: 0.72, sz: 1.05 }, 8, 6).sph(0.022, nose, { y: 0.03, z: 0.19, sx: 1.2, sy: 0.8 }, 6, 4).sph(0.03, '#e27585', { y: -0.035, z: 0.155, sy: 0.55, sz: 0.8 }, 6, 4)
+        .sph(0.024, wh, { y: 0.18, z: 0.0, sx: 0.7 }, 5, 4);
+      for (const k of [-1, 1]) { Hh.cone(0.056, 0.13, g1, { x: k * 0.075, y: 0.19, z: -0.01, rz: -k * 0.28, sz: 0.5, c2: g2 }, 4).cone(0.032, 0.08, '#f5d9df', { x: k * 0.073, y: 0.18, z: 0.012, rz: -k * 0.28, sz: 0.3 }, 4)
+          .sph(0.05, wh, { x: k * 0.095, y: -0.01, z: 0.03, sx: 0.8, sz: 0.9 }, 6, 5).sph(0.031, nose, { x: k * 0.055, y: 0.065, z: 0.118, sz: 0.5 }, 6, 5);
+        gp('pupH', rn).sph(0.022, rn, { x: k * 0.055, y: 0.065, z: 0.128, sz: 0.5 }, 6, 5); Hh.sph(0.008, '#ffffff', { x: k * 0.06, y: 0.075, z: 0.142 }, 4, 3); }
+      gp('pupH', rn).oct(0.02, rn, { y: 0.13, z: 0.118, sy: 1.5, sz: 0.4 });
+      R.nb('pupT', 0, 0.08, -0.08, R.B.pupB); const Tl = R.P('pupT');
+      for (const [y, z, r, c] of [[0.02, -0.03, 0.045, g1], [0.08, -0.07, 0.058, g1], [0.15, -0.065, 0.062, g2], [0.21, -0.02, 0.056, g1], [0.23, 0.04, 0.042, wh]]) Tl.sph(r, c, { y, z, c2: wh, sh: 0.9 }, 7, 5); }
+    glowParts(R, Gs); R.B.wpnR.rotation.z = 0.3;
     return { style: 'cast' };
   },
   zephyr(R, L) {
@@ -2300,6 +2413,21 @@ const IDLE = {
   odile(p, Q, T, I) {       // her blade laid back on her shoulder; and now and then held level before her eyes, to look at herself in the flat of it (her sword, and so her arms: longStep). Here, the rest of her
     const lk = win((T % 7.4) / 7.4, 0.5, 0.92, 0.07); p.headRx = I * (0.02 + 0.2 * lk); p.headRy = I * (0.25 - 0.4 * lk); p.spRy -= 0.1 * I * (1 - lk); p.hipY += 0.02 * I; },
 };
+/* Lyra's frost wolf pup: it keeps at her left side, trots when she runs (a little behind her), sits when she stands still, looks about
+   and wags, hops when she casts or strikes, and lies down by her when she falls. Her staff's snowflake turns, and swells as she casts. */
+function pupStep(v, s, t, dt) {
+  const B = v.b, rk = v.runK, dead = s.dead > 0, k5 = Math.min(1, dt * 5);
+  v.pupStill = s.moving ? 0 : (v.pupStill || 0) + dt;
+  const S = v.pupS = (v.pupS || 0) + ((!s.moving && !dead && v.pupStill > 0.45 ? 1 : 0) - (v.pupS || 0)) * k5, D = v.pupD = (v.pupD || 0) + ((dead ? 1 : 0) - (v.pupD || 0)) * Math.min(1, dt * 4);
+  const u = v.walk * 1.3, a = Math.sin(u) * 0.8 * rk, act = Math.max(s.cast > 0 ? Math.sin(Math.min(1, s.cast) * Math.PI) : 0, s.atk >= 0 ? Math.sin(Math.min(1, s.atk) * Math.PI) : 0);
+  B.pup.position.set(0.66, Math.abs(Math.sin(u)) * 0.035 * rk + act * 0.07 * (1 - D), 0.16 - 0.14 * rk);
+  B.pupB.position.y = 0.235 - 0.075 * S - 0.13 * D; B.pupB.rotation.x = -0.5 * S + 0.06 * rk - 0.1 * act;
+  B.pupL1.rotation.x = a + 0.5 * S - 1.3 * D; B.pupL2.rotation.x = -a + 0.5 * S - 1.3 * D;
+  B.pupL3.rotation.x = -a - 0.95 * S - 1.4 * D; B.pupL4.rotation.x = a - 0.95 * S - 1.4 * D;
+  B.pupH.rotation.set(0.4 * S + 0.4 * D + Math.sin(u * 2) * 0.05 * rk - 0.25 * act, Math.sin(t * 0.37 + v.seed) * 0.35 * S, Math.sin(t * 0.8 + v.seed) * 0.2 * S);
+  B.pupT.rotation.set(-0.25 * rk + 0.3 * D, 0, Math.sin(t * (S > 0.5 ? 9 : 13)) * (0.35 + 0.2 * act) * (1 - D * 0.85));
+  if (B.flake) { B.flake.rotation.z = t * 1.1; B.flake.scale.setScalar(1 + 0.45 * (s.cast > 0 ? Math.sin(Math.min(1, s.cast) * Math.PI) : 0)); }
+}
 function animHero(v, s, t, dt) {
   const B = v.b, st = STANCE[v.style], p = _p;
   v.runK += ((s.moving ? 1 : 0) - v.runK) * Math.min(1, dt * 10);
@@ -2564,6 +2692,7 @@ function animHero(v, s, t, dt) {
     else { if (!w.visible) { w.visible = true; v.wk = 0.001; } if (v.wk > 0) { v.wk = Math.min(1, v.wk + dt * 6.5); const q = v.wk, e = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2); w.scale.setScalar(0.3 + 0.7 * e); if (q >= 1) { v.wk = 0; w.scale.setScalar(1); } } }
   }
   clothStep(v, t, dt, flare + (v.hover ? 0.12 : 0));
+  if (B.pup) pupStep(v, s, t, dt);
   if (B.skorb) { B.skorb.rotation.y = t * 1.7 + v.seed; B.skorb.position.y = 1.12 + Math.sin(t * 2.1 + v.seed) * 0.06; }
   if (B.orb) { const oi = v.orbI = (v.orbI || 0) + ((I > 0 ? Q.orb : 0) - (v.orbI || 0)) * Math.min(1, dt * 6), oa = t * 1.5; B.orb.position.x = Math.sin(oa) * 0.62 * oi; B.orb.position.z = lerp(0.3 + orb * 0.5, Math.cos(oa) * 0.62, oi); B.orb.position.y = 1.22 + Math.sin(t * 2.6) * 0.06 + (v.hover || 0); const sc = 1 + Math.max(0, orb) * 0.6; B.orb.scale.set(sc, sc, sc); B.motes.rotation.y = t * 3.2; B.motes.rotation.x = t * 1.1; }
   if (B.bees) {       // her bees: slow rounds close to her while she tends, fast and wide while she stings (v.sting, 0..1, is set by the view from her temper)
