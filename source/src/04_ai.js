@@ -82,11 +82,106 @@ function aiTeam() {
     tm.escort = null; tm.escortU = null;
     for (const u of G.units) if (u.kind === 'minion' && u.mtype === 'lord' && u.team === T && !u.dead) { tm.escort = u.lane; tm.escortU = u; }
     tm.org = 0; if (!G.practice) for (const h of mine) if (h.ai && h.ai.org > tm.org) tm.org = h.ai.org;
+    if (smart49(T, 512) && !G.brawl && !G.duel && !G.practice) baseWatch(T, tm, mine); else tm.base = null;
     if (G.pending.length) tm.healT = G.t + 2;       // a Shardlord has just fallen and will march in a moment: time to go home and come back whole
     if (tm.org > 0 && !G.brawl) teamPlan(T, tm); else tm.call = null;       // (a brawl is one lane and one fight: nothing to call)
   }
 }
 
+/* ---------------- what the bots have learnt since (KIT_V 49) ----------------
+   smart49(T, bit): does this side do the thing `bit` stands for? In a match of kit 49 or later, unless a test has told it otherwise
+   (G.dull, G.aiOff, G.aiOffT). 256: Riverback is fought for (riverCall): both sides are at the pit when it surfaces, whoever is
+   there fights for it, and a jungler who cannot win the fight may still take the beast from under them. 512: the base is held
+   (baseWatch, aiStand): with the crystal or a base turret under attack, those it needs come home and stand at it, and do not run
+   to and fro between it and the fountain. 1024: bolder: a bot joins a fight a friend is already in on less, and one that backs off
+   backs off to the nearest cover, not all the way home. */
+function smart49(T, bit) { return G.kit >= 49 && G.dull !== T && !((G.aiOff | (G.aiOffT ? G.aiOffT[T] : 0)) & bit); }
+/* Is the base under attack, and who comes? tm.base: the structure to stand at: the crystal when it has been hit in the last few
+   seconds (or one of theirs is in the base with a wave, and it is open), else a base turret that has. For the crystal tm.baseWho
+   says which bots it calls home: one more than they have brought, more still against their Shardlord or with the crystal low;
+   those who can be there soonest, and never one who is at their crystal with it no better off than ours (that is a race, and he is
+   winning it). The rest go on with what the team was doing: a push of ours is an answer too. */
+function baseWatch(T, tm, mine) {
+  const E = 1 - T, cr = G.crystals[T], al = G.alert[T]; let st = null;
+  if (cr.dead) { tm.base = null; return; }
+  if (al && G.t - al.t < 5 && al.tier >= 3) { if (al.tier >= 4) st = cr; else for (const q of G.turrets) if (q.team === T && !q.dead && q.tier === 3 && hyp(q.x - al.x, q.y - al.y) < 10) st = q; }
+  const at = st || cr; let n = 0, lord = false;
+  for (const e of G.heroes) if (e.team === E && !e.dead && e.vis[T] && hyp(e.x - at.x, e.y - at.y) < 1200) n++;
+  for (const u of G.units) if (u.kind === 'minion' && u.mtype === 'lord' && u.team === E && !u.dead && hyp(u.x - at.x, u.y - at.y) < 1300) lord = true;
+  if (!st && !cr.locked && n && minionsNear(E, cr.x, cr.y, cr.range + 250) >= 1) st = cr;
+  if (!st) { if (G.t >= (tm.baseT || 0) || (tm.base && tm.base.dead)) { tm.base = null; tm.baseWho = null; } return; }
+  tm.base = st; tm.baseT = G.t + 4; tm.baseWho = null;
+  if (st !== cr) return;
+  const ec = G.crystals[E]; let need = Math.min(5, n + 1 + (lord ? 2 : 0) + (cr.hp < cr.maxHp * 0.45 ? 1 : 0)); const c = [];
+  for (const h of mine) {
+    if (h.dead) { if (h.respawnT < 4) need--; continue; }       // (back in a moment, and at the fountain when he is)
+    const d = hyp(cr.x - h.x, cr.y - h.y);
+    if (!h.ai) { if (d < 1500) need--; continue; }       // a human who is there counts; one who is not is not sent for
+    if (!ec.dead && !ec.locked && hyp(ec.x - h.x, ec.y - h.y) < 1300 && ec.hp / ec.maxHp <= cr.hp / cr.maxHp + 0.1) continue;
+    c.push({ h, t: h.recallT > 0 ? h.recallT + 2 : Math.min(d / Math.max(200, h.ms), 9) });
+  }
+  c.sort((p, q) => p.t - q.t || p.h.id - q.h.id); tm.baseWho = c.slice(0, Math.max(1, need)).map(q => q.h);
+}
+/* A bot at the stand. Whoever of theirs has come inside is fought, on better terms than in the field (the structure is shooting too,
+   and with the crystal low there is nothing left to save itself for); failing that their Shardlord, if it is what is at the gate;
+   failing that the wave, because a structure with no wave on it turns on the heroes and they have to step out. With nothing in
+   reach it stands just behind the structure and harries them from there. It does not go home to think it over. */
+function aiStand(h, st, foes, hpF, mpF, mp, fp, keen) {
+  const a = h.ai, T = h.team, E = 1 - T, cry = st.kind === 'crystal', dire = cry && st.hp < st.maxHp * 0.45, home = MAP.spawn[T];
+  a.plan = cry ? 'Defending the crystal' : 'Holding the turret';
+  if (cry && hyp(st.x - h.x, st.y - h.y) < st.range + 200) mp += 1.4;       // (a turret's fire is counted already: nearOwnTurret)
+  let tgt = null, ts = 1e9;
+  for (const e of foes) {
+    const de = hyp(e.x - st.x, e.y - st.y); if (de > st.range + 420 || e._d > 950) continue;
+    let s = e.hp / e.maxHp + e._d / 1500 + de / 2500, on = 0; for (const p of G.heroes) if (p.team === T && p !== h && !p.dead && p.ai && p.ai.tgt === e) on++;
+    s -= 0.2 * Math.min(on, 2); if (st.tgt === e) s -= 0.25; if (e.atkTarget === st) s -= 0.1; if (e.stunT > 0.3 || e.rootT > 0.3 || e.tauntT > 0.3) s -= 0.12;
+    if (s < ts) { ts = s; tgt = e; }
+  }
+  if (tgt) {
+    const killable = tgt.hp / tgt.maxHp < 0.3 && hpF > 0.25, ag = a.P.aggro * (keen ? aiKeen(h, tgt) : 1) * (dire ? 1.5 : 1.25);
+    if (mp * ag >= fp * 0.95 || killable || (dire && hpF > 0.4)) {
+      a.tgt = tgt; a.mode = 'fight'; if (smart(h, 1)) aiSeen(h, tgt, killable); aiCombat(h, tgt, foes);
+      if (!h.melee) { const m = foes.find(e => e.melee && e._d < 330); if (m) { const an = fatan2(h.y - m.y, h.x - m.x); const kx = h.x + fcos(an) * 220, ky = h.y + fsin(an) * 220; if (walkable(kx, ky)) a.kite = { x: kx, y: ky }; } }
+      return true;
+    }
+  }
+  let best = null, bs = 1e9;
+  for (const u of G.units) {
+    if (u.kind !== 'minion' || u.team !== E || u.dead || !u.vis[T]) continue;
+    const ds = hyp(u.x - st.x, u.y - st.y); if (ds > st.range + 300) continue;
+    if (u.mtype === 'lord') { best = u; bs = -1; break; }
+    const sc = u.hp * 0.5 + hyp(u.x - h.x, u.y - h.y) + ds * 0.5; if (sc < bs) { bs = sc; best = u; }
+  }
+  if (best) { a.tgt = best; a.mode = 'fight'; if (best.mtype === 'lord') aiPve(h, best); else { aiWave(h, best, mpF); if (tgt) aiPoke(h, tgt, foes); } return true; }
+  if (tgt) aiPoke(h, tgt, foes);
+  const d = hyp(home.x - st.x, home.y - st.y) || 1; a.goal = { x: st.x + (home.x - st.x) / d * 230, y: st.y + (home.y - st.y) / d * 230 }; return true;
+}
+/* Where a bot that backs off backs off to (bolder, kit 49): the ground just behind the nearest structure of its side that stands, where
+   it has cover and can turn round; home only when it is behind that already. */
+function aiCover(h) {
+  const T = h.team, b = MAP.spawn[T], st = nearStruct(T, h.x, h.y); if (!st) return b;
+  const d = hyp(b.x - st.x, b.y - st.y) || 1; if (hyp(b.x - h.x, b.y - h.y) < d + 60) return b;
+  return { x: st.x + (b.x - st.x) / d * 200, y: st.y + (b.y - st.y) / d * 200 };
+}
+/* Riverback (kit 49, bit 256). What it leaves is worth a fight, so both sides want it. A few seconds before it surfaces (RIVER_SETUP,
+   by how organised the side is) whoever of ours is fit and near enough is called to the pit: jungler, roamer, the mid and top
+   laners, the carry too once the match is old; they gather a little to our side of it and go in when enough are there. If they
+   have started on it first, it is a contest. Either way, whoever of theirs comes to the pit is fought there (aiCall, aiDecide).
+   And with too few of ours for that, a jungler with Retribution in hand goes alone for the beast once it is half down: `steal`. */
+const RIVER_SETUP = [-1, 8, 14, 18];
+function riverCall(T, tm, fit, theirsAt) {
+  const E = 1 - T, ep = G.epic, tur = ep.turtle, pit = MAP.turtle, up = !!tur && !tur.dead;
+  if (ep.turtleDone || (!up && !(ep.turtleT <= RIVER_SETUP[tm.org]))) return null;
+  const late = G.t > 540, theirs = up && !!tur.aggro && tur.aggro.team === E, seen = theirsAt(pit.x, pit.y, 1300), cool = G.t < (tm.turtleT || 0);       // (cool: we have just given it up: only the steal is still on)
+  const who = fit.filter(h => (h.ai.pos !== 'carry' || late) && hyp(h.x - pit.x, h.y - pit.y) < (h.ai.pos === 'jungle' || h.ai.pos === 'roam' ? 4200 : 3300));
+  let lv = 0; for (const h of who) lv += h.level;
+  if (!cool && who.length >= 2 && lv >= 7 && who.length >= seen - (theirs && tur.hp < tur.maxHp * 0.75 ? 1 : 0)) {       // (the beast has been at them: one fewer of us will do)
+    if (theirs) return { type: 'contest', which: 'turtle', x: tur.x, y: tur.y, members: who, until: G.t + 26, rv: true };
+    const r = rallyAt(T, pit); return { type: 'turtle', x: r.x, y: r.y, members: who, need: Math.min(who.length, seen >= 2 ? 3 : 2), phase: 'gather', until: G.t + 55 + (up ? 0 : ep.turtleT), rv: true };
+  }
+  if (theirs && tm.org >= 2 && tur.hp < tur.maxHp * 0.55) { const j = fit.find(h => h.spell === 'retribution' && h.spellCd < 6 && h.hp / h.maxHp > 0.6 && hyp(h.x - pit.x, h.y - pit.y) < 3000); if (j) return { type: 'contest', which: 'turtle', x: tur.x, y: tur.y, members: [j], until: G.t + 18, rv: true, steal: true }; }
+  return null;
+}
 /* ============================================================
    Team play. Once a second each side's bots take stock together and may make a call: a plan with a place, a purpose and the bots
    it is for. A bot on a call follows it ahead of its own laning (never ahead of its own survival), and the call is over when it
@@ -110,22 +205,25 @@ function teamPlan(T, tm) {
   if (c) { const why = tm.escort ? 'march' : tm.lordSoon && G.epic.lordT <= LORD_SETUP[tm.org] && c.type !== 'lord' && c.type !== 'defend' ? 'lordtime' : callOver(T, tm, c, up, foes); if (why) { callEnd(T, tm, c, why); c = tm.call; if (why === 'lordtime') tm.callT = 0; } }
   if (!c && G.t >= (tm.callT || 0)) { c = pickCall(T, tm, up, fit, foes); if (c) callStart(T, tm, c); }
   if (c && (c.type === 'lord' || c.type === 'defend')) for (const h of fit) if (!c.members.includes(h) && (c.type === 'defend' || hyp(h.x - MAP.lord.x, h.y - MAP.lord.y) < 4400)) c.members.push(h);       // whoever is fit again joins
+  if (c && c.rv && !c.steal) for (const h of fit) if (!c.members.includes(h) && (h.ai.pos !== 'carry' || G.t > 540) && hyp(h.x - MAP.turtle.x, h.y - MAP.turtle.y) < 3300) c.members.push(h);
   if (c && c.type === 'lord' && c.phase === 'gather') tm.lordWait = true;
   if (c && c.phase === 'gather') {
     let n = 0; for (const h of c.members) if (!h.dead && hyp(h.x - c.x, h.y - c.y) < 640) n++;
     for (const h of up) if (!h.ai && hyp(h.x - c.x, h.y - c.y) < 800) n++;       // a human who has come along counts
     if (c.type === 'lord') {       // the Shardlord is taken when it is there and enough of us are: four, or three with more of us standing than of them
       const l = G.epic.lord; if (l && !l.dead) { if (!c.upT) c.upT = G.t; const adv = up.length - foes.filter(e => !e.dead).length; if ((n >= 4 && adv >= 0) || (n >= 3 && adv >= 1) || (n >= 2 && adv >= 2) || (n >= 3 && l.aggro && l.aggro.team === 1 - T)) c.phase = 'go'; }       // or they have started on it with us standing there
+    } else if (c.rv) {       // Riverback: in when it is up and enough of us are at the rally; or they have started on it; or we have waited long enough
+      const t = G.epic.turtle; if (t && !t.dead) { if (!c.upT) c.upT = G.t; if (n >= c.need || (n >= 2 && G.t - c.upT > 7) || (n >= 1 && t.aggro && t.aggro.team === 1 - T)) c.phase = 'go'; }
     } else if (n >= c.need || G.t - c.t0 > 15) c.phase = 'go';
   }
 }
-function callStart(T, tm, c) { c.t0 = G.t; c.team = T; tm.call = c; tm.calls = (tm.calls || 0) + 1; ev({ t: 'call', team: T, type: c.type, which: c.which || null, lane: c.lane || null, who: c.tgt ? c.tgt.name : null, x: c.x, y: c.y, n: c.members.length }); }
+function callStart(T, tm, c) { c.t0 = G.t; c.team = T; tm.call = c; tm.calls = (tm.calls || 0) + 1; ev({ t: 'call', team: T, type: c.type, steal: !!c.steal, which: c.which || null, lane: c.lane || null, who: c.tgt ? c.tgt.name : null, x: c.x, y: c.y, n: c.members.length }); }
 function callEnd(T, tm, c, why) {
   tm.call = null; tm.callT = G.t + 2; const q = tm.org >= 3 ? 0.75 : 1;
   { const w = tm.why || (tm.why = {}), k = c.type + ':' + why; w[k] = (w[k] || 0) + 1; }       // how calls ended, for the record
   if (c.type === 'gank') { tm.gankT = G.t + (why === 'done' ? 16 : 26) * q; tm.ganks = (tm.ganks || 0) + 1; if (why === 'done') tm.gankKills = (tm.gankKills || 0) + 1; }
   if (c.type === 'counter') tm.counterT = G.t + 12;
-  if (c.type === 'lord' && why !== 'done') tm.lordT = G.t + 22; if (c.type === 'turtle' && why !== 'done') tm.turtleT = G.t + 22;
+  if (c.type === 'lord' && why !== 'done') tm.lordT = G.t + 22; if ((c.type === 'turtle' || (c.rv && c.type === 'contest')) && why !== 'done') tm.turtleT = G.t + (c.rv ? 8 : 22);
   if (c.type === 'gank' && why === 'done' && !tm.escort) {       // he is down: his lane is open for a moment, so the same bots lean on it
     const m = c.members.filter(h => !h.dead && h.hp / h.maxHp > 0.4); if (m.length) callStart(T, tm, { type: 'push', lane: c.lane, members: m, until: G.t + 14, x: c.x, y: c.y });
   }
@@ -148,6 +246,7 @@ function callOver(T, tm, c, up, foes) {
     case 'lord': case 'turtle': {
       const m = G.epic[c.type];
       if (c.type === 'lord' && !m) return c.upT ? (G.pending.some(p => p.team === T) ? 'done' : 'lost') : null;       // waiting for it at the pit
+      if (!m && c.rv && !c.upT) return null;       // (Riverback has not surfaced yet: at the pit when it does)
       if (!m || m.dead) return 'done';
       if (c.type === 'lord') {
         if (c.phase === 'gather') return c.upT && G.t - c.upT > 35 ? 'thin' : null;
@@ -156,11 +255,12 @@ function callOver(T, tm, c, up, foes) {
         return null;
       }
       if (live.length < Math.max(2, c.need - 1)) return 'hurt';
-      const them = foeUp.filter(e => e.vis[T]), pt = power(them, m.x, m.y, 1100); if (pt > 0 && pt > power(live, m.x, m.y, 1300) * 1.25) return 'odds';
+      const them = foeUp.filter(e => e.vis[T]), pt = power(them, m.x, m.y, 1100); if (pt > 0 && pt > power(live, m.x, m.y, 1300) * (c.rv ? 1.45 : 1.25)) return 'odds';
       return null;
     }
     case 'contest': {
-      const m = G.epic[c.which]; if (!m || m.dead) return 'done'; if (live.length < 2) return 'hurt';
+      const m = G.epic[c.which]; if (!m || m.dead) return 'done'; if (live.length < (c.steal ? 1 : 2)) return 'hurt';
+      if (c.steal) return c.members[0].spellCd > 6 || G.t - c.t0 > 4 && !(m.aggro && m.aggro.team === E) ? 'clear' : null;
       if (!m.aggro && G.t - c.t0 > 6 && !foeUp.some(e => e.vis[T] && hyp(e.x - m.x, e.y - m.y) < 1200)) return 'clear';
       return null;
     }
@@ -206,10 +306,12 @@ function pickCall(T, tm, up, fit, foes) {
     if (us.length >= 3 && (!lordUp || (us.length >= 4 ? adv >= 0 : adv >= 1 || tm.avg >= 10 || (far && tm.avg >= 9)))) { const r = rallyAt(T, pit); return { type: 'lord', x: r.x, y: r.y, members: us, need: 3, phase: 'gather', until: G.t + 75 + (lordUp ? 0 : G.epic.lordT) }; }
   }
   if (tm.lordSoon) return null;       // nothing else is started with the Shardlord this close
-  if (org >= 2) { const q = contest('turtle'); if (q) return q; }
+  const rv = smart49(T, 256);
+  if (rv) { const q = riverCall(T, tm, fit, theirsAt); if (q) return q; }       // (kit 49: Riverback is set up for and fought for)
+  if (org >= 2 && !rv) { const q = contest('turtle'); if (q) return q; }
   // 3. Riverback: two or more of ours near it and fewer of theirs
   const tur = G.epic.turtle;
-  if (tur && !tur.dead && !tur.aggro && G.t >= (tm.turtleT || 0)) {
+  if (!rv && tur && !tur.dead && !tur.aggro && G.t >= (tm.turtleT || 0)) {
     const us = near(fit, tur.x, tur.y, 3000).filter(h => h.ai.pos === 'jungle' || h.ai.pos === 'mid' || h.ai.pos === 'top'), lv = us.reduce((s, h) => s + h.level, 0);
     if (us.length >= 2 && lv >= 7 && (us.some(h => h.retri) || us.length >= 3) && theirsAt(tur.x, tur.y, 1500) < us.length) { const r = rallyAt(T, tur); return { type: 'turtle', x: r.x, y: r.y, members: us, need: 2, phase: 'gather', until: G.t + 45 }; }
   }
@@ -305,13 +407,20 @@ function aiCall(h, c, foes, hpF, late) {
       return false;       // there before it: the wave and whoever comes with it, by the ordinary rules
     }
     case 'lord': case 'turtle': case 'contest': {
-      const which = c.which || c.type, m = G.epic[which], pit = MAP[which], wait = c.type === 'lord' && !m;
-      if (wait) { if (G.epic.lordT > hyp(c.x - h.x, c.y - h.y) / Math.max(200, h.ms) * 1.3 + 4) return false; }       // not there yet: at the pit when it comes, leaving the lane no sooner than the walk takes
+      const which = c.which || c.type, m = G.epic[which], pit = MAP[which], wait = !m && (c.type === 'lord' || (!!c.rv && c.type === 'turtle'));
+      if (wait) { if ((c.type === 'lord' ? G.epic.lordT : G.epic.turtleT) > hyp(c.x - h.x, c.y - h.y) / Math.max(200, h.ms) * 1.3 + (c.rv ? 7 : 4)) return false; }       // not there yet: at the pit when it comes, leaving the lane no sooner than the walk takes
       else if (!m || m.dead) return false;
+      if (c.steal) {       // alone, for the beast and not for them: to within reach of it, and the Retribution the moment that would finish it
+        if (!late && nf && nf._d < 260 && hpF < 0.5) return false;
+        a.plan = 'Stealing Riverback'; const d = hyp(m.x - h.x, m.y - h.y) - m.r;
+        if (h.spell === 'retribution' && h.spellCd <= 0 && d < 480 && m.hp <= retriDmg(h) && castSkill(h, 3, m.x, m.y)) return true;
+        if (d > 400) a.goal = { x: m.x, y: m.y }; else if (m.hp < retriDmg(h) * 2.2) { a.tgt = m; } else a.goal = { x: h.x, y: h.y };
+        return true;
+      }
       // heroes first, by the ordinary rules, but only those who are in it: on the way one who is on top of us, at the pit whoever has come to the pit.
       // (Whoever of theirs is merely in sight, in a lane near by, is not worth leaving a beast half done for: it heals.)
-      if (!late && (hyp(pit.x - h.x, pit.y - h.y) > 1300 ? nf && nf._d < 320 : foes.some(e => e._d < 430 || hyp(e.x - pit.x, e.y - pit.y) < 720))) return false;
-      a.plan = wait ? 'Setting up for the Shardlord' : c.type === 'contest' ? 'Contesting ' + (c.which === 'lord' ? 'the Shardlord' : 'Riverback') : c.type === 'lord' ? (c.phase === 'gather' ? 'Gathering for the Shardlord' : 'Taking the Shardlord') : 'Taking Riverback';
+      if (!late && (hyp(pit.x - h.x, pit.y - h.y) > 1300 ? nf && nf._d < 320 : foes.some(e => e._d < 430 || hyp(e.x - pit.x, e.y - pit.y) < (c.rv ? 950 : 720)))) return false;
+      a.plan = wait ? (c.type === 'lord' ? 'Setting up for the Shardlord' : 'Setting up for Riverback') : c.type === 'contest' ? 'Contesting ' + (c.which === 'lord' ? 'the Shardlord' : 'Riverback') : c.type === 'lord' ? (c.phase === 'gather' ? 'Gathering for the Shardlord' : 'Taking the Shardlord') : 'Taking Riverback';
       if (wait || (c.type !== 'contest' && c.phase === 'gather')) { a.goal = { x: c.x, y: c.y }; return true; }
       if (hyp(m.x - h.x, m.y - h.y) > 900) { a.goal = { x: m.x, y: m.y }; return true; }
       a.tgt = m; aiPve(h, m); return true;
@@ -753,6 +862,8 @@ function aiDecide(h) {
   aiSupport(h);
   if (aiRecast(h, null, foes, true)) return;
   const call = org && tm.call && tm.call.members.includes(h) ? tm.call : null;
+  const base = tm.base && !tm.base.dead && smart49(T, 512) ? tm.base : null, dBase = base ? hyp(base.x - h.x, base.y - h.y) : 1e9;       // (kit 49) the base is under attack: see baseWatch
+  const hold = !!base && (dBase < 1500 || (!!tm.baseWho && tm.baseWho.includes(h))), stand = hold && dBase < 1500, bold = smart49(T, 1024);
 
   const keen = smart47(h, 128), back = a.retreatAt - (keen ? aiNerve(h) : 0);       // (back: the share of its health at which it falls back)
   let fp = 0, mp = aiPower(h, keen);
@@ -765,9 +876,9 @@ function aiDecide(h) {
   if (org && a.mode !== 'retreat' && !nf && dHome > 1500 && G.t - h.lastDmgT > 2 && (((tm.lordSoon || tm.lordWait) && (hpF < 0.42 || ((hpF < 0.58 || mpF < 0.25) && (tm.lordWait ? !G.epic.lord : G.epic.lordT > 16)))) || (G.t < (tm.healT || 0) && hpF < 0.6))) a.mode = 'retreat';
 
   // ---- retreat ----
-  if (a.mode === 'retreat') { if (G.brawl ? hpF > 0.6 || G.t - (a.backT || 0) > 10 : hpF > 0.85 && mpF > 0.55) { a.mode = 'lane'; if (G.brawl) a.braveT = G.t + 16; } }       // (a brawl: there is no mending to wait for; after a while back it fights on, and falling is how it gets to the shop)
+  if (a.mode === 'retreat') { if (G.brawl ? hpF > 0.6 || G.t - (a.backT || 0) > 10 : (hpF > 0.85 && mpF > 0.55) || (hold && hpF > 0.7)) { a.mode = 'lane'; if (G.brawl) a.braveT = G.t + 16; } }       // (a brawl: there is no mending to wait for; after a while back it fights on, and falling is how it gets to the shop)
   else if (G.brawl && G.t < (a.braveT || 0)) { /* it has just been back */ }
-  else if (hpF < back + (careful ? 0.1 : 0) || (hpF < 0.45 && fp > mp * 1.5) || (mpF < 0.1 && hpF < 0.6 && !nf)) {
+  else if (hpF < (stand ? Math.max(0.15, back - 0.07) : back + (careful ? 0.1 : 0)) || (!stand && hpF < 0.45 && fp > mp * 1.5) || (mpF < 0.1 && hpF < 0.6 && !nf)) {       // (at the stand it holds on longer: the fountain is a few steps behind it)
     if (!(tm.pushAll && hpF > 0.18 && G.crystals[1 - T].hp < G.crystals[1 - T].maxHp * 0.35)) { a.mode = 'retreat'; a.backT = G.t; }
   }
   if (a.mode === 'retreat') {
@@ -789,6 +900,12 @@ function aiDecide(h) {
      the march only the crystal calls it back (the march is worth more than a turret), at the pit only the base. What is right
      beside it, it always helps with. */
   if (alarm && org && hyp(al.x - h.x, al.y - h.y) > 1300) { if (tm.escort) alarm = al.tier >= 4; else if (call && (call.type === 'lord' || call.type === 'contest' || call.type === 'defend')) alarm = al.tier >= 3 && call.type !== 'defend'; }
+  if (stand) { if (aiStand(h, base, foes, hpF, mpF, mp, fp, keen)) return; }
+  else if (hold && !(nf && nf._d < 520)) {       // called home for the crystal: by the quickest way, and nothing on the road is worth stopping for
+    a.plan = 'Defending the base';
+    if (dHome > 2800 && !nf && G.t - h.lastDmgT > 2) { startRecall(h); return; }
+    a.goal = { x: base.x, y: base.y }; return;
+  }
   if (alarm) {
     if (hyp(al.x - h.x, al.y - h.y) > 700) {
       a.plan = 'Defending';
@@ -829,8 +946,10 @@ function aiDecide(h) {
     if (tgt) {
       const tF = tgt.hp / tgt.maxHp;
       const cover = turretThreat(T, tgt.x, tgt.y, -40, h);
-      const killable = tF < (keen ? 0.3 : 0.28) && hpF > 0.35, ag = P.aggro * (keen ? aiKeen(h, tgt) : 1);
-      let engage = mp * ag >= fp * (careful ? 1.2 : 0.95) || killable;       // with the Shardlord a minute off, only the fights that are clearly ours
+      const killable = tF < (keen ? 0.3 : 0.28) && hpF > 0.35; let ag = P.aggro * (keen ? aiKeen(h, tgt) : 1), odds = careful ? 1.2 : 0.95;
+      if (bold && !careful) { ag *= 1.05; let on = 0; for (const p of G.heroes) if (p.team === T && p !== h && !p.dead && p.ai && p.ai.tgt === tgt && hyp(p.x - tgt.x, p.y - tgt.y) < 700) on++; if (on) odds = 0.85; }       // (kit 49) a friend is on him already: in with him on less
+      if (call && call.rv && !call.steal && hyp(tgt.x - MAP.turtle.x, tgt.y - MAP.turtle.y) < 1150) odds = Math.min(odds, 0.8);       // and at Riverback's pit the team has come to fight
+      let engage = mp * ag >= fp * odds || killable;       // with the Shardlord a minute off, only the fights that are clearly ours
       if (cover && !(P.dive && killable && hpF > 0.6)) engage = false;
       if (engage && org >= 2 && !killable) {       // nobody is chased past a turret of theirs that still stands: the way back leads under it
         const ln = laneAt(tgt.x, tgt.y), q = ln && nextStructure(1 - T, ln);
@@ -847,7 +966,7 @@ function aiDecide(h) {
         a.plan = 'Backing off';
         if (nf._d < 380 && hpF < 0.55) aiEscape(h, nf);
         else aiPoke(h, tgt, foes);
-        a.goal = home; return;
+        a.goal = bold ? aiCover(h) : home; return;
       }
       if (h.def.lethal && aiLongShot(h, tgt, foes)) return;
       aiPoke(h, tgt, foes);
