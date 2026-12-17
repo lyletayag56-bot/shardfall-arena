@@ -6,5 +6,6 @@ module.exports = function load(dir) {
   return new Function(code + `
     return { MAP, MAPS, MAP_DAY, MAP_NOW, mapSet, mapWalls0, mapField, mapLoops, mapThin, mapMid, mapShape, mapTurn, mapSin, mapCos, sdg, fine, nav, FN, FC, NN, NC, SDC, W, BLUE, RED, NEUTRAL,
       walkable, sdAt, findPath, laneSd, LANE_PATH, LANE_NAMES, newGame, step, HERO_KEYS, HEROES, nearestWalkable, bushAt, KIT_V, hyp, segDist, polyDist, progOf, pointAlong, losWalk, navCell, TURRET_RANGE, pracSpot, spawnDummy, mathSet,
-      recNew: typeof recNew === 'function' ? recNew : null, get G() { return G; } };`)();
+      recNew: typeof recNew === 'function' ? recNew : null, roadSd: typeof roadSd === 'function' ? roadSd : laneSd, yard: typeof yard === 'object' ? yard : null, mapYards: typeof mapYards === 'function' ? mapYards : null,       // (a tree of before the turrets had yards has none of the three)
+      get G() { return G; } };`)();
 };

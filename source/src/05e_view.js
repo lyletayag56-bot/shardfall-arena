@@ -666,7 +666,7 @@ function markersInit() {
   MK.atk = mk(FG.ringThin, '#ffffff', 0.28); MK.tgt = mk(FG.ring, '#ffd76a', 0.9); MK.tr = [mk(FG.ringThin, '#ff4a3a', 0.6, { blending: THREE.NormalBlending }), mk(FG.ringThin, '#ff4a3a', 0.6, { blending: THREE.NormalBlending })];
   MK.laser = mk(FG.beam, '#ff3a2a', 0.85, { blending: THREE.NormalBlending });
 }
-/* The ground a turret guards, as an outline: its range cut off where the lane ends, since it never shoots into the woods. */
+/* The ground a turret guards, as an outline: its range cut off where the road and its yard end, since it never shoots into the woods. */
 const _guardGeo = new Map();
 function guardGeo(s) {
   const key = MAPS.rev + ':' + s.x + ',' + s.y; let g = _guardGeo.get(key); if (g) return g;       // (the road is the layout's: MAPS.rev)
@@ -944,6 +944,7 @@ function mmInit(cv) {
   g.save(); clipBounds(g, 0); g.fillStyle = '#3f7f48'; g.strokeStyle = '#3f7f48'; traceWalk(g, 0); g.restore();
   for (const c of MAP.corridors) if (c.kind === 'river') strokePoly(g, c.pts, c.w - 60, '#2f8fb0');
   for (const c of MAP.circles) if (c.kind === 'pit') { g.fillStyle = '#2f8fb0'; g.beginPath(); g.arc(c.x, c.y, c.r - 40, 0, TAU); g.fill(); }
+  if (MAPS.yards) { g.fillStyle = '#c9b383'; traceYard(g, 75); g.fill('evenodd'); }       // (the turrets' yards are road as well)
   for (const c of MAP.corridors) if (c.kind === 'lane') strokePoly(g, c.pts, c.w - 150, '#c9b383');
   for (const c of MAP.circles) if (c.kind === 'base') { g.fillStyle = c.team === (V.team === RED ? RED : BLUE) ? '#3a6fa8' : '#a84a4a'; g.beginPath(); g.arc(c.x, c.y, c.r - 60, 0, TAU); g.fill(); }
   V.mmBg = b;
