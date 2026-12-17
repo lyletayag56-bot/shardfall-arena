@@ -610,7 +610,7 @@ const myT = () => (G && G.player ? G.player.team : BLUE);       // the side this
    (loadFit) · sz: the measure the cards were drawn at (a window that changes has them drawn again). */
 const LD = { on: false, hold: false, el: 0, last: 0, n: 0, out: 0, then: null, list: [], todo: [], tip: -1, k: 0, seen: 0, bound: false, fit: -1, sz: '' }, LOAD_MIN = 7, LOAD_FR = 12, LOAD_LONG = 20, LOAD_FADE = 0.35, LOAD_WAIST = 1.55, LOAD_HEAD = 0.62;
 const LOAD_TIPS = {
-  std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the open space above the skill buttons to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
+  std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'Riverback surfaces as Wind, Shield, then Chaos, and every one after as the Elder. Slay it and your whole team is blessed.', 'A Riverback blessing lasts until the next Riverback surfaces. Die and you lose it, unless you struck the last blow.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the open space above the skill buttons to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
   brawl: ['Buy before you step out of the circle: the base shuts behind you.', 'Everyone starts at level 4. Spend your four skill points first.', 'There is no recall in a Brawl. You shop again each time you fall.'],
   duel: ['Two turrets, then the crystal. There is no jungle here.', 'From the sixth minute on, turrets and crystals take more and more damage.', 'Recall and Heal are built into every hero.'],
   watch: ['The director follows the action. Pick a portrait or a hero to follow them instead.', 'Drag the battlefield to look around. Auto hands the view back to the director.', 'The speed button plays the match at two or four times its pace.', 'The pause menu changes either side’s skill level while they play.'],
@@ -879,9 +879,22 @@ function fitTop() {
   }
 }
 function setCls(el, c, on, key) { if (UI.last[key] !== on) { UI.last[key] = on; el.classList.toggle(c, on); } }
+/* Riverback's blessing, under the clock: which one, whose, and how long until the next Riverback comes up and ends it. me: the
+   player (nobody, when bots are watched). His own side's is marked as his, or as lost if he has been slain since. */
+function boonChip(me) {
+  const B = G.boon, el = $('boon'), id = B ? B.kind * 100 + B.team * 10 + (me ? (me.team !== B.team ? 0 : me.boon ? 1 : 2) : 3) : -1;
+  if (UI.last.boon !== id) {
+    UI.last.boon = id; el.hidden = !B; if (!B) return;
+    const d = TURTLES[B.kind], who = !me ? TEAM_SAY[B.team] : me.team !== B.team ? 'Enemy' : me.boon ? 'Yours' : 'Lost';
+    el.className = !me ? (B.team === BLUE ? 'a' : 'e') : me.team !== B.team ? 'e' : me.boon ? 'a' : 'a lost'; el.style.setProperty('--bc', d.c);
+    el.title = d.boon + ': ' + d.say + '. It lasts until the next Riverback surfaces; a hero who is slain loses it, except the one who slew Riverback.';
+    el.innerHTML = `<i></i><b>${esc(d.short)}</b><em>${who}</em><span id="boonT"></span>`; UI.last.boonT = null;
+  }
+  if (B) setTxt('boonT', fmtTime(Math.max(0, G.epic.turtleT)));
+}
 function updateHud(dt) {
   const me = G.player;
-  setTxt('gold', Math.floor(me.gold)); setTxt('scA', G.kills[me.team]); setTxt('scE', G.kills[1 - me.team]); setTxt('clock', fmtTime(G.t));
+  setTxt('gold', Math.floor(me.gold)); setTxt('scA', G.kills[me.team]); setTxt('scE', G.kills[1 - me.team]); setTxt('clock', fmtTime(G.t)); boonChip(me);
   if (G.practice) { const P = G.practice, live = G.t - P.last < 3, tx = P.n ? `Practice · ${live ? 'burst' : 'last burst'} <b>${Math.round(P.sum).toLocaleString('en-US')}</b> damage in ${Math.max(0.1, P.last - P.t0).toFixed(1)}s` + (P.free ? ' · no cooldowns' : '') : 'Practice' + (P.free ? ' · no cooldowns' : ' · hit a dummy to measure a burst'); if (UI.last.pi !== tx) { UI.last.pi = tx; $('pracInfo').innerHTML = tx; } }
   { const f = me.flurry && !me.dead && me.flurry.n > 0 && me.flurry.until > G.t ? me.flurry.n : 0; if (UI.last.fl !== f) { UI.last.fl = f; const b = $('bAtk'); b.classList.toggle('fl', f > 0); if (f) b.dataset.n = f; else delete b.dataset.n; } }       // fast attacks in hand: the attack button says how many
   const kda = `${me.kills} / ${me.deaths} / ${me.assists}`; setTxt('kda', kda); setTxt('stLv', me.level);
@@ -1070,6 +1083,8 @@ function drainEvents() {
     else if (e.t === 'rush') banner('The walls weaken', 'Turrets and crystals take more damage from here on', '#f2c14e');
     else if (e.t === 'night') { const h = byId(e.by); snd('dark'); banner(e.team === T0 ? 'The lamps are out' : 'Night falls on them', e.team === T0 ? 'You see only what is near you' : (h && h !== me ? h.name + ': t' : 'T') + 'hey see only what is near them', '#a99bf0'); }
     else if (e.t === 'left') { const h = byId(e.id); if (h && h !== me) banner(h.name + ' has left', 'A bot plays on in ' + (h.team === T0 ? 'your' : 'their') + ' place', '#f2c14e'); }
+    else if (e.t === 'spawn' && e.kind != null) { const d = TURTLES[e.kind]; banner(d.name + ' has surfaced', 'Upper river · slay it for ' + d.say, d.c); }       // (one of Riverback's kinds, KIT_V 48)
+    else if (e.t === 'epic' && e.kind != null) { const d = TURTLES[e.kind]; banner(d.name + ' slain', (e.team === T0 ? 'Your team gains ' : 'The enemy gains ') + d.say, e.team === T0 ? '#46b4ff' : '#ff5d5d'); }
     else if (e.t === 'spawn') banner(e.which === 'lord' ? 'The Shardlord wakes' : 'Riverback has surfaced', e.which === 'lord' ? 'Slay it in the lower river to make it march for you' : 'Upper river · gold and experience for the whole team', '#c070ff');
     else if (e.t === 'epic') banner(e.which === 'lord' ? 'Shardlord slain' : 'Riverback slain', (e.team === T0 ? 'Your team' : 'The enemy') + ' claims the reward', e.team === T0 ? '#46b4ff' : '#ff5d5d');
     else if (e.t === 'lordSummon') banner(e.team === T0 ? 'The Shardlord marches for you' : 'The Shardlord marches against you', (e.lane === 'mid' ? 'Mid' : e.lane === 'top' ? 'Top' : 'Bottom') + ' lane', e.team === T0 ? '#46b4ff' : '#ff5d5d');
@@ -1729,7 +1744,7 @@ function watchFrame(dt) {
 }
 function watchHud(dt) {
   const w = UI.w, f = w.focus;
-  setTxt('scA', G.kills[BLUE]); setTxt('scE', G.kills[RED]); setTxt('clock', fmtTime(G.t));
+  setTxt('scA', G.kills[BLUE]); setTxt('scE', G.kills[RED]); setTxt('clock', fmtTime(G.t)); boonChip(null);
   const tk = ('' + G.kills[BLUE]).length * 10 + ('' + G.kills[RED]).length; if (UI.last.tk !== tk) { UI.last.tk = tk; fitTop(); }
   for (const p of UI.tps) {
     const h = p.h, tx = h.dead ? String(Math.ceil(h.respawnT)) : '', fr = h.dead ? 0 : Math.round(h.hp / h.maxHp * 25) / 25, on = h === f;
@@ -1773,6 +1788,8 @@ function drainWatch() {
       else if (k && (e.streak === 3 || e.streak === 5 || e.streak >= 7)) banner(e.streak >= 7 ? 'Unstoppable' : e.streak === 5 ? 'Rampage' : 'Killing spree', k.name, col, k, v);
       if (UI.w.mode === 'auto' && k && !k.dead && v === UI.w.focus) { UI.w.hold = 1.2; UI.w.pickT = 0; }
     } else if (e.t === 'turret') banner('Turret destroyed', TEAM_SAY[1 - e.team] + ' takes it · ' + ln(e.lane) + (e.tier === 3 ? ' · base exposed' : ''), TEAM_HEX[1 - e.team]);
+    else if (e.t === 'spawn' && e.kind != null) { const d = TURTLES[e.kind]; banner(d.name + ' has surfaced', 'Upper river · slay it for ' + d.say, d.c); }
+    else if (e.t === 'epic' && e.kind != null) { const d = TURTLES[e.kind]; banner(d.name + ' slain', TEAM_SAY[e.team] + ' gains ' + d.say, TEAM_HEX[e.team]); }
     else if (e.t === 'spawn') banner(e.which === 'lord' ? 'The Shardlord wakes' : 'Riverback has surfaced', e.which === 'lord' ? 'Lower river · it marches for whoever slays it' : 'Upper river · gold and experience for a whole team', '#c070ff');
     else if (e.t === 'epic') banner(e.which === 'lord' ? 'Shardlord slain' : 'Riverback slain', TEAM_SAY[e.team] + ' claims the reward', TEAM_HEX[e.team]);
     else if (e.t === 'lordSummon') banner('The Shardlord marches for ' + TEAM_SAY[e.team], ln(e.lane), TEAM_HEX[e.team]);

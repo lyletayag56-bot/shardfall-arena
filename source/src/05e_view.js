@@ -336,6 +336,47 @@ function moodExtras(v, u, ps, t, dt, ux, uz) {
 const WITHER_C = '#b9a6ee';       // the colour of a withered hero's mark, and of everything that shows it
 /* Alight (the Cinderbrand's Sear): embers off whatever burns, hero or not. */
 function searExtras(v, u, dt) { if (Math.random() < dt * (u.kind === 'hero' ? 16 : 9)) { const ux = u.x * S3, uz = u.y * S3, top = (v.top || 1.6) * 0.75; FX.add.emit(ux + (Math.random() - .5) * 0.6, 0.3 + Math.random() * top, uz + (Math.random() - .5) * 0.6, (Math.random() - .5) * 0.5, 1.4 + Math.random(), (Math.random() - .5) * 0.5, 0.5, 0.15, 0.02, Math.random() < 0.3 ? '#ffe28a' : ITEMS.cinderbrand.c, 0.95, 0, 0.6); } }
+/* ---------- Riverback's kinds, and the blessings they leave (TURTLES) ----------
+   BOON_C: the colour of each blessing's bit. What is alive about each kind of Riverback: the wind turns about the Wind Riverback and
+   blows off its sails; a dome of plates stands over the Shield Riverback; green and blue rise off the Chaos Riverback, whose seam
+   spits. The Elder has all of it. */
+const BOON_C = { 1: '#9fe8ff', 2: '#ffcf6a', 4: '#d77bff' }, BOON_RING = { 1: '#4fd2ff', 2: '#ffae1f', 4: '#c44fff' }, CHAOS_HP = '#7dff9a', CHAOS_MP = '#6fb7ff';       // (BOON_RING: the same, strong enough to keep its colour on bright water)
+function turtleExtras(v, u, t, dt) {
+  const bits = TURTLES[u.tk].bits, el = bits === 7, ux = u.x * S3, uz = u.y * S3, R = el ? 1.5 : 1.25, calm = !u.aggro;
+  { const m = lazyFx(v, 'tkS', () => { const q = new THREE.Mesh(FG.plane, fxMat(TURTLES[u.tk].c, 0.5, { map: GX.tex.swirl })); q.position.y = 0.05; return q; }), s = R * 3.3 + Math.sin(t * 2) * 0.15; m.scale.set(s, 1, s); m.rotation.y = (bits === 4 ? 1 : -1) * t * (bits & 1 ? 2.6 : 0.9); m.material.opacity = (calm ? 0.2 : 0.34) + 0.06 * Math.sin(t * 3); }
+  if (bits & 1 && Math.random() < dt * (el ? 14 : 26)) { const a = Math.random() * TAU, r = R * (0.8 + Math.random() * 0.5), sp = 3.2 + Math.random() * 1.6; FX.add.emit(ux + Math.cos(a) * r, 0.25 + Math.random() * 1.5, uz + Math.sin(a) * r, -Math.sin(a) * sp, 0.25, Math.cos(a) * sp, 0.55, 0.16, 0.02, Math.random() < 0.35 ? '#ffffff' : BOON_C[1], 0.8, 0, 0.4); }
+  if (bits & 2) { const m = lazyFx(v, 'tkD', () => { const q = new THREE.Mesh(FG.dome, fxMat(BOON_C[2], 0.2, { map: GX.tex.hex, side: THREE.FrontSide })); q.position.y = 0.02; return q; }), s = R * 1.12 + Math.sin(t * 2.4) * 0.03; m.scale.set(s, s * 0.86, s); m.rotation.y = t * 0.35; m.material.opacity = 0.2 + 0.07 * Math.sin(t * 2.4) + (u.flash > 0 ? 0.3 : 0);
+    if (Math.random() < dt * (el ? 3 : 5)) { const a = Math.random() * TAU; FX.add.emit(ux + Math.cos(a) * s, 0.1, uz + Math.sin(a) * s, 0, 1.5, 0, 0.8, 0.14, 0.03, Math.random() < 0.3 ? '#ffffff' : BOON_C[2], 0.9, 0, 0); } }
+  if (bits & 4) {
+    if (Math.random() < dt * (el ? 9 : 16)) { const a = Math.random() * TAU, r = Math.random() * R; FX.add.emit(ux + Math.cos(a) * r, 0.3 + Math.random() * 0.8, uz + Math.sin(a) * r, (Math.random() - .5) * 1.2, 1.2 + Math.random() * 1.4, (Math.random() - .5) * 1.2, 0.8, 0.17, 0.03, Math.random() < 0.5 ? CHAOS_HP : CHAOS_MP, 0.9, 0, 0.6); }
+    v.tkB = (v.tkB || 0) - dt; if (v.tkB <= 0) { v.tkB = 0.25 + Math.random() * (el ? 0.9 : 0.5); const a = Math.random() * TAU, b = a + 1.2 + Math.random() * 2, h = el ? 1.5 : 1.15; bolt3(ux + Math.cos(a) * 0.55, h, uz + Math.sin(a) * 0.55, ux + Math.cos(b) * R * 0.9, 0.25 + Math.random() * 0.5, uz + Math.sin(b) * R * 0.9, Math.random() < 0.5 ? '#ff5ad8' : BOON_C[4], 0.035, 0.16, 0.22, 5); }
+  }
+}
+/* A hero who holds a blessing shows it, to both sides: a ring of its colour turning on the ground under him (three, for the Elder's),
+   and what the blessing itself looks like: the wind streaming off him (a gale, and a whirl at his feet, while he is in the water and
+   it carries him), the plates of his shell going round him, the green and the blue rising through him. The one who slew Riverback
+   and keeps his blessing through death carries its light over his head. */
+function boonExtras(v, u, t, dt, ux, uz) {
+  const b = u.boon | 0, on = b > 0 && !u.dead;
+  if (!on && !v.bnG) return;
+  const g = lazyFx(v, 'bnG', () => { const q = new THREE.Group(); q.rs = []; for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(FG.boonRing || (FG.boonRing = new THREE.RingGeometry(0.93, 1, 56).rotateX(-HP2)), fxMat('#ffffff', 0.9, { blending: THREE.NormalBlending })); m.position.y = 0.06 + i * 0.004; m.renderOrder = 3; q.add(m); q.rs.push(m); }
+    q.sw = new THREE.Mesh(FG.plane, fxMat(BOON_C[1], 0, { map: GX.tex.swirl })); q.sw.position.y = 0.055; q.add(q.sw);
+    q.cr = new THREE.Mesh(FG.oct, glowMat('#ffffff')); q.cr.scale.set(0.11, 0.2, 0.11); q.add(q.cr); q.ch = halo('#ffffff', 0.9, 0.8); q.add(q.ch); return q; });
+  g.visible = on; if (!on) return;
+  g.position.y = -v.root.position.y;
+  let n = 0; for (const bit of [1, 2, 4]) { const m = g.rs[n]; if (!(b & bit)) continue; n++; m.visible = true; if (m.bc !== bit) { m.bc = bit; m.material.color.copy(lin(BOON_RING[bit])); } const r = 0.76 + n * 0.12 + Math.sin(t * 3 + n * 2) * 0.02; m.scale.set(r, 1, r); m.material.opacity = 0.72 + 0.2 * Math.sin(t * 4 + n * 2.1); }
+  for (let i = n; i < 3; i++) g.rs[i].visible = false;
+  const slayer = !!G.boon && G.boon.by === u.id, top = (v.top || 2.8) + 0.42; g.cr.visible = g.ch.visible = slayer;
+  if (slayer) { const k = G.boon.kind, c = k < 3 ? BOON_RING[TURTLES[k].bits] : '#ffd36a'; if (g.crC !== c) { g.crC = c; g.cr.material = glowMat(c); g.ch.material = halo(c, 0.9, 0.8).material; } g.cr.position.y = g.ch.position.y = top + Math.sin(t * 2.4) * 0.07; g.cr.rotation.y = t * 2.2; }
+  const wet = (b & 1) && u.wet; v.bnW = (v.bnW || 0) + ((wet ? 1 : 0) - (v.bnW || 0)) * Math.min(1, dt * 6);
+  g.sw.visible = v.bnW > 0.02; if (g.sw.visible) { const s = 2.5 + Math.sin(t * 6) * 0.1; g.sw.scale.set(s, 1, s); g.sw.rotation.y = -t * 7; g.sw.material.opacity = 0.7 * v.bnW; }
+  if (b & 1) {       // the wind
+    if (u.moving && Math.random() < dt * (wet ? 46 : 9)) FX.add.emit(ux + (Math.random() - .5) * 0.6, 0.15 + Math.random() * 1.5, uz + (Math.random() - .5) * 0.6, -u.vx * S3 * 0.6, 0, -u.vy * S3 * 0.6, wet ? 0.42 : 0.3, 0.15, 0.02, Math.random() < 0.3 ? '#ffffff' : BOON_C[1], 0.85, 0, 0);
+    if (wet && Math.random() < dt * 16) { const a = Math.random() * TAU; FX.add.emit(ux + Math.cos(a) * 0.6, 0.1 + Math.random() * 0.5, uz + Math.sin(a) * 0.6, -Math.sin(a) * 2.6, 1.0, Math.cos(a) * 2.6, 0.45, 0.14, 0.02, BOON_C[1], 0.8, 0, 0.6); }
+  }
+  if (b & 2 && Math.random() < dt * (u.shields.some(s => s.k === 'shell') ? 12 : 3)) { const a = t * 2.2 + (Math.random() < 0.5 ? 0 : Math.PI) + Math.random() * 0.5; FX.add.emit(ux + Math.cos(a) * 0.7, 0.4 + Math.random() * 1.3, uz + Math.sin(a) * 0.7, -Math.sin(a) * 1.5, 0.1, Math.cos(a) * 1.5, 0.55, 0.15, 0.04, Math.random() < 0.25 ? '#ffffff' : BOON_C[2], 0.9, 0, 0.5); }       // the plates of his shell
+  if (b & 4 && Math.random() < dt * 13) { const a = Math.random() * TAU, hp = Math.random() < 0.5; FX.add.emit(ux + Math.cos(a) * 0.42, 0.1 + Math.random() * 0.6, uz + Math.sin(a) * 0.42, Math.cos(a + 1.6) * 0.7, 1.5 + Math.random() * 0.8, Math.sin(a + 1.6) * 0.7, 0.75, 0.14, 0.02, hp ? CHAOS_HP : CHAOS_MP, 0.9, 0, 0.4); }       // health and mana coming up through him
+}
 function heroExtras(v, u, t, dt) {
   let aura = null; const ux = u.x * S3, uz = u.y * S3, skn = SKINS[u.key][u.skin], ps = u.def.passive;
   if (ps && ps.moods) moodExtras(v, u, ps, t, dt, ux, uz);
@@ -347,6 +388,7 @@ function heroExtras(v, u, t, dt) {
   if (u.def.needle && u.kind === 'hero') { const a2 = senkaExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (u.def.aero && u.kind === 'hero') zephyrusExtras(v, u, t, dt, ux, uz);
   if (u.def.cannon && u.kind === 'hero') { const a2 = vanceExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
+  if (u.boon || v.bnG) boonExtras(v, u, t, dt, ux, uz);
   if (v.b.lant) halvarExtras(v, u, t, dt, ux, uz);
   if (v.b.gpods) golgothExtras(v, u, t, dt, ux, uz);
   if (v.b.korb && v.root.visible) kiriExtras(v, u, t, dt, ux, uz);
@@ -363,7 +405,7 @@ function heroExtras(v, u, t, dt) {
   const sa = SKINS[u.key][u.skin].aura; if (sa && Math.random() < dt * (u.moving ? 7 : 3)) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.2 + Math.random() * 1.3, uz + (Math.random() - .5) * 0.5, 0, 0.5, 0, 0.8, 0.12, 0.02, sa, 0.75, -0.1, 0);
   if (hasBuff(u, 'sprint') && u.moving && Math.random() < dt * 30) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.1 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, '#c8fff0', 0.8, 0, 0);
   if (aura || v.auraM) { const m = lazyFx(v, 'auraM', () => { const q = new THREE.Mesh(FG.plane, fxMat('#ffffff', 0.75, { map: GX.tex.swirl })); q.position.y = 0.05; return q; }); m.visible = !!aura; if (aura) { m.material.color.copy(lin(aura)); const s = 2.1 + Math.sin(t * 5) * 0.12; m.scale.set(s, 1, s); m.rotation.y = -t * 4; } }
-  const sh = shieldOf(u) > 1, pz = sh && hasBuff(u, 'poise'), pl = sh && !pz ? u.shields.find(s => s.pool) : null, bc = pz ? skinColor(u.key, u.skin, 0) : pl ? skinColor(pl.by.key, pl.by.skin, 2) : '#cfe4ff';       // (pl: under a shield its side shares: in the colour of whoever raised it)
+  const sh = shieldOf(u) > 1, pz = sh && hasBuff(u, 'poise'), pl = sh && !pz ? u.shields.find(s => s.pool) : null, bc = pz ? skinColor(u.key, u.skin, 0) : pl ? skinColor(pl.by.key, pl.by.skin, 2) : sh && u.boon & 2 && u.shields.some(s => s.k === 'shell' && s.v > 1) ? BOON_RING[2] : '#cfe4ff';       // (pl: under a shield its side shares: in the colour of whoever raised it)
   if (sh || v.bub) { const m = lazyFx(v, 'bub', () => { const q = new THREE.Mesh(FG.sphere, fxMat('#cfe4ff', 0.3, { side: THREE.FrontSide, map: GX.tex.hex })); q.position.y = 1.05; return q; }); m.visible = sh; if (sh) { if (v.bubC !== bc) { v.bubC = bc; m.material.color.copy(lin(bc)); } const s = 1.02 + Math.sin(t * 6) * 0.03; m.scale.set(s, s * 1.15, s); m.rotation.y = t * (pz ? 2.4 : 0.8); m.material.opacity = (pz ? 0.38 : 0.3) + Math.sin(t * 6) * 0.06; } }
   if (pz && Math.random() < dt * 30) { const a = t * 7 + Math.random() * 0.9, q = Math.random() < 0.5 ? 0 : Math.PI; FX.add.emit(ux + Math.cos(a + q) * 0.62, 0.15 + Math.random() * 0.5, uz + Math.sin(a + q) * 0.62, -Math.sin(a + q) * 2.4, 2.2, Math.cos(a + q) * 2.4, 0.5, 0.13, 0.02, Math.random() < 0.3 ? '#ffffff' : bc, 0.9, 0, 0.8); }       // leaves on the wind round a steadied hunter
   const im = immuneOf(u);
@@ -620,9 +662,9 @@ function syncViews(t, dt) {
         if (fading && quick && v.deadT > f0 + fd) v.o.visible = false; else if (!v.o.visible) v.o.visible = true; }       // the Eclipse skin is gone by the time its eclipse bursts
       v.ring.visible = !u.dead;
       if (st.moving && !v.hover && !u.leap && Math.random() < dt * 7) FX.alpha.emit(u.x * S3 + (Math.random() - .5) * 0.3, 0.06, u.y * S3 + (Math.random() - .5) * 0.3, 0, 0.35, 0, 0.45, 0.14, 0.4, '#d8cfb4', 0.3, -0.2, 1);
-      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; if (v.vnR) v.vnR.visible = false; if (v.vnH) v.vnH.visible = false; if (v.sovG) v.sovG.visible = false; if (v.vnP) { v.vnP = 0; if (v.b.fill) v.b.fill.scale.z = VN_GLASS; } }
+      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.bnG) v.bnG.visible = false; if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; if (v.vnR) v.vnR.visible = false; if (v.vnH) v.vnH.visible = false; if (v.sovG) v.sovG.visible = false; if (v.vnP) { v.vnP = 0; if (v.b.fill) v.b.fill.scale.z = VN_GLASS; } }
     } else {
-      animUnit(v, u, st, t, dt);
+      animUnit(v, u, st, t, dt); if (u.tk != null && u.kind === 'monster') turtleExtras(v, u, t, dt);
       const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
     }
   }
@@ -793,7 +835,7 @@ function drawOverlay(dt) {
     } else if (u.kind === 'minion') {
       if (u.mtype === 'lord') drawBar(g, px - 62 * us, by - 8, 124 * us, 7.5 * us, u.hp / u.maxHp, col, 0);
       else drawBar(g, px - 18 * us, by - 2, 36 * us, 3.6 * us, u.hp / u.maxHp, col, 0);
-    } else if (u.epic) { drawBar(g, px - 72 * us, by - 8, 144 * us, 8.5 * us, u.hp / u.maxHp, '#c070ff', 0); label(u.name, px, by - 14, 12.5 * us, '#ead6ff'); }
+    } else if (u.epic) { const tc = u.tk != null ? TURTLES[u.tk].c : null; drawBar(g, px - 72 * us, by - 8, 144 * us, 8.5 * us, u.hp / u.maxHp, tc || '#c070ff', 0); label(u.name, px, by - 14, 12.5 * us, tc ? lite(tc, 0.5) : '#ead6ff'); }
     else if (u.hp < u.maxHp || u.r > 40) drawBar(g, px - 25 * us, by - 4, 50 * us, 4.6 * us, u.hp / u.maxHp, u.mtype === 'azure' ? '#4f9dff' : u.mtype === 'crimson' ? '#ff6a4a' : u.mtype === 'skitter' ? '#5fe0c8' : '#e8b55a', 0);
   }
   for (const v of V.structs.values()) {
@@ -956,7 +998,7 @@ function drawMinimap() {
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * k, y * k, r * q, 0, TAU); g.fill(); };
   if (G.brawl) for (const r of G.runes) if (G.t >= r.upT) { dot(r.x, r.y, 3.4, 'rgba(125,255,176,0.35)'); dot(r.x, r.y, 2, '#7dffb0'); }       // a brawl: the runes that are up
   for (const c of G.camps) if (c.units.length) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : '#e9c46a');
-  for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); }
+  for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { const tc = e.tk != null ? TURTLES[e.tk].c : null; if (tc) { g.globalAlpha = 0.4; dot(e.x, e.y, 5.5, tc); g.globalAlpha = 1; dot(e.x, e.y, 3.2, tc); } else { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); } }
   for (const s of G.turrets) { if (s.dead) continue; const c = tcol(s.team, T), w = 3.4 * q, e = s.plate > 0 ? Math.max(1.5, 1.4 * q) : 0; g.fillStyle = e ? '#f2c14e' : '#0b1418'; g.fillRect(s.x * k - w - 1 - e, s.y * k - w - 1 - e, w * 2 + 2 + e * 2, w * 2 + 2 + e * 2); g.fillStyle = c; g.fillRect(s.x * k - w, s.y * k - w, w * 2, w * 2); }
   for (const s of G.crystals) { if (s.dead) continue; const c = tcol(s.team, T), w = 6.5 * q; g.fillStyle = '#0b1418'; g.beginPath(); g.moveTo(s.x * k, s.y * k - w - 1.5); g.lineTo(s.x * k + w * 0.7 + 1.5, s.y * k); g.lineTo(s.x * k, s.y * k + w + 1.5); g.lineTo(s.x * k - w * 0.7 - 1.5, s.y * k); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(s.x * k, s.y * k - w); g.lineTo(s.x * k + w * 0.7, s.y * k); g.lineTo(s.x * k, s.y * k + w); g.lineTo(s.x * k - w * 0.7, s.y * k); g.fill(); }
   for (const u of G.units) if (u.kind === 'minion' && !u.dead && seen(u)) dot(u.x, u.y, u.mtype === 'lord' ? 4 : 1.5, u.mtype === 'lord' ? '#c070ff' : tcol(u.team, T));
