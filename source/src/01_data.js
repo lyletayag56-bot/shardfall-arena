@@ -1364,7 +1364,7 @@ const HEROES = {
         ind: { t: 'circle', r: 210 }, ai: { t: 'point', r: 210, delay: 0.7 },
         desc: lv => `After 0.7s a ring of frost erupts: ${L(lv, 220, 50)} (+70% Magic) damage and enemies are rooted for ${L(lv, 1.2, 0.1).toFixed(1)}s.`,
         fn(h, lv, tx, ty) {
-          delayAoE(h, tx, ty, { delay: 0.7, r: 210, c: '#b0f2ff', look: 'frost', ci: 1, n: 'lyra1', hit(e) { dmg(h, e, L(lv, 220, 50) + 0.7 * h.ap, 'magic', { skill: true }); root(e, L(lv, 1.2, 0.1)); } });
+          delayAoE(h, tx, ty, { delay: 0.7, r: 210, c: '#b0f2ff', look: 'frost', ci: 1, n: 'lyra1', hit(e) { dmg(h, e, L(lv, 220, 50) + 0.7 * h.ap, 'magic', { skill: true }); root(e, L(lv, 1.2, 0.1)); if (e.kind === 'hero') skfx(h, 'lyra1r', e.x, e.y, { tid: e.id, dur: L(lv, 1.2, 0.1) }); } });
         } },
       { name: 'Starfall', ic: 'star', c: '#9ff5ec', max: 3, cd: [45, 35], cost: [140, 180], range: 800, cast: 'point', ult: true,
         ind: { t: 'circle', r: 330 }, ai: { t: 'point', r: 330, delay: 0.3, ult: true },

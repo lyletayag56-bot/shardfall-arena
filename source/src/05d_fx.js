@@ -308,7 +308,7 @@ function ghost3(v, hex, dur, op, px, pz, hidden, mirror) {      // afterimage of
   if (!v || !v.o || (!v.root.visible && !hidden) || FX.list.length > 140) return;
   const g = v.o.clone(true), mat = fxMat(hex, op || 0.5, { side: THREE.FrontSide }), kill = [];
   const bare = !!(v.b && v.b.lant);       // (of Halvar, the body alone: what is alight on him, the stars in his cloth and the Sovereign's fire are not part of the shape, and with them an afterimage was twice as much to draw)
-  g.traverse(x => { if (x.isSprite || x.userData.dz || (x.isMesh && (x.material.map || (bare && !x.userData.cm)))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = false; x.userData.own = 0; x.userData.ownGeo = 0; } });       // glows and textured planes are not part of the silhouette
+  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.iceShell || (x.isMesh && (x.material.map || (bare && !x.userData.cm)))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = false; x.userData.own = 0; x.userData.ownGeo = 0; } });       // glows and textured planes are not part of the silhouette
   for (const s of kill) s.parent.remove(s);
   g.position.copy(v.root.position); if (px != null) { g.position.x = px; g.position.z = pz; } if (mirror) { g.rotation.y += Math.PI; g.scale.x *= -1; }
   const e = fxAdd(g, dur, k => { mat.opacity = (op || 0.5) * (1 - k); }); e.mat = mat;
@@ -473,7 +473,7 @@ function stoneFx(tid, dur) {       // Petrify: whoever is held stands as a statu
   const v = V.views.get(tid); if (!v || !v.o || !v.u || FX.list.length > 160) return;
   const o = v.o, u = v.u, g = o.clone(true), H = new THREE.Group(), kill = [], R = u.r * S3 * 0.8 + 0.25;
   const mat = (GX.mat.stone || (GX.mat.stone = new THREE.MeshStandardMaterial({ color: lin('#8d9199'), roughness: 0.95, metalness: 0, flatShading: true }))).clone();
-  g.traverse(x => { if (x.isSprite || x.userData.dz || (x.isMesh && (x.material.map || x.material.blending === THREE.AdditiveBlending))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = true; x.renderOrder = 0; x.userData.own = 0; x.userData.ownGeo = 0; } });       // (glows and textured planes are no part of a statue)
+  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.iceShell || (x.isMesh && (x.material.map || x.material.blending === THREE.AdditiveBlending))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = true; x.renderOrder = 0; x.userData.own = 0; x.userData.ownGeo = 0; } });       // (glows and textured planes are no part of a statue)
   for (const k of kill) k.parent.remove(k);
   o.updateWorldMatrix(true, false); o.matrixWorld.decompose(g.position, g.quaternion, g.scale); g.visible = true; const y0 = g.position.y; H.add(g);
   for (let i = 0; i < 6; i++) { const m = shared(new THREE.Mesh(FG.oct, mat)), a = i / 6 * TAU + 0.4, q = 0.13 + (i % 3) * 0.05; m.position.set(Math.cos(a) * R * 0.85, q * 0.5, Math.sin(a) * R * 0.85); m.scale.set(q * 1.3, q, q * 1.1); m.rotation.set(i * 1.3, i * 0.7, i * 2.1); m.castShadow = true; m.userData.rub = 1; H.add(m); }       // rubble at his feet
@@ -537,26 +537,42 @@ function iceFall(x, z, hex) {      // a star of ice: a crystal dropped out of th
   later(0.3, () => { ring3(x, z, 0.08, 0.7, 0.3, hex, 0.9); flash3(x, 0.3, z, 1.3, 0.18, hex); sparks(x, 0.2, z, 4, '#ffffff', 2.2, 0.12, 0.4, 1.6);
     if (Math.random() < 0.55) shards3(x, 0.25, z, 3, lite(hex, 0.45), 2.0, 0.45); else FX.alpha.emit(x, 0.2, z, 0, 0.5, 0, 0.6, 0.25, 0.6, '#eef9ff', 0.5, -0.1, 1); });
 }
-/* a prison of ice about whoever Starfall has rooted: crystals standing up round them, leaning in, on a ring of frost; it follows them,
-   and when the root is spent it breaks */
-function iceBind(tid, c, dur) {
-  const g = new THREE.Group(), N = 7, cr = fxMat(shade(c, -0.12), 0.82, { blending: THREE.NormalBlending }), gl = fxMat('#ffffff', 0.7), fl = new THREE.Mesh(FG.plane, fxMat(lite(c, 0.25), 0.7, { map: GX.tex.frost })), P = [];
-  fl.position.y = 0.06; g.add(fl);
-  for (let i = 0; i < N; i++) { const m = shared(new THREE.Mesh(FG.oct, cr)), h = shared(new THREE.Mesh(FG.oct, gl)); g.add(m); g.add(h); P.push({ a: i / N * TAU + Math.random() * 0.3, m, h, s: 0.7 + Math.random() * 0.5 }); }
-  g.renderOrder = 4; let done = false; const life = dur + 0.3;
+/* Frozen: whoever Lyra roots is caught in ice. A skin of ice is laid over every part of them, a little proud of it, so that it moves
+   with them (they can still strike and cast from inside it); they take the pale blue of the frost; ice crystals grow up round their
+   legs on a ring of frost. It holds for as long as the root does, and breaks when it ends. A second root on someone already frozen
+   only freshens it (one skin of ice at a time). */
+const ICE_TINT = new THREE.Color();
+function iceCoat(tid, c, dur) {
+  const v = V.views.get(tid); if (!v || !v.o || !v.u || FX.list.length > 160) return;
+  const u = v.u, x0 = u.x * S3, z0 = u.y * S3;
+  if (v.iceC) { flash3(x0, 1.0, z0, 1.6, 0.18, c); shards3(x0, 1.0, z0, 5, lite(c, 0.5), 2.4, 0.4); return; }
+  v.iceC = 1;
+  const coat = new THREE.MeshStandardMaterial({ color: lin(lite(c, 0.6)), emissive: lin(shade(c, -0.5)), transparent: true, opacity: 0, roughness: 0.12, metalness: 0.3, flatShading: true, depthWrite: false });
+  coat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += objectNormal * 0.04;'); };
+  const parts = [], shells = []; if (v.kind === 'hero') v.o.traverse(x => { if (x.isMesh && x.userData.cm) parts.push(x); });
+  for (const m of parts) { const q = new THREE.Mesh(m.geometry, coat); q.renderOrder = 3; q.userData.iceShell = 1; m.add(q); shells.push(q); }
+  const tint = v.kind === 'hero' && v.mat && v.mat.color, c0 = tint ? v.mat.color.clone() : null; ICE_TINT.copy(lin('#a9dcff'));
+  const g = new THREE.Group(), cr = fxMat(lite(c, 0.25), 0.85, { blending: THREE.NormalBlending }), gl = fxMat('#ffffff', 0.7), fl = new THREE.Mesh(FG.plane, fxMat(lite(c, 0.25), 0.7, { map: GX.tex.frost })), P = [], R = u.r * S3 * 0.55 + 0.2, N = 8;
+  fl.position.y = 0.06; fl.scale.set(R * 3.6, 1, R * 3.6); g.add(fl);
+  for (let i = 0; i < N; i++) { const m = shared(new THREE.Mesh(FG.oct, cr)), h = shared(new THREE.Mesh(FG.oct, gl)), a = i / N * TAU + Math.random() * 0.4, d = R * (0.55 + Math.random() * 0.45), ht = 0.3 + Math.random() * 0.35;
+    m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.set(Math.sin(a) * 0.35, a, -Math.cos(a) * 0.35); h.position.copy(m.position); h.rotation.copy(m.rotation); g.add(m); g.add(h); P.push({ m, h, ht, w: 0.09 + Math.random() * 0.06 }); }
+  g.renderOrder = 4; let done = false, lx = x0, lz = z0; const life = dur + 4;
+  const brk = (shatter) => { if (done) return; done = true; g.visible = false; for (const q of shells) if (q.parent) q.parent.remove(q); if (c0 && V.views.get(tid) === v) v.mat.color.copy(c0); v.iceC = 0;
+    if (shatter) { shards3(lx, 1.0, lz, 16, lite(c, 0.45), 3.8, 0.65); shards3(lx, 0.4, lz, 8, '#ffffff', 2.6, 0.5); sparks(lx, 0.9, lz, 14, '#ffffff', 3.2, 0.13, 0.45, 1.2); ring3(lx, lz, 0.3, 1.6, 0.3, c, 0.75, true, 0.1); smoke(lx, 0.4, lz, 6, '#eaf8ff', 0.55, 0.6, 0.5); flash3(lx, 1, lz, 1.6, 0.16, '#eaf8ff'); if (UI.state === 'play') snd('ice', 0.35); } };
+  flash3(x0, 1.0, z0, 2.0, 0.2, '#eaf8ff'); smoke(x0, 0.3, z0, 5, '#eaf8ff', 0.5, 0.6, 0.5); sparks(x0, 1.0, z0, 10, '#ffffff', 2.4, 0.12, 0.5, 1.4);
   const e = fxAdd(g, life, k => {
-    const v = V.views.get(tid), u = v && v.u, T = k * life, on = !!(u && !u.dead && v.root.visible) && (u.rootT > 0 || T < 0.2);
-    g.visible = on;
-    if (!on) { if (!done && u && T > 0.2) { done = true; if (v.root.visible && !u.dead) { const x = u.x * S3, z = u.y * S3; shards3(x, 0.9, z, 12, lite(c, 0.45), 3.6, 0.6); sparks(x, 0.8, z, 12, '#ffffff', 3.2, 0.13, 0.45, 1.2); ring3(x, z, 0.4, 1.5, 0.3, c, 0.7, true, 0.1); smoke(x, 0.3, z, 5, '#eaf8ff', 0.5, 0.6, 0.5); } } return; }
-    const t = V.t, grip = easeOut(Math.min(1, T / 0.22)), R = (u.r * S3 + 0.32) * (1.5 - 0.5 * grip), ht = ((v.top || 1.7) * 0.62 + 0.15) * grip, ux = u.x * S3, uz = u.y * S3, pulse = 0.8 + 0.2 * Math.sin(t * 7);
-    g.position.set(ux, 0, uz); fl.scale.set(R * 2.4, 1, R * 2.4); fl.rotation.y = t * 0.4; fl.material.opacity = 0.7 * Math.min(1, T / 0.15);
-    for (const p of P) { const px = Math.cos(p.a) * R, pz = Math.sin(p.a) * R, hh = Math.max(0.001, ht * p.s * 0.5);
-      p.m.position.set(px, hh * 0.85, pz); p.m.scale.set(0.2, hh, 0.2); p.m.rotation.set(-Math.sin(p.a) * 0.32, p.a, Math.cos(p.a) * 0.32);
-      p.h.position.copy(p.m.position); p.h.scale.set(0.08, hh * 0.92, 0.08); p.h.rotation.copy(p.m.rotation); }
-    gl.opacity = 0.7 * pulse;
-    if (Math.random() < FX.dt * 14) { const q = Math.random() * TAU; FX.add.emit(ux + Math.cos(q) * R, 0.1 + Math.random() * ht, uz + Math.sin(q) * R, 0, 0.6 + Math.random() * 0.6, 0, 0.6, 0.1, 0.02, Math.random() < 0.5 ? '#ffffff' : c, 0.9, 0, 0); }
+    if (done) return; const T = k * life;
+    if (V.views.get(tid) !== v || u.dead) { brk(false); return; }
+    if (k > 0.98 || (T > 0.2 && !(u.rootT > 0))) { brk(v.root.visible); return; }
+    g.visible = v.root.visible; lx = u.x * S3; lz = u.y * S3; g.position.set(lx, 0, lz);
+    const grip = easeOut(Math.min(1, T / 0.25)), left = u.rootT || 0, crack = left < 0.25 ? 1 - left / 0.25 : 0;
+    coat.opacity = 0.55 * grip; coat.emissiveIntensity = 1 + 1.5 * crack * (0.5 + 0.5 * Math.sin(V.t * 40));
+    if (c0) v.mat.color.copy(c0).lerp(ICE_TINT, 0.6 * grip);
+    for (const p of P) { const hh = Math.max(0.001, p.ht * grip * 0.5); p.m.scale.set(p.w, hh, p.w); p.m.position.y = hh * 0.7; p.h.scale.set(p.w * 0.4, hh * 0.9, p.w * 0.4); p.h.position.y = hh * 0.7; }
+    if (crack > 0) g.position.x += (Math.random() - .5) * 0.04 * crack;
+    if (Math.random() < FX.dt * 10) FX.add.emit(lx + (Math.random() - .5) * 0.8, 0.2 + Math.random() * 1.6, lz + (Math.random() - .5) * 0.8, 0, 0.4, 0, 0.6, 0.09, 0.02, Math.random() < 0.5 ? '#ffffff' : c, 0.9, 0, 0);
   });
-  e.mat = cr; e.mat2 = gl;
+  e.mat = cr; e.mat2 = gl; later(life - 0.05, () => { coat.dispose(); });
 }
 function starFall(x, z, hex) {      // one falling star and its splash
   const g = new THREE.Group(), core = shared(new THREE.Mesh(FG.oct, glowMat('#ffffff'))), tl = new THREE.Mesh(FG.beam, fxMat(hex, 0.7));
@@ -930,6 +946,7 @@ const SKFX = {
     sparks(x, 0.6, z, 12, '#ffffff', r * 2.6, 0.14, 0.5, 0.9); glint3(x, 1.0, z, 2.2, 0.35, '#ffffff'); },
   lyra1(e, x, z, c) { const r = e.r * S3; frostBurst(x, z, r, c); spikes3(x, z, r * 0.95, 16, lite(c, 0.4), 1.3, 1.4, { glow: 1, lean: 0.25, w: 0.17 });       // Frost Ring: a crown of ice inside, a ring of spikes at its edge decal3(GX.tex.frost, x, z, r, 1.7, lite(c, 0.3), 0.9, { fin: 0.04, fout: 0.5, r0: r * 0.6, gk: 0.08 }); ring3(x, z, r * 0.3, r * 1.03, 0.45, c, 0.9); ring3(x, z, r * 0.2, r * 0.8, 0.6, '#ffffff', 0.5, true);
     flash3(x, 0.5, z, r * 1.4, 0.25, c); smoke(x, 0.1, z, 9, '#e8f8ff', r * 0.5, 0.9, r * 0.7); sparks(x, 0.4, z, 14, '#ffffff', r * 2.4, 0.14, 0.6, 1.4); FX.shake = Math.max(FX.shake, 0.12); },
+  lyra1r(e, x, z, c) { iceCoat(e.tid, c, e.dur || 1.2); },       // Frost Ring has rooted a hero: frozen where they stand
   lyra2c(e, x, z, c) { pillar3(x, z, 0.45, 5, 0.6, lite(c, 0.3), 0.5); flash3(x, 2.2, z, 2.4, 0.35, c); glint3(x, 2.6, z, 2.2, 0.5, '#ffffff'); shards3(x, 2.4, z, 6, lite(c, 0.5), 2.6, 0.5); rise3(x, z, 0.8, 14, '#eaf8ff', 1.6, 0.9, 0.12); },
   /* Zephyr */
   zephyr0(e, x, z, c) { const a = e.ang, mx = x + Math.cos(a) * 0.8, mz = z + Math.sin(a) * 0.8; for (let i = 0; i < 3; i++) later(i * 0.04, () => vring3(mx + Math.cos(a) * i * 0.5, 1.15, mz + Math.sin(a) * i * 0.5, a, 0.15, 0.6 + i * 0.25, 0.3, c, 0.85)); flash3(mx, 1.2, mz, 1.8, 0.2, c); ring3(x, z, 0.3, 1.0, 0.3, c, 0.6, true); },
@@ -969,7 +986,7 @@ const SKFX = {
     FX.shake = Math.max(FX.shake, 0.1); },
   /* Hesta */
   lyra2r(e, x, z, c) {       // a Starfall has taken hold of somebody: ice closes round them
-    iceBind(e.tid, c, e.dur || 2); flash3(x, 1.0, z, 2.6, 0.25, c); pillar3(x, z, 0.5, 3.0, 0.45, lite(c, 0.3), 0.4); ring3(x, z, 1.9, 0.5, 0.3, c, 0.9, true, 0.1); glint3(x, 2.2, z, 1.5, 0.4, '#ffffff'); smoke(x, 0.2, z, 6, '#eaf8ff', 0.7, 0.8, 0.6);
+    iceCoat(e.tid, c, e.dur || 2); flash3(x, 1.0, z, 2.6, 0.25, c); pillar3(x, z, 0.5, 3.0, 0.45, lite(c, 0.3), 0.4); ring3(x, z, 1.9, 0.5, 0.3, c, 0.9, true, 0.1); glint3(x, 2.2, z, 1.5, 0.4, '#ffffff'); smoke(x, 0.2, z, 6, '#eaf8ff', 0.7, 0.8, 0.6);
     if (UI.state === 'play') snd('ice', 0.5); if (V.me && e.tid === V.me.id) text3(x, 3.0, z, 'FROZEN', c, true, 1.1); },
   sorrel0(e, x, z, c) {       // Fade Out: the cape drawn over, and the air closes where she stood
     ring3(x, z, 1.5, 0.3, 0.32, c, 0.7, true, 0.1); ring3(x, z, 1.1, 0.2, 0.42, '#ffffff', 0.4, true, 0.6); smoke(x, 0.2, z, 6, '#cfd8cc', 0.7, 0.6, 0.5);
