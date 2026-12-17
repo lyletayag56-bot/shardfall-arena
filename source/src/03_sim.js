@@ -41,6 +41,7 @@ const TURTLES = [
   { k: 'chaos', name: 'Chaos Riverback',  bits: 4, boon: 'Blessing of Chaos',     short: 'Chaos', c: '#d77bff', say: 'health and mana regen' },
   { k: 'elder', name: 'Elder Riverback',  bits: 7, boon: "Elder's Blessing",      short: 'Elder', c: '#fff1c2', say: 'all three blessings' },
 ];
+const TURTLE_R = [170, 220];       // how large the kinds stand (the Elder larger still); their reach grows by as much, so they strike from where they stand
 const BOON_WIND = 1, BOON_SHELL = 2, BOON_CHAOS = 4, TURTLE_K = 1.5, TURTLE_AGAIN = 120, WIND_MS = 1.5, SHELL_CALM = 6, BOON_HP = 0.01, BOON_MP = 0.01;
 const shellOf = h => 80 + 20 * h.level + 0.06 * h.maxHp;
 function inWater(x, y) {
@@ -1825,7 +1826,7 @@ function tickSpawns(dt) {
   if (!E.turtle && !E.turtleDone) {
     if (G.kit >= 48) {       // one kind after another, for as long as the match lasts (TURTLES)
       E.turtleT -= dt;
-      if (E.turtleT <= 0) { const kind = Math.min(E.turtleN, TURTLES.length - 1), m = E.turtle = spawnMonster('turtle', MAP.turtle.x, MAP.turtle.y); m.tk = kind; m.name = TURTLES[kind].name; if (kind === 3) m.r = 86; boonEnd(); ev({ t: 'spawn', which: 'turtle', kind }); }
+      if (E.turtleT <= 0) { const kind = Math.min(E.turtleN, TURTLES.length - 1), m = E.turtle = spawnMonster('turtle', MAP.turtle.x, MAP.turtle.y); m.tk = kind; m.name = TURTLES[kind].name; m.r = kind === 3 ? TURTLE_R[1] : TURTLE_R[0]; m.range += m.r - MONSTER.turtle.r; boonEnd(); ev({ t: 'spawn', which: 'turtle', kind }); }
     }
     else if (G.t > 470) E.turtleDone = true;
     else { E.turtleT -= dt; if (E.turtleT <= 0) { E.turtle = spawnMonster('turtle', MAP.turtle.x, MAP.turtle.y); ev({ t: 'spawn', which: 'turtle' }); } }
