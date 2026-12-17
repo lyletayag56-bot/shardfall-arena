@@ -63,6 +63,10 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--gold);
 #score .sc { min-width: 54px; padding: 2px 12px 0; font-size: 30px; line-height: 34px; font-weight: 600; text-align: center; background: rgba(9,20,25,.85); }
 #score .ally { color: var(--ally); clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%); border-bottom: 3px solid var(--ally); }
 #score .enemy { color: var(--enemy); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 0 100%); border-bottom: 3px solid var(--enemy); }
+#boon { position: absolute; left: 50%; top: 50px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 2px 9px 2px 7px; white-space: nowrap; font-family: var(--f-display); font-size: 13px; line-height: 18px; letter-spacing: .05em; color: var(--text); background: rgba(9,20,25,.85); border-bottom: 2px solid var(--ally); pointer-events: auto; }
+#boon[hidden] { display: none; } #boon.e { border-bottom-color: var(--enemy); } #boon i { width: 9px; height: 9px; transform: rotate(45deg); background: var(--bc, #fff); box-shadow: 0 0 7px var(--bc, #fff); } #boon b { font-weight: 600; text-transform: uppercase; color: var(--bc, #fff); }
+#boon em { font-style: normal; color: var(--ally); } #boon.e em { color: var(--enemy); } #boon.lost em { color: #9aa3a8; text-decoration: line-through; } #boon.lost i { opacity: .35; box-shadow: none; } #boon span { opacity: .8; font-variant-numeric: tabular-nums; }
+#app.port #boon { top: 42px; font-size: 12px; } #app.rp #boon { display: none; }
 #clock { padding: 2px 10px 0; font-size: 22px; line-height: 34px; background: rgba(9,20,25,.85); color: var(--text); letter-spacing: .04em; border-bottom: 3px solid var(--brass); }
 #topR { position: absolute; right: var(--gr); top: 8px; display: flex; gap: 6px; align-items: center; }
 #kda { padding: 0 10px; height: 34px; line-height: 35px; font-family: var(--f-display); font-size: 21px; letter-spacing: .05em; }
@@ -980,7 +984,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <div id="joyZone"></div>
     <div id="joy" class="idle"><i id="joyKnob"></i></div>
     <div id="mmWrap" title="Hold to look there"><canvas id="mm"></canvas></div>
-    <div id="topC"><div class="tm" id="tmA"></div><button id="score" aria-label="Scoreboard: kills, items and battle spells"><span class="sc ally" id="scA">0</span><span id="clock">00:00</span><span class="sc enemy" id="scE">0</span></button><div class="tm" id="tmE"></div></div>
+    <div id="topC"><div class="tm" id="tmA"></div><button id="score" aria-label="Scoreboard: kills, items and battle spells"><span class="sc ally" id="scA">0</span><span id="clock">00:00</span><span class="sc enemy" id="scE">0</span></button><div class="tm" id="tmE"></div><div id="boon" role="status" hidden></div></div>
     <div id="topR">
       <div id="netPing" class="plate" role="status" hidden></div>
       <div id="kda" class="plate" title="Kills / Deaths / Assists">0 / 0 / 0</div>
@@ -1142,7 +1146,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Cooldowns</dt><dd>Skills, your battle spell and Heal keep cooling down while you wait to respawn.</dd>
             <dt>View</dt><dd>Scroll the mouse wheel to zoom and hold the minimap to look around. Camera distance and graphics quality are in the pause menu.</dd>
             <dt>Phones</dt><dd>The game is always played sideways: hold your phone in landscape. If it shows upside down for the way you hold it, use Flip screen in the pause menu. Every control works under its own finger, so you can move, aim, attack, level up and shop at the same time.</dd>
-            <dt>Jungle</dt><dd>The Azure Golem grants cooldown and mana, the Crimson Brute makes attacks burn and slow. Stonehides in the dens near the middle pay well, and the Reedskitters in the river restore health and mana to whoever kills them. Slay the Shardlord and it marches a lane for your team. It does not go quietly: besides the slam it aims at whoever it is fighting, every 10 seconds the ground all about it glows amber, and whoever is still standing there 1.4 seconds later is hurt and thrown into the air for a second. Step out and come back.</dd>
+            <dt>Jungle</dt><dd>The Azure Golem grants cooldown and mana, the Crimson Brute makes attacks burn and slow. Stonehides in the dens near the middle pay well, and the Reedskitters in the river restore health and mana to whoever kills them. Riverback surfaces in the upper river two minutes in, and again two minutes after each time it is slain, for the whole match. It comes as four kinds in turn, and slaying it pays the whole team gold and experience and leaves them its blessing: the Wind Riverback makes them half as fast again while they are in the river, the Shield Riverback gives each a shield that is whole again after 6 seconds without being hurt, the Chaos Riverback restores health and mana every second, and every Riverback after those is the Elder, which gives all three. A blessing lasts until the next Riverback surfaces. A hero who is slain loses it, except the one who struck the last blow. Slay the Shardlord and it marches a lane for your team. It does not go quietly: besides the slam it aims at whoever it is fighting, every 10 seconds the ground all about it glows amber, and whoever is still standing there 1.4 seconds later is hurt and thrown into the air for a second. Step out and come back.</dd>
             <dt>Turrets</dt><dd>A turret guards its stretch of lane only, shown by a red outline when you are close: it never shoots into the jungle or the river. Hit it from anywhere and it answers. Bring minions in first: it shoots them before you. Its shots are heavy, and each one on the same hero lands 40% harder than the last, so do not stand under it alone.</dd>
             <dt>Tall grass</dt><dd>Standing in tall grass hides you from enemies unless they step into the same grass, come right up to you, or you attack. While you stand in it your hero is drawn see-through, and so is anyone else in grass whom you can see; the grass itself never changes.</dd>
             <dt>Gold plating</dt><dd>Until 5:00 the outer turret of every lane wears four gold plates over its own health, shown as gold bands on the tower and a gold bar above it. The plating takes every blow first, and each hit you land on an enemy turret's plating pays you gold on the spot: 100 gold a plate, 400 for stripping a turret bare. Minions wear it down too, and nobody is paid for that, so get your own hits in. Whatever is still on at 5:00 crumbles, and its gold with it.</dd>
@@ -1214,7 +1218,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = 'd377d92b';
+const SIM_ID = '7d8704f1';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -4348,6 +4352,46 @@ const MONSTER = {
   turtle:  { name: 'Riverback',      hp: 7500, ad: 140, range: 170, asp: 0.7, r: 74, gold: 0,   xp: 0,   armor: 35, leash: 560, epic: true },
   lord:    { name: 'The Shardlord',  hp: 13000, ad: 230, range: 200, asp: 0.7, r: 86, gold: 0,  xp: 0,   armor: 50, leash: 560, epic: true },
 };
+/* ---------------- Riverback's four kinds, and what each leaves the side that slays it (KIT_V 48) ----------------
+   Riverback comes up as one kind after another: the first is the Wind Riverback, the next (once that one is slain) the Shield
+   Riverback, then the Chaos Riverback, and every one after those the Elder Riverback, which is all three at once (G.epic.turtleN:
+   how many have been slain; a unit's tk: its kind). From this kit on it goes on coming up for the whole match, TURTLE_AGAIN seconds
+   after the last one fell.
+   Whoever slays one, his whole side has TURTLE_K times the gold and experience Riverback used to give, and its blessing (h.boon:
+   the bits of BOON a hero holds; G.boon: { team, kind, bits, by: the slayer's id, t: when }):
+     wind (1)    WIND_MS times his Move Speed while he stands in the water (the river and the two pits: inWater);
+     shell (2)   a shield of shellOf(h) that is whole again once he has gone SHELL_CALM seconds without being hurt;
+     chaos (4)   BOON_HP of his max health and BOON_MP of his max mana a second, on top of what he mends by himself.
+   A blessing lasts until the next Riverback comes up. A hero who is slain loses his; the one who slew Riverback keeps his through
+   death. (A hero who was dead when it fell has it when he is back.) */
+const TURTLES = [
+  { k: 'wind',  name: 'Wind Riverback',   bits: 1, boon: 'Blessing of the Wind',  short: 'Wind',  c: '#9fe8ff', say: 'x1.5 speed in the river' },
+  { k: 'shell', name: 'Shield Riverback', bits: 2, boon: 'Blessing of the Shell', short: 'Shell', c: '#ffcf6a', say: 'a shield that regrows' },
+  { k: 'chaos', name: 'Chaos Riverback',  bits: 4, boon: 'Blessing of Chaos',     short: 'Chaos', c: '#d77bff', say: 'health and mana regen' },
+  { k: 'elder', name: 'Elder Riverback',  bits: 7, boon: "Elder's Blessing",      short: 'Elder', c: '#fff1c2', say: 'all three blessings' },
+];
+const TURTLE_R = [170, 220];       // how large the kinds stand (the Elder larger still); their reach grows by as much, so they strike from where they stand
+const BOON_WIND = 1, BOON_SHELL = 2, BOON_CHAOS = 4, TURTLE_K = 1.5, TURTLE_AGAIN = 120, WIND_MS = 1.5, SHELL_CALM = 6, BOON_HP = 0.01, BOON_MP = 0.01;
+const shellOf = h => 80 + 20 * h.level + 0.06 * h.maxHp;
+function inWater(x, y) {
+  for (const c of MAP.corridors) if (c.kind === 'river' && polyDist(x, y, c.pts) <= c.w / 2) return true;
+  for (const c of MAP.circles) if (c.kind === 'pit' && hyp(x - c.x, y - c.y) <= c.r) return true;
+  return false;
+}
+function boonOff(h) { if (!h.boon) return; h.boon = 0; h.wet = false; if (h.shields.length) h.shields = h.shields.filter(q => q.k !== 'shell'); }
+function boonEnd() { if (!G.boon) return; G.boon = null; for (const h of G.heroes) boonOff(h); }       // (the next Riverback is up)
+function boonGive(kh, kind) {
+  const T = kh.team, d = TURTLES[kind];
+  for (const h of G.heroes) { if (h.team !== T) { boonOff(h); continue; } h.boon = d.bits; h.shellT = -99; }
+  G.boon = { team: T, kind, bits: d.bits, by: kh.id, t: G.t };
+}
+/* the shell of a blessed hero, every step: raised if he has none, mended whole once he has been left alone long enough */
+function shellTick(h) {
+  let s = null; for (const q of h.shields) if (q.k === 'shell') { s = q; break; }
+  const calm = G.t - h.lastDmgT >= SHELL_CALM, full = shellOf(h);
+  if (!s) { if (calm || h.shellT === -99) { h.shields.push({ v: full, t: 1e9, k: 'shell' }); h.shellT = G.t; fx('shell', h.x, h.y, { id: h.id }); } }
+  else if (calm && s.v < full) { if (s.v < full - 1) fx('shell', h.x, h.y, { id: h.id }); s.v = full; }
+}
 const XP_SHARE = [1, 0.62, 0.46, 0.38, 0.32];
 const xpNeed = lv => 150 + 42 * (lv - 1);
 
@@ -4370,7 +4414,7 @@ function newGame(opts) {
     waveT: 10, waveN: 0, visT: 0, frontT: 0,
     player: null, diff: opts.diff == null ? 1 : opts.diff,
     input: newInput(),
-    laneFront: [{}, {}], epic: { turtle: null, lord: null, turtleT: 120, lordT: 480, turtleDone: false },
+    laneFront: [{}, {}], epic: { turtle: null, lord: null, turtleT: 120, lordT: 480, turtleDone: false, turtleN: 0 }, boon: null,
     alert: [null, null], plateOff: false, plateWarn: false, orgOv: opts.org || null,       // orgOv: [blue, red] team-play levels forced on the bots (tests)
     dull: opts.dull == null ? -1 : opts.dull, aiOff: opts.aiOff | 0, aiOffT: opts.aiOffT || null,       // (tests) dull: the side whose bots play as they did before kit 34; aiOff: which of the things they have learnt since are left out (the bits of smart); aiOffT: the same for each side, [blue, red]
     kit: opts.kit || KIT_V, map, det: !!opts.det, duel, brawl, runes: [], glyphs: [], lanes: one ? DUEL_LANES : LANE_NAMES, lanesM: one ? DUEL_LANES : LANES_M, humans: null, net: null, pre: 0, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
@@ -4466,6 +4510,7 @@ function makeHero(key, team, x, y, skin) {
     def, key, name: def.name, skin: skin | 0, look: heroLook(key, skin), castN: 0, castI: 0, r: 36, level: 1, xp: 0, gold: 300, goldEarned: 300, items: [], itemStats: {},
     sk: [0, 0, def.freeUlt ? 1 : 0], cds: [0, 0, 0], chg: [0, 0, 0], chT: [0, 0, 0], form: 0, sp: 1, spell: def.spell, spellCd: 0, mp: 1, maxMp: 1, ap: 0,
     kills: 0, deaths: 0, assists: 0, streak: 0, multi: 0, lastKillT: -99, dmgLog: {},
+    boon: 0, wet: false, shellT: 0,       // boon: the bits of Riverback's blessing it holds (BOON_*); wet: the wind has it, in the water; shellT: when its shell was last raised
     stats: { dmgHero: 0, dmgTurret: 0, taken: 0, heal: 0, cs: 0, plate: 0, inP: 0, inM: 0, inB: 0, got: 0, shd: 0 }, plateAcc: 0,       // (inP, inM: the physical and the magic damage the other side's heroes have aimed at it, before its armour; inB: how much of that by basic attacks; got: what has mended it; shd: what its shields have taken for it. The bots read these when they choose what to buy)
     respawnT: 0, recallT: 0, dash: null, leap: null, disp: null, castLock: 0, castAnim: 0, z: 0,
     mvx: 0, mvy: 0, atkTarget: null, chase: false, aggroT: -99, lastCombatT: -99, isPlayer: false, ai: null, inp: null, seat: -1,       // inp: what its player is holding (a hero with a player); seat: which player, in a networked match
@@ -4512,8 +4557,10 @@ function recalc(h) {
   h.ppen = it.ppen || 0; h.ppenP = (it.ppenP || 0) / 100; h.mpen = it.mpen || 0; h.mpenP = (it.mpenP || 0) / 100;
   h.hpRegen = b.hpRegen + l * 0.7 + (it.hpRegen || 0);
   h.mpRegen = h.def.energy ? ENERGY_REGEN * (h.camo ? 2 : 1) : b.mpRegen + l * 0.28 + h.maxMp * (mpR + (h.has.scepter ? 0.01 : 0));
+  if (h.boon & BOON_CHAOS) { h.hpRegen += h.maxHp * BOON_HP; if (!h.def.energy) h.mpRegen += h.maxMp * BOON_MP; }
   h.msBase = b.ms + (it.ms || 0);
   h.ms = Math.max(110, h.msBase * (1 + haste) * (noSlow ? 1 : slowMul));
+  if (h.boon & BOON_WIND) { h.wet = !h.dead && inWater(h.x, h.y); if (h.wet) h.ms *= WIND_MS; }       // (wet: the wind has him)
   if (oldMax > 1 && h.maxHp > oldMax) h.hp += h.maxHp - oldMax;
   if (h.hp > h.maxHp) h.hp = h.maxHp; if (h.mp > h.maxMp) h.mp = h.maxMp;
 }
@@ -4887,6 +4934,7 @@ function heroDeath(u, kh, src) {
   if (u.snipe) snipeEnd(u, true); if (u.camo) u.camo = false;
   if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.def.forms && u.def.forms.sov) { sovOff(u, true); u.pv.pal = u.pv.col = null; } if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
   u.buffs = []; u.shields = []; u.stunT = u.rootT = 0; u.tauntT = 0; u.tauntBy = null; u.dash = u.leap = u.disp = u.air = null; u.recallT = 0; u.windT = 0; u.atkTarget = null; u.mvx = u.mvy = 0; u.z = 0;
+  if (u.boon) { if (G.boon && G.boon.by === u.id) { u.shellT = -99; u.wet = false; } else { boonOff(u); fx('boonLost', u.x, u.y, { id: u.id }); } }       // (the one who slew Riverback keeps its blessing; his shell is whole again when he is back)
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
   u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; u.pm = null; u.pb = null; u.cb = null; u.rot = null; u.blindT = 0; endFlurry(u); if (u.def.cannon) { u.siege = null; u.pv.pr = 0; } if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
   const E = 1 - u.team; G.kills[E]++;
@@ -4921,12 +4969,14 @@ function monsterDeath(u, kh) {
   if (u.camp) { const c = u.camp; c.units = c.units.filter(m => m !== u); if (!c.units.length) c.respT = c.type === 'small' ? 70 : c.type === 'skitter' ? (G.brawl ? 45 : 75) : 90; }
   if (!kh) return;
   if (u.mtype === 'turtle' || u.mtype === 'lord') {
-    const T = kh.team, big = u.mtype === 'lord';
-    for (const h of G.heroes) if (h.team === T) { giveGold(h, big ? 130 : 100); giveXp(h, big ? 320 : 220); }
-    giveGold(kh, 90);
+    const T = kh.team, big = u.mtype === 'lord', tk = !big && u.tk != null, k = tk ? TURTLE_K : 1;       // (tk: one of Riverback's kinds, KIT_V 48)
+    for (const h of G.heroes) if (h.team === T) { giveGold(h, Math.round((big ? 130 : 100) * k)); giveXp(h, Math.round((big ? 320 : 220) * k)); }
+    giveGold(kh, Math.round(90 * k));
     if (big) { G.epic.lord = null; G.epic.lordT = 180; G.pending.push({ t: G.t + 5, team: T }); }
-    else { G.epic.turtle = null; G.epic.turtleT = 120; }
-    ev({ t: 'epic', which: u.mtype, team: T, by: kh.name }); sfx('horn', u.x, u.y);
+    else { G.epic.turtle = null; G.epic.turtleT = tk ? TURTLE_AGAIN : 120; }
+    if (tk) { G.epic.turtleN++; boonGive(kh, u.tk); ev({ t: 'epic', which: u.mtype, team: T, by: kh.name, kind: u.tk, id: kh.id }); fx('boon', u.x, u.y, { kind: u.tk, team: T, id: kh.id }); }
+    else ev({ t: 'epic', which: u.mtype, team: T, by: kh.name });
+    sfx('horn', u.x, u.y);
     return;
   }
   giveGold(kh, Math.round(d.gold * sc)); kh.stats.cs++;
@@ -5985,6 +6035,7 @@ function tickHero(h, dt) {
     return;
   }
   recalc(h);
+  if (h.boon & BOON_SHELL && !(h.reviveT > 0)) shellTick(h);
   { const pv = h.def.passive; if (pv && pv.tick) pv.tick(h, dt); }
   if (h.has.wellspring && !h.def.energy) { if (h.wsT == null) h.wsT = G.t + WELL_T; else if (G.t >= h.wsT) { h.wsT = G.t + WELL_T; const mp = Math.min(h.maxMp - h.mp, h.maxMp * WELL_MP); if (mp > 0.5) { h.mp += mp; fx('mana', h.x, h.y, { v: mp, tgt: h.id }); } } }       // Wellspring Charm
   if (h.tp && (h.stunT > 0 || h.tauntT > 0 || h.disp || h.air || h.reviveT > 0)) tpStop(h, true);
@@ -6102,7 +6153,11 @@ function tickSpawns(dt) {
   }
   const E = G.epic;
   if (!E.turtle && !E.turtleDone) {
-    if (G.t > 470) E.turtleDone = true;
+    if (G.kit >= 48) {       // one kind after another, for as long as the match lasts (TURTLES)
+      E.turtleT -= dt;
+      if (E.turtleT <= 0) { const kind = Math.min(E.turtleN, TURTLES.length - 1), m = E.turtle = spawnMonster('turtle', MAP.turtle.x, MAP.turtle.y); m.tk = kind; m.name = TURTLES[kind].name; m.r = kind === 3 ? TURTLE_R[1] : TURTLE_R[0]; m.range += m.r - MONSTER.turtle.r; boonEnd(); ev({ t: 'spawn', which: 'turtle', kind }); }
+    }
+    else if (G.t > 470) E.turtleDone = true;
     else { E.turtleT -= dt; if (E.turtleT <= 0) { E.turtle = spawnMonster('turtle', MAP.turtle.x, MAP.turtle.y); ev({ t: 'spawn', which: 'turtle' }); } }
   }
   if (!E.lord) { E.lordT -= dt; if (E.lordT <= 0) { E.lord = spawnMonster('lord', MAP.lord.x, MAP.lord.y); ev({ t: 'spawn', which: 'lord' }); sfx('horn', MAP.lord.x, MAP.lord.y); } }
@@ -6270,11 +6325,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 47, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 48, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 48: Riverback comes up as four kinds, one after another and for the whole match, and leaves the side that slays it half as much again and a blessing (TURTLES; before, there was the one, which gave gold and experience and came up no more after 470 s). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; and the two before this, kits 45 and 46, whose matches the bots of kit 47 leave as they were)
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; and the one before this, kit 47, whose Riverback is the one it had)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -10635,8 +10690,110 @@ function buildMinion(type, team) {
   return root;
 }
 
+/* ---------- Riverback's four kinds (TURTLES, KIT_V 48) ----------
+   One beast, four shells, and none of them tame: each stands more than twice the size of the Riverback of old (the Elder three times),
+   low on bent, clawed legs, with a saw-toothed rim to its shell, a wedge of a skull on a thick neck, a hooked beak over a jaw of
+   teeth that hangs open and snaps (B.jaw), and brows drawn down over eyes that are lit. The Wind Riverback is storm-blue, with
+   blades for sails down its spine (a bone of their own, B.sail: they flutter), swept blades at its sides and a bladed whip of a
+   tail; the Shield Riverback is a fortress in iron and bronze, plated and studded, a spiked wall on each shoulder, a ram on its
+   brow, tusks, and a morning star for a tail; the Chaos Riverback is black and violet under a thicket of spikes, its shell split
+   by a burning seam, with a ram's horns, a second pair of eyes, and a green crystal on one side and a blue one on the other (the
+   health and the mana it gives); the Elder Riverback is the largest and carries something of all three, tusked, bearded and
+   crowned with horn. What moves about each of them is the view's (turtleExtras). */
+const TURTLE_LOOK = [
+  { sh: '#0f2a40', sh2: '#2c6a8e', rim: '#1b4560', belly: '#7f989e', skin: '#1f4a5e', skin2: '#447f96', bone: '#dff3f8', eye: '#c9f7ff', high: 0.62, g: '#8fe9ff', sc: 2.25, scute: '#8fcfe6', scute2: '#f2fdff' },
+  { sh: '#29221b', sh2: '#5c4a2e', rim: '#a8762a', belly: '#6f6248', skin: '#3d382f', skin2: '#6a624f', bone: '#ecdcae', eye: '#ffb52e', high: 0.78, g: '#ffc04a', sc: 2.35, scute: '#8a6424', scute2: '#e0b050' },
+  { sh: '#120a1e', sh2: '#3d1c5c', rim: '#2a153f', belly: '#221a2c', skin: '#261c36', skin2: '#4d3a6c', bone: '#cfbfe2', eye: '#ff3fd0', high: 0.7, g: '#ff4fd6', sc: 2.35, scute: '#1c1029', scute2: '#ff3fd0' },
+  { sh: '#0f2a30', sh2: '#2f7068', rim: '#a8822a', belly: '#8f8866', skin: '#234438', skin2: '#55836a', bone: '#f3ead0', eye: '#ffd24a', high: 0.74, g: '#ffe28a', sc: 3.0, scute: '#1d4a4a', scute2: '#e6b840' },
+];
+function limbOn(P, rt, rb, c, a, t, o, n) { const dx = t[0] - a[0], dy = t[1] - a[1], dz = t[2] - a[2], ln = Math.hypot(dx, dy, dz) || 1e-6; return P.cyl(rt, rb, ln, c, Object.assign({ x: (a[0] + t[0]) / 2, y: (a[1] + t[1]) / 2, z: (a[2] + t[2]) / 2, rz: -Math.asin(clamp(dx / ln, -1, 1)), rx: Math.atan2(dz, dy) }, o), n || 6); }
+function turtleParts(tk, nb, pb, B, body, glows, root) {
+  const C = TURTLE_LOOK[tk], wind = tk === 0, shell = tk === 1, chaos = tk === 2, elder = tk === 3, H = () => pb('hips'), HD = () => pb('head'), J = () => pb('jaw'), SZ = 1.15,
+    top = (x, z) => -0.14 + 0.8 * C.high * Math.sqrt(Math.max(0.02, 1 - x * x / 0.64 - z * z / (0.64 * SZ * SZ)));       // the height of the shell over (x, z)
+  nb('hips', 0, 0.5, 0, body); nb('head', 0, 0.6, 1.0, B.hips); nb('jaw', 0, -0.07, 0.0, B.head);
+  root.scale.setScalar(C.sc);
+  // the shell: long and low, an edge of teeth all round it, and three rows of keeled plates down it
+  H().dome(0.8, C.sh, { y: -0.14, sy: C.high, sz: SZ, c2: C.sh2, sh: 0.5 }, HP2, 12, 5).tor(0.8, 0.075, C.rim, { y: -0.12, rx: HP2, sy: SZ }, 5, 18).cyl(0.76, 0.56, 0.2, C.belly, { y: -0.26, sz: SZ, c2: shade(C.belly, -0.3) }, 12);
+  for (let i = 0; i < 18; i++) { const a = (i + 0.5) / 18 * TAU, cx = Math.cos(a), sz = Math.sin(a); if (sz > 0.8) continue; const big = i % 2 === 0, l = (big ? 0.34 : 0.22) * (sz < -0.5 ? 1.25 : 1);
+    spikeOn(H(), big ? 0.15 : 0.11, C.rim, [cx * 0.78, -0.12, sz * 0.78 * SZ], [cx * (0.8 + l), -0.1, sz * (0.8 + l) * SZ - 0.1], { sz: 0.45, c2: wind ? C.scute : C.bone, sh: 0.7 }, 4); }
+  const mid = [[0.52, 0.2], [0.2, 0.32], [-0.14, 0.38], [-0.46, 0.3], [-0.74, 0.2]], side = [[0.38, 0.18], [0.04, 0.24], [-0.3, 0.24], [-0.6, 0.16]];
+  if (!chaos) {
+    const kr = wind ? 0.7 : shell ? 1.2 : 1, kh = wind ? 1.7 : shell ? 0.75 : 1.1, lean = wind ? 0.34 : 0.1;
+    if (wind || elder) nb('sail', 0, 0, 0, B.hips);
+    for (const [z, h] of mid) spikeOn(wind || elder ? pb('sail') : H(), 0.19 * kr, C.scute, [0, top(0, z) - 0.06, z], [0, top(0, z) + h * kh * (elder ? 1.3 : 1), z - lean * (1 + h)], { sx: wind ? 0.45 : 0.8, c2: C.scute2, sh: 0.6 }, 4);
+    for (const k of [-1, 1]) for (const [z, h] of side) spikeOn(H(), 0.17 * kr, C.scute, [k * 0.42, top(0.42, z) - 0.06, z], [k * (0.48 + (wind ? 0.12 : 0.04)), top(0.42, z) + h * kh, z - lean * (1 + h)], { sx: wind ? 0.5 : 1, c2: C.scute2, sh: 0.6 }, 4);
+  }
+  // legs: wide, bent at the elbow, each ending in three long claws; the fore pair heavier, and reaching forward
+  for (const [k, f] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const g = f > 0 ? 1.15 : 0.95, sh = [k * 0.58, -0.12, f * 0.56], el = [k * 1.02, 0.0, f * 0.74 + (f > 0 ? 0.08 : -0.06)], ft = [k * 1.2, -0.4, f * 0.86 + (f > 0 ? 0.2 : -0.1)];
+    limbOn(H(), 0.17 * g, 0.22 * g, C.skin, sh, el, { c2: C.skin2 }, 6); H().dod(0.2 * g, C.skin2, { x: el[0], y: el[1], z: el[2], c2: C.skin }); limbOn(H(), 0.19 * g, 0.16 * g, C.skin, el, ft, { c2: C.skin2 }, 6);
+    spikeOn(H(), 0.07 * g, C.bone, [el[0], el[1] + 0.08, el[2]], [el[0] + k * 0.16, el[1] + 0.34, el[2] - 0.12], null, 4);       // (a spur at the elbow)
+    H().dod(0.23 * g, C.skin, { x: ft[0], y: ft[1] - 0.02, z: ft[2], sy: 0.5, sz: 1.2, c2: C.skin2 });
+    for (let c = -1; c <= 1; c++) spikeOn(H(), 0.06 * g, C.bone, [ft[0] + k * 0.08 + c * 0.1, ft[1], ft[2] + 0.14], [ft[0] + k * (0.2 + (c === k ? 0.14 : 0)) + c * 0.2, ft[1] - 0.08, ft[2] + 0.5 * g], null, 4); }
+  // the neck, thick and maned with spines, and the head: a broad plated skull, a ridged wedge of a snout, the hook of a beak, teeth
+  limbOn(H(), 0.27, 0.38, C.skin, [0, -0.06, 0.56], [0, 0.6, 1.0], { c2: C.skin2 }, 7); H().dod(0.34, C.skin, { y: 0.02, z: 0.66, c2: C.skin2 });       // (reared: it holds its head over the heads of those it fights, and looks down at them)
+  for (let i = 0; i < 3; i++) { const u = 0.2 + i * 0.28, y = -0.06 + 0.66 * u, z = 0.56 + 0.44 * u; spikeOn(H(), 0.08, C.scute, [0, y + 0.2, z - 0.16], [0, y + 0.5, z - 0.42], { sx: 0.6, c2: C.scute2 }, 4); }
+  HD().dod(0.37, C.skin, { z: 0.02, sx: 1.2, sy: 0.74, sz: 1.1, c2: C.skin2 }).cyl(0.1, 0.33, 0.62, C.skin, { y: 0.02, z: 0.5, rx: HP2, sz: 0.55, c2: C.skin2 }, 4)
+    .box(0.56, 0.09, 0.4, C.sh, { y: 0.24, z: -0.06, rx: 0.1, c2: C.sh2 }).box(0.16, 0.07, 0.5, C.sh, { y: 0.2, z: 0.32, rx: 0.3, c2: C.sh2 });       // (a plate over the skull, a ridge down the snout)
+  spikeOn(HD(), 0.11, C.bone, [0, 0.06, 0.72], [0, -0.22, 0.86], { sx: 0.8 }, 4);
+  for (const k of [-1, 1]) {
+    HD().box(0.3, 0.09, 0.14, C.sh, { x: k * 0.25, y: 0.21, z: 0.16, ry: k * 0.5, rz: -k * 0.3, c2: C.sh2 });       // the brow, drawn down toward the snout
+    glows.push(['head', new THREE.BoxGeometry(0.17, 0.07, 0.06).rotateY(k * 0.5), C.eye, k * 0.27, 0.165, 0.27, 1, 0.75]);       // and the eye under it, a lit slit
+    spikeOn(HD(), 0.09, C.bone, [k * 0.38, 0.02, -0.06], [k * 0.72, 0.1, -0.34], null, 4); spikeOn(HD(), 0.07, C.bone, [k * 0.4, -0.04, 0.1], [k * 0.64, -0.02, -0.04], null, 4);       // cheek spikes
+    for (let i = 0; i < 4; i++) { const x = k * (0.27 - i * 0.05), z = 0.28 + i * 0.12; spikeOn(HD(), 0.035, C.bone, [x, -0.02, z], [x * 1.05, -0.17 - (i === 1 ? 0.05 : 0), z + 0.02], null, 4); spikeOn(J(), 0.035, C.bone, [x * 0.9, 0.0, z - 0.05], [x * 0.95, 0.14 + (i === 2 ? 0.05 : 0), z - 0.04], null, 4); }
+    spikeOn(J(), 0.06, C.bone, [k * 0.2, -0.06, 0.2], [k * 0.34, -0.2, 0.3], null, 4);       // (barbs under the chin)
+  }
+  J().cyl(0.09, 0.29, 0.64, C.skin, { y: -0.07, z: 0.4, rx: HP2, sz: 0.42, c2: C.belly }, 4).dod(0.22, C.skin, { y: -0.08, z: 0.06, sx: 1.3, sy: 0.6, c2: C.skin2 }); spikeOn(J(), 0.08, C.bone, [0, -0.04, 0.66], [0, 0.14, 0.76], { sx: 0.8 }, 4);
+  glows.push(['head', new THREE.BoxGeometry(0.3, 0.05, 0.44), C.g, 0, -0.075, 0.36, 1, 0.9]);       // the light in its throat
+  // the tail, ridged
+  limbOn(H(), 0.1, 0.22, C.skin, [0, -0.14, -0.84], [0, -0.2, -1.6], { c2: C.skin2 }, 6); for (let i = 0; i < 4; i++) spikeOn(H(), 0.07, C.scute, [0, -0.06 - i * 0.02, -0.96 - i * 0.17], [0, 0.16 - i * 0.03, -1.08 - i * 0.17], { sx: 0.6, c2: C.scute2 }, 4);
+  if (wind) {       // the storm's: blades swept back from its flanks and its skull, a fan of blades for a tail, rings of wind turning round its keel
+    for (const k of [-1, 1]) { spikeOn(H(), 0.26, '#3f8fb4', [k * 0.66, 0.02, 0.2], [k * 1.5, 0.3, -0.9], { sz: 0.14, c2: '#eaffff', sh: 0.55 }, 4); spikeOn(H(), 0.2, '#3f8fb4', [k * 0.62, 0.0, -0.3], [k * 1.2, 0.22, -1.2], { sz: 0.14, c2: '#eaffff', sh: 0.55 }, 4);
+      spikeOn(HD(), 0.085, C.bone, [k * 0.2, 0.24, -0.1], [k * 0.44, 0.52, -0.86], null, 5); spikeOn(HD(), 0.06, C.bone, [k * 0.34, 0.2, -0.06], [k * 0.66, 0.32, -0.56], null, 4);
+      spikeOn(H(), 0.16, '#3f8fb4', [k * 0.04, -0.2, -1.55], [k * 0.5, -0.1, -2.2], { sz: 0.16, c2: '#eaffff', sh: 0.55 }, 4); }
+    spikeOn(HD(), 0.07, C.bone, [0, 0.26, -0.12], [0, 0.62, -0.7], { sx: 0.5 }, 4); spikeOn(H(), 0.18, '#3f8fb4', [0, -0.2, -1.55], [0, -0.06, -2.4], { sz: 0.16, c2: '#eaffff', sh: 0.55 }, 4);
+    glows.push(['hips', new THREE.OctahedronGeometry(0.09, 0), C.g, 0.42, top(0.42, 0.2) + 0.08, 0.2, 2.0, 0.7], ['hips', new THREE.OctahedronGeometry(0.09, 0), C.g, -0.42, top(0.42, 0.2) + 0.08, 0.2, 2.0, 0.7]);
+  }
+  if (shell || elder) H().tor(0.66, 0.05, C.scute2, { y: top(0.66, 0) + 0.02, rx: HP2, sy: SZ * 0.98 }, 4, 18);       // a band of bronze round the shell
+  if (shell) {       // the fortress: a spiked wall on each shoulder, studs between the plates, a ram's plate and a horn on its brow, tusks, a morning star for a tail
+    for (const k of [-1, 1]) {
+      H().box(0.74, 0.7, 0.1, '#33291c', { x: k * 0.84, y: 0.1, z: 0.62, ry: k * 0.95, rx: -0.12, c2: '#6b5530', sh: 0.6 }).box(0.8, 0.09, 0.13, C.scute2, { x: k * 0.84, y: 0.44, z: 0.62, ry: k * 0.95, rx: -0.12 }).box(0.8, 0.09, 0.13, C.scute, { x: k * 0.84, y: -0.24, z: 0.62, ry: k * 0.95 });
+      const nx = k * Math.sin(0.95), nz = Math.cos(0.95); for (const [u, v] of [[0, 0.1], [-0.22, 0.28], [0.22, 0.28], [-0.22, -0.08], [0.22, -0.08]]) { const bx = k * 0.84 + u * nz, bz = 0.62 - u * nx; spikeOn(H(), 0.07, C.bone, [bx + nx * 0.04, v, bz + nz * 0.04], [bx + nx * 0.34, v, bz + nz * 0.34], null, 4); }
+      spikeOn(J(), 0.07, C.bone, [k * 0.24, 0.0, 0.34], [k * 0.36, 0.5, 0.48], null, 5);       // tusks
+      spikeOn(HD(), 0.1, '#33291c', [k * 0.3, 0.2, -0.14], [k * 0.78, 0.36, 0.14], { c2: C.bone }, 5); spikeOn(HD(), 0.07, C.bone, [k * 0.74, 0.34, 0.1], [k * 0.7, 0.3, 0.46], null, 5);       // a bull's horns, turned forward
+      for (const z of [0.2, -0.14, -0.46]) H().dod(0.075, C.scute2, { x: k * 0.2, y: top(0.2, z) + 0.02, z }); }
+    HD().box(0.5, 0.12, 0.46, '#33291c', { y: 0.3, z: -0.06, rx: 0.1, c2: '#6b5530' }).box(0.54, 0.05, 0.08, C.scute2, { y: 0.34, z: 0.16, rx: 0.1 }); spikeOn(HD(), 0.1, C.bone, [0, 0.22, 0.44], [0, 0.56, 0.7], null, 5);
+    limbOn(H(), 0.07, 0.07, '#33291c', [0, -0.2, -1.55], [0, -0.14, -1.86], null, 5); H().dod(0.3, '#33291c', { y: -0.12, z: -2.06, c2: '#6b5530' });
+    for (const [x, y, z] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, -1], [0.7, 0.7, 0], [-0.7, 0.7, 0], [0.7, 0, -0.7], [-0.7, 0, -0.7], [0, 0.7, -0.7], [0, 0.7, 0.7]]) spikeOn(H(), 0.08, C.bone, [x * 0.22, -0.12 + y * 0.22, -2.06 + z * 0.22], [x * 0.56, -0.12 + y * 0.56, -2.06 + z * 0.56], null, 4);
+    glows.push(['hips', new THREE.OctahedronGeometry(0.1, 0), C.g, 0.2, top(0.2, 0.46) + 0.06, 0.46, 1.2, 0.8], ['hips', new THREE.OctahedronGeometry(0.1, 0), C.g, -0.2, top(0.2, 0.46) + 0.06, 0.46, 1.2, 0.8]);
+  }
+  if (chaos || elder) {       // spikes of dark crystal, none like the next (the Elder carries a stand of them at its back)
+    const sp = chaos ? [[0, 0.3, 0.1, -0.1, 0.8], [0.3, 0.34, 0.5, 0.2, 0.5], [-0.34, 0.2, -0.56, 0.1, 0.66], [0.2, -0.3, 0.3, -0.5, 0.74], [-0.2, -0.5, -0.36, -0.4, 0.5], [0.5, -0.1, 0.6, -0.34, 0.56], [-0.52, -0.14, -0.74, -0.1, 0.5], [0.46, 0.5, 0.44, 0.3, 0.4], [-0.1, 0.56, -0.2, 0.3, 0.42], [-0.5, 0.44, -0.7, 0.4, 0.44], [0.06, -0.66, 0.1, -0.7, 0.62], [0.36, 0.1, 0.3, 0.0, 0.34], [-0.26, 0.1, -0.3, 0.2, 0.36], [0.4, -0.6, 0.6, -0.6, 0.5], [-0.44, -0.62, -0.6, -0.5, 0.56], [0, 0.0, 0.14, -0.3, 1.05], [-0.14, -0.26, -0.3, -0.56, 0.9]]
+      : [[0.3, -0.62, 0.44, -0.6, 0.6], [-0.3, -0.62, -0.44, -0.56, 0.52], [0.56, -0.3, 0.7, -0.34, 0.44], [-0.56, -0.3, -0.7, -0.3, 0.44]];
+    for (const [x, z, lx, lz, h] of sp) spikeOn(H(), 0.08 + h * 0.09, chaos ? '#1c1029' : '#1a2a32', [x, top(x, z) - 0.08, z], [x + lx * h * 0.6, top(x, z) + h, z + lz * h * 0.6], { c2: chaos ? '#ff3fd0' : '#b46be0', sh: 0.8 }, 4);
+  }
+  if (chaos) {       // the seam burning across its shell, a ram's horns and a second pair of eyes, a forked tail; the green crystal and the blue
+    for (const [x, z, ry, w] of [[-0.1, 0.3, 0.5, 0.56], [0.2, -0.04, -0.7, 0.52], [-0.22, -0.34, 0.3, 0.46], [0.36, 0.36, 1.1, 0.34], [0.1, -0.6, 0.9, 0.36]]) glows.push(['hips', new THREE.BoxGeometry(w, 0.04, 0.07).rotateY(ry), '#ff3fd0', x, top(x, z) + 0.005, z, 1, 0]);
+    for (const k of [-1, 1]) { spikeOn(HD(), 0.13, '#120a1c', [k * 0.26, 0.2, -0.12], [k * 0.74, 0.56, -0.4], { c2: '#3d1c5c' }, 5); spikeOn(HD(), 0.1, '#1c1029', [k * 0.72, 0.54, -0.38], [k * 0.98, 0.5, 0.06], { c2: '#3d1c5c' }, 5); spikeOn(HD(), 0.07, '#3d1c5c', [k * 0.97, 0.5, 0.02], [k * 0.82, 0.62, 0.44], { c2: '#ff3fd0' }, 4);       // horns: out, round, and forward
+      spikeOn(HD(), 0.06, '#120a1c', [k * 0.12, 0.26, -0.2], [k * 0.2, 0.56, -0.5], { c2: '#3d1c5c' }, 4);
+      glows.push(['head', new THREE.BoxGeometry(0.1, 0.05, 0.05).rotateY(k * 0.5), C.eye, k * 0.36, 0.13, 0.12, 1, 0.4]);
+      limbOn(H(), 0.05, 0.1, C.skin, [k * 0.04, -0.2, -1.55], [k * 0.4, -0.1, -2.1], { c2: C.skin2 }, 5); spikeOn(H(), 0.1, '#1c1029', [k * 0.38, -0.1, -2.05], [k * 0.6, 0.0, -2.5], { c2: '#ff3fd0', sh: 0.8 }, 4); spikeOn(H(), 0.06, '#1c1029', [k * 0.34, -0.1, -1.96], [k * 0.7, 0.04, -2.06], { c2: '#ff3fd0' }, 4); }
+    glows.push(['hips', new THREE.OctahedronGeometry(0.17, 0), '#7dff9a', -0.5, top(0.5, 0.3) + 0.16, 0.3, 2.3, 1.4], ['hips', new THREE.OctahedronGeometry(0.1, 0), '#7dff9a', -0.64, top(0.64, 0.06) + 0.08, 0.06, 1.9, 0], ['hips', new THREE.OctahedronGeometry(0.17, 0), '#6fb7ff', 0.56, top(0.56, 0.02) + 0.16, 0.02, 2.3, 1.4], ['hips', new THREE.OctahedronGeometry(0.1, 0), '#6fb7ff', 0.44, top(0.44, 0.44) + 0.08, 0.44, 1.9, 0]);
+  }
+  if (elder) {       // the oldest: a crown of horn, tusks, a beard of weed, moss on its shell, the mace of the one and the blades of the other; and the three lights
+    for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.6, top2 = i === 2; spikeOn(HD(), 0.08, C.rim, [Math.sin(a) * 0.3, 0.24, -0.12 - Math.abs(a) * 0.06], [Math.sin(a) * (top2 ? 0 : 0.62), (top2 ? 0.84 : 0.7 - Math.abs(a) * 0.1), -0.34 - Math.abs(a) * 0.12], { c2: C.bone }, 5); }
+    HD().tor(0.3, 0.04, C.scute2, { y: 0.27, z: -0.1, rx: HP2 + 0.1 }, 4, 12);
+    for (const k of [-1, 1]) { spikeOn(J(), 0.08, C.bone, [k * 0.25, 0.0, 0.32], [k * 0.4, 0.6, 0.5], null, 5); spikeOn(HD(), 0.12, '#1a2a32', [k * 0.36, 0.14, -0.1], [k * 0.9, 0.3, -0.3], { c2: C.skin2 }, 5); spikeOn(HD(), 0.09, C.bone, [k * 0.88, 0.3, -0.3], [k * 0.96, 0.4, 0.24], { c2: C.bone }, 5);
+      spikeOn(H(), 0.24, '#3f8f84', [k * 0.66, 0.02, 0.0], [k * 1.4, 0.28, -1.0], { sz: 0.14, c2: '#e9fff4', sh: 0.55 }, 4); }
+    for (const [x, l] of [[0, 0.6], [0.13, 0.44], [-0.13, 0.44], [0.24, 0.3], [-0.24, 0.3]]) spikeOn(J(), 0.07, '#dfe8d4', [x, -0.1, 0.24], [x * 1.2, -0.1 - l, 0.16], { sz: 0.5, c2: '#9fb89a' }, 4);
+    H().sph(0.26, '#2f6238', { x: 0.36, y: top(0.36, 0.4) - 0.02, z: 0.4, sy: 0.36, c2: '#6aa850', sh: 0.5 }, 8, 6).sph(0.22, '#2f6238', { x: -0.48, y: top(0.48, -0.1) - 0.02, z: -0.1, sy: 0.36, c2: '#6aa850', sh: 0.5 }, 8, 6);
+    limbOn(H(), 0.07, 0.07, '#1a2a32', [0, -0.2, -1.55], [0, -0.14, -1.84], null, 5); H().dod(0.27, '#1a2a32', { y: -0.12, z: -2.02, c2: C.rim });
+    for (const [x, y, z] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, -1], [0.7, 0.7, 0], [-0.7, 0.7, 0], [0.7, 0, -0.7], [-0.7, 0, -0.7]]) spikeOn(H(), 0.07, C.bone, [x * 0.2, -0.12 + y * 0.2, -2.02 + z * 0.2], [x * 0.5, -0.12 + y * 0.5, -2.02 + z * 0.5], null, 4);
+    glows.push(['hips', new THREE.OctahedronGeometry(0.13, 0), '#ffd36a', 0.24, top(0.24, 0.3) + 0.1, 0.3, 1.8, 1.2], ['hips', new THREE.OctahedronGeometry(0.13, 0), '#9fe8ff', -0.24, top(0.24, 0.3) + 0.1, 0.3, 1.8, 1.2], ['hips', new THREE.OctahedronGeometry(0.13, 0), '#d77bff', 0.24, top(0.24, -0.3) + 0.1, -0.3, 1.8, 1.2], ['hips', new THREE.OctahedronGeometry(0.09, 0), '#7dff9a', -0.24, top(0.24, -0.3) + 0.08, -0.3, 1.8, 0]);
+  }
+}
+
 /* ---------- jungle monsters ---------- */
-function buildMonster(type, hexOverride) {
+function buildMonster(type, hexOverride, tk) {
   const root = new THREE.Group(), body = bone('body', 0, 0, 0, root), B = { body }, P = {};
   const nb = (n, x, y, z, p) => (B[n] = bone(n, x, y, z, p)), pb = n => P[n] || (P[n] = new PB());
   const glows = [];
@@ -10672,6 +10829,7 @@ function buildMonster(type, hexOverride) {
     }
     glows.push(['hips', new THREE.OctahedronGeometry(0.17, 0), c, -0.2, 0.74, -0.2, 1.7, 0.9], ['hips', new THREE.OctahedronGeometry(0.22, 0), c, 0.02, 0.86, -0.26, 2.0, 1.2], ['hips', new THREE.OctahedronGeometry(0.15, 0), c, 0.24, 0.74, -0.18, 1.6, 0],
       ['hips', new THREE.BoxGeometry(0.08, 0.035, 0.02), c, 0.07, 0.8, 0.27, 1, 0], ['hips', new THREE.BoxGeometry(0.08, 0.035, 0.02), c, -0.07, 0.8, 0.27, 1, 0], ['hips', new THREE.OctahedronGeometry(0.09, 0), c, 0, 0.3, 0.41, 1.3, 0.7]);
+  } else if (type === 'turtle' && tk != null) { turtleParts(tk, nb, pb, B, body, glows, root);
   } else if (type === 'turtle') {
     nb('hips', 0, 0.42, 0, body); nb('head', 0, 0.02, 0.72, B.hips);
     pb('hips').dome(0.78, '#2f6e73', { y: -0.12, sy: 0.78, c2: '#4f9a96', sh: 0.6 }, HP2, 14, 6).tor(0.76, 0.07, '#7fd0c4', { y: -0.1, rx: HP2 }, 5, 16).cyl(0.74, 0.6, 0.12, '#e3d9b6', { y: -0.2 }, 14)
@@ -10752,7 +10910,7 @@ function unitInstance(u) {
   if (u.kind === 'minion') {
     if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw, () => buildMonster('lord', teamHex(u.team))); v.sub = 'lord'; v.top = 3.5; }
     else { tpl = unitTemplate(u.mtype + u.team + sw, () => buildMinion(u.mtype, u.team)); v.sub = u.mtype; v.top = u.mtype === 'siege' ? 1.15 : 1.3; }
-  } else if (u.kind === 'monster') { tpl = unitTemplate('m' + u.mtype, () => buildMonster(u.mtype)); v.sub = u.mtype; v.top = { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95, turtle: 1.6, lord: 3.5 }[u.mtype]; }
+  } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk), () => buildMonster(u.mtype, null, tk)); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95, turtle: 1.6, lord: 3.5 }[u.mtype]; }
   else if (u.kind === 'turret') { tpl = unitTemplate('t' + u.team + sw, () => buildTurret(u.team)); v.top = 4.75; }
   else { tpl = unitTemplate('c' + u.team + sw, () => buildCrystal(u.team)); v.top = 5.3; }
   v.o = tpl.clone(true); v.b = bonesOf(v.o);
@@ -11697,6 +11855,14 @@ function animUnit(v, u, s, t, dt) {
     const hop = s.moving ? Math.abs(Math.sin(v.walk)) * 0.16 : 0, lunge = A >= 0 ? tri(A, 0, -0.12, 0.3) : 0;
     B.hips.position.y = 0.26 + hop; B.hips.position.z = lunge; B.hips.scale.y = 1 + br * 0.04 - (A >= 0 ? tri(A, 0, 0.12, -0.08) : 0);
   } else if (sub === 'turtle') {
+    if (B.jaw) {       // one of Riverback's kinds (turtleParts): it breathes heavily, sways its head, and lunges with its jaws wide to bite
+      const slow = Math.sin(t * 1.3 + v.seed);
+      B.hips.position.y = 0.5 + br * 0.025 + Math.abs(sw) * 0.03 * v.runK; B.hips.rotation.z = sw * 0.05 * v.runK; B.hips.rotation.x = A >= 0 ? tri(A, 0, 0.08, -0.12) : 0;
+      B.head.position.z = 1.0 + (A >= 0 ? tri(A, 0, -0.22, 0.6) : br * 0.04); B.head.position.y = 0.6 + (A >= 0 ? tri(A, 0, 0.16, -0.5) : br * 0.03); B.head.rotation.x = A >= 0 ? tri(A, 0.4, 0.0, 0.8) : 0.4 + br * 0.04;       // (it strikes down, at what stands under it) B.head.rotation.y = A >= 0 ? 0 : slow * 0.22;
+      B.jaw.rotation.x = A >= 0 ? tri(A, 0.3, 0.95, 0) : 0.3 + (br + 1) * 0.07;
+      if (B.sail) { B.sail.rotation.z = Math.sin(t * 3.2 + v.seed) * 0.1; B.sail.rotation.x = Math.sin(t * 2.1 + v.seed) * 0.05; }       // (the wind in its sails)
+      return;
+    }
     B.hips.position.y = 0.42 + br * 0.015; B.hips.rotation.z = sw * 0.03 * v.runK;
     B.head.position.z = 0.72 + (A >= 0 ? tri(A, 0, -0.2, 0.4) : br * 0.03); B.head.rotation.x = A >= 0 ? tri(A, 0, -0.3, 0.2) : 0;
   } else {   // golems and the lord
@@ -13335,6 +13501,21 @@ function glassDoor(id, x, z, c) {
   fxAdd(p, 1.4, (k, e) => { const back = !!(h && h.gw && h.gw.back); e.a = (e.a || 0) + ((back ? 1 : 0) - (e.a || 0)) * Math.min(1, (FX.dt || 0.016) * 22); p.visible = e.a > 0.02; p.scale.set(0.46, 2.7, 0.46); p.material.opacity = 0.6 * e.a; });
 }
 
+/* Riverback is slain (TURTLES): its light breaks out of the pit, and every hero of the side that slew it takes the blessing: a
+   column of each of its colours comes down on him, wherever he is. */
+function boonFx(e, x, z) {
+  const d = TURTLES[e.kind], cs = [1, 2, 4].filter(b => d.bits & b).map(b => BOON_C[b]), me = V.me;
+  if (nearCam(e.x, e.y, 600)) {
+    cs.forEach((c, i) => later(i * 0.12, () => { ring3(x, z, 0.6, 5.5 + i * 0.9, 0.9, c, 0.9); pillar3(x, z, 1.6 - i * 0.3, 7, 1.1, c, 0.55); sparks(x, 0.8, z, 18, c, 5, 0.18, 0.9, 2.2, 1.5); }));
+    flash3(x, 1.4, z, 7, 0.5, d.c); decal3(GX.tex.rune, x, z, 3.2, 1.6, d.c, 0.8, { spin: 2, r0: 1 }); FX.shake = Math.max(FX.shake, 0.16);
+  }
+  for (const h of G.heroes) {
+    if (h.team !== e.team || h.dead || !seen(h) || !nearCam(h.x, h.y, 200)) continue; const hx = h.x * S3, hz = h.y * S3;
+    cs.forEach((c, i) => later(0.25 + i * 0.14, () => { pillar3(hx, hz, 0.75, 4.2, 0.8, c, 0.6); ring3(hx, hz, 2.0, 0.5, 0.45, c, 0.85, true); rise3(hx, hz, 0.6, 7, c, 2.4, 0.7, 0.13); }));
+    later(0.3, () => glint3(hx, 2.9, hz, 1.6, 0.6, '#ffffff'));
+    if (h === me) text3(hx, 3.4, hz, d.boon.toUpperCase(), d.c, true, 1.8);
+  }
+}
 /* sim effect events -> visuals */
 function ingestFx() {
   const me = V.me, mid = me ? me.id : -1; sayFx(); sfxFx();       // (first, what a hero has to say about it: 06v_voice)
@@ -13347,6 +13528,7 @@ function ingestFx() {
     if (e.k === 'heal') { if (nearCam(e.x, e.y, 0)) for (let i = 0; i < 5; i++) FX.add.emit(x + (Math.random() - .5) * 0.7, 0.3 + Math.random() * 0.8, z + (Math.random() - .5) * 0.7, 0, 1.3, 0, 0.7, 0.16, 0.04, '#7dff9a', 0.9, -0.5, 0); if (e.tgt === mid && e.v > 15) text3(x, 2.1, z, '+' + Math.round(e.v), e.w ? WITHER_C : '#7dff9a', false, 0.9); continue; }       // (w: a heal that was cut, on a withered hero)
     if (e.k === 'mana') { if (nearCam(e.x, e.y, 0)) for (let i = 0; i < 4; i++) FX.add.emit(x + (Math.random() - .5) * 0.7, 0.3 + Math.random() * 0.8, z + (Math.random() - .5) * 0.7, 0, 1.3, 0, 0.7, 0.15, 0.04, '#6fb7ff', 0.9, -0.5, 0); if (e.tgt === mid && e.v > 8) text3(x + 0.55, 1.75, z, '+' + Math.round(e.v), '#6fb7ff', false, 0.85); continue; }
     if (e.k === 'gold') { if (e.id === mid) { text3(x, e.plate ? 3.5 : 1.3, z, '+' + e.v + 'g', '#f2c14e', false, 1.0); sparks(x, e.plate ? 2.0 : 0.6, z + (e.plate ? 0.55 : 0), 6, '#ffd76a', 1.6, 0.14, 0.6, 1.6, 7); } continue; }
+    if (e.k === 'boon') { boonFx(e, x, z); continue; }
     if (e.k === 'lordQuake') { if (nearCam(e.x, e.y, 900)) { ring3(x, z, 7.2, 1.2, e.t || 1.4, '#ffb040', 0.85, true); text3(x, 5.2, z, 'SHATTER', '#ffb040', true, 1.2); } continue; }       // the Shardlord's Shatter: the ring closing on it as the ground is about to break
     if (e.k === 'glass') { if (nearCam(e.x, e.y, 300)) { ring3(x, z, 0.3, 1.7, 0.45, '#ffd76a', 0.9, true); sparks(x, 1.5, z, 9, '#ffe9a8', 1.8, 0.12, 0.6, 1.3, 5); } if (e.id === mid) text3(x, 3.2, z, 'ULTIMATE −' + (e.v >= 9.5 ? Math.round(e.v) : +e.v.toFixed(1)) + 's', '#ffd76a', false, 1.3); continue; }       // Victor's Hourglass turns: for its bearer, how many seconds it took off
     if (e.k === 'tp' || e.k === 'tpAt') { tpFx(e, e.k === 'tpAt'); continue; }       // (wherever the camera is now: it lasts, and the camera may come)
@@ -13416,6 +13598,8 @@ function ingestFx() {
       case 'wither': { const wh = heroById(e.id); if (!wh || !seen(wh) || !nearCam(e.x, e.y, 0)) break; ring3(x, z, 0.95, 0.35, 0.32, WITHER_C, 0.6, true, 0.08);       // a hero is withered (the items of KIT_V 27): its life drawn down out of it
         for (let i = 0; i < 7; i++) FX.add.emit(x + (Math.random() - .5) * 0.8, 1.4 + Math.random() * 0.7, z + (Math.random() - .5) * 0.8, 0, -1.2, 0, 0.6, 0.16, 0.03, WITHER_C, 0.85, 0, 0);
         if (e.id === mid) text3(x, 2.9, z, 'WITHERED', WITHER_C, false, 1.0); break; }
+      case 'shell': { const h = heroById(e.id); if (!h || !seen(h)) break; const sc = BOON_C[2]; ring3(x, z, 1.5, 0.75, 0.3, sc, 0.8, true); flash3(x, 1.1, z, 1.8, 0.2, sc); sparks(x, 0.3, z, 6, '#fff1c2', 1.6, 0.12, 0.45, 2.2, -1); break; }       // the shell of the Shield Riverback's blessing is whole again
+      case 'boonLost': { const h = heroById(e.id); if (!h) break; ring3(x, z, 0.5, 1.8, 0.5, '#cfd6e0', 0.5, true); smoke(x, 0.8, z, 6, '#cfd6e0', 0.7, 0.6, 0.6); break; }       // slain, a hero's blessing leaves him
       case 'leaden': { const lc = ITEMS.hauberk.c; ring3(x, z, 0.3, 1.0, 0.28, lc, 0.7, true); for (let i = 0; i < 5; i++) FX.add.emit(x + (Math.random() - .5) * 0.6, 1.2 + Math.random() * 0.3, z + (Math.random() - .5) * 0.6, 0, -2.4, 0, 0.45, 0.12, 0.07, lc, 0.9, 0, 0); if (e.id === mid) text3(x, 2.9, z, 'LEADEN HANDS', '#d5deea', false, 1.0); break; }       // the Leaden Hauberk has made somebody's hands heavy
       case 'rally': { const rc = '#8dffb0', h = heroById(e.id); if (!h || !seen(h)) break; ring3(x, z, 0.3, 1.6, 0.45, rc, 0.8); pillar3(x, z, 0.8, 2.4, 0.6, rc, 0.4); sparks(x, 0.4, z, 8, '#eafff0', 2.2, 0.12, 0.5, 1.8); if (h && h === V.me) text3(x, 3.0, z, 'RALLY', rc, false, 1.1); break; }       // its bearer rallies
       case 'tpin': { const tc = SPELLS.teleport.c; pillar3(x, z, 1.1, 6, 0.5, tc, 0.8); ring3(x, z, 0.3, 2.2, 0.4, tc, 0.9); flash3(x, 1.2, z, 3.5, 0.26, '#ffffff'); sparks(x, 1.0, z, 14, tc, 4, 0.15, 0.5, 1.6, 2); if (nearCam(e.x0, e.y0, 300)) { ring3(e.x0 * S3, e.y0 * S3, 1.4, 0.2, 0.35, tc, 0.6, true); smoke(e.x0 * S3, 0.4, e.y0 * S3, 6, '#d8d0f0', 0.8, 0.5, 0.6); } break; }
@@ -14282,6 +14466,48 @@ function moodExtras(v, u, ps, t, dt, ux, uz) {
 const WITHER_C = '#b9a6ee';       // the colour of a withered hero's mark, and of everything that shows it
 /* Alight (the Cinderbrand's Sear): embers off whatever burns, hero or not. */
 function searExtras(v, u, dt) { if (Math.random() < dt * (u.kind === 'hero' ? 16 : 9)) { const ux = u.x * S3, uz = u.y * S3, top = (v.top || 1.6) * 0.75; FX.add.emit(ux + (Math.random() - .5) * 0.6, 0.3 + Math.random() * top, uz + (Math.random() - .5) * 0.6, (Math.random() - .5) * 0.5, 1.4 + Math.random(), (Math.random() - .5) * 0.5, 0.5, 0.15, 0.02, Math.random() < 0.3 ? '#ffe28a' : ITEMS.cinderbrand.c, 0.95, 0, 0.6); } }
+/* ---------- Riverback's kinds, and the blessings they leave (TURTLES) ----------
+   BOON_C: the colour of each blessing's bit. What is alive about each kind of Riverback: the wind turns about the Wind Riverback and
+   blows off its sails; a dome of plates stands over the Shield Riverback; green and blue rise off the Chaos Riverback, whose seam
+   spits. The Elder has all of it. */
+const BOON_C = { 1: '#9fe8ff', 2: '#ffcf6a', 4: '#d77bff' }, BOON_RING = { 1: '#4fd2ff', 2: '#ffae1f', 4: '#c44fff' }, CHAOS_HP = '#7dff9a', CHAOS_MP = '#6fb7ff';       // (BOON_RING: the same, strong enough to keep its colour on bright water)
+function turtleExtras(v, u, t, dt) {
+  const bits = TURTLES[u.tk].bits, el = bits === 7, ux = u.x * S3, uz = u.y * S3, R = el ? 3.5 : 2.7, calm = !u.aggro;
+  if (Math.random() < dt * (calm ? 5 : 14)) { const f = u.face, hd = R * 1.1; FX.alpha.emit(ux + Math.cos(f) * hd, R * 0.8, uz + Math.sin(f) * hd, Math.cos(f) * 1.1, 0.5, Math.sin(f) * 1.1, 0.8, 0.14, 0.5, '#e6eef2', 0.3, -0.3, 1); }       // its breath
+  { const m = lazyFx(v, 'tkS', () => { const q = new THREE.Mesh(FG.plane, fxMat(TURTLES[u.tk].c, 0.5, { map: GX.tex.swirl })); q.position.y = 0.05; return q; }), s = R * 2.7 + Math.sin(t * 2) * 0.15; m.scale.set(s, 1, s); m.rotation.y = (bits === 4 ? 1 : -1) * t * (bits & 1 ? 2.6 : 0.9); m.material.opacity = (calm ? 0.2 : 0.34) + 0.06 * Math.sin(t * 3); }
+  if (bits & 1 && Math.random() < dt * (el ? 14 : 26)) { const a = Math.random() * TAU, r = R * (0.8 + Math.random() * 0.5), sp = 3.2 + Math.random() * 1.6; FX.add.emit(ux + Math.cos(a) * r, 0.25 + Math.random() * 1.5, uz + Math.sin(a) * r, -Math.sin(a) * sp, 0.25, Math.cos(a) * sp, 0.55, 0.16, 0.02, Math.random() < 0.35 ? '#ffffff' : BOON_C[1], 0.8, 0, 0.4); }
+  if (bits & 2) { const m = lazyFx(v, 'tkD', () => { const q = new THREE.Mesh(FG.dome, fxMat(BOON_C[2], 0.14, { map: GX.tex.hex, side: THREE.FrontSide })); q.position.y = 0.02; return q; }), s = R * 1.2 + Math.sin(t * 2.4) * 0.03; m.scale.set(s, s * 0.8, s); m.rotation.y = t * 0.35; m.material.opacity = 0.13 + 0.05 * Math.sin(t * 2.4) + (u.flash > 0 ? 0.3 : 0);
+    if (Math.random() < dt * (el ? 3 : 5)) { const a = Math.random() * TAU; FX.add.emit(ux + Math.cos(a) * s, 0.1, uz + Math.sin(a) * s, 0, 1.5, 0, 0.8, 0.14, 0.03, Math.random() < 0.3 ? '#ffffff' : BOON_C[2], 0.9, 0, 0); } }
+  if (bits & 4) {
+    if (Math.random() < dt * (el ? 9 : 16)) { const a = Math.random() * TAU, r = Math.random() * R; FX.add.emit(ux + Math.cos(a) * r, 0.3 + Math.random() * 0.8, uz + Math.sin(a) * r, (Math.random() - .5) * 1.2, 1.2 + Math.random() * 1.4, (Math.random() - .5) * 1.2, 0.8, 0.17, 0.03, Math.random() < 0.5 ? CHAOS_HP : CHAOS_MP, 0.9, 0, 0.6); }
+    v.tkB = (v.tkB || 0) - dt; if (v.tkB <= 0) { v.tkB = 0.25 + Math.random() * (el ? 0.9 : 0.5); const a = Math.random() * TAU, b = a + 1.2 + Math.random() * 2, h = R * 0.62; bolt3(ux + Math.cos(a) * R * 0.3, h, uz + Math.sin(a) * R * 0.3, ux + Math.cos(b) * R * 0.75, 0.25 + Math.random() * 0.5, uz + Math.sin(b) * R * 0.75, Math.random() < 0.5 ? '#ff5ad8' : BOON_C[4], 0.035, 0.16, 0.22, 5); }
+  }
+}
+/* A hero who holds a blessing shows it, to both sides: a ring of its colour turning on the ground under him (three, for the Elder's),
+   and what the blessing itself looks like: the wind streaming off him (a gale, and a whirl at his feet, while he is in the water and
+   it carries him), the plates of his shell going round him, the green and the blue rising through him. The one who slew Riverback
+   and keeps his blessing through death carries its light over his head. */
+function boonExtras(v, u, t, dt, ux, uz) {
+  const b = u.boon | 0, on = b > 0 && !u.dead;
+  if (!on && !v.bnG) return;
+  const g = lazyFx(v, 'bnG', () => { const q = new THREE.Group(); q.rs = []; for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(FG.boonRing || (FG.boonRing = new THREE.RingGeometry(0.93, 1, 56).rotateX(-HP2)), fxMat('#ffffff', 0.9, { blending: THREE.NormalBlending })); m.position.y = 0.06 + i * 0.004; m.renderOrder = 3; q.add(m); q.rs.push(m); }
+    q.sw = new THREE.Mesh(FG.plane, fxMat(BOON_C[1], 0, { map: GX.tex.swirl })); q.sw.position.y = 0.055; q.add(q.sw);
+    q.cr = new THREE.Mesh(FG.oct, glowMat('#ffffff')); q.cr.scale.set(0.11, 0.2, 0.11); q.add(q.cr); q.ch = halo('#ffffff', 0.9, 0.8); q.add(q.ch); return q; });
+  g.visible = on; if (!on) return;
+  g.position.y = -v.root.position.y;
+  let n = 0; for (const bit of [1, 2, 4]) { const m = g.rs[n]; if (!(b & bit)) continue; n++; m.visible = true; if (m.bc !== bit) { m.bc = bit; m.material.color.copy(lin(BOON_RING[bit])); } const r = 0.76 + n * 0.12 + Math.sin(t * 3 + n * 2) * 0.02; m.scale.set(r, 1, r); m.material.opacity = 0.72 + 0.2 * Math.sin(t * 4 + n * 2.1); }
+  for (let i = n; i < 3; i++) g.rs[i].visible = false;
+  const slayer = !!G.boon && G.boon.by === u.id, top = (v.top || 2.8) + 0.42; g.cr.visible = g.ch.visible = slayer;
+  if (slayer) { const k = G.boon.kind, c = k < 3 ? BOON_RING[TURTLES[k].bits] : '#ffd36a'; if (g.crC !== c) { g.crC = c; g.cr.material = glowMat(c); g.ch.material = halo(c, 0.9, 0.8).material; } g.cr.position.y = g.ch.position.y = top + Math.sin(t * 2.4) * 0.07; g.cr.rotation.y = t * 2.2; }
+  const wet = (b & 1) && u.wet; v.bnW = (v.bnW || 0) + ((wet ? 1 : 0) - (v.bnW || 0)) * Math.min(1, dt * 6);
+  g.sw.visible = v.bnW > 0.02; if (g.sw.visible) { const s = 2.5 + Math.sin(t * 6) * 0.1; g.sw.scale.set(s, 1, s); g.sw.rotation.y = -t * 7; g.sw.material.opacity = 0.7 * v.bnW; }
+  if (b & 1) {       // the wind
+    if (u.moving && Math.random() < dt * (wet ? 46 : 9)) FX.add.emit(ux + (Math.random() - .5) * 0.6, 0.15 + Math.random() * 1.5, uz + (Math.random() - .5) * 0.6, -u.vx * S3 * 0.6, 0, -u.vy * S3 * 0.6, wet ? 0.42 : 0.3, 0.15, 0.02, Math.random() < 0.3 ? '#ffffff' : BOON_C[1], 0.85, 0, 0);
+    if (wet && Math.random() < dt * 16) { const a = Math.random() * TAU; FX.add.emit(ux + Math.cos(a) * 0.6, 0.1 + Math.random() * 0.5, uz + Math.sin(a) * 0.6, -Math.sin(a) * 2.6, 1.0, Math.cos(a) * 2.6, 0.45, 0.14, 0.02, BOON_C[1], 0.8, 0, 0.6); }
+  }
+  if (b & 2 && Math.random() < dt * (u.shields.some(s => s.k === 'shell') ? 12 : 3)) { const a = t * 2.2 + (Math.random() < 0.5 ? 0 : Math.PI) + Math.random() * 0.5; FX.add.emit(ux + Math.cos(a) * 0.7, 0.4 + Math.random() * 1.3, uz + Math.sin(a) * 0.7, -Math.sin(a) * 1.5, 0.1, Math.cos(a) * 1.5, 0.55, 0.15, 0.04, Math.random() < 0.25 ? '#ffffff' : BOON_C[2], 0.9, 0, 0.5); }       // the plates of his shell
+  if (b & 4 && Math.random() < dt * 13) { const a = Math.random() * TAU, hp = Math.random() < 0.5; FX.add.emit(ux + Math.cos(a) * 0.42, 0.1 + Math.random() * 0.6, uz + Math.sin(a) * 0.42, Math.cos(a + 1.6) * 0.7, 1.5 + Math.random() * 0.8, Math.sin(a + 1.6) * 0.7, 0.75, 0.14, 0.02, hp ? CHAOS_HP : CHAOS_MP, 0.9, 0, 0.4); }       // health and mana coming up through him
+}
 function heroExtras(v, u, t, dt) {
   let aura = null; const ux = u.x * S3, uz = u.y * S3, skn = SKINS[u.key][u.skin], ps = u.def.passive;
   if (ps && ps.moods) moodExtras(v, u, ps, t, dt, ux, uz);
@@ -14293,6 +14519,7 @@ function heroExtras(v, u, t, dt) {
   if (u.def.needle && u.kind === 'hero') { const a2 = senkaExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
   if (u.def.aero && u.kind === 'hero') zephyrusExtras(v, u, t, dt, ux, uz);
   if (u.def.cannon && u.kind === 'hero') { const a2 = vanceExtras(v, u, t, dt, ux, uz); if (a2) aura = a2; }
+  if (u.boon || v.bnG) boonExtras(v, u, t, dt, ux, uz);
   if (v.b.lant) halvarExtras(v, u, t, dt, ux, uz);
   if (v.b.gpods) golgothExtras(v, u, t, dt, ux, uz);
   if (v.b.korb && v.root.visible) kiriExtras(v, u, t, dt, ux, uz);
@@ -14309,7 +14536,7 @@ function heroExtras(v, u, t, dt) {
   const sa = SKINS[u.key][u.skin].aura; if (sa && Math.random() < dt * (u.moving ? 7 : 3)) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.2 + Math.random() * 1.3, uz + (Math.random() - .5) * 0.5, 0, 0.5, 0, 0.8, 0.12, 0.02, sa, 0.75, -0.1, 0);
   if (hasBuff(u, 'sprint') && u.moving && Math.random() < dt * 30) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.1 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, '#c8fff0', 0.8, 0, 0);
   if (aura || v.auraM) { const m = lazyFx(v, 'auraM', () => { const q = new THREE.Mesh(FG.plane, fxMat('#ffffff', 0.75, { map: GX.tex.swirl })); q.position.y = 0.05; return q; }); m.visible = !!aura; if (aura) { m.material.color.copy(lin(aura)); const s = 2.1 + Math.sin(t * 5) * 0.12; m.scale.set(s, 1, s); m.rotation.y = -t * 4; } }
-  const sh = shieldOf(u) > 1, pz = sh && hasBuff(u, 'poise'), pl = sh && !pz ? u.shields.find(s => s.pool) : null, bc = pz ? skinColor(u.key, u.skin, 0) : pl ? skinColor(pl.by.key, pl.by.skin, 2) : '#cfe4ff';       // (pl: under a shield its side shares: in the colour of whoever raised it)
+  const sh = shieldOf(u) > 1, pz = sh && hasBuff(u, 'poise'), pl = sh && !pz ? u.shields.find(s => s.pool) : null, bc = pz ? skinColor(u.key, u.skin, 0) : pl ? skinColor(pl.by.key, pl.by.skin, 2) : sh && u.boon & 2 && u.shields.some(s => s.k === 'shell' && s.v > 1) ? BOON_RING[2] : '#cfe4ff';       // (pl: under a shield its side shares: in the colour of whoever raised it)
   if (sh || v.bub) { const m = lazyFx(v, 'bub', () => { const q = new THREE.Mesh(FG.sphere, fxMat('#cfe4ff', 0.3, { side: THREE.FrontSide, map: GX.tex.hex })); q.position.y = 1.05; return q; }); m.visible = sh; if (sh) { if (v.bubC !== bc) { v.bubC = bc; m.material.color.copy(lin(bc)); } const s = 1.02 + Math.sin(t * 6) * 0.03; m.scale.set(s, s * 1.15, s); m.rotation.y = t * (pz ? 2.4 : 0.8); m.material.opacity = (pz ? 0.38 : 0.3) + Math.sin(t * 6) * 0.06; } }
   if (pz && Math.random() < dt * 30) { const a = t * 7 + Math.random() * 0.9, q = Math.random() < 0.5 ? 0 : Math.PI; FX.add.emit(ux + Math.cos(a + q) * 0.62, 0.15 + Math.random() * 0.5, uz + Math.sin(a + q) * 0.62, -Math.sin(a + q) * 2.4, 2.2, Math.cos(a + q) * 2.4, 0.5, 0.13, 0.02, Math.random() < 0.3 ? '#ffffff' : bc, 0.9, 0, 0.8); }       // leaves on the wind round a steadied hunter
   const im = immuneOf(u);
@@ -14566,9 +14793,9 @@ function syncViews(t, dt) {
         if (fading && quick && v.deadT > f0 + fd) v.o.visible = false; else if (!v.o.visible) v.o.visible = true; }       // the Eclipse skin is gone by the time its eclipse bursts
       v.ring.visible = !u.dead;
       if (st.moving && !v.hover && !u.leap && Math.random() < dt * 7) FX.alpha.emit(u.x * S3 + (Math.random() - .5) * 0.3, 0.06, u.y * S3 + (Math.random() - .5) * 0.3, 0, 0.35, 0, 0.45, 0.14, 0.4, '#d8cfb4', 0.3, -0.2, 1);
-      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; if (v.vnR) v.vnR.visible = false; if (v.vnH) v.vnH.visible = false; if (v.sovG) v.sovG.visible = false; if (v.vnP) { v.vnP = 0; if (v.b.fill) v.b.fill.scale.z = VN_GLASS; } }
+      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.bnG) v.bnG.visible = false; if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; if (v.vnR) v.vnR.visible = false; if (v.vnH) v.vnH.visible = false; if (v.sovG) v.sovG.visible = false; if (v.vnP) { v.vnP = 0; if (v.b.fill) v.b.fill.scale.z = VN_GLASS; } }
     } else {
-      animUnit(v, u, st, t, dt);
+      animUnit(v, u, st, t, dt); if (u.tk != null && u.kind === 'monster') turtleExtras(v, u, t, dt);
       const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
     }
   }
@@ -14739,7 +14966,7 @@ function drawOverlay(dt) {
     } else if (u.kind === 'minion') {
       if (u.mtype === 'lord') drawBar(g, px - 62 * us, by - 8, 124 * us, 7.5 * us, u.hp / u.maxHp, col, 0);
       else drawBar(g, px - 18 * us, by - 2, 36 * us, 3.6 * us, u.hp / u.maxHp, col, 0);
-    } else if (u.epic) { drawBar(g, px - 72 * us, by - 8, 144 * us, 8.5 * us, u.hp / u.maxHp, '#c070ff', 0); label(u.name, px, by - 14, 12.5 * us, '#ead6ff'); }
+    } else if (u.epic) { const tc = u.tk != null ? TURTLES[u.tk].c : null; drawBar(g, px - 72 * us, by - 8, 144 * us, 8.5 * us, u.hp / u.maxHp, tc || '#c070ff', 0); label(u.name, px, by - 14, 12.5 * us, tc ? lite(tc, 0.5) : '#ead6ff'); }
     else if (u.hp < u.maxHp || u.r > 40) drawBar(g, px - 25 * us, by - 4, 50 * us, 4.6 * us, u.hp / u.maxHp, u.mtype === 'azure' ? '#4f9dff' : u.mtype === 'crimson' ? '#ff6a4a' : u.mtype === 'skitter' ? '#5fe0c8' : '#e8b55a', 0);
   }
   for (const v of V.structs.values()) {
@@ -14902,7 +15129,7 @@ function drawMinimap() {
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * k, y * k, r * q, 0, TAU); g.fill(); };
   if (G.brawl) for (const r of G.runes) if (G.t >= r.upT) { dot(r.x, r.y, 3.4, 'rgba(125,255,176,0.35)'); dot(r.x, r.y, 2, '#7dffb0'); }       // a brawl: the runes that are up
   for (const c of G.camps) if (c.units.length) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : '#e9c46a');
-  for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); }
+  for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { const tc = e.tk != null ? TURTLES[e.tk].c : null; if (tc) { g.globalAlpha = 0.4; dot(e.x, e.y, 5.5, tc); g.globalAlpha = 1; dot(e.x, e.y, 3.2, tc); } else { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); } }
   for (const s of G.turrets) { if (s.dead) continue; const c = tcol(s.team, T), w = 3.4 * q, e = s.plate > 0 ? Math.max(1.5, 1.4 * q) : 0; g.fillStyle = e ? '#f2c14e' : '#0b1418'; g.fillRect(s.x * k - w - 1 - e, s.y * k - w - 1 - e, w * 2 + 2 + e * 2, w * 2 + 2 + e * 2); g.fillStyle = c; g.fillRect(s.x * k - w, s.y * k - w, w * 2, w * 2); }
   for (const s of G.crystals) { if (s.dead) continue; const c = tcol(s.team, T), w = 6.5 * q; g.fillStyle = '#0b1418'; g.beginPath(); g.moveTo(s.x * k, s.y * k - w - 1.5); g.lineTo(s.x * k + w * 0.7 + 1.5, s.y * k); g.lineTo(s.x * k, s.y * k + w + 1.5); g.lineTo(s.x * k - w * 0.7 - 1.5, s.y * k); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(s.x * k, s.y * k - w); g.lineTo(s.x * k + w * 0.7, s.y * k); g.lineTo(s.x * k, s.y * k + w); g.lineTo(s.x * k - w * 0.7, s.y * k); g.fill(); }
   for (const u of G.units) if (u.kind === 'minion' && !u.dead && seen(u)) dot(u.x, u.y, u.mtype === 'lord' ? 4 : 1.5, u.mtype === 'lord' ? '#c070ff' : tcol(u.team, T));
@@ -15960,7 +16187,7 @@ const myT = () => (G && G.player ? G.player.team : BLUE);       // the side this
    (loadFit) · sz: the measure the cards were drawn at (a window that changes has them drawn again). */
 const LD = { on: false, hold: false, el: 0, last: 0, n: 0, out: 0, then: null, list: [], todo: [], tip: -1, k: 0, seen: 0, bound: false, fit: -1, sz: '' }, LOAD_MIN = 7, LOAD_FR = 12, LOAD_LONG = 20, LOAD_FADE = 0.35, LOAD_WAIST = 1.55, LOAD_HEAD = 0.62;
 const LOAD_TIPS = {
-  std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the open space above the skill buttons to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
+  std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'Riverback surfaces as Wind, Shield, then Chaos, and every one after as the Elder. Slay it and your whole team is blessed.', 'A Riverback blessing lasts until the next Riverback surfaces. Die and you lose it, unless you struck the last blow.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the open space above the skill buttons to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
   brawl: ['Buy before you step out of the circle: the base shuts behind you.', 'Everyone starts at level 4. Spend your four skill points first.', 'There is no recall in a Brawl. You shop again each time you fall.'],
   duel: ['Two turrets, then the crystal. There is no jungle here.', 'From the sixth minute on, turrets and crystals take more and more damage.', 'Recall and Heal are built into every hero.'],
   watch: ['The director follows the action. Pick a portrait or a hero to follow them instead.', 'Drag the battlefield to look around. Auto hands the view back to the director.', 'The speed button plays the match at two or four times its pace.', 'The pause menu changes either side’s skill level while they play.'],
@@ -16229,9 +16456,22 @@ function fitTop() {
   }
 }
 function setCls(el, c, on, key) { if (UI.last[key] !== on) { UI.last[key] = on; el.classList.toggle(c, on); } }
+/* Riverback's blessing, under the clock: which one, whose, and how long until the next Riverback comes up and ends it. me: the
+   player (nobody, when bots are watched). His own side's is marked as his, or as lost if he has been slain since. */
+function boonChip(me) {
+  const B = G.boon, el = $('boon'), id = B ? B.kind * 100 + B.team * 10 + (me ? (me.team !== B.team ? 0 : me.boon ? 1 : 2) : 3) : -1;
+  if (UI.last.boon !== id) {
+    UI.last.boon = id; el.hidden = !B; if (!B) return;
+    const d = TURTLES[B.kind], who = !me ? TEAM_SAY[B.team] : me.team !== B.team ? 'Enemy' : me.boon ? 'Yours' : 'Lost';
+    el.className = !me ? (B.team === BLUE ? 'a' : 'e') : me.team !== B.team ? 'e' : me.boon ? 'a' : 'a lost'; el.style.setProperty('--bc', d.c);
+    el.title = d.boon + ': ' + d.say + '. It lasts until the next Riverback surfaces; a hero who is slain loses it, except the one who slew Riverback.';
+    el.innerHTML = `<i></i><b>${esc(d.short)}</b><em>${who}</em><span id="boonT"></span>`; UI.last.boonT = null;
+  }
+  if (B) setTxt('boonT', fmtTime(Math.max(0, G.epic.turtleT)));
+}
 function updateHud(dt) {
   const me = G.player;
-  setTxt('gold', Math.floor(me.gold)); setTxt('scA', G.kills[me.team]); setTxt('scE', G.kills[1 - me.team]); setTxt('clock', fmtTime(G.t));
+  setTxt('gold', Math.floor(me.gold)); setTxt('scA', G.kills[me.team]); setTxt('scE', G.kills[1 - me.team]); setTxt('clock', fmtTime(G.t)); boonChip(me);
   if (G.practice) { const P = G.practice, live = G.t - P.last < 3, tx = P.n ? `Practice · ${live ? 'burst' : 'last burst'} <b>${Math.round(P.sum).toLocaleString('en-US')}</b> damage in ${Math.max(0.1, P.last - P.t0).toFixed(1)}s` + (P.free ? ' · no cooldowns' : '') : 'Practice' + (P.free ? ' · no cooldowns' : ' · hit a dummy to measure a burst'); if (UI.last.pi !== tx) { UI.last.pi = tx; $('pracInfo').innerHTML = tx; } }
   { const f = me.flurry && !me.dead && me.flurry.n > 0 && me.flurry.until > G.t ? me.flurry.n : 0; if (UI.last.fl !== f) { UI.last.fl = f; const b = $('bAtk'); b.classList.toggle('fl', f > 0); if (f) b.dataset.n = f; else delete b.dataset.n; } }       // fast attacks in hand: the attack button says how many
   const kda = `${me.kills} / ${me.deaths} / ${me.assists}`; setTxt('kda', kda); setTxt('stLv', me.level);
@@ -16420,6 +16660,8 @@ function drainEvents() {
     else if (e.t === 'rush') banner('The walls weaken', 'Turrets and crystals take more damage from here on', '#f2c14e');
     else if (e.t === 'night') { const h = byId(e.by); snd('dark'); banner(e.team === T0 ? 'The lamps are out' : 'Night falls on them', e.team === T0 ? 'You see only what is near you' : (h && h !== me ? h.name + ': t' : 'T') + 'hey see only what is near them', '#a99bf0'); }
     else if (e.t === 'left') { const h = byId(e.id); if (h && h !== me) banner(h.name + ' has left', 'A bot plays on in ' + (h.team === T0 ? 'your' : 'their') + ' place', '#f2c14e'); }
+    else if (e.t === 'spawn' && e.kind != null) { const d = TURTLES[e.kind]; banner(d.name + ' has surfaced', 'Upper river · slay it for ' + d.say, d.c); }       // (one of Riverback's kinds, KIT_V 48)
+    else if (e.t === 'epic' && e.kind != null) { const d = TURTLES[e.kind]; banner(d.name + ' slain', (e.team === T0 ? 'Your team gains ' : 'The enemy gains ') + d.say, e.team === T0 ? '#46b4ff' : '#ff5d5d'); }
     else if (e.t === 'spawn') banner(e.which === 'lord' ? 'The Shardlord wakes' : 'Riverback has surfaced', e.which === 'lord' ? 'Slay it in the lower river to make it march for you' : 'Upper river · gold and experience for the whole team', '#c070ff');
     else if (e.t === 'epic') banner(e.which === 'lord' ? 'Shardlord slain' : 'Riverback slain', (e.team === T0 ? 'Your team' : 'The enemy') + ' claims the reward', e.team === T0 ? '#46b4ff' : '#ff5d5d');
     else if (e.t === 'lordSummon') banner(e.team === T0 ? 'The Shardlord marches for you' : 'The Shardlord marches against you', (e.lane === 'mid' ? 'Mid' : e.lane === 'top' ? 'Top' : 'Bottom') + ' lane', e.team === T0 ? '#46b4ff' : '#ff5d5d');
@@ -17079,7 +17321,7 @@ function watchFrame(dt) {
 }
 function watchHud(dt) {
   const w = UI.w, f = w.focus;
-  setTxt('scA', G.kills[BLUE]); setTxt('scE', G.kills[RED]); setTxt('clock', fmtTime(G.t));
+  setTxt('scA', G.kills[BLUE]); setTxt('scE', G.kills[RED]); setTxt('clock', fmtTime(G.t)); boonChip(null);
   const tk = ('' + G.kills[BLUE]).length * 10 + ('' + G.kills[RED]).length; if (UI.last.tk !== tk) { UI.last.tk = tk; fitTop(); }
   for (const p of UI.tps) {
     const h = p.h, tx = h.dead ? String(Math.ceil(h.respawnT)) : '', fr = h.dead ? 0 : Math.round(h.hp / h.maxHp * 25) / 25, on = h === f;
@@ -17123,6 +17365,8 @@ function drainWatch() {
       else if (k && (e.streak === 3 || e.streak === 5 || e.streak >= 7)) banner(e.streak >= 7 ? 'Unstoppable' : e.streak === 5 ? 'Rampage' : 'Killing spree', k.name, col, k, v);
       if (UI.w.mode === 'auto' && k && !k.dead && v === UI.w.focus) { UI.w.hold = 1.2; UI.w.pickT = 0; }
     } else if (e.t === 'turret') banner('Turret destroyed', TEAM_SAY[1 - e.team] + ' takes it · ' + ln(e.lane) + (e.tier === 3 ? ' · base exposed' : ''), TEAM_HEX[1 - e.team]);
+    else if (e.t === 'spawn' && e.kind != null) { const d = TURTLES[e.kind]; banner(d.name + ' has surfaced', 'Upper river · slay it for ' + d.say, d.c); }
+    else if (e.t === 'epic' && e.kind != null) { const d = TURTLES[e.kind]; banner(d.name + ' slain', TEAM_SAY[e.team] + ' gains ' + d.say, TEAM_HEX[e.team]); }
     else if (e.t === 'spawn') banner(e.which === 'lord' ? 'The Shardlord wakes' : 'Riverback has surfaced', e.which === 'lord' ? 'Lower river · it marches for whoever slays it' : 'Upper river · gold and experience for a whole team', '#c070ff');
     else if (e.t === 'epic') banner(e.which === 'lord' ? 'Shardlord slain' : 'Riverback slain', TEAM_SAY[e.team] + ' claims the reward', TEAM_HEX[e.team]);
     else if (e.t === 'lordSummon') banner('The Shardlord marches for ' + TEAM_SAY[e.team], ln(e.lane), TEAM_HEX[e.team]);

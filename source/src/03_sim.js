@@ -23,6 +23,46 @@ const MONSTER = {
   turtle:  { name: 'Riverback',      hp: 7500, ad: 140, range: 170, asp: 0.7, r: 74, gold: 0,   xp: 0,   armor: 35, leash: 560, epic: true },
   lord:    { name: 'The Shardlord',  hp: 13000, ad: 230, range: 200, asp: 0.7, r: 86, gold: 0,  xp: 0,   armor: 50, leash: 560, epic: true },
 };
+/* ---------------- Riverback's four kinds, and what each leaves the side that slays it (KIT_V 48) ----------------
+   Riverback comes up as one kind after another: the first is the Wind Riverback, the next (once that one is slain) the Shield
+   Riverback, then the Chaos Riverback, and every one after those the Elder Riverback, which is all three at once (G.epic.turtleN:
+   how many have been slain; a unit's tk: its kind). From this kit on it goes on coming up for the whole match, TURTLE_AGAIN seconds
+   after the last one fell.
+   Whoever slays one, his whole side has TURTLE_K times the gold and experience Riverback used to give, and its blessing (h.boon:
+   the bits of BOON a hero holds; G.boon: { team, kind, bits, by: the slayer's id, t: when }):
+     wind (1)    WIND_MS times his Move Speed while he stands in the water (the river and the two pits: inWater);
+     shell (2)   a shield of shellOf(h) that is whole again once he has gone SHELL_CALM seconds without being hurt;
+     chaos (4)   BOON_HP of his max health and BOON_MP of his max mana a second, on top of what he mends by himself.
+   A blessing lasts until the next Riverback comes up. A hero who is slain loses his; the one who slew Riverback keeps his through
+   death. (A hero who was dead when it fell has it when he is back.) */
+const TURTLES = [
+  { k: 'wind',  name: 'Wind Riverback',   bits: 1, boon: 'Blessing of the Wind',  short: 'Wind',  c: '#9fe8ff', say: 'x1.5 speed in the river' },
+  { k: 'shell', name: 'Shield Riverback', bits: 2, boon: 'Blessing of the Shell', short: 'Shell', c: '#ffcf6a', say: 'a shield that regrows' },
+  { k: 'chaos', name: 'Chaos Riverback',  bits: 4, boon: 'Blessing of Chaos',     short: 'Chaos', c: '#d77bff', say: 'health and mana regen' },
+  { k: 'elder', name: 'Elder Riverback',  bits: 7, boon: "Elder's Blessing",      short: 'Elder', c: '#fff1c2', say: 'all three blessings' },
+];
+const TURTLE_R = [170, 220];       // how large the kinds stand (the Elder larger still); their reach grows by as much, so they strike from where they stand
+const BOON_WIND = 1, BOON_SHELL = 2, BOON_CHAOS = 4, TURTLE_K = 1.5, TURTLE_AGAIN = 120, WIND_MS = 1.5, SHELL_CALM = 6, BOON_HP = 0.01, BOON_MP = 0.01;
+const shellOf = h => 80 + 20 * h.level + 0.06 * h.maxHp;
+function inWater(x, y) {
+  for (const c of MAP.corridors) if (c.kind === 'river' && polyDist(x, y, c.pts) <= c.w / 2) return true;
+  for (const c of MAP.circles) if (c.kind === 'pit' && hyp(x - c.x, y - c.y) <= c.r) return true;
+  return false;
+}
+function boonOff(h) { if (!h.boon) return; h.boon = 0; h.wet = false; if (h.shields.length) h.shields = h.shields.filter(q => q.k !== 'shell'); }
+function boonEnd() { if (!G.boon) return; G.boon = null; for (const h of G.heroes) boonOff(h); }       // (the next Riverback is up)
+function boonGive(kh, kind) {
+  const T = kh.team, d = TURTLES[kind];
+  for (const h of G.heroes) { if (h.team !== T) { boonOff(h); continue; } h.boon = d.bits; h.shellT = -99; }
+  G.boon = { team: T, kind, bits: d.bits, by: kh.id, t: G.t };
+}
+/* the shell of a blessed hero, every step: raised if he has none, mended whole once he has been left alone long enough */
+function shellTick(h) {
+  let s = null; for (const q of h.shields) if (q.k === 'shell') { s = q; break; }
+  const calm = G.t - h.lastDmgT >= SHELL_CALM, full = shellOf(h);
+  if (!s) { if (calm || h.shellT === -99) { h.shields.push({ v: full, t: 1e9, k: 'shell' }); h.shellT = G.t; fx('shell', h.x, h.y, { id: h.id }); } }
+  else if (calm && s.v < full) { if (s.v < full - 1) fx('shell', h.x, h.y, { id: h.id }); s.v = full; }
+}
 const XP_SHARE = [1, 0.62, 0.46, 0.38, 0.32];
 const xpNeed = lv => 150 + 42 * (lv - 1);
 
@@ -45,7 +85,7 @@ function newGame(opts) {
     waveT: 10, waveN: 0, visT: 0, frontT: 0,
     player: null, diff: opts.diff == null ? 1 : opts.diff,
     input: newInput(),
-    laneFront: [{}, {}], epic: { turtle: null, lord: null, turtleT: 120, lordT: 480, turtleDone: false },
+    laneFront: [{}, {}], epic: { turtle: null, lord: null, turtleT: 120, lordT: 480, turtleDone: false, turtleN: 0 }, boon: null,
     alert: [null, null], plateOff: false, plateWarn: false, orgOv: opts.org || null,       // orgOv: [blue, red] team-play levels forced on the bots (tests)
     dull: opts.dull == null ? -1 : opts.dull, aiOff: opts.aiOff | 0, aiOffT: opts.aiOffT || null,       // (tests) dull: the side whose bots play as they did before kit 34; aiOff: which of the things they have learnt since are left out (the bits of smart); aiOffT: the same for each side, [blue, red]
     kit: opts.kit || KIT_V, map, det: !!opts.det, duel, brawl, runes: [], glyphs: [], lanes: one ? DUEL_LANES : LANE_NAMES, lanesM: one ? DUEL_LANES : LANES_M, humans: null, net: null, pre: 0, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
@@ -141,6 +181,7 @@ function makeHero(key, team, x, y, skin) {
     def, key, name: def.name, skin: skin | 0, look: heroLook(key, skin), castN: 0, castI: 0, r: 36, level: 1, xp: 0, gold: 300, goldEarned: 300, items: [], itemStats: {},
     sk: [0, 0, def.freeUlt ? 1 : 0], cds: [0, 0, 0], chg: [0, 0, 0], chT: [0, 0, 0], form: 0, sp: 1, spell: def.spell, spellCd: 0, mp: 1, maxMp: 1, ap: 0,
     kills: 0, deaths: 0, assists: 0, streak: 0, multi: 0, lastKillT: -99, dmgLog: {},
+    boon: 0, wet: false, shellT: 0,       // boon: the bits of Riverback's blessing it holds (BOON_*); wet: the wind has it, in the water; shellT: when its shell was last raised
     stats: { dmgHero: 0, dmgTurret: 0, taken: 0, heal: 0, cs: 0, plate: 0, inP: 0, inM: 0, inB: 0, got: 0, shd: 0 }, plateAcc: 0,       // (inP, inM: the physical and the magic damage the other side's heroes have aimed at it, before its armour; inB: how much of that by basic attacks; got: what has mended it; shd: what its shields have taken for it. The bots read these when they choose what to buy)
     respawnT: 0, recallT: 0, dash: null, leap: null, disp: null, castLock: 0, castAnim: 0, z: 0,
     mvx: 0, mvy: 0, atkTarget: null, chase: false, aggroT: -99, lastCombatT: -99, isPlayer: false, ai: null, inp: null, seat: -1,       // inp: what its player is holding (a hero with a player); seat: which player, in a networked match
@@ -187,8 +228,10 @@ function recalc(h) {
   h.ppen = it.ppen || 0; h.ppenP = (it.ppenP || 0) / 100; h.mpen = it.mpen || 0; h.mpenP = (it.mpenP || 0) / 100;
   h.hpRegen = b.hpRegen + l * 0.7 + (it.hpRegen || 0);
   h.mpRegen = h.def.energy ? ENERGY_REGEN * (h.camo ? 2 : 1) : b.mpRegen + l * 0.28 + h.maxMp * (mpR + (h.has.scepter ? 0.01 : 0));
+  if (h.boon & BOON_CHAOS) { h.hpRegen += h.maxHp * BOON_HP; if (!h.def.energy) h.mpRegen += h.maxMp * BOON_MP; }
   h.msBase = b.ms + (it.ms || 0);
   h.ms = Math.max(110, h.msBase * (1 + haste) * (noSlow ? 1 : slowMul));
+  if (h.boon & BOON_WIND) { h.wet = !h.dead && inWater(h.x, h.y); if (h.wet) h.ms *= WIND_MS; }       // (wet: the wind has him)
   if (oldMax > 1 && h.maxHp > oldMax) h.hp += h.maxHp - oldMax;
   if (h.hp > h.maxHp) h.hp = h.maxHp; if (h.mp > h.maxMp) h.mp = h.maxMp;
 }
@@ -562,6 +605,7 @@ function heroDeath(u, kh, src) {
   if (u.snipe) snipeEnd(u, true); if (u.camo) u.camo = false;
   if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.def.forms && u.def.forms.sov) { sovOff(u, true); u.pv.pal = u.pv.col = null; } if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
   u.buffs = []; u.shields = []; u.stunT = u.rootT = 0; u.tauntT = 0; u.tauntBy = null; u.dash = u.leap = u.disp = u.air = null; u.recallT = 0; u.windT = 0; u.atkTarget = null; u.mvx = u.mvy = 0; u.z = 0;
+  if (u.boon) { if (G.boon && G.boon.by === u.id) { u.shellT = -99; u.wet = false; } else { boonOff(u); fx('boonLost', u.x, u.y, { id: u.id }); } }       // (the one who slew Riverback keeps its blessing; his shell is whole again when he is back)
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
   u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; u.pm = null; u.pb = null; u.cb = null; u.rot = null; u.blindT = 0; endFlurry(u); if (u.def.cannon) { u.siege = null; u.pv.pr = 0; } if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
   const E = 1 - u.team; G.kills[E]++;
@@ -596,12 +640,14 @@ function monsterDeath(u, kh) {
   if (u.camp) { const c = u.camp; c.units = c.units.filter(m => m !== u); if (!c.units.length) c.respT = c.type === 'small' ? 70 : c.type === 'skitter' ? (G.brawl ? 45 : 75) : 90; }
   if (!kh) return;
   if (u.mtype === 'turtle' || u.mtype === 'lord') {
-    const T = kh.team, big = u.mtype === 'lord';
-    for (const h of G.heroes) if (h.team === T) { giveGold(h, big ? 130 : 100); giveXp(h, big ? 320 : 220); }
-    giveGold(kh, 90);
+    const T = kh.team, big = u.mtype === 'lord', tk = !big && u.tk != null, k = tk ? TURTLE_K : 1;       // (tk: one of Riverback's kinds, KIT_V 48)
+    for (const h of G.heroes) if (h.team === T) { giveGold(h, Math.round((big ? 130 : 100) * k)); giveXp(h, Math.round((big ? 320 : 220) * k)); }
+    giveGold(kh, Math.round(90 * k));
     if (big) { G.epic.lord = null; G.epic.lordT = 180; G.pending.push({ t: G.t + 5, team: T }); }
-    else { G.epic.turtle = null; G.epic.turtleT = 120; }
-    ev({ t: 'epic', which: u.mtype, team: T, by: kh.name }); sfx('horn', u.x, u.y);
+    else { G.epic.turtle = null; G.epic.turtleT = tk ? TURTLE_AGAIN : 120; }
+    if (tk) { G.epic.turtleN++; boonGive(kh, u.tk); ev({ t: 'epic', which: u.mtype, team: T, by: kh.name, kind: u.tk, id: kh.id }); fx('boon', u.x, u.y, { kind: u.tk, team: T, id: kh.id }); }
+    else ev({ t: 'epic', which: u.mtype, team: T, by: kh.name });
+    sfx('horn', u.x, u.y);
     return;
   }
   giveGold(kh, Math.round(d.gold * sc)); kh.stats.cs++;
@@ -1660,6 +1706,7 @@ function tickHero(h, dt) {
     return;
   }
   recalc(h);
+  if (h.boon & BOON_SHELL && !(h.reviveT > 0)) shellTick(h);
   { const pv = h.def.passive; if (pv && pv.tick) pv.tick(h, dt); }
   if (h.has.wellspring && !h.def.energy) { if (h.wsT == null) h.wsT = G.t + WELL_T; else if (G.t >= h.wsT) { h.wsT = G.t + WELL_T; const mp = Math.min(h.maxMp - h.mp, h.maxMp * WELL_MP); if (mp > 0.5) { h.mp += mp; fx('mana', h.x, h.y, { v: mp, tgt: h.id }); } } }       // Wellspring Charm
   if (h.tp && (h.stunT > 0 || h.tauntT > 0 || h.disp || h.air || h.reviveT > 0)) tpStop(h, true);
@@ -1777,7 +1824,11 @@ function tickSpawns(dt) {
   }
   const E = G.epic;
   if (!E.turtle && !E.turtleDone) {
-    if (G.t > 470) E.turtleDone = true;
+    if (G.kit >= 48) {       // one kind after another, for as long as the match lasts (TURTLES)
+      E.turtleT -= dt;
+      if (E.turtleT <= 0) { const kind = Math.min(E.turtleN, TURTLES.length - 1), m = E.turtle = spawnMonster('turtle', MAP.turtle.x, MAP.turtle.y); m.tk = kind; m.name = TURTLES[kind].name; m.r = kind === 3 ? TURTLE_R[1] : TURTLE_R[0]; m.range += m.r - MONSTER.turtle.r; boonEnd(); ev({ t: 'spawn', which: 'turtle', kind }); }
+    }
+    else if (G.t > 470) E.turtleDone = true;
     else { E.turtleT -= dt; if (E.turtleT <= 0) { E.turtle = spawnMonster('turtle', MAP.turtle.x, MAP.turtle.y); ev({ t: 'spawn', which: 'turtle' }); } }
   }
   if (!E.lord) { E.lordT -= dt; if (E.lordT <= 0) { E.lord = spawnMonster('lord', MAP.lord.x, MAP.lord.y); ev({ t: 'spawn', which: 'lord' }); sfx('horn', MAP.lord.x, MAP.lord.y); } }
@@ -1945,11 +1996,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 47, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 48, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 48: Riverback comes up as four kinds, one after another and for the whole match, and leaves the side that slays it half as much again and a blessing (TURTLES; before, there was the one, which gave gold and experience and came up no more after 470 s). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; and the two before this, kits 45 and 46, whose matches the bots of kit 47 leave as they were)
+const SIM_SAME = { '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; and the one before this, kit 47, whose Riverback is the one it had)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
