@@ -904,7 +904,7 @@ function fireBasic(u, t) {
     if (hyp(t.x - u.x, t.y - u.y) <= u.range + t.r + 110) { apply(t); fx('hit', t.x, t.y, { c: u.kind === 'hero' || u.kind === 'clone' ? (u.look.glow || u.look.trim) : '#ffffff', big: !!crit, ax: u.x, ay: u.y, hero: u.kind === 'hero' || u.epic, id: u.kind === 'hero' ? u.id : 0 }); sfx(u.kind === 'hero' ? 'hit' : 'tick', t.x, t.y); }
   } else {
     const sp = u.kind === 'hero' ? (ls ? 2300 : u.look.weapon === 'rifle' ? 1900 : u.look.weapon === 'cannon' ? 1750 : 1500) : u.kind === 'minion' ? 1000 : 1500;
-    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : u.look.weapon === 'lance' ? 'glass' : u.look.weapon === 'cogstaff' ? 'cog' : u.look.weapon === 'cannon' ? 'cinder' : u.look.weapon === 'eclipse' ? 'void' : 'shot') : 'pellet';
+    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : u.look.weapon === 'lance' ? 'glass' : u.look.weapon === 'cogstaff' ? 'cog' : u.look.weapon === 'cannon' ? 'cinder' : u.look.weapon === 'eclipse' ? 'void' : u.look.weapon === 'icestaff' ? 'icicle' : 'shot') : 'pellet';
     const c = u.kind === 'hero' ? (u.look.glow || u.look.trim) : u.team === BLUE ? '#7ac8ff' : '#ff8a7a';
     if (ctx && ctx.shot) ctx.shot(apply);       // (an Overpressure Round: Vance's own to fire, through everything in its way)
     else {

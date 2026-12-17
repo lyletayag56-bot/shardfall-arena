@@ -184,7 +184,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a2a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fb8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
+const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a2a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fe8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -195,7 +195,7 @@ function recallAccent(u, k, t, dt, c) {
     case 'vex': if (rnd() < dt * 26) { const r = 1.5 - rnd() * 0.3; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 0.4, z + Math.sin(a) * r, -Math.cos(a) * 1.6 - Math.sin(a) * 1.2, 0.3, -Math.sin(a) * 1.6 + Math.cos(a) * 1.2, 0.8, 0.2, 0.03, rnd() < 0.5 ? '#3a2a5a' : c, 0.8, 0, 0.5); } break;       // dark drawn in along the ground
     case 'tavi': if (rnd() < dt * (16 + k * 50)) { const r = 0.7 + rnd() * 0.5, w = 2.4 + k * 4; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 1.3, z + Math.sin(a) * r, -Math.sin(a) * w, 0.3 + rnd() * 0.6, Math.cos(a) * w, 0.55, 0.11, 0.03, rnd() < 0.6 ? '#ecd9a6' : c, 0.9, 0.4, 0.5); } break;       // a dust devil, picking up with him
     case 'kiri': if (rnd() < dt * 14) { const r = 0.8 + rnd() * 0.5; E.emit(x + Math.cos(a) * r, 0.3 + rnd() * 1.6, z + Math.sin(a) * r, -Math.sin(a) * 1.3, 0.25, Math.cos(a) * 1.3, 1.2, 0.12, 0.03, rnd() < 0.3 ? '#ffffff' : c, 0.9, -0.1, 0.3); } break;       // motes of her light circling
-    case 'lyra': if (rnd() < dt * 6) glint3(x + Math.cos(a) * (0.5 + rnd()), 0.6 + rnd() * 2, z + Math.sin(a) * (0.5 + rnd()), 0.5 + rnd() * 0.6, 0.35, rnd() < 0.5 ? '#ffffff' : c); if (rnd() < dt * 14) E.emit(x + Math.cos(a) * 0.9, 0.2 + rnd() * 1.8, z + Math.sin(a) * 0.9, -Math.sin(a) * 0.7, 0.1, Math.cos(a) * 0.7, 1.1, 0.1, 0.01, c, 0.9, 0, 0); break;       // stars keeping her company
+    case 'lyra': if (rnd() < dt * 6) glint3(x + Math.cos(a) * (0.5 + rnd()), 0.6 + rnd() * 2, z + Math.sin(a) * (0.5 + rnd()), 0.5 + rnd() * 0.6, 0.35, rnd() < 0.5 ? '#ffffff' : c); if (rnd() < dt * 16) { const r = 0.4 + rnd() * 1.0; FX.alpha.emit(x + Math.cos(a) * r, 2.2 + rnd() * 1.2, z + Math.sin(a) * r, 0.2, -0.9, 0.05, 2.4, 0.08, 0.07, '#f4fbff', 0.9, 0, 0); } if (rnd() < dt * 10) E.emit(x + Math.cos(a) * 0.9, 0.2 + rnd() * 1.8, z + Math.sin(a) * 0.9, -Math.sin(a) * 0.7, 0.1, Math.cos(a) * 0.7, 1.1, 0.1, 0.01, c, 0.9, 0, 0); break;       // snow coming down about her, and ice glinting in it
     case 'zephyr': if (rnd() < dt * (24 + k * 50)) { const r = 0.9 - k * 0.4, w = 3 + k * 5; E.emit(x + Math.cos(a) * r, rnd() * (1 + k * 2), z + Math.sin(a) * r, -Math.sin(a) * w, 1.6 + k * 3, Math.cos(a) * w, 0.5, 0.12, 0.02, rnd() < 0.5 ? '#ffffff' : c, 0.8, 0, 0.3); } break;       // the whirlwind that lifts him
     case 'orin': if (rnd() < dt * 12) E.emit(x + Math.cos(a) * rnd() * 0.9, 0.05, z + Math.sin(a) * rnd() * 0.9, (rnd() - .5) * 0.5, 0.9 + rnd() * 1.1, (rnd() - .5) * 0.5, 1.3, 0.09, 0.01, rnd() < 0.4 ? '#ffe9a0' : c, 1, -0.2, 0.3); break;       // embers, as from a camp fire
     case 'mira': if (rnd() < dt * 12) { const r = rnd() * 1.2; E.emit(x + Math.cos(a) * r, 2.4 + rnd() * 0.8, z + Math.sin(a) * r, Math.cos(t * 2) * 0.6, -0.7, Math.sin(t * 2) * 0.6, 2.2, 0.15, 0.09, rnd() < 0.4 ? '#ffffff' : c, 0.95, 0.1, 1); } break;       // feathers coming down
@@ -351,6 +351,7 @@ function heroExtras(v, u, t, dt) {
   if (v.b.gpods) golgothExtras(v, u, t, dt, ux, uz);
   if (v.b.korb && v.root.visible) kiriExtras(v, u, t, dt, ux, uz);
   if (u.key === 'kaela' && v.root.visible && !u.dead && v.b.wpnR) kaelaExtras(v, u, t, dt);
+  if (u.key === 'lyra' && v.root.visible && !u.dead && v.b.flake) lyraExtras(v, u, t, dt);
   if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
   { const sw = hasBuff(u, 'skyway'); if (sw && u.moving && Math.random() < dt * 24) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, sw.c || '#9ff3e6', 0.8, 0, 0); }       // on the quick air of a Skyward Dash: the wind at his back
   if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
@@ -485,6 +486,12 @@ function tieSync(v, u, t) {
    ground under him that closes as his time there runs out (it has a body, to be seen on any ground), and a ring as far as his
    shells reach. */
 const VN_GLASS = 0.05;
+function lyraExtras(v, u, t, dt) {       // Lyra: flakes of snow shed from the snowflake in her staff, drifting down; more as she runs
+  if (!nearCam(u.x, u.y, 100) || Math.random() > dt * (3 + (u.moving ? 3 : 0))) return;
+  v.b.flake.localToWorld(_ov.set((Math.random() - .5) * 0.3, (Math.random() - .5) * 0.3, 0)); const c = skinColor(u.key, u.skin, 0);
+  if (Math.random() < 0.5) FX.alpha.emit(_ov.x, _ov.y, _ov.z, (Math.random() - .5) * 0.3, -0.35, (Math.random() - .5) * 0.3, 1.6, 0.06, 0.05, '#f4fbff', 0.9, 0, 0.5);
+  else FX.add.emit(_ov.x, _ov.y, _ov.z, (Math.random() - .5) * 0.3, -0.2, (Math.random() - .5) * 0.3, 1.0, 0.07, 0.01, c, 0.9, 0, 0.5);
+}
 function kaelaExtras(v, u, t, dt) {       // Kaela: embers drifting off her blade now and then; in Bloodrage the whole length of it burns
   const rg = hasBuff(u, 'rage'), c = skinColor(u.key, u.skin, rg ? 2 : 0), W = v.b.wpnR, n = rg ? 34 : 2.5 + (u.moving ? 2 : 0);
   if (!nearCam(u.x, u.y, 100)) return;

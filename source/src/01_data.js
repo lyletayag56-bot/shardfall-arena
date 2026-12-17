@@ -1346,10 +1346,10 @@ const HEROES = {
     ],
   },
   lyra: {
-    name: 'Lyra', title: 'Starbound Arcanist', cls: 'Mage', spell: 'flicker', melee: false, rate: [3, 9, 6, 4],
-    look: { body: '#3e5aa8', trim: '#ffd76a', skin: '#f0cdb0', hair: '#f3e9c9', hat: 'hat', weapon: 'staff', cape: '#263a73', glow: '#9fc3ff' },
+    name: 'Lyra', title: 'Frostborn Sovereign', cls: 'Mage', spell: 'flicker', melee: false, rate: [3, 9, 6, 4],
+    look: { body: '#3d6cc4', trim: '#b9c9df', skin: '#f3d8c8', hair: '#e4e9f2', hat: 'crown', weapon: 'icestaff', cape: '#1f2d63', glow: '#8fe0ff', fur: '#f4f6fa', pants: '#242c55', boot: '#cdeeff', eye: '#7fe8ff' },
     skills: [
-      { name: 'Arc Bolt', ic: 'orb', c: '#7aa8ff', max: 6, cd: [6, 4.5], cost: [65, 90], range: 820, cast: 'dir',
+      { name: 'Arc Bolt', ic: 'orb', c: '#6fc8ff', max: 6, cd: [6, 4.5], cost: [65, 90], range: 820, cast: 'dir',
         ind: { t: 'line', w: 80 }, ai: { t: 'line', speed: 1250, wave: true },
         desc: lv => `Launch a bolt that bursts on the first enemy hit, dealing ${L(lv, 300, 70)} (+100% Magic) damage in a small area.`,
         fn(h, lv, tx, ty, ang) {
@@ -1358,20 +1358,20 @@ const HEROES = {
             for (const e of enemiesIn(h.team, p.x, p.y, 190)) dmg(h, e, L(lv, 300, 70) + 1.0 * h.ap, 'magic', { skill: true });
           };
           skfx(h, 'lyra0c', h.x, h.y, { ang });
-          lineProj(h, ang, { speed: 1250, range: 820, w: 80, look: 'orb', c: '#7aa8ff', ci: 0, quiet: true, hit(e, p) { boom(p); }, end: boom });
+          lineProj(h, ang, { speed: 1250, range: 820, w: 80, look: 'frostbolt', c: '#6fc8ff', ci: 0, quiet: true, hit(e, p) { boom(p); }, end: boom });
         } },
-      { name: 'Frost Ring', ic: 'frost', c: '#8fe6ff', max: 6, cd: [11, 9], cost: [80, 105], range: 700, cast: 'point',
+      { name: 'Frost Ring', ic: 'frost', c: '#b0f2ff', max: 6, cd: [11, 9], cost: [80, 105], range: 700, cast: 'point',
         ind: { t: 'circle', r: 210 }, ai: { t: 'point', r: 210, delay: 0.7 },
         desc: lv => `After 0.7s a ring of frost erupts: ${L(lv, 220, 50)} (+70% Magic) damage and enemies are rooted for ${L(lv, 1.2, 0.1).toFixed(1)}s.`,
         fn(h, lv, tx, ty) {
-          delayAoE(h, tx, ty, { delay: 0.7, r: 210, c: '#8fe6ff', look: 'frost', ci: 1, n: 'lyra1', hit(e) { dmg(h, e, L(lv, 220, 50) + 0.7 * h.ap, 'magic', { skill: true }); root(e, L(lv, 1.2, 0.1)); } });
+          delayAoE(h, tx, ty, { delay: 0.7, r: 210, c: '#b0f2ff', look: 'frost', ci: 1, n: 'lyra1', hit(e) { dmg(h, e, L(lv, 220, 50) + 0.7 * h.ap, 'magic', { skill: true }); root(e, L(lv, 1.2, 0.1)); } });
         } },
-      { name: 'Starfall', ic: 'star', c: '#ffd76a', max: 3, cd: [45, 35], cost: [140, 180], range: 800, cast: 'point', ult: true,
+      { name: 'Starfall', ic: 'star', c: '#9ff5ec', max: 3, cd: [45, 35], cost: [140, 180], range: 800, cast: 'point', ult: true,
         ind: { t: 'circle', r: 330 }, ai: { t: 'point', r: 330, delay: 0.3, ult: true },
-        desc: lv => `Call down stars for ${STARFALL_T}s. Enemies inside take ${L(lv, 110, 50)} (+30% Magic) damage every 0.5s and are slowed 30%, and whoever stays under them for ${STARFALL_STAY}s is rooted for ${STARFALL_ROOT}s (once for each Starfall).`,
+        desc: lv => `Call down stars of ice for ${STARFALL_T}s. Enemies inside take ${L(lv, 110, 50)} (+30% Magic) damage every 0.5s and are slowed 30%, and whoever stays under them for ${STARFALL_STAY}s is rooted for ${STARFALL_ROOT}s (once for each Starfall).`,
         fn(h, lv, tx, ty) {
           skfx(h, 'lyra2c', h.x, h.y, { tx, ty }); const late = G.kit >= 21;       // (before KIT_V 21 the stars fell for three seconds and held nobody)
-          zone(h, tx, ty, { dur: late ? STARFALL_T : 3, r: 330, tick: 0.5, look: 'stars', c: '#ffd76a', ci: 2, hold: late ? { stay: STARFALL_STAY, root: STARFALL_ROOT, fx: 'lyra2r' } : null, hit(e) { dmg(h, e, L(lv, 110, 50) + 0.3 * h.ap, 'magic', { skill: true }); slow(e, 0.3, 0.7); } });
+          zone(h, tx, ty, { dur: late ? STARFALL_T : 3, r: 330, tick: 0.5, look: 'icefall', c: '#9ff5ec', ci: 2, hold: late ? { stay: STARFALL_STAY, root: STARFALL_ROOT, fx: 'lyra2r' } : null, hit(e) { dmg(h, e, L(lv, 110, 50) + 0.3 * h.ap, 'magic', { skill: true }); slow(e, 0.3, 0.7); } });
         } },
     ],
   },
@@ -2103,9 +2103,9 @@ const PASSIVES = {
     desc: 'Every skill he casts, second casts included, adds Tempo, up to 4. At 4 his next basic attack spends it: it deals bonus damage equal to 14% of the target\'s missing HP and heals him for 60% of that bonus.',
     cast(h) { h.pv.n = Math.min(4, (h.pv.n || 0) + 1); },
     basic(h, t, ctx) { if ((h.pv.n || 0) < 4) return; h.pv.n = 0; const b = Math.min(0.14 * (t.maxHp - t.hp), t.kind === 'hero' ? 1e9 : 450); ctx.amt += b; ctx.heal += b * 0.6; ctx.big = true; skfx(h, 'taviP', t.x, t.y, {}); } },
-  lyra: { name: 'Overcharge', ic: 'star', c: '#ffd76a',
+  lyra: { name: 'Overcharge', ic: 'star', c: '#9fe8ff',
     desc: 'Every third skill she casts is overcharged and deals 20% more damage.',
-    cast(h) { h.pv.n = (h.pv.n || 0) + 1; if (h.pv.n % 3 === 0) addBuff(h, { k: 'overcharge', t: 3.4, aura: '#ffd76a' }); },
+    cast(h) { h.pv.n = (h.pv.n || 0) + 1; if (h.pv.n % 3 === 0) addBuff(h, { k: 'overcharge', t: 3.4, aura: '#9fe8ff' }); },
     dmgMul(h, t, f) { return f.skill && hasBuff(h, 'overcharge') ? 1.2 : 1; } },
   zephyr: { name: 'Tailwind', ic: 'wind', c: '#8ff0e0',
     desc: 'Hitting an enemy hero with a skill grants him 25% Move Speed for 2s and restores 2% of his max mana.',
@@ -2284,11 +2284,11 @@ const SKINS = {
       sk: ['#6fe9ff', '#b9a8ff', '#ff9ae6'], parts: ['starhalo', 'cometcape', 'constellation'], aura: '#6fe9ff', fx: 'C', hover: 0.12, stride: 0.55, proj: { ring: 'comet' } },
   ],
   lyra: [
-    { name: 'Starbound' },
-    { name: 'Solstice Oracle', look: { body: '#f2ead8', trim: '#ffb347', hair: '#7a3f1e', cape: '#c9642a', glow: '#ffd76a', pants: '#c9b890', boot: '#8a5a2b' },
-      sk: ['#ffb347', '#ffe08a', '#ff8a3c'], parts: ['halo', 'gem'], aura: '#ffd76a' },
-    { name: 'Void Scholar', look: { body: '#2a1f45', trim: '#d07aff', hair: '#e8e0ff', cape: '#150f26', glow: '#ff6ad5', pants: '#1c1530', boot: '#150f26' },
-      sk: ['#d07aff', '#ff6ad5', '#9a5cff'], parts: ['shards', 'gem'], aura: '#d07aff' },
+    { name: 'Frostborn Sovereign' },
+    { name: 'Solstice Oracle', look: { body: '#f2ead8', trim: '#ffb347', hair: '#7a3f1e', cape: '#c9642a', glow: '#ffd76a', pants: '#c9b890', boot: '#ffe0a8', crys: '#ffe6b0', crys2: '#e0a050', fur: '#fff3e0', eye: '#ffcf6a', mantle: '#fff0c8', mantle2: '#ff9a5a', mantle3: '#ffd76a', pup: '#d08f55', shaft: '#5a3a22' },
+      sk: ['#ffb347', '#ffe08a', '#ff8a3c'], parts: ['halo'], aura: '#ffd76a' },
+    { name: 'Void Scholar', look: { body: '#2a1f45', trim: '#d07aff', hair: '#e8e0ff', cape: '#150f26', glow: '#ff6ad5', pants: '#1c1530', boot: '#e0c8ff', crys: '#e6d2ff', crys2: '#9a5cff', fur: '#3a2d5a', eye: '#ff8ae0', mantle: '#f0d8ff', mantle2: '#ff6ad5', mantle3: '#7a5cff', pup: '#4a3d6e', shaft: '#150f26' },
+      sk: ['#d07aff', '#ff6ad5', '#9a5cff'], parts: ['shards'], aura: '#d07aff' },
   ],
   zephyr: [
     { name: 'Stormcaller' },
