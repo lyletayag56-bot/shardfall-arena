@@ -1830,8 +1830,110 @@ function buildMinion(type, team) {
   return root;
 }
 
+/* ---------- Riverback's four kinds (TURTLES, KIT_V 48) ----------
+   One beast, four shells, and none of them tame: each stands more than twice the size of the Riverback of old (the Elder three times),
+   low on bent, clawed legs, with a saw-toothed rim to its shell, a wedge of a skull on a thick neck, a hooked beak over a jaw of
+   teeth that hangs open and snaps (B.jaw), and brows drawn down over eyes that are lit. The Wind Riverback is storm-blue, with
+   blades for sails down its spine (a bone of their own, B.sail: they flutter), swept blades at its sides and a bladed whip of a
+   tail; the Shield Riverback is a fortress in iron and bronze, plated and studded, a spiked wall on each shoulder, a ram on its
+   brow, tusks, and a morning star for a tail; the Chaos Riverback is black and violet under a thicket of spikes, its shell split
+   by a burning seam, with a ram's horns, a second pair of eyes, and a green crystal on one side and a blue one on the other (the
+   health and the mana it gives); the Elder Riverback is the largest and carries something of all three, tusked, bearded and
+   crowned with horn. What moves about each of them is the view's (turtleExtras). */
+const TURTLE_LOOK = [
+  { sh: '#0f2a40', sh2: '#2c6a8e', rim: '#1b4560', belly: '#7f989e', skin: '#1f4a5e', skin2: '#447f96', bone: '#dff3f8', eye: '#c9f7ff', high: 0.62, g: '#8fe9ff', sc: 2.25, scute: '#8fcfe6', scute2: '#f2fdff' },
+  { sh: '#29221b', sh2: '#5c4a2e', rim: '#a8762a', belly: '#6f6248', skin: '#3d382f', skin2: '#6a624f', bone: '#ecdcae', eye: '#ffb52e', high: 0.78, g: '#ffc04a', sc: 2.35, scute: '#8a6424', scute2: '#e0b050' },
+  { sh: '#120a1e', sh2: '#3d1c5c', rim: '#2a153f', belly: '#221a2c', skin: '#261c36', skin2: '#4d3a6c', bone: '#cfbfe2', eye: '#ff3fd0', high: 0.7, g: '#ff4fd6', sc: 2.35, scute: '#1c1029', scute2: '#ff3fd0' },
+  { sh: '#0f2a30', sh2: '#2f7068', rim: '#a8822a', belly: '#8f8866', skin: '#234438', skin2: '#55836a', bone: '#f3ead0', eye: '#ffd24a', high: 0.74, g: '#ffe28a', sc: 3.0, scute: '#1d4a4a', scute2: '#e6b840' },
+];
+function limbOn(P, rt, rb, c, a, t, o, n) { const dx = t[0] - a[0], dy = t[1] - a[1], dz = t[2] - a[2], ln = Math.hypot(dx, dy, dz) || 1e-6; return P.cyl(rt, rb, ln, c, Object.assign({ x: (a[0] + t[0]) / 2, y: (a[1] + t[1]) / 2, z: (a[2] + t[2]) / 2, rz: -Math.asin(clamp(dx / ln, -1, 1)), rx: Math.atan2(dz, dy) }, o), n || 6); }
+function turtleParts(tk, nb, pb, B, body, glows, root) {
+  const C = TURTLE_LOOK[tk], wind = tk === 0, shell = tk === 1, chaos = tk === 2, elder = tk === 3, H = () => pb('hips'), HD = () => pb('head'), J = () => pb('jaw'), SZ = 1.15,
+    top = (x, z) => -0.14 + 0.8 * C.high * Math.sqrt(Math.max(0.02, 1 - x * x / 0.64 - z * z / (0.64 * SZ * SZ)));       // the height of the shell over (x, z)
+  nb('hips', 0, 0.5, 0, body); nb('head', 0, 0.6, 1.0, B.hips); nb('jaw', 0, -0.07, 0.0, B.head);
+  root.scale.setScalar(C.sc);
+  // the shell: long and low, an edge of teeth all round it, and three rows of keeled plates down it
+  H().dome(0.8, C.sh, { y: -0.14, sy: C.high, sz: SZ, c2: C.sh2, sh: 0.5 }, HP2, 12, 5).tor(0.8, 0.075, C.rim, { y: -0.12, rx: HP2, sy: SZ }, 5, 18).cyl(0.76, 0.56, 0.2, C.belly, { y: -0.26, sz: SZ, c2: shade(C.belly, -0.3) }, 12);
+  for (let i = 0; i < 18; i++) { const a = (i + 0.5) / 18 * TAU, cx = Math.cos(a), sz = Math.sin(a); if (sz > 0.8) continue; const big = i % 2 === 0, l = (big ? 0.34 : 0.22) * (sz < -0.5 ? 1.25 : 1);
+    spikeOn(H(), big ? 0.15 : 0.11, C.rim, [cx * 0.78, -0.12, sz * 0.78 * SZ], [cx * (0.8 + l), -0.1, sz * (0.8 + l) * SZ - 0.1], { sz: 0.45, c2: wind ? C.scute : C.bone, sh: 0.7 }, 4); }
+  const mid = [[0.52, 0.2], [0.2, 0.32], [-0.14, 0.38], [-0.46, 0.3], [-0.74, 0.2]], side = [[0.38, 0.18], [0.04, 0.24], [-0.3, 0.24], [-0.6, 0.16]];
+  if (!chaos) {
+    const kr = wind ? 0.7 : shell ? 1.2 : 1, kh = wind ? 1.7 : shell ? 0.75 : 1.1, lean = wind ? 0.34 : 0.1;
+    if (wind || elder) nb('sail', 0, 0, 0, B.hips);
+    for (const [z, h] of mid) spikeOn(wind || elder ? pb('sail') : H(), 0.19 * kr, C.scute, [0, top(0, z) - 0.06, z], [0, top(0, z) + h * kh * (elder ? 1.3 : 1), z - lean * (1 + h)], { sx: wind ? 0.45 : 0.8, c2: C.scute2, sh: 0.6 }, 4);
+    for (const k of [-1, 1]) for (const [z, h] of side) spikeOn(H(), 0.17 * kr, C.scute, [k * 0.42, top(0.42, z) - 0.06, z], [k * (0.48 + (wind ? 0.12 : 0.04)), top(0.42, z) + h * kh, z - lean * (1 + h)], { sx: wind ? 0.5 : 1, c2: C.scute2, sh: 0.6 }, 4);
+  }
+  // legs: wide, bent at the elbow, each ending in three long claws; the fore pair heavier, and reaching forward
+  for (const [k, f] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const g = f > 0 ? 1.15 : 0.95, sh = [k * 0.58, -0.12, f * 0.56], el = [k * 1.02, 0.0, f * 0.74 + (f > 0 ? 0.08 : -0.06)], ft = [k * 1.2, -0.4, f * 0.86 + (f > 0 ? 0.2 : -0.1)];
+    limbOn(H(), 0.17 * g, 0.22 * g, C.skin, sh, el, { c2: C.skin2 }, 6); H().dod(0.2 * g, C.skin2, { x: el[0], y: el[1], z: el[2], c2: C.skin }); limbOn(H(), 0.19 * g, 0.16 * g, C.skin, el, ft, { c2: C.skin2 }, 6);
+    spikeOn(H(), 0.07 * g, C.bone, [el[0], el[1] + 0.08, el[2]], [el[0] + k * 0.16, el[1] + 0.34, el[2] - 0.12], null, 4);       // (a spur at the elbow)
+    H().dod(0.23 * g, C.skin, { x: ft[0], y: ft[1] - 0.02, z: ft[2], sy: 0.5, sz: 1.2, c2: C.skin2 });
+    for (let c = -1; c <= 1; c++) spikeOn(H(), 0.06 * g, C.bone, [ft[0] + k * 0.08 + c * 0.1, ft[1], ft[2] + 0.14], [ft[0] + k * (0.2 + (c === k ? 0.14 : 0)) + c * 0.2, ft[1] - 0.08, ft[2] + 0.5 * g], null, 4); }
+  // the neck, thick and maned with spines, and the head: a broad plated skull, a ridged wedge of a snout, the hook of a beak, teeth
+  limbOn(H(), 0.27, 0.38, C.skin, [0, -0.06, 0.56], [0, 0.6, 1.0], { c2: C.skin2 }, 7); H().dod(0.34, C.skin, { y: 0.02, z: 0.66, c2: C.skin2 });       // (reared: it holds its head over the heads of those it fights, and looks down at them)
+  for (let i = 0; i < 3; i++) { const u = 0.2 + i * 0.28, y = -0.06 + 0.66 * u, z = 0.56 + 0.44 * u; spikeOn(H(), 0.08, C.scute, [0, y + 0.2, z - 0.16], [0, y + 0.5, z - 0.42], { sx: 0.6, c2: C.scute2 }, 4); }
+  HD().dod(0.37, C.skin, { z: 0.02, sx: 1.2, sy: 0.74, sz: 1.1, c2: C.skin2 }).cyl(0.1, 0.33, 0.62, C.skin, { y: 0.02, z: 0.5, rx: HP2, sz: 0.55, c2: C.skin2 }, 4)
+    .box(0.56, 0.09, 0.4, C.sh, { y: 0.24, z: -0.06, rx: 0.1, c2: C.sh2 }).box(0.16, 0.07, 0.5, C.sh, { y: 0.2, z: 0.32, rx: 0.3, c2: C.sh2 });       // (a plate over the skull, a ridge down the snout)
+  spikeOn(HD(), 0.11, C.bone, [0, 0.06, 0.72], [0, -0.22, 0.86], { sx: 0.8 }, 4);
+  for (const k of [-1, 1]) {
+    HD().box(0.3, 0.09, 0.14, C.sh, { x: k * 0.25, y: 0.21, z: 0.16, ry: k * 0.5, rz: -k * 0.3, c2: C.sh2 });       // the brow, drawn down toward the snout
+    glows.push(['head', new THREE.BoxGeometry(0.17, 0.07, 0.06).rotateY(k * 0.5), C.eye, k * 0.27, 0.165, 0.27, 1, 0.75]);       // and the eye under it, a lit slit
+    spikeOn(HD(), 0.09, C.bone, [k * 0.38, 0.02, -0.06], [k * 0.72, 0.1, -0.34], null, 4); spikeOn(HD(), 0.07, C.bone, [k * 0.4, -0.04, 0.1], [k * 0.64, -0.02, -0.04], null, 4);       // cheek spikes
+    for (let i = 0; i < 4; i++) { const x = k * (0.27 - i * 0.05), z = 0.28 + i * 0.12; spikeOn(HD(), 0.035, C.bone, [x, -0.02, z], [x * 1.05, -0.17 - (i === 1 ? 0.05 : 0), z + 0.02], null, 4); spikeOn(J(), 0.035, C.bone, [x * 0.9, 0.0, z - 0.05], [x * 0.95, 0.14 + (i === 2 ? 0.05 : 0), z - 0.04], null, 4); }
+    spikeOn(J(), 0.06, C.bone, [k * 0.2, -0.06, 0.2], [k * 0.34, -0.2, 0.3], null, 4);       // (barbs under the chin)
+  }
+  J().cyl(0.09, 0.29, 0.64, C.skin, { y: -0.07, z: 0.4, rx: HP2, sz: 0.42, c2: C.belly }, 4).dod(0.22, C.skin, { y: -0.08, z: 0.06, sx: 1.3, sy: 0.6, c2: C.skin2 }); spikeOn(J(), 0.08, C.bone, [0, -0.04, 0.66], [0, 0.14, 0.76], { sx: 0.8 }, 4);
+  glows.push(['head', new THREE.BoxGeometry(0.3, 0.05, 0.44), C.g, 0, -0.075, 0.36, 1, 0.9]);       // the light in its throat
+  // the tail, ridged
+  limbOn(H(), 0.1, 0.22, C.skin, [0, -0.14, -0.84], [0, -0.2, -1.6], { c2: C.skin2 }, 6); for (let i = 0; i < 4; i++) spikeOn(H(), 0.07, C.scute, [0, -0.06 - i * 0.02, -0.96 - i * 0.17], [0, 0.16 - i * 0.03, -1.08 - i * 0.17], { sx: 0.6, c2: C.scute2 }, 4);
+  if (wind) {       // the storm's: blades swept back from its flanks and its skull, a fan of blades for a tail, rings of wind turning round its keel
+    for (const k of [-1, 1]) { spikeOn(H(), 0.26, '#3f8fb4', [k * 0.66, 0.02, 0.2], [k * 1.5, 0.3, -0.9], { sz: 0.14, c2: '#eaffff', sh: 0.55 }, 4); spikeOn(H(), 0.2, '#3f8fb4', [k * 0.62, 0.0, -0.3], [k * 1.2, 0.22, -1.2], { sz: 0.14, c2: '#eaffff', sh: 0.55 }, 4);
+      spikeOn(HD(), 0.085, C.bone, [k * 0.2, 0.24, -0.1], [k * 0.44, 0.52, -0.86], null, 5); spikeOn(HD(), 0.06, C.bone, [k * 0.34, 0.2, -0.06], [k * 0.66, 0.32, -0.56], null, 4);
+      spikeOn(H(), 0.16, '#3f8fb4', [k * 0.04, -0.2, -1.55], [k * 0.5, -0.1, -2.2], { sz: 0.16, c2: '#eaffff', sh: 0.55 }, 4); }
+    spikeOn(HD(), 0.07, C.bone, [0, 0.26, -0.12], [0, 0.62, -0.7], { sx: 0.5 }, 4); spikeOn(H(), 0.18, '#3f8fb4', [0, -0.2, -1.55], [0, -0.06, -2.4], { sz: 0.16, c2: '#eaffff', sh: 0.55 }, 4);
+    glows.push(['hips', new THREE.OctahedronGeometry(0.09, 0), C.g, 0.42, top(0.42, 0.2) + 0.08, 0.2, 2.0, 0.7], ['hips', new THREE.OctahedronGeometry(0.09, 0), C.g, -0.42, top(0.42, 0.2) + 0.08, 0.2, 2.0, 0.7]);
+  }
+  if (shell || elder) H().tor(0.66, 0.05, C.scute2, { y: top(0.66, 0) + 0.02, rx: HP2, sy: SZ * 0.98 }, 4, 18);       // a band of bronze round the shell
+  if (shell) {       // the fortress: a spiked wall on each shoulder, studs between the plates, a ram's plate and a horn on its brow, tusks, a morning star for a tail
+    for (const k of [-1, 1]) {
+      H().box(0.74, 0.7, 0.1, '#33291c', { x: k * 0.84, y: 0.1, z: 0.62, ry: k * 0.95, rx: -0.12, c2: '#6b5530', sh: 0.6 }).box(0.8, 0.09, 0.13, C.scute2, { x: k * 0.84, y: 0.44, z: 0.62, ry: k * 0.95, rx: -0.12 }).box(0.8, 0.09, 0.13, C.scute, { x: k * 0.84, y: -0.24, z: 0.62, ry: k * 0.95 });
+      const nx = k * Math.sin(0.95), nz = Math.cos(0.95); for (const [u, v] of [[0, 0.1], [-0.22, 0.28], [0.22, 0.28], [-0.22, -0.08], [0.22, -0.08]]) { const bx = k * 0.84 + u * nz, bz = 0.62 - u * nx; spikeOn(H(), 0.07, C.bone, [bx + nx * 0.04, v, bz + nz * 0.04], [bx + nx * 0.34, v, bz + nz * 0.34], null, 4); }
+      spikeOn(J(), 0.07, C.bone, [k * 0.24, 0.0, 0.34], [k * 0.36, 0.5, 0.48], null, 5);       // tusks
+      spikeOn(HD(), 0.1, '#33291c', [k * 0.3, 0.2, -0.14], [k * 0.78, 0.36, 0.14], { c2: C.bone }, 5); spikeOn(HD(), 0.07, C.bone, [k * 0.74, 0.34, 0.1], [k * 0.7, 0.3, 0.46], null, 5);       // a bull's horns, turned forward
+      for (const z of [0.2, -0.14, -0.46]) H().dod(0.075, C.scute2, { x: k * 0.2, y: top(0.2, z) + 0.02, z }); }
+    HD().box(0.5, 0.12, 0.46, '#33291c', { y: 0.3, z: -0.06, rx: 0.1, c2: '#6b5530' }).box(0.54, 0.05, 0.08, C.scute2, { y: 0.34, z: 0.16, rx: 0.1 }); spikeOn(HD(), 0.1, C.bone, [0, 0.22, 0.44], [0, 0.56, 0.7], null, 5);
+    limbOn(H(), 0.07, 0.07, '#33291c', [0, -0.2, -1.55], [0, -0.14, -1.86], null, 5); H().dod(0.3, '#33291c', { y: -0.12, z: -2.06, c2: '#6b5530' });
+    for (const [x, y, z] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, -1], [0.7, 0.7, 0], [-0.7, 0.7, 0], [0.7, 0, -0.7], [-0.7, 0, -0.7], [0, 0.7, -0.7], [0, 0.7, 0.7]]) spikeOn(H(), 0.08, C.bone, [x * 0.22, -0.12 + y * 0.22, -2.06 + z * 0.22], [x * 0.56, -0.12 + y * 0.56, -2.06 + z * 0.56], null, 4);
+    glows.push(['hips', new THREE.OctahedronGeometry(0.1, 0), C.g, 0.2, top(0.2, 0.46) + 0.06, 0.46, 1.2, 0.8], ['hips', new THREE.OctahedronGeometry(0.1, 0), C.g, -0.2, top(0.2, 0.46) + 0.06, 0.46, 1.2, 0.8]);
+  }
+  if (chaos || elder) {       // spikes of dark crystal, none like the next (the Elder carries a stand of them at its back)
+    const sp = chaos ? [[0, 0.3, 0.1, -0.1, 0.8], [0.3, 0.34, 0.5, 0.2, 0.5], [-0.34, 0.2, -0.56, 0.1, 0.66], [0.2, -0.3, 0.3, -0.5, 0.74], [-0.2, -0.5, -0.36, -0.4, 0.5], [0.5, -0.1, 0.6, -0.34, 0.56], [-0.52, -0.14, -0.74, -0.1, 0.5], [0.46, 0.5, 0.44, 0.3, 0.4], [-0.1, 0.56, -0.2, 0.3, 0.42], [-0.5, 0.44, -0.7, 0.4, 0.44], [0.06, -0.66, 0.1, -0.7, 0.62], [0.36, 0.1, 0.3, 0.0, 0.34], [-0.26, 0.1, -0.3, 0.2, 0.36], [0.4, -0.6, 0.6, -0.6, 0.5], [-0.44, -0.62, -0.6, -0.5, 0.56], [0, 0.0, 0.14, -0.3, 1.05], [-0.14, -0.26, -0.3, -0.56, 0.9]]
+      : [[0.3, -0.62, 0.44, -0.6, 0.6], [-0.3, -0.62, -0.44, -0.56, 0.52], [0.56, -0.3, 0.7, -0.34, 0.44], [-0.56, -0.3, -0.7, -0.3, 0.44]];
+    for (const [x, z, lx, lz, h] of sp) spikeOn(H(), 0.08 + h * 0.09, chaos ? '#1c1029' : '#1a2a32', [x, top(x, z) - 0.08, z], [x + lx * h * 0.6, top(x, z) + h, z + lz * h * 0.6], { c2: chaos ? '#ff3fd0' : '#b46be0', sh: 0.8 }, 4);
+  }
+  if (chaos) {       // the seam burning across its shell, a ram's horns and a second pair of eyes, a forked tail; the green crystal and the blue
+    for (const [x, z, ry, w] of [[-0.1, 0.3, 0.5, 0.56], [0.2, -0.04, -0.7, 0.52], [-0.22, -0.34, 0.3, 0.46], [0.36, 0.36, 1.1, 0.34], [0.1, -0.6, 0.9, 0.36]]) glows.push(['hips', new THREE.BoxGeometry(w, 0.04, 0.07).rotateY(ry), '#ff3fd0', x, top(x, z) + 0.005, z, 1, 0]);
+    for (const k of [-1, 1]) { spikeOn(HD(), 0.13, '#120a1c', [k * 0.26, 0.2, -0.12], [k * 0.74, 0.56, -0.4], { c2: '#3d1c5c' }, 5); spikeOn(HD(), 0.1, '#1c1029', [k * 0.72, 0.54, -0.38], [k * 0.98, 0.5, 0.06], { c2: '#3d1c5c' }, 5); spikeOn(HD(), 0.07, '#3d1c5c', [k * 0.97, 0.5, 0.02], [k * 0.82, 0.62, 0.44], { c2: '#ff3fd0' }, 4);       // horns: out, round, and forward
+      spikeOn(HD(), 0.06, '#120a1c', [k * 0.12, 0.26, -0.2], [k * 0.2, 0.56, -0.5], { c2: '#3d1c5c' }, 4);
+      glows.push(['head', new THREE.BoxGeometry(0.1, 0.05, 0.05).rotateY(k * 0.5), C.eye, k * 0.36, 0.13, 0.12, 1, 0.4]);
+      limbOn(H(), 0.05, 0.1, C.skin, [k * 0.04, -0.2, -1.55], [k * 0.4, -0.1, -2.1], { c2: C.skin2 }, 5); spikeOn(H(), 0.1, '#1c1029', [k * 0.38, -0.1, -2.05], [k * 0.6, 0.0, -2.5], { c2: '#ff3fd0', sh: 0.8 }, 4); spikeOn(H(), 0.06, '#1c1029', [k * 0.34, -0.1, -1.96], [k * 0.7, 0.04, -2.06], { c2: '#ff3fd0' }, 4); }
+    glows.push(['hips', new THREE.OctahedronGeometry(0.17, 0), '#7dff9a', -0.5, top(0.5, 0.3) + 0.16, 0.3, 2.3, 1.4], ['hips', new THREE.OctahedronGeometry(0.1, 0), '#7dff9a', -0.64, top(0.64, 0.06) + 0.08, 0.06, 1.9, 0], ['hips', new THREE.OctahedronGeometry(0.17, 0), '#6fb7ff', 0.56, top(0.56, 0.02) + 0.16, 0.02, 2.3, 1.4], ['hips', new THREE.OctahedronGeometry(0.1, 0), '#6fb7ff', 0.44, top(0.44, 0.44) + 0.08, 0.44, 1.9, 0]);
+  }
+  if (elder) {       // the oldest: a crown of horn, tusks, a beard of weed, moss on its shell, the mace of the one and the blades of the other; and the three lights
+    for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.6, top2 = i === 2; spikeOn(HD(), 0.08, C.rim, [Math.sin(a) * 0.3, 0.24, -0.12 - Math.abs(a) * 0.06], [Math.sin(a) * (top2 ? 0 : 0.62), (top2 ? 0.84 : 0.7 - Math.abs(a) * 0.1), -0.34 - Math.abs(a) * 0.12], { c2: C.bone }, 5); }
+    HD().tor(0.3, 0.04, C.scute2, { y: 0.27, z: -0.1, rx: HP2 + 0.1 }, 4, 12);
+    for (const k of [-1, 1]) { spikeOn(J(), 0.08, C.bone, [k * 0.25, 0.0, 0.32], [k * 0.4, 0.6, 0.5], null, 5); spikeOn(HD(), 0.12, '#1a2a32', [k * 0.36, 0.14, -0.1], [k * 0.9, 0.3, -0.3], { c2: C.skin2 }, 5); spikeOn(HD(), 0.09, C.bone, [k * 0.88, 0.3, -0.3], [k * 0.96, 0.4, 0.24], { c2: C.bone }, 5);
+      spikeOn(H(), 0.24, '#3f8f84', [k * 0.66, 0.02, 0.0], [k * 1.4, 0.28, -1.0], { sz: 0.14, c2: '#e9fff4', sh: 0.55 }, 4); }
+    for (const [x, l] of [[0, 0.6], [0.13, 0.44], [-0.13, 0.44], [0.24, 0.3], [-0.24, 0.3]]) spikeOn(J(), 0.07, '#dfe8d4', [x, -0.1, 0.24], [x * 1.2, -0.1 - l, 0.16], { sz: 0.5, c2: '#9fb89a' }, 4);
+    H().sph(0.26, '#2f6238', { x: 0.36, y: top(0.36, 0.4) - 0.02, z: 0.4, sy: 0.36, c2: '#6aa850', sh: 0.5 }, 8, 6).sph(0.22, '#2f6238', { x: -0.48, y: top(0.48, -0.1) - 0.02, z: -0.1, sy: 0.36, c2: '#6aa850', sh: 0.5 }, 8, 6);
+    limbOn(H(), 0.07, 0.07, '#1a2a32', [0, -0.2, -1.55], [0, -0.14, -1.84], null, 5); H().dod(0.27, '#1a2a32', { y: -0.12, z: -2.02, c2: C.rim });
+    for (const [x, y, z] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, 0, -1], [0.7, 0.7, 0], [-0.7, 0.7, 0], [0.7, 0, -0.7], [-0.7, 0, -0.7]]) spikeOn(H(), 0.07, C.bone, [x * 0.2, -0.12 + y * 0.2, -2.02 + z * 0.2], [x * 0.5, -0.12 + y * 0.5, -2.02 + z * 0.5], null, 4);
+    glows.push(['hips', new THREE.OctahedronGeometry(0.13, 0), '#ffd36a', 0.24, top(0.24, 0.3) + 0.1, 0.3, 1.8, 1.2], ['hips', new THREE.OctahedronGeometry(0.13, 0), '#9fe8ff', -0.24, top(0.24, 0.3) + 0.1, 0.3, 1.8, 1.2], ['hips', new THREE.OctahedronGeometry(0.13, 0), '#d77bff', 0.24, top(0.24, -0.3) + 0.1, -0.3, 1.8, 1.2], ['hips', new THREE.OctahedronGeometry(0.09, 0), '#7dff9a', -0.24, top(0.24, -0.3) + 0.08, -0.3, 1.8, 0]);
+  }
+}
+
 /* ---------- jungle monsters ---------- */
-function buildMonster(type, hexOverride) {
+function buildMonster(type, hexOverride, tk) {
   const root = new THREE.Group(), body = bone('body', 0, 0, 0, root), B = { body }, P = {};
   const nb = (n, x, y, z, p) => (B[n] = bone(n, x, y, z, p)), pb = n => P[n] || (P[n] = new PB());
   const glows = [];
@@ -1867,6 +1969,7 @@ function buildMonster(type, hexOverride) {
     }
     glows.push(['hips', new THREE.OctahedronGeometry(0.17, 0), c, -0.2, 0.74, -0.2, 1.7, 0.9], ['hips', new THREE.OctahedronGeometry(0.22, 0), c, 0.02, 0.86, -0.26, 2.0, 1.2], ['hips', new THREE.OctahedronGeometry(0.15, 0), c, 0.24, 0.74, -0.18, 1.6, 0],
       ['hips', new THREE.BoxGeometry(0.08, 0.035, 0.02), c, 0.07, 0.8, 0.27, 1, 0], ['hips', new THREE.BoxGeometry(0.08, 0.035, 0.02), c, -0.07, 0.8, 0.27, 1, 0], ['hips', new THREE.OctahedronGeometry(0.09, 0), c, 0, 0.3, 0.41, 1.3, 0.7]);
+  } else if (type === 'turtle' && tk != null) { turtleParts(tk, nb, pb, B, body, glows, root);
   } else if (type === 'turtle') {
     nb('hips', 0, 0.42, 0, body); nb('head', 0, 0.02, 0.72, B.hips);
     pb('hips').dome(0.78, '#2f6e73', { y: -0.12, sy: 0.78, c2: '#4f9a96', sh: 0.6 }, HP2, 14, 6).tor(0.76, 0.07, '#7fd0c4', { y: -0.1, rx: HP2 }, 5, 16).cyl(0.74, 0.6, 0.12, '#e3d9b6', { y: -0.2 }, 14)
@@ -1947,7 +2050,7 @@ function unitInstance(u) {
   if (u.kind === 'minion') {
     if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw, () => buildMonster('lord', teamHex(u.team))); v.sub = 'lord'; v.top = 3.5; }
     else { tpl = unitTemplate(u.mtype + u.team + sw, () => buildMinion(u.mtype, u.team)); v.sub = u.mtype; v.top = u.mtype === 'siege' ? 1.15 : 1.3; }
-  } else if (u.kind === 'monster') { tpl = unitTemplate('m' + u.mtype, () => buildMonster(u.mtype)); v.sub = u.mtype; v.top = { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95, turtle: 1.6, lord: 3.5 }[u.mtype]; }
+  } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk), () => buildMonster(u.mtype, null, tk)); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95, turtle: 1.6, lord: 3.5 }[u.mtype]; }
   else if (u.kind === 'turret') { tpl = unitTemplate('t' + u.team + sw, () => buildTurret(u.team)); v.top = 4.75; }
   else { tpl = unitTemplate('c' + u.team + sw, () => buildCrystal(u.team)); v.top = 5.3; }
   v.o = tpl.clone(true); v.b = bonesOf(v.o);
@@ -2897,6 +3000,14 @@ function animUnit(v, u, s, t, dt) {
     const hop = s.moving ? Math.abs(Math.sin(v.walk)) * 0.16 : 0, lunge = A >= 0 ? tri(A, 0, -0.12, 0.3) : 0;
     B.hips.position.y = 0.26 + hop; B.hips.position.z = lunge; B.hips.scale.y = 1 + br * 0.04 - (A >= 0 ? tri(A, 0, 0.12, -0.08) : 0);
   } else if (sub === 'turtle') {
+    if (B.jaw) {       // one of Riverback's kinds (turtleParts): it breathes heavily, sways its head, and lunges with its jaws wide to bite
+      const slow = Math.sin(t * 1.3 + v.seed);
+      B.hips.position.y = 0.5 + br * 0.025 + Math.abs(sw) * 0.03 * v.runK; B.hips.rotation.z = sw * 0.05 * v.runK; B.hips.rotation.x = A >= 0 ? tri(A, 0, 0.08, -0.12) : 0;
+      B.head.position.z = 1.0 + (A >= 0 ? tri(A, 0, -0.22, 0.6) : br * 0.04); B.head.position.y = 0.6 + (A >= 0 ? tri(A, 0, 0.16, -0.5) : br * 0.03); B.head.rotation.x = A >= 0 ? tri(A, 0.4, 0.0, 0.8) : 0.4 + br * 0.04;       // (it strikes down, at what stands under it) B.head.rotation.y = A >= 0 ? 0 : slow * 0.22;
+      B.jaw.rotation.x = A >= 0 ? tri(A, 0.3, 0.95, 0) : 0.3 + (br + 1) * 0.07;
+      if (B.sail) { B.sail.rotation.z = Math.sin(t * 3.2 + v.seed) * 0.1; B.sail.rotation.x = Math.sin(t * 2.1 + v.seed) * 0.05; }       // (the wind in its sails)
+      return;
+    }
     B.hips.position.y = 0.42 + br * 0.015; B.hips.rotation.z = sw * 0.03 * v.runK;
     B.head.position.z = 0.72 + (A >= 0 ? tri(A, 0, -0.2, 0.4) : br * 0.03); B.head.rotation.x = A >= 0 ? tri(A, 0, -0.3, 0.2) : 0;
   } else {   // golems and the lord

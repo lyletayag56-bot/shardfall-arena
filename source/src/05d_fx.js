@@ -1769,6 +1769,21 @@ function glassDoor(id, x, z, c) {
   fxAdd(p, 1.4, (k, e) => { const back = !!(h && h.gw && h.gw.back); e.a = (e.a || 0) + ((back ? 1 : 0) - (e.a || 0)) * Math.min(1, (FX.dt || 0.016) * 22); p.visible = e.a > 0.02; p.scale.set(0.46, 2.7, 0.46); p.material.opacity = 0.6 * e.a; });
 }
 
+/* Riverback is slain (TURTLES): its light breaks out of the pit, and every hero of the side that slew it takes the blessing: a
+   column of each of its colours comes down on him, wherever he is. */
+function boonFx(e, x, z) {
+  const d = TURTLES[e.kind], cs = [1, 2, 4].filter(b => d.bits & b).map(b => BOON_C[b]), me = V.me;
+  if (nearCam(e.x, e.y, 600)) {
+    cs.forEach((c, i) => later(i * 0.12, () => { ring3(x, z, 0.6, 5.5 + i * 0.9, 0.9, c, 0.9); pillar3(x, z, 1.6 - i * 0.3, 7, 1.1, c, 0.55); sparks(x, 0.8, z, 18, c, 5, 0.18, 0.9, 2.2, 1.5); }));
+    flash3(x, 1.4, z, 7, 0.5, d.c); decal3(GX.tex.rune, x, z, 3.2, 1.6, d.c, 0.8, { spin: 2, r0: 1 }); FX.shake = Math.max(FX.shake, 0.16);
+  }
+  for (const h of G.heroes) {
+    if (h.team !== e.team || h.dead || !seen(h) || !nearCam(h.x, h.y, 200)) continue; const hx = h.x * S3, hz = h.y * S3;
+    cs.forEach((c, i) => later(0.25 + i * 0.14, () => { pillar3(hx, hz, 0.75, 4.2, 0.8, c, 0.6); ring3(hx, hz, 2.0, 0.5, 0.45, c, 0.85, true); rise3(hx, hz, 0.6, 7, c, 2.4, 0.7, 0.13); }));
+    later(0.3, () => glint3(hx, 2.9, hz, 1.6, 0.6, '#ffffff'));
+    if (h === me) text3(hx, 3.4, hz, d.boon.toUpperCase(), d.c, true, 1.8);
+  }
+}
 /* sim effect events -> visuals */
 function ingestFx() {
   const me = V.me, mid = me ? me.id : -1; sayFx(); sfxFx();       // (first, what a hero has to say about it: 06v_voice)
@@ -1781,6 +1796,7 @@ function ingestFx() {
     if (e.k === 'heal') { if (nearCam(e.x, e.y, 0)) for (let i = 0; i < 5; i++) FX.add.emit(x + (Math.random() - .5) * 0.7, 0.3 + Math.random() * 0.8, z + (Math.random() - .5) * 0.7, 0, 1.3, 0, 0.7, 0.16, 0.04, '#7dff9a', 0.9, -0.5, 0); if (e.tgt === mid && e.v > 15) text3(x, 2.1, z, '+' + Math.round(e.v), e.w ? WITHER_C : '#7dff9a', false, 0.9); continue; }       // (w: a heal that was cut, on a withered hero)
     if (e.k === 'mana') { if (nearCam(e.x, e.y, 0)) for (let i = 0; i < 4; i++) FX.add.emit(x + (Math.random() - .5) * 0.7, 0.3 + Math.random() * 0.8, z + (Math.random() - .5) * 0.7, 0, 1.3, 0, 0.7, 0.15, 0.04, '#6fb7ff', 0.9, -0.5, 0); if (e.tgt === mid && e.v > 8) text3(x + 0.55, 1.75, z, '+' + Math.round(e.v), '#6fb7ff', false, 0.85); continue; }
     if (e.k === 'gold') { if (e.id === mid) { text3(x, e.plate ? 3.5 : 1.3, z, '+' + e.v + 'g', '#f2c14e', false, 1.0); sparks(x, e.plate ? 2.0 : 0.6, z + (e.plate ? 0.55 : 0), 6, '#ffd76a', 1.6, 0.14, 0.6, 1.6, 7); } continue; }
+    if (e.k === 'boon') { boonFx(e, x, z); continue; }
     if (e.k === 'lordQuake') { if (nearCam(e.x, e.y, 900)) { ring3(x, z, 7.2, 1.2, e.t || 1.4, '#ffb040', 0.85, true); text3(x, 5.2, z, 'SHATTER', '#ffb040', true, 1.2); } continue; }       // the Shardlord's Shatter: the ring closing on it as the ground is about to break
     if (e.k === 'glass') { if (nearCam(e.x, e.y, 300)) { ring3(x, z, 0.3, 1.7, 0.45, '#ffd76a', 0.9, true); sparks(x, 1.5, z, 9, '#ffe9a8', 1.8, 0.12, 0.6, 1.3, 5); } if (e.id === mid) text3(x, 3.2, z, 'ULTIMATE −' + (e.v >= 9.5 ? Math.round(e.v) : +e.v.toFixed(1)) + 's', '#ffd76a', false, 1.3); continue; }       // Victor's Hourglass turns: for its bearer, how many seconds it took off
     if (e.k === 'tp' || e.k === 'tpAt') { tpFx(e, e.k === 'tpAt'); continue; }       // (wherever the camera is now: it lasts, and the camera may come)
@@ -1850,6 +1866,8 @@ function ingestFx() {
       case 'wither': { const wh = heroById(e.id); if (!wh || !seen(wh) || !nearCam(e.x, e.y, 0)) break; ring3(x, z, 0.95, 0.35, 0.32, WITHER_C, 0.6, true, 0.08);       // a hero is withered (the items of KIT_V 27): its life drawn down out of it
         for (let i = 0; i < 7; i++) FX.add.emit(x + (Math.random() - .5) * 0.8, 1.4 + Math.random() * 0.7, z + (Math.random() - .5) * 0.8, 0, -1.2, 0, 0.6, 0.16, 0.03, WITHER_C, 0.85, 0, 0);
         if (e.id === mid) text3(x, 2.9, z, 'WITHERED', WITHER_C, false, 1.0); break; }
+      case 'shell': { const h = heroById(e.id); if (!h || !seen(h)) break; const sc = BOON_C[2]; ring3(x, z, 1.5, 0.75, 0.3, sc, 0.8, true); flash3(x, 1.1, z, 1.8, 0.2, sc); sparks(x, 0.3, z, 6, '#fff1c2', 1.6, 0.12, 0.45, 2.2, -1); break; }       // the shell of the Shield Riverback's blessing is whole again
+      case 'boonLost': { const h = heroById(e.id); if (!h) break; ring3(x, z, 0.5, 1.8, 0.5, '#cfd6e0', 0.5, true); smoke(x, 0.8, z, 6, '#cfd6e0', 0.7, 0.6, 0.6); break; }       // slain, a hero's blessing leaves him
       case 'leaden': { const lc = ITEMS.hauberk.c; ring3(x, z, 0.3, 1.0, 0.28, lc, 0.7, true); for (let i = 0; i < 5; i++) FX.add.emit(x + (Math.random() - .5) * 0.6, 1.2 + Math.random() * 0.3, z + (Math.random() - .5) * 0.6, 0, -2.4, 0, 0.45, 0.12, 0.07, lc, 0.9, 0, 0); if (e.id === mid) text3(x, 2.9, z, 'LEADEN HANDS', '#d5deea', false, 1.0); break; }       // the Leaden Hauberk has made somebody's hands heavy
       case 'rally': { const rc = '#8dffb0', h = heroById(e.id); if (!h || !seen(h)) break; ring3(x, z, 0.3, 1.6, 0.45, rc, 0.8); pillar3(x, z, 0.8, 2.4, 0.6, rc, 0.4); sparks(x, 0.4, z, 8, '#eafff0', 2.2, 0.12, 0.5, 1.8); if (h && h === V.me) text3(x, 3.0, z, 'RALLY', rc, false, 1.1); break; }       // its bearer rallies
       case 'tpin': { const tc = SPELLS.teleport.c; pillar3(x, z, 1.1, 6, 0.5, tc, 0.8); ring3(x, z, 0.3, 2.2, 0.4, tc, 0.9); flash3(x, 1.2, z, 3.5, 0.26, '#ffffff'); sparks(x, 1.0, z, 14, tc, 4, 0.15, 0.5, 1.6, 2); if (nearCam(e.x0, e.y0, 300)) { ring3(e.x0 * S3, e.y0 * S3, 1.4, 0.2, 0.35, tc, 0.6, true); smoke(e.x0 * S3, 0.4, e.y0 * S3, 6, '#d8d0f0', 0.8, 0.5, 0.6); } break; }
