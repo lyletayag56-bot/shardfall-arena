@@ -469,8 +469,8 @@ function netPauseNote() {
 /* A press in a networked match is done a moment later. Until it is, the pressed skill's button is ringed, so that the press is seen
    to have been taken, and is not made a second time for want of an answer; and it is heard at once. NP[i]: skill i has been
    pressed and not done yet (w: the turn of the frame it went into, once it has). */
-const NP = [null, null, null, null];
-function netPressed(i) { if (!NET.M || !G.net || !(i >= 0 && i < 4)) return; NP[i] = { w: -1, t: performance.now() }; snd('tick', 0.9); }
+const NP = [null, null, null, null, null];
+function netPressed(i) { if (!NET.M || !G.net || !(i >= 0 && i < 5)) return; NP[i] = { w: -1, t: performance.now() }; snd('tick', 0.9); }
 function netPending(i) {
   const q = NP[i], M = NET.M; if (!q) return false;
   if (!M || M.out || !G.net || G.over || performance.now() - q.t > 2500) { NP[i] = null; return false; }

@@ -1040,6 +1040,81 @@ function rotTick(u) {
   }
   if (u.rot === s && (u.dead || s.left <= 0)) u.rot = null;
 }
+/* Zarek (KIT_V 48), the Fulgurite Conduit: a young storm-mage in a navy greatcoat and brass, with a spear of lightning-glass. The
+   first hero with four skills (Q W E R: see SK_W). Ionic Circuit: what his skills hit is charged (u.ion = { by, until, live }) for
+   IC_T, and every IC_GAP each charged enemy within IC_R of him or of another charged enemy is in his circuit: current runs to it and
+   burns it (circuitTick; live: it was in the circuit at the last tick). A link that closes gives him back a share of his missing mana,
+   once a second at most. His spires and rods are the circuit's nodes (h.pv.zn: { x, y, a, k }, k 'spire' or 'rod'): Arcing Discharge
+   ricochets off one at the nearest enemy hero, and the circuit burns harder near a spire. Grounding Spire: a blast where it lands, and
+   the spire stays (ZW_MAX at most). Voltage Tether: two rods ZE_W apart across where he points, three beams between them; whoever
+   crosses the beams (or stands on them as they go up) is struck, held and charged, once a tether. Fulgurite Cataclysm: four spires in a
+   diamond round where he points, then a thunderbolt in the middle; whoever is in his circuit there is stunned and struck harder. */
+const IC_T = 5, IC_GAP = 0.5, IC_R = 560, IC_MP = 0.03, IC_MP_GAP = 1,
+  ZQ_RANGE = 850, ZQ_SPEED = 1900, ZQ_W = 70, ZQ_NODE = 60, ZQ_RIC_R = 620, ZQ_RIC_K = 1.25,
+  ZW_RANGE = 750, ZW_R = 220, ZW_DELAY = 0.3, ZW_SLOW = 0.3, ZW_SLOW_T = 1.5, ZW_T = 8, ZW_MAX = 2, ZW_AMP_R = 380, ZW_AMP = 0.4,
+  ZE_RANGE = 700, ZE_W = 440, ZE_T = 4.5, ZE_BAND = 34, ZE_ROOT = 1.25,
+  ZR_RANGE = 750, ZR_R = 320, ZR_DELAY = 0.9, ZR_STUN = 1.5, ZR_K = 1.2;
+const icDmg = h => 30 + 8 * (h.level - 1) + 0.2 * h.ap,
+  zqDmg = (h, lv) => L(lv, 230, 90) + 0.65 * h.ap, zwDmg = (h, lv) => L(lv, 200, 85) + 0.55 * h.ap,
+  zeDmg = (h, lv) => L(lv, 210, 80) + 0.6 * h.ap, zrDmg = (h, lv) => L(lv, 480, 240) + 0.85 * h.ap;
+function ionOn(h, e) {
+  if (e.dead || e.kind === 'turret' || e.kind === 'crystal' || e.away === true || e.team === h.team) return;
+  const was = e.ion && e.ion.by === h.id && e.ion.until > G.t; e.ion = { by: h.id, until: G.t + IC_T, live: was ? e.ion.live : 0 };
+  if (!was) skfx(h, 'zarekI', e.x, e.y, { tid: e.id, dur: IC_T });
+}
+const ionOf = (h, e) => !!(e.ion && e.ion.by === h.id && e.ion.until > G.t && !e.dead);
+const zLinked = (h, e) => ionOf(h, e) && e.ion.live > G.t;
+function zNodes(h) { const n = h.pv.zn || (h.pv.zn = []); for (let i = n.length - 1; i >= 0; i--) if (!(n[i].a.t > 0)) n.splice(i, 1); return n; }
+function zNode(h, x, y, a, k) { zNodes(h).push({ x, y, a, k, id: h.pv.zk = (h.pv.zk | 0) + 1 }); }
+function zAmp(h, e) { for (const q of zNodes(h)) if (q.k === 'spire' && hyp(e.x - q.x, e.y - q.y) <= ZW_AMP_R) return 1 + ZW_AMP; return 1; }
+function circuitTick(h) {
+  if (G.t < (h.pv.icAt || 0)) return; h.pv.icAt = G.t + IC_GAP;
+  const C = []; for (const u of G.units) if (ionOf(h, u) && !(u.kind === 'hero' && !u.vis[h.team])) C.push(u);
+  if (!C.length) return;
+  const links = [], d0 = IC_R * IC_R; let fresh = false;
+  for (const e of C) {
+    let best = null, bd = d0; const dh = (e.x - h.x) ** 2 + (e.y - h.y) ** 2; if (dh <= bd) { bd = dh; best = h; }
+    for (const q of C) if (q !== e) { const d = (e.x - q.x) ** 2 + (e.y - q.y) ** 2; if (d < bd) { bd = d; best = q; } }
+    if (!best) continue;
+    const k = zAmp(h, e); links.push(e.id, best.id, k > 1 ? 1 : 0); if (!(e.ion.live > G.t)) fresh = true;
+    e.ion.live = G.t + IC_GAP + 0.1;
+  }
+  if (!links.length) return;
+  for (let i = 0; i < links.length; i += 3) { const e = unitById(links[i]); if (e && !e.dead) dmg(h, e, icDmg(h) * IC_GAP * (links[i + 2] ? 1 + ZW_AMP : 1), 'magic', { n: 'Ionic Circuit', ic: 'ioniccircuit', dot: true, noVamp: true }); }
+  if (fresh && G.t >= (h.pv.icMp || 0)) { h.pv.icMp = G.t + IC_MP_GAP; h.mp = Math.min(h.maxMp, h.mp + (h.maxMp - h.mp) * IC_MP); }
+  skfx(h, 'zarekC', h.x, h.y, { L: links, dur: IC_GAP + 0.05 });
+}
+/* A spire of his: one of Grounding Spire's (kept: ZW_MAX at most, the oldest gives way), or one of the four of a Cataclysm (brief). */
+function zSpire(h, x, y, dur, keep) {
+  const p = nearestWalkable(x, y), a = prop(h, p.x, p.y, { dur, look: 'zspire', ci: 3, ang: h.face }); a.brief = !keep;
+  if (keep) { const w = h.pv.zw || (h.pv.zw = []); for (let i = w.length - 1; i >= 0; i--) if (!(w[i].t > 0)) w.splice(i, 1); while (w.length >= ZW_MAX) w.shift().t = 0; w.push(a); }
+  zNode(h, p.x, p.y, a, 'spire'); return a;
+}
+/* Arcing Discharge: the bolt, and (off a spire or a rod, once) its ricochet at the nearest enemy hero, a quarter harder */
+function zBolt(h, lv, x, y, ang, range, ric) {
+  const p = lineProj(h, ang, { speed: ZQ_SPEED, range, w: ZQ_W, look: 'zbolt', c: '#7fe6ff', ci: 0, quiet: true, big: ric,
+    hit(e, q) { dmg(h, e, zqDmg(h, lv) * (ric ? ZQ_RIC_K : 1), 'magic', { skill: true }); skfx(h, 'zarek0h', q.x, q.y, { ang: q.ang, ric: ric ? 1 : 0 }); },
+    step: ric ? null : q => {
+      for (const n of zNodes(h)) {
+        if (q.used && q.used[n.id]) continue; if (hyp(q.x - n.x, q.y - n.y) > ZQ_NODE) continue;
+        (q.used || (q.used = {}))[n.id] = 1;
+        let best = null, bd = ZQ_RIC_R; for (const e of G.heroes) if (e.team !== h.team && !e.dead && e.vis[h.team] && !q.hitIds[e.id] && e.away !== true) { const d = hyp(e.x - n.x, e.y - n.y); if (d < bd) { bd = d; best = e; } }
+        if (!best) continue;
+        q.left = 0; const a2 = fatan2(best.y - n.y, best.x - n.x); skfx(h, 'zarek0r', n.x, n.y, { ang: a2, k: n.k });
+        zBolt(h, lv, n.x, n.y, a2, ZQ_RIC_R + 80, true); return;
+      }
+    } });
+  p.x = x + fcos(ang) * 30; p.y = y + fsin(ang) * 30; return p;
+}
+/* Voltage Tether: the beams between its two rods. Whoever is on them, or crosses them between two steps, is struck (once a tether). */
+function zTetherHit(h, lv, a, e) {
+  if (a.hitIds[e.id]) return;
+  const dx = e.x - a.x1, dy = e.y - a.y1, al = dx * a.ux + dy * a.uy, sd = dy * a.ux - dx * a.uy, pv = a.side[e.id]; a.side[e.id] = sd;
+  if (al < -e.r * 0.5 || al > ZE_W + e.r * 0.5) return;
+  if (!(Math.abs(sd) <= ZE_BAND + e.r * 0.5 || (pv != null && pv * sd < 0))) return;
+  a.hitIds[e.id] = 1; dmg(h, e, zeDmg(h, lv), 'magic', { skill: true }); if (e.dead) return;
+  root(e, ZE_ROOT); skfx(h, 'zarek1h', e.x, e.y, { tid: e.id, dur: e.rootT > 0 ? e.rootT : 0.4, x1: a.x1, y1: a.y1, x2: a.x2, y2: a.y2 });
+}
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -2004,6 +2079,50 @@ const HEROES = {
             hit(e) { dmg(h, e, moDmg(h, lv), 'magic', { skill: true }); if (e.dead) return; knockUp(e, MO_AIR, MO_LIFT); rotOn(h, e, lv); } });
         } },
     ],
+  },  zarek: {
+    /* the Fulgurite Conduit (KIT_V 48): a young man with spiky black hair that crackles and eyes that glow, in a navy greatcoat with a
+       high collar and long tails over a teal vest, brass on his shoulders, throat and wrists, leather straps and a belt of glowing
+       vials, two spears of lightning-glass crossed on his back and a third in his hand. A mage of four skills (IC_*, ZQ_*, ZW_*, ZE_*,
+       ZR_*). In his list the fourth (skills[3]) is Grounding Spire, on W; comb: the order a bot fights with them (Tether, Spire,
+       Discharge, Cataclysm). */
+    name: 'Zarek', title: 'Fulgurite Conduit', cls: 'Mage', spell: 'flicker', melee: false, rate: [3, 9, 8, 8], comb: [1, 4, 0, 2],
+    look: { body: '#1f2f5a', trim: '#b8843f', skin: '#e6c2a4', hair: '#14161d', hat: null, weapon: 'fulgspear', cape: '#192649', glow: '#6fe8ff',
+      vest: '#1d7468', brass: '#b07838', brass2: '#6a4320', leather: '#6b4528', gem: '#3fa8ff', vial: '#5fe8ff', crys: '#c4f6ff', core: '#ffd25a',
+      eye: '#8ff0ff', pants: '#18203c', boot: '#6b4528', bolt: '#7fe6ff', bolt2: '#ffd25a' },
+    skills: [
+      { name: 'Arcing Discharge', ic: 'arcdischarge', c: '#7fe6ff', max: 4, cd: [6.5, 4.5], cost: [50, 70], range: ZQ_RANGE, cast: 'dir',
+        ind: { t: 'line', w: ZQ_W }, ai: { t: 'line', speed: ZQ_SPEED, wave: true },
+        desc: lv => `Thrust his spear and loose a fast bolt of jagged lightning: ${L(lv, 230, 90)} (+65% Magic) magic damage to the first enemy it hits. If it passes one of his spires or rods it ricochets off it at the nearest enemy hero within ${ZQ_RIC_R}, flying on further and dealing ${Math.round((ZQ_RIC_K - 1) * 100)}% more.`,
+        fn(h, lv, tx, ty, ang) { skfx(h, 'zarek0', h.x, h.y, { ang }); zBolt(h, lv, h.x, h.y, ang, ZQ_RANGE, false); } },
+      { name: 'Voltage Tether', ic: 'voltether', c: '#ffc94a', max: 4, cd: [14, 11], cost: [65, 85], range: ZE_RANGE, cast: 'point',
+        ind: { t: 'wall', w: ZE_W }, ai: { t: 'point', r: 90, delay: 0.1, keep: true },
+        desc: lv => `Plant two brass grounding rods ${ZE_W} apart, across where he points (square to the way he faces), linked by three beams of lightning for ${ZE_T}s. Enemies who cross the beams, or stand on them as they go up, take ${L(lv, 210, 80)} (+60% Magic) magic damage, are rooted for ${ZE_ROOT}s and are charged. The rods are nodes for Arcing Discharge.`,
+        fn(h, lv, tx, ty, ang) {
+          const ux = -fsin(ang), uy = fcos(ang), x1 = tx - ux * ZE_W / 2, y1 = ty - uy * ZE_W / 2, x2 = tx + ux * ZE_W / 2, y2 = ty + uy * ZE_W / 2;
+          const a = zone(h, tx, ty, { dur: ZE_T, r: ZE_W / 2 + 90, tick: 0, look: 'ztether', c: '#ffc94a', ci: 1, hit(e) { zTetherHit(h, lv, a, e); } });
+          Object.assign(a, { x1, y1, x2, y2, ux, uy, ang, hitIds: {}, side: {} });
+          for (const [x, y] of [[x1, y1], [x2, y2]]) zNode(h, x, y, a, 'rod');
+          skfx(h, 'zarek1', tx, ty, { x1, y1, x2, y2, x0: h.x, y0: h.y });
+        } },
+      { name: 'Fulgurite Cataclysm', ic: 'cataclysm', c: '#ffe08a', max: 3, cd: [100, 70], cost: [100, 100], range: ZR_RANGE, cast: 'point', ult: true,
+        ind: { t: 'circle', r: ZR_R }, ai: { t: 'point', r: ZR_R, delay: ZR_DELAY, ult: true },
+        desc: lv => `Raise four energized grounding spires in a diamond round where he points, up to ${ZR_RANGE} away. After ${ZR_DELAY}s of lightning surging inward a colossal thunderbolt strikes the middle: ${L(lv, 480, 240)} (+85% Magic) magic damage to every enemy within ${ZR_R}, and the ground shatters into molten glass. Enemies already in his Ionic Circuit there are stunned for ${ZR_STUN}s and take ${Math.round((ZR_K - 1) * 100)}% more.`,
+        fn(h, lv, tx, ty, ang) {
+          for (let k = 0; k < 4; k++) { const q = ang + k * Math.PI / 2; zSpire(h, tx + fcos(q) * ZR_R, ty + fsin(q) * ZR_R, ZR_DELAY + 0.6, false); }
+          skfx(h, 'zarek2c', tx, ty, { r: ZR_R, t: ZR_DELAY, ang, x0: h.x, y0: h.y });
+          delayAoE(h, tx, ty, { delay: ZR_DELAY, r: ZR_R, c: '#ffe08a', ci: 2, n: 'zarek2x', look: 'zcata',
+            hit(e) { const lk = e.kind !== 'turret' && zLinked(h, e); dmg(h, e, zrDmg(h, lv) * (lk ? ZR_K : 1), 'magic', { skill: true }); if (lk && !e.dead) { stun(e, ZR_STUN); if (e.stunT > 0) skfx(h, 'zarek2s', e.x, e.y, { tid: e.id, dur: e.stunT }); } } });
+        } },
+      { name: 'Grounding Spire', ic: 'gspire', c: '#6ff0e0', max: 4, cd: [12, 9], cost: [70, 70], range: ZW_RANGE, cast: 'point',
+        ind: { t: 'circle', r: ZW_R }, ai: { t: 'point', r: ZW_R, delay: ZW_DELAY, wave: true },
+        desc: lv => `Drive a spire of lightning-glass into the ground where he points: ${ZW_DELAY}s later it lands in a blast ${ZW_R} round, ${L(lv, 200, 85)} (+55% Magic) magic damage, and enemies are slowed ${Math.round(ZW_SLOW * 100)}% for ${ZW_SLOW_T}s. The spire stands ${ZW_T}s (${ZW_MAX} at most): his Ionic Circuit burns ${Math.round(ZW_AMP * 100)}% harder within ${ZW_AMP_R} of it, and Arcing Discharge ricochets off it.`,
+        fn(h, lv, tx, ty) {
+          skfx(h, 'zarek3c', tx, ty, { r: ZW_R, t: ZW_DELAY, x0: h.x, y0: h.y });
+          delayAoE(h, tx, ty, { delay: ZW_DELAY, r: ZW_R, c: '#6ff0e0', ci: 3, n: 'zarek3', look: 'zspireland',
+            hit(e) { dmg(h, e, zwDmg(h, lv), 'magic', { skill: true }); if (!e.dead) slow(e, ZW_SLOW, ZW_SLOW_T); },
+            done(a) { zSpire(h, a.x, a.y, ZW_T, true); } });
+        } },
+    ],
   },
 };
 /* Heroes as they were before they were made over. A match of an older kit than `kit` is played by `def` (heroDef), with the passive
@@ -2187,7 +2306,10 @@ const PASSIVES = {
     } },
   golgoth: { name: 'Decomposition', ic: 'decomposition', c: '#8dff8a',
     desc: `Every ${DC_CD}s a spore pod sprouts beside him (up to ${DC_MAX} at once, ${DC_T}s each). While he stands within ${DC_R} of one of his pods he restores ${+(DC_HEAL[0] * 100).toFixed(1)}% of his max health a second and has ${DC_DEF[0]} more armor and magic resist; from level ${DC_LV[1]} ${+(DC_HEAL[1] * 100).toFixed(1)}% and ${DC_DEF[1]}, from level ${DC_LV[2]} ${+(DC_HEAL[2] * 100).toFixed(1)}% and ${DC_DEF[2]}.`,
-    tick(h, dt) { decompTick(h, dt); } },
+    tick(h, dt) { decompTick(h, dt); } },  zarek: { name: 'Ionic Circuit', ic: 'ioniccircuit', c: '#9ff4ff',
+    desc: `What his skills hit is charged for ${IC_T}s. Every ${IC_GAP}s each charged enemy within ${IC_R} of him, or of another charged enemy, is linked into his circuit and golden-cyan current arcs to it: 30 (+8 a level, +20% Magic) magic damage a second, ${Math.round(ZW_AMP * 100)}% more near one of his spires. Whenever a link closes he restores ${Math.round(IC_MP * 100)}% of his missing mana (once a second at most).`,
+    hit(h, t) { ionOn(h, t); },
+    tick(h) { circuitTick(h); } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -2410,14 +2532,22 @@ const SKINS = {
       sk: ['#ff9a5a', '#ffb070', '#ff6a2a'], aura: '#ff7a3a' },
     { name: 'Frostbloom', look: { body: '#3e4e66', trim: '#b8dcef', skin: '#4a5b74', hair: '#8fb4cc', glow: '#9fe8ff', bark: '#41526b', bark2: '#27334a', moss: '#a9d2ea', moss2: '#7aa2c0', cap: '#9fe8ff', shelf: '#e2f6ff', wrist: '#7fb4ff', eye: '#e8fbff', maw: '#0e1626', fang: '#f2fbff', spore: '#cff4ff', twig: '#56667e' },
       sk: ['#9fe8ff', '#dff8ff', '#7fb4ff'], aura: '#bff0ff' },
+  ],  zarek: [
+    { name: 'Fulgurite Conduit' },
+    { name: 'Storm Regent', look: { body: '#e9e4d8', trim: '#d9b45a', skin: '#e6c2a4', hair: '#e8ecf4', cape: '#d4cdbd', glow: '#c48cff', vest: '#4a2f7a', brass: '#e2bf62', brass2: '#8f6c2a', leather: '#4a3424', gem: '#b07aff', vial: '#c890ff',
+      crys: '#efe0ff', core: '#ffe9a0', eye: '#d8b4ff', pants: '#2c2340', boot: '#4a3424', bolt: '#c890ff', bolt2: '#ffe08a' },
+      sk: ['#c890ff', '#ffe08a', '#f2e4ff', '#b48cff'], aura: '#c48cff' },
+    { name: 'Crimson Dynamo', look: { body: '#1b1a20', trim: '#b8b0a6', skin: '#d8b090', hair: '#2a1012', cape: '#141318', glow: '#ff5a46', vest: '#6e1820', brass: '#9a948c', brass2: '#5a5550', leather: '#3a2a24', gem: '#ff3a2a', vial: '#ff6a50',
+      crys: '#ffc8b8', core: '#ff9a3a', eye: '#ff7a5a', pants: '#121116', boot: '#3a2a24', bolt: '#ff6a50', bolt2: '#ffc070' },
+      sk: ['#ff6a50', '#ffb070', '#ffd0a0', '#ff8a6a'], aura: '#ff5a46' },
   ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
-function skinColor(key, skin, i) { const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }
+function skinColor(key, skin, i) { if (i === 4) i = 3; const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }       // (4: the slot of a fourth skill, the fourth in the list)
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'], golgoth: ['roots', 'spore', 'erupt'] };
+  zarek: ['zbolt', 'ztether', 'zcata', 'zspire'],   lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'], golgoth: ['roots', 'spore', 'erupt'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k in HEROES_WAS) HEROES_WAS[k].def.passive = HEROES_WAS[k].passive;
 /* a hero as written, made ready: its key, what its class gives it, and each skill's later stages filled out from the skill itself
