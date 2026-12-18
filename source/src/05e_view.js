@@ -1323,11 +1323,11 @@ function scvTint(key, skin) {       // the glade in the colours of a look: the s
   zkGlade(B, key, skin);
   B.fung.visible = key === 'golgoth'; if (B.fung.visible) { const cp = lin(L.cap || glow); B.fungCapM.color.copy(cp); for (const h of B.fungH) h.material.color.copy(cp); B.fungShelfM.color.copy(lin(L.shelf || '#e08a3a')); B.fspM.color.copy(lin(L.spore || glow)); }       // (Golgoth's wood gone to rot, in the colours of his look)
 }
-function zkGlade(B, key, skin) {       // Zarek's glade, for him alone: five of his spires stood in a ring behind the dais, lightning leaping between their heads now and then (in the colours of his look)
+function zkGlade(B, key, skin) {       // Zarek's glade, for him alone: his grounding rods and spires stood by turns in a ring behind the dais, lightning leaping between their heads now and then (in the colours of his look)
   if (B.zk) { B.scene.remove(B.zk); B.zk.traverse(x => { if (x.material && x.userData.own !== 0) x.material.dispose(); }); B.zk = null; }
   if (key !== 'zarek' || !B.scene) return;
   const L = heroLook(key, skin), c = skinColor(key, skin, 3), g = B.zk = new THREE.Group(); B.zkS = []; B.zkT = 0; B.zkOn = -1;
-  for (let i = 0; i < 5; i++) { const a = Math.PI * (1.14 + i * 0.18), r = 4.8 + (i % 2) * 1.2, x = Math.cos(a) * r, z = Math.sin(a) * r, S = zkSpire(L, c); S.g.position.set(x, scvGround(x, z) - 0.05, z); S.g.scale.setScalar(1.5); g.add(S.g); B.zkS.push(S); }
+  for (let i = 0; i < 5; i++) { const a = Math.PI * (1.14 + i * 0.18), r = 4.8 + (i % 2) * 1.2, x = Math.cos(a) * r, z = Math.sin(a) * r, S = i % 2 ? zkSpire(L, c) : zkRod(L, L.bolt2 || '#ffd25a'), k = i % 2 ? 1.35 : 1.75; S.g.position.set(x, scvGround(x, z) - 0.05, z); S.g.scale.setScalar(k); S.top = S.h * k; g.add(S.g); B.zkS.push(S); }
   B.zkZ = [0, 1, 2].map(i => zkZig(g, 8, i % 2 ? (L.bolt2 || '#ffd25a') : (L.bolt || c), 0.9)); B.scene.add(g);
 }
 function zkGladeRun(B, dt) {
@@ -1335,7 +1335,7 @@ function zkGladeRun(B, dt) {
   B.zkOn -= dt; if (B.zkOn < -1.4 - Math.random() * 2.5) B.zkOn = 0.3 + Math.random() * 0.45;       // (a burst of it, and a while quiet)
   B.zkT -= dt; if (B.zkT > 0) return; B.zkT = 0.05; const on = B.zkOn > 0, n = B.zkS.length;
   B.zkZ.forEach((Z, j) => { const op = on ? 0.7 + 0.3 * Math.random() : 0; Z.mat.opacity = op; Z.core.opacity = op; if (!on) return;
-    const i0 = (j + (Math.random() < 0.5 ? 0 : 1)) % (n - 1), A = B.zkS[i0].g.position, C = B.zkS[i0 + 1].g.position; zkLay(Z, A.x, A.y + 2.3, A.z, C.x, C.y + 2.3, C.z, 0.06, 0.12); });
+    const i0 = (j + (Math.random() < 0.5 ? 0 : 1)) % (n - 1), S0 = B.zkS[i0], S1 = B.zkS[i0 + 1], A = S0.g.position, C = S1.g.position; zkLay(Z, A.x, A.y + S0.top, A.z, C.x, C.y + S1.top, C.z, 0.06, 0.12); });
 }
 function scvSet(key, skin) {       // the hero in the glade: a model of its own (the pedestal keeps its own)
   const B = SCV; skin |= 0;

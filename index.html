@@ -10816,7 +10816,7 @@ const HERO_BUILD = {
       for (const k of [-1, 1]) { const h = halo(wrist, 0.32, 0.6); h.position.set(k * 0.2, -0.32, 0); B['fore' + (k > 0 ? 'L' : 'R')].add(h); } }
     return { style: 'maul', size: 1.18, ptop: 1.9 };       // (ptop: how high his posters are framed from; he carries his head low)
   },
-  zarek(R, L) {       // the Fulgurite Conduit: a young man, lean, his black hair swept up and back from his brow, a lock or two fallen over it, lightning caught in it, and eyes that glow; a navy greatcoat with a high collar lined in teal and long tails behind, open over a teal vest buttoned in brass; layered pauldrons of brass with a blue gem, a brass gorget at his throat; a strap of leather across his chest from his right shoulder, a belt with a round brass buckle, pouches, and vials of lightning that glow; fingerless gloves under brass bracers striped with light, dark trousers, brown boots with brass at the knee; two fulgurite spears crossed on his back, their crystal heads over his shoulders. His hands are empty: what he throws, darts of the same glass, he calls into them (dartL, dartR) or round him (zring) as he needs them
+  zarek(R, L) {       // the Fulgurite Conduit: a young man, lean, his black hair swept up and back from his brow, a lock or two fallen over it, lightning caught in it, and eyes that glow; a navy greatcoat with a high collar lined in teal and long tails behind, open over a teal vest buttoned in brass; layered pauldrons of brass with a blue gem, a brass gorget at his throat; a strap of leather across his chest from his right shoulder, a belt with a round brass buckle, pouches, and vials of lightning that glow; fingerless gloves under brass bracers striped with light, dark trousers, brown boots with brass at the knee; two Fulgurite Spires crossed on his back, their grips up over his shoulders. His hands are empty until he draws one to throw (dartL, dartR); for a skill he calls a ring of them round himself (zring)
     const b = R.b, zf = 0.158 * b, coat = L.body, coatL = shade(coat, 0.16), coatD = shade(coat, -0.32), vest = L.vest || '#1d7468', vestL = shade(vest, 0.2), brass = L.brass || L.trim, br2 = shade(brass, 0.2), brD = L.brass2 || shade(brass, -0.35),
       lea = L.leather || '#6b4528', lea2 = shade(lea, 0.2), leaD = shade(lea, -0.3), glove = L.glove || shade(lea, -0.45), gem = L.gem || '#3fa8ff', vial = L.vial || L.glow, crys = L.crys || '#c4f6ff', core = L.core || '#ffd25a', bolt = L.bolt || L.glow,
       hair = L.hair, hairH = L.hair2 || shade(hair, 0.3), skin = L.skin,
@@ -10825,7 +10825,7 @@ const HERO_BUILD = {
       for (let i = 0; i < p.length; i += 9) for (let j = 0; j < 3; j++) { const a = i + 3 + j, z = i + 6 + j, q = p[a]; p[a] = p[z]; p[z] = q; const n = nm[a]; nm[a] = nm[z]; nm[z] = n; }
       for (let i = 0; i < nm.length; i++) nm[i] = -nm[i]; return g; };
     baseBody(R, { body: coat, body2: coatL, trim: lea, skin, sleeve: coat, fore: coat, glove, pants: L.pants || '#18203c', boot: L.boot || lea, noEyes: true });
-    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips'); R.B.head.scale.setScalar(0.95);       // (his head a little smaller than most: he is drawn nearer a man's proportions)
     // the vest where the coat stands open: teal, buttoned in brass down one side, a darker band at its foot; the coat's lapels either side of it, edged in brass
     T.box(0.24, 0.37, 0.02, vest, { y: 0.255, z: zf + 0.002, c2: vestL, sh: 0.85 }).box(0.24, 0.05, 0.024, shade(vest, -0.3), { y: 0.075, z: zf + 0.004 })
       .box(0.014, 0.34, 0.022, shade(vest, -0.28), { x: 0.03, y: 0.27, z: zf + 0.008, rz: -0.22 });       // (the edge of its flap, buttoned across)
@@ -10844,18 +10844,21 @@ const HERO_BUILD = {
       T.add(new THREE.CylinderGeometry(r1, r0, h, 14, 1, true, t0, tl), coat, { y: 0.6, z: -0.02, sz, c2: coatL, sh: 0.75 });
       T.add(inner(new THREE.CylinderGeometry(r1 * 0.97, r0 * 0.97, h, 14, 1, true, t0, tl)), shade(vest, -0.1), { y: 0.6, z: -0.02, sz });
       T.add(new THREE.CylinderGeometry(r1 * 1.01, r1 * 1.01, 0.022, 14, 1, true, t0, tl), brass, { y: 0.69, z: -0.02, sz }); }
-    // the pauldrons: plates of brass laid one under another down each shoulder over a lining of the coat's blue, the largest with a blue gem; brass bracers over dark gloves with the fingers out, striped with light
+    // the pauldrons: curved plates laid one under another down each shoulder, the top one brass with a blue gem in it, those below it the coat's blue edged in brass; brass gauntlets over dark gloves with the fingers out, flared at the elbow, a fin on the outside, striped with light
+    const shell = (P, r, len, c, c2, k, o, ex) => { ex = ex || 0; const t0 = (k > 0 ? HP2 - 0.45 : Math.PI - 0.55) - ex, tl = HP2 + 1.0 + 2 * ex;
+      P.add(new THREE.CylinderGeometry(r, r, len, 9, 1, true, t0, tl), c, Object.assign({ rx: HP2, c2, sh: 0.72 }, o));
+      P.add(inner(new THREE.CylinderGeometry(r * 0.97, r * 0.97, len, 9, 1, true, t0, tl)), coatD, Object.assign({ rx: HP2 }, o)); };
     for (const [s, k] of [['L', 1], ['R', -1]]) {
       const A = R.P('arm' + s), Fo = R.P('fore' + s), Sh = R.P('shin' + s);
-      A.dome(0.142 * b, coatD, { x: k * 0.03, y: -0.02, rz: k * 0.3, sy: 0.8, sz: 1.1, sh: 0.8 }, Math.PI * 0.6, 10, 5)
-        .dome(0.136 * b, brass, { x: k * 0.02, y: 0.035, rz: k * 0.18, sy: 0.72, sz: 1.06, c2: br2, sh: 0.7 }, Math.PI * 0.5, 10, 5);
-      for (const [r, x, y, rz, sy, sz] of [[0.126, 0.055, -0.04, 0.45, 0.66, 1.0], [0.11, 0.08, -0.105, 0.68, 0.62, 0.94]]) {       // (the plates below it: the coat's blue, edged in brass)
-        A.dome(r * 1.06 * b, brass, { x: k * x, y: y - 0.008, rz: k * rz, sy, sz: sz * 1.03, c2: br2, sh: 0.72 }, Math.PI * 0.5, 10, 4).dome(r * b, coatL, { x: k * (x - 0.004), y: y + 0.004, rz: k * rz, sy, sz, c2: coat, sh: 0.75 }, Math.PI * 0.5, 10, 4); }
-      A.cyl(0.04, 0.04, 0.018, brD, { x: k * 0.128, y: 0.045, rz: k * (HP2 - 0.3), c2: brass }, 10);
-      gp('arm' + s, gem).sph(0.026, gem, { x: k * 0.14, y: 0.05, rz: k * (HP2 - 0.3), sy: 0.5 }, 8, 5);
-      Fo.cyl(0.08 * b, 0.072 * b, 0.15, brass, { y: -0.17, c2: brD, sh: 0.8 }, 8).cyl(0.084 * b, 0.084 * b, 0.022, brD, { y: -0.1 }, 8).cyl(0.077 * b, 0.077 * b, 0.022, brD, { y: -0.24 }, 8)
+      for (const [r, len, x, y, rz, top] of [[0.112, 0.19, 0.07, -0.11, 0.85, 0], [0.122, 0.22, 0.045, -0.055, 0.5, 0], [0.13, 0.24, 0.02, 0.0, 0.18, 1]]) {
+        if (!top) shell(A, r * 0.975 * b, len + 0.035, brass, br2, k, { x: k * x, y: y - 0.01, rz: k * rz }, 0.14);       // (the brass edge, under it and showing round it)
+        shell(A, r * b, len, top ? brass : coatL, top ? br2 : coat, k, { x: k * (x - (top ? 0 : 0.004)), y: y + (top ? 0 : 0.004), rz: k * rz }); }
+      A.cyl(0.042, 0.042, 0.018, brD, { x: k * 0.115, y: 0.06, rz: k * (HP2 - 0.45), c2: brass }, 10);
+      gp('arm' + s, gem).sph(0.027, gem, { x: k * 0.125, y: 0.066, rz: k * (HP2 - 0.45), sy: 0.5 }, 8, 5);
+      Fo.cyl(0.098 * b, 0.074 * b, 0.21, brass, { y: -0.16, c2: brD, sh: 0.8 }, 8).cyl(0.106 * b, 0.098 * b, 0.028, br2, { y: -0.05 }, 8).cyl(0.078 * b, 0.078 * b, 0.022, brD, { y: -0.26 }, 8)
         .box(0.05, 0.016, 0.03, lea2, { y: -0.31, z: 0.06 * b });
-      for (const [x, z] of [[0, 1], [k * 0.7, 0.7]]) gp('fore' + s, vial).box(0.018, 0.09, 0.012, vial, { x: x * 0.078 * b, y: -0.17, z: z * 0.078 * b, ry: Math.atan2(x, z) });
+      spikeOn(Fo, 0.03, brass, [k * 0.07 * b, -0.12, -0.01], [k * 0.15 * b, -0.01, -0.02], { sz: 0.35, c2: br2 }, 4);       // (the fin)
+      for (const [x, z] of [[0, 1], [k * 0.7, 0.7]]) gp('fore' + s, vial).box(0.018, 0.11, 0.012, vial, { x: x * 0.084 * b, y: -0.16, z: z * 0.084 * b, ry: Math.atan2(x, z) });
       // brown boots to below the knee, a cuff turned at the top, a brass strap, and a round guard of brass over the knee
       Sh.cyl(0.108 * b, 0.104 * b, 0.06, lea2, { y: -0.035, c2: lea }, 8).cyl(0.1 * b, 0.098 * b, 0.022, brD, { y: -0.2 }, 8).box(0.03, 0.03, 0.016, brass, { y: -0.2, z: 0.1 * b })
         .sph(0.074, brass, { y: 0.005, z: 0.07, sy: 1.15, sz: 0.6, c2: br2, sh: 0.72 }, 9, 7).tor(0.068, 0.009, brD, { y: 0.005, z: 0.084, sy: 1.15 }, 4, 14).box(0.03, 0.05, 0.02, brD, { y: -0.075, z: 0.09 }).box(0.2 * b, 0.04, 0.32, leaD, { y: -0.415, z: 0.055 });
@@ -10880,8 +10883,7 @@ const HERO_BUILD = {
       H.sph(0.044, '#141a26', { x: k * 0.098, y: 0.305, z: 0.236, sx: 1.25, sy: 0.82, sz: 0.45 }, 8, 6);
       gp('head', L.eye || bolt).sph(0.026, L.eye || bolt, { x: k * 0.094, y: 0.3, z: 0.252, sy: 0.9, sz: 0.4 }, 8, 5);
       H.sph(0.009, '#ffffff', { x: k * 0.104, y: 0.318, z: 0.262, sz: 0.4 }, 5, 4)
-        .box(0.09, 0.02, 0.026, shade(hair, 0.08), { x: k * 0.1, y: 0.362, z: 0.247, rz: k * 0.2 })
-        .sph(0.05, shade(skin, -0.05), { x: k * 0.165, y: 0.18, z: 0.17, sx: 0.8, sy: 1.1, sz: 0.7 }, 6, 5);
+        .box(0.09, 0.02, 0.026, shade(hair, 0.08), { x: k * 0.1, y: 0.362, z: 0.247, rz: k * 0.2 });
     }
     H.box(0.05, 0.01, 0.012, shade(skin, -0.35), { y: 0.195, z: 0.262 }).cone(0.022, 0.07, shade(skin, -0.04), { y: 0.245, z: 0.268, rx: -0.4, sz: 0.7 }, 4);
     // his hair: black with a sheen of blue, swept up and back from his brow in thick locks and short at the sides; a lock or two fallen forward over his brow; and lightning caught in it
@@ -10896,34 +10898,26 @@ const HERO_BUILD = {
     for (const [x, tx, ty, r] of [[0.03, 0.075, 0.36, 0.036], [-0.06, -0.09, 0.385, 0.03]]) spikeOn(H, r, hair, [x, 0.52, 0.2], [tx, ty, 0.275], { sz: 0.55, c2: hairH }, 4);       // (fallen over his brow)
     for (const [x, y, z, ry] of [[0.16, 0.7, -0.08, 0.4], [-0.18, 0.66, -0.12, -0.5]]) {       // (zigzags of lightning in it)
       const P = gp('head', bolt); P.box(0.012, 0.07, 0.012, bolt, { x, y, z, rz: 0.6, ry }).box(0.012, 0.07, 0.012, bolt, { x: x + 0.02, y: y - 0.055, z, rz: -0.6, ry }).box(0.012, 0.05, 0.012, bolt, { x: x + 0.005, y: y - 0.1, z, rz: 0.5, ry }); }
-    // a dart of fulgurite: a grip of brass coil alight, and a blade of pale crystal, a golden core in it, along +y from where it is held (at 0) to its point (len)
-    const dart = (bn, s, o) => { const P = R.P(bn), G = gp(bn, vial), C = tp(bn), Co = gp(bn, core), y0 = (o && o.y0) || 0, at = y => y0 + y * s;
-      P.cyl(0.02 * s, 0.02 * s, 0.16 * s, brD, { y: at(-0.04), c2: brass }, 6).sph(0.026 * s, brass, { y: at(-0.125), c2: br2 }, 6, 4);
-      for (const f of [-0.09, -0.04, 0.01]) P.tor(0.024 * s, 0.006 * s, brass, { y: at(f), rx: HP2 }, 3, 8);
-      G.cyl(0.022 * s, 0.022 * s, 0.03 * s, vial, { y: at(-0.065) }, 6);
-      P.cyl(0.034 * s, 0.026 * s, 0.03 * s, brass, { y: at(0.05), c2: br2 }, 8);
-      for (let i = 0; i < 3; i++) { const q = i / 3 * TAU; spikeOn(P, 0.009 * s, brass, [Math.cos(q) * 0.026 * s, at(0.06), Math.sin(q) * 0.026 * s], [Math.cos(q) * 0.04 * s, at(0.12), Math.sin(q) * 0.04 * s], {}, 3); }
-      C.oct(0.05 * s, crys, { y: at(0.2), sy: 3.0, sz: 0.6, c2: '#ffffff' }).oct(0.026 * s, crys, { x: 0.03 * s, y: at(0.12), sy: 2.2, sz: 0.6, rz: -0.4 }).oct(0.024 * s, crys, { x: -0.028 * s, y: at(0.13), sy: 2.2, sz: 0.6, rz: 0.45 });
-      Co.oct(0.02 * s, core, { y: at(0.19), sy: 5.0, sz: 0.8 }); };
-    // the two spears crossed on his back: butts at the small of his back, coils alight at their grips, crystal heads standing up and out over his shoulders
-    for (const k of [-1, 1]) {
-      const a = [k * -0.2, -0.02, -0.23], t = [k * 0.3, 0.92, -0.26], d = [t[0] - a[0], t[1] - a[1], t[2] - a[2]], n = Math.hypot(d[0], d[1], d[2]), u = d.map(q => q / n), at = f => [a[0] + u[0] * f, a[1] + u[1] * f, a[2] + u[2] * f];
-      cylOn(T, 0.018, 0.018, brD, at(0), at(n - 0.2), { c2: brass }, 6); spikeOn(T, 0.022, brD, at(0.0), at(-0.07), {}, 4);
-      for (const f of [0.5, 0.55, 0.6, 0.65, 0.7]) cylOn(T, 0.028, 0.028, brass, at(f * n - 0.012), at(f * n + 0.012), { c2: br2 }, 8);
-      cylOn(gp('spine', vial), 0.023, 0.023, vial, at(0.47 * n), at(0.72 * n), {}, 8);
-      cylOn(T, 0.036, 0.03, brass, at(n - 0.22), at(n - 0.17), { c2: br2 }, 8);
-      spikeOn(tp('spine'), 0.06, crys, at(n - 0.18), at(n + 0.2), { sz: 0.55, c2: '#ffffff' }, 4);
-      spikeOn(gp('spine', core), 0.022, core, at(n - 0.15), at(n + 0.08), { sz: 0.6 }, 4);
-    }
-    // the darts he calls into his hands (shown as he throws: animHero), and the ring of them he calls round himself for a skill (zring)
-    for (const s of ['L', 'R']) { R.nb('dart' + s, 0, -0.02, 0.02, R.B['hand' + s]).rotation.x = Math.PI; dart('dart' + s, 1); }
-    R.nb('zring', 0, 1.15, 0, R.B.body); for (let i = 0; i < 4; i++) { R.nb('zr' + i, 0, 0, 0, R.B.zring); dart('zr' + i, 1.5); }
+    // a Fulgurite Spire, as in his hand or on his back: a pommel of brass, a short banded shaft, a grip of brass rings with his light between them, a flared collar with claws, and the long blade of pale crystal, a golden core in it. Along +y from the pommel (scale s: 1 is 0.8 long), y0 where it starts
+    const spire = (bn, s, y0) => { const P = R.P(bn), G = gp(bn, vial), C = tp(bn), Co = gp(bn, core), at = y => (y0 || 0) + y * s;
+      P.sph(0.034 * s, brass, { y: at(0.02), c2: br2 }, 6, 5).cyl(0.019 * s, 0.019 * s, 0.17 * s, brD, { y: at(0.105), c2: brass }, 6).cyl(0.023 * s, 0.023 * s, 0.014 * s, brass, { y: at(0.07) }, 6).cyl(0.023 * s, 0.023 * s, 0.014 * s, brass, { y: at(0.15) }, 6);
+      G.cyl(0.025 * s, 0.025 * s, 0.11 * s, vial, { y: at(0.25) }, 6); for (let i = 0; i < 3; i++) P.tor(0.031 * s, 0.008 * s, brass, { y: at(0.205 + i * 0.045), rx: HP2, c2: br2 }, 3, 9);
+      P.cyl(0.04 * s, 0.03 * s, 0.03 * s, brass, { y: at(0.315), c2: br2 }, 8).tor(0.044 * s, 0.009 * s, brD, { y: at(0.335), rx: HP2 }, 3, 10);
+      for (let i = 0; i < 4; i++) { const q = i / 4 * TAU + 0.4; spikeOn(P, 0.011 * s, brass, [Math.cos(q) * 0.036 * s, at(0.33), Math.sin(q) * 0.036 * s], [Math.cos(q) * 0.05 * s, at(0.41), Math.sin(q) * 0.05 * s], {}, 3); }
+      C.oct(0.075 * s, crys, { y: at(0.57), sy: 3.1, sz: 0.62, c2: '#ffffff' }).oct(0.036 * s, crys, { x: 0.04 * s, y: at(0.43), sy: 2.0, sz: 0.6, rz: -0.4 }).oct(0.034 * s, crys, { x: -0.038 * s, y: at(0.44), sy: 2.0, sz: 0.6, rz: 0.45 });
+      Co.oct(0.026 * s, core, { y: at(0.55), sy: 6.5, sz: 0.8 }); };
+    // two on his back, crossed: their pommels and grips up over his shoulders to be drawn, their blades down across his back (bkL, bkR: each its own, so that the one drawn is gone from his back until another comes to it)
+    for (const [s, k] of [['L', 1], ['R', -1]]) { const B = R.nb('bk' + s, k * 0.27, 0.9, -0.28, R.B.spine), d = new THREE.Vector3(-k * 0.5, -0.86, -0.13).normalize();
+      B.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); spire('bk' + s, 1.05); }
+    // the spire drawn into his hand to be thrown (dartL, dartR: shown as he throws, animHero), held at its grip; and the ring of them he calls round himself for a skill (zring)
+    for (const s of ['L', 'R']) { R.nb('dart' + s, 0, -0.03, 0.01, R.B['hand' + s]).rotation.x = Math.PI; spire('dart' + s, 1.05, -0.26); }
+    R.nb('zring', 0, 1.15, 0, R.B.body); for (let i = 0; i < 4; i++) { R.nb('zr' + i, 0, 0, 0, R.B.zring); spire('zr' + i, 0.9, -0.2); }
     // light that crackles at his hands
     R.nb('spark', 0, -0.08, 0.03, R.B.handR); R.nb('sparkL', 0, -0.08, 0.03, R.B.handL);
     { const mat = GX.mat['zkcrys' + crys] || (GX.mat['zkcrys' + crys] = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false, roughness: 0.15, metalness: 0.1, emissive: lin(shade(crys, -0.5)) }));
       for (const n in TP) { const ms = new THREE.Mesh(TP[n].geo(), mat); ms.renderOrder = 3; R.B[n].add(ms); } }
     glowParts(R, Gs);
-    for (const n of ['zr0', 'zr1', 'zr2', 'zr3']) { const h = halo(core, 0.55, 0.7); h.position.set(0, 0.28, 0); R.B[n].add(h); }
+    for (const n of ['zr0', 'zr1', 'zr2', 'zr3']) { const h = halo(core, 0.55, 0.7); h.position.set(0, 0.3, 0); R.B[n].add(h); }
     R.B.dartL.visible = R.B.dartR.visible = R.B.zring.visible = false;
     return { style: 'zflick' };
   },
@@ -11884,15 +11878,16 @@ function pupStep(v, s, t, dt) {
   B.pupT.rotation.set(-0.25 * rk + 0.3 * D, 0, Math.sin(t * (S > 0.5 ? 9 : 13)) * (0.35 + 0.2 * act) * (1 - D * 0.85));
   if (B.flake) { B.flake.rotation.z = t * 1.1; B.flake.scale.setScalar(1 + 0.45 * (s.cast > 0 ? Math.sin(Math.min(1, s.cast) * Math.PI) : 0)); }
 }
-/* Zarek's darts: one called into the hand that throws, from the start of the throw until it is let go; and for a skill, four of them
+/* Zarek's spires: one drawn from his back into the hand that throws, from when his hand reaches it until it is let go (and gone from his back until a fresh one comes to it); and for a skill, four of them
    called round him (zring) that wheel about him, flare out to where he holds them, and go with what he sends: forward after a bolt,
    down into the ground either side, or up into the sky (zk: when they go, and where) */
 const _zu = new THREE.Vector3(0, 1, 0), _zd = new THREE.Vector3(), _zt = new THREE.Vector3();
 function zkStep(v, B, A, av, C, cu, t) {
-  const hand = A >= 0 && A < 0.6 ? (av === 1 ? 'L' : 'R') : null;
+  const side = A >= 0 ? (av === 1 ? 'L' : 'R') : null, hand = side && A >= 0.28 && A < 0.6 ? side : null;       // (drawn from his back as his hand reaches it, gone from his hand as it is let go)
   if (B.dartR.visible !== (hand === 'R')) B.dartR.visible = hand === 'R';
   if (B.dartL.visible !== (hand === 'L')) B.dartL.visible = hand === 'L';
-  if (hand) B['dart' + hand].scale.setScalar(0.3 + 0.7 * smooth(Math.min(1, A / 0.15)));
+  for (const s of ['L', 'R']) { const bk = B['bk' + s]; if (!bk) continue; const gone = side === s && A >= 0.28 && A < 0.88, grow = side === s && A >= 0.88 ? smooth((A - 0.88) / 0.12) : 1;       // (and another comes to his back after it)
+    if (bk.visible === gone) bk.visible = !gone; const sc = gone ? 1 : 0.2 + 0.8 * grow; if (bk.scale.x !== sc) bk.scale.setScalar(sc); }
   const Z = B.zring, zk = C && C.zk, go = zk ? (cu < zk[0] ? 0 : Math.min(1, (cu - zk[0]) / 0.16)) : 1;
   if (go >= 1) { if (Z.visible) Z.visible = false; return; }
   Z.visible = true; const mode = zk[1], app = smooth(Math.min(1, cu / 0.1)), rad = 0.3 + 0.5 * app, spin = t * 6.5, e = go * go;
@@ -12043,11 +12038,11 @@ function animHero(v, s, t, dt) {
         else if (av === 2) { p.aRx = tri(A, p.aRx, -2.8, -0.75); p.aLx = tri(A, p.aLx, -2.8, -0.75); p.fRx = tri(A, p.fRx, -0.7, -0.15); p.fLx = tri(A, p.fLx, -0.7, -0.15); p.aRz = tri(A, p.aRz, -0.35, 0.05); p.aLz = tri(A, p.aLz, 0.35, -0.05); p.hipRx += tri(A, 0, -0.22, 0.4); p.hipY += tri(A, 0, 0.04, -0.12); }
         else { p.aRx = tri(A, p.aRx, -2.6, -0.85); p.fRx = tri(A, p.fRx, -0.9, -0.1); p.aRz = tri(A, p.aRz, -0.45, 0.2); p.spRy = tri(A, p.spRy, -0.5, 0.45); p.hipRx += tri(A, 0, -0.1, 0.3); }
         break;
-      case 'zflick':       // Zarek: a dart flicked from his right hand, coiled back by his shoulder and snapped out straight; one from his left; and a backhand flick from across his body. A short coil, a quick snap
-        if (av === 1) { p.aLx = tri(A, p.aLx, -0.6, -1.5); p.fLx = tri(A, p.fLx, -1.9, -0.05); p.aLz = tri(A, p.aLz, -0.35, 0.05); p.spRy = tri(A, p.spRy, 0.55, -0.5); p.aRx = tri(A, p.aRx, -0.9, 0.35); p.fRx = tri(A, p.fRx, -1.2, -0.5); p.lRx = tri(A, p.lRx, 0, -0.35); p.lLx = tri(A, p.lLx, 0, 0.25); }
-        else if (av === 2) { p.aRx = tri(A, p.aRx, -1.3, -1.4); p.fRx = tri(A, p.fRx, -1.6, -0.08); p.aRz = tri(A, p.aRz, 0.9, -0.85); p.spRy = tri(A, p.spRy, 0.55, -0.45); p.aLx = tri(A, p.aLx, -0.5, -0.2); p.fLx = tri(A, p.fLx, -1.0, -0.4); p.aLz = tri(A, p.aLz, 0.2, 0.6); }
-        else { p.aRx = tri(A, p.aRx, -0.6, -1.5); p.fRx = tri(A, p.fRx, -1.9, -0.05); p.aRz = tri(A, p.aRz, 0.35, -0.05); p.spRy = tri(A, p.spRy, -0.55, 0.5); p.aLx = tri(A, p.aLx, -0.9, 0.35); p.fLx = tri(A, p.fLx, -1.2, -0.5); p.lLx = tri(A, p.lLx, 0, -0.35); p.lRx = tri(A, p.lRx, 0, 0.25); }
-        p.hipRx += tri(A, 0, -0.04, 0.16); p.hipY += tri(A, 0, -0.03, -0.05); break;
+      case 'zflick':       // Zarek: he reaches up over his shoulder, draws a spire from his back and hurls it overhand at them, his other hand pointing the way; the right, the left, and the right again with his weight thrown in after it
+        if (av === 1) { p.aLx = tri(A, p.aLx, -2.95, -1.35); p.fLx = tri(A, p.fLx, -1.65, -0.08); p.aLz = tri(A, p.aLz, 0.22, -0.1); p.spRy = tri(A, p.spRy, 0.4, -0.5); p.aRx = tri(A, p.aRx, -1.15, 0.35); p.fRx = tri(A, p.fRx, -0.3, -0.6); p.aRz = tri(A, p.aRz, -0.1, -0.25); p.lRx = tri(A, p.lRx, 0, -0.4); p.lLx = tri(A, p.lLx, 0, 0.25); }
+        else { const w = av === 2 ? 1.25 : 1; p.aRx = tri(A, p.aRx, -2.95, -1.35); p.fRx = tri(A, p.fRx, -1.65, -0.08); p.aRz = tri(A, p.aRz, -0.22, 0.1); p.spRy = tri(A, p.spRy, -0.4 * w, 0.5 * w); p.aLx = tri(A, p.aLx, -1.15, 0.35); p.fLx = tri(A, p.fLx, -0.3, -0.6); p.aLz = tri(A, p.aLz, 0.1, 0.25); p.lLx = tri(A, p.lLx, 0, -0.4 * w); p.lRx = tri(A, p.lRx, 0, 0.25 * w);
+          if (av === 2) bodyY += tri(A, 0, 0.05, 0.08); }
+        p.hipRx += tri(A, 0, -0.08, 0.22); p.hipY += tri(A, 0, 0.0, -0.05); p.headRx = tri(A, p.headRx, -0.1, 0.08); break;
       case 'orb':       // pushed out from both hands; swept across with one; and lifted over his head and brought down
         if (av === 1) { p.aRx = tri(A, p.aRx, -1.3, -1.35); p.fRx = tri(A, p.fRx, -1.2, -0.1); p.aRz = tri(A, p.aRz, 0.9, -0.7); p.aLx = tri(A, p.aLx, -0.3, -0.2); p.spRy = tri(A, p.spRy, 0.5, -0.5); orb = tri(A, 0, -0.1, 1); }
         else if (av === 2) { p.aRx = tri(A, p.aRx, -2.8, -1.2); p.aLx = tri(A, p.aLx, -2.8, -1.2); p.fRx = tri(A, p.fRx, -0.3, -0.1); p.fLx = tri(A, p.fLx, -0.3, -0.1); p.aRz = tri(A, p.aRz, -0.3, 0.1); p.aLz = tri(A, p.aLz, 0.3, -0.1); bodyY += tri(A, 0, 0.1, -0.04); orb = tri(A, 0, -0.3, 1); }
@@ -13098,43 +13093,53 @@ function zkLay(Z, ax, ay, az, bx, by, bz, w, jag) {
 }
 /* the brass of him, as things in the world: o.add(geometry, material, sx, sy, sz, y) */
 function zkBits(g) { return (geo, mat, sx, sy, sz, y) => { const m = shared(new THREE.Mesh(geo, mat)); m.scale.set(sx, sy, sz); m.position.y = y; m.castShadow = true; g.add(m); return m; }; }
-/* a Grounding Rod (Voltage Tether): a collar of brass where it goes into the ground, a shaft with a coil wound on it and his light
-   inside the coil, a knob at the top and a light over that */
-function zkRod(L, c) {
-  const g = new THREE.Group(), br = zkLam(L.brass || '#b07838'), bd = zkLam(L.brass2 || '#6a4320'), T = zkTor(), add = zkBits(g);
-  add(FG.sphere, bd, 0.1, 0.05, 0.1, 0.02); add(FG.cyl, br, 0.038, 1.18, 0.038, 0); add(FG.cyl, glowMat(c), 0.05, 0.42, 0.05, 0.52);
-  for (let i = 0; i < 6; i++) add(T, i % 2 ? br : bd, 0.075, 0.075, 0.075, 0.54 + i * 0.075);
-  add(FG.sphere, br, 0.075, 0.06, 0.075, 0.5); add(FG.sphere, br, 0.075, 0.06, 0.075, 0.97); add(FG.sphere, br, 0.08, 0.08, 0.08, 1.2);
-  const top = add(FG.sphere, glowMat('#ffffff'), 0.05, 0.05, 0.05, 1.3), gl = shared(halo(c, 1.0, 0.8)); gl.position.y = 1.3; g.add(gl);
-  return { g, top, gl };
+/* the open coil of copper wound round a Grounding Rod: a helix six turns high, 0.36 tall and 0.075 out from the shaft (made once) */
+function zkHelix() {
+  if (FG.zhx) return FG.zhx; const C = new THREE.Curve(); C.getPoint = (t, o) => (o || new THREE.Vector3()).set(Math.cos(t * TAU * 6) * 0.075, t * 0.36, Math.sin(t * TAU * 6) * 0.075);
+  return (FG.zhx = new THREE.TubeGeometry(C, 144, 0.012, 5, false));
 }
-/* a Grounding Spire: three claws of brass gripping the ground, a shaft wound with coil and lit inside it, a collar with four claws
-   holding a spearhead of pale lightning-glass, a golden core in the glass */
+/* a Grounding Rod (Voltage Tether, and the four of a Cataclysm), as he draws it: a long slim shaft of brass, a spike at its foot driven
+   into the ground, two dark bands on it; at its upper third an open coil of copper wound round it with his light alive inside; a collar
+   above and below the coil, a neck, a round brass knob at the top with a little finial, and a light at the knob */
+function zkRod(L, c) {
+  const g = new THREE.Group(), br = zkLam(L.brass || '#b07838'), bd = zkLam(L.brass2 || '#6a4320'), cu = zkLam(shade(L.brass || '#b07838', 0.18)), add = zkBits(g), T = zkTor();
+  add(FG.sphere, bd, 0.1, 0.035, 0.1, 0.01); add(FG.spike, bd, 0.05, 0.12, 0.05, -0.02);
+  add(FG.cyl, br, 0.026, 1.12, 0.026, 0); add(FG.cyl, bd, 0.034, 0.03, 0.034, 0.2); add(FG.cyl, bd, 0.034, 0.03, 0.034, 0.5);
+  add(FG.cyl, br, 0.05, 0.035, 0.05, 0.66); add(T, br, 0.05, 0.05, 0.05, 0.665); add(FG.cyl, br, 0.05, 0.035, 0.05, 1.06); add(T, br, 0.05, 0.05, 0.05, 1.095);
+  const crys = new THREE.Mesh(FG.cyl, fxMat(c, 0.6)); crys.scale.set(0.042, 0.36, 0.042); crys.position.y = 0.7; crys.renderOrder = 4; g.add(crys);
+  const hx = shared(new THREE.Mesh(zkHelix(), cu)); hx.position.y = 0.7; hx.castShadow = true; g.add(hx);
+  add(FG.cyl, bd, 0.02, 0.1, 0.02, 1.1); add(T, bd, 0.045, 0.045, 0.045, 1.17);
+  const top = add(FG.sphere, br, 0.072, 0.072, 0.072, 1.25); add(FG.spike, br, 0.02, 0.1, 0.02, 1.31);
+  const gl = shared(halo(c, 1.0, 0.8)); gl.position.y = 1.26; g.add(gl);
+  return { g, top, gl, crys, h: 1.26 };
+}
+/* a Fulgurite Spire (Grounding Spire), as he draws it: stood on its pommel in the ground; a short shaft of dark brass, banded; a grip of
+   brass rings with his light between them; a flared collar with four claws; and the great part of it the blade, a long spearhead of
+   pale lightning-glass with a golden core */
 function zkSpire(L, c) {
   const g = new THREE.Group(), br = zkLam(L.brass || '#b07838'), bd = zkLam(L.brass2 || '#6a4320'), T = zkTor(), add = zkBits(g), cr = L.crys || '#c4f6ff';
-  for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + 0.4, m = add(FG.spike, bd, 0.06, 0.34, 0.06, 0); m.position.set(Math.cos(a) * 0.05, 0.02, Math.sin(a) * 0.05); m.rotation.set(Math.sin(a) * 1.15, 0, -Math.cos(a) * 1.15); }
-  add(FG.cyl, br, 0.05, 1.06, 0.05, 0); add(FG.cyl, glowMat(c), 0.066, 0.48, 0.066, 0.34);
-  for (let i = 0; i < 7; i++) add(T, i % 2 ? br : bd, 0.09, 0.09, 0.09, 0.36 + i * 0.072);
-  add(FG.sphere, br, 0.1, 0.07, 0.1, 1.04);
-  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU, m = add(FG.spike, br, 0.03, 0.2, 0.03, 1.04); m.position.set(Math.cos(a) * 0.07, 1.04, Math.sin(a) * 0.07); m.rotation.set(Math.sin(a) * -0.35, 0, Math.cos(a) * 0.35); }
+  add(FG.sphere, br, 0.065, 0.065, 0.065, 0.04); add(FG.cyl, bd, 0.034, 0.34, 0.034, 0.04); add(FG.cyl, br, 0.04, 0.025, 0.04, 0.14); add(FG.cyl, br, 0.04, 0.025, 0.04, 0.27);
+  add(FG.cyl, glowMat(c), 0.046, 0.2, 0.046, 0.37); for (let i = 0; i < 3; i++) add(T, br, 0.06, 0.06, 0.06, 0.39 + i * 0.08);
+  add(FG.cyl, br, 0.062, 0.05, 0.062, 0.58); add(T, bd, 0.085, 0.085, 0.085, 0.635);
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + 0.4, m = add(FG.spike, br, 0.022, 0.16, 0.022, 0.63); m.position.set(Math.cos(a) * 0.07, 0.63, Math.sin(a) * 0.07); m.rotation.set(Math.sin(a) * -0.3, 0, Math.cos(a) * 0.3); }
   const crys = new THREE.Mesh(FG.oct, fxMat(cr, 0.6)), core = shared(new THREE.Mesh(FG.oct, glowMat(L.core || '#ffd25a'))), edge = shared(new THREE.Mesh(FG.oct, glowMat('#ffffff')));
-  crys.scale.set(0.15, 0.5, 0.15); crys.position.y = 1.52; core.scale.set(0.05, 0.3, 0.05); core.position.y = 1.48; edge.scale.set(0.016, 0.46, 0.16); edge.position.y = 1.52; crys.renderOrder = 4; g.add(core); g.add(edge); g.add(crys);
-  const gl = shared(halo(c, 1.5, 0.75)); gl.position.y = 1.5; g.add(gl);
-  return { g, crys, gl };
+  crys.scale.set(0.16, 0.44, 0.16); crys.position.y = 1.1; core.scale.set(0.055, 0.34, 0.055); core.position.y = 1.06; edge.scale.set(0.014, 0.42, 0.17); edge.position.y = 1.1; crys.renderOrder = 4; g.add(core); g.add(edge); g.add(crys);
+  const gl = shared(halo(c, 1.5, 0.75)); gl.position.y = 1.1; g.add(gl);
+  return { g, crys, gl, h: 1.45 };
 }
 /* Ionic Charge on somebody: two motes of his light going round them at the chest and a ring at their feet, lightning crawling over
    them now and then (more while they are in his circuit), for as long as the charge is on them */
 function zkIon(tid, c, c2, by) {
   const v0 = V.views.get(tid); if (!v0 || v0.zkIon || FX.list.length > 170) return; v0.zkIon = 1;
   const g = new THREE.Group(), m1 = shared(new THREE.Mesh(FG.oct, glowMat(c))), m2 = shared(new THREE.Mesh(FG.oct, glowMat(c2))), gl = shared(halo(c, 0.8, 0.55)), ring = new THREE.Mesh(FG.ringThin, fxMat(c, 0.5));
-  m1.scale.set(0.05, 0.09, 0.05); m2.scale.set(0.05, 0.09, 0.05); ring.position.y = 0.07; g.add(m1); g.add(m2); g.add(gl); g.add(ring); g.renderOrder = 4; let T = 0;
+  const ring2 = new THREE.Mesh(FG.ring, fxMat(c2, 0.6)); ring2.position.y = 0.066; m1.scale.set(0.06, 0.11, 0.06); m2.scale.set(0.06, 0.11, 0.06); ring.position.y = 0.07; g.add(m1); g.add(m2); g.add(gl); g.add(ring); g.add(ring2); g.renderOrder = 4; let T = 0;
   fxAdd(g, 900, (k, E) => {
     const v = V.views.get(tid), u = v && v.u; T += FX.dt;
     if (v !== v0 || !u || u.dead || !(u.ion && u.ion.by === by && u.ion.until > G.t)) { v0.zkIon = 0; g.visible = false; E.t = E.dur; return; }
     g.visible = v.root.visible; if (!g.visible) return;
     const p = v.root.position, top = v.top || 1.7, rr = u.r * S3 * 0.8 + 0.28, f = Math.min(1, T / 0.15) * Math.min(1, (u.ion.until - G.t) / 0.4), live = u.ion.live > G.t, q = T * 6, y = top * 0.6;
     g.position.copy(p); m1.position.set(Math.cos(q) * rr, y + Math.sin(T * 3) * 0.1, Math.sin(q) * rr); m2.position.set(-Math.cos(q) * rr, y - Math.sin(T * 3) * 0.1, -Math.sin(q) * rr); gl.position.y = y; gl.scale.setScalar(0.8 * f);
-    m1.visible = m2.visible = f > 0.25; ring.scale.set(rr, 1, rr); ring.material.opacity = (live ? 0.6 : 0.32) * f;
+    m1.visible = m2.visible = f > 0.25; ring.scale.set(rr, 1, rr); ring.material.opacity = (live ? 0.85 : 0.5) * f; { const q2 = rr * (0.92 + 0.06 * Math.sin(T * 8)); ring2.scale.set(q2, 1, q2); ring2.material.opacity = (live ? 0.75 : 0.35) * f; ring2.rotation.y = T * 2; }
     if (Math.random() < FX.dt * (live ? 8 : 2.5) && FX.list.length < 170) { const a1 = Math.random() * TAU, a2 = a1 + 1 + Math.random() * 2; bolt3(p.x + Math.cos(a1) * rr, p.y + 0.3 + Math.random() * top * 0.7, p.z + Math.sin(a1) * rr, p.x + Math.cos(a2) * rr, p.y + 0.3 + Math.random() * top * 0.7, p.z + Math.sin(a2) * rr, Math.random() < 0.5 ? c : c2, 0.022, 0.12, 0.35, 3); }
   });
 }
@@ -13144,15 +13149,16 @@ function zkLink(ia, ib, c, c2, dur, amp) {
   const key = ia < ib ? ia + ':' + ib : ib + ':' + ia, M = FX.zkl || (FX.zkl = new Map()), old = M.get(key);
   if (old && Math.abs(V.t - old.seen) < 0.25) { old.until = V.t + dur; old.amp = amp; return; }
   if (FX.list.length > 170) return;
-  const g = new THREE.Group(), Z1 = zkZig(g, 6, c, 0.85), Z2 = zkZig(g, 6, c2, 0.7), s = { until: V.t + dur, amp, seen: V.t }; M.set(key, s); let acc = 9, T = 0;
+  const g = new THREE.Group(), Z1 = zkZig(g, 7, c, 0.9), Z2 = zkZig(g, 7, c2, 0.8), Z3 = zkZig(g, 5, c2, 0.7), H1 = shared(halo(c, 1.2, 0.7)), H2 = shared(halo(c2, 1.0, 0.7)), s = { until: V.t + dur, amp, seen: V.t }; g.add(H1); g.add(H2); M.set(key, s); let acc = 9, T = 0;
   fxAdd(g, 900, (k, E) => {
     s.seen = V.t; T += FX.dt; const va = V.views.get(ia), vb = V.views.get(ib), ua = va && va.u, ub = vb && vb.u;
     if (!ua || !ub || ua.dead || ub.dead || V.t > s.until) { if (M.get(key) === s) M.delete(key); g.visible = false; E.t = E.dur; return; }
     g.visible = va.root.visible && vb.root.visible; if (!g.visible) return;
     acc += FX.dt; if (acc < 0.045) return; acc = 0;
-    const pa = va.root.position, pb = vb.root.position, ya = pa.y + (va.top || 1.7) * 0.55, yb = pb.y + (vb.top || 1.7) * 0.55, w = s.amp ? 0.062 : 0.042, f = Math.min(1, T / 0.08);
-    zkLay(Z1, pa.x, ya, pa.z, pb.x, yb, pb.z, w, 0.15); zkLay(Z2, pa.x, ya, pa.z, pb.x, yb, pb.z, w * 0.7, 0.24);
-    Z1.mat.opacity = (0.7 + 0.3 * Math.random()) * f; Z2.mat.opacity = (0.45 + 0.4 * Math.random()) * f; Z1.core.opacity = Z2.core.opacity = (s.amp ? 1 : 0.8) * f;
+    const pa = va.root.position, pb = vb.root.position, ya = pa.y + (va.top || 1.7) * 0.55, yb = pb.y + (vb.top || 1.7) * 0.55, w = s.amp ? 0.12 : 0.085, f = Math.min(1, T / 0.08);
+    zkLay(Z1, pa.x, ya, pa.z, pb.x, yb, pb.z, w, 0.15); zkLay(Z2, pa.x, ya, pa.z, pb.x, yb, pb.z, w * 0.75, 0.26); zkLay(Z3, pa.x, ya, pa.z, pb.x, yb, pb.z, w * 0.5, 0.34);
+    Z1.mat.opacity = (0.75 + 0.25 * Math.random()) * f; Z2.mat.opacity = (0.6 + 0.4 * Math.random()) * f; Z3.mat.opacity = (0.4 + 0.4 * Math.random()) * f; Z1.core.opacity = Z2.core.opacity = Z3.core.opacity = (s.amp ? 1 : 0.85) * f;
+    H1.position.set(pa.x, ya, pa.z); H2.position.set(pb.x, yb, pb.z); H1.scale.setScalar((1.0 + 0.4 * Math.random()) * f); H2.scale.setScalar((1.0 + 0.4 * Math.random()) * f);
     if (Math.random() < 0.25) { const q = Math.random() < 0.5 ? pa : pb; FX.add.emit(q.x, (q === pa ? ya : yb), q.z, (Math.random() - .5) * 2, Math.random() * 1.5, (Math.random() - .5) * 2, 0.25, 0.08, 0.02, Math.random() < 0.5 ? '#ffffff' : c2, 0.95, 2, 1); }
   });
 }
@@ -13852,14 +13858,15 @@ const SKFX = {
   /* Zarek: his lightning is cyan (bolt) and gold (bolt2) by turns, whatever colour the skill itself is */
   zarek0(e, x, z, c, h) {       // Arcing Discharge: his palm thrust out, and the bolt loosed from it in a flash, a crack of light round it (the bolt: the shot's look, 'zbolt')
     const a = e.ang || 0, px = x + Math.cos(a) * 0.9, pz = z + Math.sin(a) * 0.9, b2 = zkC(h, 'bolt2', '#ffd25a');
-    flash3(px, 1.2, pz, 1.8, 0.18, c); vring3(px, 1.2, pz, a, 0.1, 0.8, 0.25, c, 0.8); glint3(px, 1.2, pz, 1.1, 0.2, '#ffffff');
-    for (let i = 0; i < 3; i++) { const q = a + (Math.random() - .5) * 1.4, d = 0.6 + Math.random() * 0.6; bolt3(px, 1.2, pz, px + Math.cos(q) * d, 1.2 + (Math.random() - .5) * 0.8, pz + Math.sin(q) * d, i ? c : b2, 0.03, 0.16, 0.35, 3); }
-    sparks(px, 1.2, pz, 6, '#ffffff', 2.4, 0.08, 0.3, 1);
+    flash3(px, 1.2, pz, 2.8, 0.22, c); flash3(px, 1.2, pz, 1.4, 0.15, '#ffffff'); vring3(px, 1.2, pz, a, 0.1, 1.2, 0.3, c, 0.9); vring3(px, 1.2, pz, a, 0.1, 0.7, 0.22, b2, 0.9); glint3(px, 1.2, pz, 1.6, 0.25, '#ffffff');
+    for (let i = 0; i < 6; i++) { const q = a + (Math.random() - .5) * 1.6, d = 0.8 + Math.random() * 1.0; bolt3(px, 1.2, pz, px + Math.cos(q) * d, 1.2 + (Math.random() - .5) * 1.2, pz + Math.sin(q) * d, i % 2 ? c : b2, 0.05, 0.2, 0.35, 4); }
+    bolt3(x, 1.3, z, px + Math.cos(a) * 1.6, 1.15, pz + Math.sin(a) * 1.6, '#ffffff', 0.07, 0.15, 0.2, 5); sparks(px, 1.2, pz, 12, '#ffffff', 3, 0.09, 0.35, 1); sparks(px, 1.2, pz, 8, b2, 2.6, 0.1, 0.4, 1);
   },
   zarek0h(e, x, z, c, h) {       // and where it strikes: a burst of it, arcs leaping off whoever it struck (gold in it, and bigger, once it has ricocheted)
     const b2 = zkC(h, 'bolt2', '#ffd25a'), big = e.ric ? 1.35 : 1;
-    flash3(x, 1.0, z, 2.2 * big, 0.2, e.ric ? b2 : c); glint3(x, 1.1, z, 1.3 * big, 0.22, '#ffffff'); ring3(x, z, 0.15, 1.0 * big, 0.3, c, 0.8, true);
-    for (let i = 0; i < (e.ric ? 6 : 4); i++) { const q = Math.random() * TAU, d = (0.7 + Math.random() * 0.7) * big; bolt3(x, 1.0, z, x + Math.cos(q) * d, 0.2 + Math.random() * 1.4, z + Math.sin(q) * d, i % 2 ? b2 : c, 0.035, 0.2, 0.3, 4); }
+    flash3(x, 1.0, z, 3.2 * big, 0.25, e.ric ? b2 : c); flash3(x, 1.0, z, 1.6 * big, 0.15, '#ffffff'); glint3(x, 1.1, z, 1.8 * big, 0.25, '#ffffff'); ring3(x, z, 0.15, 1.5 * big, 0.35, c, 0.9, true); ring3(x, z, 0.1, 1.0 * big, 0.3, b2, 0.8);
+    for (let i = 0; i < (e.ric ? 9 : 6); i++) { const q = Math.random() * TAU, d = (0.9 + Math.random() * 0.9) * big; bolt3(x, 1.0, z, x + Math.cos(q) * d, 0.05 + Math.random() * 1.6, z + Math.sin(q) * d, i % 2 ? b2 : c, 0.055, 0.24, 0.3, 4); }
+    bolt3(x, 7, z, x, 1.1, z, e.ric ? b2 : c, 0.07 * big, 0.18, 0.1, 6);
     sparks(x, 1.0, z, 10, '#ffffff', 3, 0.09, 0.35, 1.2); sparks(x, 1.0, z, 6, e.ric ? b2 : c, 2.4, 0.1, 0.4, 1); if (UI.state === 'play') snd('zap', 0.55);
   },
   zarek0r(e, x, z, c, h) {       // off a spire or a rod: the bolt caught at its head in a flash of gold, earthed down it, and loosed again at whoever is nearest
@@ -13889,9 +13896,10 @@ const SKFX = {
   zarek2c(e, x, z, c, h) {       // Fulgurite Cataclysm: four spires stood in a diamond round it (the spires: props, 'zspire'), the diamond drawn on the ground between them, and for its 0.9s lightning running in from each to the middle and gathering there, under a sky gone dark (then zarek2x)
     const r = (e.r || 320) * S3, T = e.t || 0.9, a = e.ang || 0, b1 = zkC(h, 'bolt', '#7fe6ff'), b2 = zkC(h, 'bolt2', '#ffd25a'), P = [0, 1, 2, 3].map(k => [x + Math.cos(a + k * HP2) * r, z + Math.sin(a + k * HP2) * r]);
     for (const [px, pz] of P) { flash3(px, 1.0, pz, 2, 0.25, c); ring3(px, pz, 0.1, 1.2, 0.35, c, 0.8, true); debris(px, 0.05, pz, 5, '#7a6a52', 2.2, 0.1, 0.5); }
-    for (let i = 0; i < 4; i++) streak3(P[i][0], P[i][1], P[(i + 1) % 4][0], P[(i + 1) % 4][1], 0.35, T + 0.25, b2, 0.09, 0.75);
+    for (let i = 0; i < 4; i++) { streak3(P[i][0], P[i][1], P[(i + 1) % 4][0], P[(i + 1) % 4][1], 0.5, T + 0.25, b2, 0.09, 0.85); streak3(P[i][0], P[i][1], x, z, 0.3, T + 0.25, b1, 0.09, 0.6); }
+    for (let j = 0; j < 4; j++) later(T * j / 4, () => { for (let i = 0; i < 4; i++) bolt3(P[i][0], 1.28, P[i][1], P[(i + 1) % 4][0], 1.28, P[(i + 1) % 4][1], Math.random() < 0.5 ? b2 : b1, 0.05, 0.2, 0.12, 9); });
     const n = Math.max(1, Math.round(T / 0.09));
-    for (let j = 0; j < n; j++) later(j * 0.09, () => { const k = j / n; for (const [px, pz] of P) bolt3(px, 1.5, pz, lerp(px, x, 0.55 + 0.45 * k), 0.8 + 1.4 * k, lerp(pz, z, 0.55 + 0.45 * k), Math.random() < 0.5 ? b1 : b2, 0.035 + 0.03 * k, 0.12, 0.18, 6); conv3(x, 1.8, z, 1.3, 3, Math.random() < 0.5 ? b2 : '#ffffff', 0.3, 0.12); });
+    for (let j = 0; j < n; j++) later(j * 0.09, () => { const k = j / n; for (const [px, pz] of P) { bolt3(px, 1.28, pz, lerp(px, x, 0.55 + 0.45 * k), 0.8 + 1.4 * k, lerp(pz, z, 0.55 + 0.45 * k), Math.random() < 0.5 ? b1 : b2, 0.06 + 0.05 * k, 0.14, 0.18, 7); flash3(px, 1.28, pz, 1.2 + k, 0.12, b2); } conv3(x, 1.8, z, 1.3, 3, Math.random() < 0.5 ? b2 : '#ffffff', 0.3, 0.12); });
     later(T * 0.25, () => flash3(x, 2.0, z, 3.4, T * 0.75, b2)); decal3(GX.tex.blob, x, z, r * 1.25, T + 0.3, '#000000', 0.45, { nb: 1, fin: 0.3, fout: 0.15, rot: 0 });       // (the shadow of the storm over it)
     if (UI.state === 'play') snd('ult', 0.6);
   },
@@ -13919,9 +13927,10 @@ const SKFX = {
   },
   zarek3(e, x, z, c, h) {       // and it goes in: a crack of lightning down onto its head out of the sky, a blast of it out over the ground as far as it reaches, and the ground cracked
     const r = (e.r || 220) * S3, b1 = zkC(h, 'bolt', c), b2 = zkC(h, 'bolt2', '#ffd25a');
-    flash3(x, 1.2, z, r * 2.4, 0.3, c); glint3(x, 1.6, z, 1.8, 0.3, '#ffffff'); ring3(x, z, 0.2, r * 1.05, 0.4, c, 0.95); ring3(x, z, 0.1, r * 0.8, 0.5, '#ffffff', 0.5, true); disc3(x, z, r * 0.3, r, 0.35, c, 0.25, true);
-    for (let i = 0; i < 7; i++) { const q = i / 7 * TAU + Math.random() * 0.5, d = r * (0.75 + Math.random() * 0.3); bolt3(x, 0.15, z, x + Math.cos(q) * d, 0.06, z + Math.sin(q) * d, i % 2 ? b2 : b1, 0.045, 0.3, 0.14, 5); }
-    bolt3(x, 9, z, x, 1.6, z, b1, 0.08, 0.25, 0.08, 6);
+    flash3(x, 1.2, z, r * 2.8, 0.32, c); flash3(x, 1.4, z, r * 1.2, 0.2, '#ffffff'); glint3(x, 1.6, z, 2.4, 0.35, '#ffffff'); ring3(x, z, 0.2, r * 1.1, 0.45, c, 1); ring3(x, z, 0.1, r * 0.85, 0.55, b2, 0.8, true); later(0.08, () => ring3(x, z, 0.2, r * 1.2, 0.4, '#ffffff', 0.6, true)); disc3(x, z, r * 0.3, r, 0.45, c, 0.35, true);
+    for (let i = 0; i < 11; i++) { const q = i / 11 * TAU + Math.random() * 0.4, d = r * (0.8 + Math.random() * 0.3); later(0.015 * i, () => bolt3(x, 0.15, z, x + Math.cos(q) * d, 0.06, z + Math.sin(q) * d, i % 2 ? b2 : b1, 0.08, 0.4, 0.16, 6)); }
+    for (let i = 0; i < 3; i++) later(i * 0.05, () => bolt3(x + (Math.random() - .5) * 0.8, 12, z + (Math.random() - .5) * 0.8, x, 1.5, z, i === 1 ? b2 : b1, 0.16 - i * 0.03, 0.3, 0.08, 9));
+    beam3(x, 12, z, x, 0, z, 0.3, 0.25, b1, 0.7); pillar3(x, z, 0.5, 4, 0.4, b1, 0.5); shards3(x, 0.4, z, 8, zkC(h, 'crys', '#c4f6ff'), 3, 0.6);
     decal3(GX.tex.crack, x, z, r * 0.8, 2.2, '#1f160e', 0.7, { nb: 1, fin: 0.03, fout: 0.5, r0: r * 0.4, gk: 0.06 }); sparks(x, 0.4, z, 14, c, r * 2.4, 0.11, 0.45, 1.2); debris(x, 0.05, z, 8, '#7a6a52', r * 1.6, 0.12, 0.6); smoke(x, 0.1, z, 6, '#cfc6b0', 0.5, 0.6, r * 0.5); shake(0.1);
     if (UI.state === 'play') snd('zap', 0.8);
   }
@@ -14293,11 +14302,13 @@ function projView(p) {
     case 'molten': add(FG.oct, lite(c, 0.7), 0.9, 0.13, 0.13); add(FG.oct, c, 1.3, 0.2, 0.2).material = fxMat(c, 0.75); g.add(halo(c, 2.2, 0.95)); g.add(halo(lite(c, 0.7), 0.9, 0.9)); v.tails = [[tail(2.4, 0.5, c, 0.8), 2.4], [tail(1.3, 0.2, lite(c, 0.6), 0.9), 1.3]]; v.rings = 0.045; v.ts = 0.26; v.ember = 2; break;       // his Siege Blast: the head of the bar of fire (the bar itself: SKFX vance0)
     case 'moltenx': add(FG.oct, lite(c, 0.7), 1.2, 0.2, 0.2); add(FG.oct, c, 1.7, 0.3, 0.3).material = fxMat(c, 0.8); g.add(halo(c, 3.2, 1)); g.add(halo(lite(c, 0.7), 1.4, 0.95)); v.tails = [[tail(3.2, 0.75, c, 0.85), 3.2], [tail(1.8, 0.3, lite(c, 0.6), 0.95), 1.8]]; v.rings = 0.03; v.ts = 0.34; v.ember = 3; break;       // and on a full gauge: the whole boiler behind it
     case 'zbolt': { const b2 = (S && S.look && S.look.bolt2) || '#ffd25a', big = p.big ? 1.3 : 1, hc = p.big ? b2 : c;       // Zarek's Arcing Discharge: a knot of lightning, white at its heart, cyan about it (gold, and bigger, once it has ricocheted), arcs leaping off it as it flies
-      add(FG.sphere, '#ffffff', 0.2 * big, 0.11 * big, 0.11 * big); add(FG.oct, hc, 0.42 * big, 0.12 * big, 0.12 * big).material = fxMat(hc, 0.7); g.add(halo(c, 1.6 * big, 0.9)); g.add(halo('#ffffff', 0.6, 0.9)); tail(2.0 * big, 0.3 * big, c, 0.8); tail(1.1 * big, 0.12, p.big ? b2 : '#ffffff', 0.9); v.ts = 0.16; v.zap = [c, b2, big]; if (p.big) v.rings = 0.07; break; }
-    case 'zap': { const L = (S && S.look) || {}, cr = L.crys || '#c4f6ff', co = L.core || '#ffd25a', br = L.brass || '#b07838';       // and what he flicks when he attacks: a dart of fulgurite, its crystal pale, its core gold, a grip of brass behind, lightning running off it
-      const cm = new THREE.Mesh(FG.oct, fxMat(cr, 0.85)); cm.scale.set(0.4, 0.09, 0.09); cm.position.x = 0.1; g.add(cm); add(FG.oct, co, 0.26, 0.035, 0.035).position.x = 0.08;
-      const gm = new THREE.Mesh(FG.sphere, glowMat(shade(br, -0.2))); gm.scale.set(0.12, 0.035, 0.035); gm.position.x = -0.12; g.add(gm);
-      g.add(halo(c, 1.1, 0.85)); g.add(halo(co, 0.45, 0.9)); tail(1.2, 0.2, c, 0.8); tail(0.6, 0.06, '#ffffff', 0.9); v.ts = 0.08; v.zap = [c, co, 0.55]; v.zhit = [c, co]; break; }
+      add(FG.sphere, '#ffffff', 0.2 * big, 0.11 * big, 0.11 * big); add(FG.oct, hc, 0.42 * big, 0.12 * big, 0.12 * big).material = fxMat(hc, 0.7); g.add(halo(c, 1.6 * big, 0.9)); g.add(halo('#ffffff', 0.6, 0.9)); tail(2.0 * big, 0.3 * big, c, 0.8); tail(1.1 * big, 0.12, p.big ? b2 : '#ffffff', 0.9); v.ts = 0.16; v.zap = [c, b2, big]; v.zarc = 1; if (p.big) v.rings = 0.07; break; }
+    case 'zap': { const L = (S && S.look) || {}, cr = L.crys || '#c4f6ff', co = L.core || '#ffd25a', br = L.brass || '#b07838';       // and what he throws when he attacks: a Fulgurite Spire drawn from his back, point first: its blade of pale crystal with the golden core, the brass collar, the grip alight, the pommel; lightning running off it
+      const cm = new THREE.Mesh(FG.oct, fxMat(cr, 0.88)); cm.scale.set(0.36, 0.085, 0.085); cm.position.x = 0.2; g.add(cm); add(FG.oct, co, 0.26, 0.032, 0.032).position.x = 0.18;
+      const bm = zkLam(br), part = (geo, mt, sx, sy, sz, x) => { const m = new THREE.Mesh(geo, mt); m.scale.set(sx, sy, sz); m.position.x = x; g.add(m); return m; };
+      part(FG.sphere, bm, 0.05, 0.06, 0.06, -0.14).userData.own = 0; part(FG.sphere, bm, 0.13, 0.025, 0.025, -0.24).userData.own = 0; part(FG.sphere, bm, 0.035, 0.035, 0.035, -0.37).userData.own = 0;
+      add(FG.sphere, L.vial || c, 0.09, 0.028, 0.028).position.x = -0.06;
+      g.add(halo(c, 1.15, 0.85)); g.add(halo(co, 0.5, 0.9)); tail(1.3, 0.22, c, 0.8); tail(0.7, 0.07, '#ffffff', 0.9); v.ts = 0.08; v.zap = [c, co, 0.6]; v.zhit = [c, co]; break; }
     case 'roots': add(FG.oct, lite(c, 0.5), 0.36, 0.1, 0.1); add(FG.oct, c, 0.5, 0.16, 0.16).material = fxMat(c, 0.6); g.add(halo(c, 1.2, 0.8)); tail(1.6, 0.36, c, 0.5); v.ts = 0.1; v.low = 0.28; v.roots = (S && S.look && S.look.bark) || '#66503a'; v.rd = 0.3; break;       // Golgoth's Overgrowth: the head of his roots, going along just under the ground (what it puts up behind it: syncProjs)
     default: add(FG.sphere, shade(c, 0.4), 0.1, 0.1, 0.1); g.add(halo(c, 0.8, 0.8)); tail(0.7, 0.14, c, 0.5); v.ts = 0.12;
   }
@@ -14331,6 +14342,7 @@ function syncProjs(dt) {
     if (v.buzz && Math.random() < dt * 70) { const q = Math.random() * TAU, d = 0.12 + Math.random() * 0.34, sx = -Math.sin(p.ang), sz = Math.cos(p.ang); FX.add.emit(px + sx * Math.cos(q) * d, y + Math.sin(q) * d, pz + sz * Math.cos(q) * d, sx * (Math.random() - .5) * 3, (Math.random() - .5) * 3, sz * (Math.random() - .5) * 3, 0.22 + Math.random() * 0.16, 0.085, 0.02, Math.random() < 0.3 ? '#ffffff' : v.c, 0.95, 0, 2); }       // stragglers
     if (v.roots) { v.rd += p.speed * dt * S3; while (v.rd >= 0.6) { v.rd -= 0.6; gRootClump(px - Math.cos(p.ang) * v.rd, pz - Math.sin(p.ang) * v.rd, v.roots, v.c, 0.8 + Math.random() * 0.4); } if (Math.random() < dt * 30) FX.alpha.emit(px, 0.1, pz, (Math.random() - .5) * 1.2, 1 + Math.random(), (Math.random() - .5) * 1.2, 0.4, 0.12, 0.05, v.roots, 0.9, 9, 0.5); }       // Golgoth's roots, up out of the ground behind the head of them, and the earth thrown up over it
     if (v.ember && Math.random() < dt * 30 * v.ember) FX.add.emit(px, y, pz, (Math.random() - .5) * 1.6, 0.2 + Math.random() * 1.0, (Math.random() - .5) * 1.6, 0.4, 0.11, 0.02, Math.random() < 0.3 ? '#ffffff' : v.c, 0.95, 3, 1);       // embers off Vance's shot
+    if (v.zarc) { if (v.lx != null && FX.list.length < 165) bolt3(v.lx, v.ly, v.lz, px, y, pz, Math.random() < 0.5 ? v.zap[0] : v.zap[1], 0.07 * v.zap[2], 0.3, 0.4, 3); v.lx = px; v.ly = y; v.lz = pz; }       // (Arcing Discharge leaves its path behind it in lightning)
     if (v.zap && Math.random() < dt * 16 * v.zap[2] && FX.list.length < 150) { const q = Math.random() * TAU, d = (0.25 + Math.random() * 0.4) * v.zap[2]; bolt3(px, y, pz, px + Math.cos(q) * d, y + (Math.random() - .5) * d * 1.4, pz + Math.sin(q) * d, Math.random() < 0.55 ? v.zap[0] : v.zap[1], 0.022 * v.zap[2], 0.1, 0.4, 3); }       // arcs leaping off Zarek's bolts
     if (v.dust && Math.random() < dt * 40) FX.add.emit(px, y, pz, (Math.random() - .5) * 1.4, 0.3 + Math.random() * 0.8, (Math.random() - .5) * 1.4, 0.5, 0.13, 0.02, Math.random() < 0.4 ? STAR2 : '#ffffff', 0.95, 0.6, 1);
     if (v.rings) { v.acc += dt; if (v.acc >= v.rings) { v.acc = 0; vring3(px, y, pz, p.ang, 0.1, 0.5, 0.3, v.c, 0.7); } }
@@ -14512,15 +14524,15 @@ function areaView(a) {
     v.ring = put(FG.ringThin, hostile ? '#ff5a5a' : GLASS_C[(a.sc | 0) % 5], 0.6, 0.06); v.ring.scale.set(0.24, 1, 0.24); g.rotation.y = -a.ang; FX.group.add(g); return v;
   }
   if (a.type === 'prop' && a.look === 'zspire') {       // a spire of Zarek's (Grounding Spire, or one of a Cataclysm's four): stood in the ground, its glass alight, a pool of its light under it, and (a Grounding Spire's) a faint ring as far as it feeds his circuit
-    const L = (a.src && a.src.look) || {}; v.sp = zkSpire(L, c); g.add(v.sp.g); v.dim = hostile ? 0.5 : 1; v.b1 = L.bolt || c; v.b2 = L.bolt2 || '#ffd25a';
-    v.pool = put(FG.plane, c, 0.35 * v.dim, 0.055, { map: GX.tex.glow }); v.pool.scale.set(1.6, 1, 1.6);
+    const L = (a.src && a.src.look) || {}; v.sp = a.brief ? zkRod(L, (L.bolt2 || '#ffd25a')) : zkSpire(L, c); g.add(v.sp.g); v.dim = hostile ? 0.5 : 1; v.b1 = L.bolt || c; v.b2 = L.bolt2 || '#ffd25a';
+    v.pool = put(FG.plane, c, 0.5 * v.dim, 0.055, { map: GX.tex.glow }); v.pool.scale.set(2.2, 1, 2.2);
     v.ring = put(FG.ringThin, hostile ? '#ff8a6a' : c, 0.3 * v.dim, 0.062); { const rr = a.brief ? 0.55 : ZW_AMP_R * S3; v.ring.scale.set(rr, 1, rr); }
     FX.group.add(g); return v;
   }
   if (a.look === 'ztether') {       // Zarek's Voltage Tether: his two brass rods, three beams of lightning between them at the height of a knee, a waist and a chest (laid out afresh every few hundredths of a second), and a seam of light on the ground under them
     const L = (a.src && a.src.look) || {}; v.rods = [zkRod(L, c), zkRod(L, c)]; for (const q of v.rods) g.add(q.g); v.b1 = L.bolt || '#7fe6ff';
-    v.zz = [0, 1, 2].map(i => zkZig(g, 7, i === 1 ? v.b1 : c, 0.95)); v.line = put(FG.plane, hostile ? '#ff5a5a' : c, 0, 0.06, { map: GX.tex.band }); v.acc = 9;
-    v.glo = [0, 1, 2, 3].map(i => { const q = shared(halo(i % 2 ? v.b1 : c, 1.4, 0.55)); g.add(q); return q; });       // (its light along it, to be seen on bright ground)
+    v.zz = [0, 1, 2].map(i => zkZig(g, 8, i === 1 ? v.b1 : c, 0.95)); v.line = put(FG.plane, hostile ? '#ff5a5a' : c, 0, 0.06, { map: GX.tex.band }); v.acc = 9;
+    v.glo = [0, 1, 2, 3, 4, 5].map(i => { const q = shared(halo(i % 2 ? v.b1 : c, 1.4, 0.6)); g.add(q); return q; });       // (its light along it, to be seen on bright ground)
     FX.group.add(g); return v;
   }
   if (a.type === 'prop' && a.look === 'spore') {       // a pod of Golgoth's (Decomposition): a swollen sac of spores, alight, on a mound of rot with a few of his caps about it, and a ring as far out as it does him good (all fainter to the other side)
@@ -14653,8 +14665,9 @@ function syncAreas(t, dt) {
     if (a.look === 'zspire') {       // (it comes up out of the ground as it lands and sinks back through its last third of a second; a Grounding Spire's glass breathes, and now and then earths a crack of lightning into the ground about it)
       const up = easeOut(Math.min(1, (a.dur - a.t) / 0.18)), f = up * Math.min(1, Math.max(0, a.t) / 0.3), b = 0.5 + 0.5 * Math.sin(t * 9 + a.x), S = v.sp;
       S.g.scale.set(0.6 + 0.4 * f, Math.max(0.01, f), 0.6 + 0.4 * f); S.g.position.y = -0.4 * (1 - up); S.crys.material.opacity = (0.45 + 0.25 * b) * f; S.crys.rotation.y = t * 0.8; S.gl.scale.setScalar((1.3 + 0.4 * b) * f);
-      v.pool.material.opacity = (0.25 + 0.15 * b) * f * v.dim; v.ring.material.opacity = (0.2 + 0.1 * b) * f * v.dim;
-      if (!a.brief && f > 0.5 && Math.random() < dt * 2.5 && FX.list.length < 160) { const q = Math.random() * TAU, d = 0.5 + Math.random() * 0.8; bolt3(x, 1.45, z, x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, Math.random() < 0.5 ? v.b1 : v.b2, 0.03, 0.14, 0.25, 4); }
+      v.pool.material.opacity = (0.4 + 0.2 * b) * f * v.dim; v.ring.material.opacity = (0.35 + 0.15 * b) * f * v.dim;
+      if (f > 0.5 && Math.random() < dt * (a.brief ? 6 : 5) && FX.list.length < 160) { const q = Math.random() * TAU, d = 0.5 + Math.random() * 0.8; bolt3(x, S.h, z, x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, Math.random() < 0.5 ? v.b1 : v.b2, 0.05, 0.18, 0.25, 4); }
+      if (f > 0.5 && Math.random() < dt * 4 && FX.list.length < 160) { const q = Math.random() * TAU, d = 0.25 + Math.random() * 0.3; bolt3(x, S.h, z, x + Math.cos(q) * d, S.h * (0.4 + Math.random() * 0.7), z + Math.sin(q) * d, Math.random() < 0.5 ? v.b1 : '#ffffff', 0.035, 0.1, 0.4, 3); }
       if (Math.random() < dt * 5) FX.add.emit(x + (Math.random() - .5) * 0.2, 1.2 + Math.random() * 0.7, z + (Math.random() - .5) * 0.2, (Math.random() - .5) * 0.8, 0.6, (Math.random() - .5) * 0.8, 0.4, 0.08, 0.02, Math.random() < 0.4 ? '#ffffff' : v.b1, 0.9, 0, 1);
       continue;
     }
@@ -14662,10 +14675,11 @@ function syncAreas(t, dt) {
       const x1 = a.x1 * S3 - x, z1 = a.y1 * S3 - z, x2 = a.x2 * S3 - x, z2 = a.y2 * S3 - z, len = Math.hypot(x2 - x1, z2 - z1), up = easeOut(Math.min(1, (a.dur - a.t) / 0.2)), f = up * Math.min(1, Math.max(0, a.t) / 0.35);
       v.rods[0].g.position.set(x1, -1.3 * (1 - up), z1); v.rods[1].g.position.set(x2, -1.3 * (1 - up), z2); for (const q of v.rods) q.gl.scale.setScalar(0.9 + 0.3 * Math.random());
       v.acc += dt; const re = v.acc > 0.05; if (re) v.acc = 0;
-      v.zz.forEach((Z, i) => { Z.mat.opacity = (0.75 + 0.25 * Math.random()) * f; Z.core.opacity = f; if (re) { const y = (0.42 + i * 0.36) * up; zkLay(Z, x1, y, z1, x2, y, z2, 0.075 + 0.025 * Math.random(), 0.07); } });
-      v.glo.forEach((q, i) => { const u = (i + 0.5) / v.glo.length; q.position.set(lerp(x1, x2, u), 0.8 * up, lerp(z1, z2, u)); q.scale.setScalar((1.3 + 0.4 * Math.random()) * f); });
-      v.line.position.set((x1 + x2) / 2, 0.06, (z1 + z2) / 2); v.line.rotation.y = -Math.atan2(z2 - z1, x2 - x1); v.line.scale.set(len, 1, 0.6); v.line.material.opacity = (0.55 + 0.2 * Math.sin(t * 13)) * f;
-      if (f > 0.3 && Math.random() < dt * 8) { const q = Math.random(); sparks(x + lerp(x1, x2, q), 0.4 + Math.random() * 0.8, z + lerp(z1, z2, q), 2, Math.random() < 0.5 ? '#ffffff' : c, 1.4, 0.08, 0.3, 1); }
+      v.zz.forEach((Z, i) => { Z.mat.opacity = (0.8 + 0.2 * Math.random()) * f; Z.core.opacity = f; if (re) { const y = (0.42 + i * 0.36) * up; zkLay(Z, x1, y, z1, x2, y, z2, 0.13 + 0.05 * Math.random(), 0.08); } });
+      v.glo.forEach((q, i) => { const u = (i + 0.5) / v.glo.length; q.position.set(lerp(x1, x2, u), 0.8 * up, lerp(z1, z2, u)); q.scale.setScalar((1.9 + 0.6 * Math.random()) * f); });
+      if (f > 0.3 && Math.random() < dt * 6 && FX.list.length < 160) { const R0 = Math.random() < 0.5 ? [x1, z1] : [x2, z2], q = Math.random() * TAU, d = 0.4 + Math.random() * 0.5; bolt3(x + R0[0], 1.26 * up, z + R0[1], x + R0[0] + Math.cos(q) * d, 0.05, z + R0[1] + Math.sin(q) * d, Math.random() < 0.5 ? v.b1 : c, 0.04, 0.14, 0.3, 4); }
+      v.line.position.set((x1 + x2) / 2, 0.06, (z1 + z2) / 2); v.line.rotation.y = -Math.atan2(z2 - z1, x2 - x1); v.line.scale.set(len, 1, 0.9); v.line.material.opacity = (0.55 + 0.2 * Math.sin(t * 13)) * f;
+      if (f > 0.3 && Math.random() < dt * 20) { const q = Math.random(); sparks(x + lerp(x1, x2, q), 0.4 + Math.random() * 0.8, z + lerp(z1, z2, q), 2, Math.random() < 0.5 ? '#ffffff' : c, 1.4, 0.08, 0.3, 1); }
       continue;
     }
     if (a.look === 'mirrors') {       // (the panes rise as it begins and sink as it ends; a beam is there for as long as the piece of glass it comes from)
@@ -16085,11 +16099,11 @@ function scvTint(key, skin) {       // the glade in the colours of a look: the s
   zkGlade(B, key, skin);
   B.fung.visible = key === 'golgoth'; if (B.fung.visible) { const cp = lin(L.cap || glow); B.fungCapM.color.copy(cp); for (const h of B.fungH) h.material.color.copy(cp); B.fungShelfM.color.copy(lin(L.shelf || '#e08a3a')); B.fspM.color.copy(lin(L.spore || glow)); }       // (Golgoth's wood gone to rot, in the colours of his look)
 }
-function zkGlade(B, key, skin) {       // Zarek's glade, for him alone: five of his spires stood in a ring behind the dais, lightning leaping between their heads now and then (in the colours of his look)
+function zkGlade(B, key, skin) {       // Zarek's glade, for him alone: his grounding rods and spires stood by turns in a ring behind the dais, lightning leaping between their heads now and then (in the colours of his look)
   if (B.zk) { B.scene.remove(B.zk); B.zk.traverse(x => { if (x.material && x.userData.own !== 0) x.material.dispose(); }); B.zk = null; }
   if (key !== 'zarek' || !B.scene) return;
   const L = heroLook(key, skin), c = skinColor(key, skin, 3), g = B.zk = new THREE.Group(); B.zkS = []; B.zkT = 0; B.zkOn = -1;
-  for (let i = 0; i < 5; i++) { const a = Math.PI * (1.14 + i * 0.18), r = 4.8 + (i % 2) * 1.2, x = Math.cos(a) * r, z = Math.sin(a) * r, S = zkSpire(L, c); S.g.position.set(x, scvGround(x, z) - 0.05, z); S.g.scale.setScalar(1.5); g.add(S.g); B.zkS.push(S); }
+  for (let i = 0; i < 5; i++) { const a = Math.PI * (1.14 + i * 0.18), r = 4.8 + (i % 2) * 1.2, x = Math.cos(a) * r, z = Math.sin(a) * r, S = i % 2 ? zkSpire(L, c) : zkRod(L, L.bolt2 || '#ffd25a'), k = i % 2 ? 1.35 : 1.75; S.g.position.set(x, scvGround(x, z) - 0.05, z); S.g.scale.setScalar(k); S.top = S.h * k; g.add(S.g); B.zkS.push(S); }
   B.zkZ = [0, 1, 2].map(i => zkZig(g, 8, i % 2 ? (L.bolt2 || '#ffd25a') : (L.bolt || c), 0.9)); B.scene.add(g);
 }
 function zkGladeRun(B, dt) {
@@ -16097,7 +16111,7 @@ function zkGladeRun(B, dt) {
   B.zkOn -= dt; if (B.zkOn < -1.4 - Math.random() * 2.5) B.zkOn = 0.3 + Math.random() * 0.45;       // (a burst of it, and a while quiet)
   B.zkT -= dt; if (B.zkT > 0) return; B.zkT = 0.05; const on = B.zkOn > 0, n = B.zkS.length;
   B.zkZ.forEach((Z, j) => { const op = on ? 0.7 + 0.3 * Math.random() : 0; Z.mat.opacity = op; Z.core.opacity = op; if (!on) return;
-    const i0 = (j + (Math.random() < 0.5 ? 0 : 1)) % (n - 1), A = B.zkS[i0].g.position, C = B.zkS[i0 + 1].g.position; zkLay(Z, A.x, A.y + 2.3, A.z, C.x, C.y + 2.3, C.z, 0.06, 0.12); });
+    const i0 = (j + (Math.random() < 0.5 ? 0 : 1)) % (n - 1), S0 = B.zkS[i0], S1 = B.zkS[i0 + 1], A = S0.g.position, C = S1.g.position; zkLay(Z, A.x, A.y + S0.top, A.z, C.x, C.y + S1.top, C.z, 0.06, 0.12); });
 }
 function scvSet(key, skin) {       // the hero in the glade: a model of its own (the pedestal keeps its own)
   const B = SCV; skin |= 0;
