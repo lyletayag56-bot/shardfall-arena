@@ -1530,7 +1530,7 @@ const SKFX = {
     if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 3.4, z, 'ROT', c2, false, 0.9);
   },
   /* Zarek: his lightning is cyan (bolt) and gold (bolt2) by turns, whatever colour the skill itself is */
-  zarek0(e, x, z, c, h) {       // Arcing Discharge: the spear thrust out, and the bolt loosed from its point in a flash, a crack of light round it (the bolt: the shot's look, 'zbolt')
+  zarek0(e, x, z, c, h) {       // Arcing Discharge: his palm thrust out, and the bolt loosed from it in a flash, a crack of light round it (the bolt: the shot's look, 'zbolt')
     const a = e.ang || 0, px = x + Math.cos(a) * 0.9, pz = z + Math.sin(a) * 0.9, b2 = zkC(h, 'bolt2', '#ffd25a');
     flash3(px, 1.2, pz, 1.8, 0.18, c); vring3(px, 1.2, pz, a, 0.1, 0.8, 0.25, c, 0.8); glint3(px, 1.2, pz, 1.1, 0.2, '#ffffff');
     for (let i = 0; i < 3; i++) { const q = a + (Math.random() - .5) * 1.4, d = 0.6 + Math.random() * 0.6; bolt3(px, 1.2, pz, px + Math.cos(q) * d, 1.2 + (Math.random() - .5) * 0.8, pz + Math.sin(q) * d, i ? c : b2, 0.03, 0.16, 0.35, 3); }
@@ -1911,6 +1911,11 @@ function beamFx(x, z, x2, z2, w, c) {      // a released beam: core, sheath, gus
 /* ---------- projectiles ---------- */
 function projColor(p) { const s = p.vs || p.src; return p.ci != null && s && s.kind === 'hero' ? skinColor(s.key, s.skin, p.ci) : p.c || '#ffffff'; }       // (vs: whose shot it looks like, when that is not whose it is: one thrown back by Zephyrus' wind)
 function projDrop(v) { v.dead = true; FX.group.remove(v.m); v.m.traverse(x => { if (x.material && (x.userData.own === 1 || (x.material.blending === THREE.AdditiveBlending && x.isMesh))) x.material.dispose(); }); if (v.chain) { FX.group.remove(v.chain); v.chain.geometry.dispose(); v.chain.material.dispose(); } }
+function zkDartHit(P, c, co) {       // where one of Zarek's darts strikes: a burst of sparks, white and his colour, a flash, a ring of light on the ground under it and a crack or two of lightning
+  if (FX.list.length > 170) return; const x = P.x, y = P.y, z = P.z;
+  flash3(x, y, z, 1.0, 0.12, c); sparks(x, y, z, 8, '#ffffff', 2.4, 0.07, 0.25, 1); sparks(x, y, z, 5, co, 2, 0.08, 0.3, 1); ring3(x, z, 0.1, 0.75, 0.3, c, 0.8, true);
+  for (let i = 0; i < 2; i++) { const q = Math.random() * TAU; bolt3(x, y, z, x + Math.cos(q) * 0.45, 0.05, z + Math.sin(q) * 0.45, i ? co : c, 0.018, 0.12, 0.3, 3); }
+}
 function projView(p) {
   const g = new THREE.Group(), c = projColor(p), add = (geo, hex, sx, sy, sz) => { const m = new THREE.Mesh(geo, glowMat(hex)); m.scale.set(sx, sy, sz); g.add(m); return m; };
   const tail = (len, w, hex, op) => { const m = new THREE.Mesh(FG.plane, fxMat(hex || c, op || 0.7, { map: GX.tex.streak })); m.scale.set(len, 1, w); m.position.x = -len / 2; g.add(m); const u = m.clone(); u.material = m.material; u.rotation.x = HP2; g.add(u); m._tw = u; return m; };       // (_tw: its twin, set on edge)
@@ -1969,7 +1974,10 @@ function projView(p) {
     case 'moltenx': add(FG.oct, lite(c, 0.7), 1.2, 0.2, 0.2); add(FG.oct, c, 1.7, 0.3, 0.3).material = fxMat(c, 0.8); g.add(halo(c, 3.2, 1)); g.add(halo(lite(c, 0.7), 1.4, 0.95)); v.tails = [[tail(3.2, 0.75, c, 0.85), 3.2], [tail(1.8, 0.3, lite(c, 0.6), 0.95), 1.8]]; v.rings = 0.03; v.ts = 0.34; v.ember = 3; break;       // and on a full gauge: the whole boiler behind it
     case 'zbolt': { const b2 = (S && S.look && S.look.bolt2) || '#ffd25a', big = p.big ? 1.3 : 1, hc = p.big ? b2 : c;       // Zarek's Arcing Discharge: a knot of lightning, white at its heart, cyan about it (gold, and bigger, once it has ricocheted), arcs leaping off it as it flies
       add(FG.sphere, '#ffffff', 0.2 * big, 0.11 * big, 0.11 * big); add(FG.oct, hc, 0.42 * big, 0.12 * big, 0.12 * big).material = fxMat(hc, 0.7); g.add(halo(c, 1.6 * big, 0.9)); g.add(halo('#ffffff', 0.6, 0.9)); tail(2.0 * big, 0.3 * big, c, 0.8); tail(1.1 * big, 0.12, p.big ? b2 : '#ffffff', 0.9); v.ts = 0.16; v.zap = [c, b2, big]; if (p.big) v.rings = 0.07; break; }
-    case 'zap': add(FG.sphere, '#ffffff', 0.16, 0.08, 0.08); g.add(halo(c, 1.0, 0.85)); tail(1.0, 0.18, c, 0.75); v.ts = 0.1; v.zap = [c, '#ffffff', 0.6]; break;       // and what his spear throws when he attacks: a spark of the same
+    case 'zap': { const L = (S && S.look) || {}, cr = L.crys || '#c4f6ff', co = L.core || '#ffd25a', br = L.brass || '#b07838';       // and what he flicks when he attacks: a dart of fulgurite, its crystal pale, its core gold, a grip of brass behind, lightning running off it
+      const cm = new THREE.Mesh(FG.oct, fxMat(cr, 0.85)); cm.scale.set(0.4, 0.09, 0.09); cm.position.x = 0.1; g.add(cm); add(FG.oct, co, 0.26, 0.035, 0.035).position.x = 0.08;
+      const gm = new THREE.Mesh(FG.sphere, glowMat(shade(br, -0.2))); gm.scale.set(0.12, 0.035, 0.035); gm.position.x = -0.12; g.add(gm);
+      g.add(halo(c, 1.1, 0.85)); g.add(halo(co, 0.45, 0.9)); tail(1.2, 0.2, c, 0.8); tail(0.6, 0.06, '#ffffff', 0.9); v.ts = 0.08; v.zap = [c, co, 0.55]; v.zhit = [c, co]; break; }
     case 'roots': add(FG.oct, lite(c, 0.5), 0.36, 0.1, 0.1); add(FG.oct, c, 0.5, 0.16, 0.16).material = fxMat(c, 0.6); g.add(halo(c, 1.2, 0.8)); tail(1.6, 0.36, c, 0.5); v.ts = 0.1; v.low = 0.28; v.roots = (S && S.look && S.look.bark) || '#66503a'; v.rd = 0.3; break;       // Golgoth's Overgrowth: the head of his roots, going along just under the ground (what it puts up behind it: syncProjs)
     default: add(FG.sphere, shade(c, 0.4), 0.1, 0.1, 0.1); g.add(halo(c, 0.8, 0.8)); tail(0.7, 0.14, c, 0.5); v.ts = 0.12;
   }
@@ -2007,7 +2015,7 @@ function syncProjs(dt) {
     if (v.dust && Math.random() < dt * 40) FX.add.emit(px, y, pz, (Math.random() - .5) * 1.4, 0.3 + Math.random() * 0.8, (Math.random() - .5) * 1.4, 0.5, 0.13, 0.02, Math.random() < 0.4 ? STAR2 : '#ffffff', 0.95, 0.6, 1);
     if (v.rings) { v.acc += dt; if (v.acc >= v.rings) { v.acc = 0; vring3(px, y, pz, p.ang, 0.1, 0.5, 0.3, v.c, 0.7); } }
   }
-  for (let i = FX.pv.length - 1; i >= 0; i--) { const v = FX.pv[i]; if (v.tick !== tick) { projDrop(v); FX.pv[i] = FX.pv[FX.pv.length - 1]; FX.pv.pop(); } }
+  for (let i = FX.pv.length - 1; i >= 0; i--) { const v = FX.pv[i]; if (v.tick !== tick) { if (v.zhit && v.m.visible) zkDartHit(v.m.position, v.zhit[0], v.zhit[1]); projDrop(v); FX.pv[i] = FX.pv[FX.pv.length - 1]; FX.pv.pop(); } }
 }
 
 /* ---------- area telegraphs and zones ---------- */
