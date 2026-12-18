@@ -1585,7 +1585,7 @@ const HERO_BUILD = {
       for (const k of [-1, 1]) { const h = halo(wrist, 0.32, 0.6); h.position.set(k * 0.2, -0.32, 0); B['fore' + (k > 0 ? 'L' : 'R')].add(h); } }
     return { style: 'maul', size: 1.18, ptop: 1.9 };       // (ptop: how high his posters are framed from; he carries his head low)
   },
-  zarek(R, L) {       // the Fulgurite Conduit: a young man, lean, his black hair swept up and back from his brow, a lock or two fallen over it, lightning caught in it, and eyes that glow; a navy greatcoat with a high collar lined in teal and long tails behind, open over a teal vest buttoned in brass; layered pauldrons of brass with a blue gem, a brass gorget at his throat; a strap of leather across his chest from his right shoulder, a belt with a round brass buckle, pouches, and vials of lightning that glow; fingerless gloves under brass bracers striped with light, dark trousers, brown boots with brass at the knee; two fulgurite spears crossed on his back, their crystal heads over his shoulders. His hands are empty: what he throws, darts of the same glass, he calls into them (dartL, dartR) or round him (zring) as he needs them
+  zarek(R, L) {       // the Fulgurite Conduit: a young man, lean, his black hair swept up and back from his brow, a lock or two fallen over it, lightning caught in it, and eyes that glow; a navy greatcoat with a high collar lined in teal and long tails behind, open over a teal vest buttoned in brass; layered pauldrons of brass with a blue gem, a brass gorget at his throat; a strap of leather across his chest from his right shoulder, a belt with a round brass buckle, pouches, and vials of lightning that glow; fingerless gloves under brass bracers striped with light, dark trousers, brown boots with brass at the knee; two Fulgurite Spires crossed on his back, their grips up over his shoulders. His hands are empty until he draws one to throw (dartL, dartR); for a skill he calls a ring of them round himself (zring)
     const b = R.b, zf = 0.158 * b, coat = L.body, coatL = shade(coat, 0.16), coatD = shade(coat, -0.32), vest = L.vest || '#1d7468', vestL = shade(vest, 0.2), brass = L.brass || L.trim, br2 = shade(brass, 0.2), brD = L.brass2 || shade(brass, -0.35),
       lea = L.leather || '#6b4528', lea2 = shade(lea, 0.2), leaD = shade(lea, -0.3), glove = L.glove || shade(lea, -0.45), gem = L.gem || '#3fa8ff', vial = L.vial || L.glow, crys = L.crys || '#c4f6ff', core = L.core || '#ffd25a', bolt = L.bolt || L.glow,
       hair = L.hair, hairH = L.hair2 || shade(hair, 0.3), skin = L.skin,
@@ -1594,7 +1594,7 @@ const HERO_BUILD = {
       for (let i = 0; i < p.length; i += 9) for (let j = 0; j < 3; j++) { const a = i + 3 + j, z = i + 6 + j, q = p[a]; p[a] = p[z]; p[z] = q; const n = nm[a]; nm[a] = nm[z]; nm[z] = n; }
       for (let i = 0; i < nm.length; i++) nm[i] = -nm[i]; return g; };
     baseBody(R, { body: coat, body2: coatL, trim: lea, skin, sleeve: coat, fore: coat, glove, pants: L.pants || '#18203c', boot: L.boot || lea, noEyes: true });
-    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips'); R.B.head.scale.setScalar(0.95);       // (his head a little smaller than most: he is drawn nearer a man's proportions)
     // the vest where the coat stands open: teal, buttoned in brass down one side, a darker band at its foot; the coat's lapels either side of it, edged in brass
     T.box(0.24, 0.37, 0.02, vest, { y: 0.255, z: zf + 0.002, c2: vestL, sh: 0.85 }).box(0.24, 0.05, 0.024, shade(vest, -0.3), { y: 0.075, z: zf + 0.004 })
       .box(0.014, 0.34, 0.022, shade(vest, -0.28), { x: 0.03, y: 0.27, z: zf + 0.008, rz: -0.22 });       // (the edge of its flap, buttoned across)
@@ -1613,18 +1613,21 @@ const HERO_BUILD = {
       T.add(new THREE.CylinderGeometry(r1, r0, h, 14, 1, true, t0, tl), coat, { y: 0.6, z: -0.02, sz, c2: coatL, sh: 0.75 });
       T.add(inner(new THREE.CylinderGeometry(r1 * 0.97, r0 * 0.97, h, 14, 1, true, t0, tl)), shade(vest, -0.1), { y: 0.6, z: -0.02, sz });
       T.add(new THREE.CylinderGeometry(r1 * 1.01, r1 * 1.01, 0.022, 14, 1, true, t0, tl), brass, { y: 0.69, z: -0.02, sz }); }
-    // the pauldrons: plates of brass laid one under another down each shoulder over a lining of the coat's blue, the largest with a blue gem; brass bracers over dark gloves with the fingers out, striped with light
+    // the pauldrons: curved plates laid one under another down each shoulder, the top one brass with a blue gem in it, those below it the coat's blue edged in brass; brass gauntlets over dark gloves with the fingers out, flared at the elbow, a fin on the outside, striped with light
+    const shell = (P, r, len, c, c2, k, o, ex) => { ex = ex || 0; const t0 = (k > 0 ? HP2 - 0.45 : Math.PI - 0.55) - ex, tl = HP2 + 1.0 + 2 * ex;
+      P.add(new THREE.CylinderGeometry(r, r, len, 9, 1, true, t0, tl), c, Object.assign({ rx: HP2, c2, sh: 0.72 }, o));
+      P.add(inner(new THREE.CylinderGeometry(r * 0.97, r * 0.97, len, 9, 1, true, t0, tl)), coatD, Object.assign({ rx: HP2 }, o)); };
     for (const [s, k] of [['L', 1], ['R', -1]]) {
       const A = R.P('arm' + s), Fo = R.P('fore' + s), Sh = R.P('shin' + s);
-      A.dome(0.142 * b, coatD, { x: k * 0.03, y: -0.02, rz: k * 0.3, sy: 0.8, sz: 1.1, sh: 0.8 }, Math.PI * 0.6, 10, 5)
-        .dome(0.136 * b, brass, { x: k * 0.02, y: 0.035, rz: k * 0.18, sy: 0.72, sz: 1.06, c2: br2, sh: 0.7 }, Math.PI * 0.5, 10, 5);
-      for (const [r, x, y, rz, sy, sz] of [[0.126, 0.055, -0.04, 0.45, 0.66, 1.0], [0.11, 0.08, -0.105, 0.68, 0.62, 0.94]]) {       // (the plates below it: the coat's blue, edged in brass)
-        A.dome(r * 1.06 * b, brass, { x: k * x, y: y - 0.008, rz: k * rz, sy, sz: sz * 1.03, c2: br2, sh: 0.72 }, Math.PI * 0.5, 10, 4).dome(r * b, coatL, { x: k * (x - 0.004), y: y + 0.004, rz: k * rz, sy, sz, c2: coat, sh: 0.75 }, Math.PI * 0.5, 10, 4); }
-      A.cyl(0.04, 0.04, 0.018, brD, { x: k * 0.128, y: 0.045, rz: k * (HP2 - 0.3), c2: brass }, 10);
-      gp('arm' + s, gem).sph(0.026, gem, { x: k * 0.14, y: 0.05, rz: k * (HP2 - 0.3), sy: 0.5 }, 8, 5);
-      Fo.cyl(0.08 * b, 0.072 * b, 0.15, brass, { y: -0.17, c2: brD, sh: 0.8 }, 8).cyl(0.084 * b, 0.084 * b, 0.022, brD, { y: -0.1 }, 8).cyl(0.077 * b, 0.077 * b, 0.022, brD, { y: -0.24 }, 8)
+      for (const [r, len, x, y, rz, top] of [[0.112, 0.19, 0.07, -0.11, 0.85, 0], [0.122, 0.22, 0.045, -0.055, 0.5, 0], [0.13, 0.24, 0.02, 0.0, 0.18, 1]]) {
+        if (!top) shell(A, r * 0.975 * b, len + 0.035, brass, br2, k, { x: k * x, y: y - 0.01, rz: k * rz }, 0.14);       // (the brass edge, under it and showing round it)
+        shell(A, r * b, len, top ? brass : coatL, top ? br2 : coat, k, { x: k * (x - (top ? 0 : 0.004)), y: y + (top ? 0 : 0.004), rz: k * rz }); }
+      A.cyl(0.042, 0.042, 0.018, brD, { x: k * 0.115, y: 0.06, rz: k * (HP2 - 0.45), c2: brass }, 10);
+      gp('arm' + s, gem).sph(0.027, gem, { x: k * 0.125, y: 0.066, rz: k * (HP2 - 0.45), sy: 0.5 }, 8, 5);
+      Fo.cyl(0.098 * b, 0.074 * b, 0.21, brass, { y: -0.16, c2: brD, sh: 0.8 }, 8).cyl(0.106 * b, 0.098 * b, 0.028, br2, { y: -0.05 }, 8).cyl(0.078 * b, 0.078 * b, 0.022, brD, { y: -0.26 }, 8)
         .box(0.05, 0.016, 0.03, lea2, { y: -0.31, z: 0.06 * b });
-      for (const [x, z] of [[0, 1], [k * 0.7, 0.7]]) gp('fore' + s, vial).box(0.018, 0.09, 0.012, vial, { x: x * 0.078 * b, y: -0.17, z: z * 0.078 * b, ry: Math.atan2(x, z) });
+      spikeOn(Fo, 0.03, brass, [k * 0.07 * b, -0.12, -0.01], [k * 0.15 * b, -0.01, -0.02], { sz: 0.35, c2: br2 }, 4);       // (the fin)
+      for (const [x, z] of [[0, 1], [k * 0.7, 0.7]]) gp('fore' + s, vial).box(0.018, 0.11, 0.012, vial, { x: x * 0.084 * b, y: -0.16, z: z * 0.084 * b, ry: Math.atan2(x, z) });
       // brown boots to below the knee, a cuff turned at the top, a brass strap, and a round guard of brass over the knee
       Sh.cyl(0.108 * b, 0.104 * b, 0.06, lea2, { y: -0.035, c2: lea }, 8).cyl(0.1 * b, 0.098 * b, 0.022, brD, { y: -0.2 }, 8).box(0.03, 0.03, 0.016, brass, { y: -0.2, z: 0.1 * b })
         .sph(0.074, brass, { y: 0.005, z: 0.07, sy: 1.15, sz: 0.6, c2: br2, sh: 0.72 }, 9, 7).tor(0.068, 0.009, brD, { y: 0.005, z: 0.084, sy: 1.15 }, 4, 14).box(0.03, 0.05, 0.02, brD, { y: -0.075, z: 0.09 }).box(0.2 * b, 0.04, 0.32, leaD, { y: -0.415, z: 0.055 });
@@ -1649,8 +1652,7 @@ const HERO_BUILD = {
       H.sph(0.044, '#141a26', { x: k * 0.098, y: 0.305, z: 0.236, sx: 1.25, sy: 0.82, sz: 0.45 }, 8, 6);
       gp('head', L.eye || bolt).sph(0.026, L.eye || bolt, { x: k * 0.094, y: 0.3, z: 0.252, sy: 0.9, sz: 0.4 }, 8, 5);
       H.sph(0.009, '#ffffff', { x: k * 0.104, y: 0.318, z: 0.262, sz: 0.4 }, 5, 4)
-        .box(0.09, 0.02, 0.026, shade(hair, 0.08), { x: k * 0.1, y: 0.362, z: 0.247, rz: k * 0.2 })
-        .sph(0.05, shade(skin, -0.05), { x: k * 0.165, y: 0.18, z: 0.17, sx: 0.8, sy: 1.1, sz: 0.7 }, 6, 5);
+        .box(0.09, 0.02, 0.026, shade(hair, 0.08), { x: k * 0.1, y: 0.362, z: 0.247, rz: k * 0.2 });
     }
     H.box(0.05, 0.01, 0.012, shade(skin, -0.35), { y: 0.195, z: 0.262 }).cone(0.022, 0.07, shade(skin, -0.04), { y: 0.245, z: 0.268, rx: -0.4, sz: 0.7 }, 4);
     // his hair: black with a sheen of blue, swept up and back from his brow in thick locks and short at the sides; a lock or two fallen forward over his brow; and lightning caught in it
@@ -1665,34 +1667,26 @@ const HERO_BUILD = {
     for (const [x, tx, ty, r] of [[0.03, 0.075, 0.36, 0.036], [-0.06, -0.09, 0.385, 0.03]]) spikeOn(H, r, hair, [x, 0.52, 0.2], [tx, ty, 0.275], { sz: 0.55, c2: hairH }, 4);       // (fallen over his brow)
     for (const [x, y, z, ry] of [[0.16, 0.7, -0.08, 0.4], [-0.18, 0.66, -0.12, -0.5]]) {       // (zigzags of lightning in it)
       const P = gp('head', bolt); P.box(0.012, 0.07, 0.012, bolt, { x, y, z, rz: 0.6, ry }).box(0.012, 0.07, 0.012, bolt, { x: x + 0.02, y: y - 0.055, z, rz: -0.6, ry }).box(0.012, 0.05, 0.012, bolt, { x: x + 0.005, y: y - 0.1, z, rz: 0.5, ry }); }
-    // a dart of fulgurite: a grip of brass coil alight, and a blade of pale crystal, a golden core in it, along +y from where it is held (at 0) to its point (len)
-    const dart = (bn, s, o) => { const P = R.P(bn), G = gp(bn, vial), C = tp(bn), Co = gp(bn, core), y0 = (o && o.y0) || 0, at = y => y0 + y * s;
-      P.cyl(0.02 * s, 0.02 * s, 0.16 * s, brD, { y: at(-0.04), c2: brass }, 6).sph(0.026 * s, brass, { y: at(-0.125), c2: br2 }, 6, 4);
-      for (const f of [-0.09, -0.04, 0.01]) P.tor(0.024 * s, 0.006 * s, brass, { y: at(f), rx: HP2 }, 3, 8);
-      G.cyl(0.022 * s, 0.022 * s, 0.03 * s, vial, { y: at(-0.065) }, 6);
-      P.cyl(0.034 * s, 0.026 * s, 0.03 * s, brass, { y: at(0.05), c2: br2 }, 8);
-      for (let i = 0; i < 3; i++) { const q = i / 3 * TAU; spikeOn(P, 0.009 * s, brass, [Math.cos(q) * 0.026 * s, at(0.06), Math.sin(q) * 0.026 * s], [Math.cos(q) * 0.04 * s, at(0.12), Math.sin(q) * 0.04 * s], {}, 3); }
-      C.oct(0.05 * s, crys, { y: at(0.2), sy: 3.0, sz: 0.6, c2: '#ffffff' }).oct(0.026 * s, crys, { x: 0.03 * s, y: at(0.12), sy: 2.2, sz: 0.6, rz: -0.4 }).oct(0.024 * s, crys, { x: -0.028 * s, y: at(0.13), sy: 2.2, sz: 0.6, rz: 0.45 });
-      Co.oct(0.02 * s, core, { y: at(0.19), sy: 5.0, sz: 0.8 }); };
-    // the two spears crossed on his back: butts at the small of his back, coils alight at their grips, crystal heads standing up and out over his shoulders
-    for (const k of [-1, 1]) {
-      const a = [k * -0.2, -0.02, -0.23], t = [k * 0.3, 0.92, -0.26], d = [t[0] - a[0], t[1] - a[1], t[2] - a[2]], n = Math.hypot(d[0], d[1], d[2]), u = d.map(q => q / n), at = f => [a[0] + u[0] * f, a[1] + u[1] * f, a[2] + u[2] * f];
-      cylOn(T, 0.018, 0.018, brD, at(0), at(n - 0.2), { c2: brass }, 6); spikeOn(T, 0.022, brD, at(0.0), at(-0.07), {}, 4);
-      for (const f of [0.5, 0.55, 0.6, 0.65, 0.7]) cylOn(T, 0.028, 0.028, brass, at(f * n - 0.012), at(f * n + 0.012), { c2: br2 }, 8);
-      cylOn(gp('spine', vial), 0.023, 0.023, vial, at(0.47 * n), at(0.72 * n), {}, 8);
-      cylOn(T, 0.036, 0.03, brass, at(n - 0.22), at(n - 0.17), { c2: br2 }, 8);
-      spikeOn(tp('spine'), 0.06, crys, at(n - 0.18), at(n + 0.2), { sz: 0.55, c2: '#ffffff' }, 4);
-      spikeOn(gp('spine', core), 0.022, core, at(n - 0.15), at(n + 0.08), { sz: 0.6 }, 4);
-    }
-    // the darts he calls into his hands (shown as he throws: animHero), and the ring of them he calls round himself for a skill (zring)
-    for (const s of ['L', 'R']) { R.nb('dart' + s, 0, -0.02, 0.02, R.B['hand' + s]).rotation.x = Math.PI; dart('dart' + s, 1); }
-    R.nb('zring', 0, 1.15, 0, R.B.body); for (let i = 0; i < 4; i++) { R.nb('zr' + i, 0, 0, 0, R.B.zring); dart('zr' + i, 1.5); }
+    // a Fulgurite Spire, as in his hand or on his back: a pommel of brass, a short banded shaft, a grip of brass rings with his light between them, a flared collar with claws, and the long blade of pale crystal, a golden core in it. Along +y from the pommel (scale s: 1 is 0.8 long), y0 where it starts
+    const spire = (bn, s, y0) => { const P = R.P(bn), G = gp(bn, vial), C = tp(bn), Co = gp(bn, core), at = y => (y0 || 0) + y * s;
+      P.sph(0.034 * s, brass, { y: at(0.02), c2: br2 }, 6, 5).cyl(0.019 * s, 0.019 * s, 0.17 * s, brD, { y: at(0.105), c2: brass }, 6).cyl(0.023 * s, 0.023 * s, 0.014 * s, brass, { y: at(0.07) }, 6).cyl(0.023 * s, 0.023 * s, 0.014 * s, brass, { y: at(0.15) }, 6);
+      G.cyl(0.025 * s, 0.025 * s, 0.11 * s, vial, { y: at(0.25) }, 6); for (let i = 0; i < 3; i++) P.tor(0.031 * s, 0.008 * s, brass, { y: at(0.205 + i * 0.045), rx: HP2, c2: br2 }, 3, 9);
+      P.cyl(0.04 * s, 0.03 * s, 0.03 * s, brass, { y: at(0.315), c2: br2 }, 8).tor(0.044 * s, 0.009 * s, brD, { y: at(0.335), rx: HP2 }, 3, 10);
+      for (let i = 0; i < 4; i++) { const q = i / 4 * TAU + 0.4; spikeOn(P, 0.011 * s, brass, [Math.cos(q) * 0.036 * s, at(0.33), Math.sin(q) * 0.036 * s], [Math.cos(q) * 0.05 * s, at(0.41), Math.sin(q) * 0.05 * s], {}, 3); }
+      C.oct(0.075 * s, crys, { y: at(0.57), sy: 3.1, sz: 0.62, c2: '#ffffff' }).oct(0.036 * s, crys, { x: 0.04 * s, y: at(0.43), sy: 2.0, sz: 0.6, rz: -0.4 }).oct(0.034 * s, crys, { x: -0.038 * s, y: at(0.44), sy: 2.0, sz: 0.6, rz: 0.45 });
+      Co.oct(0.026 * s, core, { y: at(0.55), sy: 6.5, sz: 0.8 }); };
+    // two on his back, crossed: their pommels and grips up over his shoulders to be drawn, their blades down across his back (bkL, bkR: each its own, so that the one drawn is gone from his back until another comes to it)
+    for (const [s, k] of [['L', 1], ['R', -1]]) { const B = R.nb('bk' + s, k * 0.27, 0.9, -0.28, R.B.spine), d = new THREE.Vector3(-k * 0.5, -0.86, -0.13).normalize();
+      B.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); spire('bk' + s, 1.05); }
+    // the spire drawn into his hand to be thrown (dartL, dartR: shown as he throws, animHero), held at its grip; and the ring of them he calls round himself for a skill (zring)
+    for (const s of ['L', 'R']) { R.nb('dart' + s, 0, -0.03, 0.01, R.B['hand' + s]).rotation.x = Math.PI; spire('dart' + s, 1.05, -0.26); }
+    R.nb('zring', 0, 1.15, 0, R.B.body); for (let i = 0; i < 4; i++) { R.nb('zr' + i, 0, 0, 0, R.B.zring); spire('zr' + i, 0.9, -0.2); }
     // light that crackles at his hands
     R.nb('spark', 0, -0.08, 0.03, R.B.handR); R.nb('sparkL', 0, -0.08, 0.03, R.B.handL);
     { const mat = GX.mat['zkcrys' + crys] || (GX.mat['zkcrys' + crys] = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false, roughness: 0.15, metalness: 0.1, emissive: lin(shade(crys, -0.5)) }));
       for (const n in TP) { const ms = new THREE.Mesh(TP[n].geo(), mat); ms.renderOrder = 3; R.B[n].add(ms); } }
     glowParts(R, Gs);
-    for (const n of ['zr0', 'zr1', 'zr2', 'zr3']) { const h = halo(core, 0.55, 0.7); h.position.set(0, 0.28, 0); R.B[n].add(h); }
+    for (const n of ['zr0', 'zr1', 'zr2', 'zr3']) { const h = halo(core, 0.55, 0.7); h.position.set(0, 0.3, 0); R.B[n].add(h); }
     R.B.dartL.visible = R.B.dartR.visible = R.B.zring.visible = false;
     return { style: 'zflick' };
   },
@@ -2653,15 +2647,16 @@ function pupStep(v, s, t, dt) {
   B.pupT.rotation.set(-0.25 * rk + 0.3 * D, 0, Math.sin(t * (S > 0.5 ? 9 : 13)) * (0.35 + 0.2 * act) * (1 - D * 0.85));
   if (B.flake) { B.flake.rotation.z = t * 1.1; B.flake.scale.setScalar(1 + 0.45 * (s.cast > 0 ? Math.sin(Math.min(1, s.cast) * Math.PI) : 0)); }
 }
-/* Zarek's darts: one called into the hand that throws, from the start of the throw until it is let go; and for a skill, four of them
+/* Zarek's spires: one drawn from his back into the hand that throws, from when his hand reaches it until it is let go (and gone from his back until a fresh one comes to it); and for a skill, four of them
    called round him (zring) that wheel about him, flare out to where he holds them, and go with what he sends: forward after a bolt,
    down into the ground either side, or up into the sky (zk: when they go, and where) */
 const _zu = new THREE.Vector3(0, 1, 0), _zd = new THREE.Vector3(), _zt = new THREE.Vector3();
 function zkStep(v, B, A, av, C, cu, t) {
-  const hand = A >= 0 && A < 0.6 ? (av === 1 ? 'L' : 'R') : null;
+  const side = A >= 0 ? (av === 1 ? 'L' : 'R') : null, hand = side && A >= 0.28 && A < 0.6 ? side : null;       // (drawn from his back as his hand reaches it, gone from his hand as it is let go)
   if (B.dartR.visible !== (hand === 'R')) B.dartR.visible = hand === 'R';
   if (B.dartL.visible !== (hand === 'L')) B.dartL.visible = hand === 'L';
-  if (hand) B['dart' + hand].scale.setScalar(0.3 + 0.7 * smooth(Math.min(1, A / 0.15)));
+  for (const s of ['L', 'R']) { const bk = B['bk' + s]; if (!bk) continue; const gone = side === s && A >= 0.28 && A < 0.88, grow = side === s && A >= 0.88 ? smooth((A - 0.88) / 0.12) : 1;       // (and another comes to his back after it)
+    if (bk.visible === gone) bk.visible = !gone; const sc = gone ? 1 : 0.2 + 0.8 * grow; if (bk.scale.x !== sc) bk.scale.setScalar(sc); }
   const Z = B.zring, zk = C && C.zk, go = zk ? (cu < zk[0] ? 0 : Math.min(1, (cu - zk[0]) / 0.16)) : 1;
   if (go >= 1) { if (Z.visible) Z.visible = false; return; }
   Z.visible = true; const mode = zk[1], app = smooth(Math.min(1, cu / 0.1)), rad = 0.3 + 0.5 * app, spin = t * 6.5, e = go * go;
@@ -2812,11 +2807,11 @@ function animHero(v, s, t, dt) {
         else if (av === 2) { p.aRx = tri(A, p.aRx, -2.8, -0.75); p.aLx = tri(A, p.aLx, -2.8, -0.75); p.fRx = tri(A, p.fRx, -0.7, -0.15); p.fLx = tri(A, p.fLx, -0.7, -0.15); p.aRz = tri(A, p.aRz, -0.35, 0.05); p.aLz = tri(A, p.aLz, 0.35, -0.05); p.hipRx += tri(A, 0, -0.22, 0.4); p.hipY += tri(A, 0, 0.04, -0.12); }
         else { p.aRx = tri(A, p.aRx, -2.6, -0.85); p.fRx = tri(A, p.fRx, -0.9, -0.1); p.aRz = tri(A, p.aRz, -0.45, 0.2); p.spRy = tri(A, p.spRy, -0.5, 0.45); p.hipRx += tri(A, 0, -0.1, 0.3); }
         break;
-      case 'zflick':       // Zarek: a dart flicked from his right hand, coiled back by his shoulder and snapped out straight; one from his left; and a backhand flick from across his body. A short coil, a quick snap
-        if (av === 1) { p.aLx = tri(A, p.aLx, -0.6, -1.5); p.fLx = tri(A, p.fLx, -1.9, -0.05); p.aLz = tri(A, p.aLz, -0.35, 0.05); p.spRy = tri(A, p.spRy, 0.55, -0.5); p.aRx = tri(A, p.aRx, -0.9, 0.35); p.fRx = tri(A, p.fRx, -1.2, -0.5); p.lRx = tri(A, p.lRx, 0, -0.35); p.lLx = tri(A, p.lLx, 0, 0.25); }
-        else if (av === 2) { p.aRx = tri(A, p.aRx, -1.3, -1.4); p.fRx = tri(A, p.fRx, -1.6, -0.08); p.aRz = tri(A, p.aRz, 0.9, -0.85); p.spRy = tri(A, p.spRy, 0.55, -0.45); p.aLx = tri(A, p.aLx, -0.5, -0.2); p.fLx = tri(A, p.fLx, -1.0, -0.4); p.aLz = tri(A, p.aLz, 0.2, 0.6); }
-        else { p.aRx = tri(A, p.aRx, -0.6, -1.5); p.fRx = tri(A, p.fRx, -1.9, -0.05); p.aRz = tri(A, p.aRz, 0.35, -0.05); p.spRy = tri(A, p.spRy, -0.55, 0.5); p.aLx = tri(A, p.aLx, -0.9, 0.35); p.fLx = tri(A, p.fLx, -1.2, -0.5); p.lLx = tri(A, p.lLx, 0, -0.35); p.lRx = tri(A, p.lRx, 0, 0.25); }
-        p.hipRx += tri(A, 0, -0.04, 0.16); p.hipY += tri(A, 0, -0.03, -0.05); break;
+      case 'zflick':       // Zarek: he reaches up over his shoulder, draws a spire from his back and hurls it overhand at them, his other hand pointing the way; the right, the left, and the right again with his weight thrown in after it
+        if (av === 1) { p.aLx = tri(A, p.aLx, -2.95, -1.35); p.fLx = tri(A, p.fLx, -1.65, -0.08); p.aLz = tri(A, p.aLz, 0.22, -0.1); p.spRy = tri(A, p.spRy, 0.4, -0.5); p.aRx = tri(A, p.aRx, -1.15, 0.35); p.fRx = tri(A, p.fRx, -0.3, -0.6); p.aRz = tri(A, p.aRz, -0.1, -0.25); p.lRx = tri(A, p.lRx, 0, -0.4); p.lLx = tri(A, p.lLx, 0, 0.25); }
+        else { const w = av === 2 ? 1.25 : 1; p.aRx = tri(A, p.aRx, -2.95, -1.35); p.fRx = tri(A, p.fRx, -1.65, -0.08); p.aRz = tri(A, p.aRz, -0.22, 0.1); p.spRy = tri(A, p.spRy, -0.4 * w, 0.5 * w); p.aLx = tri(A, p.aLx, -1.15, 0.35); p.fLx = tri(A, p.fLx, -0.3, -0.6); p.aLz = tri(A, p.aLz, 0.1, 0.25); p.lLx = tri(A, p.lLx, 0, -0.4 * w); p.lRx = tri(A, p.lRx, 0, 0.25 * w);
+          if (av === 2) bodyY += tri(A, 0, 0.05, 0.08); }
+        p.hipRx += tri(A, 0, -0.08, 0.22); p.hipY += tri(A, 0, 0.0, -0.05); p.headRx = tri(A, p.headRx, -0.1, 0.08); break;
       case 'orb':       // pushed out from both hands; swept across with one; and lifted over his head and brought down
         if (av === 1) { p.aRx = tri(A, p.aRx, -1.3, -1.35); p.fRx = tri(A, p.fRx, -1.2, -0.1); p.aRz = tri(A, p.aRz, 0.9, -0.7); p.aLx = tri(A, p.aLx, -0.3, -0.2); p.spRy = tri(A, p.spRy, 0.5, -0.5); orb = tri(A, 0, -0.1, 1); }
         else if (av === 2) { p.aRx = tri(A, p.aRx, -2.8, -1.2); p.aLx = tri(A, p.aLx, -2.8, -1.2); p.fRx = tri(A, p.fRx, -0.3, -0.1); p.fLx = tri(A, p.fLx, -0.3, -0.1); p.aRz = tri(A, p.aRz, -0.3, 0.1); p.aLz = tri(A, p.aLz, 0.3, -0.1); bodyY += tri(A, 0, 0.1, -0.04); orb = tri(A, 0, -0.3, 1); }
