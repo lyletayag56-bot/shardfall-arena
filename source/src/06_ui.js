@@ -12,6 +12,11 @@ const ICONS = {
   canister: `<rect x="7.5" y="7" width="9" height="14" rx="2"/><path d="M10 7V3.8h4V7M7.5 11.5h9"/><path ${F} d="M12 13.4c1.7 1.6 2.3 2.6 2.3 3.7a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2.1 2.3-3.7z"/>`,
   recoilvent: `<path d="M9.5 12H2.500M2.500 12l3.200-3.200M2.500 12l3.200 3.200"/><path ${F} d="M11.5 12l10-6.2v12.4z"/>`,       // thrown back one way, the blast the other
   siegebarrage: `<path d="M3 21h10"/><path stroke-width="4.4" d="M6.4 17.6l5-6.800"/><path d="M8 21l1.500-3.500"/><path stroke-dasharray="0.1 3.4" d="M14.4 6.6c3-2.4 6.2-.7 6.900 3.700"/><path ${F} d="M21.3 13.200l-1.300 2.300 2.300 1.300-2.600.4.3 2.600-1.900-1.900-1.900 1.900.3-2.600-2.600-.4 2.300-1.300-1.300-2.300 2.400 1.100.8-2.500.8 2.500z"/>`,       // a mortar, the shell's way, where it lands
+  ioniccircuit: `<circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="7.5" r="2.4"/><circle cx="11" cy="19" r="2.4"/><path d="M7.4 6.4l2.3 1.4-1.2 1.6 2.6.8M17 9.4l-1.6 2.2 1.2.9-3.5 4.2M9.2 17.2L7.8 14l1.5-.2-2.6-5.4"/>`,       // Zarek: three charged, the circuit run between them
+  arcdischarge: `<path ${F} d="M13.5 2L5 13.2h5.6L8.6 22l9.4-12h-5.7z"/><path d="M19 3.5l2.5 2.5M2.5 18.5l2.5 2.5"/>`,       // a bolt loosed
+  gspire: `<path ${F} d="M12 1.5l2.6 5.5L12 12 9.4 7z"/><path d="M12 12v8M9.6 13.5h4.8M9.6 15.7h4.8M9.6 17.9h4.8M7 21.5l5-1.5 5 1.5"/><path d="M5 8.5L3 11.5h2L3.5 14M19 8.5l2 3h-2l1.500 2.500"/>`,       // a spire of glass stood in the ground, lightning off it
+  voltether: `<path d="M4.5 4.5v15M19.5 4.5v15M2.5 21h4M17.5 21h4"/><circle ${F} cx="4.5" cy="4" r="1.6"/><circle ${F} cx="19.5" cy="4" r="1.6"/><path d="M4.5 8l3.5 1.2 2.5-1.4 3 1.4 2.5-1.3 3.5 1.1M4.5 12.5l3.5 1.2 2.5-1.4 3 1.4 2.5-1.3 3.5 1.1M4.5 17l3.5 1.2 2.5-1.4 3 1.4 2.5-1.3 3.5 1.1"/>`,       // two rods, three beams between them
+  cataclysm: `<path ${F} d="M13 1.5L8.5 9.3h3.5l-2 7.200 5.800-8.800h-3.600z"/><path d="M12 16.5l-1.500 2.600M12 16.5l2.400 2.200M12 16.5l-4.600.6M12 16.5l4.800-.2"/><path d="M3 15.5l9 6.200 9-6.200-9-6.200z" stroke-dasharray="2 1.6"/>`,       // the bolt down onto the middle of the diamond, the ground breaking under it
   decomposition: `<path d="M4 12.5a8 6 0 0 1 16 0z"/><path d="M10 12.5v6.3a2 2 0 0 0 4 0v-6.3"/><circle ${F} cx="9.2" cy="9.7" r="1"/><circle ${F} cx="14.6" cy="10" r=".9"/><circle ${F} cx="7" cy="4" r="1"/><circle ${F} cx="12" cy="2.6" r="1.1"/><circle ${F} cx="17" cy="4.2" r=".9"/>`,       // Golgoth: one of his caps, its spores going up off it
   overgrowth: `<path d="M2.5 20.5h19"/><path d="M4.5 20.5c0-2.4.9-3.9 2.5-5"/><path d="M9.5 20.5c0-3.6 1.3-6 3.5-7.8"/><path d="M15 20.5c0-5 1.6-8.8 4.8-11.3"/><path d="M11.3 16.6l-2-1M17 14l-2.3-.5"/>`,       // roots up out of the ground, each further on the taller
   sporeburst: `<circle cx="12" cy="12" r="3.2"/><circle ${F} cx="12" cy="3.6" r="1.3"/><circle ${F} cx="12" cy="20.4" r="1.3"/><circle ${F} cx="3.6" cy="12" r="1.3"/><circle ${F} cx="20.4" cy="12" r="1.3"/><circle ${F} cx="6" cy="6" r="1.1"/><circle ${F} cx="18" cy="6" r="1.1"/><circle ${F} cx="6" cy="18" r="1.1"/><circle ${F} cx="18" cy="18" r="1.1"/>`,       // a pod burst, its spores thrown out all round
@@ -239,10 +244,14 @@ const SND = {
   cock: v => { noise(0.03, 0.3 * v, 3400, 3); noise(0.035, 0.34 * v, 2200, 3, 0.09); tone(620, 480, 0.03, 'square', 0.05 * v, 0.09); },       // a round put up: two clicks
   eclipse: v => { tone(74, 44, 0.6, 'sine', 0.4 * v); tone(880, 1480, 0.32, 'triangle', 0.07 * v, 0.04); tone(1320, 660, 0.4, 'sine', 0.05 * v, 0.1); noise(0.45, 0.16 * v, 5200, 4, 0.02); },
   gong: v => { tone(98, 92, 1.1, 'sine', 0.5 * v); tone(147, 141, 0.9, 'sine', 0.22 * v); tone(261, 247, 0.7, 'triangle', 0.12 * v); tone(392, 370, 0.5, 'sine', 0.06 * v, 0.01); noise(0.09, 0.3 * v, 900, 0.8); noise(0.5, 0.08 * v, 3200, 3); },       // a low note that hangs, its overtones a little flat, and the knock of the beater
+  zbolt: v => { noise(0.05, 0.5 * v, 4200, 2.4); tone(1400, 380, 0.12, 'sawtooth', 0.12 * v); tone(2600, 900, 0.08, 'square', 0.04 * v, 0.01); noise(0.16, 0.18 * v, 1800, 1.4, 0.03); },       // Zarek's Arcing Discharge: a crack, and the snap of it going away
+  ztether: v => { tone(110, 112, 0.5, 'sawtooth', 0.09 * v); tone(220, 226, 0.45, 'square', 0.035 * v, 0.02); noise(0.08, 0.3 * v, 900, 1, 0); noise(0.35, 0.12 * v, 3600, 2.5, 0.05); tone(60, 40, 0.15, 'sine', 0.35 * v); },       // the rods driven in, and the hum of the beams between them
+  zcata: v => { tone(55, 110, 0.85, 'sawtooth', 0.1 * v); tone(330, 1320, 0.8, 'sine', 0.05 * v); noise(0.8, 0.14 * v, 2600, 2, 0.05); },       // the Cataclysm gathering (its thunderbolt: thunder)
+  zspire: v => { noise(0.18, 0.3 * v, 1500, 1.2); tone(900, 300, 0.2, 'triangle', 0.1 * v); noise(0.05, 0.3 * v, 4400, 2.4, 0.12); },       // the spire thrown, ringing as it goes
   win: v => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.4, 'triangle', 0.25 * v, i * 0.13)); },
   lose: v => { [392, 349, 311, 262].forEach((f, i) => tone(f, f, 0.5, 'triangle', 0.25 * v, i * 0.2)); },
 };
-const SND_GAP = { coin: 0.07, plate: 0.1, eclipse: 0.08, hit: 0.05, tick: 0.09, shoot: 0.06, zap: 0.1, skill: 0.05, boom: 0.08, thud: 0.08, whoosh: 0.05, slash: 0.05, slam: 0.06, arrow: 0.05, wind: 0.08, chain: 0.06, dark: 0.05, bolt: 0.05, ice: 0.06, holy: 0.06, buzz: 0.08, gong: 0.12, rifle: 0.05, shot: 0.07, cannon: 0.06, mortar: 0.08, hiss: 0.1, roots: 0.08, spore: 0.08, erupt: 0.1 };
+const SND_GAP = { zbolt: 0.05, ztether: 0.08, zcata: 0.2, zspire: 0.06, coin: 0.07, plate: 0.1, eclipse: 0.08, hit: 0.05, tick: 0.09, shoot: 0.06, zap: 0.1, skill: 0.05, boom: 0.08, thud: 0.08, whoosh: 0.05, slash: 0.05, slam: 0.06, arrow: 0.05, wind: 0.08, chain: 0.06, dark: 0.05, bolt: 0.05, ice: 0.06, holy: 0.06, buzz: 0.08, gong: 0.12, rifle: 0.05, shot: 0.07, cannon: 0.06, mortar: 0.08, hiss: 0.1, roots: 0.08, spore: 0.08, erupt: 0.1 };
 function snd(n, v) {
   if (UI.mute || !AU.ctx || AU.ctx.state !== 'running' || !SND[n]) return;
   const now = AU.ctx.currentTime; if (now - (AU.last[n] || -9) < (SND_GAP[n] || 0.02)) return; AU.last[n] = now;
@@ -257,16 +266,19 @@ function playWorldSfx() {
 /* ---------------- menu ---------------- */
 const GFX_NAMES = ['Low', 'Medium', 'High'], CAM_STEPS = [[0.84, 'Near'], [1, 'Standard'], [1.2, 'Far']];
 const camName = () => (CAM_STEPS.find(c => Math.abs(c[0] - V.zoomK) < 0.05) || [0, 'Custom'])[1];
-const SK_KEYS = ['Q', 'E', 'R'], SK_LABEL = ['Skill 1', 'Skill 2', 'Ultimate'];
+const SK_KEYS = ['Q', 'E', 'R', 'F', 'W'];       // (by slot: 3 is the battle spell's, 4 a fourth skill's)
+/* The order a hero's skills are shown in, by their place in its list: a fourth skill (Zarek's, on W) comes second, as the keys run
+   (Q W E R); and what each is called there. slotOf: the slot of the skill at that place in the list. */
+const skOrd = d => d.skills.length > 3 ? [0, 3, 1, 2] : [0, 1, 2], skLab = (d, i) => i === 2 ? 'Ultimate' : 'Skill ' + (skOrd(d).indexOf(i) + 1), slotOf = i => i === 3 ? SK_W : i;
 function skillParts(def, s, i) {       // what one button holds, in the order it is read: the skill, its second press where that is a technique of its own (card), and what the skill is in his other form
-  const out = [[s, SK_LABEL[i] + (s.alt ? ' · ' + def.forms.names[0] : ''), 0]];
-  if (s.two && s.two.card) out.push([s.two, SK_LABEL[i] + ' · second press', 1, 1]);
-  if (s.alt) { out.push([s.alt, SK_LABEL[i] + ' · ' + def.forms.names[1], 1]); if (s.alt.two && s.alt.two.card && s.alt.two !== s.two) out.push([s.alt.two, SK_LABEL[i] + ' · ' + def.forms.names[1] + ', second press', 1, 1]); }
+  const L = skLab(def, i), out = [[s, L + (s.alt ? ' · ' + def.forms.names[0] : ''), 0]];
+  if (s.two && s.two.card) out.push([s.two, L + ' · second press', 1, 1]);
+  if (s.alt) { out.push([s.alt, L + ' · ' + def.forms.names[1], 1]); if (s.alt.two && s.alt.two.card && s.alt.two !== s.two) out.push([s.alt.two, L + ' · ' + def.forms.names[1] + ', second press', 1, 1]); }
   return out;
 }
 function skillsHtml(def, lvFn) {
   const p = def.passive;
-  return (p ? `<div class="sk" style="--c:${p.c}"><div class="ii">${icon(p.ic, p.c)}</div><div><b>${esc(p.name)}<small>Passive</small></b><p>${esc(p.desc)}</p></div></div>` : '') + def.skills.map((s, i) => skillParts(def, s, i).map(([q, lab, f]) => `<div class="sk${f ? ' alt' : ''}" style="--c:${q.c}"><div class="ii">${icon(q.ic, q.c)}</div><div><b>${esc(q.name)}<small>${lab}</small></b><p>${esc(q.desc(lvFn ? lvFn(i) : 1))}</p></div></div>`).join('')).join('');
+  return (p ? `<div class="sk" style="--c:${p.c}"><div class="ii">${icon(p.ic, p.c)}</div><div><b>${esc(p.name)}<small>Passive</small></b><p>${esc(p.desc)}</p></div></div>` : '') + skOrd(def).map(i => skillParts(def, def.skills[i], i).map(([q, lab, f]) => `<div class="sk${f ? ' alt' : ''}" style="--c:${q.c}"><div class="ii">${icon(q.ic, q.c)}</div><div><b>${esc(q.name)}<small>${lab}</small></b><p>${esc(q.desc(lvFn ? lvFn(i) : 1))}</p></div></div>`).join('')).join('');
 }
 /* The menu has three views (UI.mview; #menu[data-view] lays each out): 'play', the lobby; 'heroes', choosing a hero and what it
    takes into a match; 'help'. menuView puts one up. The roster in 'heroes' can be narrowed to a class (UI.hfil) and by a word in a
@@ -278,6 +290,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
+  { hero: 'zarek', tag: 'New hero', title: 'Zarek, the Fulgurite Conduit', line: 'A storm-mage of brass and lightning-glass: the first hero with four skills.', text: 'A midlane mage who wires the battlefield. His skills charge whoever they strike, and the charged are joined to him and to each other by his Ionic Circuit, which burns them while it holds and gives him back mana. Arcing Discharge is a fast bolt that ricochets off his spires and rods; Grounding Spire blasts and slows, then stands to feed his circuit; Voltage Tether plants two rods with lightning between them that roots whoever crosses it; and Fulgurite Cataclysm brings a thunderbolt down into a diamond of spires, stunning whoever is in his circuit. He is the first hero with four skills: the fourth is on W, and on its own button on a phone.' },
   { hero: 'kaela', tag: 'Buffed', title: 'Kaela, the Crimson Duelist', line: 'Lunging Strike shields her, Bloodrage stuns, and her rage cleaves.', text: 'Kaela hits harder and holds longer. Lunging Strike now raises a shield as she lands. Bloodrage stuns every enemy caught in its eruption, and for as long as she rages, each of her basic attacks cleaves: everyone else in a cone behind her target takes part of the blow.' },
   { hero: 'golgoth', tag: 'New hero', title: 'Golgoth, the Rot-Behemoth', line: 'A hulk of root and rot who grows spore pods about him and stands among them.', text: 'A tank of root and bark under a hump of moss, alight with fungus. Every few seconds a spore pod sprouts beside him, and while he stands among his pods he mends fast and is the harder to hurt. Overgrowth tears a line of roots through the ground and roots the first enemy it reaches; Spore Burst blinds the heroes round him and mends him by what it does; and Mycelial Onslaught sends the rot under the ground to erupt where he points, throwing everyone there into the air and leaving the rot in them, which burns and slows them.' },
   { go: 'play', ic: 'note', tag: 'New', title: 'The announcer', btn: 'Play a match', line: 'A voice over the match: first blood, streaks, turrets, the Shardlord, victory.', text: 'A match now has an announcer. She calls first blood and every kill, double kills up to a penta kill, killing sprees and shutdowns, a team wiped out, turrets falling, the Shardlord and Riverback waking and being slain, the walls weakening, and victory or defeat. She speaks from your side: what is “Enemy turret destroyed” to you is “Your turret has been destroyed” to them. Watched matches have her too: with bots she speaks from Blue’s side until you pick a hero to follow, and then from that hero’s.' },
@@ -378,9 +391,10 @@ function scaseSync() {       // the hero in the glade; its looks and its moves a
     UI.scKey = key;
     $('scSkins').innerHTML = SKINS[k].map((q, i) => { const L = heroLook(k, i); return `<button class="chip${q.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="false" aria-label="${esc(q.name)}${q.epic ? ' (epic)' : ''}" title="${esc(q.name)}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span><span class="nm">${esc(q.name)}</span>${q.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
     $('scMoves').innerHTML = [['idle', 'Stand'], ['run', 'Run'], ['atk', 'Attacks']].map(([m, n]) => `<button class="chip plain" data-m="${m}">${n}</button>`).join('')
-      + d.skills.map((q, i) => `<button class="chip mv" data-m="${i}" style="--c:${skinColor(k, sk, i)}" aria-label="${esc(q.name)}: show it, and read what it does" title="${esc(q.name)}"><span class="ii">${icon(q.ic)}</span><span class="nm">${esc(q.name)}</span></button>`).join('');
-    const P = d.passive, row = [P ? { q: P, c: P.c, t: 'Passive' } : null].concat(d.skills.map((q, i) => ({ q, c: skinColor(k, sk, i), t: i === 2 ? 'Ultimate' : 'Skill ' + (i + 1) })));
-    $('skRow').innerHTML = row.map((it, i) => it ? `<button class="skb" data-sk="${i}" style="--c:${it.c}" aria-pressed="false" aria-label="${it.t}: ${esc(it.q.name)}" title="${esc(it.q.name)}"><span class="ii">${icon(it.q.ic, it.c)}</span><small>${it.t === 'Ultimate' ? 'Ult' : it.t}</small></button>` : '').join('');
+      + skOrd(d).map(i => [d.skills[i], i]).map(([q, i]) => `<button class="chip mv" data-m="${i}" style="--c:${skinColor(k, sk, i)}" aria-label="${esc(q.name)}: show it, and read what it does" title="${esc(q.name)}"><span class="ii">${icon(q.ic)}</span><span class="nm">${esc(q.name)}</span></button>`).join('');
+    const P = d.passive, row = [P ? { q: P, c: P.c, t: 'Passive', n: 0 } : null].concat(skOrd(d).map(i => ({ q: d.skills[i], c: skinColor(k, sk, i), t: skLab(d, i), n: i + 1 })));
+    $('skRow').classList.toggle('s5', row.length > 4);
+    $('skRow').innerHTML = row.map(it => it ? `<button class="skb" data-sk="${it.n}" style="--c:${it.c}" aria-pressed="false" aria-label="${it.t}: ${esc(it.q.name)}" title="${esc(it.q.name)}"><span class="ii">${icon(it.q.ic, it.c)}</span><small>${it.t === 'Ultimate' ? 'Ult' : it.t}</small></button>` : '').join('');
   }
   const sel = !d.passive && !UI.skSel ? 1 : UI.skSel | 0;
   document.querySelectorAll('#scSkins .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === sk)));
@@ -724,7 +738,7 @@ function renderPrac() {
   document.querySelectorAll('#prac [data-lv]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.lv === me.level)));
 }
 function pracSetLevel(lv, manual) {
-  const me = G.player; pracLevel(me, lv, !manual); UI.prac.level = me.level; for (const h of G.heroes) if (h.dummy) { pracLevel(h, me.level, true); if (h.friend) h.hp = h.hpWas = h.maxHp * 0.5; } else if (h.spar) { h.level = me.level; h.sp = h.level; h.sk = [0, 0, 0]; for (let k = 0; k < 4 && h.sp > 0; k++) aiLevel(h); recalc(h); h.hp = h.maxHp; }
+  const me = G.player; pracLevel(me, lv, !manual); UI.prac.level = me.level; for (const h of G.heroes) if (h.dummy) { pracLevel(h, me.level, true); if (h.friend) h.hp = h.hpWas = h.maxHp * 0.5; } else if (h.spar) { h.level = me.level; h.sp = h.level; h.sk = four(h) ? sk5() : [0, 0, 0]; for (let k = 0; k < 4 && h.sp > 0; k++) aiLevel(h); recalc(h); h.hp = h.maxHp; }
   UI.last = {}; buildHud(); renderPrac(); fx('level', me.x, me.y, { id: me.id }); snd('level');
 }
 function bindPractice() {
@@ -816,15 +830,16 @@ function buildTeams() {       // the portraits beside the score: whoever is on t
 }
 /* The three skill buttons, for the form the hero is in now. A two-form hero's buttons are redrawn each time she changes. */
 function skillButtons() {
-  const me = G.player, look = me.look;
-  for (let i = 0; i < 3; i++) {
+  const me = G.player, look = me.look, f4 = four(me);
+  $('bS4').hidden = !f4; if (!f4) $('u4').hidden = true; $('pad').classList.toggle('sk4', f4);       // (a fourth skill's button, on W, is there only for a hero with one: the others make room for it)
+  for (const i of slotsOf(me)) {
     const s = skDef(me, i), c = me.def.forms && look.heron ? (i === 2 ? (me.form ? look.heron : look.tiger) : me.form ? look.tiger : look.heron) || s.c : skinColor(me.key, me.skin, i), b = $('bS' + i);
     b.innerHTML = icon(s.ic) + `<span class="cd"></span><span class="cdn"></span><span class="pips">${'<i></i>'.repeat(s.max)}</span>` + `<span class="key">${SK_KEYS[i]}</span>`; b.style.setProperty('--c', c); b.setAttribute('aria-label', s.name);
     b.classList.remove('armed', 'st3', 'nd', 'full', 'nond', 'cg', 'cg0'); delete b.dataset.n; delete UI.last.nd; delete UI.last['cg' + i]; if (s.two) b.insertAdjacentHTML('beforeend', icon(s.two.ic).replace('<svg', '<svg class="alt"'));       // what the button shows while its second cast waits
     if (s.three) b.insertAdjacentHTML('beforeend', icon(s.three.ic).replace('<svg', '<svg class="alt alt3"'));       // and its third
     if (s.chain) b.insertAdjacentHTML('beforeend', `<span class="chn">${'<i></i>'.repeat(s.chain)}</span>`);       // a chain: one pip a press
   }
-  for (const k in UI.last) if (/^[a-zA-Z]+[012]$/.test(k)) delete UI.last[k];       // everything remembered about those buttons is stale
+  for (const k in UI.last) if (/^[a-zA-Z]+[0124]$/.test(k)) delete UI.last[k];       // everything remembered about those buttons is stale
 }
 /* A passive with two tempers (Miel's hive: tending or stinging): which it is in is a badge on the portrait of the status plate. */
 function moodTag(h) {
@@ -896,8 +911,8 @@ function updateHud(dt) {
   // skills
   if (UI.tp) tpDraw();
   if (UI.last.form !== me.form) { skillButtons(); UI.last.form = me.form; $('tip').hidden = true; }
-  for (let i = 0; i < 4; i++) {
-    const b = $(i < 3 ? 'bS' + i : 'bSp'), sp = i === 3, s = sp ? SPELLS[me.spell] : skDef(me, i), lv = sp ? 1 : me.sk[i];
+  for (const i of four(me) ? HUD5 : HUD4) {
+    const b = $(i === 3 ? 'bSp' : 'bS' + i), sp = i === 3, s = sp ? SPELLS[me.spell] : skDef(me, i), lv = sp ? 1 : me.sk[i];
     const re = sp || me.dead ? null : recastOf(me, i) || (chainHold(me, i) ? me.re[i] : null);       // its next cast is waiting (or, in a chain, about to be): the button is lit, shows what it will do and how long is left
     const ram = !sp && i === 2 && me.form && me.def.forms.beast && me.pv.sky ? { t: Math.max(0, me.pv.bt - G.t) } : null;       // the Stormhorn with its leap spent: the button shows how long he is the ram yet
     const qs = !sp && i === 2 && me.def.kneel ? hasBuff(me, 'quick') : null;       // Quicksilver running: the button shows how long of it is left, and only then its cooldown
@@ -1173,7 +1188,7 @@ function syncShop() {
     if (it.from) { const have = me.items.slice(); w.querySelectorAll('.pt').forEach(c => { const ck = c.dataset.k, i = have.indexOf(ck), has = i >= 0 || done; if (i >= 0) have.splice(i, 1); c.classList.toggle('have', has); c.classList.toggle('can', !has && canBuy(me, ck)); c.classList.toggle('next', !has && ck === ns && k === nb); c.disabled = has; const t = has ? '✓' : String(ITEMS[ck].cost), e = c.lastChild; if (e.textContent !== t) e.textContent = t; }); }
   });
 }
-function openModal(id) { for (const m of ['shop', 'board', 'pause', 'prac', 'recap']) if (m !== id) $(m).hidden = true; $(id).hidden = false; if (id === 'prac') renderPrac(); if (id === 'shop') { UI.again = null; renderShop(); } if (id === 'board') $('boardT').innerHTML = boardHtml(false); if (id === 'pause') { const me = UI.state === 'play' ? G.player : null, net = !!NET.M; UI.paused = true; $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; $('btnGlow').textContent = 'Glow: ' + GLOW_NAMES[POST.glow]; $('pauseH').textContent = net ? 'Menu' : 'Paused'; $('btnResume').textContent = net ? 'Back to the match' : 'Resume'; $('pauseNet').hidden = !net; if (net) $('pauseNet').innerHTML = netPauseNote(); $('btnLastRecap').hidden = !(me && me.recap); $('pauseSkWrap').hidden = !me; $('rowAimCam').hidden = !me; $('btnQuit').textContent = me ? 'Leave match' : 'Stop watching'; $('pauseWd').hidden = !(UI.state === 'watch' && !UI.pb); wdShow(); $('panNote').textContent = me ? 'How far the view travels when you drag the battlefield. Drag towards what you want to see; let go to return.' : 'How far the view travels when you drag the battlefield. Drag towards what you want to see.'; if (me) $('pauseSk').innerHTML = skillsHtml(me.def, i => Math.max(1, me.sk[i])); $('btnSound').textContent = UI.mute ? 'Sound off' : 'Sound on'; $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; $('btnCam').textContent = 'Camera: ' + camName(); showCamPrefs(); } clearInput(id !== 'pause'); }
+function openModal(id) { for (const m of ['shop', 'board', 'pause', 'prac', 'recap']) if (m !== id) $(m).hidden = true; $(id).hidden = false; if (id === 'prac') renderPrac(); if (id === 'shop') { UI.again = null; renderShop(); } if (id === 'board') $('boardT').innerHTML = boardHtml(false); if (id === 'pause') { const me = UI.state === 'play' ? G.player : null, net = !!NET.M; UI.paused = true; $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; $('btnGlow').textContent = 'Glow: ' + GLOW_NAMES[POST.glow]; $('pauseH').textContent = net ? 'Menu' : 'Paused'; $('btnResume').textContent = net ? 'Back to the match' : 'Resume'; $('pauseNet').hidden = !net; if (net) $('pauseNet').innerHTML = netPauseNote(); $('btnLastRecap').hidden = !(me && me.recap); $('pauseSkWrap').hidden = !me; $('rowAimCam').hidden = !me; $('btnQuit').textContent = me ? 'Leave match' : 'Stop watching'; $('pauseWd').hidden = !(UI.state === 'watch' && !UI.pb); wdShow(); $('panNote').textContent = me ? 'How far the view travels when you drag the battlefield. Drag towards what you want to see; let go to return.' : 'How far the view travels when you drag the battlefield. Drag towards what you want to see.'; if (me) $('pauseSk').innerHTML = skillsHtml(me.def, i => Math.max(1, me.sk[slotOf(i)])); $('btnSound').textContent = UI.mute ? 'Sound off' : 'Sound on'; $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; $('btnCam').textContent = 'Camera: ' + camName(); showCamPrefs(); } clearInput(id !== 'pause'); }
 function setPan(v, save) { UI.panK = clamp(Math.round(v / PAN_STEP) * PAN_STEP, PAN_MIN, PAN_MAX); showCamPrefs(); if (save) prefs(true); }
 function showCamPrefs() { const s = $('slPan'), v = +UI.panK.toFixed(2); s.style.setProperty('--f', ((UI.panK - PAN_MIN) / (PAN_MAX - PAN_MIN)).toFixed(4)); s.setAttribute('aria-valuenow', v); s.setAttribute('aria-valuetext', v + ' times'); $('outPan').textContent = v + '×'; $('btnPanDn').disabled = UI.panK <= PAN_MIN; $('btnPanUp').disabled = UI.panK >= PAN_MAX; const b = $('btnAimCam'); b.textContent = 'Aim camera: ' + (UI.aimCam ? 'On' : 'Off'); b.setAttribute('aria-pressed', String(UI.aimCam)); }
 function closeModal(id) { $(id).hidden = true; if (id === 'pause') UI.paused = false; }
@@ -1303,6 +1318,7 @@ function tpDraw() {
   g.fillStyle = COL.self; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(me.x * k, me.y * k, 4 * q, 0, TAU); g.fill(); g.stroke();
   const say = hot ? 'Arrive at ' + (hot.kind === 'turret' ? 'this turret' : hot.kind === 'crystal' ? 'your crystal' : 'this minion') : 'Choose one of your turrets, your crystal or a minion'; if (UI.tp.say !== say) { UI.tp.say = say; $('tpSay').textContent = say; }
 }
+const HUD4 = [0, 1, 2, 3], HUD5 = [0, 1, 2, 3, SK_W];       // the buttons the plate keeps up to date: the skills' and the battle spell's (3)
 const CANCEL_HOLD = 140;       // ms a button of a skill that is not aimed is held before the plate to call it off is shown (a tap is over sooner, and shows nothing)
 function clearInput(soft) {
   tpClose();
@@ -1331,12 +1347,12 @@ function doCast(i, x, y) {
   if (UI.paused || UI.ended) return; const me = G.player;
   if (act(A_CAST, i, x, y)) { $('tip').hidden = true; UI.q = null; netPressed(i); if (i === 0 && me.gw && recastOf(me, 0)) snd('ui'); }       // (a press in the glass is her choice of where to step out: a click for it)
   else if (!me.dead && (me.dash || me.leap || me.gw || me.castLock > 0) && skillReady(i)) UI.q = { i, x, y, until: G.t + (me.gw ? 1 : 0.45) };       // busy for a moment (or in the glass): it goes off as soon as he can
-  else { snd('deny'); if (i < 3 && !me.dead && skillReady(i)) { const s = skillOf(i); if (s.needs && !s.needs(me, x, y) && $('hint').hidden) hint(s.needsHint || 'No enemy in reach', 1.2); } }
+  else { snd('deny'); if (i !== 3 && !me.dead && skillReady(i)) { const s = skillOf(i); if (s.needs && !s.needs(me, x, y) && $('hint').hidden) hint(s.needsHint || 'No enemy in reach', 1.2); } }
 }
 /* A press that comes a moment early is kept and cast the instant it can be, so a combo never drops an input: the second cast of a
    skill pressed while its first is still on the way (the mark has not landed yet), or anything pressed in the middle of a dash.
    mouse: aim where the pointer is when it fires (keyboard), otherwise at the nearest target (touch). */
-function soon(i) { const me = G.player; if (!me || me.dead || i > 2 || me.sk[i] < 1) return false; const r = me.re[i]; return !!(r && r.until > G.t) || (skDef(me, i).two && G.t - me.castT[i] < 0.6) || (me.cds[i] > 0 && me.cds[i] < 0.3); }
+function soon(i) { const me = G.player; if (!me || me.dead || i === 3 || i > SK_W || me.sk[i] < 1) return false; const r = me.re[i]; return !!(r && r.until > G.t) || (skDef(me, i).two && G.t - me.castT[i] < 0.6) || (me.cds[i] > 0 && me.cds[i] < 0.3); }
 function queueCast(i, mouse) { if (!soon(i)) return false; UI.q = { i, mouse, until: G.t + 0.6 }; return true; }
 function runQueue() {
   const q = UI.q; if (!q) return; const me = G.player;
@@ -1378,9 +1394,9 @@ function bindInput() {
     if (UI.paused || e.repeat) { if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) e.preventDefault(); return; }
     if (UI.touch) { UI.touch = false; document.body.classList.remove('touch'); }
     UI.keys[k] = true;
-    const si = { q: 0, e: 1, r: 2, f: 3 }[k];
+    const si = k === 'w' ? (four(G.player) ? SK_W : null) : { q: 0, e: 1, r: 2, f: 3 }[k];
     if (si != null) { if (!skillReady(si)) { if (!queueCast(si, true)) snd('deny'); return; } const s = skillOf(si); if (s.cast === 'map') { if (UI.tp) tpClose(); else tpOpen(); } else UI.aimKey = si; return; }       // (a skill that is not aimed is held like the others and goes off when its key is let go: so it too can be called off, by Esc or the right mouse button)
-    if (k === '1' || k === '2' || k === '3') { if (act(A_LEVEL, +k - 1)) snd('level'); return; }
+    if (k === '1' || k === '2' || k === '3' || (k === '4' && four(G.player))) { if (act(A_LEVEL, four(G.player) ? [0, SK_W, 1, 2][+k - 1] : +k - 1)) snd('level'); return; }       // (with a fourth skill: 1 to 4 as the keys run, Q W E R)
     if (k === 'b') { act(A_RECALL); return; }
     if (k === 'g') { doMend(); return; }
     if (k === 'z') { doItem(); return; }
@@ -1394,7 +1410,7 @@ function bindInput() {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; UI.keys[k] = false;
     if (k === 'Tab') { UI.boardHold = false; closeModal('board'); return; }
     if (UI.state !== 'play') return;
-    const si = { q: 0, e: 1, r: 2, f: 3 }[k];
+    const si = k === 'w' ? SK_W : { q: 0, e: 1, r: 2, f: 3 }[k];
     if (si != null && UI.aimKey === si) { UI.aimKey = -1; V.aim = null; const w = skillOf(si).cast === 'self' ? G.player : s2w(UI.mouse.x, UI.mouse.y); doCast(si, w.x, w.y); }
   });
   window.addEventListener('blur', () => { if (UI.state === 'play') clearInput(); });
@@ -1444,7 +1460,7 @@ function bindInput() {
     });
   });
   // skills: tap to cast at the nearest target, or drag to aim and let go; let go on the plate that says so, and nothing is cast
-  ['bS0', 'bS1', 'bS2', 'bSp'].forEach((id, i) => {
+  ['bS0', 'bS1', 'bS2', 'bSp', 'bS4'].forEach((id, i) => {
     const b = $(id);
     press(b, {
       down(p) {
@@ -1468,7 +1484,7 @@ function bindInput() {
     });
     b.addEventListener('mouseenter', () => { if (!UI.touch && UI.state === 'play') showTip(i); }); b.addEventListener('mouseleave', () => { $('tip').hidden = true; });
   });
-  for (let i = 0; i < 3; i++) $('u' + i).addEventListener('click', () => { if (UI.state === 'play' && act(A_LEVEL, i)) snd('level'); });
+  for (const i of SLOTS4) $('u' + i).addEventListener('click', () => { if (UI.state === 'play' && act(A_LEVEL, i)) snd('level'); });
   $('bRc').addEventListener('click', () => { if (!UI.paused && !UI.ended) act(A_RECALL); });
   $('bMd').addEventListener('click', doMood);
   $('bIt').addEventListener('click', doItem); $('bIt').addEventListener('mouseenter', () => { if (!UI.touch && UI.state === 'play') showItemTip(); }); $('bIt').addEventListener('mouseleave', () => { $('tip').hidden = true; });

@@ -16,6 +16,7 @@ function aiLevel(h) {
   let guard = 0;
   while (h.sp > 0 && guard++ < 8) {
     if (canLevel(h, 2)) { levelSkill(h, 2); continue; }
+    if (four(h)) { if (!levelLow(h)) break; continue; }
     const p = h.sk[0] <= h.sk[1] ? 0 : 1;
     if (!levelSkill(h, p) && !levelSkill(h, 1 - p)) break;
   }
@@ -641,7 +642,7 @@ function aiHunt(h, foes, hpF, mp, fp) {
 function aiBlind(h, s) {       // a shot after somebody who has just gone out of sight: at where he would be by now if he kept on as he went
   if (h.mp / h.maxMp < 0.3) return;
   const x = s.x + s.vx * 0.4, y = s.y + s.vy * 0.4, d = hyp(x - h.x, y - h.y);
-  for (const i of [0, 1]) {
+  for (const i of basicsOf(h)) {
     const k = skDef(h, i), lv = h.sk[i], A = k.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(k, lv) || A.ok || A.far) continue;
     if ((A.t === 'line' && d <= k.range * 0.85) || (A.t === 'point' && d <= k.range + A.r * 0.3)) { if (castSkill(h, i, x, y)) return; }
   }
@@ -1009,7 +1010,7 @@ function aiCombat(h, t, foes) {
   const a = h.ai; if (rnd() > a.P.skill) return;
   if (aiRecast(h, t, foes)) return;
   const d = hyp(t.x - h.x, t.y - h.y), hpF = h.hp / h.maxHp, tF = t.hp / t.maxHp;
-  for (const i of [2, 0, 1]) {
+  for (const i of combOf(h)) {
     const s = skDef(h, i), lv = h.sk[i]; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
     const A = s.ai; let c = null;
     if (A.ok && !A.ok(h, t)) continue;       // (ok: a skill with a say of its own in whether it is worth casting: Senka's needles)
@@ -1174,7 +1175,7 @@ function aiCloak(h) { const s = skDef(h, 0), lv = h.sk[0]; if (lv && s.ai.t === 
 function aiPoke(h, t, foes) {
   const a = h.ai, keen = smart47(h, 128); if (rnd() > a.P.skill * (keen ? 0.8 : 0.6) || h.mp / h.maxMp < (keen ? 0.3 : 0.35)) return;       // (a keen bot harries whoever is in reach of its skills more often, and for longer into its mana: KIT_V 47)
   const d = hyp(t.x - h.x, t.y - h.y);
-  for (const i of [0, 1]) {
+  for (const i of basicsOf(h)) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, t))) continue;
     if (A.t === 'line' && s.range >= 700 && d <= s.range * (A.far ? 0.72 : 0.9)) { const c = aiAim(h, t, A.speed, 0); if (A.far && !shotClear(h, c)) continue; if (castSkill(h, i, c.x, c.y)) return; }
     if (A.t === 'point' && !A.keep && s.range >= 600 && d <= s.range + A.r * 0.3) { const c = aiAim(h, t, 0, A.delay * 0.6); if (castSkill(h, i, c.x, c.y)) return; }
@@ -1182,7 +1183,7 @@ function aiPoke(h, t, foes) {
 }
 function aiSupport(h) {
   if (h.stunT > 0) return;
-  for (let i = 0; i < 3; i++) {
+  for (const i of slotsOf(h)) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
     if (A.t === 'heal' || A.t === 'comb') {
       let best = null, bf = 0.68;
@@ -1206,7 +1207,7 @@ function aiWave(h, m, mpF) {
   let n = 0; for (const u of G.units) if (u.kind === 'minion' && u.team !== h.team && !u.dead && hyp(u.x - m.x, u.y - m.y) < 260) n++;
   if (n < 3) return;
   if (h.def.forms && !h.def.forms.beast && !h.def.forms.sov && !h.form && h.cds[2] <= 0 && d < 520 && !G.heroes.some(e => e.team !== h.team && !e.dead && hyp(e.x - h.x, e.y - h.y) < 760) && !turretThreat(h.team, m.x, m.y, 40, h)) { castSkill(h, 2, h.x, h.y); return; }       // nobody about: clear the wave with the claws
-  for (const i of [0, 1]) {
+  for (const i of basicsOf(h)) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || !A.wave || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;
     if ((A.t === 'self' || A.t === 'near') ? d <= A.r : d <= (s.range || 300) * 0.9) { if (castSkill(h, i, m.x, m.y)) return; }
   }
@@ -1216,7 +1217,7 @@ function aiPve(h, m) {
   if (h.spell === 'retribution' && h.spellCd <= 0 && d < 480 && (m.hp <= retriDmg(h) || (!m.epic && m.hp > retriDmg(h) * 1.6 && m.r > 40))) { if (castSkill(h, 3, m.x, m.y)) return; }
   if (aiRecast(h, m, [])) return;
   if (mpF < 0.3 || rnd() > h.ai.P.skill) return;
-  for (const i of m.epic ? [2, 0, 1] : [0, 1]) {
+  for (const i of m.epic ? combOf(h) : basicsOf(h)) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || A.hero || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;       // hero: a skill that does nothing to a creep
     let ok = false;
     if (A.t === 'line' || A.t === 'point') ok = d <= (s.range || 300) * 0.85;

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Shardfall Arena 3D</title><meta name="description" content="A 5v5 arena battle that runs in your browser: twenty-four heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:type" content="website"><meta property="og:title" content="Shardfall Arena 3D"><meta property="og:description" content="A 5v5 arena battle that runs in your browser: twenty-four heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:url" content="https://lyletayag56-bot.github.io/shardfall-arena/"><meta property="og:image" content="https://lyletayag56-bot.github.io/shardfall-arena/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#081216"><link rel="canonical" href="https://lyletayag56-bot.github.io/shardfall-arena/"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shardfall"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#081216;color:#e8f0ee}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Shardfall Arena 3D</title><meta name="description" content="A 5v5 arena battle that runs in your browser: twenty-five heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:type" content="website"><meta property="og:title" content="Shardfall Arena 3D"><meta property="og:description" content="A 5v5 arena battle that runs in your browser: twenty-five heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:url" content="https://lyletayag56-bot.github.io/shardfall-arena/"><meta property="og:image" content="https://lyletayag56-bot.github.io/shardfall-arena/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#081216"><link rel="canonical" href="https://lyletayag56-bot.github.io/shardfall-arena/"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shardfall"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#081216;color:#e8f0ee}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
 <style>
@@ -207,6 +207,13 @@ body:not(.touch) #joy { display: none; }
 .up { position: absolute; width: calc(var(--u) * 34); height: calc(var(--u) * 34); border-radius: 50%; background: linear-gradient(180deg, #ffe08a, #d39a22); color: #2a1c00; font: 700 calc(var(--u) * 28)/1 var(--f-display); display: grid; place-items: center; box-shadow: 0 0 0 2px #1c1403, 0 0 14px rgba(242,193,78,.8); animation: pulse 1s ease-in-out infinite; z-index: 2; }
 @keyframes pulse { 50% { transform: translateY(-3px) scale(1.08); } }
 #u0 { right: calc(var(--u) * 172); bottom: calc(var(--u) * 62); } #u1 { right: calc(var(--u) * 150); bottom: calc(var(--u) * 142); } #u2 { right: calc(var(--u) * 82); bottom: calc(var(--u) * 186); }
+/* a hero with a fourth skill (on W): four round the attack, Q W E R as the keys run, a little smaller, and the battle spell above them */
+#pad.sk4 #bS0 { width: calc(var(--u) * 64); height: calc(var(--u) * 64); right: calc(var(--u) * 136); bottom: calc(var(--u) * 12); }
+#bS4 { width: calc(var(--u) * 64); height: calc(var(--u) * 64); right: calc(var(--u) * 126); bottom: calc(var(--u) * 76); }
+#pad.sk4 #bS1 { width: calc(var(--u) * 64); height: calc(var(--u) * 64); right: calc(var(--u) * 84); bottom: calc(var(--u) * 124); }
+#pad.sk4 #bS2 { width: calc(var(--u) * 70); height: calc(var(--u) * 70); right: calc(var(--u) * 17); bottom: calc(var(--u) * 137); }
+#pad.sk4 #bSp { right: calc(var(--u) * 139); bottom: calc(var(--u) * 195); }
+#pad.sk4 #u0 { right: calc(var(--u) * 182); bottom: calc(var(--u) * 55); } #u4 { right: calc(var(--u) * 169); bottom: calc(var(--u) * 123); } #pad.sk4 #u1 { right: calc(var(--u) * 133); bottom: calc(var(--u) * 163); } #pad.sk4 #u2 { right: calc(var(--u) * 71); bottom: calc(var(--u) * 183); }
 #cancel { position: absolute; right: var(--gr); top: 30%; padding: 12px 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; color: var(--enemy); border-color: var(--enemy); }
 #cancel.hot { background: var(--enemy); color: #fff; }
 #tp { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none; }
@@ -843,6 +850,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .minfo .hsk { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; } .minfo .rates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; }       /* (two by two: the column is narrow on a small screen) */ .minfo :is(.hln, .hsp) { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; } .minfo :is(.hln, .hsp) > .eyebrow { margin: 2px 0 8px; }
 .minfo[data-tab="sk"] :is(.hln, .hsp), .minfo[data-tab="ln"] :is(.hsk, .hsp), .minfo[data-tab="sp"] :is(.hsk, .hln) { display: none; }
 .skrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: none; }
+.skrow.s5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } .skrow.s5 .skb .ii { width: 40px; height: 40px; } .skrow.s5 .skb small { font-size: 9.5px; letter-spacing: .03em; }       /* a hero with a fourth skill: five across */
 .skb { display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 7px 2px 5px; background: var(--panel2); border: 1px solid var(--line); clip-path: var(--cut); }
 .skb .ii { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--c); color: var(--c); background: #0c181d; } .skb .ii svg { width: 62%; height: 62%; }
 .skb small { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); white-space: nowrap; }
@@ -873,7 +881,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 #app.h460 .schint { font-size: 12px; padding: 5px 10px 4px; bottom: calc(100% - 25px); }
 #app.h460 .htabs .chip { min-height: 30px; font-size: 12.5px; gap: 4px; padding: 2px 4px; } #app.h460 .htabs .chip .ii { width: 17px; height: 17px; }
 #app.h460 #menu[data-view="heroes"] .minfo { gap: 7px; padding-bottom: 8px; } #app.h460 .minfo .hsk { gap: 6px; } #app.h460 .minfo .rates { display: none; } #app.h460 .minfo :is(.hln, .hsp) > .eyebrow { margin: 0 0 5px; }
-#app.h460 .skrow { gap: 4px; } #app.h460 .skb { padding: 4px 1px 3px; gap: 2px; } #app.h460 .skb .ii { width: 34px; height: 34px; } #app.h460 .skb small { font-size: 9px; letter-spacing: .04em; }
+#app.h460 .skrow { gap: 4px; } #app.h460 .skb { padding: 4px 1px 3px; gap: 2px; } #app.h460 .skb .ii { width: 34px; height: 34px; } #app.h460 .skb small { font-size: 9px; letter-spacing: .04em; } #app.h460 .skrow.s5 .skb .ii { width: 30px; height: 30px; } #app.h460 .skrow.s5 .skb small { font-size: 8px; letter-spacing: 0; }
 #app.h460 .skcard { padding: 7px 9px 9px; min-height: 40px; } #app.h460 .skh { grid-template-columns: 28px minmax(0, 1fr); gap: 7px; } #app.h460 .skh .ii { width: 28px; height: 28px; } #app.h460 .skh b { font-size: 18px; } #app.h460 .skh small { font-size: 9px; }
 #app.h460 .skm { font-size: 11px; gap: 2px 8px; margin-top: 5px; } #app.h460 .skcard p { font-size: 12px; line-height: 1.36; margin-top: 5px; }
 #app.h460 .minfo .lanes .chip { min-height: 30px; padding: 2px 7px 2px 3px; font-size: 11.5px; gap: 4px; } #app.h460 .minfo .lanes .chip .ii { width: 20px; height: 20px; } #app.h460 .minfo #spells .chip { min-height: 30px; padding: 2px 7px 2px 3px; font-size: 11.5px; gap: 4px; } #app.h460 .minfo #spells .chip .ii { width: 20px; height: 20px; }
@@ -1031,12 +1039,14 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
       <button class="rb" id="bS0" aria-label="Skill 1"></button>
       <button class="rb" id="bS1" aria-label="Skill 2"></button>
       <button class="rb ult" id="bS2" aria-label="Ultimate"></button>
+      <button class="rb" id="bS4" aria-label="Skill 3" hidden></button>
       <button class="rb" id="bMin" aria-label="Attack minions"></button>
       <button class="rb" id="bTur" aria-label="Attack turrets"></button>
       <button class="rb" id="bAtk" aria-label="Basic attack"></button>
       <button class="up" id="u0" hidden aria-label="Upgrade skill 1">+</button>
       <button class="up" id="u1" hidden aria-label="Upgrade skill 2">+</button>
       <button class="up" id="u2" hidden aria-label="Upgrade ultimate">+</button>
+      <button class="up" id="u4" hidden aria-label="Upgrade skill 3">+</button>
     </div>
     <div id="cancel" class="plate" hidden>Drag here to cancel</div>
     <div id="tp" hidden><div class="tpBox plate"><b>Teleport</b><canvas id="tpMap" width="480" height="480"></canvas><span id="tpSay"></span><button id="tpNo" class="plate" type="button">Cancel</button></div></div>
@@ -1099,7 +1109,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Goal</dt><dd>Destroy the enemy Crystal. It is protected until all three turrets in at least one lane are down, and turrets must fall from the outside in.</dd>
             <dt>Move</dt><dd>Left stick on touch. On a computer use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or right-click the ground.</dd>
             <dt>Attack</dt><dd>Hold the red button, <kbd>Space</kbd> or the left mouse button, or right-click an enemy. The small buttons focus minions (<kbd>C</kbd>) or turrets (<kbd>V</kbd>).</dd>
-            <dt>Skills</dt><dd>Tap to auto-aim, or drag a skill button to aim it and release. Keyboard: hold <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd>, aim with the mouse, release. <kbd>F</kbd> is your battle spell. To call a cast off, slide your finger onto <b>Drag here to cancel</b> before you let go: the plate appears when you drag a skill, and when you hold the button of one that is not aimed (or of a battle spell) for a moment. On a keyboard every skill and spell goes off when its key is let go, and <kbd>Esc</kbd> or the right mouse button while it is held calls it off. When a skill button lights up with a white rim, it has a second cast waiting: press it again before the rim runs out. A press that comes a moment early is kept and goes off the instant it can, so combos chain.</dd>
+            <dt>Skills</dt><dd>Tap to auto-aim, or drag a skill button to aim it and release. Keyboard: hold <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd>, aim with the mouse, release. <kbd>F</kbd> is your battle spell. A hero with a fourth skill (Zarek) has it on <kbd>W</kbd>, and a fourth button for it on a phone. To call a cast off, slide your finger onto <b>Drag here to cancel</b> before you let go: the plate appears when you drag a skill, and when you hold the button of one that is not aimed (or of a battle spell) for a moment. On a keyboard every skill and spell goes off when its key is let go, and <kbd>Esc</kbd> or the right mouse button while it is held calls it off. When a skill button lights up with a white rim, it has a second cast waiting: press it again before the rim runs out. A press that comes a moment early is kept and goes off the instant it can, so combos chain.</dd>
             <dt>Chains</dt><dd>Kaela's first skill, Triple Cadence, is three presses of one button: a step and a cut, another, and then a leap that comes down on the ground and throws whoever is in front of her into the air for a moment, unable to act. Each press has 3 seconds to follow the last; the three dots on the button show how far along you are, the icon shows what the next press does, and the cooldown starts when the chain ends. Aim each cut on its own: drag the button, or just tap and she turns on the nearest enemy. Each step stops at the first enemy in her way, so she cuts from in front of them. Her ultimate, Bloodrage, puts wings of light on her back for as long as the rage lasts: when they gutter and fold, it is over.</dd>
             <dt>Inspire</dt><dd>A battle spell for heroes who fight with basic attacks. For 5 seconds your next 8 basic attacks come 55% faster, and may go past the usual limit on attack speed; each ignores 8 Armor plus 1 for each of your levels and gives back 60 health plus 15% of your Attack and Magic. The spell button counts the attacks that are left. 75 seconds to cool.</dd>
             <dt>Petrify</dt><dd>A battle spell for whoever fights at arm’s length. The enemies around you are turned to stone: 100 magic damage plus 15 for each of your levels, stunned for 0.8 seconds, then slowed by 50% for 0.8 seconds more. With no enemy in reach it is not cast.</dd>
@@ -1114,6 +1124,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Teleport</dt><dd>A battle spell for getting across the map. Press it and a map opens with every place you can arrive at marked: your side's turrets, your crystal and your minions. Choose one, stand still for 3 seconds, and you are beside it, running 60% faster for a moment. What you are coming to cannot be hurt until you are there, and both sides can see the light where you will arrive. Moving, or being stunned, taunted or thrown, breaks it off and gives back 30 seconds of its 75-second cooldown.</dd>
             <dt>Four more items</dt><dd><b>Squallsong</b> (Attack): attack speed, speed and crit; every few seconds a basic attack lets a squall loose that strikes its target and two more enemies near it with magic damage. <b>Dawnshard Blade</b> (Attack): Attack, attack speed and lifesteal; when a blow leaves you under 30% of your health you get a shield, armour, magic resist and speed for 3 seconds, once a minute. <b>Blade of Ruin</b> (Attack): the most Attack of any item, and a quarter more of it for 2 seconds whenever you hurt somebody who is under half their health. <b>Wellspring Charm</b> (Magic): Magic Power, health and 20% cooldown reduction; it gives back 15% of your mana every 10 seconds and lets cooldown reduction reach 45%.</dd>
             <dt>A boiler, a gauge and a siege gun</dt><dd><b>Vance</b> is a marksman who lays siege: slow on his feet, and hard to stand in front of. His passive, <b>Overpressure Rounds</b>, is the gauge under his mana. A basic attack adds 8 Pressure (12 if it strikes critically), a skill 15 and a shell of his barrage 20, up to 100. On a full gauge his next basic attack spends it all on a blast through everything in its way: each enemy takes the attack and more on top, and burns for 2% of its max health over three seconds. Left alone for five seconds the boiler vents: the Pressure falls away, and he is 15% quicker while it does. <b>Overpressure Siege Blast</b> fires a molten blast down a line, through everything, a tenth weaker for each enemy it has already gone through (never under half). Cast on a full gauge it spends it: the blast reaches further, goes through a quarter of their armour, and leaves a scorched path that burns whoever stands on it and shows them. <b>Cinder Canister</b> sets the ground alight for four seconds: enemies on it burn and are slowed. An Overpressure Round or a full-gauge Siege Blast fired through that ground sets it off: everybody on it is struck and rooted where he stands. For five seconds after the throw the same button is <b>Recoil Vent</b>: a blast in a cone in front of him that throws enemies back a little and slows them, and throws him the other way. It is the one way he has of getting out; on a full gauge he is thrown further and his own smoke hides him for a second (the Pressure is kept). <b>Siege Barrage</b> drives his braces in for up to six seconds: he reaches further, fires faster and takes 35% less damage, but cannot walk, and his basic attacks are shells that come down a moment later where the target stood, on everybody near it, and leave a crater that burns. A turret or a crystal he shells takes the whole of it. The stick does not move him then: it points his guns, and while it is held he shells the enemy nearest the way it points. Vent or cast it again and he stands down. A whole of it: the canister under them, shots until the gauge is full, and the round through the fire.</dd>
+            <dt>Lightning, brass and glass</dt><dd><b>Zarek</b>, the Fulgurite Conduit, is a midlane mage and the first hero with four skills (the fourth on <kbd>W</kbd>). His passive, <b>Ionic Circuit</b>, charges every enemy his skills strike for 5 seconds; each charged enemy within reach of Zarek or of another charged enemy is joined into his circuit by a line of lightning that burns them every half second while it holds, and when a new link closes he gets back 3% of his missing mana. <b>Arcing Discharge</b> (Q) is a fast bolt; if it passes one of his spires or rods it ricochets off it at the nearest enemy hero, flying on further and hitting a quarter harder. <b>Voltage Tether</b> (E) plants two brass rods across where he points, joined by three beams of lightning for 4.5 seconds: whoever crosses them, or stands on them as they go up, is struck, rooted and charged. <b>Grounding Spire</b> (W) drives a spire into the ground in a blast that slows; it stands for 8 seconds (two at most), makes his circuit burn harder near it, and is something for his bolt to ricochet off. <b>Fulgurite Cataclysm</b> (R) stands four spires in a diamond and, after 0.9 seconds, brings a thunderbolt down on the middle that shatters the ground into glass; whoever is in his circuit there is stunned and takes more. The combination: a tether behind them, a spire beside them, a bolt off one of the two, and the Cataclysm on top.</dd>
             <dt>Roots, spores and the rot</dt><dd><b>Golgoth</b>, the Rot-Behemoth, is a tank of root and bark who makes the ground he stands on his own. His passive, <b>Decomposition</b>, sprouts a spore pod beside him every 5 seconds (up to three at once, each lasting 6 seconds). While he stands within the ring round one of his pods he restores 1.5% of his max health every second and has 15 more armour and magic resist; 2.5% and 30 from level 7, and 3.5% and 45 from level 13. <b>Overgrowth</b> tears a line of roots through the ground, through everything in its way, for physical damage that grows with his bonus Attack and his max health; the first enemy the roots reach is rooted. <b>Spore Burst</b> bursts the pods on his back: every enemy round him takes magic damage, enemy heroes are blinded for 1.5 seconds (they make out nothing more than a few steps off), and he mends 35% of the damage it does to heroes and 15% of what it does to minions and monsters. His ultimate, <b>Mycelial Onslaught</b>, sends the rot under the ground to where he points: a moment later the ground erupts, everyone there takes magic damage and is thrown into the air, and the rot stays in them for 4 seconds, burning them every second (the more health they have, the more) and slowing them by 35% to 55%.</dd>
             <dt>Paper, cranes and a pair of shears</dt><dd><b>Hana</b> is an assassin of the jungle: she marks somebody, closes on him and ends it. Her passive, <b>Paper Mark</b>, is what the rest is built on. Each basic attack of hers that lands, and each of her skills once for every enemy it strikes, lays a mark: a small paper crane over his head, with a point of gold under it for each mark he wears. They last six seconds from the newest. The third sets them alight, and the paper bleeds him for three seconds. <b>Crane Dart</b> throws three cranes in a narrow fan, through everything in their way. For four seconds after, the same button takes her to wherever the furthest crane is (a ring on the ground shows the place; cast again while they are still flying and she goes less far), cutting and marking everybody on the way. Throw them at him to follow, or the other way to leave. <b>Paper Storm</b> goes where she goes for two and a half seconds: it cuts everybody near her, takes the other side's shots out of the air (a turret's or a crystal's it does not), and blinds an enemy hero who is in it. Blinded, he sees and can single out nothing further off than a few steps, until a second after he is out of it. <b>Thousand Fold</b> can only be cast at somebody who wears her mark or has worn one in the last six seconds: she leaps at him and cuts him with both blades, and if that leaves him under 15% of his health he dies of it. Everybody else near him takes half the blow and is slowed. Whenever the leap itself kills an enemy hero it is ready again at once, so one leap can lead to the next; it costs a great deal of mana, which is what stops her. A whole of it: cranes for the first mark, the step after them for the second, the storm for the third, and the leap.</dd>
             <dt>Sand, a rift and an hourglass</dt><dd><b>Sari</b> is a mage who can also be played as a support, and what she does to a fight is change its timing. <b>Chrono-Shards</b> throws three gears in a narrow fan, through everything in their way; whatever one strikes is hurt and loses 35% of both its move speed and its attack speed for two seconds. Up close all three strike the same enemy, the second and third for less. <b>Recall Rift</b> marks the hero nearest the place you cast it, friend or foe (herself, if you cast it at her own feet or where nobody is). A clock's face is left on the ground where they stood, and three seconds later they are brought back to exactly that spot, wherever they have got to: an ally is healed, and given back 40% of the health lost in between; an enemy is hurt. Mark a friend before they go in, and they come back out; mark an enemy who is running, and he is back in front of you. The Ironwill Totem keeps the mark off. <b>Hourglass Stasis</b> throws the great hourglass from her back. Where it lands a dome stands for five seconds: enemies in it move and attack 80% slower, their turrets fire that much slower, and their shots crawl through it at a fifth of their speed, while the skills of her own side in it come back three times as fast. Throw it on a turret to go under it, or on a fight to decide it. Her passive, <b>Time Anchor</b>, leaves a remnant of sand a few steps in front of her once every six seconds when she casts; walking through one gives her mana back and a short burst of speed.</dd>
@@ -1214,7 +1225,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = 'd377d92b';
+const SIM_ID = '63442526';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -2259,6 +2270,81 @@ function rotTick(u) {
   }
   if (u.rot === s && (u.dead || s.left <= 0)) u.rot = null;
 }
+/* Zarek (KIT_V 48), the Fulgurite Conduit: a young storm-mage in a navy greatcoat and brass, with a spear of lightning-glass. The
+   first hero with four skills (Q W E R: see SK_W). Ionic Circuit: what his skills hit is charged (u.ion = { by, until, live }) for
+   IC_T, and every IC_GAP each charged enemy within IC_R of him or of another charged enemy is in his circuit: current runs to it and
+   burns it (circuitTick; live: it was in the circuit at the last tick). A link that closes gives him back a share of his missing mana,
+   once a second at most. His spires and rods are the circuit's nodes (h.pv.zn: { x, y, a, k }, k 'spire' or 'rod'): Arcing Discharge
+   ricochets off one at the nearest enemy hero, and the circuit burns harder near a spire. Grounding Spire: a blast where it lands, and
+   the spire stays (ZW_MAX at most). Voltage Tether: two rods ZE_W apart across where he points, three beams between them; whoever
+   crosses the beams (or stands on them as they go up) is struck, held and charged, once a tether. Fulgurite Cataclysm: four spires in a
+   diamond round where he points, then a thunderbolt in the middle; whoever is in his circuit there is stunned and struck harder. */
+const IC_T = 5, IC_GAP = 0.5, IC_R = 560, IC_MP = 0.03, IC_MP_GAP = 1,
+  ZQ_RANGE = 850, ZQ_SPEED = 1900, ZQ_W = 70, ZQ_NODE = 60, ZQ_RIC_R = 620, ZQ_RIC_K = 1.25,
+  ZW_RANGE = 750, ZW_R = 220, ZW_DELAY = 0.3, ZW_SLOW = 0.3, ZW_SLOW_T = 1.5, ZW_T = 8, ZW_MAX = 2, ZW_AMP_R = 380, ZW_AMP = 0.4,
+  ZE_RANGE = 700, ZE_W = 440, ZE_T = 4.5, ZE_BAND = 34, ZE_ROOT = 1.25,
+  ZR_RANGE = 750, ZR_R = 320, ZR_DELAY = 0.9, ZR_STUN = 1.5, ZR_K = 1.2;
+const icDmg = h => 30 + 8 * (h.level - 1) + 0.2 * h.ap,
+  zqDmg = (h, lv) => L(lv, 230, 90) + 0.65 * h.ap, zwDmg = (h, lv) => L(lv, 200, 85) + 0.55 * h.ap,
+  zeDmg = (h, lv) => L(lv, 210, 80) + 0.6 * h.ap, zrDmg = (h, lv) => L(lv, 480, 240) + 0.85 * h.ap;
+function ionOn(h, e) {
+  if (e.dead || e.kind === 'turret' || e.kind === 'crystal' || e.away === true || e.team === h.team) return;
+  const was = e.ion && e.ion.by === h.id && e.ion.until > G.t; e.ion = { by: h.id, until: G.t + IC_T, live: was ? e.ion.live : 0 };
+  if (!was) skfx(h, 'zarekI', e.x, e.y, { tid: e.id, dur: IC_T });
+}
+const ionOf = (h, e) => !!(e.ion && e.ion.by === h.id && e.ion.until > G.t && !e.dead);
+const zLinked = (h, e) => ionOf(h, e) && e.ion.live > G.t;
+function zNodes(h) { const n = h.pv.zn || (h.pv.zn = []); for (let i = n.length - 1; i >= 0; i--) if (!(n[i].a.t > 0)) n.splice(i, 1); return n; }
+function zNode(h, x, y, a, k) { zNodes(h).push({ x, y, a, k, id: h.pv.zk = (h.pv.zk | 0) + 1 }); }
+function zAmp(h, e) { for (const q of zNodes(h)) if (q.k === 'spire' && hyp(e.x - q.x, e.y - q.y) <= ZW_AMP_R) return 1 + ZW_AMP; return 1; }
+function circuitTick(h) {
+  if (G.t < (h.pv.icAt || 0)) return; h.pv.icAt = G.t + IC_GAP;
+  const C = []; for (const u of G.units) if (ionOf(h, u) && !(u.kind === 'hero' && !u.vis[h.team])) C.push(u);
+  if (!C.length) return;
+  const links = [], d0 = IC_R * IC_R; let fresh = false;
+  for (const e of C) {
+    let best = null, bd = d0; const dh = (e.x - h.x) ** 2 + (e.y - h.y) ** 2; if (dh <= bd) { bd = dh; best = h; }
+    for (const q of C) if (q !== e) { const d = (e.x - q.x) ** 2 + (e.y - q.y) ** 2; if (d < bd) { bd = d; best = q; } }
+    if (!best) continue;
+    const k = zAmp(h, e); links.push(e.id, best.id, k > 1 ? 1 : 0); if (!(e.ion.live > G.t)) fresh = true;
+    e.ion.live = G.t + IC_GAP + 0.1;
+  }
+  if (!links.length) return;
+  for (let i = 0; i < links.length; i += 3) { const e = unitById(links[i]); if (e && !e.dead) dmg(h, e, icDmg(h) * IC_GAP * (links[i + 2] ? 1 + ZW_AMP : 1), 'magic', { n: 'Ionic Circuit', ic: 'ioniccircuit', dot: true, noVamp: true }); }
+  if (fresh && G.t >= (h.pv.icMp || 0)) { h.pv.icMp = G.t + IC_MP_GAP; h.mp = Math.min(h.maxMp, h.mp + (h.maxMp - h.mp) * IC_MP); }
+  skfx(h, 'zarekC', h.x, h.y, { L: links, dur: IC_GAP + 0.05 });
+}
+/* A spire of his: one of Grounding Spire's (kept: ZW_MAX at most, the oldest gives way), or one of the four of a Cataclysm (brief). */
+function zSpire(h, x, y, dur, keep) {
+  const p = nearestWalkable(x, y), a = prop(h, p.x, p.y, { dur, look: 'zspire', ci: 3, ang: h.face }); a.brief = !keep;
+  if (keep) { const w = h.pv.zw || (h.pv.zw = []); for (let i = w.length - 1; i >= 0; i--) if (!(w[i].t > 0)) w.splice(i, 1); while (w.length >= ZW_MAX) w.shift().t = 0; w.push(a); }
+  zNode(h, p.x, p.y, a, 'spire'); return a;
+}
+/* Arcing Discharge: the bolt, and (off a spire or a rod, once) its ricochet at the nearest enemy hero, a quarter harder */
+function zBolt(h, lv, x, y, ang, range, ric) {
+  const p = lineProj(h, ang, { speed: ZQ_SPEED, range, w: ZQ_W, look: 'zbolt', c: '#7fe6ff', ci: 0, quiet: true, big: ric,
+    hit(e, q) { dmg(h, e, zqDmg(h, lv) * (ric ? ZQ_RIC_K : 1), 'magic', { skill: true }); skfx(h, 'zarek0h', q.x, q.y, { ang: q.ang, ric: ric ? 1 : 0 }); },
+    step: ric ? null : q => {
+      for (const n of zNodes(h)) {
+        if (q.used && q.used[n.id]) continue; if (hyp(q.x - n.x, q.y - n.y) > ZQ_NODE) continue;
+        (q.used || (q.used = {}))[n.id] = 1;
+        let best = null, bd = ZQ_RIC_R; for (const e of G.heroes) if (e.team !== h.team && !e.dead && e.vis[h.team] && !q.hitIds[e.id] && e.away !== true) { const d = hyp(e.x - n.x, e.y - n.y); if (d < bd) { bd = d; best = e; } }
+        if (!best) continue;
+        q.left = 0; const a2 = fatan2(best.y - n.y, best.x - n.x); skfx(h, 'zarek0r', n.x, n.y, { ang: a2, k: n.k });
+        zBolt(h, lv, n.x, n.y, a2, ZQ_RIC_R + 80, true); return;
+      }
+    } });
+  p.x = x + fcos(ang) * 30; p.y = y + fsin(ang) * 30; return p;
+}
+/* Voltage Tether: the beams between its two rods. Whoever is on them, or crosses them between two steps, is struck (once a tether). */
+function zTetherHit(h, lv, a, e) {
+  if (a.hitIds[e.id]) return;
+  const dx = e.x - a.x1, dy = e.y - a.y1, al = dx * a.ux + dy * a.uy, sd = dy * a.ux - dx * a.uy, pv = a.side[e.id]; a.side[e.id] = sd;
+  if (al < -e.r * 0.5 || al > ZE_W + e.r * 0.5) return;
+  if (!(Math.abs(sd) <= ZE_BAND + e.r * 0.5 || (pv != null && pv * sd < 0))) return;
+  a.hitIds[e.id] = 1; dmg(h, e, zeDmg(h, lv), 'magic', { skill: true }); if (e.dead) return;
+  root(e, ZE_ROOT); skfx(h, 'zarek1h', e.x, e.y, { tid: e.id, dur: e.rootT > 0 ? e.rootT : 0.4, x1: a.x1, y1: a.y1, x2: a.x2, y2: a.y2 });
+}
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -3223,6 +3309,50 @@ const HEROES = {
             hit(e) { dmg(h, e, moDmg(h, lv), 'magic', { skill: true }); if (e.dead) return; knockUp(e, MO_AIR, MO_LIFT); rotOn(h, e, lv); } });
         } },
     ],
+  },  zarek: {
+    /* the Fulgurite Conduit (KIT_V 48): a young man with spiky black hair that crackles and eyes that glow, in a navy greatcoat with a
+       high collar and long tails over a teal vest, brass on his shoulders, throat and wrists, leather straps and a belt of glowing
+       vials, two spears of lightning-glass crossed on his back and a third in his hand. A mage of four skills (IC_*, ZQ_*, ZW_*, ZE_*,
+       ZR_*). In his list the fourth (skills[3]) is Grounding Spire, on W; comb: the order a bot fights with them (Tether, Spire,
+       Discharge, Cataclysm). */
+    name: 'Zarek', title: 'Fulgurite Conduit', cls: 'Mage', spell: 'flicker', melee: false, rate: [3, 9, 8, 8], comb: [1, 4, 0, 2],
+    look: { body: '#1f2f5a', trim: '#b8843f', skin: '#e6c2a4', hair: '#14161d', hat: null, weapon: 'fulgspear', cape: '#192649', glow: '#6fe8ff',
+      vest: '#1d7468', brass: '#b07838', brass2: '#6a4320', leather: '#6b4528', gem: '#3fa8ff', vial: '#5fe8ff', crys: '#c4f6ff', core: '#ffd25a',
+      eye: '#8ff0ff', pants: '#18203c', boot: '#6b4528', bolt: '#7fe6ff', bolt2: '#ffd25a' },
+    skills: [
+      { name: 'Arcing Discharge', ic: 'arcdischarge', c: '#7fe6ff', max: 4, cd: [6.5, 4.5], cost: [50, 70], range: ZQ_RANGE, cast: 'dir',
+        ind: { t: 'line', w: ZQ_W }, ai: { t: 'line', speed: ZQ_SPEED, wave: true },
+        desc: lv => `Thrust his spear and loose a fast bolt of jagged lightning: ${L(lv, 230, 90)} (+65% Magic) magic damage to the first enemy it hits. If it passes one of his spires or rods it ricochets off it at the nearest enemy hero within ${ZQ_RIC_R}, flying on further and dealing ${Math.round((ZQ_RIC_K - 1) * 100)}% more.`,
+        fn(h, lv, tx, ty, ang) { skfx(h, 'zarek0', h.x, h.y, { ang }); zBolt(h, lv, h.x, h.y, ang, ZQ_RANGE, false); } },
+      { name: 'Voltage Tether', ic: 'voltether', c: '#ffc94a', max: 4, cd: [14, 11], cost: [65, 85], range: ZE_RANGE, cast: 'point',
+        ind: { t: 'wall', w: ZE_W }, ai: { t: 'point', r: 90, delay: 0.1, keep: true },
+        desc: lv => `Plant two brass grounding rods ${ZE_W} apart, across where he points (square to the way he faces), linked by three beams of lightning for ${ZE_T}s. Enemies who cross the beams, or stand on them as they go up, take ${L(lv, 210, 80)} (+60% Magic) magic damage, are rooted for ${ZE_ROOT}s and are charged. The rods are nodes for Arcing Discharge.`,
+        fn(h, lv, tx, ty, ang) {
+          const ux = -fsin(ang), uy = fcos(ang), x1 = tx - ux * ZE_W / 2, y1 = ty - uy * ZE_W / 2, x2 = tx + ux * ZE_W / 2, y2 = ty + uy * ZE_W / 2;
+          const a = zone(h, tx, ty, { dur: ZE_T, r: ZE_W / 2 + 90, tick: 0, look: 'ztether', c: '#ffc94a', ci: 1, hit(e) { zTetherHit(h, lv, a, e); } });
+          Object.assign(a, { x1, y1, x2, y2, ux, uy, ang, hitIds: {}, side: {} });
+          for (const [x, y] of [[x1, y1], [x2, y2]]) zNode(h, x, y, a, 'rod');
+          skfx(h, 'zarek1', tx, ty, { x1, y1, x2, y2, x0: h.x, y0: h.y });
+        } },
+      { name: 'Fulgurite Cataclysm', ic: 'cataclysm', c: '#ffe08a', max: 3, cd: [100, 70], cost: [100, 100], range: ZR_RANGE, cast: 'point', ult: true,
+        ind: { t: 'circle', r: ZR_R }, ai: { t: 'point', r: ZR_R, delay: ZR_DELAY, ult: true },
+        desc: lv => `Raise four energized grounding spires in a diamond round where he points, up to ${ZR_RANGE} away. After ${ZR_DELAY}s of lightning surging inward a colossal thunderbolt strikes the middle: ${L(lv, 480, 240)} (+85% Magic) magic damage to every enemy within ${ZR_R}, and the ground shatters into molten glass. Enemies already in his Ionic Circuit there are stunned for ${ZR_STUN}s and take ${Math.round((ZR_K - 1) * 100)}% more.`,
+        fn(h, lv, tx, ty, ang) {
+          for (let k = 0; k < 4; k++) { const q = ang + k * Math.PI / 2; zSpire(h, tx + fcos(q) * ZR_R, ty + fsin(q) * ZR_R, ZR_DELAY + 0.6, false); }
+          skfx(h, 'zarek2c', tx, ty, { r: ZR_R, t: ZR_DELAY, ang, x0: h.x, y0: h.y });
+          delayAoE(h, tx, ty, { delay: ZR_DELAY, r: ZR_R, c: '#ffe08a', ci: 2, n: 'zarek2x', look: 'zcata',
+            hit(e) { const lk = e.kind !== 'turret' && zLinked(h, e); dmg(h, e, zrDmg(h, lv) * (lk ? ZR_K : 1), 'magic', { skill: true }); if (lk && !e.dead) { stun(e, ZR_STUN); if (e.stunT > 0) skfx(h, 'zarek2s', e.x, e.y, { tid: e.id, dur: e.stunT }); } } });
+        } },
+      { name: 'Grounding Spire', ic: 'gspire', c: '#6ff0e0', max: 4, cd: [12, 9], cost: [70, 70], range: ZW_RANGE, cast: 'point',
+        ind: { t: 'circle', r: ZW_R }, ai: { t: 'point', r: ZW_R, delay: ZW_DELAY, wave: true },
+        desc: lv => `Drive a spire of lightning-glass into the ground where he points: ${ZW_DELAY}s later it lands in a blast ${ZW_R} round, ${L(lv, 200, 85)} (+55% Magic) magic damage, and enemies are slowed ${Math.round(ZW_SLOW * 100)}% for ${ZW_SLOW_T}s. The spire stands ${ZW_T}s (${ZW_MAX} at most): his Ionic Circuit burns ${Math.round(ZW_AMP * 100)}% harder within ${ZW_AMP_R} of it, and Arcing Discharge ricochets off it.`,
+        fn(h, lv, tx, ty) {
+          skfx(h, 'zarek3c', tx, ty, { r: ZW_R, t: ZW_DELAY, x0: h.x, y0: h.y });
+          delayAoE(h, tx, ty, { delay: ZW_DELAY, r: ZW_R, c: '#6ff0e0', ci: 3, n: 'zarek3', look: 'zspireland',
+            hit(e) { dmg(h, e, zwDmg(h, lv), 'magic', { skill: true }); if (!e.dead) slow(e, ZW_SLOW, ZW_SLOW_T); },
+            done(a) { zSpire(h, a.x, a.y, ZW_T, true); } });
+        } },
+    ],
   },
 };
 /* Heroes as they were before they were made over. A match of an older kit than `kit` is played by `def` (heroDef), with the passive
@@ -3406,7 +3536,10 @@ const PASSIVES = {
     } },
   golgoth: { name: 'Decomposition', ic: 'decomposition', c: '#8dff8a',
     desc: `Every ${DC_CD}s a spore pod sprouts beside him (up to ${DC_MAX} at once, ${DC_T}s each). While he stands within ${DC_R} of one of his pods he restores ${+(DC_HEAL[0] * 100).toFixed(1)}% of his max health a second and has ${DC_DEF[0]} more armor and magic resist; from level ${DC_LV[1]} ${+(DC_HEAL[1] * 100).toFixed(1)}% and ${DC_DEF[1]}, from level ${DC_LV[2]} ${+(DC_HEAL[2] * 100).toFixed(1)}% and ${DC_DEF[2]}.`,
-    tick(h, dt) { decompTick(h, dt); } },
+    tick(h, dt) { decompTick(h, dt); } },  zarek: { name: 'Ionic Circuit', ic: 'ioniccircuit', c: '#9ff4ff',
+    desc: `What his skills hit is charged for ${IC_T}s. Every ${IC_GAP}s each charged enemy within ${IC_R} of him, or of another charged enemy, is linked into his circuit and golden-cyan current arcs to it: 30 (+8 a level, +20% Magic) magic damage a second, ${Math.round(ZW_AMP * 100)}% more near one of his spires. Whenever a link closes he restores ${Math.round(IC_MP * 100)}% of his missing mana (once a second at most).`,
+    hit(h, t) { ionOn(h, t); },
+    tick(h) { circuitTick(h); } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -3629,14 +3762,22 @@ const SKINS = {
       sk: ['#ff9a5a', '#ffb070', '#ff6a2a'], aura: '#ff7a3a' },
     { name: 'Frostbloom', look: { body: '#3e4e66', trim: '#b8dcef', skin: '#4a5b74', hair: '#8fb4cc', glow: '#9fe8ff', bark: '#41526b', bark2: '#27334a', moss: '#a9d2ea', moss2: '#7aa2c0', cap: '#9fe8ff', shelf: '#e2f6ff', wrist: '#7fb4ff', eye: '#e8fbff', maw: '#0e1626', fang: '#f2fbff', spore: '#cff4ff', twig: '#56667e' },
       sk: ['#9fe8ff', '#dff8ff', '#7fb4ff'], aura: '#bff0ff' },
+  ],  zarek: [
+    { name: 'Fulgurite Conduit' },
+    { name: 'Storm Regent', look: { body: '#e9e4d8', trim: '#d9b45a', skin: '#e6c2a4', hair: '#e8ecf4', cape: '#d4cdbd', glow: '#c48cff', vest: '#4a2f7a', brass: '#e2bf62', brass2: '#8f6c2a', leather: '#4a3424', gem: '#b07aff', vial: '#c890ff',
+      crys: '#efe0ff', core: '#ffe9a0', eye: '#d8b4ff', pants: '#2c2340', boot: '#4a3424', bolt: '#c890ff', bolt2: '#ffe08a' },
+      sk: ['#c890ff', '#ffe08a', '#f2e4ff', '#b48cff'], aura: '#c48cff' },
+    { name: 'Crimson Dynamo', look: { body: '#1b1a20', trim: '#b8b0a6', skin: '#d8b090', hair: '#2a1012', cape: '#141318', glow: '#ff5a46', vest: '#6e1820', brass: '#9a948c', brass2: '#5a5550', leather: '#3a2a24', gem: '#ff3a2a', vial: '#ff6a50',
+      crys: '#ffc8b8', core: '#ff9a3a', eye: '#ff7a5a', pants: '#121116', boot: '#3a2a24', bolt: '#ff6a50', bolt2: '#ffc070' },
+      sk: ['#ff6a50', '#ffb070', '#ffd0a0', '#ff8a6a'], aura: '#ff5a46' },
   ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
-function skinColor(key, skin, i) { const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }
+function skinColor(key, skin, i) { if (i === 4) i = 3; const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }       // (4: the slot of a fourth skill, the fourth in the list)
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'], golgoth: ['roots', 'spore', 'erupt'] };
+  zarek: ['zbolt', 'ztether', 'zcata', 'zspire'],   lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'], golgoth: ['roots', 'spore', 'erupt'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k in HEROES_WAS) HEROES_WAS[k].def.passive = HEROES_WAS[k].passive;
 /* a hero as written, made ready: its key, what its class gives it, and each skill's later stages filled out from the skill itself
@@ -4464,13 +4605,13 @@ function makeHero(key, team, x, y, skin) {
   const def = heroDef(key);
   const h = newUnit('hero', team, x, y, {
     def, key, name: def.name, skin: skin | 0, look: heroLook(key, skin), castN: 0, castI: 0, r: 36, level: 1, xp: 0, gold: 300, goldEarned: 300, items: [], itemStats: {},
-    sk: [0, 0, def.freeUlt ? 1 : 0], cds: [0, 0, 0], chg: [0, 0, 0], chT: [0, 0, 0], form: 0, sp: 1, spell: def.spell, spellCd: 0, mp: 1, maxMp: 1, ap: 0,
+    sk: def.skills.length > 3 ? sk5() : [0, 0, def.freeUlt ? 1 : 0], cds: sk5(), chg: sk5(), chT: sk5(), form: 0, sp: 1, spell: def.spell, spellCd: 0, mp: 1, maxMp: 1, ap: 0,
     kills: 0, deaths: 0, assists: 0, streak: 0, multi: 0, lastKillT: -99, dmgLog: {},
     stats: { dmgHero: 0, dmgTurret: 0, taken: 0, heal: 0, cs: 0, plate: 0, inP: 0, inM: 0, inB: 0, got: 0, shd: 0 }, plateAcc: 0,       // (inP, inM: the physical and the magic damage the other side's heroes have aimed at it, before its armour; inB: how much of that by basic attacks; got: what has mended it; shd: what its shields have taken for it. The bots read these when they choose what to buy)
     respawnT: 0, recallT: 0, dash: null, leap: null, disp: null, castLock: 0, castAnim: 0, z: 0,
     mvx: 0, mvy: 0, atkTarget: null, chase: false, aggroT: -99, lastCombatT: -99, isPlayer: false, ai: null, inp: null, seat: -1,       // inp: what its player is holding (a hero with a player); seat: which player, in a networked match
     pos: 'top', role: 0, cls: def.cls, bld: null, retri: false, melee: def.melee, pv: {}, has: {}, reviveT: 0, reviveCd: 0, wardCd: 0,       // role, cls, bld: the role it is played in, that role's class and build (heroes with more than one)
-    healCd: 0, mend: null, flurry: null, tie: null, actCd: 0, actN: 0, dlog: [], recap: null, re: [null, null, null], castT: [-9, -9, -9],       // re[i]: what skill i left behind for its second cast { until, ready, ... }
+    healCd: 0, mend: null, flurry: null, tie: null, actCd: 0, actN: 0, dlog: [], recap: null, re: [null, null, null], castT: [-9, -9, -9, -9, -9],       // re[i]: what skill i left behind for its second cast { until, ready, ... }
   });
   recalc(h); h.hp = h.maxHp; h.mp = h.maxMp;
   G.heroes.push(h); return h;
@@ -4526,15 +4667,25 @@ function chargesOf(s) { return s.charges > 1 && G.kit >= (s.chKit || 0) ? s.char
 function chargesLeft(h, i) { const n = chargesOf(skDef(h, i)); return n ? n - h.chg[i] : -1; }       // (-1: not a skill of that kind)
 function skillCost(s, lv) { const c = s.costWas && G.kit < s.costWas.kit ? s.costWas.v : s.cost; return Math.round(s.max > 1 ? lerp(c[0], c[1], (lv - 1) / (s.max - 1)) : c[0]); }       // (costWas: what it cost in matches of an older kit)
 /* A hero with two forms keeps a second set of skills in `alt`; whichever form he is in decides what a slot casts. */
-function skDef(h, i) { const s = h.def.skills[i]; return h.form && s.alt ? s.alt : s; }
-function baseSk(h) { return [0, 0, h.def.freeUlt ? 1 : 0]; }       // freeUlt: the ultimate (a change of form) is known from the start
+/* A fourth skill (Zarek's, from KIT_V 48), on the W key. Its state is slot SK_W of a hero's skill arrays (sk, cds, chg, chT, re,
+   castT), and a cast of it is asked for as skill SK_W: slot 3 is the battle spell's when a cast is asked for, and never a skill's.
+   In the hero's own list of skills it is the fourth (skills[3]). The arrays are five long for every hero; only one with a fourth
+   skill ever reads the last. slotsOf: the slots a hero has; basicsOf: the ones that are not the ultimate, in the order a bot
+   reaches for them; combOf: everything, in the order a bot fights with it. */
+const SK_W = 4, skIx = i => i === SK_W ? 3 : i, four = h => h.def.skills.length > 3;
+const SLOTS3 = [0, 1, 2], SLOTS4 = [0, 1, 2, SK_W], BASIC2 = [0, 1], BASIC3 = [0, SK_W, 1], COMB3 = [2, 0, 1];
+const slotsOf = h => four(h) ? SLOTS4 : SLOTS3, basicsOf = h => four(h) ? BASIC3 : BASIC2, combOf = h => h.def.comb || COMB3;
+const sk5 = () => [0, 0, 0, 0, 0];
+function skDef(h, i) { const s = h.def.skills[skIx(i)]; return h.form && s.alt ? s.alt : s; }
+function baseSk(h) { return four(h) ? sk5() : [0, 0, h.def.freeUlt ? 1 : 0]; }       // freeUlt: the ultimate (a change of form) is known from the start
 function canLevel(h, i) {
-  if (h.sp < 1) return false; const s = h.def.skills[i];
+  if (h.sp < 1 || i === 3 || i > SK_W) return false; const s = h.def.skills[skIx(i)]; if (!s) return false;
   if (h.sk[i] >= s.max) return false;
   if (i === 2) return h.sk[2] < Math.floor(h.level / 4) + (h.def.freeUlt ? 1 : 0);
   return true;
 }
 function levelSkill(h, i) { if (!canLevel(h, i)) return false; h.sk[i]++; h.sp--; return true; }
+function levelLow(h) { let b = -1; for (const i of basicsOf(h)) if (canLevel(h, i) && (b < 0 || h.sk[i] < h.sk[b])) b = i; return b >= 0 && levelSkill(h, b); }       // a hero with three skills besides the ultimate: the one furthest behind (ties: in the order of basicsOf)
 /* What buying `key` would take: the parts of its recipe the hero already holds are used up (each held part once) and come off the price. */
 function recipeUse(h, key) {
   const it = ITEMS[key], used = []; let price = it.cost;
@@ -4888,7 +5039,7 @@ function heroDeath(u, kh, src) {
   if (u.tp) tpStop(u, false); if (u.form && u.def.forms.beast) beastOff(u, true); if (u.def.forms && u.def.forms.sov) { sovOff(u, true); u.pv.pal = u.pv.col = null; } if (u.med) anEnd(u, true); u.twin = null; if (u.gw) { u.gw = null; u.away = false; }
   u.buffs = []; u.shields = []; u.stunT = u.rootT = 0; u.tauntT = 0; u.tauntBy = null; u.dash = u.leap = u.disp = u.air = null; u.recallT = 0; u.windT = 0; u.atkTarget = null; u.mvx = u.mvy = 0; u.z = 0;
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
-  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; u.pm = null; u.pb = null; u.cb = null; u.rot = null; u.blindT = 0; endFlurry(u); if (u.def.cannon) { u.siege = null; u.pv.pr = 0; } if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
+  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; u.pm = null; u.pb = null; u.cb = null; u.rot = null; u.ion = null; u.blindT = 0; endFlurry(u); if (u.def.cannon) { u.siege = null; u.pv.pr = 0; } if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
   const E = 1 - u.team; G.kills[E]++;
   const assists = [];
   for (const h of G.heroes) if (h.team === E && h !== kh && G.t - (u.dmgLog[h.id] || -99) < 10) assists.push(h);
@@ -5229,7 +5380,7 @@ function fireBasic(u, t) {
     if (hyp(t.x - u.x, t.y - u.y) <= u.range + t.r + 110) { apply(t); fx('hit', t.x, t.y, { c: u.kind === 'hero' || u.kind === 'clone' ? (u.look.glow || u.look.trim) : '#ffffff', big: !!crit, ax: u.x, ay: u.y, hero: u.kind === 'hero' || u.epic, id: u.kind === 'hero' ? u.id : 0 }); sfx(u.kind === 'hero' ? 'hit' : 'tick', t.x, t.y); }
   } else {
     const sp = u.kind === 'hero' ? (ls ? 2300 : u.look.weapon === 'rifle' ? 1900 : u.look.weapon === 'cannon' ? 1750 : 1500) : u.kind === 'minion' ? 1000 : 1500;
-    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : u.look.weapon === 'lance' ? 'glass' : u.look.weapon === 'cogstaff' ? 'cog' : u.look.weapon === 'cannon' ? 'cinder' : u.look.weapon === 'eclipse' ? 'void' : u.look.weapon === 'icestaff' ? 'icicle' : 'shot') : 'pellet';
+    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : u.look.weapon === 'lance' ? 'glass' : u.look.weapon === 'cogstaff' ? 'cog' : u.look.weapon === 'cannon' ? 'cinder' : u.look.weapon === 'eclipse' ? 'void' : u.look.weapon === 'icestaff' ? 'icicle' : u.look.weapon === 'fulgspear' ? 'zap' : 'shot') : 'pellet';
     const c = u.kind === 'hero' ? (u.look.glow || u.look.trim) : u.team === BLUE ? '#7ac8ff' : '#ff8a7a';
     if (ctx && ctx.shot) ctx.shot(apply);       // (an Overpressure Round: Vance's own to fire, through everything in its way)
     else {
@@ -5861,7 +6012,7 @@ function castSkill(h, i, tx, ty) {
   if (s.quiet) return true;       // (a choice made, not a cast: nothing of hers moves, and nothing of it is seen or heard but what its own effect shows)
   if (s.cast !== 'self') h.face = ang;
   if (!re && !sp) h.castT[i] = G.t;
-  h.recallT = 0; h.windT = 0; h.castAnim = 0.3; h.castN++; h.castI = re ? i + (s.stage === 3 ? 10 : 4) : f0 && !sp && h.def.skills[i].alt ? i + 7 : i; if (!s.hush) h.revealT = G.t + 1.2; h.lastCombatT = G.t;       // castI 4..6: the second cast of skill 0..2; 10..12: the third
+  h.recallT = 0; h.windT = 0; h.castAnim = 0.3; h.castN++; h.castI = i === SK_W ? 13 : re ? i + (s.stage === 3 ? 10 : 4) : f0 && !sp && h.def.skills[i].alt ? i + 7 : i; if (!s.hush) h.revealT = G.t + 1.2; h.lastCombatT = G.t;       // castI 4..6: the second cast of skill 0..2; 10..12: the third
   if (!sp) { const pv = h.def.passive; if (pv && pv.cast) pv.cast(h, i); }
   const big = !!s0.ult && !re && !s0.swap;
   fx('cast', h.x, h.y, { c: s.c, id: h.id, ult: big, i }); sfx(s.snd || (big ? 'ult' : 'skill'), h.x, h.y); if (s.snd && big) sfx('ult', h.x, h.y);
@@ -5925,11 +6076,11 @@ function snipeTick(h, dt) {
   S.acc -= dt; if (S.acc <= 0) { S.acc += SNIPE_GAP; snipeShot(h, S); if (S.n <= 0) snipeEnd(h, false); }
 }
 /* ---------------- practice tools ---------------- */
-function autoSkills(h) { let g = 0; while (h.sp > 0 && g++ < 40) { if (canLevel(h, 2)) levelSkill(h, 2); else { const i = h.sk[0] <= h.sk[1] ? 0 : 1; if (!levelSkill(h, i) && !levelSkill(h, 1 - i)) break; } } }
+function autoSkills(h) { let g = 0; while (h.sp > 0 && g++ < 40) { if (canLevel(h, 2)) levelSkill(h, 2); else if (four(h)) { if (!levelLow(h)) break; } else { const i = h.sk[0] <= h.sk[1] ? 0 : 1; if (!levelSkill(h, i) && !levelSkill(h, 1 - i)) break; } } }
 /* set a hero's level outright. auto: spend the skill points at once (ultimate first, the other two evenly); otherwise they are handed back to place by hand */
 function pracLevel(h, lv, auto) {
   if (h.form && h.def.forms.beast) beastOff(h, true); if (h.form && h.def.forms.sov) sovOff(h, true);
-  h.level = clamp(lv | 0, 1, 15); h.xp = 0; h.sk = baseSk(h); h.sp = h.level; h.form = 0; h.cds = [0, 0, 0]; h.chg = [0, 0, 0]; h.chT = [0, 0, 0]; h.re = [null, null, null];
+  h.level = clamp(lv | 0, 1, 15); h.xp = 0; h.sk = baseSk(h); h.sp = h.level; h.form = 0; h.cds = sk5(); h.chg = sk5(); h.chT = sk5(); h.re = [null, null, null];
   if (auto) autoSkills(h);
   recalc(h); h.hp = h.maxHp; h.mp = h.maxMp;
 }
@@ -5956,7 +6107,7 @@ function pracClear() {       // every enemy hero leaves the map, and every frien
 }
 function pracWaves(on) { G.practice.waves = !!on; G.waveT = on ? 2 : 1e9; if (!on) for (const u of G.units) if (u.kind === 'minion') u.dead = true; }
 function pracCamps() { for (const c of G.camps) if (!c.units.length) c.respT = 0; }
-function pracRefresh(h) { h.cds = [0, 0, 0]; h.chg = [0, 0, 0]; h.chT = [0, 0, 0]; h.spellCd = 0; h.healCd = 0; h.actCd = 0; h.actN = 0; h.hp = h.maxHp; h.mp = h.maxMp; h.stunT = h.rootT = 0; h.tauntT = 0; h.tauntBy = null; }
+function pracRefresh(h) { h.cds = sk5(); h.chg = sk5(); h.chT = sk5(); h.spellCd = 0; h.healCd = 0; h.actCd = 0; h.actN = 0; h.hp = h.maxHp; h.mp = h.maxMp; h.stunT = h.rootT = 0; h.tauntT = 0; h.tauntBy = null; }
 /* Where practice is held: a little short of the middle of the middle lane on blue's side, and which way the lane runs there. On the
    classic layout that is the spot it always was, said outright. */
 function pracSpot() {
@@ -5967,7 +6118,7 @@ function pracSpot() {
 function pracGo(h, x, y) { const p = nearestWalkable(x, y); h.x = p.x; h.y = p.y; h.dash = h.leap = h.disp = h.air = null; h.z = 0; h.recallT = 0; h.atkTarget = null; h.vx = h.vy = 0; }
 function tickHero(h, dt) {
   if (G.practice) {
-    if (h.isPlayer && G.practice.free && !h.dead) { h.cds[0] = h.cds[1] = h.cds[2] = 0; h.chg[0] = h.chg[1] = h.chg[2] = 0; h.spellCd = 0; h.healCd = 0; h.actCd = 0; h.actN = 0; h.mp = h.maxMp; }
+    if (h.isPlayer && G.practice.free && !h.dead) { h.cds[0] = h.cds[1] = h.cds[2] = h.cds[SK_W] = 0; h.chg[0] = h.chg[1] = h.chg[2] = h.chg[SK_W] = 0; h.spellCd = 0; h.healCd = 0; h.actCd = 0; h.actN = 0; h.mp = h.maxMp; }
     if (h.friend) {       // (whatever has mended or hurt it shows as a jump in its health: three seconds after the last of those it goes back to half)
       const half = h.maxHp * 0.5; if (Math.abs(h.hp - h.hpWas) > h.maxHp * 0.004 || G.t - h.lastDmgT < 0.1) h.quietT = G.t + 3;
       if (G.t >= h.quietT && h.hp !== half) { const d = h.maxHp * dt * 0.8; h.hp = h.hp > half ? Math.max(half, h.hp - d) : Math.min(half, h.hp + d); }
@@ -5975,8 +6126,8 @@ function tickHero(h, dt) {
     } else if (h.dummy && G.t - h.lastDmgT > 3 && h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + h.maxHp * dt * 1.5);
   }
   const ck = G.kit >= 33 && h.buffs.length && !h.dead ? cdRate(h) : 1;       // (in Sari's dome, on her side of it)
-  for (let i = 0; i < 3; i++) if (h.cds[i] > 0 && !chainHold(h, i) && !(i === 0 && h.camo && h.def.lethal)) h.cds[i] -= dt * ck;       // cooldowns never stop (a fallen hero comes back with its skills as rested as the wait allowed), except that a chain's only starts once the chain is over
-  for (let i = 0; i < 3; i++) if (h.chg[i] > 0) { h.chT[i] -= dt * ck; if (h.chT[i] <= 0) { h.chg[i]--; if (h.chg[i] > 0) h.chT[i] += skillCd(skDef(h, i), h.sk[i]) * (1 - h.cdr); else h.chT[i] = 0; } }       // a cast that was spent comes back; the next one's wait starts then
+  for (const i of slotsOf(h)) if (h.cds[i] > 0 && !chainHold(h, i) && !(i === 0 && h.camo && h.def.lethal)) h.cds[i] -= dt * ck;       // cooldowns never stop (a fallen hero comes back with its skills as rested as the wait allowed), except that a chain's only starts once the chain is over
+  for (const i of slotsOf(h)) if (h.chg[i] > 0) { h.chT[i] -= dt * ck; if (h.chT[i] <= 0) { h.chg[i]--; if (h.chg[i] > 0) h.chT[i] += skillCd(skDef(h, i), h.sk[i]) * (1 - h.cdr); else h.chT[i] = 0; } }       // a cast that was spent comes back; the next one's wait starts then
   if (h.spellCd > 0) h.spellCd -= dt; if (h.healCd > 0) h.healCd -= dt; if (h.actCd > 0) h.actCd -= dt;
   if (h.dead) {
     h.respawnT -= dt;
@@ -6270,7 +6421,7 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 47, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 48, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 48: Zarek, the first hero with four skills (nothing an older match has is changed by him: his charges, his circuit, his spires and rods are set by his skills alone, and the fourth skill's slot is read only for a hero that has one). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
@@ -6434,6 +6585,7 @@ function aiLevel(h) {
   let guard = 0;
   while (h.sp > 0 && guard++ < 8) {
     if (canLevel(h, 2)) { levelSkill(h, 2); continue; }
+    if (four(h)) { if (!levelLow(h)) break; continue; }
     const p = h.sk[0] <= h.sk[1] ? 0 : 1;
     if (!levelSkill(h, p) && !levelSkill(h, 1 - p)) break;
   }
@@ -7059,7 +7211,7 @@ function aiHunt(h, foes, hpF, mp, fp) {
 function aiBlind(h, s) {       // a shot after somebody who has just gone out of sight: at where he would be by now if he kept on as he went
   if (h.mp / h.maxMp < 0.3) return;
   const x = s.x + s.vx * 0.4, y = s.y + s.vy * 0.4, d = hyp(x - h.x, y - h.y);
-  for (const i of [0, 1]) {
+  for (const i of basicsOf(h)) {
     const k = skDef(h, i), lv = h.sk[i], A = k.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(k, lv) || A.ok || A.far) continue;
     if ((A.t === 'line' && d <= k.range * 0.85) || (A.t === 'point' && d <= k.range + A.r * 0.3)) { if (castSkill(h, i, x, y)) return; }
   }
@@ -7427,7 +7579,7 @@ function aiCombat(h, t, foes) {
   const a = h.ai; if (rnd() > a.P.skill) return;
   if (aiRecast(h, t, foes)) return;
   const d = hyp(t.x - h.x, t.y - h.y), hpF = h.hp / h.maxHp, tF = t.hp / t.maxHp;
-  for (const i of [2, 0, 1]) {
+  for (const i of combOf(h)) {
     const s = skDef(h, i), lv = h.sk[i]; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
     const A = s.ai; let c = null;
     if (A.ok && !A.ok(h, t)) continue;       // (ok: a skill with a say of its own in whether it is worth casting: Senka's needles)
@@ -7592,7 +7744,7 @@ function aiCloak(h) { const s = skDef(h, 0), lv = h.sk[0]; if (lv && s.ai.t === 
 function aiPoke(h, t, foes) {
   const a = h.ai, keen = smart47(h, 128); if (rnd() > a.P.skill * (keen ? 0.8 : 0.6) || h.mp / h.maxMp < (keen ? 0.3 : 0.35)) return;       // (a keen bot harries whoever is in reach of its skills more often, and for longer into its mana: KIT_V 47)
   const d = hyp(t.x - h.x, t.y - h.y);
-  for (const i of [0, 1]) {
+  for (const i of basicsOf(h)) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, t))) continue;
     if (A.t === 'line' && s.range >= 700 && d <= s.range * (A.far ? 0.72 : 0.9)) { const c = aiAim(h, t, A.speed, 0); if (A.far && !shotClear(h, c)) continue; if (castSkill(h, i, c.x, c.y)) return; }
     if (A.t === 'point' && !A.keep && s.range >= 600 && d <= s.range + A.r * 0.3) { const c = aiAim(h, t, 0, A.delay * 0.6); if (castSkill(h, i, c.x, c.y)) return; }
@@ -7600,7 +7752,7 @@ function aiPoke(h, t, foes) {
 }
 function aiSupport(h) {
   if (h.stunT > 0) return;
-  for (let i = 0; i < 3; i++) {
+  for (const i of slotsOf(h)) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
     if (A.t === 'heal' || A.t === 'comb') {
       let best = null, bf = 0.68;
@@ -7624,7 +7776,7 @@ function aiWave(h, m, mpF) {
   let n = 0; for (const u of G.units) if (u.kind === 'minion' && u.team !== h.team && !u.dead && hyp(u.x - m.x, u.y - m.y) < 260) n++;
   if (n < 3) return;
   if (h.def.forms && !h.def.forms.beast && !h.def.forms.sov && !h.form && h.cds[2] <= 0 && d < 520 && !G.heroes.some(e => e.team !== h.team && !e.dead && hyp(e.x - h.x, e.y - h.y) < 760) && !turretThreat(h.team, m.x, m.y, 40, h)) { castSkill(h, 2, h.x, h.y); return; }       // nobody about: clear the wave with the claws
-  for (const i of [0, 1]) {
+  for (const i of basicsOf(h)) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || !A.wave || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;
     if ((A.t === 'self' || A.t === 'near') ? d <= A.r : d <= (s.range || 300) * 0.9) { if (castSkill(h, i, m.x, m.y)) return; }
   }
@@ -7634,7 +7786,7 @@ function aiPve(h, m) {
   if (h.spell === 'retribution' && h.spellCd <= 0 && d < 480 && (m.hp <= retriDmg(h) || (!m.epic && m.hp > retriDmg(h) * 1.6 && m.r > 40))) { if (castSkill(h, 3, m.x, m.y)) return; }
   if (aiRecast(h, m, [])) return;
   if (mpF < 0.3 || rnd() > h.ai.P.skill) return;
-  for (const i of m.epic ? [2, 0, 1] : [0, 1]) {
+  for (const i of m.epic ? combOf(h) : basicsOf(h)) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || A.hero || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;       // hero: a skill that does nothing to a creep
     let ok = false;
     if (A.t === 'line' || A.t === 'point') ok = d <= (s.range || 300) * 0.85;
@@ -9009,7 +9161,8 @@ const FIGURE = {
   zephyrus: { m: 1.5 },
   orin:     { m: 1 },
   tavi:     { m: 0, bi: 0.6 },      // a runner: lean, and his bare arms wiry
-  vance:    { m: 1 },               // (Version 53) broad enough under the coat to carry a boiler and a cannon all day
+  vance:    { m: 1 },
+  zarek:    { m: 0.5 },             // young and lean, under his greatcoat               // (Version 53) broad enough under the coat to carry a boiler and a cannon all day
 };
 function baseBody(R, o) {
   const b = R.b, T = R.P('spine'), Hp = R.P('hips'), Hd = R.P('head');
@@ -10489,6 +10642,105 @@ const HERO_BUILD = {
       for (const k of [-1, 1]) { const h = halo(wrist, 0.32, 0.6); h.position.set(k * 0.2, -0.32, 0); B['fore' + (k > 0 ? 'L' : 'R')].add(h); } }
     return { style: 'maul', size: 1.18, ptop: 1.9 };       // (ptop: how high his posters are framed from; he carries his head low)
   },
+  zarek(R, L) {       // the Fulgurite Conduit: a young man, lean, with black hair standing up in spikes that crackle with lightning and eyes that glow; a navy greatcoat with a high collar and long tails (tails), open over a teal vest buttoned in brass; brass pauldrons with a blue gem in each, a brass gorget at his throat; straps of leather crossed on his chest, a belt with a round brass buckle, pouches, and vials of lightning that glow; fingerless gloves under brass bracers, dark trousers, brown boots with brass at the knee; two spears of lightning-glass crossed on his back, coils at their butts alight; and in his hand the Fulgurite Spire, a head of pale crystal with a golden core on a shaft of brass coil
+    const b = R.b, zf = 0.158 * b, coat = L.body, coatL = shade(coat, 0.18), coatD = shade(coat, -0.32), vest = L.vest || '#1d7468', vestL = shade(vest, 0.2), brass = L.brass || L.trim, br2 = shade(brass, 0.38), brD = L.brass2 || shade(brass, -0.35),
+      lea = L.leather || '#6b4528', lea2 = shade(lea, 0.25), leaD = shade(lea, -0.3), gem = L.gem || '#3fa8ff', vial = L.vial || L.glow, crys = L.crys || '#c4f6ff', core = L.core || '#ffd25a', bolt = L.bolt || L.glow, hair = L.hair, hairH = shade(hair, 0.35), skin = L.skin,
+      Gs = {}, gp = (bn, c) => (Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB())), TP = {}, tp = bn => (TP[bn] || (TP[bn] = new PB()));
+    baseBody(R, { body: coat, body2: coatL, trim: lea, skin, sleeve: coat, fore: coat, glove: lea, pants: L.pants || '#18203c', boot: L.boot || lea, noEyes: true });
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
+    // the vest where the coat stands open: teal, two rows of brass buttons, a darker band at its foot; the coat's lapels either side of it, edged in brass
+    T.box(0.15, 0.36, 0.02, vest, { y: 0.24, z: zf + 0.002, c2: vestL, sh: 0.85 }).box(0.15, 0.05, 0.024, shade(vest, -0.3), { y: 0.075, z: zf + 0.004 });
+    for (let i = 0; i < 3; i++) for (const k of [-1, 1]) T.sph(0.014, brass, { x: k * 0.036, y: 0.33 - i * 0.075, z: zf + 0.016, sz: 0.6, c2: br2 }, 6, 4);
+    for (const k of [-1, 1]) T.box(0.07, 0.42, 0.024, coatL, { x: k * 0.1, y: 0.26, z: zf + 0.008, rz: -k * 0.13, c2: coat }).box(0.012, 0.42, 0.028, brass, { x: k * 0.068, y: 0.26, z: zf + 0.012, rz: -k * 0.13, c2: br2 });
+    // the straps: leather crossed on his chest from either shoulder to the other hip, a ring of brass where they cross; and round behind
+    for (const k of [-1, 1]) T.box(0.05, 0.54, 0.022, lea, { y: 0.27, z: zf + 0.026, rz: k * 0.62, c2: lea2 }).box(0.05, 0.52, 0.022, lea, { y: 0.27, z: -zf - 0.012, rz: k * 0.62, c2: lea2 });
+    T.tor(0.03, 0.01, brass, { y: 0.27, z: zf + 0.04, c2: br2 }, 4, 10).cyl(0.02, 0.02, 0.012, brD, { y: 0.27, z: zf + 0.04, rx: HP2 }, 8);
+    // the gorget: a crescent of brass at his throat, a stud of the blue in it; the high collar of the coat standing up behind his neck and at either side of his jaw, lined teal
+    T.tor(0.125, 0.034, brass, { y: 0.5, z: 0.02, rx: HP2 + 0.25, rz: Math.PI + 0.5, sz: 0.8, c2: br2 }, 5, 14, Math.PI - 1.0).box(0.09, 0.05, 0.02, brD, { y: 0.47, z: 0.13, rx: -0.3 });
+    gp('spine', gem).oct(0.022, gem, { y: 0.47, z: 0.145, sz: 0.5, sy: 1.3 });
+    T.box(0.36, 0.24, 0.03, coat, { y: 0.64, z: -0.16, rx: -0.26, c2: coatL }).box(0.33, 0.22, 0.012, vest, { y: 0.64, z: -0.14, rx: -0.26 }).box(0.37, 0.022, 0.036, brass, { y: 0.755, z: -0.19, rx: -0.26 });
+    for (const k of [-1, 1]) T.box(0.03, 0.23, 0.22, coat, { x: k * 0.19, y: 0.63, z: -0.06, rz: -k * 0.25, ry: k * 0.3, c2: coatL }).box(0.012, 0.21, 0.2, vest, { x: k * 0.172, y: 0.63, z: -0.06, rz: -k * 0.25, ry: k * 0.3 })
+      .box(0.032, 0.02, 0.22, brass, { x: k * 0.215, y: 0.745, z: -0.06, rz: -k * 0.25, ry: k * 0.3 });
+    // the pauldrons: three plates of brass on each shoulder, a blue gem in the largest; brass bracers over gloves with the fingers out
+    for (const [s, k] of [['L', 1], ['R', -1]]) {
+      const A = R.P('arm' + s), Fo = R.P('fore' + s), Sh = R.P('shin' + s);
+      A.dome(0.135 * b, brass, { x: k * 0.02, y: 0.03, rz: k * 0.2, sy: 0.75, sz: 1.08, c2: br2, sh: 0.72 }, Math.PI * 0.55, 10, 5)
+        .dome(0.122 * b, brD, { x: k * 0.05, y: -0.045, rz: k * 0.42, sy: 0.7, sz: 1.02, c2: brass, sh: 0.75 }, Math.PI * 0.55, 10, 4)
+        .dome(0.106 * b, brass, { x: k * 0.075, y: -0.11, rz: k * 0.62, sy: 0.65, sz: 0.96, c2: br2, sh: 0.75 }, Math.PI * 0.55, 9, 4)
+        .oct(0.036, brD, { x: k * 0.135, y: 0.03, sx: 0.5, sy: 1.2 });
+      gp('arm' + s, gem).oct(0.024, gem, { x: k * 0.15, y: 0.03, sx: 0.5, sy: 1.2 });
+      Fo.cyl(0.078 * b, 0.07 * b, 0.15, brass, { y: -0.17, c2: brD, sh: 0.8 }, 8).cyl(0.082 * b, 0.082 * b, 0.02, br2, { y: -0.1 }, 8).cyl(0.075 * b, 0.075 * b, 0.02, br2, { y: -0.24 }, 8)
+        .box(0.05, 0.016, 0.03, lea2, { y: -0.31, z: 0.06 * b });
+      gp('fore' + s, vial).box(0.02, 0.07, 0.012, vial, { y: -0.17, z: 0.074 * b });
+      // brown boots to below the knee, a cuff turned at the top, and a guard of brass over the knee
+      Sh.cyl(0.108 * b, 0.104 * b, 0.06, lea2, { y: -0.035, c2: lea }, 8).cyl(0.1 * b, 0.098 * b, 0.02, leaD, { y: -0.2 }, 8).box(0.03, 0.03, 0.016, brass, { y: -0.2, z: 0.1 * b })
+        .sph(0.072, brass, { y: 0.005, z: 0.07, sy: 1.15, sz: 0.6, c2: br2, sh: 0.72 }, 9, 7).tor(0.066, 0.008, brD, { y: 0.005, z: 0.084, sy: 1.15 }, 4, 14).box(0.03, 0.05, 0.02, brD, { y: -0.075, z: 0.09 }).box(0.2 * b, 0.04, 0.32, leaD, { y: -0.415, z: 0.055 });
+    }
+    // the belt: leather, a round brass buckle with a ring of the blue in it; pouches at either hip, and four vials of lightning in brass caps along it
+    Hp.cyl(0.198 * b, 0.204 * b, 0.07, lea, { y: 0.03, sz: 0.84, c2: lea2 }, 12).cyl(0.045, 0.045, 0.022, brass, { y: 0.03, z: 0.172 * b + 0.012, rx: HP2, c2: br2 }, 12).cyl(0.026, 0.026, 0.026, brD, { y: 0.03, z: 0.172 * b + 0.016, rx: HP2 }, 10);
+    gp('hips', gem).tor(0.032, 0.006, gem, { y: 0.03, z: 0.172 * b + 0.028 }, 3, 12);
+    for (const k of [-1, 1]) Hp.box(0.085, 0.1, 0.06, lea, { x: k * 0.17 * b, y: -0.035, z: 0.09, ry: k * 0.55, c2: lea2 }).box(0.09, 0.035, 0.066, lea2, { x: k * 0.17 * b, y: 0.002, z: 0.09, ry: k * 0.55 }).sph(0.012, brass, { x: k * (0.17 * b + 0.022), y: -0.02, z: 0.125, ry: k * 0.55 }, 5, 4);
+    { const V = [[0.15, -0.09], [0.19, -0.03], [-0.15, -0.09], [-0.19, -0.03]];
+      for (const [x, z] of V) { const xx = x * b, zz = z * b; Hp.cyl(0.022, 0.022, 0.02, brass, { x: xx, y: 0.085, z: zz, c2: br2 }, 6).cyl(0.02, 0.02, 0.016, brD, { x: xx, y: -0.02, z: zz }, 6); gp('hips', vial).cyl(0.017, 0.017, 0.09, vial, { x: xx, y: 0.03, z: zz }, 6); } }
+    // the greatcoat below the belt: open before, its skirt round his hips and thighs, and its long tails behind, edged in brass
+    { const h = 0.44, rt = 0.205 * b, rb = 0.31 * b, t0 = 0.95, sz = 0.88;
+      Hp.add(new THREE.CylinderGeometry(rt, rb, h, 16, 1, true, t0, TAU - 2 * t0), coat, { y: -h / 2 + 0.0, sz, c2: coatD, sh: 0.72 });
+      { const g = new THREE.CylinderGeometry(rt * 0.985, rb * 0.985, h, 16, 1, true, t0, TAU - 2 * t0).toNonIndexed(), p = g.attributes.position.array, nm = g.attributes.normal.array;
+        for (let i = 0; i < p.length; i += 9) for (let j = 0; j < 3; j++) { const a = i + 3 + j, z = i + 6 + j, q = p[a]; p[a] = p[z]; p[z] = q; const n = nm[a]; nm[a] = nm[z]; nm[z] = n; }
+        for (let i = 0; i < nm.length; i++) nm[i] = -nm[i]; Hp.add(g, shade(vest, -0.25), { y: -h / 2, sz }); }
+      Hp.add(new THREE.CylinderGeometry(rb * 1.01, rb * 1.02, 0.03, 16, 1, true, t0, TAU - 2 * t0), brass, { y: -h + 0.02, sz });
+      for (const k of [-1, 1]) cylOn(Hp, 0.011, 0.013, brass, [k * Math.sin(t0) * rt * 1.01, 0.0, Math.cos(t0) * rt * sz], [k * Math.sin(t0) * rb * 1.02, -h + 0.02, Math.cos(t0) * rb * sz], {}, 4); }
+    R.nb('tails', 0, -0.06, -0.19 * b, R.B.hips);
+    for (const [x, rz, len] of [[-0.11, -0.1, 0.78], [0.11, 0.1, 0.78], [0, 0, 0.7]]) { strip(R, 'tails', x ? 0.2 : 0.14, len, 0.026, x ? coat : coatD, { x, z: x ? 0 : 0.012, rz, c2: coatD, sh: 0.7 });
+      if (x) { const [Q, y] = onStrip(R, 'tails', len - 0.01); Q.box(0.2, 0.026, 0.032, brass, { x: x + Math.sin(rz) * len / 2, y, rz, c2: br2 }); } }
+    // his face: eyes that glow blue under straight dark brows, a lean jaw, a set mouth
+    for (const k of [-1, 1]) {
+      H.sph(0.042, '#10131c', { x: k * 0.098, y: 0.305, z: 0.236, sx: 1.2, sy: 0.9, sz: 0.45 }, 8, 6).box(0.1, 0.026, 0.03, shade(hair, 0.1), { x: k * 0.1, y: 0.37, z: 0.246, rz: k * 0.2 });
+      gp('head', L.eye || bolt).sph(0.027, L.eye || bolt, { x: k * 0.098, y: 0.303, z: 0.252, sy: 0.85, sz: 0.4 }, 8, 5);
+      H.sph(0.05, shade(skin, -0.05), { x: k * 0.17, y: 0.18, z: 0.17, sx: 0.8, sy: 1.1, sz: 0.7 }, 6, 5);
+    }
+    H.box(0.06, 0.012, 0.012, shade(skin, -0.4), { y: 0.185, z: 0.262 }).cone(0.026, 0.07, shade(skin, -0.04), { y: 0.245, z: 0.27, rx: -0.4, sz: 0.7 }, 4);
+    // his hair: black, short at the sides, standing up and back in spikes; a few long ones down over his brow; and lightning caught in it
+    hairCap(H, hair, Math.PI * 0.58, -0.38); H.sph(0.255, hair, { y: 0.31, z: -0.08, sy: 1.02, sz: 0.92, c2: hairH }, 12, 8);
+    const SP = [       // [base x, y, z, tip x, y, z, r]: swept up and back, none flung out to the sides
+      [0.01, 0.52, 0.08, 0.04, 0.84, -0.08, 0.085], [0.1, 0.5, 0.06, 0.16, 0.8, -0.1, 0.075], [-0.1, 0.5, 0.06, -0.15, 0.78, -0.12, 0.075],
+      [0.05, 0.5, -0.1, 0.07, 0.76, -0.38, 0.08], [-0.06, 0.5, -0.1, -0.09, 0.74, -0.38, 0.08], [0.16, 0.44, -0.04, 0.26, 0.66, -0.28, 0.07], [-0.16, 0.44, -0.04, -0.25, 0.64, -0.3, 0.07],
+      [0, 0.38, -0.2, 0.0, 0.48, -0.5, 0.085], [0.13, 0.32, -0.19, 0.21, 0.4, -0.46, 0.07], [-0.13, 0.32, -0.19, -0.22, 0.38, -0.45, 0.07], [0.2, 0.37, 0.0, 0.29, 0.52, -0.16, 0.055], [-0.2, 0.37, 0.0, -0.29, 0.5, -0.17, 0.055],
+      [0.07, 0.47, 0.18, 0.13, 0.34, 0.3, 0.05], [-0.06, 0.48, 0.19, -0.11, 0.33, 0.31, 0.048], [0.16, 0.44, 0.15, 0.24, 0.3, 0.24, 0.044], [-0.15, 0.45, 0.15, -0.24, 0.32, 0.24, 0.044], [0.0, 0.49, 0.18, 0.03, 0.37, 0.32, 0.04]];
+    for (const [x, y, z, tx, ty, tz, r] of SP) spikeOn(H, r, hair, [x, y, z], [tx, ty, tz], { sz: 0.7, c2: hairH, sh: 0.85 }, 5);
+    for (const k of [-1, 1]) H.sph(0.06, hair, { x: k * 0.235, y: 0.26, z: 0.02, sy: 1.5, sz: 0.8, c2: hairH }, 6, 5);
+    for (const [x, y, z, ry] of [[0.14, 0.72, -0.18, 0.4], [-0.16, 0.68, -0.2, -0.5], [0.02, 0.78, -0.02, 0.1], [0.27, 0.5, -0.2, 1.0]]) {       // (zigzags of lightning in it)
+      const P = gp('head', bolt); P.box(0.012, 0.07, 0.012, bolt, { x, y, z, rz: 0.6, ry }).box(0.012, 0.07, 0.012, bolt, { x: x + 0.02, y: y - 0.055, z, rz: -0.6, ry }).box(0.012, 0.05, 0.012, bolt, { x: x + 0.005, y: y - 0.1, z, rz: 0.5, ry }); }
+    // two spears of lightning-glass crossed on his back: shafts of dark brass, coils alight at their butts, heads of crystal standing up over his shoulders
+    for (const k of [-1, 1]) {
+      const a = [k * -0.26, -0.12, -0.215], t = [k * 0.32, 1.0, -0.25], d = [t[0] - a[0], t[1] - a[1], t[2] - a[2]], n = Math.hypot(d[0], d[1], d[2]), u = d.map(q => q / n), at = f => [a[0] + u[0] * f, a[1] + u[1] * f, a[2] + u[2] * f];
+      cylOn(T, 0.017, 0.017, brD, at(0), at(n - 0.16), { c2: brass }, 6);
+      for (const f of [0.06, 0.1, 0.14, 0.18]) cylOn(T, 0.026, 0.026, brass, at(f - 0.012), at(f + 0.012), { c2: br2 }, 8);
+      cylOn(gp('spine', vial), 0.021, 0.021, vial, at(0.02), at(0.21), {}, 8);
+      spikeOn(T, 0.02, brD, at(0.0), at(-0.07), {}, 4);
+      cylOn(T, 0.03, 0.03, brass, at(n - 0.18), at(n - 0.14), { c2: br2 }, 8);
+      spikeOn(tp('spine'), 0.05, crys, at(n - 0.15), at(n + 0.14), { sz: 0.55, c2: '#ffffff' }, 4);
+      spikeOn(gp('spine', core), 0.018, core, at(n - 0.13), at(n + 0.06), { sz: 0.6 }, 4);
+    }
+    // the Fulgurite Spire: a shaft of brass coil, wound with leather where he holds it, a spike at its foot; a collar of brass with claws that hold the crystal; and the crystal itself, pale and clear, jagged, a golden core alight in it
+    const W = R.P('wpnR');
+    W.cyl(0.022, 0.025, 1.5, brD, { y: 0.1, c2: brass }, 7).cone(0.03, 0.17, brass, { y: -0.73, rx: Math.PI, c2: br2 }, 5).cyl(0.034, 0.034, 0.03, brass, { y: -0.63, c2: br2 }, 8);
+    W.cyl(0.03, 0.03, 0.26, lea, { y: -0.02, c2: lea2 }, 7);
+    for (let i = 0; i < 12; i++) W.tor(0.031, 0.008, i % 2 ? brass : br2, { y: 0.17 + i * 0.045, rx: HP2 + 0.18 }, 3, 9);
+    for (let i = 0; i < 4; i++) gp('wpnR', vial).tor(0.033, 0.005, vial, { y: 0.19 + i * 0.12, rx: HP2 + 0.18 }, 3, 9);
+    W.cyl(0.05, 0.034, 0.08, brass, { y: 0.74, c2: br2 }, 8).cyl(0.058, 0.058, 0.025, brD, { y: 0.79 }, 8);
+    for (let i = 0; i < 4; i++) { const q = i / 4 * TAU + 0.4; spikeOn(W, 0.016, brass, [Math.cos(q) * 0.05, 0.78, Math.sin(q) * 0.05], [Math.cos(q) * 0.075, 0.95, Math.sin(q) * 0.075], { c2: br2 }, 4); }
+    { const C = tp('wpnR');
+      C.oct(0.085, crys, { y: 1.08, sy: 3.4, sz: 0.62, c2: '#ffffff' }).oct(0.05, crys, { x: 0.065, y: 0.93, sy: 2.4, sz: 0.6, rz: -0.45, c2: '#ffffff' }).oct(0.045, crys, { x: -0.06, y: 0.95, sy: 2.4, sz: 0.6, rz: 0.5, c2: '#ffffff' })
+        .oct(0.035, crys, { x: 0.035, y: 1.25, sy: 2.2, sz: 0.6, rz: -0.25 }).oct(0.03, crys, { x: -0.03, y: 0.88, z: 0.04, sy: 2.0, sz: 0.6, rx: 0.4 }); }
+    gp('wpnR', core).oct(0.032, core, { y: 1.07, sy: 4.4, sz: 0.8 }); gp('wpnR', '#ffffff').oct(0.014, '#ffffff', { y: 1.08, sy: 6.0, sz: 0.8 });
+    R.nb('spark', 0, 1.12, 0, R.B.wpnR);
+    { const h = halo(core, 0.7, 0.75); h.position.set(0, 1.08, 0); R.B.wpnR.add(h); }
+    { const mat = GX.mat['zkcrys' + crys] || (GX.mat['zkcrys' + crys] = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false, roughness: 0.15, metalness: 0.1, emissive: lin(shade(crys, -0.55)) }));
+      for (const n in TP) { const ms = new THREE.Mesh(TP[n].geo(), mat); ms.renderOrder = 3; R.B[n].add(ms); } }
+    glowParts(R, Gs); R.B.wpnR.rotation.z = 0.22;
+    return { style: 'cast' };
+  },
 };
 /* where the long gun's muzzle is in the world right now (a hero whose weapon lies along its hand's z) */
 const _mz = new THREE.Vector3();
@@ -10585,7 +10837,7 @@ function wglow(R, key, c) {      // a glowing edge on the hero's weapon
   else if (key === 'mira') { const hf = 0.6; glowPart(R, 'wpnL', new THREE.BoxGeometry(0.016, hf * 2.04, 0.016), c, 0, 0, -0.21, 0); for (const k of [-1, 1]) aura('wpnL', k * hf * 1.02, 0.45, -0.21); }
 }
 function buildHeroTemplate(key, skin) {
-  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.02, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04, golgoth: 1.3 }[key] || 1;
+  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.02, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04, golgoth: 1.3, zarek: 0.96 }[key] || 1;
   const R = mkRig(bulk); R.look = L; R.fig = FIGURE[key] || null; const info = HERO_BUILD[key](R, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
@@ -10844,6 +11096,10 @@ function tri(u, a, b, c) {       // stance -> wind-up -> strike (lands at 0.6) -
 /* Skill clips. Each channel is [time, value, time, value, ...] over the clip's 0..1 and is blended in and out on its own.
    hipY is an offset; spin and roll are whole turns of the body; hop is the peak lift in metres. */
 const CLIPS = {
+  zthrust: { d: 0.45, aRx: [0, -0.7, 0.16, -0.5, 0.3, -1.6, 1, -1.45], fRx: [0, -1.7, 0.16, -1.9, 0.3, -0.05, 1, -0.2], aRz: [0, -0.15, 0.3, 0.05], spRy: [0, -0.55, 0.16, -0.6, 0.3, 0.4, 1, 0.1], hipRx: [0, -0.06, 0.3, 0.28, 1, 0.05], aLx: [0, -0.5, 0.3, 0.4], aLz: [0, 0.35] },       // (Zarek: the spear driven out before him)
+  zplant:  { d: 0.6, aRx: [0, -1.4, 0.3, -0.45, 1, -0.5], aLx: [0, -1.4, 0.3, -0.45, 1, -0.5], aRz: [0, -0.3, 0.3, -1.25, 1, -1.1], aLz: [0, 0.3, 0.3, 1.25, 1, 1.1], fRx: [0, -1.1, 0.3, -0.1], fLx: [0, -1.1, 0.3, -0.1], hipY: [0, 0.03, 0.3, -0.12, 1, -0.05], hipRx: [0, -0.1, 0.3, 0.22, 1, 0.08], headRx: [0, -0.1, 0.3, 0.15] },       // (both arms flung out and down: the rods go in either side)
+  zcall:   { d: 1.0, hop: 0.12, aRx: [0, -3.0, 0.55, -3.1, 0.7, -1.3, 1, -1.1], fRx: [0, -0.15, 0.55, -0.15, 0.7, -0.35], aRz: [0, -0.2, 0.55, -0.3, 0.7, 0.05], aLx: [0, -2.3, 0.55, -2.6, 0.7, -0.7], aLz: [0, 0.7, 0.55, 0.8, 0.7, 0.3], fLx: [0, -0.6, 0.7, -0.3], headRx: [0, -0.45, 0.55, -0.55, 0.7, 0.12, 1, 0], hipRx: [0, -0.18, 0.55, -0.22, 0.7, 0.42, 1, 0.1], hipY: [0, 0.04, 0.55, 0.07, 0.7, -0.2, 1, 0] },       // (the spear raised to the sky while the spires charge, and brought down with the bolt)
+  zhurl:   { d: 0.5, aRx: [0, -2.7, 0.18, -2.8, 0.34, -1.0, 1, -0.9], fRx: [0, -0.9, 0.18, -1.0, 0.34, -0.1, 1, -0.3], aRz: [0, -0.45, 0.34, 0.1], spRy: [0, -0.5, 0.18, -0.55, 0.34, 0.45, 1, 0.1], hipRx: [0, -0.12, 0.18, -0.14, 0.34, 0.3, 1, 0.05], aLx: [0, -1.2, 0.34, -0.2], aLz: [0, 0.5, 0.34, 0.2] },       // (the spire hurled overhand to where it lands)
   rush:    { d: 0.42, aLx: [0, -1.5], fLx: [0, -0.35], aLz: [0, -0.25], aRx: [0, 0.7], fRx: [0, -0.5], hipRx: [0, 0.5], spRy: [0, 0.3] },
   guard:   { d: 0.6, aLx: [0, -2.5, 0.25, -2.5, 0.42, -1.1, 1, -0.9], fLx: [0, -0.4, 0.25, -0.4, 0.42, -0.9], aRx: [0, -0.2, 0.42, 0.3], aRz: [0, -0.6], hipY: [0, 0.05, 0.25, 0.06, 0.42, -0.2, 1, 0], hipRx: [0, -0.1, 0.25, -0.12, 0.42, 0.3, 1, 0.05] },
   leap:    { d: 0.85, aRx: [0, -3.0, 0.52, -3.0, 0.62, -0.45, 1, -0.5], aLx: [0, -2.2, 0.52, -2.2, 0.62, -0.9, 1, -0.8], fRx: [0, -0.5, 0.52, -0.5, 0.62, -0.1], hipRx: [0, 0.1, 0.52, 0.1, 0.62, 0.6, 1, 0.1], hipY: [0, 0, 0.52, 0, 0.62, -0.24, 1, 0] },
@@ -10950,7 +11206,8 @@ const HERO_CLIPS = { bram: ['rush', 'guard', 'leap', null, 'heave'], thorn: ['th
   odile: ['lthrust', null, 'lsalute', null, 'lrise'],
   senka: ['nfling', 'mothleap', 'snuff'],
   zephyrus: ['zdash', 'zgale', 'zcrash'], caelen: ['wspike', 'wmirror', 'wstorm'], sari: ['cgears', 'crift', 'cglass'], hana: ['hcrane', 'hstorm', 'hfold', null, 'hstep'],
-  vance: ['vblast', 'lobL', 'vanchor', null, 'vvent', null], golgoth: ['groot', 'gburst', 'gsink'] };       // (vance 1: the canister, lobbed with his left hand; 4: Recoil Vent)       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (sorrel 5: each round of the four)
+  vance: ['vblast', 'lobL', 'vanchor', null, 'vvent', null], golgoth: ['groot', 'gburst', 'gsink'],
+  zarek: ['zthrust', 'zplant', 'zcall', null, null, null, null, null, null, null, null, null, 'zhurl'] };       // (12: Grounding Spire, his fourth skill: castI 13)       // (vance 1: the canister, lobbed with his left hand; 4: Recoil Vent)       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (sorrel 5: each round of the four)
 /* a hero as it was before it was made over (a recording of an older match): the clips of the kit it had then */
 const CLIPS_WAS = { halvar: ['raise', 'lunge', 'roar', null, null, null, 'lunge', 'roar', 'leap'] };
 function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i += 2) if (u <= a[i]) return lerp(a[i - 1], a[i + 1], smooth((u - a[i - 2]) / (a[i] - a[i - 2]))); return a[a.length - 1]; }
@@ -12487,6 +12744,96 @@ function gRot(tid, c, sp, dur) {
     if (rnd() < FX.dt * 10) { const a = rnd() * TAU, d = rnd() * rr * 0.6; FX.alpha.emit(x + Math.cos(a) * d, y0 + 0.4 + rnd() * top * 0.8, z + Math.sin(a) * d, 0, -0.2, 0, 0.5, 0.1, 0.05, '#3b2a12', 0.75 * f, 6, 0.5); }       // and drips off them
   });
 }
+/* ---------- Zarek, the Fulgurite Conduit: lightning, cyan and gold by turns; brass; glass ----------
+   zkC: a colour of his look (bolt, bolt2, brass, brass2, crys, core), whatever skin he wears. zkZig: a line of lightning of n
+   jagged pieces (a white thread down each), and zkLay lays it out afresh between two points; it is laid out again every few
+   hundredths of a second, so that it crawls (the pieces are turned by quaternion, so it may sit in a group that has been moved). */
+const zkC = (h, k, d) => hvL(h, k, d), _zkZ = new THREE.Vector3(0, 0, 1), _zkD = new THREE.Vector3();
+function zkLam(hex) { const k = 'zkl' + hex; return GX.mat[k] || (GX.mat[k] = new THREE.MeshLambertMaterial({ color: lin(hex) })); }
+function zkTor() { return FG.ztor || (FG.ztor = new THREE.TorusGeometry(1, 0.2, 5, 14).rotateX(HP2)); }
+function zkZig(g, n, hex, op) {
+  const mat = fxMat(hex, op == null ? 0.9 : op), core = fxMat('#ffffff', 1), S = [];
+  for (let i = 0; i < n; i++) { const a = new THREE.Mesh(FG.beam, mat), b = new THREE.Mesh(FG.beam, core); a.renderOrder = 4; b.renderOrder = 5; g.add(a); g.add(b); S.push(a, b); }
+  return { S, mat, core };
+}
+function zkLay(Z, ax, ay, az, bx, by, bz, w, jag) {
+  const S = Z.S, n = S.length / 2, j = (jag == null ? 0.14 : jag) * Math.hypot(bx - ax, by - ay, bz - az); let px = ax, py = ay, pz = az;
+  for (let i = 1; i <= n; i++) {
+    const t = i / n, last = i === n, qx = last ? bx : lerp(ax, bx, t) + (Math.random() - .5) * j, qy = last ? by : Math.max(0.04, lerp(ay, by, t) + (Math.random() - .5) * j), qz = last ? bz : lerp(az, bz, t) + (Math.random() - .5) * j, d = Math.hypot(qx - px, qy - py, qz - pz) || 0.001;
+    _zkD.set((qx - px) / d, (qy - py) / d, (qz - pz) / d);
+    for (let k = 0; k < 2; k++) { const m = S[(i - 1) * 2 + k], ws = k ? w * 0.38 : w; m.position.set((px + qx) / 2, (py + qy) / 2, (pz + qz) / 2); m.quaternion.setFromUnitVectors(_zkZ, _zkD); m.scale.set(ws, ws, d); }
+    px = qx; py = qy; pz = qz;
+  }
+}
+/* the brass of him, as things in the world: o.add(geometry, material, sx, sy, sz, y) */
+function zkBits(g) { return (geo, mat, sx, sy, sz, y) => { const m = shared(new THREE.Mesh(geo, mat)); m.scale.set(sx, sy, sz); m.position.y = y; m.castShadow = true; g.add(m); return m; }; }
+/* a Grounding Rod (Voltage Tether): a collar of brass where it goes into the ground, a shaft with a coil wound on it and his light
+   inside the coil, a knob at the top and a light over that */
+function zkRod(L, c) {
+  const g = new THREE.Group(), br = zkLam(L.brass || '#b07838'), bd = zkLam(L.brass2 || '#6a4320'), T = zkTor(), add = zkBits(g);
+  add(FG.sphere, bd, 0.1, 0.05, 0.1, 0.02); add(FG.cyl, br, 0.038, 1.18, 0.038, 0); add(FG.cyl, glowMat(c), 0.05, 0.42, 0.05, 0.52);
+  for (let i = 0; i < 6; i++) add(T, i % 2 ? br : bd, 0.075, 0.075, 0.075, 0.54 + i * 0.075);
+  add(FG.sphere, br, 0.075, 0.06, 0.075, 0.5); add(FG.sphere, br, 0.075, 0.06, 0.075, 0.97); add(FG.sphere, br, 0.08, 0.08, 0.08, 1.2);
+  const top = add(FG.sphere, glowMat('#ffffff'), 0.05, 0.05, 0.05, 1.3), gl = shared(halo(c, 1.0, 0.8)); gl.position.y = 1.3; g.add(gl);
+  return { g, top, gl };
+}
+/* a Grounding Spire: three claws of brass gripping the ground, a shaft wound with coil and lit inside it, a collar with four claws
+   holding a spearhead of pale lightning-glass, a golden core in the glass */
+function zkSpire(L, c) {
+  const g = new THREE.Group(), br = zkLam(L.brass || '#b07838'), bd = zkLam(L.brass2 || '#6a4320'), T = zkTor(), add = zkBits(g), cr = L.crys || '#c4f6ff';
+  for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + 0.4, m = add(FG.spike, bd, 0.06, 0.34, 0.06, 0); m.position.set(Math.cos(a) * 0.05, 0.02, Math.sin(a) * 0.05); m.rotation.set(Math.sin(a) * 1.15, 0, -Math.cos(a) * 1.15); }
+  add(FG.cyl, br, 0.05, 1.06, 0.05, 0); add(FG.cyl, glowMat(c), 0.066, 0.48, 0.066, 0.34);
+  for (let i = 0; i < 7; i++) add(T, i % 2 ? br : bd, 0.09, 0.09, 0.09, 0.36 + i * 0.072);
+  add(FG.sphere, br, 0.1, 0.07, 0.1, 1.04);
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU, m = add(FG.spike, br, 0.03, 0.2, 0.03, 1.04); m.position.set(Math.cos(a) * 0.07, 1.04, Math.sin(a) * 0.07); m.rotation.set(Math.sin(a) * -0.35, 0, Math.cos(a) * 0.35); }
+  const crys = new THREE.Mesh(FG.oct, fxMat(cr, 0.6)), core = shared(new THREE.Mesh(FG.oct, glowMat(L.core || '#ffd25a'))), edge = shared(new THREE.Mesh(FG.oct, glowMat('#ffffff')));
+  crys.scale.set(0.15, 0.5, 0.15); crys.position.y = 1.52; core.scale.set(0.05, 0.3, 0.05); core.position.y = 1.48; edge.scale.set(0.016, 0.46, 0.16); edge.position.y = 1.52; crys.renderOrder = 4; g.add(core); g.add(edge); g.add(crys);
+  const gl = shared(halo(c, 1.5, 0.75)); gl.position.y = 1.5; g.add(gl);
+  return { g, crys, gl };
+}
+/* Ionic Charge on somebody: two motes of his light going round them at the chest and a ring at their feet, lightning crawling over
+   them now and then (more while they are in his circuit), for as long as the charge is on them */
+function zkIon(tid, c, c2, by) {
+  const v0 = V.views.get(tid); if (!v0 || v0.zkIon || FX.list.length > 170) return; v0.zkIon = 1;
+  const g = new THREE.Group(), m1 = shared(new THREE.Mesh(FG.oct, glowMat(c))), m2 = shared(new THREE.Mesh(FG.oct, glowMat(c2))), gl = shared(halo(c, 0.8, 0.55)), ring = new THREE.Mesh(FG.ringThin, fxMat(c, 0.5));
+  m1.scale.set(0.05, 0.09, 0.05); m2.scale.set(0.05, 0.09, 0.05); ring.position.y = 0.07; g.add(m1); g.add(m2); g.add(gl); g.add(ring); g.renderOrder = 4; let T = 0;
+  fxAdd(g, 900, (k, E) => {
+    const v = V.views.get(tid), u = v && v.u; T += FX.dt;
+    if (v !== v0 || !u || u.dead || !(u.ion && u.ion.by === by && u.ion.until > G.t)) { v0.zkIon = 0; g.visible = false; E.t = E.dur; return; }
+    g.visible = v.root.visible; if (!g.visible) return;
+    const p = v.root.position, top = v.top || 1.7, rr = u.r * S3 * 0.8 + 0.28, f = Math.min(1, T / 0.15) * Math.min(1, (u.ion.until - G.t) / 0.4), live = u.ion.live > G.t, q = T * 6, y = top * 0.6;
+    g.position.copy(p); m1.position.set(Math.cos(q) * rr, y + Math.sin(T * 3) * 0.1, Math.sin(q) * rr); m2.position.set(-Math.cos(q) * rr, y - Math.sin(T * 3) * 0.1, -Math.sin(q) * rr); gl.position.y = y; gl.scale.setScalar(0.8 * f);
+    m1.visible = m2.visible = f > 0.25; ring.scale.set(rr, 1, rr); ring.material.opacity = (live ? 0.6 : 0.32) * f;
+    if (Math.random() < FX.dt * (live ? 8 : 2.5) && FX.list.length < 170) { const a1 = Math.random() * TAU, a2 = a1 + 1 + Math.random() * 2; bolt3(p.x + Math.cos(a1) * rr, p.y + 0.3 + Math.random() * top * 0.7, p.z + Math.sin(a1) * rr, p.x + Math.cos(a2) * rr, p.y + 0.3 + Math.random() * top * 0.7, p.z + Math.sin(a2) * rr, Math.random() < 0.5 ? c : c2, 0.022, 0.12, 0.35, 3); }
+  });
+}
+/* One link of the Ionic Circuit: lightning between two units, cyan with gold twisted about it, laid out afresh many times a second
+   between where they are now. A link that is there already is only kept on (it is sent again every half second while it holds). */
+function zkLink(ia, ib, c, c2, dur, amp) {
+  const key = ia < ib ? ia + ':' + ib : ib + ':' + ia, M = FX.zkl || (FX.zkl = new Map()), old = M.get(key);
+  if (old && Math.abs(V.t - old.seen) < 0.25) { old.until = V.t + dur; old.amp = amp; return; }
+  if (FX.list.length > 170) return;
+  const g = new THREE.Group(), Z1 = zkZig(g, 6, c, 0.85), Z2 = zkZig(g, 6, c2, 0.7), s = { until: V.t + dur, amp, seen: V.t }; M.set(key, s); let acc = 9, T = 0;
+  fxAdd(g, 900, (k, E) => {
+    s.seen = V.t; T += FX.dt; const va = V.views.get(ia), vb = V.views.get(ib), ua = va && va.u, ub = vb && vb.u;
+    if (!ua || !ub || ua.dead || ub.dead || V.t > s.until) { if (M.get(key) === s) M.delete(key); g.visible = false; E.t = E.dur; return; }
+    g.visible = va.root.visible && vb.root.visible; if (!g.visible) return;
+    acc += FX.dt; if (acc < 0.045) return; acc = 0;
+    const pa = va.root.position, pb = vb.root.position, ya = pa.y + (va.top || 1.7) * 0.55, yb = pb.y + (vb.top || 1.7) * 0.55, w = s.amp ? 0.062 : 0.042, f = Math.min(1, T / 0.08);
+    zkLay(Z1, pa.x, ya, pa.z, pb.x, yb, pb.z, w, 0.15); zkLay(Z2, pa.x, ya, pa.z, pb.x, yb, pb.z, w * 0.7, 0.24);
+    Z1.mat.opacity = (0.7 + 0.3 * Math.random()) * f; Z2.mat.opacity = (0.45 + 0.4 * Math.random()) * f; Z1.core.opacity = Z2.core.opacity = (s.amp ? 1 : 0.8) * f;
+    if (Math.random() < 0.25) { const q = Math.random() < 0.5 ? pa : pb; FX.add.emit(q.x, (q === pa ? ya : yb), q.z, (Math.random() - .5) * 2, Math.random() * 1.5, (Math.random() - .5) * 2, 0.25, 0.08, 0.02, Math.random() < 0.5 ? '#ffffff' : c2, 0.95, 2, 1); }
+  });
+}
+/* lightning crawling over somebody held by it (rooted by a tether, stunned by a Cataclysm), for as long as they are held */
+function zkCrackle(tid, c, c2, dur, big) {
+  const g = new THREE.Group(), gl = shared(halo(c, big ? 2.0 : 1.4, 0.6)); g.add(gl);
+  fxAdd(g, dur, k => {
+    const v = V.views.get(tid), u = v && v.u, on = !!(u && !u.dead && v.root.visible); g.visible = on; if (!on) return;
+    const p = v.root.position, top = v.top || 1.7, rr = u.r * S3 * 0.75 + 0.15, f = Math.min(1, (1 - k) * dur / 0.25); gl.position.set(p.x, p.y + top * 0.5, p.z); gl.scale.setScalar((big ? 2 : 1.4) * f * (0.8 + 0.2 * Math.random()));
+    if (Math.random() < FX.dt * (big ? 18 : 10) && FX.list.length < 170) { const a1 = Math.random() * TAU, a2 = a1 + 0.8 + Math.random() * 2.5; bolt3(p.x + Math.cos(a1) * rr, p.y + 0.1 + Math.random() * top * 0.9, p.z + Math.sin(a1) * rr, p.x + Math.cos(a2) * rr, p.y + 0.1 + Math.random() * top * 0.9, p.z + Math.sin(a2) * rr, Math.random() < 0.5 ? c : c2, big ? 0.036 : 0.028, 0.1, 0.4, 3); }
+  });
+}
 const SKFX = {
   /* battle spells */
   spF(e, x, z, c) { const x0 = e.x0 * S3, z0 = e.y0 * S3; flash3(x0, 1, z0, 2.2, 0.3, c); smoke(x0, 0.3, z0, 5, '#fff3c8', 0.5, 0.5, 0.3); ring3(x0, z0, 0.9, 0.15, 0.3, c, 0.8, true);
@@ -13171,6 +13518,82 @@ const SKFX = {
     const c2 = h ? skinColor(h.key, h.skin, 2) : c; gRot(e.tid, c2, hvL(h, 'spore', '#9dff5a'), Math.max(0.3, e.dur || 4));
     if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 3.4, z, 'ROT', c2, false, 0.9);
   },
+  /* Zarek: his lightning is cyan (bolt) and gold (bolt2) by turns, whatever colour the skill itself is */
+  zarek0(e, x, z, c, h) {       // Arcing Discharge: the spear thrust out, and the bolt loosed from its point in a flash, a crack of light round it (the bolt: the shot's look, 'zbolt')
+    const a = e.ang || 0, px = x + Math.cos(a) * 0.9, pz = z + Math.sin(a) * 0.9, b2 = zkC(h, 'bolt2', '#ffd25a');
+    flash3(px, 1.2, pz, 1.8, 0.18, c); vring3(px, 1.2, pz, a, 0.1, 0.8, 0.25, c, 0.8); glint3(px, 1.2, pz, 1.1, 0.2, '#ffffff');
+    for (let i = 0; i < 3; i++) { const q = a + (Math.random() - .5) * 1.4, d = 0.6 + Math.random() * 0.6; bolt3(px, 1.2, pz, px + Math.cos(q) * d, 1.2 + (Math.random() - .5) * 0.8, pz + Math.sin(q) * d, i ? c : b2, 0.03, 0.16, 0.35, 3); }
+    sparks(px, 1.2, pz, 6, '#ffffff', 2.4, 0.08, 0.3, 1);
+  },
+  zarek0h(e, x, z, c, h) {       // and where it strikes: a burst of it, arcs leaping off whoever it struck (gold in it, and bigger, once it has ricocheted)
+    const b2 = zkC(h, 'bolt2', '#ffd25a'), big = e.ric ? 1.35 : 1;
+    flash3(x, 1.0, z, 2.2 * big, 0.2, e.ric ? b2 : c); glint3(x, 1.1, z, 1.3 * big, 0.22, '#ffffff'); ring3(x, z, 0.15, 1.0 * big, 0.3, c, 0.8, true);
+    for (let i = 0; i < (e.ric ? 6 : 4); i++) { const q = Math.random() * TAU, d = (0.7 + Math.random() * 0.7) * big; bolt3(x, 1.0, z, x + Math.cos(q) * d, 0.2 + Math.random() * 1.4, z + Math.sin(q) * d, i % 2 ? b2 : c, 0.035, 0.2, 0.3, 4); }
+    sparks(x, 1.0, z, 10, '#ffffff', 3, 0.09, 0.35, 1.2); sparks(x, 1.0, z, 6, e.ric ? b2 : c, 2.4, 0.1, 0.4, 1); if (UI.state === 'play') snd('zap', 0.55);
+  },
+  zarek0r(e, x, z, c, h) {       // off a spire or a rod: the bolt caught at its head in a flash of gold, earthed down it, and loosed again at whoever is nearest
+    const b2 = zkC(h, 'bolt2', '#ffd25a'), y = e.k === 'rod' ? 1.3 : 1.5, a = e.ang || 0;
+    flash3(x, y, z, 2.6, 0.25, b2); glint3(x, y, z, 1.6, 0.28, '#ffffff'); vring3(x, y, z, a, 0.15, 1.1, 0.3, b2, 0.85); ring3(x, z, 0.2, 1.4, 0.35, c, 0.8, true);
+    for (let i = 0; i < 3; i++) bolt3(x, y, z, x + (Math.random() - .5) * 0.7, 0.05, z + (Math.random() - .5) * 0.7, i % 2 ? b2 : c, 0.04, 0.2, 0.2, 4);
+    sparks(x, y, z, 10, b2, 2.6, 0.1, 0.4, 1.2); if (UI.state === 'play') snd('bolt', 0.7);
+  },
+  zarekI(e, x, z, c, h) { zkIon(e.tid, zkC(h, 'bolt', c), zkC(h, 'bolt2', '#ffd25a'), e.id); flash3(x, 1.0, z, 1.1, 0.15, c); },       // an Ionic Charge put on somebody
+  zarekC(e, x, z, c, h) {       // the Ionic Circuit, as it stands this half second: a line of lightning from each charged enemy to the nearest of Zarek and the others charged (thicker and whiter where a spire of his feeds it)
+    const L = e.L || [], b1 = zkC(h, 'bolt', c), b2 = zkC(h, 'bolt2', '#ffd25a');
+    for (let i = 0; i + 2 < L.length; i += 3) zkLink(L[i], L[i + 1], b1, b2, (e.dur || 0.55) + 0.08, L[i + 2]);
+  },
+  zarek1(e, x, z, c, h) {       // Voltage Tether: the two rods come down and go in (the rods and their beams: the zone's look, 'ztether'), a crack of lightning from his hand to each
+    const b1 = zkC(h, 'bolt', '#7fe6ff'), x0 = e.x0 * S3, z0 = e.y0 * S3;
+    for (const [px, pz] of [[e.x1 * S3, e.y1 * S3], [e.x2 * S3, e.y2 * S3]]) { flash3(px, 0.8, pz, 1.8, 0.22, c); ring3(px, pz, 0.1, 1.0, 0.35, c, 0.85, true); debris(px, 0.05, pz, 5, '#7a6a52', 2, 0.1, 0.5); smoke(px, 0.05, pz, 3, '#cfc6b0', 0.35, 0.5, 0.2); sparks(px, 1.0, pz, 8, c, 2.2, 0.09, 0.35, 1.2); bolt3(x0, 1.3, z0, px, 1.2, pz, b1, 0.035, 0.18, 0.12, 6); }
+    streak3(e.x1 * S3, e.y1 * S3, e.x2 * S3, e.y2 * S3, 0.5, 0.35, c, 0.08, 0.8);
+  },
+  zarek1h(e, x, z, c, h) {       // and somebody caught on its beams: lightning out of both rods into them, and held there with it crawling over them
+    const b1 = zkC(h, 'bolt', '#7fe6ff'), d = Math.max(0.3, e.dur || 1.2);
+    for (const [px, pz] of [[e.x1 * S3, e.y1 * S3], [e.x2 * S3, e.y2 * S3]]) bolt3(px, 1.25, pz, x, 1.0, z, c, 0.05, 0.3, 0.14, 7);
+    flash3(x, 1.0, z, 2.4, 0.25, c); glint3(x, 1.2, z, 1.4, 0.25, '#ffffff'); sparks(x, 1.0, z, 12, '#ffffff', 2.8, 0.09, 0.4, 1.2);
+    bindFx(x, z, c, d); zkCrackle(e.tid, b1, c, d);
+    if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 2.9, z, 'ROOTED', c, false, 0.9);
+    if (UI.state === 'play') snd('zap', 0.7);
+  },
+  zarek2c(e, x, z, c, h) {       // Fulgurite Cataclysm: four spires stood in a diamond round it (the spires: props, 'zspire'), the diamond drawn on the ground between them, and for its 0.9s lightning running in from each to the middle and gathering there, under a sky gone dark (then zarek2x)
+    const r = (e.r || 320) * S3, T = e.t || 0.9, a = e.ang || 0, b1 = zkC(h, 'bolt', '#7fe6ff'), b2 = zkC(h, 'bolt2', '#ffd25a'), P = [0, 1, 2, 3].map(k => [x + Math.cos(a + k * HP2) * r, z + Math.sin(a + k * HP2) * r]);
+    for (const [px, pz] of P) { flash3(px, 1.0, pz, 2, 0.25, c); ring3(px, pz, 0.1, 1.2, 0.35, c, 0.8, true); debris(px, 0.05, pz, 5, '#7a6a52', 2.2, 0.1, 0.5); }
+    for (let i = 0; i < 4; i++) streak3(P[i][0], P[i][1], P[(i + 1) % 4][0], P[(i + 1) % 4][1], 0.35, T + 0.25, b2, 0.09, 0.75);
+    const n = Math.max(1, Math.round(T / 0.09));
+    for (let j = 0; j < n; j++) later(j * 0.09, () => { const k = j / n; for (const [px, pz] of P) bolt3(px, 1.5, pz, lerp(px, x, 0.55 + 0.45 * k), 0.8 + 1.4 * k, lerp(pz, z, 0.55 + 0.45 * k), Math.random() < 0.5 ? b1 : b2, 0.035 + 0.03 * k, 0.12, 0.18, 6); conv3(x, 1.8, z, 1.3, 3, Math.random() < 0.5 ? b2 : '#ffffff', 0.3, 0.12); });
+    later(T * 0.25, () => flash3(x, 2.0, z, 3.4, T * 0.75, b2)); decal3(GX.tex.blob, x, z, r * 1.25, T + 0.3, '#000000', 0.45, { nb: 1, fin: 0.3, fout: 0.15, rot: 0 });       // (the shadow of the storm over it)
+    if (UI.state === 'play') snd('ult', 0.6);
+  },
+  zarek2x(e, x, z, c, h) {       // and the thunderbolt: a colossal bolt out of the sky on the middle, lightning out over the ground, and the ground shattered into glass, molten and alight, splinters of it flung up
+    const r = (e.r || 320) * S3, b1 = zkC(h, 'bolt', '#7fe6ff'), b2 = zkC(h, 'bolt2', '#ffd25a'), cr = zkC(h, 'crys', '#c4f6ff'), co = zkC(h, 'core', '#ffd25a');
+    for (let i = 0; i < 3; i++) bolt3(x + (Math.random() - .5) * 0.6, 16, z + (Math.random() - .5) * 0.6, x, 0.05, z, i === 1 ? b2 : b1, 0.28 - i * 0.06, 0.45, 0.06, 10);
+    beam3(x, 14, z, x, 0, z, 0.5, 0.32, b1, 0.75); pillar3(x, z, r * 0.42, 5, 0.45, b1, 0.5); flash3(x, 1.5, z, r * 2.3, 0.3, '#ffffff'); flash3(x, 0.5, z, r * 1.8, 0.45, b2);
+    for (let i = 0; i < 8; i++) { const q = i / 8 * TAU + Math.random() * 0.4, d = r * (0.7 + Math.random() * 0.35); later(0.02 * i, () => bolt3(x, 0.1, z, x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, i % 2 ? b2 : b1, 0.06, 0.35, 0.12, 6)); }
+    ring3(x, z, 0.3, r * 1.1, 0.5, b2, 0.95); ring3(x, z, 0.2, r * 0.9, 0.6, '#ffffff', 0.6, true); disc3(x, z, r * 0.3, r, 0.45, b1, 0.3, true);
+    decal3(GX.tex.crack, x, z, r * 1.05, 3.4, '#14100c', 0.85, { nb: 1, fin: 0.03, fout: 0.45, r0: r * 0.6, gk: 0.06 }); decal3(GX.tex.shatter, x, z, r * 0.95, 3.0, co, 0.85, { fin: 0.03, fout: 0.7, r0: r * 0.5, gk: 0.08 });
+    spikes3(x, z, r * 0.65, 12, cr, 0.9, 1.6, { glow: true, w: 0.13, lean: 0.55 }); spikes3(x, z, r * 0.35, 6, co, 0.7, 1.3, { glow: true, w: 0.1, lean: 0.3 });
+    shards3(x, 0.4, z, 18, cr, 4.4, 0.9); shards3(x, 0.4, z, 10, co, 3.4, 0.8); sparks(x, 0.5, z, 26, b2, r * 3, 0.15, 0.7, 1.4); sparks(x, 0.5, z, 16, '#ffffff', r * 2.6, 0.1, 0.5, 1.6);
+    smoke(x, 0.2, z, 10, '#8a8a96', 0.8, 1.0, r * 0.6); debris(x, 0.1, z, 12, '#5a5048', r * 1.8, 0.16, 0.8); shake(0.32);
+    if (UI.state === 'play') snd('thunder', 1);
+  },
+  zarek2s(e, x, z, c, h) {       // somebody in his circuit when it struck: stunned, the lightning crawling all over them
+    zkCrackle(e.tid, zkC(h, 'bolt', '#7fe6ff'), zkC(h, 'bolt2', '#ffd25a'), Math.max(0.3, e.dur || 1.5), true); glint3(x, 2.0, z, 1.6, 0.3, '#ffffff');
+    if (V.me && (e.id === V.me.id || e.tid === V.me.id)) later(0.15, () => text3(x, 3.2, z, 'STUNNED', c, true, 1.0));
+  },
+  zarek3c(e, x, z, c, h) {       // Grounding Spire: the spire hurled from his hand in an arc, point first, coming upright as it comes down (its landing: zarek3)
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, T = e.t || 0.3, S = zkSpire((h && h.look) || {}, c), a = Math.atan2(z - z0, x - x0), b1 = zkC(h, 'bolt', c);
+    S.g.scale.setScalar(0.85);
+    fxAdd(S.g, T, k => { S.g.position.set(lerp(x0, x, k), 1.5 * (1 - k) + Math.sin(k * Math.PI) * 1.4, lerp(z0, z, k)); S.g.rotation.set(0, -a, -HP2 * 0.8 * (1 - k * k));
+      if (Math.random() < 0.7) FX.add.emit(S.g.position.x, S.g.position.y + 0.6, S.g.position.z, 0, 0, 0, 0.3, 0.14, 0.02, Math.random() < 0.4 ? '#ffffff' : b1, 0.9, 0, 0); });
+  },
+  zarek3(e, x, z, c, h) {       // and it goes in: a crack of lightning down onto its head out of the sky, a blast of it out over the ground as far as it reaches, and the ground cracked
+    const r = (e.r || 220) * S3, b1 = zkC(h, 'bolt', c), b2 = zkC(h, 'bolt2', '#ffd25a');
+    flash3(x, 1.2, z, r * 2.4, 0.3, c); glint3(x, 1.6, z, 1.8, 0.3, '#ffffff'); ring3(x, z, 0.2, r * 1.05, 0.4, c, 0.95); ring3(x, z, 0.1, r * 0.8, 0.5, '#ffffff', 0.5, true); disc3(x, z, r * 0.3, r, 0.35, c, 0.25, true);
+    for (let i = 0; i < 7; i++) { const q = i / 7 * TAU + Math.random() * 0.5, d = r * (0.75 + Math.random() * 0.3); bolt3(x, 0.15, z, x + Math.cos(q) * d, 0.06, z + Math.sin(q) * d, i % 2 ? b2 : b1, 0.045, 0.3, 0.14, 5); }
+    bolt3(x, 9, z, x, 1.6, z, b1, 0.08, 0.25, 0.08, 6);
+    decal3(GX.tex.crack, x, z, r * 0.8, 2.2, '#1f160e', 0.7, { nb: 1, fin: 0.03, fout: 0.5, r0: r * 0.4, gk: 0.06 }); sparks(x, 0.4, z, 14, c, r * 2.4, 0.11, 0.45, 1.2); debris(x, 0.05, z, 8, '#7a6a52', r * 1.6, 0.12, 0.6); smoke(x, 0.1, z, 6, '#cfc6b0', 0.5, 0.6, r * 0.5); shake(0.1);
+    if (UI.state === 'play') snd('zap', 0.8);
+  }
 };
 const TAUNT_C = '#ff6a4a';       // the colour of being called out: on the line that calls, on the mark over the head
 /* Bees for a place on the ground: n of them on rounds of their own within r, in three lanes that go opposite ways. With a queen, she
@@ -13353,10 +13776,10 @@ function ingestFx() {
     if (!nearCam(e.x, e.y, 300)) continue;
     if (e.k === 'sk') { const h = heroById(e.id), m = /\d/.exec(e.n), sx = h && SKINS[h.key][h.skin].fx, f = (sx && SKFX[e.n + sx]) || SKFX[e.n]; if (f) f(e, x, z, e.c || (h ? skinColor(h.key, h.skin, m ? +m[0] : 0) : '#ffffff'), h); continue; }
     let c = e.c || '#ffffff'; const r = (e.r || 100) * S3;
-    if (e.id && (e.ci != null || (e.k === 'cast' && e.i < 3))) { const h = heroById(e.id); if (h) c = skinColor(h.key, h.skin, e.ci != null ? e.ci : e.i); }
+    if (e.id && (e.ci != null || (e.k === 'cast' && e.i !== 3))) { const h = heroById(e.id); if (h) c = skinColor(h.key, h.skin, e.ci != null ? e.ci : e.i); }
     if (e.id && (e.k === 'hit' || e.k === 'cast' || e.k === 'death')) {       // a skin that dresses its own blows, casts and death
       const h = heroById(e.id), sx = h && SKINS[h.key][h.skin].fx, f = sx && SKFX[e.k + sx];
-      if (f) { f(e, x, z, e.k === 'cast' && e.i < 3 ? c : skinColor(h.key, h.skin, 0), h); continue; }
+      if (f) { f(e, x, z, e.k === 'cast' && e.i !== 3 ? c : skinColor(h.key, h.skin, 0), h); continue; }
     }
     switch (e.k) {
       case 'hit': flash3(x, 0.95, z, e.big ? 1.7 : 1.0, 0.14, e.big ? '#ffd76a' : '#ffffff'); sparks(x, 0.95, z, e.big ? 9 : 4, e.big ? '#ffd76a' : '#fff4d6', 3.2, 0.12, 0.28, 1);
@@ -13515,6 +13938,9 @@ function projView(p) {
     case 'cinder': add(FG.oct, '#fff4d6', 0.2, 0.075, 0.075); add(FG.oct, c, 0.32, 0.11, 0.11).material = fxMat(c, 0.7); g.add(halo(c, 0.9, 0.85)); tail(1.5, 0.2, c, 0.75); tail(0.8, 0.08, '#ffffff', 0.9); v.ts = 0.11; v.ember = 1; break;       // what Vance's cannon throws: a gout of the burning brew, shedding embers
     case 'molten': add(FG.oct, lite(c, 0.7), 0.9, 0.13, 0.13); add(FG.oct, c, 1.3, 0.2, 0.2).material = fxMat(c, 0.75); g.add(halo(c, 2.2, 0.95)); g.add(halo(lite(c, 0.7), 0.9, 0.9)); v.tails = [[tail(2.4, 0.5, c, 0.8), 2.4], [tail(1.3, 0.2, lite(c, 0.6), 0.9), 1.3]]; v.rings = 0.045; v.ts = 0.26; v.ember = 2; break;       // his Siege Blast: the head of the bar of fire (the bar itself: SKFX vance0)
     case 'moltenx': add(FG.oct, lite(c, 0.7), 1.2, 0.2, 0.2); add(FG.oct, c, 1.7, 0.3, 0.3).material = fxMat(c, 0.8); g.add(halo(c, 3.2, 1)); g.add(halo(lite(c, 0.7), 1.4, 0.95)); v.tails = [[tail(3.2, 0.75, c, 0.85), 3.2], [tail(1.8, 0.3, lite(c, 0.6), 0.95), 1.8]]; v.rings = 0.03; v.ts = 0.34; v.ember = 3; break;       // and on a full gauge: the whole boiler behind it
+    case 'zbolt': { const b2 = (S && S.look && S.look.bolt2) || '#ffd25a', big = p.big ? 1.3 : 1, hc = p.big ? b2 : c;       // Zarek's Arcing Discharge: a knot of lightning, white at its heart, cyan about it (gold, and bigger, once it has ricocheted), arcs leaping off it as it flies
+      add(FG.sphere, '#ffffff', 0.2 * big, 0.11 * big, 0.11 * big); add(FG.oct, hc, 0.42 * big, 0.12 * big, 0.12 * big).material = fxMat(hc, 0.7); g.add(halo(c, 1.6 * big, 0.9)); g.add(halo('#ffffff', 0.6, 0.9)); tail(2.0 * big, 0.3 * big, c, 0.8); tail(1.1 * big, 0.12, p.big ? b2 : '#ffffff', 0.9); v.ts = 0.16; v.zap = [c, b2, big]; if (p.big) v.rings = 0.07; break; }
+    case 'zap': add(FG.sphere, '#ffffff', 0.16, 0.08, 0.08); g.add(halo(c, 1.0, 0.85)); tail(1.0, 0.18, c, 0.75); v.ts = 0.1; v.zap = [c, '#ffffff', 0.6]; break;       // and what his spear throws when he attacks: a spark of the same
     case 'roots': add(FG.oct, lite(c, 0.5), 0.36, 0.1, 0.1); add(FG.oct, c, 0.5, 0.16, 0.16).material = fxMat(c, 0.6); g.add(halo(c, 1.2, 0.8)); tail(1.6, 0.36, c, 0.5); v.ts = 0.1; v.low = 0.28; v.roots = (S && S.look && S.look.bark) || '#66503a'; v.rd = 0.3; break;       // Golgoth's Overgrowth: the head of his roots, going along just under the ground (what it puts up behind it: syncProjs)
     default: add(FG.sphere, shade(c, 0.4), 0.1, 0.1, 0.1); g.add(halo(c, 0.8, 0.8)); tail(0.7, 0.14, c, 0.5); v.ts = 0.12;
   }
@@ -13548,6 +13974,7 @@ function syncProjs(dt) {
     if (v.buzz && Math.random() < dt * 70) { const q = Math.random() * TAU, d = 0.12 + Math.random() * 0.34, sx = -Math.sin(p.ang), sz = Math.cos(p.ang); FX.add.emit(px + sx * Math.cos(q) * d, y + Math.sin(q) * d, pz + sz * Math.cos(q) * d, sx * (Math.random() - .5) * 3, (Math.random() - .5) * 3, sz * (Math.random() - .5) * 3, 0.22 + Math.random() * 0.16, 0.085, 0.02, Math.random() < 0.3 ? '#ffffff' : v.c, 0.95, 0, 2); }       // stragglers
     if (v.roots) { v.rd += p.speed * dt * S3; while (v.rd >= 0.6) { v.rd -= 0.6; gRootClump(px - Math.cos(p.ang) * v.rd, pz - Math.sin(p.ang) * v.rd, v.roots, v.c, 0.8 + Math.random() * 0.4); } if (Math.random() < dt * 30) FX.alpha.emit(px, 0.1, pz, (Math.random() - .5) * 1.2, 1 + Math.random(), (Math.random() - .5) * 1.2, 0.4, 0.12, 0.05, v.roots, 0.9, 9, 0.5); }       // Golgoth's roots, up out of the ground behind the head of them, and the earth thrown up over it
     if (v.ember && Math.random() < dt * 30 * v.ember) FX.add.emit(px, y, pz, (Math.random() - .5) * 1.6, 0.2 + Math.random() * 1.0, (Math.random() - .5) * 1.6, 0.4, 0.11, 0.02, Math.random() < 0.3 ? '#ffffff' : v.c, 0.95, 3, 1);       // embers off Vance's shot
+    if (v.zap && Math.random() < dt * 16 * v.zap[2] && FX.list.length < 150) { const q = Math.random() * TAU, d = (0.25 + Math.random() * 0.4) * v.zap[2]; bolt3(px, y, pz, px + Math.cos(q) * d, y + (Math.random() - .5) * d * 1.4, pz + Math.sin(q) * d, Math.random() < 0.55 ? v.zap[0] : v.zap[1], 0.022 * v.zap[2], 0.1, 0.4, 3); }       // arcs leaping off Zarek's bolts
     if (v.dust && Math.random() < dt * 40) FX.add.emit(px, y, pz, (Math.random() - .5) * 1.4, 0.3 + Math.random() * 0.8, (Math.random() - .5) * 1.4, 0.5, 0.13, 0.02, Math.random() < 0.4 ? STAR2 : '#ffffff', 0.95, 0.6, 1);
     if (v.rings) { v.acc += dt; if (v.acc >= v.rings) { v.acc = 0; vring3(px, y, pz, p.ang, 0.1, 0.5, 0.3, v.c, 0.7); } }
   }
@@ -13727,6 +14154,18 @@ function areaView(a) {
     v.pool = put(FG.plane, GLASS_C[(a.sc | 0) % 5], 0.4, 0.05, { map: GX.tex.glow }); v.pool.scale.set(0.8, 1, 0.8);
     v.ring = put(FG.ringThin, hostile ? '#ff5a5a' : GLASS_C[(a.sc | 0) % 5], 0.6, 0.06); v.ring.scale.set(0.24, 1, 0.24); g.rotation.y = -a.ang; FX.group.add(g); return v;
   }
+  if (a.type === 'prop' && a.look === 'zspire') {       // a spire of Zarek's (Grounding Spire, or one of a Cataclysm's four): stood in the ground, its glass alight, a pool of its light under it, and (a Grounding Spire's) a faint ring as far as it feeds his circuit
+    const L = (a.src && a.src.look) || {}; v.sp = zkSpire(L, c); g.add(v.sp.g); v.dim = hostile ? 0.5 : 1; v.b1 = L.bolt || c; v.b2 = L.bolt2 || '#ffd25a';
+    v.pool = put(FG.plane, c, 0.35 * v.dim, 0.055, { map: GX.tex.glow }); v.pool.scale.set(1.6, 1, 1.6);
+    v.ring = put(FG.ringThin, hostile ? '#ff8a6a' : c, 0.3 * v.dim, 0.062); { const rr = a.brief ? 0.55 : ZW_AMP_R * S3; v.ring.scale.set(rr, 1, rr); }
+    FX.group.add(g); return v;
+  }
+  if (a.look === 'ztether') {       // Zarek's Voltage Tether: his two brass rods, three beams of lightning between them at the height of a knee, a waist and a chest (laid out afresh every few hundredths of a second), and a seam of light on the ground under them
+    const L = (a.src && a.src.look) || {}; v.rods = [zkRod(L, c), zkRod(L, c)]; for (const q of v.rods) g.add(q.g); v.b1 = L.bolt || '#7fe6ff';
+    v.zz = [0, 1, 2].map(i => zkZig(g, 7, i === 1 ? v.b1 : c, 0.95)); v.line = put(FG.plane, hostile ? '#ff5a5a' : c, 0, 0.06, { map: GX.tex.band }); v.acc = 9;
+    v.glo = [0, 1, 2, 3].map(i => { const q = shared(halo(i % 2 ? v.b1 : c, 1.4, 0.55)); g.add(q); return q; });       // (its light along it, to be seen on bright ground)
+    FX.group.add(g); return v;
+  }
   if (a.type === 'prop' && a.look === 'spore') {       // a pod of Golgoth's (Decomposition): a swollen sac of spores, alight, on a mound of rot with a few of his caps about it, and a ring as far out as it does him good (all fainter to the other side)
     const L = (a.src && a.src.look) || {}, sp = L.spore || '#9dff5a', cp = L.cap || c, bk = L.bark || '#66503a', pod = v.pod = new THREE.Group();
     const mound = new THREE.Mesh(FG.sphere, new THREE.MeshLambertMaterial({ color: lin(shade(bk, -0.2)) })); mound.scale.set(0.3, 0.1, 0.3); mound.position.y = 0.02; pod.add(mound);
@@ -13793,6 +14232,8 @@ function areaView(a) {
     else if (a.look === 'stars') { deco(GX.tex.rune, c); v.fill.material.opacity = 0.08; }
     else if (a.look === 'icefall') { deco(GX.tex.frost, lite(c, 0.35), 1.05); v.fill.material.opacity = 0.08; }
     else if (a.look === 'bramble') { deco(GX.tex.crack, hostile ? '#ff8a6a' : '#9fe05a', 1.0); v.fill.material.opacity = 0.07; }       // roots spreading under the ground
+    else if (a.look === 'zspireland') { deco(GX.tex.rune, c, 1.0); v.fill.material.opacity = 0.08; }       // (where Zarek's spire will come down)
+    else if (a.look === 'zcata') { deco(GX.tex.shatter, lite(c, 0.2), 1.05); v.fill.material.opacity = 0.1; }       // (and his Cataclysm: the ground about to break into glass)
     else if (a.look === 'mycelium') { deco(GX.tex.crack, hostile ? '#ff8a6a' : c, 1.0); v.fill.material.opacity = 0.09; }       // (Golgoth's Mycelial Onslaught: the ground about to break, the rot already alight in the cracks of it)
     else if (a.look === 'trap') { deco(GX.tex.mark, c, 0.8); v.trap = new THREE.Group(); v.trap.add(shared(new THREE.Mesh(FG.trap, GX.mat.trap))); for (const k of [-1, 1]) { const j = shared(new THREE.Mesh(FG.jaw, GX.mat.trap)); j.rotation.x = k * 1.45; v.trap.add(j); } v.trap.position.y = 0.06; v.trap.scale.setScalar(1.35); g.add(v.trap); v.lamp = shared(halo(c, 0.6, 0.9)); v.lamp.position.y = 0.25; g.add(v.lamp); }
     else if (a.look === 'comb') { deco(GX.tex.comb, c, 1.0); v.fill.material.opacity = 0.06; hiveBees(v, a, g, r * 0.8, 3, 0.3, false); }       // (three bees about their business over it)
@@ -13852,6 +14293,24 @@ function syncAreas(t, dt) {
       continue;
     }
     if (a.look === 'shard') { const k = Math.min(1, (a.dur - a.t) / 0.18), out = Math.min(1, Math.max(0, a.t) / 0.4); g.scale.setScalar((0.4 + 0.6 * k) * (0.3 + 0.7 * out)); v.sh.rotation.y = t * 1.4 + a.x; v.sh.position.y = 0.36 + Math.sin(t * 2.2 + a.x) * 0.04; v.ring.material.opacity = 0.4 + 0.2 * Math.sin(t * 4 + a.y); v.pool.material.opacity = 0.3 + 0.12 * Math.sin(t * 3 + a.x); if (Math.random() < dt * 1.4) glint3(x, 0.6, z, 0.5, 0.3, '#ffffff'); continue; }
+    if (a.look === 'zspire') {       // (it comes up out of the ground as it lands and sinks back through its last third of a second; a Grounding Spire's glass breathes, and now and then earths a crack of lightning into the ground about it)
+      const up = easeOut(Math.min(1, (a.dur - a.t) / 0.18)), f = up * Math.min(1, Math.max(0, a.t) / 0.3), b = 0.5 + 0.5 * Math.sin(t * 9 + a.x), S = v.sp;
+      S.g.scale.set(0.6 + 0.4 * f, Math.max(0.01, f), 0.6 + 0.4 * f); S.g.position.y = -0.4 * (1 - up); S.crys.material.opacity = (0.45 + 0.25 * b) * f; S.crys.rotation.y = t * 0.8; S.gl.scale.setScalar((1.3 + 0.4 * b) * f);
+      v.pool.material.opacity = (0.25 + 0.15 * b) * f * v.dim; v.ring.material.opacity = (0.2 + 0.1 * b) * f * v.dim;
+      if (!a.brief && f > 0.5 && Math.random() < dt * 2.5 && FX.list.length < 160) { const q = Math.random() * TAU, d = 0.5 + Math.random() * 0.8; bolt3(x, 1.45, z, x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, Math.random() < 0.5 ? v.b1 : v.b2, 0.03, 0.14, 0.25, 4); }
+      if (Math.random() < dt * 5) FX.add.emit(x + (Math.random() - .5) * 0.2, 1.2 + Math.random() * 0.7, z + (Math.random() - .5) * 0.2, (Math.random() - .5) * 0.8, 0.6, (Math.random() - .5) * 0.8, 0.4, 0.08, 0.02, Math.random() < 0.4 ? '#ffffff' : v.b1, 0.9, 0, 1);
+      continue;
+    }
+    if (a.look === 'ztether') {       // (the rods come up out of the ground as it begins and it all fades through its last third of a second)
+      const x1 = a.x1 * S3 - x, z1 = a.y1 * S3 - z, x2 = a.x2 * S3 - x, z2 = a.y2 * S3 - z, len = Math.hypot(x2 - x1, z2 - z1), up = easeOut(Math.min(1, (a.dur - a.t) / 0.2)), f = up * Math.min(1, Math.max(0, a.t) / 0.35);
+      v.rods[0].g.position.set(x1, -1.3 * (1 - up), z1); v.rods[1].g.position.set(x2, -1.3 * (1 - up), z2); for (const q of v.rods) q.gl.scale.setScalar(0.9 + 0.3 * Math.random());
+      v.acc += dt; const re = v.acc > 0.05; if (re) v.acc = 0;
+      v.zz.forEach((Z, i) => { Z.mat.opacity = (0.75 + 0.25 * Math.random()) * f; Z.core.opacity = f; if (re) { const y = (0.42 + i * 0.36) * up; zkLay(Z, x1, y, z1, x2, y, z2, 0.075 + 0.025 * Math.random(), 0.07); } });
+      v.glo.forEach((q, i) => { const u = (i + 0.5) / v.glo.length; q.position.set(lerp(x1, x2, u), 0.8 * up, lerp(z1, z2, u)); q.scale.setScalar((1.3 + 0.4 * Math.random()) * f); });
+      v.line.position.set((x1 + x2) / 2, 0.06, (z1 + z2) / 2); v.line.rotation.y = -Math.atan2(z2 - z1, x2 - x1); v.line.scale.set(len, 1, 0.6); v.line.material.opacity = (0.55 + 0.2 * Math.sin(t * 13)) * f;
+      if (f > 0.3 && Math.random() < dt * 8) { const q = Math.random(); sparks(x + lerp(x1, x2, q), 0.4 + Math.random() * 0.8, z + lerp(z1, z2, q), 2, Math.random() < 0.5 ? '#ffffff' : c, 1.4, 0.08, 0.3, 1); }
+      continue;
+    }
     if (a.look === 'mirrors') {       // (the panes rise as it begins and sink as it ends; a beam is there for as long as the piece of glass it comes from)
       const x0 = a.x0 * S3, z0 = a.y0 * S3, x1 = a.x1 * S3, z1 = a.y1 * S3, len = Math.hypot(x1 - x0, z1 - z0), rise = Math.min(1, (a.dur - a.t) / 0.22), fade = rise * Math.min(1, Math.max(0, a.t) / 0.3), ry = -0.6 * Math.cos(a.ang);
       v.panes.forEach((q, i) => { const u = (i + 0.5) / 4, px = lerp(x0, x1, u) - x, pz = lerp(z0, z1, u) - z, hh = 1.75 * (0.4 + 0.6 * rise), py = 0.3 + hh / 2 + Math.sin(t * 2 + i * 1.7) * 0.05; q[0].position.set(px, py, pz); q[0].rotation.y = ry + Math.sin(t * 1.3 + i) * 0.12; q[0].scale.set(Math.max(0.6, len / 4 * 0.92), hh, 1); q[0].material.opacity = 0.95 * fade; q[1].position.set(px, py, pz); q[1].material.opacity = 0.5 * fade; });
@@ -13893,7 +14352,7 @@ function syncAreas(t, dt) {
     if (a.type === 'trap') { const arm = Math.min(1, (a.dur - a.t) / a.arm); v.slip.rotation.y = t * 2.2 + a.x; v.slip.position.y = 0.6 + Math.sin(t * 3 + a.y) * 0.04; v.cor.material.rotation = t * 0.8; v.rune.rotation.y = t * 0.5; g.scale.setScalar(0.3 + 0.7 * arm); v.ring.material.opacity = v.op < 1 ? 0 : arm < 1 ? 0.2 : 0.28 + 0.14 * Math.sin(t * 3 + a.x); v.dot.material.opacity = v.op * (0.6 + 0.4 * Math.sin(t * 5)); continue; }
     if (a.type === 'delay') {
       const k = clamp(1 - a.t / a.dur, 0, 1); v.grow.scale.set(r * k, 1, r * k); v.rim.material.opacity = 0.7 + 0.3 * Math.sin(t * 18);
-      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : a.look === 'hourglass' ? -t * 3 : a.look === 'shell' ? t * 2.6 : a.look === 'canister' ? -t * 2 : 0; }
+      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : a.look === 'hourglass' ? -t * 3 : a.look === 'shell' ? t * 2.6 : a.look === 'canister' ? -t * 2 : a.look === 'zspireland' ? t * 3 : a.look === 'zcata' ? -t * 1.6 : 0; }
       if (a.look === 'mycelium' && Math.random() < dt * 40) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; if (Math.random() < 0.6) FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.6 + k * 1.6, 0, 0.5, 0.12, 0.03, Math.random() < 0.3 ? '#ffffff' : c, 0.9, 0, 0); else FX.alpha.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, (Math.random() - .5) * 0.6, 1 + Math.random() * 1.5 * k, (Math.random() - .5) * 0.6, 0.45, 0.07, 0.04, '#5a4a32', 0.9, 9, 0.3); }       // (the rot going up out of it, and the earth starting to jump)
       if (a.look === 'frost' && Math.random() < dt * 30) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.9, 0, 0.7, 0.12, 0.03, '#e8f8ff', 0.9, 0, 0); }
       if (v.trap) { const on = a.dur - a.t > 0.28; v.trap.visible = on; v.lamp.visible = on && Math.sin(t * (6 + k * 22)) > 0; }
@@ -14130,7 +14589,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a2a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fe8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
+const RECALL_C = { zarek: '#7fe6ff', bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a2a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fe8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -14141,6 +14600,7 @@ function recallAccent(u, k, t, dt, c) {
     case 'vex': if (rnd() < dt * 26) { const r = 1.5 - rnd() * 0.3; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 0.4, z + Math.sin(a) * r, -Math.cos(a) * 1.6 - Math.sin(a) * 1.2, 0.3, -Math.sin(a) * 1.6 + Math.cos(a) * 1.2, 0.8, 0.2, 0.03, rnd() < 0.5 ? '#3a2a5a' : c, 0.8, 0, 0.5); } break;       // dark drawn in along the ground
     case 'tavi': if (rnd() < dt * (16 + k * 50)) { const r = 0.7 + rnd() * 0.5, w = 2.4 + k * 4; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 1.3, z + Math.sin(a) * r, -Math.sin(a) * w, 0.3 + rnd() * 0.6, Math.cos(a) * w, 0.55, 0.11, 0.03, rnd() < 0.6 ? '#ecd9a6' : c, 0.9, 0.4, 0.5); } break;       // a dust devil, picking up with him
     case 'kiri': if (rnd() < dt * 14) { const r = 0.8 + rnd() * 0.5; E.emit(x + Math.cos(a) * r, 0.3 + rnd() * 1.6, z + Math.sin(a) * r, -Math.sin(a) * 1.3, 0.25, Math.cos(a) * 1.3, 1.2, 0.12, 0.03, rnd() < 0.3 ? '#ffffff' : c, 0.9, -0.1, 0.3); } break;       // motes of her light circling
+    case 'zarek': if (rnd() < dt * 16) { const r = 0.4 + rnd() * 0.9; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, 0, 1.4 + rnd() * 1.4 + k * 2, 0, 0.9, 0.1, 0.02, rnd() < 0.35 ? (u.look.bolt2 || '#ffd25a') : c, 0.95, 0, 0.3); } if (rnd() < dt * (1.5 + k * 5) && FX.list.length < 150) { const r = 0.7 + rnd() * 0.4, a2 = a + 0.8 + rnd() * 1.5; bolt3(x + Math.cos(a) * r, 0.1 + rnd() * 1.6, z + Math.sin(a) * r, x + Math.cos(a2) * r, 0.1 + rnd() * 1.6, z + Math.sin(a2) * r, rnd() < 0.5 ? c : (u.look.bolt2 || '#ffd25a'), 0.025, 0.12, 0.3, 3); } break;       // sparks going up, and lightning crawling round him
     case 'lyra': if (rnd() < dt * 6) glint3(x + Math.cos(a) * (0.5 + rnd()), 0.6 + rnd() * 2, z + Math.sin(a) * (0.5 + rnd()), 0.5 + rnd() * 0.6, 0.35, rnd() < 0.5 ? '#ffffff' : c); if (rnd() < dt * 16) { const r = 0.4 + rnd() * 1.0; FX.alpha.emit(x + Math.cos(a) * r, 2.2 + rnd() * 1.2, z + Math.sin(a) * r, 0.2, -0.9, 0.05, 2.4, 0.08, 0.07, '#f4fbff', 0.9, 0, 0); } if (rnd() < dt * 10) E.emit(x + Math.cos(a) * 0.9, 0.2 + rnd() * 1.8, z + Math.sin(a) * 0.9, -Math.sin(a) * 0.7, 0.1, Math.cos(a) * 0.7, 1.1, 0.1, 0.01, c, 0.9, 0, 0); break;       // snow coming down about her, and ice glinting in it
     case 'zephyr': if (rnd() < dt * (24 + k * 50)) { const r = 0.9 - k * 0.4, w = 3 + k * 5; E.emit(x + Math.cos(a) * r, rnd() * (1 + k * 2), z + Math.sin(a) * r, -Math.sin(a) * w, 1.6 + k * 3, Math.cos(a) * w, 0.5, 0.12, 0.02, rnd() < 0.5 ? '#ffffff' : c, 0.8, 0, 0.3); } break;       // the whirlwind that lifts him
     case 'orin': if (rnd() < dt * 12) E.emit(x + Math.cos(a) * rnd() * 0.9, 0.05, z + Math.sin(a) * rnd() * 0.9, (rnd() - .5) * 0.5, 0.9 + rnd() * 1.1, (rnd() - .5) * 0.5, 1.3, 0.09, 0.01, rnd() < 0.4 ? '#ffe9a0' : c, 1, -0.2, 0.3); break;       // embers, as from a camp fire
@@ -14298,6 +14758,7 @@ function heroExtras(v, u, t, dt) {
   if (v.b.korb && v.root.visible) kiriExtras(v, u, t, dt, ux, uz);
   if (u.key === 'kaela' && v.root.visible && !u.dead && v.b.wpnR) kaelaExtras(v, u, t, dt);
   if (u.key === 'lyra' && v.root.visible && !u.dead && v.b.flake) lyraExtras(v, u, t, dt);
+  if (u.key === 'zarek' && v.root.visible && !u.dead && v.b.spark) zarekExtras(v, u, t, dt);
   if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
   { const sw = hasBuff(u, 'skyway'); if (sw && u.moving && Math.random() < dt * 24) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, sw.c || '#9ff3e6', 0.8, 0, 0); }       // on the quick air of a Skyward Dash: the wind at his back
   if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
@@ -14432,6 +14893,11 @@ function tieSync(v, u, t) {
    ground under him that closes as his time there runs out (it has a body, to be seen on any ground), and a ring as far as his
    shells reach. */
 const VN_GLASS = 0.05;
+function zarekExtras(v, u, t, dt) {       // Zarek: sparks off the head of his spear now and then (more as he runs), and once in a while a crack of lightning off it
+  if (!nearCam(u.x, u.y, 100)) return; const L = u.look, b1 = L.bolt || '#7fe6ff', b2 = L.bolt2 || '#ffd25a';
+  if (Math.random() < dt * (3 + (u.moving ? 3 : 0))) { v.b.spark.getWorldPosition(_ov); FX.add.emit(_ov.x + (Math.random() - .5) * 0.15, _ov.y + (Math.random() - .5) * 0.2, _ov.z + (Math.random() - .5) * 0.15, (Math.random() - .5) * 0.6, 0.3 + Math.random() * 0.5, (Math.random() - .5) * 0.6, 0.35, 0.07, 0.01, Math.random() < 0.4 ? '#ffffff' : b1, 0.95, 0, 1); }
+  if (Math.random() < dt * 0.7 && FX.list.length < 140) { v.b.spark.getWorldPosition(_ov); const q = Math.random() * TAU, d = 0.25 + Math.random() * 0.3; bolt3(_ov.x, _ov.y, _ov.z, _ov.x + Math.cos(q) * d, _ov.y - 0.1 - Math.random() * 0.4, _ov.z + Math.sin(q) * d, Math.random() < 0.5 ? b1 : b2, 0.018, 0.09, 0.35, 3); }
+}
 function lyraExtras(v, u, t, dt) {       // Lyra: flakes of snow shed from the snowflake in her staff, drifting down; more as she runs
   if (!nearCam(u.x, u.y, 100) || Math.random() > dt * (3 + (u.moving ? 3 : 0))) return;
   v.b.flake.localToWorld(_ov.set((Math.random() - .5) * 0.3, (Math.random() - .5) * 0.3, 0)); const c = skinColor(u.key, u.skin, 0);
@@ -14648,6 +15114,10 @@ function markersUpdate(t) {
     } else if (ind.t === 'cone') {
       const key = rng.toFixed(2) + ':' + ind.a; if (AIM.sectorKey !== key) { if (AIM.sectorKey) AIM.sector.geometry.dispose(); AIM.sector.geometry = new THREE.RingGeometry(0.2, rng, 28, 1, -ind.a, ind.a * 2).rotateX(-HP2); AIM.sectorKey = key; }
       AIM.sector.visible = true; AIM.sector.position.set(mx, 0.075, mz); AIM.sector.rotation.y = -ang;
+    } else if (ind.t === 'wall') {       // a wall across where it is aimed, square to the line from the hero (Zarek's Voltage Tether: his two rods at its ends), and the line out to it
+      const w = ind.w * S3, th = 0.32, d = Math.hypot(ax - mx, az - mz), wa = ang + HP2; AIM.line.visible = true; AIM.line.position.set(ax - Math.cos(wa) * w / 2, 0, az - Math.sin(wa) * w / 2); AIM.line.rotation.y = -wa;
+      AIM.rect.scale.set(w, 1, th); AIM.rect.position.x = w / 2; AIM.e1.scale.set(w, 1, 0.04); AIM.e1.position.set(w / 2, 0.08, th / 2); AIM.e2.scale.set(w, 1, 0.04); AIM.e2.position.set(w / 2, 0.08, -th / 2); AIM.tip.visible = false;
+      AIM.link.visible = d > 0.2; AIM.link.position.set((ax + mx) / 2, 0.07, (az + mz) / 2); AIM.link.rotation.y = -ang; AIM.link.scale.set(d, 1, 0.05);
     } else if (ind.t === 'circle') {
       const r = ind.r * S3, d = Math.hypot(ax - mx, az - mz); AIM.disc.visible = true; AIM.disc.position.set(ax, 0.075, az); AIM.disc.scale.set(r, 1, r);
       AIM.link.visible = d > 0.2; AIM.link.position.set((ax + mx) / 2, 0.07, (az + mz) / 2); AIM.link.rotation.y = -ang; AIM.link.scale.set(d, 1, 0.05);
@@ -15208,7 +15678,22 @@ function scvTint(key, skin) {       // the glade in the colours of a look: the s
   B.rim.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.35).convertSRGBToLinear());
   B.bigM.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.22).convertSRGBToLinear()); B.fallC.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.5).convertSRGBToLinear());
   const mc = [s.aura || glow].concat(s.sk || HEROES[key].skills.map(q => q.c)); B.motes.forEach((m, i) => m.c.set(mc[i % mc.length]).convertSRGBToLinear());
+  zkGlade(B, key, skin);
   B.fung.visible = key === 'golgoth'; if (B.fung.visible) { const cp = lin(L.cap || glow); B.fungCapM.color.copy(cp); for (const h of B.fungH) h.material.color.copy(cp); B.fungShelfM.color.copy(lin(L.shelf || '#e08a3a')); B.fspM.color.copy(lin(L.spore || glow)); }       // (Golgoth's wood gone to rot, in the colours of his look)
+}
+function zkGlade(B, key, skin) {       // Zarek's glade, for him alone: five of his spires stood in a ring behind the dais, lightning leaping between their heads now and then (in the colours of his look)
+  if (B.zk) { B.scene.remove(B.zk); B.zk.traverse(x => { if (x.material && x.userData.own !== 0) x.material.dispose(); }); B.zk = null; }
+  if (key !== 'zarek' || !B.scene) return;
+  const L = heroLook(key, skin), c = skinColor(key, skin, 3), g = B.zk = new THREE.Group(); B.zkS = []; B.zkT = 0; B.zkOn = -1;
+  for (let i = 0; i < 5; i++) { const a = Math.PI * (1.14 + i * 0.18), r = 4.8 + (i % 2) * 1.2, x = Math.cos(a) * r, z = Math.sin(a) * r, S = zkSpire(L, c); S.g.position.set(x, scvGround(x, z) - 0.05, z); S.g.scale.setScalar(1.5); g.add(S.g); B.zkS.push(S); }
+  B.zkZ = [0, 1, 2].map(i => zkZig(g, 8, i % 2 ? (L.bolt2 || '#ffd25a') : (L.bolt || c), 0.9)); B.scene.add(g);
+}
+function zkGladeRun(B, dt) {
+  B.zkS.forEach((S, i) => { const b = 0.5 + 0.5 * Math.sin(B.t * 3 + i * 1.7); S.crys.material.opacity = 0.45 + 0.3 * b; S.gl.scale.setScalar(2 + 0.6 * b); });
+  B.zkOn -= dt; if (B.zkOn < -1.4 - Math.random() * 2.5) B.zkOn = 0.3 + Math.random() * 0.45;       // (a burst of it, and a while quiet)
+  B.zkT -= dt; if (B.zkT > 0) return; B.zkT = 0.05; const on = B.zkOn > 0, n = B.zkS.length;
+  B.zkZ.forEach((Z, j) => { const op = on ? 0.7 + 0.3 * Math.random() : 0; Z.mat.opacity = op; Z.core.opacity = op; if (!on) return;
+    const i0 = (j + (Math.random() < 0.5 ? 0 : 1)) % (n - 1), A = B.zkS[i0].g.position, C = B.zkS[i0 + 1].g.position; zkLay(Z, A.x, A.y + 2.3, A.z, C.x, C.y + 2.3, C.z, 0.06, 0.12); });
 }
 function scvSet(key, skin) {       // the hero in the glade: a model of its own (the pedestal keeps its own)
   const B = SCV; skin |= 0;
@@ -15246,7 +15731,7 @@ function scvPose(v, dt) {       // the move asked for, as the pedestal plays it 
   if (m === 'atk') { const n = Math.floor(q / 0.8); if (n !== B.n) { B.n = n; v.clipT = 0; v.clipDur = 0.62; v.alt ^= 1; v.av = n % 3; } }
   else if (typeof m === 'number') {
     if (m === 0 && h.skills[0].chain) { const sub = Math.min(2, Math.floor(q / 0.4)); if (sub !== B.n) { B.n = sub; startClip(v, sub === 0 ? 0 : sub === 1 ? 3 : 9); } }
-    else if (B.n < 0) { B.n = 0; startClip(v, m); }
+    else if (B.n < 0) { B.n = 0; startClip(v, m === 3 ? 12 : m); }       // (3: a fourth skill, whose clip is the twelfth: see castI)
     if (m === 1 && h.kneel && q < 1.6) kneel = 1;
     if (m === 2 && h.cannon && q < 2.0) siege = 1;
     _st.spin = m === 2 && !v.clip && q < 0.9 && HERO_CLIPS[v.key][2] === null;
@@ -15332,6 +15817,7 @@ function scvRender(dt) {
     P.setXYZ(i, x, m.y + scvGround(x, z), z); C.setXYZ(i, m.c.r * f, m.c.g * f, m.c.b * f);
   }
   B.mo.geometry.attributes.position.needsUpdate = true; B.mo.geometry.attributes.color.needsUpdate = true;
+  if (B.zk) zkGladeRun(B, dt);
   if (B.fung.visible) { const P = B.fspP.geometry.attributes.position; for (let i = 0; i < B.fsp.length; i++) { const m = B.fsp[i]; m.y += m.u * dt; if (m.y > 5.2) { m.y = 0; m.a = Math.random() * TAU; } const a = m.a + B.t * m.w, x = Math.cos(a) * m.r + Math.sin(B.t * 0.7 + m.ph) * 0.15, z = Math.sin(a) * m.r; P.setXYZ(i, x, m.y + scvGround(x, z), z); } P.needsUpdate = true; B.fungH.forEach((h, i) => { h.material.opacity = 0.42 + 0.12 * Math.sin(B.t * 1.3 + i * 1.7); }); }       // (Golgoth's spores going up, and the light of his caps breathing)
   { B.todA += dt; B.tod = B.todFix != null ? B.todFix : (B.tod0 + B.todA / SCV_DAY) % 1; if ((B.todT = (B.todT || 0) - dt) <= 0) { B.todT = 0.25; scvSky(); } }       // the hour goes round
   B.big.position.y = 10 + Math.sin(B.t * 0.4) * 0.35; B.big.children[0].rotation.y = B.t * 0.07;
@@ -15362,6 +15848,11 @@ const ICONS = {
   canister: `<rect x="7.5" y="7" width="9" height="14" rx="2"/><path d="M10 7V3.8h4V7M7.5 11.5h9"/><path ${F} d="M12 13.4c1.7 1.6 2.3 2.6 2.3 3.7a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2.1 2.3-3.7z"/>`,
   recoilvent: `<path d="M9.5 12H2.500M2.500 12l3.200-3.200M2.500 12l3.200 3.200"/><path ${F} d="M11.5 12l10-6.2v12.4z"/>`,       // thrown back one way, the blast the other
   siegebarrage: `<path d="M3 21h10"/><path stroke-width="4.4" d="M6.4 17.6l5-6.800"/><path d="M8 21l1.500-3.500"/><path stroke-dasharray="0.1 3.4" d="M14.4 6.6c3-2.4 6.2-.7 6.900 3.700"/><path ${F} d="M21.3 13.200l-1.300 2.300 2.300 1.300-2.600.4.3 2.600-1.900-1.900-1.900 1.900.3-2.600-2.600-.4 2.300-1.300-1.300-2.300 2.400 1.100.8-2.500.8 2.500z"/>`,       // a mortar, the shell's way, where it lands
+  ioniccircuit: `<circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="7.5" r="2.4"/><circle cx="11" cy="19" r="2.4"/><path d="M7.4 6.4l2.3 1.4-1.2 1.6 2.6.8M17 9.4l-1.6 2.2 1.2.9-3.5 4.2M9.2 17.2L7.8 14l1.5-.2-2.6-5.4"/>`,       // Zarek: three charged, the circuit run between them
+  arcdischarge: `<path ${F} d="M13.5 2L5 13.2h5.6L8.6 22l9.4-12h-5.7z"/><path d="M19 3.5l2.5 2.5M2.5 18.5l2.5 2.5"/>`,       // a bolt loosed
+  gspire: `<path ${F} d="M12 1.5l2.6 5.5L12 12 9.4 7z"/><path d="M12 12v8M9.6 13.5h4.8M9.6 15.7h4.8M9.6 17.9h4.8M7 21.5l5-1.5 5 1.5"/><path d="M5 8.5L3 11.5h2L3.5 14M19 8.5l2 3h-2l1.500 2.500"/>`,       // a spire of glass stood in the ground, lightning off it
+  voltether: `<path d="M4.5 4.5v15M19.5 4.5v15M2.5 21h4M17.5 21h4"/><circle ${F} cx="4.5" cy="4" r="1.6"/><circle ${F} cx="19.5" cy="4" r="1.6"/><path d="M4.5 8l3.5 1.2 2.5-1.4 3 1.4 2.5-1.3 3.5 1.1M4.5 12.5l3.5 1.2 2.5-1.4 3 1.4 2.5-1.3 3.5 1.1M4.5 17l3.5 1.2 2.5-1.4 3 1.4 2.5-1.3 3.5 1.1"/>`,       // two rods, three beams between them
+  cataclysm: `<path ${F} d="M13 1.5L8.5 9.3h3.5l-2 7.200 5.800-8.800h-3.600z"/><path d="M12 16.5l-1.500 2.600M12 16.5l2.400 2.200M12 16.5l-4.600.6M12 16.5l4.800-.2"/><path d="M3 15.5l9 6.200 9-6.200-9-6.200z" stroke-dasharray="2 1.6"/>`,       // the bolt down onto the middle of the diamond, the ground breaking under it
   decomposition: `<path d="M4 12.5a8 6 0 0 1 16 0z"/><path d="M10 12.5v6.3a2 2 0 0 0 4 0v-6.3"/><circle ${F} cx="9.2" cy="9.7" r="1"/><circle ${F} cx="14.6" cy="10" r=".9"/><circle ${F} cx="7" cy="4" r="1"/><circle ${F} cx="12" cy="2.6" r="1.1"/><circle ${F} cx="17" cy="4.2" r=".9"/>`,       // Golgoth: one of his caps, its spores going up off it
   overgrowth: `<path d="M2.5 20.5h19"/><path d="M4.5 20.5c0-2.4.9-3.9 2.5-5"/><path d="M9.5 20.5c0-3.6 1.3-6 3.5-7.8"/><path d="M15 20.5c0-5 1.6-8.8 4.8-11.3"/><path d="M11.3 16.6l-2-1M17 14l-2.3-.5"/>`,       // roots up out of the ground, each further on the taller
   sporeburst: `<circle cx="12" cy="12" r="3.2"/><circle ${F} cx="12" cy="3.6" r="1.3"/><circle ${F} cx="12" cy="20.4" r="1.3"/><circle ${F} cx="3.6" cy="12" r="1.3"/><circle ${F} cx="20.4" cy="12" r="1.3"/><circle ${F} cx="6" cy="6" r="1.1"/><circle ${F} cx="18" cy="6" r="1.1"/><circle ${F} cx="6" cy="18" r="1.1"/><circle ${F} cx="18" cy="18" r="1.1"/>`,       // a pod burst, its spores thrown out all round
@@ -15589,10 +16080,14 @@ const SND = {
   cock: v => { noise(0.03, 0.3 * v, 3400, 3); noise(0.035, 0.34 * v, 2200, 3, 0.09); tone(620, 480, 0.03, 'square', 0.05 * v, 0.09); },       // a round put up: two clicks
   eclipse: v => { tone(74, 44, 0.6, 'sine', 0.4 * v); tone(880, 1480, 0.32, 'triangle', 0.07 * v, 0.04); tone(1320, 660, 0.4, 'sine', 0.05 * v, 0.1); noise(0.45, 0.16 * v, 5200, 4, 0.02); },
   gong: v => { tone(98, 92, 1.1, 'sine', 0.5 * v); tone(147, 141, 0.9, 'sine', 0.22 * v); tone(261, 247, 0.7, 'triangle', 0.12 * v); tone(392, 370, 0.5, 'sine', 0.06 * v, 0.01); noise(0.09, 0.3 * v, 900, 0.8); noise(0.5, 0.08 * v, 3200, 3); },       // a low note that hangs, its overtones a little flat, and the knock of the beater
+  zbolt: v => { noise(0.05, 0.5 * v, 4200, 2.4); tone(1400, 380, 0.12, 'sawtooth', 0.12 * v); tone(2600, 900, 0.08, 'square', 0.04 * v, 0.01); noise(0.16, 0.18 * v, 1800, 1.4, 0.03); },       // Zarek's Arcing Discharge: a crack, and the snap of it going away
+  ztether: v => { tone(110, 112, 0.5, 'sawtooth', 0.09 * v); tone(220, 226, 0.45, 'square', 0.035 * v, 0.02); noise(0.08, 0.3 * v, 900, 1, 0); noise(0.35, 0.12 * v, 3600, 2.5, 0.05); tone(60, 40, 0.15, 'sine', 0.35 * v); },       // the rods driven in, and the hum of the beams between them
+  zcata: v => { tone(55, 110, 0.85, 'sawtooth', 0.1 * v); tone(330, 1320, 0.8, 'sine', 0.05 * v); noise(0.8, 0.14 * v, 2600, 2, 0.05); },       // the Cataclysm gathering (its thunderbolt: thunder)
+  zspire: v => { noise(0.18, 0.3 * v, 1500, 1.2); tone(900, 300, 0.2, 'triangle', 0.1 * v); noise(0.05, 0.3 * v, 4400, 2.4, 0.12); },       // the spire thrown, ringing as it goes
   win: v => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.4, 'triangle', 0.25 * v, i * 0.13)); },
   lose: v => { [392, 349, 311, 262].forEach((f, i) => tone(f, f, 0.5, 'triangle', 0.25 * v, i * 0.2)); },
 };
-const SND_GAP = { coin: 0.07, plate: 0.1, eclipse: 0.08, hit: 0.05, tick: 0.09, shoot: 0.06, zap: 0.1, skill: 0.05, boom: 0.08, thud: 0.08, whoosh: 0.05, slash: 0.05, slam: 0.06, arrow: 0.05, wind: 0.08, chain: 0.06, dark: 0.05, bolt: 0.05, ice: 0.06, holy: 0.06, buzz: 0.08, gong: 0.12, rifle: 0.05, shot: 0.07, cannon: 0.06, mortar: 0.08, hiss: 0.1, roots: 0.08, spore: 0.08, erupt: 0.1 };
+const SND_GAP = { zbolt: 0.05, ztether: 0.08, zcata: 0.2, zspire: 0.06, coin: 0.07, plate: 0.1, eclipse: 0.08, hit: 0.05, tick: 0.09, shoot: 0.06, zap: 0.1, skill: 0.05, boom: 0.08, thud: 0.08, whoosh: 0.05, slash: 0.05, slam: 0.06, arrow: 0.05, wind: 0.08, chain: 0.06, dark: 0.05, bolt: 0.05, ice: 0.06, holy: 0.06, buzz: 0.08, gong: 0.12, rifle: 0.05, shot: 0.07, cannon: 0.06, mortar: 0.08, hiss: 0.1, roots: 0.08, spore: 0.08, erupt: 0.1 };
 function snd(n, v) {
   if (UI.mute || !AU.ctx || AU.ctx.state !== 'running' || !SND[n]) return;
   const now = AU.ctx.currentTime; if (now - (AU.last[n] || -9) < (SND_GAP[n] || 0.02)) return; AU.last[n] = now;
@@ -15607,16 +16102,19 @@ function playWorldSfx() {
 /* ---------------- menu ---------------- */
 const GFX_NAMES = ['Low', 'Medium', 'High'], CAM_STEPS = [[0.84, 'Near'], [1, 'Standard'], [1.2, 'Far']];
 const camName = () => (CAM_STEPS.find(c => Math.abs(c[0] - V.zoomK) < 0.05) || [0, 'Custom'])[1];
-const SK_KEYS = ['Q', 'E', 'R'], SK_LABEL = ['Skill 1', 'Skill 2', 'Ultimate'];
+const SK_KEYS = ['Q', 'E', 'R', 'F', 'W'];       // (by slot: 3 is the battle spell's, 4 a fourth skill's)
+/* The order a hero's skills are shown in, by their place in its list: a fourth skill (Zarek's, on W) comes second, as the keys run
+   (Q W E R); and what each is called there. slotOf: the slot of the skill at that place in the list. */
+const skOrd = d => d.skills.length > 3 ? [0, 3, 1, 2] : [0, 1, 2], skLab = (d, i) => i === 2 ? 'Ultimate' : 'Skill ' + (skOrd(d).indexOf(i) + 1), slotOf = i => i === 3 ? SK_W : i;
 function skillParts(def, s, i) {       // what one button holds, in the order it is read: the skill, its second press where that is a technique of its own (card), and what the skill is in his other form
-  const out = [[s, SK_LABEL[i] + (s.alt ? ' · ' + def.forms.names[0] : ''), 0]];
-  if (s.two && s.two.card) out.push([s.two, SK_LABEL[i] + ' · second press', 1, 1]);
-  if (s.alt) { out.push([s.alt, SK_LABEL[i] + ' · ' + def.forms.names[1], 1]); if (s.alt.two && s.alt.two.card && s.alt.two !== s.two) out.push([s.alt.two, SK_LABEL[i] + ' · ' + def.forms.names[1] + ', second press', 1, 1]); }
+  const L = skLab(def, i), out = [[s, L + (s.alt ? ' · ' + def.forms.names[0] : ''), 0]];
+  if (s.two && s.two.card) out.push([s.two, L + ' · second press', 1, 1]);
+  if (s.alt) { out.push([s.alt, L + ' · ' + def.forms.names[1], 1]); if (s.alt.two && s.alt.two.card && s.alt.two !== s.two) out.push([s.alt.two, L + ' · ' + def.forms.names[1] + ', second press', 1, 1]); }
   return out;
 }
 function skillsHtml(def, lvFn) {
   const p = def.passive;
-  return (p ? `<div class="sk" style="--c:${p.c}"><div class="ii">${icon(p.ic, p.c)}</div><div><b>${esc(p.name)}<small>Passive</small></b><p>${esc(p.desc)}</p></div></div>` : '') + def.skills.map((s, i) => skillParts(def, s, i).map(([q, lab, f]) => `<div class="sk${f ? ' alt' : ''}" style="--c:${q.c}"><div class="ii">${icon(q.ic, q.c)}</div><div><b>${esc(q.name)}<small>${lab}</small></b><p>${esc(q.desc(lvFn ? lvFn(i) : 1))}</p></div></div>`).join('')).join('');
+  return (p ? `<div class="sk" style="--c:${p.c}"><div class="ii">${icon(p.ic, p.c)}</div><div><b>${esc(p.name)}<small>Passive</small></b><p>${esc(p.desc)}</p></div></div>` : '') + skOrd(def).map(i => skillParts(def, def.skills[i], i).map(([q, lab, f]) => `<div class="sk${f ? ' alt' : ''}" style="--c:${q.c}"><div class="ii">${icon(q.ic, q.c)}</div><div><b>${esc(q.name)}<small>${lab}</small></b><p>${esc(q.desc(lvFn ? lvFn(i) : 1))}</p></div></div>`).join('')).join('');
 }
 /* The menu has three views (UI.mview; #menu[data-view] lays each out): 'play', the lobby; 'heroes', choosing a hero and what it
    takes into a match; 'help'. menuView puts one up. The roster in 'heroes' can be narrowed to a class (UI.hfil) and by a word in a
@@ -15628,6 +16126,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
+  { hero: 'zarek', tag: 'New hero', title: 'Zarek, the Fulgurite Conduit', line: 'A storm-mage of brass and lightning-glass: the first hero with four skills.', text: 'A midlane mage who wires the battlefield. His skills charge whoever they strike, and the charged are joined to him and to each other by his Ionic Circuit, which burns them while it holds and gives him back mana. Arcing Discharge is a fast bolt that ricochets off his spires and rods; Grounding Spire blasts and slows, then stands to feed his circuit; Voltage Tether plants two rods with lightning between them that roots whoever crosses it; and Fulgurite Cataclysm brings a thunderbolt down into a diamond of spires, stunning whoever is in his circuit. He is the first hero with four skills: the fourth is on W, and on its own button on a phone.' },
   { hero: 'kaela', tag: 'Buffed', title: 'Kaela, the Crimson Duelist', line: 'Lunging Strike shields her, Bloodrage stuns, and her rage cleaves.', text: 'Kaela hits harder and holds longer. Lunging Strike now raises a shield as she lands. Bloodrage stuns every enemy caught in its eruption, and for as long as she rages, each of her basic attacks cleaves: everyone else in a cone behind her target takes part of the blow.' },
   { hero: 'golgoth', tag: 'New hero', title: 'Golgoth, the Rot-Behemoth', line: 'A hulk of root and rot who grows spore pods about him and stands among them.', text: 'A tank of root and bark under a hump of moss, alight with fungus. Every few seconds a spore pod sprouts beside him, and while he stands among his pods he mends fast and is the harder to hurt. Overgrowth tears a line of roots through the ground and roots the first enemy it reaches; Spore Burst blinds the heroes round him and mends him by what it does; and Mycelial Onslaught sends the rot under the ground to erupt where he points, throwing everyone there into the air and leaving the rot in them, which burns and slows them.' },
   { go: 'play', ic: 'note', tag: 'New', title: 'The announcer', btn: 'Play a match', line: 'A voice over the match: first blood, streaks, turrets, the Shardlord, victory.', text: 'A match now has an announcer. She calls first blood and every kill, double kills up to a penta kill, killing sprees and shutdowns, a team wiped out, turrets falling, the Shardlord and Riverback waking and being slain, the walls weakening, and victory or defeat. She speaks from your side: what is “Enemy turret destroyed” to you is “Your turret has been destroyed” to them. Watched matches have her too: with bots she speaks from Blue’s side until you pick a hero to follow, and then from that hero’s.' },
@@ -15728,9 +16227,10 @@ function scaseSync() {       // the hero in the glade; its looks and its moves a
     UI.scKey = key;
     $('scSkins').innerHTML = SKINS[k].map((q, i) => { const L = heroLook(k, i); return `<button class="chip${q.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="false" aria-label="${esc(q.name)}${q.epic ? ' (epic)' : ''}" title="${esc(q.name)}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span><span class="nm">${esc(q.name)}</span>${q.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
     $('scMoves').innerHTML = [['idle', 'Stand'], ['run', 'Run'], ['atk', 'Attacks']].map(([m, n]) => `<button class="chip plain" data-m="${m}">${n}</button>`).join('')
-      + d.skills.map((q, i) => `<button class="chip mv" data-m="${i}" style="--c:${skinColor(k, sk, i)}" aria-label="${esc(q.name)}: show it, and read what it does" title="${esc(q.name)}"><span class="ii">${icon(q.ic)}</span><span class="nm">${esc(q.name)}</span></button>`).join('');
-    const P = d.passive, row = [P ? { q: P, c: P.c, t: 'Passive' } : null].concat(d.skills.map((q, i) => ({ q, c: skinColor(k, sk, i), t: i === 2 ? 'Ultimate' : 'Skill ' + (i + 1) })));
-    $('skRow').innerHTML = row.map((it, i) => it ? `<button class="skb" data-sk="${i}" style="--c:${it.c}" aria-pressed="false" aria-label="${it.t}: ${esc(it.q.name)}" title="${esc(it.q.name)}"><span class="ii">${icon(it.q.ic, it.c)}</span><small>${it.t === 'Ultimate' ? 'Ult' : it.t}</small></button>` : '').join('');
+      + skOrd(d).map(i => [d.skills[i], i]).map(([q, i]) => `<button class="chip mv" data-m="${i}" style="--c:${skinColor(k, sk, i)}" aria-label="${esc(q.name)}: show it, and read what it does" title="${esc(q.name)}"><span class="ii">${icon(q.ic)}</span><span class="nm">${esc(q.name)}</span></button>`).join('');
+    const P = d.passive, row = [P ? { q: P, c: P.c, t: 'Passive', n: 0 } : null].concat(skOrd(d).map(i => ({ q: d.skills[i], c: skinColor(k, sk, i), t: skLab(d, i), n: i + 1 })));
+    $('skRow').classList.toggle('s5', row.length > 4);
+    $('skRow').innerHTML = row.map(it => it ? `<button class="skb" data-sk="${it.n}" style="--c:${it.c}" aria-pressed="false" aria-label="${it.t}: ${esc(it.q.name)}" title="${esc(it.q.name)}"><span class="ii">${icon(it.q.ic, it.c)}</span><small>${it.t === 'Ultimate' ? 'Ult' : it.t}</small></button>` : '').join('');
   }
   const sel = !d.passive && !UI.skSel ? 1 : UI.skSel | 0;
   document.querySelectorAll('#scSkins .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === sk)));
@@ -16074,7 +16574,7 @@ function renderPrac() {
   document.querySelectorAll('#prac [data-lv]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.lv === me.level)));
 }
 function pracSetLevel(lv, manual) {
-  const me = G.player; pracLevel(me, lv, !manual); UI.prac.level = me.level; for (const h of G.heroes) if (h.dummy) { pracLevel(h, me.level, true); if (h.friend) h.hp = h.hpWas = h.maxHp * 0.5; } else if (h.spar) { h.level = me.level; h.sp = h.level; h.sk = [0, 0, 0]; for (let k = 0; k < 4 && h.sp > 0; k++) aiLevel(h); recalc(h); h.hp = h.maxHp; }
+  const me = G.player; pracLevel(me, lv, !manual); UI.prac.level = me.level; for (const h of G.heroes) if (h.dummy) { pracLevel(h, me.level, true); if (h.friend) h.hp = h.hpWas = h.maxHp * 0.5; } else if (h.spar) { h.level = me.level; h.sp = h.level; h.sk = four(h) ? sk5() : [0, 0, 0]; for (let k = 0; k < 4 && h.sp > 0; k++) aiLevel(h); recalc(h); h.hp = h.maxHp; }
   UI.last = {}; buildHud(); renderPrac(); fx('level', me.x, me.y, { id: me.id }); snd('level');
 }
 function bindPractice() {
@@ -16166,15 +16666,16 @@ function buildTeams() {       // the portraits beside the score: whoever is on t
 }
 /* The three skill buttons, for the form the hero is in now. A two-form hero's buttons are redrawn each time she changes. */
 function skillButtons() {
-  const me = G.player, look = me.look;
-  for (let i = 0; i < 3; i++) {
+  const me = G.player, look = me.look, f4 = four(me);
+  $('bS4').hidden = !f4; if (!f4) $('u4').hidden = true; $('pad').classList.toggle('sk4', f4);       // (a fourth skill's button, on W, is there only for a hero with one: the others make room for it)
+  for (const i of slotsOf(me)) {
     const s = skDef(me, i), c = me.def.forms && look.heron ? (i === 2 ? (me.form ? look.heron : look.tiger) : me.form ? look.tiger : look.heron) || s.c : skinColor(me.key, me.skin, i), b = $('bS' + i);
     b.innerHTML = icon(s.ic) + `<span class="cd"></span><span class="cdn"></span><span class="pips">${'<i></i>'.repeat(s.max)}</span>` + `<span class="key">${SK_KEYS[i]}</span>`; b.style.setProperty('--c', c); b.setAttribute('aria-label', s.name);
     b.classList.remove('armed', 'st3', 'nd', 'full', 'nond', 'cg', 'cg0'); delete b.dataset.n; delete UI.last.nd; delete UI.last['cg' + i]; if (s.two) b.insertAdjacentHTML('beforeend', icon(s.two.ic).replace('<svg', '<svg class="alt"'));       // what the button shows while its second cast waits
     if (s.three) b.insertAdjacentHTML('beforeend', icon(s.three.ic).replace('<svg', '<svg class="alt alt3"'));       // and its third
     if (s.chain) b.insertAdjacentHTML('beforeend', `<span class="chn">${'<i></i>'.repeat(s.chain)}</span>`);       // a chain: one pip a press
   }
-  for (const k in UI.last) if (/^[a-zA-Z]+[012]$/.test(k)) delete UI.last[k];       // everything remembered about those buttons is stale
+  for (const k in UI.last) if (/^[a-zA-Z]+[0124]$/.test(k)) delete UI.last[k];       // everything remembered about those buttons is stale
 }
 /* A passive with two tempers (Miel's hive: tending or stinging): which it is in is a badge on the portrait of the status plate. */
 function moodTag(h) {
@@ -16246,8 +16747,8 @@ function updateHud(dt) {
   // skills
   if (UI.tp) tpDraw();
   if (UI.last.form !== me.form) { skillButtons(); UI.last.form = me.form; $('tip').hidden = true; }
-  for (let i = 0; i < 4; i++) {
-    const b = $(i < 3 ? 'bS' + i : 'bSp'), sp = i === 3, s = sp ? SPELLS[me.spell] : skDef(me, i), lv = sp ? 1 : me.sk[i];
+  for (const i of four(me) ? HUD5 : HUD4) {
+    const b = $(i === 3 ? 'bSp' : 'bS' + i), sp = i === 3, s = sp ? SPELLS[me.spell] : skDef(me, i), lv = sp ? 1 : me.sk[i];
     const re = sp || me.dead ? null : recastOf(me, i) || (chainHold(me, i) ? me.re[i] : null);       // its next cast is waiting (or, in a chain, about to be): the button is lit, shows what it will do and how long is left
     const ram = !sp && i === 2 && me.form && me.def.forms.beast && me.pv.sky ? { t: Math.max(0, me.pv.bt - G.t) } : null;       // the Stormhorn with its leap spent: the button shows how long he is the ram yet
     const qs = !sp && i === 2 && me.def.kneel ? hasBuff(me, 'quick') : null;       // Quicksilver running: the button shows how long of it is left, and only then its cooldown
@@ -16523,7 +17024,7 @@ function syncShop() {
     if (it.from) { const have = me.items.slice(); w.querySelectorAll('.pt').forEach(c => { const ck = c.dataset.k, i = have.indexOf(ck), has = i >= 0 || done; if (i >= 0) have.splice(i, 1); c.classList.toggle('have', has); c.classList.toggle('can', !has && canBuy(me, ck)); c.classList.toggle('next', !has && ck === ns && k === nb); c.disabled = has; const t = has ? '✓' : String(ITEMS[ck].cost), e = c.lastChild; if (e.textContent !== t) e.textContent = t; }); }
   });
 }
-function openModal(id) { for (const m of ['shop', 'board', 'pause', 'prac', 'recap']) if (m !== id) $(m).hidden = true; $(id).hidden = false; if (id === 'prac') renderPrac(); if (id === 'shop') { UI.again = null; renderShop(); } if (id === 'board') $('boardT').innerHTML = boardHtml(false); if (id === 'pause') { const me = UI.state === 'play' ? G.player : null, net = !!NET.M; UI.paused = true; $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; $('btnGlow').textContent = 'Glow: ' + GLOW_NAMES[POST.glow]; $('pauseH').textContent = net ? 'Menu' : 'Paused'; $('btnResume').textContent = net ? 'Back to the match' : 'Resume'; $('pauseNet').hidden = !net; if (net) $('pauseNet').innerHTML = netPauseNote(); $('btnLastRecap').hidden = !(me && me.recap); $('pauseSkWrap').hidden = !me; $('rowAimCam').hidden = !me; $('btnQuit').textContent = me ? 'Leave match' : 'Stop watching'; $('pauseWd').hidden = !(UI.state === 'watch' && !UI.pb); wdShow(); $('panNote').textContent = me ? 'How far the view travels when you drag the battlefield. Drag towards what you want to see; let go to return.' : 'How far the view travels when you drag the battlefield. Drag towards what you want to see.'; if (me) $('pauseSk').innerHTML = skillsHtml(me.def, i => Math.max(1, me.sk[i])); $('btnSound').textContent = UI.mute ? 'Sound off' : 'Sound on'; $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; $('btnCam').textContent = 'Camera: ' + camName(); showCamPrefs(); } clearInput(id !== 'pause'); }
+function openModal(id) { for (const m of ['shop', 'board', 'pause', 'prac', 'recap']) if (m !== id) $(m).hidden = true; $(id).hidden = false; if (id === 'prac') renderPrac(); if (id === 'shop') { UI.again = null; renderShop(); } if (id === 'board') $('boardT').innerHTML = boardHtml(false); if (id === 'pause') { const me = UI.state === 'play' ? G.player : null, net = !!NET.M; UI.paused = true; $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; $('btnGlow').textContent = 'Glow: ' + GLOW_NAMES[POST.glow]; $('pauseH').textContent = net ? 'Menu' : 'Paused'; $('btnResume').textContent = net ? 'Back to the match' : 'Resume'; $('pauseNet').hidden = !net; if (net) $('pauseNet').innerHTML = netPauseNote(); $('btnLastRecap').hidden = !(me && me.recap); $('pauseSkWrap').hidden = !me; $('rowAimCam').hidden = !me; $('btnQuit').textContent = me ? 'Leave match' : 'Stop watching'; $('pauseWd').hidden = !(UI.state === 'watch' && !UI.pb); wdShow(); $('panNote').textContent = me ? 'How far the view travels when you drag the battlefield. Drag towards what you want to see; let go to return.' : 'How far the view travels when you drag the battlefield. Drag towards what you want to see.'; if (me) $('pauseSk').innerHTML = skillsHtml(me.def, i => Math.max(1, me.sk[slotOf(i)])); $('btnSound').textContent = UI.mute ? 'Sound off' : 'Sound on'; $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; $('btnCam').textContent = 'Camera: ' + camName(); showCamPrefs(); } clearInput(id !== 'pause'); }
 function setPan(v, save) { UI.panK = clamp(Math.round(v / PAN_STEP) * PAN_STEP, PAN_MIN, PAN_MAX); showCamPrefs(); if (save) prefs(true); }
 function showCamPrefs() { const s = $('slPan'), v = +UI.panK.toFixed(2); s.style.setProperty('--f', ((UI.panK - PAN_MIN) / (PAN_MAX - PAN_MIN)).toFixed(4)); s.setAttribute('aria-valuenow', v); s.setAttribute('aria-valuetext', v + ' times'); $('outPan').textContent = v + '×'; $('btnPanDn').disabled = UI.panK <= PAN_MIN; $('btnPanUp').disabled = UI.panK >= PAN_MAX; const b = $('btnAimCam'); b.textContent = 'Aim camera: ' + (UI.aimCam ? 'On' : 'Off'); b.setAttribute('aria-pressed', String(UI.aimCam)); }
 function closeModal(id) { $(id).hidden = true; if (id === 'pause') UI.paused = false; }
@@ -16653,6 +17154,7 @@ function tpDraw() {
   g.fillStyle = COL.self; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(me.x * k, me.y * k, 4 * q, 0, TAU); g.fill(); g.stroke();
   const say = hot ? 'Arrive at ' + (hot.kind === 'turret' ? 'this turret' : hot.kind === 'crystal' ? 'your crystal' : 'this minion') : 'Choose one of your turrets, your crystal or a minion'; if (UI.tp.say !== say) { UI.tp.say = say; $('tpSay').textContent = say; }
 }
+const HUD4 = [0, 1, 2, 3], HUD5 = [0, 1, 2, 3, SK_W];       // the buttons the plate keeps up to date: the skills' and the battle spell's (3)
 const CANCEL_HOLD = 140;       // ms a button of a skill that is not aimed is held before the plate to call it off is shown (a tap is over sooner, and shows nothing)
 function clearInput(soft) {
   tpClose();
@@ -16681,12 +17183,12 @@ function doCast(i, x, y) {
   if (UI.paused || UI.ended) return; const me = G.player;
   if (act(A_CAST, i, x, y)) { $('tip').hidden = true; UI.q = null; netPressed(i); if (i === 0 && me.gw && recastOf(me, 0)) snd('ui'); }       // (a press in the glass is her choice of where to step out: a click for it)
   else if (!me.dead && (me.dash || me.leap || me.gw || me.castLock > 0) && skillReady(i)) UI.q = { i, x, y, until: G.t + (me.gw ? 1 : 0.45) };       // busy for a moment (or in the glass): it goes off as soon as he can
-  else { snd('deny'); if (i < 3 && !me.dead && skillReady(i)) { const s = skillOf(i); if (s.needs && !s.needs(me, x, y) && $('hint').hidden) hint(s.needsHint || 'No enemy in reach', 1.2); } }
+  else { snd('deny'); if (i !== 3 && !me.dead && skillReady(i)) { const s = skillOf(i); if (s.needs && !s.needs(me, x, y) && $('hint').hidden) hint(s.needsHint || 'No enemy in reach', 1.2); } }
 }
 /* A press that comes a moment early is kept and cast the instant it can be, so a combo never drops an input: the second cast of a
    skill pressed while its first is still on the way (the mark has not landed yet), or anything pressed in the middle of a dash.
    mouse: aim where the pointer is when it fires (keyboard), otherwise at the nearest target (touch). */
-function soon(i) { const me = G.player; if (!me || me.dead || i > 2 || me.sk[i] < 1) return false; const r = me.re[i]; return !!(r && r.until > G.t) || (skDef(me, i).two && G.t - me.castT[i] < 0.6) || (me.cds[i] > 0 && me.cds[i] < 0.3); }
+function soon(i) { const me = G.player; if (!me || me.dead || i === 3 || i > SK_W || me.sk[i] < 1) return false; const r = me.re[i]; return !!(r && r.until > G.t) || (skDef(me, i).two && G.t - me.castT[i] < 0.6) || (me.cds[i] > 0 && me.cds[i] < 0.3); }
 function queueCast(i, mouse) { if (!soon(i)) return false; UI.q = { i, mouse, until: G.t + 0.6 }; return true; }
 function runQueue() {
   const q = UI.q; if (!q) return; const me = G.player;
@@ -16728,9 +17230,9 @@ function bindInput() {
     if (UI.paused || e.repeat) { if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) e.preventDefault(); return; }
     if (UI.touch) { UI.touch = false; document.body.classList.remove('touch'); }
     UI.keys[k] = true;
-    const si = { q: 0, e: 1, r: 2, f: 3 }[k];
+    const si = k === 'w' ? (four(G.player) ? SK_W : null) : { q: 0, e: 1, r: 2, f: 3 }[k];
     if (si != null) { if (!skillReady(si)) { if (!queueCast(si, true)) snd('deny'); return; } const s = skillOf(si); if (s.cast === 'map') { if (UI.tp) tpClose(); else tpOpen(); } else UI.aimKey = si; return; }       // (a skill that is not aimed is held like the others and goes off when its key is let go: so it too can be called off, by Esc or the right mouse button)
-    if (k === '1' || k === '2' || k === '3') { if (act(A_LEVEL, +k - 1)) snd('level'); return; }
+    if (k === '1' || k === '2' || k === '3' || (k === '4' && four(G.player))) { if (act(A_LEVEL, four(G.player) ? [0, SK_W, 1, 2][+k - 1] : +k - 1)) snd('level'); return; }       // (with a fourth skill: 1 to 4 as the keys run, Q W E R)
     if (k === 'b') { act(A_RECALL); return; }
     if (k === 'g') { doMend(); return; }
     if (k === 'z') { doItem(); return; }
@@ -16744,7 +17246,7 @@ function bindInput() {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; UI.keys[k] = false;
     if (k === 'Tab') { UI.boardHold = false; closeModal('board'); return; }
     if (UI.state !== 'play') return;
-    const si = { q: 0, e: 1, r: 2, f: 3 }[k];
+    const si = k === 'w' ? SK_W : { q: 0, e: 1, r: 2, f: 3 }[k];
     if (si != null && UI.aimKey === si) { UI.aimKey = -1; V.aim = null; const w = skillOf(si).cast === 'self' ? G.player : s2w(UI.mouse.x, UI.mouse.y); doCast(si, w.x, w.y); }
   });
   window.addEventListener('blur', () => { if (UI.state === 'play') clearInput(); });
@@ -16794,7 +17296,7 @@ function bindInput() {
     });
   });
   // skills: tap to cast at the nearest target, or drag to aim and let go; let go on the plate that says so, and nothing is cast
-  ['bS0', 'bS1', 'bS2', 'bSp'].forEach((id, i) => {
+  ['bS0', 'bS1', 'bS2', 'bSp', 'bS4'].forEach((id, i) => {
     const b = $(id);
     press(b, {
       down(p) {
@@ -16818,7 +17320,7 @@ function bindInput() {
     });
     b.addEventListener('mouseenter', () => { if (!UI.touch && UI.state === 'play') showTip(i); }); b.addEventListener('mouseleave', () => { $('tip').hidden = true; });
   });
-  for (let i = 0; i < 3; i++) $('u' + i).addEventListener('click', () => { if (UI.state === 'play' && act(A_LEVEL, i)) snd('level'); });
+  for (const i of SLOTS4) $('u' + i).addEventListener('click', () => { if (UI.state === 'play' && act(A_LEVEL, i)) snd('level'); });
   $('bRc').addEventListener('click', () => { if (!UI.paused && !UI.ended) act(A_RECALL); });
   $('bMd').addEventListener('click', doMood);
   $('bIt').addEventListener('click', doItem); $('bIt').addEventListener('mouseenter', () => { if (!UI.touch && UI.state === 'play') showItemTip(); }); $('bIt').addEventListener('mouseleave', () => { $('tip').hidden = true; });
@@ -18756,8 +19258,8 @@ function netPauseNote() {
 /* A press in a networked match is done a moment later. Until it is, the pressed skill's button is ringed, so that the press is seen
    to have been taken, and is not made a second time for want of an answer; and it is heard at once. NP[i]: skill i has been
    pressed and not done yet (w: the turn of the frame it went into, once it has). */
-const NP = [null, null, null, null];
-function netPressed(i) { if (!NET.M || !G.net || !(i >= 0 && i < 4)) return; NP[i] = { w: -1, t: performance.now() }; snd('tick', 0.9); }
+const NP = [null, null, null, null, null];
+function netPressed(i) { if (!NET.M || !G.net || !(i >= 0 && i < 5)) return; NP[i] = { w: -1, t: performance.now() }; snd('tick', 0.9); }
 function netPending(i) {
   const q = NP[i], M = NET.M; if (!q) return false;
   if (!M || M.out || !G.net || G.over || performance.now() - q.t > 2500) { NP[i] = null; return false; }

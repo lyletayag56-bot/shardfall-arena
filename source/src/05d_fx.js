@@ -755,6 +755,96 @@ function gRot(tid, c, sp, dur) {
     if (rnd() < FX.dt * 10) { const a = rnd() * TAU, d = rnd() * rr * 0.6; FX.alpha.emit(x + Math.cos(a) * d, y0 + 0.4 + rnd() * top * 0.8, z + Math.sin(a) * d, 0, -0.2, 0, 0.5, 0.1, 0.05, '#3b2a12', 0.75 * f, 6, 0.5); }       // and drips off them
   });
 }
+/* ---------- Zarek, the Fulgurite Conduit: lightning, cyan and gold by turns; brass; glass ----------
+   zkC: a colour of his look (bolt, bolt2, brass, brass2, crys, core), whatever skin he wears. zkZig: a line of lightning of n
+   jagged pieces (a white thread down each), and zkLay lays it out afresh between two points; it is laid out again every few
+   hundredths of a second, so that it crawls (the pieces are turned by quaternion, so it may sit in a group that has been moved). */
+const zkC = (h, k, d) => hvL(h, k, d), _zkZ = new THREE.Vector3(0, 0, 1), _zkD = new THREE.Vector3();
+function zkLam(hex) { const k = 'zkl' + hex; return GX.mat[k] || (GX.mat[k] = new THREE.MeshLambertMaterial({ color: lin(hex) })); }
+function zkTor() { return FG.ztor || (FG.ztor = new THREE.TorusGeometry(1, 0.2, 5, 14).rotateX(HP2)); }
+function zkZig(g, n, hex, op) {
+  const mat = fxMat(hex, op == null ? 0.9 : op), core = fxMat('#ffffff', 1), S = [];
+  for (let i = 0; i < n; i++) { const a = new THREE.Mesh(FG.beam, mat), b = new THREE.Mesh(FG.beam, core); a.renderOrder = 4; b.renderOrder = 5; g.add(a); g.add(b); S.push(a, b); }
+  return { S, mat, core };
+}
+function zkLay(Z, ax, ay, az, bx, by, bz, w, jag) {
+  const S = Z.S, n = S.length / 2, j = (jag == null ? 0.14 : jag) * Math.hypot(bx - ax, by - ay, bz - az); let px = ax, py = ay, pz = az;
+  for (let i = 1; i <= n; i++) {
+    const t = i / n, last = i === n, qx = last ? bx : lerp(ax, bx, t) + (Math.random() - .5) * j, qy = last ? by : Math.max(0.04, lerp(ay, by, t) + (Math.random() - .5) * j), qz = last ? bz : lerp(az, bz, t) + (Math.random() - .5) * j, d = Math.hypot(qx - px, qy - py, qz - pz) || 0.001;
+    _zkD.set((qx - px) / d, (qy - py) / d, (qz - pz) / d);
+    for (let k = 0; k < 2; k++) { const m = S[(i - 1) * 2 + k], ws = k ? w * 0.38 : w; m.position.set((px + qx) / 2, (py + qy) / 2, (pz + qz) / 2); m.quaternion.setFromUnitVectors(_zkZ, _zkD); m.scale.set(ws, ws, d); }
+    px = qx; py = qy; pz = qz;
+  }
+}
+/* the brass of him, as things in the world: o.add(geometry, material, sx, sy, sz, y) */
+function zkBits(g) { return (geo, mat, sx, sy, sz, y) => { const m = shared(new THREE.Mesh(geo, mat)); m.scale.set(sx, sy, sz); m.position.y = y; m.castShadow = true; g.add(m); return m; }; }
+/* a Grounding Rod (Voltage Tether): a collar of brass where it goes into the ground, a shaft with a coil wound on it and his light
+   inside the coil, a knob at the top and a light over that */
+function zkRod(L, c) {
+  const g = new THREE.Group(), br = zkLam(L.brass || '#b07838'), bd = zkLam(L.brass2 || '#6a4320'), T = zkTor(), add = zkBits(g);
+  add(FG.sphere, bd, 0.1, 0.05, 0.1, 0.02); add(FG.cyl, br, 0.038, 1.18, 0.038, 0); add(FG.cyl, glowMat(c), 0.05, 0.42, 0.05, 0.52);
+  for (let i = 0; i < 6; i++) add(T, i % 2 ? br : bd, 0.075, 0.075, 0.075, 0.54 + i * 0.075);
+  add(FG.sphere, br, 0.075, 0.06, 0.075, 0.5); add(FG.sphere, br, 0.075, 0.06, 0.075, 0.97); add(FG.sphere, br, 0.08, 0.08, 0.08, 1.2);
+  const top = add(FG.sphere, glowMat('#ffffff'), 0.05, 0.05, 0.05, 1.3), gl = shared(halo(c, 1.0, 0.8)); gl.position.y = 1.3; g.add(gl);
+  return { g, top, gl };
+}
+/* a Grounding Spire: three claws of brass gripping the ground, a shaft wound with coil and lit inside it, a collar with four claws
+   holding a spearhead of pale lightning-glass, a golden core in the glass */
+function zkSpire(L, c) {
+  const g = new THREE.Group(), br = zkLam(L.brass || '#b07838'), bd = zkLam(L.brass2 || '#6a4320'), T = zkTor(), add = zkBits(g), cr = L.crys || '#c4f6ff';
+  for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + 0.4, m = add(FG.spike, bd, 0.06, 0.34, 0.06, 0); m.position.set(Math.cos(a) * 0.05, 0.02, Math.sin(a) * 0.05); m.rotation.set(Math.sin(a) * 1.15, 0, -Math.cos(a) * 1.15); }
+  add(FG.cyl, br, 0.05, 1.06, 0.05, 0); add(FG.cyl, glowMat(c), 0.066, 0.48, 0.066, 0.34);
+  for (let i = 0; i < 7; i++) add(T, i % 2 ? br : bd, 0.09, 0.09, 0.09, 0.36 + i * 0.072);
+  add(FG.sphere, br, 0.1, 0.07, 0.1, 1.04);
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU, m = add(FG.spike, br, 0.03, 0.2, 0.03, 1.04); m.position.set(Math.cos(a) * 0.07, 1.04, Math.sin(a) * 0.07); m.rotation.set(Math.sin(a) * -0.35, 0, Math.cos(a) * 0.35); }
+  const crys = new THREE.Mesh(FG.oct, fxMat(cr, 0.6)), core = shared(new THREE.Mesh(FG.oct, glowMat(L.core || '#ffd25a'))), edge = shared(new THREE.Mesh(FG.oct, glowMat('#ffffff')));
+  crys.scale.set(0.15, 0.5, 0.15); crys.position.y = 1.52; core.scale.set(0.05, 0.3, 0.05); core.position.y = 1.48; edge.scale.set(0.016, 0.46, 0.16); edge.position.y = 1.52; crys.renderOrder = 4; g.add(core); g.add(edge); g.add(crys);
+  const gl = shared(halo(c, 1.5, 0.75)); gl.position.y = 1.5; g.add(gl);
+  return { g, crys, gl };
+}
+/* Ionic Charge on somebody: two motes of his light going round them at the chest and a ring at their feet, lightning crawling over
+   them now and then (more while they are in his circuit), for as long as the charge is on them */
+function zkIon(tid, c, c2, by) {
+  const v0 = V.views.get(tid); if (!v0 || v0.zkIon || FX.list.length > 170) return; v0.zkIon = 1;
+  const g = new THREE.Group(), m1 = shared(new THREE.Mesh(FG.oct, glowMat(c))), m2 = shared(new THREE.Mesh(FG.oct, glowMat(c2))), gl = shared(halo(c, 0.8, 0.55)), ring = new THREE.Mesh(FG.ringThin, fxMat(c, 0.5));
+  m1.scale.set(0.05, 0.09, 0.05); m2.scale.set(0.05, 0.09, 0.05); ring.position.y = 0.07; g.add(m1); g.add(m2); g.add(gl); g.add(ring); g.renderOrder = 4; let T = 0;
+  fxAdd(g, 900, (k, E) => {
+    const v = V.views.get(tid), u = v && v.u; T += FX.dt;
+    if (v !== v0 || !u || u.dead || !(u.ion && u.ion.by === by && u.ion.until > G.t)) { v0.zkIon = 0; g.visible = false; E.t = E.dur; return; }
+    g.visible = v.root.visible; if (!g.visible) return;
+    const p = v.root.position, top = v.top || 1.7, rr = u.r * S3 * 0.8 + 0.28, f = Math.min(1, T / 0.15) * Math.min(1, (u.ion.until - G.t) / 0.4), live = u.ion.live > G.t, q = T * 6, y = top * 0.6;
+    g.position.copy(p); m1.position.set(Math.cos(q) * rr, y + Math.sin(T * 3) * 0.1, Math.sin(q) * rr); m2.position.set(-Math.cos(q) * rr, y - Math.sin(T * 3) * 0.1, -Math.sin(q) * rr); gl.position.y = y; gl.scale.setScalar(0.8 * f);
+    m1.visible = m2.visible = f > 0.25; ring.scale.set(rr, 1, rr); ring.material.opacity = (live ? 0.6 : 0.32) * f;
+    if (Math.random() < FX.dt * (live ? 8 : 2.5) && FX.list.length < 170) { const a1 = Math.random() * TAU, a2 = a1 + 1 + Math.random() * 2; bolt3(p.x + Math.cos(a1) * rr, p.y + 0.3 + Math.random() * top * 0.7, p.z + Math.sin(a1) * rr, p.x + Math.cos(a2) * rr, p.y + 0.3 + Math.random() * top * 0.7, p.z + Math.sin(a2) * rr, Math.random() < 0.5 ? c : c2, 0.022, 0.12, 0.35, 3); }
+  });
+}
+/* One link of the Ionic Circuit: lightning between two units, cyan with gold twisted about it, laid out afresh many times a second
+   between where they are now. A link that is there already is only kept on (it is sent again every half second while it holds). */
+function zkLink(ia, ib, c, c2, dur, amp) {
+  const key = ia < ib ? ia + ':' + ib : ib + ':' + ia, M = FX.zkl || (FX.zkl = new Map()), old = M.get(key);
+  if (old && Math.abs(V.t - old.seen) < 0.25) { old.until = V.t + dur; old.amp = amp; return; }
+  if (FX.list.length > 170) return;
+  const g = new THREE.Group(), Z1 = zkZig(g, 6, c, 0.85), Z2 = zkZig(g, 6, c2, 0.7), s = { until: V.t + dur, amp, seen: V.t }; M.set(key, s); let acc = 9, T = 0;
+  fxAdd(g, 900, (k, E) => {
+    s.seen = V.t; T += FX.dt; const va = V.views.get(ia), vb = V.views.get(ib), ua = va && va.u, ub = vb && vb.u;
+    if (!ua || !ub || ua.dead || ub.dead || V.t > s.until) { if (M.get(key) === s) M.delete(key); g.visible = false; E.t = E.dur; return; }
+    g.visible = va.root.visible && vb.root.visible; if (!g.visible) return;
+    acc += FX.dt; if (acc < 0.045) return; acc = 0;
+    const pa = va.root.position, pb = vb.root.position, ya = pa.y + (va.top || 1.7) * 0.55, yb = pb.y + (vb.top || 1.7) * 0.55, w = s.amp ? 0.062 : 0.042, f = Math.min(1, T / 0.08);
+    zkLay(Z1, pa.x, ya, pa.z, pb.x, yb, pb.z, w, 0.15); zkLay(Z2, pa.x, ya, pa.z, pb.x, yb, pb.z, w * 0.7, 0.24);
+    Z1.mat.opacity = (0.7 + 0.3 * Math.random()) * f; Z2.mat.opacity = (0.45 + 0.4 * Math.random()) * f; Z1.core.opacity = Z2.core.opacity = (s.amp ? 1 : 0.8) * f;
+    if (Math.random() < 0.25) { const q = Math.random() < 0.5 ? pa : pb; FX.add.emit(q.x, (q === pa ? ya : yb), q.z, (Math.random() - .5) * 2, Math.random() * 1.5, (Math.random() - .5) * 2, 0.25, 0.08, 0.02, Math.random() < 0.5 ? '#ffffff' : c2, 0.95, 2, 1); }
+  });
+}
+/* lightning crawling over somebody held by it (rooted by a tether, stunned by a Cataclysm), for as long as they are held */
+function zkCrackle(tid, c, c2, dur, big) {
+  const g = new THREE.Group(), gl = shared(halo(c, big ? 2.0 : 1.4, 0.6)); g.add(gl);
+  fxAdd(g, dur, k => {
+    const v = V.views.get(tid), u = v && v.u, on = !!(u && !u.dead && v.root.visible); g.visible = on; if (!on) return;
+    const p = v.root.position, top = v.top || 1.7, rr = u.r * S3 * 0.75 + 0.15, f = Math.min(1, (1 - k) * dur / 0.25); gl.position.set(p.x, p.y + top * 0.5, p.z); gl.scale.setScalar((big ? 2 : 1.4) * f * (0.8 + 0.2 * Math.random()));
+    if (Math.random() < FX.dt * (big ? 18 : 10) && FX.list.length < 170) { const a1 = Math.random() * TAU, a2 = a1 + 0.8 + Math.random() * 2.5; bolt3(p.x + Math.cos(a1) * rr, p.y + 0.1 + Math.random() * top * 0.9, p.z + Math.sin(a1) * rr, p.x + Math.cos(a2) * rr, p.y + 0.1 + Math.random() * top * 0.9, p.z + Math.sin(a2) * rr, Math.random() < 0.5 ? c : c2, big ? 0.036 : 0.028, 0.1, 0.4, 3); }
+  });
+}
 const SKFX = {
   /* battle spells */
   spF(e, x, z, c) { const x0 = e.x0 * S3, z0 = e.y0 * S3; flash3(x0, 1, z0, 2.2, 0.3, c); smoke(x0, 0.3, z0, 5, '#fff3c8', 0.5, 0.5, 0.3); ring3(x0, z0, 0.9, 0.15, 0.3, c, 0.8, true);
@@ -1439,6 +1529,82 @@ const SKFX = {
     const c2 = h ? skinColor(h.key, h.skin, 2) : c; gRot(e.tid, c2, hvL(h, 'spore', '#9dff5a'), Math.max(0.3, e.dur || 4));
     if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 3.4, z, 'ROT', c2, false, 0.9);
   },
+  /* Zarek: his lightning is cyan (bolt) and gold (bolt2) by turns, whatever colour the skill itself is */
+  zarek0(e, x, z, c, h) {       // Arcing Discharge: the spear thrust out, and the bolt loosed from its point in a flash, a crack of light round it (the bolt: the shot's look, 'zbolt')
+    const a = e.ang || 0, px = x + Math.cos(a) * 0.9, pz = z + Math.sin(a) * 0.9, b2 = zkC(h, 'bolt2', '#ffd25a');
+    flash3(px, 1.2, pz, 1.8, 0.18, c); vring3(px, 1.2, pz, a, 0.1, 0.8, 0.25, c, 0.8); glint3(px, 1.2, pz, 1.1, 0.2, '#ffffff');
+    for (let i = 0; i < 3; i++) { const q = a + (Math.random() - .5) * 1.4, d = 0.6 + Math.random() * 0.6; bolt3(px, 1.2, pz, px + Math.cos(q) * d, 1.2 + (Math.random() - .5) * 0.8, pz + Math.sin(q) * d, i ? c : b2, 0.03, 0.16, 0.35, 3); }
+    sparks(px, 1.2, pz, 6, '#ffffff', 2.4, 0.08, 0.3, 1);
+  },
+  zarek0h(e, x, z, c, h) {       // and where it strikes: a burst of it, arcs leaping off whoever it struck (gold in it, and bigger, once it has ricocheted)
+    const b2 = zkC(h, 'bolt2', '#ffd25a'), big = e.ric ? 1.35 : 1;
+    flash3(x, 1.0, z, 2.2 * big, 0.2, e.ric ? b2 : c); glint3(x, 1.1, z, 1.3 * big, 0.22, '#ffffff'); ring3(x, z, 0.15, 1.0 * big, 0.3, c, 0.8, true);
+    for (let i = 0; i < (e.ric ? 6 : 4); i++) { const q = Math.random() * TAU, d = (0.7 + Math.random() * 0.7) * big; bolt3(x, 1.0, z, x + Math.cos(q) * d, 0.2 + Math.random() * 1.4, z + Math.sin(q) * d, i % 2 ? b2 : c, 0.035, 0.2, 0.3, 4); }
+    sparks(x, 1.0, z, 10, '#ffffff', 3, 0.09, 0.35, 1.2); sparks(x, 1.0, z, 6, e.ric ? b2 : c, 2.4, 0.1, 0.4, 1); if (UI.state === 'play') snd('zap', 0.55);
+  },
+  zarek0r(e, x, z, c, h) {       // off a spire or a rod: the bolt caught at its head in a flash of gold, earthed down it, and loosed again at whoever is nearest
+    const b2 = zkC(h, 'bolt2', '#ffd25a'), y = e.k === 'rod' ? 1.3 : 1.5, a = e.ang || 0;
+    flash3(x, y, z, 2.6, 0.25, b2); glint3(x, y, z, 1.6, 0.28, '#ffffff'); vring3(x, y, z, a, 0.15, 1.1, 0.3, b2, 0.85); ring3(x, z, 0.2, 1.4, 0.35, c, 0.8, true);
+    for (let i = 0; i < 3; i++) bolt3(x, y, z, x + (Math.random() - .5) * 0.7, 0.05, z + (Math.random() - .5) * 0.7, i % 2 ? b2 : c, 0.04, 0.2, 0.2, 4);
+    sparks(x, y, z, 10, b2, 2.6, 0.1, 0.4, 1.2); if (UI.state === 'play') snd('bolt', 0.7);
+  },
+  zarekI(e, x, z, c, h) { zkIon(e.tid, zkC(h, 'bolt', c), zkC(h, 'bolt2', '#ffd25a'), e.id); flash3(x, 1.0, z, 1.1, 0.15, c); },       // an Ionic Charge put on somebody
+  zarekC(e, x, z, c, h) {       // the Ionic Circuit, as it stands this half second: a line of lightning from each charged enemy to the nearest of Zarek and the others charged (thicker and whiter where a spire of his feeds it)
+    const L = e.L || [], b1 = zkC(h, 'bolt', c), b2 = zkC(h, 'bolt2', '#ffd25a');
+    for (let i = 0; i + 2 < L.length; i += 3) zkLink(L[i], L[i + 1], b1, b2, (e.dur || 0.55) + 0.08, L[i + 2]);
+  },
+  zarek1(e, x, z, c, h) {       // Voltage Tether: the two rods come down and go in (the rods and their beams: the zone's look, 'ztether'), a crack of lightning from his hand to each
+    const b1 = zkC(h, 'bolt', '#7fe6ff'), x0 = e.x0 * S3, z0 = e.y0 * S3;
+    for (const [px, pz] of [[e.x1 * S3, e.y1 * S3], [e.x2 * S3, e.y2 * S3]]) { flash3(px, 0.8, pz, 1.8, 0.22, c); ring3(px, pz, 0.1, 1.0, 0.35, c, 0.85, true); debris(px, 0.05, pz, 5, '#7a6a52', 2, 0.1, 0.5); smoke(px, 0.05, pz, 3, '#cfc6b0', 0.35, 0.5, 0.2); sparks(px, 1.0, pz, 8, c, 2.2, 0.09, 0.35, 1.2); bolt3(x0, 1.3, z0, px, 1.2, pz, b1, 0.035, 0.18, 0.12, 6); }
+    streak3(e.x1 * S3, e.y1 * S3, e.x2 * S3, e.y2 * S3, 0.5, 0.35, c, 0.08, 0.8);
+  },
+  zarek1h(e, x, z, c, h) {       // and somebody caught on its beams: lightning out of both rods into them, and held there with it crawling over them
+    const b1 = zkC(h, 'bolt', '#7fe6ff'), d = Math.max(0.3, e.dur || 1.2);
+    for (const [px, pz] of [[e.x1 * S3, e.y1 * S3], [e.x2 * S3, e.y2 * S3]]) bolt3(px, 1.25, pz, x, 1.0, z, c, 0.05, 0.3, 0.14, 7);
+    flash3(x, 1.0, z, 2.4, 0.25, c); glint3(x, 1.2, z, 1.4, 0.25, '#ffffff'); sparks(x, 1.0, z, 12, '#ffffff', 2.8, 0.09, 0.4, 1.2);
+    bindFx(x, z, c, d); zkCrackle(e.tid, b1, c, d);
+    if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 2.9, z, 'ROOTED', c, false, 0.9);
+    if (UI.state === 'play') snd('zap', 0.7);
+  },
+  zarek2c(e, x, z, c, h) {       // Fulgurite Cataclysm: four spires stood in a diamond round it (the spires: props, 'zspire'), the diamond drawn on the ground between them, and for its 0.9s lightning running in from each to the middle and gathering there, under a sky gone dark (then zarek2x)
+    const r = (e.r || 320) * S3, T = e.t || 0.9, a = e.ang || 0, b1 = zkC(h, 'bolt', '#7fe6ff'), b2 = zkC(h, 'bolt2', '#ffd25a'), P = [0, 1, 2, 3].map(k => [x + Math.cos(a + k * HP2) * r, z + Math.sin(a + k * HP2) * r]);
+    for (const [px, pz] of P) { flash3(px, 1.0, pz, 2, 0.25, c); ring3(px, pz, 0.1, 1.2, 0.35, c, 0.8, true); debris(px, 0.05, pz, 5, '#7a6a52', 2.2, 0.1, 0.5); }
+    for (let i = 0; i < 4; i++) streak3(P[i][0], P[i][1], P[(i + 1) % 4][0], P[(i + 1) % 4][1], 0.35, T + 0.25, b2, 0.09, 0.75);
+    const n = Math.max(1, Math.round(T / 0.09));
+    for (let j = 0; j < n; j++) later(j * 0.09, () => { const k = j / n; for (const [px, pz] of P) bolt3(px, 1.5, pz, lerp(px, x, 0.55 + 0.45 * k), 0.8 + 1.4 * k, lerp(pz, z, 0.55 + 0.45 * k), Math.random() < 0.5 ? b1 : b2, 0.035 + 0.03 * k, 0.12, 0.18, 6); conv3(x, 1.8, z, 1.3, 3, Math.random() < 0.5 ? b2 : '#ffffff', 0.3, 0.12); });
+    later(T * 0.25, () => flash3(x, 2.0, z, 3.4, T * 0.75, b2)); decal3(GX.tex.blob, x, z, r * 1.25, T + 0.3, '#000000', 0.45, { nb: 1, fin: 0.3, fout: 0.15, rot: 0 });       // (the shadow of the storm over it)
+    if (UI.state === 'play') snd('ult', 0.6);
+  },
+  zarek2x(e, x, z, c, h) {       // and the thunderbolt: a colossal bolt out of the sky on the middle, lightning out over the ground, and the ground shattered into glass, molten and alight, splinters of it flung up
+    const r = (e.r || 320) * S3, b1 = zkC(h, 'bolt', '#7fe6ff'), b2 = zkC(h, 'bolt2', '#ffd25a'), cr = zkC(h, 'crys', '#c4f6ff'), co = zkC(h, 'core', '#ffd25a');
+    for (let i = 0; i < 3; i++) bolt3(x + (Math.random() - .5) * 0.6, 16, z + (Math.random() - .5) * 0.6, x, 0.05, z, i === 1 ? b2 : b1, 0.28 - i * 0.06, 0.45, 0.06, 10);
+    beam3(x, 14, z, x, 0, z, 0.5, 0.32, b1, 0.75); pillar3(x, z, r * 0.42, 5, 0.45, b1, 0.5); flash3(x, 1.5, z, r * 2.3, 0.3, '#ffffff'); flash3(x, 0.5, z, r * 1.8, 0.45, b2);
+    for (let i = 0; i < 8; i++) { const q = i / 8 * TAU + Math.random() * 0.4, d = r * (0.7 + Math.random() * 0.35); later(0.02 * i, () => bolt3(x, 0.1, z, x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, i % 2 ? b2 : b1, 0.06, 0.35, 0.12, 6)); }
+    ring3(x, z, 0.3, r * 1.1, 0.5, b2, 0.95); ring3(x, z, 0.2, r * 0.9, 0.6, '#ffffff', 0.6, true); disc3(x, z, r * 0.3, r, 0.45, b1, 0.3, true);
+    decal3(GX.tex.crack, x, z, r * 1.05, 3.4, '#14100c', 0.85, { nb: 1, fin: 0.03, fout: 0.45, r0: r * 0.6, gk: 0.06 }); decal3(GX.tex.shatter, x, z, r * 0.95, 3.0, co, 0.85, { fin: 0.03, fout: 0.7, r0: r * 0.5, gk: 0.08 });
+    spikes3(x, z, r * 0.65, 12, cr, 0.9, 1.6, { glow: true, w: 0.13, lean: 0.55 }); spikes3(x, z, r * 0.35, 6, co, 0.7, 1.3, { glow: true, w: 0.1, lean: 0.3 });
+    shards3(x, 0.4, z, 18, cr, 4.4, 0.9); shards3(x, 0.4, z, 10, co, 3.4, 0.8); sparks(x, 0.5, z, 26, b2, r * 3, 0.15, 0.7, 1.4); sparks(x, 0.5, z, 16, '#ffffff', r * 2.6, 0.1, 0.5, 1.6);
+    smoke(x, 0.2, z, 10, '#8a8a96', 0.8, 1.0, r * 0.6); debris(x, 0.1, z, 12, '#5a5048', r * 1.8, 0.16, 0.8); shake(0.32);
+    if (UI.state === 'play') snd('thunder', 1);
+  },
+  zarek2s(e, x, z, c, h) {       // somebody in his circuit when it struck: stunned, the lightning crawling all over them
+    zkCrackle(e.tid, zkC(h, 'bolt', '#7fe6ff'), zkC(h, 'bolt2', '#ffd25a'), Math.max(0.3, e.dur || 1.5), true); glint3(x, 2.0, z, 1.6, 0.3, '#ffffff');
+    if (V.me && (e.id === V.me.id || e.tid === V.me.id)) later(0.15, () => text3(x, 3.2, z, 'STUNNED', c, true, 1.0));
+  },
+  zarek3c(e, x, z, c, h) {       // Grounding Spire: the spire hurled from his hand in an arc, point first, coming upright as it comes down (its landing: zarek3)
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, T = e.t || 0.3, S = zkSpire((h && h.look) || {}, c), a = Math.atan2(z - z0, x - x0), b1 = zkC(h, 'bolt', c);
+    S.g.scale.setScalar(0.85);
+    fxAdd(S.g, T, k => { S.g.position.set(lerp(x0, x, k), 1.5 * (1 - k) + Math.sin(k * Math.PI) * 1.4, lerp(z0, z, k)); S.g.rotation.set(0, -a, -HP2 * 0.8 * (1 - k * k));
+      if (Math.random() < 0.7) FX.add.emit(S.g.position.x, S.g.position.y + 0.6, S.g.position.z, 0, 0, 0, 0.3, 0.14, 0.02, Math.random() < 0.4 ? '#ffffff' : b1, 0.9, 0, 0); });
+  },
+  zarek3(e, x, z, c, h) {       // and it goes in: a crack of lightning down onto its head out of the sky, a blast of it out over the ground as far as it reaches, and the ground cracked
+    const r = (e.r || 220) * S3, b1 = zkC(h, 'bolt', c), b2 = zkC(h, 'bolt2', '#ffd25a');
+    flash3(x, 1.2, z, r * 2.4, 0.3, c); glint3(x, 1.6, z, 1.8, 0.3, '#ffffff'); ring3(x, z, 0.2, r * 1.05, 0.4, c, 0.95); ring3(x, z, 0.1, r * 0.8, 0.5, '#ffffff', 0.5, true); disc3(x, z, r * 0.3, r, 0.35, c, 0.25, true);
+    for (let i = 0; i < 7; i++) { const q = i / 7 * TAU + Math.random() * 0.5, d = r * (0.75 + Math.random() * 0.3); bolt3(x, 0.15, z, x + Math.cos(q) * d, 0.06, z + Math.sin(q) * d, i % 2 ? b2 : b1, 0.045, 0.3, 0.14, 5); }
+    bolt3(x, 9, z, x, 1.6, z, b1, 0.08, 0.25, 0.08, 6);
+    decal3(GX.tex.crack, x, z, r * 0.8, 2.2, '#1f160e', 0.7, { nb: 1, fin: 0.03, fout: 0.5, r0: r * 0.4, gk: 0.06 }); sparks(x, 0.4, z, 14, c, r * 2.4, 0.11, 0.45, 1.2); debris(x, 0.05, z, 8, '#7a6a52', r * 1.6, 0.12, 0.6); smoke(x, 0.1, z, 6, '#cfc6b0', 0.5, 0.6, r * 0.5); shake(0.1);
+    if (UI.state === 'play') snd('zap', 0.8);
+  }
 };
 const TAUNT_C = '#ff6a4a';       // the colour of being called out: on the line that calls, on the mark over the head
 /* Bees for a place on the ground: n of them on rounds of their own within r, in three lanes that go opposite ways. With a queen, she
@@ -1621,10 +1787,10 @@ function ingestFx() {
     if (!nearCam(e.x, e.y, 300)) continue;
     if (e.k === 'sk') { const h = heroById(e.id), m = /\d/.exec(e.n), sx = h && SKINS[h.key][h.skin].fx, f = (sx && SKFX[e.n + sx]) || SKFX[e.n]; if (f) f(e, x, z, e.c || (h ? skinColor(h.key, h.skin, m ? +m[0] : 0) : '#ffffff'), h); continue; }
     let c = e.c || '#ffffff'; const r = (e.r || 100) * S3;
-    if (e.id && (e.ci != null || (e.k === 'cast' && e.i < 3))) { const h = heroById(e.id); if (h) c = skinColor(h.key, h.skin, e.ci != null ? e.ci : e.i); }
+    if (e.id && (e.ci != null || (e.k === 'cast' && e.i !== 3))) { const h = heroById(e.id); if (h) c = skinColor(h.key, h.skin, e.ci != null ? e.ci : e.i); }
     if (e.id && (e.k === 'hit' || e.k === 'cast' || e.k === 'death')) {       // a skin that dresses its own blows, casts and death
       const h = heroById(e.id), sx = h && SKINS[h.key][h.skin].fx, f = sx && SKFX[e.k + sx];
-      if (f) { f(e, x, z, e.k === 'cast' && e.i < 3 ? c : skinColor(h.key, h.skin, 0), h); continue; }
+      if (f) { f(e, x, z, e.k === 'cast' && e.i !== 3 ? c : skinColor(h.key, h.skin, 0), h); continue; }
     }
     switch (e.k) {
       case 'hit': flash3(x, 0.95, z, e.big ? 1.7 : 1.0, 0.14, e.big ? '#ffd76a' : '#ffffff'); sparks(x, 0.95, z, e.big ? 9 : 4, e.big ? '#ffd76a' : '#fff4d6', 3.2, 0.12, 0.28, 1);
@@ -1783,6 +1949,9 @@ function projView(p) {
     case 'cinder': add(FG.oct, '#fff4d6', 0.2, 0.075, 0.075); add(FG.oct, c, 0.32, 0.11, 0.11).material = fxMat(c, 0.7); g.add(halo(c, 0.9, 0.85)); tail(1.5, 0.2, c, 0.75); tail(0.8, 0.08, '#ffffff', 0.9); v.ts = 0.11; v.ember = 1; break;       // what Vance's cannon throws: a gout of the burning brew, shedding embers
     case 'molten': add(FG.oct, lite(c, 0.7), 0.9, 0.13, 0.13); add(FG.oct, c, 1.3, 0.2, 0.2).material = fxMat(c, 0.75); g.add(halo(c, 2.2, 0.95)); g.add(halo(lite(c, 0.7), 0.9, 0.9)); v.tails = [[tail(2.4, 0.5, c, 0.8), 2.4], [tail(1.3, 0.2, lite(c, 0.6), 0.9), 1.3]]; v.rings = 0.045; v.ts = 0.26; v.ember = 2; break;       // his Siege Blast: the head of the bar of fire (the bar itself: SKFX vance0)
     case 'moltenx': add(FG.oct, lite(c, 0.7), 1.2, 0.2, 0.2); add(FG.oct, c, 1.7, 0.3, 0.3).material = fxMat(c, 0.8); g.add(halo(c, 3.2, 1)); g.add(halo(lite(c, 0.7), 1.4, 0.95)); v.tails = [[tail(3.2, 0.75, c, 0.85), 3.2], [tail(1.8, 0.3, lite(c, 0.6), 0.95), 1.8]]; v.rings = 0.03; v.ts = 0.34; v.ember = 3; break;       // and on a full gauge: the whole boiler behind it
+    case 'zbolt': { const b2 = (S && S.look && S.look.bolt2) || '#ffd25a', big = p.big ? 1.3 : 1, hc = p.big ? b2 : c;       // Zarek's Arcing Discharge: a knot of lightning, white at its heart, cyan about it (gold, and bigger, once it has ricocheted), arcs leaping off it as it flies
+      add(FG.sphere, '#ffffff', 0.2 * big, 0.11 * big, 0.11 * big); add(FG.oct, hc, 0.42 * big, 0.12 * big, 0.12 * big).material = fxMat(hc, 0.7); g.add(halo(c, 1.6 * big, 0.9)); g.add(halo('#ffffff', 0.6, 0.9)); tail(2.0 * big, 0.3 * big, c, 0.8); tail(1.1 * big, 0.12, p.big ? b2 : '#ffffff', 0.9); v.ts = 0.16; v.zap = [c, b2, big]; if (p.big) v.rings = 0.07; break; }
+    case 'zap': add(FG.sphere, '#ffffff', 0.16, 0.08, 0.08); g.add(halo(c, 1.0, 0.85)); tail(1.0, 0.18, c, 0.75); v.ts = 0.1; v.zap = [c, '#ffffff', 0.6]; break;       // and what his spear throws when he attacks: a spark of the same
     case 'roots': add(FG.oct, lite(c, 0.5), 0.36, 0.1, 0.1); add(FG.oct, c, 0.5, 0.16, 0.16).material = fxMat(c, 0.6); g.add(halo(c, 1.2, 0.8)); tail(1.6, 0.36, c, 0.5); v.ts = 0.1; v.low = 0.28; v.roots = (S && S.look && S.look.bark) || '#66503a'; v.rd = 0.3; break;       // Golgoth's Overgrowth: the head of his roots, going along just under the ground (what it puts up behind it: syncProjs)
     default: add(FG.sphere, shade(c, 0.4), 0.1, 0.1, 0.1); g.add(halo(c, 0.8, 0.8)); tail(0.7, 0.14, c, 0.5); v.ts = 0.12;
   }
@@ -1816,6 +1985,7 @@ function syncProjs(dt) {
     if (v.buzz && Math.random() < dt * 70) { const q = Math.random() * TAU, d = 0.12 + Math.random() * 0.34, sx = -Math.sin(p.ang), sz = Math.cos(p.ang); FX.add.emit(px + sx * Math.cos(q) * d, y + Math.sin(q) * d, pz + sz * Math.cos(q) * d, sx * (Math.random() - .5) * 3, (Math.random() - .5) * 3, sz * (Math.random() - .5) * 3, 0.22 + Math.random() * 0.16, 0.085, 0.02, Math.random() < 0.3 ? '#ffffff' : v.c, 0.95, 0, 2); }       // stragglers
     if (v.roots) { v.rd += p.speed * dt * S3; while (v.rd >= 0.6) { v.rd -= 0.6; gRootClump(px - Math.cos(p.ang) * v.rd, pz - Math.sin(p.ang) * v.rd, v.roots, v.c, 0.8 + Math.random() * 0.4); } if (Math.random() < dt * 30) FX.alpha.emit(px, 0.1, pz, (Math.random() - .5) * 1.2, 1 + Math.random(), (Math.random() - .5) * 1.2, 0.4, 0.12, 0.05, v.roots, 0.9, 9, 0.5); }       // Golgoth's roots, up out of the ground behind the head of them, and the earth thrown up over it
     if (v.ember && Math.random() < dt * 30 * v.ember) FX.add.emit(px, y, pz, (Math.random() - .5) * 1.6, 0.2 + Math.random() * 1.0, (Math.random() - .5) * 1.6, 0.4, 0.11, 0.02, Math.random() < 0.3 ? '#ffffff' : v.c, 0.95, 3, 1);       // embers off Vance's shot
+    if (v.zap && Math.random() < dt * 16 * v.zap[2] && FX.list.length < 150) { const q = Math.random() * TAU, d = (0.25 + Math.random() * 0.4) * v.zap[2]; bolt3(px, y, pz, px + Math.cos(q) * d, y + (Math.random() - .5) * d * 1.4, pz + Math.sin(q) * d, Math.random() < 0.55 ? v.zap[0] : v.zap[1], 0.022 * v.zap[2], 0.1, 0.4, 3); }       // arcs leaping off Zarek's bolts
     if (v.dust && Math.random() < dt * 40) FX.add.emit(px, y, pz, (Math.random() - .5) * 1.4, 0.3 + Math.random() * 0.8, (Math.random() - .5) * 1.4, 0.5, 0.13, 0.02, Math.random() < 0.4 ? STAR2 : '#ffffff', 0.95, 0.6, 1);
     if (v.rings) { v.acc += dt; if (v.acc >= v.rings) { v.acc = 0; vring3(px, y, pz, p.ang, 0.1, 0.5, 0.3, v.c, 0.7); } }
   }
@@ -1995,6 +2165,18 @@ function areaView(a) {
     v.pool = put(FG.plane, GLASS_C[(a.sc | 0) % 5], 0.4, 0.05, { map: GX.tex.glow }); v.pool.scale.set(0.8, 1, 0.8);
     v.ring = put(FG.ringThin, hostile ? '#ff5a5a' : GLASS_C[(a.sc | 0) % 5], 0.6, 0.06); v.ring.scale.set(0.24, 1, 0.24); g.rotation.y = -a.ang; FX.group.add(g); return v;
   }
+  if (a.type === 'prop' && a.look === 'zspire') {       // a spire of Zarek's (Grounding Spire, or one of a Cataclysm's four): stood in the ground, its glass alight, a pool of its light under it, and (a Grounding Spire's) a faint ring as far as it feeds his circuit
+    const L = (a.src && a.src.look) || {}; v.sp = zkSpire(L, c); g.add(v.sp.g); v.dim = hostile ? 0.5 : 1; v.b1 = L.bolt || c; v.b2 = L.bolt2 || '#ffd25a';
+    v.pool = put(FG.plane, c, 0.35 * v.dim, 0.055, { map: GX.tex.glow }); v.pool.scale.set(1.6, 1, 1.6);
+    v.ring = put(FG.ringThin, hostile ? '#ff8a6a' : c, 0.3 * v.dim, 0.062); { const rr = a.brief ? 0.55 : ZW_AMP_R * S3; v.ring.scale.set(rr, 1, rr); }
+    FX.group.add(g); return v;
+  }
+  if (a.look === 'ztether') {       // Zarek's Voltage Tether: his two brass rods, three beams of lightning between them at the height of a knee, a waist and a chest (laid out afresh every few hundredths of a second), and a seam of light on the ground under them
+    const L = (a.src && a.src.look) || {}; v.rods = [zkRod(L, c), zkRod(L, c)]; for (const q of v.rods) g.add(q.g); v.b1 = L.bolt || '#7fe6ff';
+    v.zz = [0, 1, 2].map(i => zkZig(g, 7, i === 1 ? v.b1 : c, 0.95)); v.line = put(FG.plane, hostile ? '#ff5a5a' : c, 0, 0.06, { map: GX.tex.band }); v.acc = 9;
+    v.glo = [0, 1, 2, 3].map(i => { const q = shared(halo(i % 2 ? v.b1 : c, 1.4, 0.55)); g.add(q); return q; });       // (its light along it, to be seen on bright ground)
+    FX.group.add(g); return v;
+  }
   if (a.type === 'prop' && a.look === 'spore') {       // a pod of Golgoth's (Decomposition): a swollen sac of spores, alight, on a mound of rot with a few of his caps about it, and a ring as far out as it does him good (all fainter to the other side)
     const L = (a.src && a.src.look) || {}, sp = L.spore || '#9dff5a', cp = L.cap || c, bk = L.bark || '#66503a', pod = v.pod = new THREE.Group();
     const mound = new THREE.Mesh(FG.sphere, new THREE.MeshLambertMaterial({ color: lin(shade(bk, -0.2)) })); mound.scale.set(0.3, 0.1, 0.3); mound.position.y = 0.02; pod.add(mound);
@@ -2061,6 +2243,8 @@ function areaView(a) {
     else if (a.look === 'stars') { deco(GX.tex.rune, c); v.fill.material.opacity = 0.08; }
     else if (a.look === 'icefall') { deco(GX.tex.frost, lite(c, 0.35), 1.05); v.fill.material.opacity = 0.08; }
     else if (a.look === 'bramble') { deco(GX.tex.crack, hostile ? '#ff8a6a' : '#9fe05a', 1.0); v.fill.material.opacity = 0.07; }       // roots spreading under the ground
+    else if (a.look === 'zspireland') { deco(GX.tex.rune, c, 1.0); v.fill.material.opacity = 0.08; }       // (where Zarek's spire will come down)
+    else if (a.look === 'zcata') { deco(GX.tex.shatter, lite(c, 0.2), 1.05); v.fill.material.opacity = 0.1; }       // (and his Cataclysm: the ground about to break into glass)
     else if (a.look === 'mycelium') { deco(GX.tex.crack, hostile ? '#ff8a6a' : c, 1.0); v.fill.material.opacity = 0.09; }       // (Golgoth's Mycelial Onslaught: the ground about to break, the rot already alight in the cracks of it)
     else if (a.look === 'trap') { deco(GX.tex.mark, c, 0.8); v.trap = new THREE.Group(); v.trap.add(shared(new THREE.Mesh(FG.trap, GX.mat.trap))); for (const k of [-1, 1]) { const j = shared(new THREE.Mesh(FG.jaw, GX.mat.trap)); j.rotation.x = k * 1.45; v.trap.add(j); } v.trap.position.y = 0.06; v.trap.scale.setScalar(1.35); g.add(v.trap); v.lamp = shared(halo(c, 0.6, 0.9)); v.lamp.position.y = 0.25; g.add(v.lamp); }
     else if (a.look === 'comb') { deco(GX.tex.comb, c, 1.0); v.fill.material.opacity = 0.06; hiveBees(v, a, g, r * 0.8, 3, 0.3, false); }       // (three bees about their business over it)
@@ -2120,6 +2304,24 @@ function syncAreas(t, dt) {
       continue;
     }
     if (a.look === 'shard') { const k = Math.min(1, (a.dur - a.t) / 0.18), out = Math.min(1, Math.max(0, a.t) / 0.4); g.scale.setScalar((0.4 + 0.6 * k) * (0.3 + 0.7 * out)); v.sh.rotation.y = t * 1.4 + a.x; v.sh.position.y = 0.36 + Math.sin(t * 2.2 + a.x) * 0.04; v.ring.material.opacity = 0.4 + 0.2 * Math.sin(t * 4 + a.y); v.pool.material.opacity = 0.3 + 0.12 * Math.sin(t * 3 + a.x); if (Math.random() < dt * 1.4) glint3(x, 0.6, z, 0.5, 0.3, '#ffffff'); continue; }
+    if (a.look === 'zspire') {       // (it comes up out of the ground as it lands and sinks back through its last third of a second; a Grounding Spire's glass breathes, and now and then earths a crack of lightning into the ground about it)
+      const up = easeOut(Math.min(1, (a.dur - a.t) / 0.18)), f = up * Math.min(1, Math.max(0, a.t) / 0.3), b = 0.5 + 0.5 * Math.sin(t * 9 + a.x), S = v.sp;
+      S.g.scale.set(0.6 + 0.4 * f, Math.max(0.01, f), 0.6 + 0.4 * f); S.g.position.y = -0.4 * (1 - up); S.crys.material.opacity = (0.45 + 0.25 * b) * f; S.crys.rotation.y = t * 0.8; S.gl.scale.setScalar((1.3 + 0.4 * b) * f);
+      v.pool.material.opacity = (0.25 + 0.15 * b) * f * v.dim; v.ring.material.opacity = (0.2 + 0.1 * b) * f * v.dim;
+      if (!a.brief && f > 0.5 && Math.random() < dt * 2.5 && FX.list.length < 160) { const q = Math.random() * TAU, d = 0.5 + Math.random() * 0.8; bolt3(x, 1.45, z, x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, Math.random() < 0.5 ? v.b1 : v.b2, 0.03, 0.14, 0.25, 4); }
+      if (Math.random() < dt * 5) FX.add.emit(x + (Math.random() - .5) * 0.2, 1.2 + Math.random() * 0.7, z + (Math.random() - .5) * 0.2, (Math.random() - .5) * 0.8, 0.6, (Math.random() - .5) * 0.8, 0.4, 0.08, 0.02, Math.random() < 0.4 ? '#ffffff' : v.b1, 0.9, 0, 1);
+      continue;
+    }
+    if (a.look === 'ztether') {       // (the rods come up out of the ground as it begins and it all fades through its last third of a second)
+      const x1 = a.x1 * S3 - x, z1 = a.y1 * S3 - z, x2 = a.x2 * S3 - x, z2 = a.y2 * S3 - z, len = Math.hypot(x2 - x1, z2 - z1), up = easeOut(Math.min(1, (a.dur - a.t) / 0.2)), f = up * Math.min(1, Math.max(0, a.t) / 0.35);
+      v.rods[0].g.position.set(x1, -1.3 * (1 - up), z1); v.rods[1].g.position.set(x2, -1.3 * (1 - up), z2); for (const q of v.rods) q.gl.scale.setScalar(0.9 + 0.3 * Math.random());
+      v.acc += dt; const re = v.acc > 0.05; if (re) v.acc = 0;
+      v.zz.forEach((Z, i) => { Z.mat.opacity = (0.75 + 0.25 * Math.random()) * f; Z.core.opacity = f; if (re) { const y = (0.42 + i * 0.36) * up; zkLay(Z, x1, y, z1, x2, y, z2, 0.075 + 0.025 * Math.random(), 0.07); } });
+      v.glo.forEach((q, i) => { const u = (i + 0.5) / v.glo.length; q.position.set(lerp(x1, x2, u), 0.8 * up, lerp(z1, z2, u)); q.scale.setScalar((1.3 + 0.4 * Math.random()) * f); });
+      v.line.position.set((x1 + x2) / 2, 0.06, (z1 + z2) / 2); v.line.rotation.y = -Math.atan2(z2 - z1, x2 - x1); v.line.scale.set(len, 1, 0.6); v.line.material.opacity = (0.55 + 0.2 * Math.sin(t * 13)) * f;
+      if (f > 0.3 && Math.random() < dt * 8) { const q = Math.random(); sparks(x + lerp(x1, x2, q), 0.4 + Math.random() * 0.8, z + lerp(z1, z2, q), 2, Math.random() < 0.5 ? '#ffffff' : c, 1.4, 0.08, 0.3, 1); }
+      continue;
+    }
     if (a.look === 'mirrors') {       // (the panes rise as it begins and sink as it ends; a beam is there for as long as the piece of glass it comes from)
       const x0 = a.x0 * S3, z0 = a.y0 * S3, x1 = a.x1 * S3, z1 = a.y1 * S3, len = Math.hypot(x1 - x0, z1 - z0), rise = Math.min(1, (a.dur - a.t) / 0.22), fade = rise * Math.min(1, Math.max(0, a.t) / 0.3), ry = -0.6 * Math.cos(a.ang);
       v.panes.forEach((q, i) => { const u = (i + 0.5) / 4, px = lerp(x0, x1, u) - x, pz = lerp(z0, z1, u) - z, hh = 1.75 * (0.4 + 0.6 * rise), py = 0.3 + hh / 2 + Math.sin(t * 2 + i * 1.7) * 0.05; q[0].position.set(px, py, pz); q[0].rotation.y = ry + Math.sin(t * 1.3 + i) * 0.12; q[0].scale.set(Math.max(0.6, len / 4 * 0.92), hh, 1); q[0].material.opacity = 0.95 * fade; q[1].position.set(px, py, pz); q[1].material.opacity = 0.5 * fade; });
@@ -2161,7 +2363,7 @@ function syncAreas(t, dt) {
     if (a.type === 'trap') { const arm = Math.min(1, (a.dur - a.t) / a.arm); v.slip.rotation.y = t * 2.2 + a.x; v.slip.position.y = 0.6 + Math.sin(t * 3 + a.y) * 0.04; v.cor.material.rotation = t * 0.8; v.rune.rotation.y = t * 0.5; g.scale.setScalar(0.3 + 0.7 * arm); v.ring.material.opacity = v.op < 1 ? 0 : arm < 1 ? 0.2 : 0.28 + 0.14 * Math.sin(t * 3 + a.x); v.dot.material.opacity = v.op * (0.6 + 0.4 * Math.sin(t * 5)); continue; }
     if (a.type === 'delay') {
       const k = clamp(1 - a.t / a.dur, 0, 1); v.grow.scale.set(r * k, 1, r * k); v.rim.material.opacity = 0.7 + 0.3 * Math.sin(t * 18);
-      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : a.look === 'hourglass' ? -t * 3 : a.look === 'shell' ? t * 2.6 : a.look === 'canister' ? -t * 2 : 0; }
+      if (v.dec) { v.dec.material.opacity = 0.25 + 0.6 * k; v.dec.rotation.y = a.look === 'frost' ? t * 1.5 : a.look === 'trap' ? -t * 2 : a.look === 'bramble' ? t * 0.6 : a.look === 'storm' ? t * 5 : a.look === 'hourglass' ? -t * 3 : a.look === 'shell' ? t * 2.6 : a.look === 'canister' ? -t * 2 : a.look === 'zspireland' ? t * 3 : a.look === 'zcata' ? -t * 1.6 : 0; }
       if (a.look === 'mycelium' && Math.random() < dt * 40) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; if (Math.random() < 0.6) FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.6 + k * 1.6, 0, 0.5, 0.12, 0.03, Math.random() < 0.3 ? '#ffffff' : c, 0.9, 0, 0); else FX.alpha.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, (Math.random() - .5) * 0.6, 1 + Math.random() * 1.5 * k, (Math.random() - .5) * 0.6, 0.45, 0.07, 0.04, '#5a4a32', 0.9, 9, 0.3); }       // (the rot going up out of it, and the earth starting to jump)
       if (a.look === 'frost' && Math.random() < dt * 30) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.9, 0, 0.7, 0.12, 0.03, '#e8f8ff', 0.9, 0, 0); }
       if (v.trap) { const on = a.dur - a.t > 0.28; v.trap.visible = on; v.lamp.visible = on && Math.sin(t * (6 + k * 22)) > 0; }

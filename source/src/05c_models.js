@@ -104,7 +104,8 @@ const FIGURE = {
   zephyrus: { m: 1.5 },
   orin:     { m: 1 },
   tavi:     { m: 0, bi: 0.6 },      // a runner: lean, and his bare arms wiry
-  vance:    { m: 1 },               // (Version 53) broad enough under the coat to carry a boiler and a cannon all day
+  vance:    { m: 1 },
+  zarek:    { m: 0.5 },             // young and lean, under his greatcoat               // (Version 53) broad enough under the coat to carry a boiler and a cannon all day
 };
 function baseBody(R, o) {
   const b = R.b, T = R.P('spine'), Hp = R.P('hips'), Hd = R.P('head');
@@ -1584,6 +1585,105 @@ const HERO_BUILD = {
       for (const k of [-1, 1]) { const h = halo(wrist, 0.32, 0.6); h.position.set(k * 0.2, -0.32, 0); B['fore' + (k > 0 ? 'L' : 'R')].add(h); } }
     return { style: 'maul', size: 1.18, ptop: 1.9 };       // (ptop: how high his posters are framed from; he carries his head low)
   },
+  zarek(R, L) {       // the Fulgurite Conduit: a young man, lean, with black hair standing up in spikes that crackle with lightning and eyes that glow; a navy greatcoat with a high collar and long tails (tails), open over a teal vest buttoned in brass; brass pauldrons with a blue gem in each, a brass gorget at his throat; straps of leather crossed on his chest, a belt with a round brass buckle, pouches, and vials of lightning that glow; fingerless gloves under brass bracers, dark trousers, brown boots with brass at the knee; two spears of lightning-glass crossed on his back, coils at their butts alight; and in his hand the Fulgurite Spire, a head of pale crystal with a golden core on a shaft of brass coil
+    const b = R.b, zf = 0.158 * b, coat = L.body, coatL = shade(coat, 0.18), coatD = shade(coat, -0.32), vest = L.vest || '#1d7468', vestL = shade(vest, 0.2), brass = L.brass || L.trim, br2 = shade(brass, 0.38), brD = L.brass2 || shade(brass, -0.35),
+      lea = L.leather || '#6b4528', lea2 = shade(lea, 0.25), leaD = shade(lea, -0.3), gem = L.gem || '#3fa8ff', vial = L.vial || L.glow, crys = L.crys || '#c4f6ff', core = L.core || '#ffd25a', bolt = L.bolt || L.glow, hair = L.hair, hairH = shade(hair, 0.35), skin = L.skin,
+      Gs = {}, gp = (bn, c) => (Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB())), TP = {}, tp = bn => (TP[bn] || (TP[bn] = new PB()));
+    baseBody(R, { body: coat, body2: coatL, trim: lea, skin, sleeve: coat, fore: coat, glove: lea, pants: L.pants || '#18203c', boot: L.boot || lea, noEyes: true });
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
+    // the vest where the coat stands open: teal, two rows of brass buttons, a darker band at its foot; the coat's lapels either side of it, edged in brass
+    T.box(0.15, 0.36, 0.02, vest, { y: 0.24, z: zf + 0.002, c2: vestL, sh: 0.85 }).box(0.15, 0.05, 0.024, shade(vest, -0.3), { y: 0.075, z: zf + 0.004 });
+    for (let i = 0; i < 3; i++) for (const k of [-1, 1]) T.sph(0.014, brass, { x: k * 0.036, y: 0.33 - i * 0.075, z: zf + 0.016, sz: 0.6, c2: br2 }, 6, 4);
+    for (const k of [-1, 1]) T.box(0.07, 0.42, 0.024, coatL, { x: k * 0.1, y: 0.26, z: zf + 0.008, rz: -k * 0.13, c2: coat }).box(0.012, 0.42, 0.028, brass, { x: k * 0.068, y: 0.26, z: zf + 0.012, rz: -k * 0.13, c2: br2 });
+    // the straps: leather crossed on his chest from either shoulder to the other hip, a ring of brass where they cross; and round behind
+    for (const k of [-1, 1]) T.box(0.05, 0.54, 0.022, lea, { y: 0.27, z: zf + 0.026, rz: k * 0.62, c2: lea2 }).box(0.05, 0.52, 0.022, lea, { y: 0.27, z: -zf - 0.012, rz: k * 0.62, c2: lea2 });
+    T.tor(0.03, 0.01, brass, { y: 0.27, z: zf + 0.04, c2: br2 }, 4, 10).cyl(0.02, 0.02, 0.012, brD, { y: 0.27, z: zf + 0.04, rx: HP2 }, 8);
+    // the gorget: a crescent of brass at his throat, a stud of the blue in it; the high collar of the coat standing up behind his neck and at either side of his jaw, lined teal
+    T.tor(0.125, 0.034, brass, { y: 0.5, z: 0.02, rx: HP2 + 0.25, rz: Math.PI + 0.5, sz: 0.8, c2: br2 }, 5, 14, Math.PI - 1.0).box(0.09, 0.05, 0.02, brD, { y: 0.47, z: 0.13, rx: -0.3 });
+    gp('spine', gem).oct(0.022, gem, { y: 0.47, z: 0.145, sz: 0.5, sy: 1.3 });
+    T.box(0.36, 0.24, 0.03, coat, { y: 0.64, z: -0.16, rx: -0.26, c2: coatL }).box(0.33, 0.22, 0.012, vest, { y: 0.64, z: -0.14, rx: -0.26 }).box(0.37, 0.022, 0.036, brass, { y: 0.755, z: -0.19, rx: -0.26 });
+    for (const k of [-1, 1]) T.box(0.03, 0.23, 0.22, coat, { x: k * 0.19, y: 0.63, z: -0.06, rz: -k * 0.25, ry: k * 0.3, c2: coatL }).box(0.012, 0.21, 0.2, vest, { x: k * 0.172, y: 0.63, z: -0.06, rz: -k * 0.25, ry: k * 0.3 })
+      .box(0.032, 0.02, 0.22, brass, { x: k * 0.215, y: 0.745, z: -0.06, rz: -k * 0.25, ry: k * 0.3 });
+    // the pauldrons: three plates of brass on each shoulder, a blue gem in the largest; brass bracers over gloves with the fingers out
+    for (const [s, k] of [['L', 1], ['R', -1]]) {
+      const A = R.P('arm' + s), Fo = R.P('fore' + s), Sh = R.P('shin' + s);
+      A.dome(0.135 * b, brass, { x: k * 0.02, y: 0.03, rz: k * 0.2, sy: 0.75, sz: 1.08, c2: br2, sh: 0.72 }, Math.PI * 0.55, 10, 5)
+        .dome(0.122 * b, brD, { x: k * 0.05, y: -0.045, rz: k * 0.42, sy: 0.7, sz: 1.02, c2: brass, sh: 0.75 }, Math.PI * 0.55, 10, 4)
+        .dome(0.106 * b, brass, { x: k * 0.075, y: -0.11, rz: k * 0.62, sy: 0.65, sz: 0.96, c2: br2, sh: 0.75 }, Math.PI * 0.55, 9, 4)
+        .oct(0.036, brD, { x: k * 0.135, y: 0.03, sx: 0.5, sy: 1.2 });
+      gp('arm' + s, gem).oct(0.024, gem, { x: k * 0.15, y: 0.03, sx: 0.5, sy: 1.2 });
+      Fo.cyl(0.078 * b, 0.07 * b, 0.15, brass, { y: -0.17, c2: brD, sh: 0.8 }, 8).cyl(0.082 * b, 0.082 * b, 0.02, br2, { y: -0.1 }, 8).cyl(0.075 * b, 0.075 * b, 0.02, br2, { y: -0.24 }, 8)
+        .box(0.05, 0.016, 0.03, lea2, { y: -0.31, z: 0.06 * b });
+      gp('fore' + s, vial).box(0.02, 0.07, 0.012, vial, { y: -0.17, z: 0.074 * b });
+      // brown boots to below the knee, a cuff turned at the top, and a guard of brass over the knee
+      Sh.cyl(0.108 * b, 0.104 * b, 0.06, lea2, { y: -0.035, c2: lea }, 8).cyl(0.1 * b, 0.098 * b, 0.02, leaD, { y: -0.2 }, 8).box(0.03, 0.03, 0.016, brass, { y: -0.2, z: 0.1 * b })
+        .sph(0.072, brass, { y: 0.005, z: 0.07, sy: 1.15, sz: 0.6, c2: br2, sh: 0.72 }, 9, 7).tor(0.066, 0.008, brD, { y: 0.005, z: 0.084, sy: 1.15 }, 4, 14).box(0.03, 0.05, 0.02, brD, { y: -0.075, z: 0.09 }).box(0.2 * b, 0.04, 0.32, leaD, { y: -0.415, z: 0.055 });
+    }
+    // the belt: leather, a round brass buckle with a ring of the blue in it; pouches at either hip, and four vials of lightning in brass caps along it
+    Hp.cyl(0.198 * b, 0.204 * b, 0.07, lea, { y: 0.03, sz: 0.84, c2: lea2 }, 12).cyl(0.045, 0.045, 0.022, brass, { y: 0.03, z: 0.172 * b + 0.012, rx: HP2, c2: br2 }, 12).cyl(0.026, 0.026, 0.026, brD, { y: 0.03, z: 0.172 * b + 0.016, rx: HP2 }, 10);
+    gp('hips', gem).tor(0.032, 0.006, gem, { y: 0.03, z: 0.172 * b + 0.028 }, 3, 12);
+    for (const k of [-1, 1]) Hp.box(0.085, 0.1, 0.06, lea, { x: k * 0.17 * b, y: -0.035, z: 0.09, ry: k * 0.55, c2: lea2 }).box(0.09, 0.035, 0.066, lea2, { x: k * 0.17 * b, y: 0.002, z: 0.09, ry: k * 0.55 }).sph(0.012, brass, { x: k * (0.17 * b + 0.022), y: -0.02, z: 0.125, ry: k * 0.55 }, 5, 4);
+    { const V = [[0.15, -0.09], [0.19, -0.03], [-0.15, -0.09], [-0.19, -0.03]];
+      for (const [x, z] of V) { const xx = x * b, zz = z * b; Hp.cyl(0.022, 0.022, 0.02, brass, { x: xx, y: 0.085, z: zz, c2: br2 }, 6).cyl(0.02, 0.02, 0.016, brD, { x: xx, y: -0.02, z: zz }, 6); gp('hips', vial).cyl(0.017, 0.017, 0.09, vial, { x: xx, y: 0.03, z: zz }, 6); } }
+    // the greatcoat below the belt: open before, its skirt round his hips and thighs, and its long tails behind, edged in brass
+    { const h = 0.44, rt = 0.205 * b, rb = 0.31 * b, t0 = 0.95, sz = 0.88;
+      Hp.add(new THREE.CylinderGeometry(rt, rb, h, 16, 1, true, t0, TAU - 2 * t0), coat, { y: -h / 2 + 0.0, sz, c2: coatD, sh: 0.72 });
+      { const g = new THREE.CylinderGeometry(rt * 0.985, rb * 0.985, h, 16, 1, true, t0, TAU - 2 * t0).toNonIndexed(), p = g.attributes.position.array, nm = g.attributes.normal.array;
+        for (let i = 0; i < p.length; i += 9) for (let j = 0; j < 3; j++) { const a = i + 3 + j, z = i + 6 + j, q = p[a]; p[a] = p[z]; p[z] = q; const n = nm[a]; nm[a] = nm[z]; nm[z] = n; }
+        for (let i = 0; i < nm.length; i++) nm[i] = -nm[i]; Hp.add(g, shade(vest, -0.25), { y: -h / 2, sz }); }
+      Hp.add(new THREE.CylinderGeometry(rb * 1.01, rb * 1.02, 0.03, 16, 1, true, t0, TAU - 2 * t0), brass, { y: -h + 0.02, sz });
+      for (const k of [-1, 1]) cylOn(Hp, 0.011, 0.013, brass, [k * Math.sin(t0) * rt * 1.01, 0.0, Math.cos(t0) * rt * sz], [k * Math.sin(t0) * rb * 1.02, -h + 0.02, Math.cos(t0) * rb * sz], {}, 4); }
+    R.nb('tails', 0, -0.06, -0.19 * b, R.B.hips);
+    for (const [x, rz, len] of [[-0.11, -0.1, 0.78], [0.11, 0.1, 0.78], [0, 0, 0.7]]) { strip(R, 'tails', x ? 0.2 : 0.14, len, 0.026, x ? coat : coatD, { x, z: x ? 0 : 0.012, rz, c2: coatD, sh: 0.7 });
+      if (x) { const [Q, y] = onStrip(R, 'tails', len - 0.01); Q.box(0.2, 0.026, 0.032, brass, { x: x + Math.sin(rz) * len / 2, y, rz, c2: br2 }); } }
+    // his face: eyes that glow blue under straight dark brows, a lean jaw, a set mouth
+    for (const k of [-1, 1]) {
+      H.sph(0.042, '#10131c', { x: k * 0.098, y: 0.305, z: 0.236, sx: 1.2, sy: 0.9, sz: 0.45 }, 8, 6).box(0.1, 0.026, 0.03, shade(hair, 0.1), { x: k * 0.1, y: 0.37, z: 0.246, rz: k * 0.2 });
+      gp('head', L.eye || bolt).sph(0.027, L.eye || bolt, { x: k * 0.098, y: 0.303, z: 0.252, sy: 0.85, sz: 0.4 }, 8, 5);
+      H.sph(0.05, shade(skin, -0.05), { x: k * 0.17, y: 0.18, z: 0.17, sx: 0.8, sy: 1.1, sz: 0.7 }, 6, 5);
+    }
+    H.box(0.06, 0.012, 0.012, shade(skin, -0.4), { y: 0.185, z: 0.262 }).cone(0.026, 0.07, shade(skin, -0.04), { y: 0.245, z: 0.27, rx: -0.4, sz: 0.7 }, 4);
+    // his hair: black, short at the sides, standing up and back in spikes; a few long ones down over his brow; and lightning caught in it
+    hairCap(H, hair, Math.PI * 0.58, -0.38); H.sph(0.255, hair, { y: 0.31, z: -0.08, sy: 1.02, sz: 0.92, c2: hairH }, 12, 8);
+    const SP = [       // [base x, y, z, tip x, y, z, r]: swept up and back, none flung out to the sides
+      [0.01, 0.52, 0.08, 0.04, 0.84, -0.08, 0.085], [0.1, 0.5, 0.06, 0.16, 0.8, -0.1, 0.075], [-0.1, 0.5, 0.06, -0.15, 0.78, -0.12, 0.075],
+      [0.05, 0.5, -0.1, 0.07, 0.76, -0.38, 0.08], [-0.06, 0.5, -0.1, -0.09, 0.74, -0.38, 0.08], [0.16, 0.44, -0.04, 0.26, 0.66, -0.28, 0.07], [-0.16, 0.44, -0.04, -0.25, 0.64, -0.3, 0.07],
+      [0, 0.38, -0.2, 0.0, 0.48, -0.5, 0.085], [0.13, 0.32, -0.19, 0.21, 0.4, -0.46, 0.07], [-0.13, 0.32, -0.19, -0.22, 0.38, -0.45, 0.07], [0.2, 0.37, 0.0, 0.29, 0.52, -0.16, 0.055], [-0.2, 0.37, 0.0, -0.29, 0.5, -0.17, 0.055],
+      [0.07, 0.47, 0.18, 0.13, 0.34, 0.3, 0.05], [-0.06, 0.48, 0.19, -0.11, 0.33, 0.31, 0.048], [0.16, 0.44, 0.15, 0.24, 0.3, 0.24, 0.044], [-0.15, 0.45, 0.15, -0.24, 0.32, 0.24, 0.044], [0.0, 0.49, 0.18, 0.03, 0.37, 0.32, 0.04]];
+    for (const [x, y, z, tx, ty, tz, r] of SP) spikeOn(H, r, hair, [x, y, z], [tx, ty, tz], { sz: 0.7, c2: hairH, sh: 0.85 }, 5);
+    for (const k of [-1, 1]) H.sph(0.06, hair, { x: k * 0.235, y: 0.26, z: 0.02, sy: 1.5, sz: 0.8, c2: hairH }, 6, 5);
+    for (const [x, y, z, ry] of [[0.14, 0.72, -0.18, 0.4], [-0.16, 0.68, -0.2, -0.5], [0.02, 0.78, -0.02, 0.1], [0.27, 0.5, -0.2, 1.0]]) {       // (zigzags of lightning in it)
+      const P = gp('head', bolt); P.box(0.012, 0.07, 0.012, bolt, { x, y, z, rz: 0.6, ry }).box(0.012, 0.07, 0.012, bolt, { x: x + 0.02, y: y - 0.055, z, rz: -0.6, ry }).box(0.012, 0.05, 0.012, bolt, { x: x + 0.005, y: y - 0.1, z, rz: 0.5, ry }); }
+    // two spears of lightning-glass crossed on his back: shafts of dark brass, coils alight at their butts, heads of crystal standing up over his shoulders
+    for (const k of [-1, 1]) {
+      const a = [k * -0.26, -0.12, -0.215], t = [k * 0.32, 1.0, -0.25], d = [t[0] - a[0], t[1] - a[1], t[2] - a[2]], n = Math.hypot(d[0], d[1], d[2]), u = d.map(q => q / n), at = f => [a[0] + u[0] * f, a[1] + u[1] * f, a[2] + u[2] * f];
+      cylOn(T, 0.017, 0.017, brD, at(0), at(n - 0.16), { c2: brass }, 6);
+      for (const f of [0.06, 0.1, 0.14, 0.18]) cylOn(T, 0.026, 0.026, brass, at(f - 0.012), at(f + 0.012), { c2: br2 }, 8);
+      cylOn(gp('spine', vial), 0.021, 0.021, vial, at(0.02), at(0.21), {}, 8);
+      spikeOn(T, 0.02, brD, at(0.0), at(-0.07), {}, 4);
+      cylOn(T, 0.03, 0.03, brass, at(n - 0.18), at(n - 0.14), { c2: br2 }, 8);
+      spikeOn(tp('spine'), 0.05, crys, at(n - 0.15), at(n + 0.14), { sz: 0.55, c2: '#ffffff' }, 4);
+      spikeOn(gp('spine', core), 0.018, core, at(n - 0.13), at(n + 0.06), { sz: 0.6 }, 4);
+    }
+    // the Fulgurite Spire: a shaft of brass coil, wound with leather where he holds it, a spike at its foot; a collar of brass with claws that hold the crystal; and the crystal itself, pale and clear, jagged, a golden core alight in it
+    const W = R.P('wpnR');
+    W.cyl(0.022, 0.025, 1.5, brD, { y: 0.1, c2: brass }, 7).cone(0.03, 0.17, brass, { y: -0.73, rx: Math.PI, c2: br2 }, 5).cyl(0.034, 0.034, 0.03, brass, { y: -0.63, c2: br2 }, 8);
+    W.cyl(0.03, 0.03, 0.26, lea, { y: -0.02, c2: lea2 }, 7);
+    for (let i = 0; i < 12; i++) W.tor(0.031, 0.008, i % 2 ? brass : br2, { y: 0.17 + i * 0.045, rx: HP2 + 0.18 }, 3, 9);
+    for (let i = 0; i < 4; i++) gp('wpnR', vial).tor(0.033, 0.005, vial, { y: 0.19 + i * 0.12, rx: HP2 + 0.18 }, 3, 9);
+    W.cyl(0.05, 0.034, 0.08, brass, { y: 0.74, c2: br2 }, 8).cyl(0.058, 0.058, 0.025, brD, { y: 0.79 }, 8);
+    for (let i = 0; i < 4; i++) { const q = i / 4 * TAU + 0.4; spikeOn(W, 0.016, brass, [Math.cos(q) * 0.05, 0.78, Math.sin(q) * 0.05], [Math.cos(q) * 0.075, 0.95, Math.sin(q) * 0.075], { c2: br2 }, 4); }
+    { const C = tp('wpnR');
+      C.oct(0.085, crys, { y: 1.08, sy: 3.4, sz: 0.62, c2: '#ffffff' }).oct(0.05, crys, { x: 0.065, y: 0.93, sy: 2.4, sz: 0.6, rz: -0.45, c2: '#ffffff' }).oct(0.045, crys, { x: -0.06, y: 0.95, sy: 2.4, sz: 0.6, rz: 0.5, c2: '#ffffff' })
+        .oct(0.035, crys, { x: 0.035, y: 1.25, sy: 2.2, sz: 0.6, rz: -0.25 }).oct(0.03, crys, { x: -0.03, y: 0.88, z: 0.04, sy: 2.0, sz: 0.6, rx: 0.4 }); }
+    gp('wpnR', core).oct(0.032, core, { y: 1.07, sy: 4.4, sz: 0.8 }); gp('wpnR', '#ffffff').oct(0.014, '#ffffff', { y: 1.08, sy: 6.0, sz: 0.8 });
+    R.nb('spark', 0, 1.12, 0, R.B.wpnR);
+    { const h = halo(core, 0.7, 0.75); h.position.set(0, 1.08, 0); R.B.wpnR.add(h); }
+    { const mat = GX.mat['zkcrys' + crys] || (GX.mat['zkcrys' + crys] = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false, roughness: 0.15, metalness: 0.1, emissive: lin(shade(crys, -0.55)) }));
+      for (const n in TP) { const ms = new THREE.Mesh(TP[n].geo(), mat); ms.renderOrder = 3; R.B[n].add(ms); } }
+    glowParts(R, Gs); R.B.wpnR.rotation.z = 0.22;
+    return { style: 'cast' };
+  },
 };
 /* where the long gun's muzzle is in the world right now (a hero whose weapon lies along its hand's z) */
 const _mz = new THREE.Vector3();
@@ -1680,7 +1780,7 @@ function wglow(R, key, c) {      // a glowing edge on the hero's weapon
   else if (key === 'mira') { const hf = 0.6; glowPart(R, 'wpnL', new THREE.BoxGeometry(0.016, hf * 2.04, 0.016), c, 0, 0, -0.21, 0); for (const k of [-1, 1]) aura('wpnL', k * hf * 1.02, 0.45, -0.21); }
 }
 function buildHeroTemplate(key, skin) {
-  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.02, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04, golgoth: 1.3 }[key] || 1;
+  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.02, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04, golgoth: 1.3, zarek: 0.96 }[key] || 1;
   const R = mkRig(bulk); R.look = L; R.fig = FIGURE[key] || null; const info = HERO_BUILD[key](R, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
@@ -1939,6 +2039,10 @@ function tri(u, a, b, c) {       // stance -> wind-up -> strike (lands at 0.6) -
 /* Skill clips. Each channel is [time, value, time, value, ...] over the clip's 0..1 and is blended in and out on its own.
    hipY is an offset; spin and roll are whole turns of the body; hop is the peak lift in metres. */
 const CLIPS = {
+  zthrust: { d: 0.45, aRx: [0, -0.7, 0.16, -0.5, 0.3, -1.6, 1, -1.45], fRx: [0, -1.7, 0.16, -1.9, 0.3, -0.05, 1, -0.2], aRz: [0, -0.15, 0.3, 0.05], spRy: [0, -0.55, 0.16, -0.6, 0.3, 0.4, 1, 0.1], hipRx: [0, -0.06, 0.3, 0.28, 1, 0.05], aLx: [0, -0.5, 0.3, 0.4], aLz: [0, 0.35] },       // (Zarek: the spear driven out before him)
+  zplant:  { d: 0.6, aRx: [0, -1.4, 0.3, -0.45, 1, -0.5], aLx: [0, -1.4, 0.3, -0.45, 1, -0.5], aRz: [0, -0.3, 0.3, -1.25, 1, -1.1], aLz: [0, 0.3, 0.3, 1.25, 1, 1.1], fRx: [0, -1.1, 0.3, -0.1], fLx: [0, -1.1, 0.3, -0.1], hipY: [0, 0.03, 0.3, -0.12, 1, -0.05], hipRx: [0, -0.1, 0.3, 0.22, 1, 0.08], headRx: [0, -0.1, 0.3, 0.15] },       // (both arms flung out and down: the rods go in either side)
+  zcall:   { d: 1.0, hop: 0.12, aRx: [0, -3.0, 0.55, -3.1, 0.7, -1.3, 1, -1.1], fRx: [0, -0.15, 0.55, -0.15, 0.7, -0.35], aRz: [0, -0.2, 0.55, -0.3, 0.7, 0.05], aLx: [0, -2.3, 0.55, -2.6, 0.7, -0.7], aLz: [0, 0.7, 0.55, 0.8, 0.7, 0.3], fLx: [0, -0.6, 0.7, -0.3], headRx: [0, -0.45, 0.55, -0.55, 0.7, 0.12, 1, 0], hipRx: [0, -0.18, 0.55, -0.22, 0.7, 0.42, 1, 0.1], hipY: [0, 0.04, 0.55, 0.07, 0.7, -0.2, 1, 0] },       // (the spear raised to the sky while the spires charge, and brought down with the bolt)
+  zhurl:   { d: 0.5, aRx: [0, -2.7, 0.18, -2.8, 0.34, -1.0, 1, -0.9], fRx: [0, -0.9, 0.18, -1.0, 0.34, -0.1, 1, -0.3], aRz: [0, -0.45, 0.34, 0.1], spRy: [0, -0.5, 0.18, -0.55, 0.34, 0.45, 1, 0.1], hipRx: [0, -0.12, 0.18, -0.14, 0.34, 0.3, 1, 0.05], aLx: [0, -1.2, 0.34, -0.2], aLz: [0, 0.5, 0.34, 0.2] },       // (the spire hurled overhand to where it lands)
   rush:    { d: 0.42, aLx: [0, -1.5], fLx: [0, -0.35], aLz: [0, -0.25], aRx: [0, 0.7], fRx: [0, -0.5], hipRx: [0, 0.5], spRy: [0, 0.3] },
   guard:   { d: 0.6, aLx: [0, -2.5, 0.25, -2.5, 0.42, -1.1, 1, -0.9], fLx: [0, -0.4, 0.25, -0.4, 0.42, -0.9], aRx: [0, -0.2, 0.42, 0.3], aRz: [0, -0.6], hipY: [0, 0.05, 0.25, 0.06, 0.42, -0.2, 1, 0], hipRx: [0, -0.1, 0.25, -0.12, 0.42, 0.3, 1, 0.05] },
   leap:    { d: 0.85, aRx: [0, -3.0, 0.52, -3.0, 0.62, -0.45, 1, -0.5], aLx: [0, -2.2, 0.52, -2.2, 0.62, -0.9, 1, -0.8], fRx: [0, -0.5, 0.52, -0.5, 0.62, -0.1], hipRx: [0, 0.1, 0.52, 0.1, 0.62, 0.6, 1, 0.1], hipY: [0, 0, 0.52, 0, 0.62, -0.24, 1, 0] },
@@ -2045,7 +2149,8 @@ const HERO_CLIPS = { bram: ['rush', 'guard', 'leap', null, 'heave'], thorn: ['th
   odile: ['lthrust', null, 'lsalute', null, 'lrise'],
   senka: ['nfling', 'mothleap', 'snuff'],
   zephyrus: ['zdash', 'zgale', 'zcrash'], caelen: ['wspike', 'wmirror', 'wstorm'], sari: ['cgears', 'crift', 'cglass'], hana: ['hcrane', 'hstorm', 'hfold', null, 'hstep'],
-  vance: ['vblast', 'lobL', 'vanchor', null, 'vvent', null], golgoth: ['groot', 'gburst', 'gsink'] };       // (vance 1: the canister, lobbed with his left hand; 4: Recoil Vent)       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (sorrel 5: each round of the four)
+  vance: ['vblast', 'lobL', 'vanchor', null, 'vvent', null], golgoth: ['groot', 'gburst', 'gsink'],
+  zarek: ['zthrust', 'zplant', 'zcall', null, null, null, null, null, null, null, null, null, 'zhurl'] };       // (12: Grounding Spire, his fourth skill: castI 13)       // (vance 1: the canister, lobbed with his left hand; 4: Recoil Vent)       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (sorrel 5: each round of the four)
 /* a hero as it was before it was made over (a recording of an older match): the clips of the kit it had then */
 const CLIPS_WAS = { halvar: ['raise', 'lunge', 'roar', null, null, null, 'lunge', 'roar', 'leap'] };
 function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i += 2) if (u <= a[i]) return lerp(a[i - 1], a[i + 1], smooth((u - a[i - 2]) / (a[i] - a[i - 2]))); return a[a.length - 1]; }

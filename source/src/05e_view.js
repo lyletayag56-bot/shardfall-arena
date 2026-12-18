@@ -184,7 +184,7 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a2a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fe8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
+const RECALL_C = { zarek: '#7fe6ff', bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a2a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fe8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
@@ -195,6 +195,7 @@ function recallAccent(u, k, t, dt, c) {
     case 'vex': if (rnd() < dt * 26) { const r = 1.5 - rnd() * 0.3; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 0.4, z + Math.sin(a) * r, -Math.cos(a) * 1.6 - Math.sin(a) * 1.2, 0.3, -Math.sin(a) * 1.6 + Math.cos(a) * 1.2, 0.8, 0.2, 0.03, rnd() < 0.5 ? '#3a2a5a' : c, 0.8, 0, 0.5); } break;       // dark drawn in along the ground
     case 'tavi': if (rnd() < dt * (16 + k * 50)) { const r = 0.7 + rnd() * 0.5, w = 2.4 + k * 4; E.emit(x + Math.cos(a) * r, 0.1 + rnd() * 1.3, z + Math.sin(a) * r, -Math.sin(a) * w, 0.3 + rnd() * 0.6, Math.cos(a) * w, 0.55, 0.11, 0.03, rnd() < 0.6 ? '#ecd9a6' : c, 0.9, 0.4, 0.5); } break;       // a dust devil, picking up with him
     case 'kiri': if (rnd() < dt * 14) { const r = 0.8 + rnd() * 0.5; E.emit(x + Math.cos(a) * r, 0.3 + rnd() * 1.6, z + Math.sin(a) * r, -Math.sin(a) * 1.3, 0.25, Math.cos(a) * 1.3, 1.2, 0.12, 0.03, rnd() < 0.3 ? '#ffffff' : c, 0.9, -0.1, 0.3); } break;       // motes of her light circling
+    case 'zarek': if (rnd() < dt * 16) { const r = 0.4 + rnd() * 0.9; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, 0, 1.4 + rnd() * 1.4 + k * 2, 0, 0.9, 0.1, 0.02, rnd() < 0.35 ? (u.look.bolt2 || '#ffd25a') : c, 0.95, 0, 0.3); } if (rnd() < dt * (1.5 + k * 5) && FX.list.length < 150) { const r = 0.7 + rnd() * 0.4, a2 = a + 0.8 + rnd() * 1.5; bolt3(x + Math.cos(a) * r, 0.1 + rnd() * 1.6, z + Math.sin(a) * r, x + Math.cos(a2) * r, 0.1 + rnd() * 1.6, z + Math.sin(a2) * r, rnd() < 0.5 ? c : (u.look.bolt2 || '#ffd25a'), 0.025, 0.12, 0.3, 3); } break;       // sparks going up, and lightning crawling round him
     case 'lyra': if (rnd() < dt * 6) glint3(x + Math.cos(a) * (0.5 + rnd()), 0.6 + rnd() * 2, z + Math.sin(a) * (0.5 + rnd()), 0.5 + rnd() * 0.6, 0.35, rnd() < 0.5 ? '#ffffff' : c); if (rnd() < dt * 16) { const r = 0.4 + rnd() * 1.0; FX.alpha.emit(x + Math.cos(a) * r, 2.2 + rnd() * 1.2, z + Math.sin(a) * r, 0.2, -0.9, 0.05, 2.4, 0.08, 0.07, '#f4fbff', 0.9, 0, 0); } if (rnd() < dt * 10) E.emit(x + Math.cos(a) * 0.9, 0.2 + rnd() * 1.8, z + Math.sin(a) * 0.9, -Math.sin(a) * 0.7, 0.1, Math.cos(a) * 0.7, 1.1, 0.1, 0.01, c, 0.9, 0, 0); break;       // snow coming down about her, and ice glinting in it
     case 'zephyr': if (rnd() < dt * (24 + k * 50)) { const r = 0.9 - k * 0.4, w = 3 + k * 5; E.emit(x + Math.cos(a) * r, rnd() * (1 + k * 2), z + Math.sin(a) * r, -Math.sin(a) * w, 1.6 + k * 3, Math.cos(a) * w, 0.5, 0.12, 0.02, rnd() < 0.5 ? '#ffffff' : c, 0.8, 0, 0.3); } break;       // the whirlwind that lifts him
     case 'orin': if (rnd() < dt * 12) E.emit(x + Math.cos(a) * rnd() * 0.9, 0.05, z + Math.sin(a) * rnd() * 0.9, (rnd() - .5) * 0.5, 0.9 + rnd() * 1.1, (rnd() - .5) * 0.5, 1.3, 0.09, 0.01, rnd() < 0.4 ? '#ffe9a0' : c, 1, -0.2, 0.3); break;       // embers, as from a camp fire
@@ -352,6 +353,7 @@ function heroExtras(v, u, t, dt) {
   if (v.b.korb && v.root.visible) kiriExtras(v, u, t, dt, ux, uz);
   if (u.key === 'kaela' && v.root.visible && !u.dead && v.b.wpnR) kaelaExtras(v, u, t, dt);
   if (u.key === 'lyra' && v.root.visible && !u.dead && v.b.flake) lyraExtras(v, u, t, dt);
+  if (u.key === 'zarek' && v.root.visible && !u.dead && v.b.spark) zarekExtras(v, u, t, dt);
   if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
   { const sw = hasBuff(u, 'skyway'); if (sw && u.moving && Math.random() < dt * 24) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, sw.c || '#9ff3e6', 0.8, 0, 0); }       // on the quick air of a Skyward Dash: the wind at his back
   if ((u.tie && u.tie.until > G.t) || v.tieG) tieSync(v, u, t);
@@ -486,6 +488,11 @@ function tieSync(v, u, t) {
    ground under him that closes as his time there runs out (it has a body, to be seen on any ground), and a ring as far as his
    shells reach. */
 const VN_GLASS = 0.05;
+function zarekExtras(v, u, t, dt) {       // Zarek: sparks off the head of his spear now and then (more as he runs), and once in a while a crack of lightning off it
+  if (!nearCam(u.x, u.y, 100)) return; const L = u.look, b1 = L.bolt || '#7fe6ff', b2 = L.bolt2 || '#ffd25a';
+  if (Math.random() < dt * (3 + (u.moving ? 3 : 0))) { v.b.spark.getWorldPosition(_ov); FX.add.emit(_ov.x + (Math.random() - .5) * 0.15, _ov.y + (Math.random() - .5) * 0.2, _ov.z + (Math.random() - .5) * 0.15, (Math.random() - .5) * 0.6, 0.3 + Math.random() * 0.5, (Math.random() - .5) * 0.6, 0.35, 0.07, 0.01, Math.random() < 0.4 ? '#ffffff' : b1, 0.95, 0, 1); }
+  if (Math.random() < dt * 0.7 && FX.list.length < 140) { v.b.spark.getWorldPosition(_ov); const q = Math.random() * TAU, d = 0.25 + Math.random() * 0.3; bolt3(_ov.x, _ov.y, _ov.z, _ov.x + Math.cos(q) * d, _ov.y - 0.1 - Math.random() * 0.4, _ov.z + Math.sin(q) * d, Math.random() < 0.5 ? b1 : b2, 0.018, 0.09, 0.35, 3); }
+}
 function lyraExtras(v, u, t, dt) {       // Lyra: flakes of snow shed from the snowflake in her staff, drifting down; more as she runs
   if (!nearCam(u.x, u.y, 100) || Math.random() > dt * (3 + (u.moving ? 3 : 0))) return;
   v.b.flake.localToWorld(_ov.set((Math.random() - .5) * 0.3, (Math.random() - .5) * 0.3, 0)); const c = skinColor(u.key, u.skin, 0);
@@ -702,6 +709,10 @@ function markersUpdate(t) {
     } else if (ind.t === 'cone') {
       const key = rng.toFixed(2) + ':' + ind.a; if (AIM.sectorKey !== key) { if (AIM.sectorKey) AIM.sector.geometry.dispose(); AIM.sector.geometry = new THREE.RingGeometry(0.2, rng, 28, 1, -ind.a, ind.a * 2).rotateX(-HP2); AIM.sectorKey = key; }
       AIM.sector.visible = true; AIM.sector.position.set(mx, 0.075, mz); AIM.sector.rotation.y = -ang;
+    } else if (ind.t === 'wall') {       // a wall across where it is aimed, square to the line from the hero (Zarek's Voltage Tether: his two rods at its ends), and the line out to it
+      const w = ind.w * S3, th = 0.32, d = Math.hypot(ax - mx, az - mz), wa = ang + HP2; AIM.line.visible = true; AIM.line.position.set(ax - Math.cos(wa) * w / 2, 0, az - Math.sin(wa) * w / 2); AIM.line.rotation.y = -wa;
+      AIM.rect.scale.set(w, 1, th); AIM.rect.position.x = w / 2; AIM.e1.scale.set(w, 1, 0.04); AIM.e1.position.set(w / 2, 0.08, th / 2); AIM.e2.scale.set(w, 1, 0.04); AIM.e2.position.set(w / 2, 0.08, -th / 2); AIM.tip.visible = false;
+      AIM.link.visible = d > 0.2; AIM.link.position.set((ax + mx) / 2, 0.07, (az + mz) / 2); AIM.link.rotation.y = -ang; AIM.link.scale.set(d, 1, 0.05);
     } else if (ind.t === 'circle') {
       const r = ind.r * S3, d = Math.hypot(ax - mx, az - mz); AIM.disc.visible = true; AIM.disc.position.set(ax, 0.075, az); AIM.disc.scale.set(r, 1, r);
       AIM.link.visible = d > 0.2; AIM.link.position.set((ax + mx) / 2, 0.07, (az + mz) / 2); AIM.link.rotation.y = -ang; AIM.link.scale.set(d, 1, 0.05);
@@ -1262,7 +1273,22 @@ function scvTint(key, skin) {       // the glade in the colours of a look: the s
   B.rim.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.35).convertSRGBToLinear());
   B.bigM.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.22).convertSRGBToLinear()); B.fallC.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.5).convertSRGBToLinear());
   const mc = [s.aura || glow].concat(s.sk || HEROES[key].skills.map(q => q.c)); B.motes.forEach((m, i) => m.c.set(mc[i % mc.length]).convertSRGBToLinear());
+  zkGlade(B, key, skin);
   B.fung.visible = key === 'golgoth'; if (B.fung.visible) { const cp = lin(L.cap || glow); B.fungCapM.color.copy(cp); for (const h of B.fungH) h.material.color.copy(cp); B.fungShelfM.color.copy(lin(L.shelf || '#e08a3a')); B.fspM.color.copy(lin(L.spore || glow)); }       // (Golgoth's wood gone to rot, in the colours of his look)
+}
+function zkGlade(B, key, skin) {       // Zarek's glade, for him alone: five of his spires stood in a ring behind the dais, lightning leaping between their heads now and then (in the colours of his look)
+  if (B.zk) { B.scene.remove(B.zk); B.zk.traverse(x => { if (x.material && x.userData.own !== 0) x.material.dispose(); }); B.zk = null; }
+  if (key !== 'zarek' || !B.scene) return;
+  const L = heroLook(key, skin), c = skinColor(key, skin, 3), g = B.zk = new THREE.Group(); B.zkS = []; B.zkT = 0; B.zkOn = -1;
+  for (let i = 0; i < 5; i++) { const a = Math.PI * (1.14 + i * 0.18), r = 4.8 + (i % 2) * 1.2, x = Math.cos(a) * r, z = Math.sin(a) * r, S = zkSpire(L, c); S.g.position.set(x, scvGround(x, z) - 0.05, z); S.g.scale.setScalar(1.5); g.add(S.g); B.zkS.push(S); }
+  B.zkZ = [0, 1, 2].map(i => zkZig(g, 8, i % 2 ? (L.bolt2 || '#ffd25a') : (L.bolt || c), 0.9)); B.scene.add(g);
+}
+function zkGladeRun(B, dt) {
+  B.zkS.forEach((S, i) => { const b = 0.5 + 0.5 * Math.sin(B.t * 3 + i * 1.7); S.crys.material.opacity = 0.45 + 0.3 * b; S.gl.scale.setScalar(2 + 0.6 * b); });
+  B.zkOn -= dt; if (B.zkOn < -1.4 - Math.random() * 2.5) B.zkOn = 0.3 + Math.random() * 0.45;       // (a burst of it, and a while quiet)
+  B.zkT -= dt; if (B.zkT > 0) return; B.zkT = 0.05; const on = B.zkOn > 0, n = B.zkS.length;
+  B.zkZ.forEach((Z, j) => { const op = on ? 0.7 + 0.3 * Math.random() : 0; Z.mat.opacity = op; Z.core.opacity = op; if (!on) return;
+    const i0 = (j + (Math.random() < 0.5 ? 0 : 1)) % (n - 1), A = B.zkS[i0].g.position, C = B.zkS[i0 + 1].g.position; zkLay(Z, A.x, A.y + 2.3, A.z, C.x, C.y + 2.3, C.z, 0.06, 0.12); });
 }
 function scvSet(key, skin) {       // the hero in the glade: a model of its own (the pedestal keeps its own)
   const B = SCV; skin |= 0;
@@ -1300,7 +1326,7 @@ function scvPose(v, dt) {       // the move asked for, as the pedestal plays it 
   if (m === 'atk') { const n = Math.floor(q / 0.8); if (n !== B.n) { B.n = n; v.clipT = 0; v.clipDur = 0.62; v.alt ^= 1; v.av = n % 3; } }
   else if (typeof m === 'number') {
     if (m === 0 && h.skills[0].chain) { const sub = Math.min(2, Math.floor(q / 0.4)); if (sub !== B.n) { B.n = sub; startClip(v, sub === 0 ? 0 : sub === 1 ? 3 : 9); } }
-    else if (B.n < 0) { B.n = 0; startClip(v, m); }
+    else if (B.n < 0) { B.n = 0; startClip(v, m === 3 ? 12 : m); }       // (3: a fourth skill, whose clip is the twelfth: see castI)
     if (m === 1 && h.kneel && q < 1.6) kneel = 1;
     if (m === 2 && h.cannon && q < 2.0) siege = 1;
     _st.spin = m === 2 && !v.clip && q < 0.9 && HERO_CLIPS[v.key][2] === null;
@@ -1386,6 +1412,7 @@ function scvRender(dt) {
     P.setXYZ(i, x, m.y + scvGround(x, z), z); C.setXYZ(i, m.c.r * f, m.c.g * f, m.c.b * f);
   }
   B.mo.geometry.attributes.position.needsUpdate = true; B.mo.geometry.attributes.color.needsUpdate = true;
+  if (B.zk) zkGladeRun(B, dt);
   if (B.fung.visible) { const P = B.fspP.geometry.attributes.position; for (let i = 0; i < B.fsp.length; i++) { const m = B.fsp[i]; m.y += m.u * dt; if (m.y > 5.2) { m.y = 0; m.a = Math.random() * TAU; } const a = m.a + B.t * m.w, x = Math.cos(a) * m.r + Math.sin(B.t * 0.7 + m.ph) * 0.15, z = Math.sin(a) * m.r; P.setXYZ(i, x, m.y + scvGround(x, z), z); } P.needsUpdate = true; B.fungH.forEach((h, i) => { h.material.opacity = 0.42 + 0.12 * Math.sin(B.t * 1.3 + i * 1.7); }); }       // (Golgoth's spores going up, and the light of his caps breathing)
   { B.todA += dt; B.tod = B.todFix != null ? B.todFix : (B.tod0 + B.todA / SCV_DAY) % 1; if ((B.todT = (B.todT || 0) - dt) <= 0) { B.todT = 0.25; scvSky(); } }       // the hour goes round
   B.big.position.y = 10 + Math.sin(B.t * 0.4) * 0.35; B.big.children[0].rotation.y = B.t * 0.07;
