@@ -1040,7 +1040,7 @@ function rotTick(u) {
   }
   if (u.rot === s && (u.dead || s.left <= 0)) u.rot = null;
 }
-/* Zarek (KIT_V 48), the Fulgurite Conduit: a young storm-mage in a navy greatcoat and brass, with a spear of lightning-glass. The
+/* Zarek (KIT_V 48), the Fulgurite Conduit: a young storm-mage in a navy greatcoat and brass, who throws darts of lightning-glass. The
    first hero with four skills (Q W E R: see SK_W). Ionic Circuit: what his skills hit is charged (u.ion = { by, until, live }) for
    IC_T, and every IC_GAP each charged enemy within IC_R of him or of another charged enemy is in his circuit: current runs to it and
    burns it (circuitTick; live: it was in the circuit at the last tick). A link that closes gives him back a share of his missing mana,
@@ -2082,17 +2082,17 @@ const HEROES = {
   },  zarek: {
     /* the Fulgurite Conduit (KIT_V 48): a young man with spiky black hair that crackles and eyes that glow, in a navy greatcoat with a
        high collar and long tails over a teal vest, brass on his shoulders, throat and wrists, leather straps and a belt of glowing
-       vials, two spears of lightning-glass crossed on his back and a third in his hand. A mage of four skills (IC_*, ZQ_*, ZW_*, ZE_*,
+       vials, two spears of lightning-glass crossed on his back, and darts of the same he calls into his hands. A mage of four skills (IC_*, ZQ_*, ZW_*, ZE_*,
        ZR_*). In his list the fourth (skills[3]) is Grounding Spire, on W; comb: the order a bot fights with them (Tether, Spire,
        Discharge, Cataclysm). */
     name: 'Zarek', title: 'Fulgurite Conduit', cls: 'Mage', spell: 'flicker', melee: false, rate: [3, 9, 8, 8], comb: [1, 4, 0, 2],
-    look: { body: '#1f2f5a', trim: '#b8843f', skin: '#e6c2a4', hair: '#14161d', hat: null, weapon: 'fulgspear', cape: '#192649', glow: '#6fe8ff',
-      vest: '#1d7468', brass: '#b07838', brass2: '#6a4320', leather: '#6b4528', gem: '#3fa8ff', vial: '#5fe8ff', crys: '#c4f6ff', core: '#ffd25a',
-      eye: '#8ff0ff', pants: '#18203c', boot: '#6b4528', bolt: '#7fe6ff', bolt2: '#ffd25a' },
+    look: { body: '#1f2f5a', trim: '#a87a3a', skin: '#e6c2a4', hair: '#14161d', hat: null, weapon: 'fulgspear', cape: '#192649', glow: '#6fe8ff',
+      vest: '#1d7468', brass: '#8f6224', brass2: '#553614', leather: '#6b4528', gem: '#3fa8ff', vial: '#5fe8ff', crys: '#c4f6ff', core: '#ffd25a',
+      eye: '#8ff0ff', hair2: '#26314d', glove: '#2c221c', pants: '#18203c', boot: '#6b4528', bolt: '#7fe6ff', bolt2: '#ffd25a' },
     skills: [
       { name: 'Arcing Discharge', ic: 'arcdischarge', c: '#7fe6ff', max: 4, cd: [6.5, 4.5], cost: [50, 70], range: ZQ_RANGE, cast: 'dir',
         ind: { t: 'line', w: ZQ_W }, ai: { t: 'line', speed: ZQ_SPEED, wave: true },
-        desc: lv => `Thrust his spear and loose a fast bolt of jagged lightning: ${L(lv, 230, 90)} (+65% Magic) magic damage to the first enemy it hits. If it passes one of his spires or rods it ricochets off it at the nearest enemy hero within ${ZQ_RIC_R}, flying on further and dealing ${Math.round((ZQ_RIC_K - 1) * 100)}% more.`,
+        desc: lv => `Thrust out his palm and loose a fast bolt of jagged lightning: ${L(lv, 230, 90)} (+65% Magic) magic damage to the first enemy it hits. If it passes one of his spires or rods it ricochets off it at the nearest enemy hero within ${ZQ_RIC_R}, flying on further and dealing ${Math.round((ZQ_RIC_K - 1) * 100)}% more.`,
         fn(h, lv, tx, ty, ang) { skfx(h, 'zarek0', h.x, h.y, { ang }); zBolt(h, lv, h.x, h.y, ang, ZQ_RANGE, false); } },
       { name: 'Voltage Tether', ic: 'voltether', c: '#ffc94a', max: 4, cd: [14, 11], cost: [65, 85], range: ZE_RANGE, cast: 'point',
         ind: { t: 'wall', w: ZE_W }, ai: { t: 'point', r: 90, delay: 0.1, keep: true },

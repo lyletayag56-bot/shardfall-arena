@@ -531,10 +531,14 @@ function tieSync(v, u, t) {
    ground under him that closes as his time there runs out (it has a body, to be seen on any ground), and a ring as far as his
    shells reach. */
 const VN_GLASS = 0.05;
-function zarekExtras(v, u, t, dt) {       // Zarek: sparks off the head of his spear now and then (more as he runs), and once in a while a crack of lightning off it
-  if (!nearCam(u.x, u.y, 100)) return; const L = u.look, b1 = L.bolt || '#7fe6ff', b2 = L.bolt2 || '#ffd25a';
-  if (Math.random() < dt * (3 + (u.moving ? 3 : 0))) { v.b.spark.getWorldPosition(_ov); FX.add.emit(_ov.x + (Math.random() - .5) * 0.15, _ov.y + (Math.random() - .5) * 0.2, _ov.z + (Math.random() - .5) * 0.15, (Math.random() - .5) * 0.6, 0.3 + Math.random() * 0.5, (Math.random() - .5) * 0.6, 0.35, 0.07, 0.01, Math.random() < 0.4 ? '#ffffff' : b1, 0.95, 0, 1); }
-  if (Math.random() < dt * 0.7 && FX.list.length < 140) { v.b.spark.getWorldPosition(_ov); const q = Math.random() * TAU, d = 0.25 + Math.random() * 0.3; bolt3(_ov.x, _ov.y, _ov.z, _ov.x + Math.cos(q) * d, _ov.y - 0.1 - Math.random() * 0.4, _ov.z + Math.sin(q) * d, Math.random() < 0.5 ? b1 : b2, 0.018, 0.09, 0.35, 3); }
+function zarekExtras(v, u, t, dt) {       // Zarek: sparks off his hands now and then (more as he runs), once in a while a crack of lightning off one; and while his darts wheel round him for a skill, arcs leaping between them and from his hands to them
+  if (!nearCam(u.x, u.y, 100)) return; const L = u.look, b1 = L.bolt || '#7fe6ff', b2 = L.bolt2 || '#ffd25a', B = v.b, hb = () => Math.random() < 0.5 || !B.sparkL ? B.spark : B.sparkL;
+  if (Math.random() < dt * (3 + (u.moving ? 3 : 0))) { hb().getWorldPosition(_ov); FX.add.emit(_ov.x + (Math.random() - .5) * 0.12, _ov.y + (Math.random() - .5) * 0.15, _ov.z + (Math.random() - .5) * 0.12, (Math.random() - .5) * 0.6, 0.3 + Math.random() * 0.5, (Math.random() - .5) * 0.6, 0.35, 0.06, 0.01, Math.random() < 0.4 ? '#ffffff' : b1, 0.95, 0, 1); }
+  if (Math.random() < dt * 0.9 && FX.list.length < 140) { hb().getWorldPosition(_ov); const q = Math.random() * TAU, d = 0.2 + Math.random() * 0.25; bolt3(_ov.x, _ov.y, _ov.z, _ov.x + Math.cos(q) * d, _ov.y - 0.1 - Math.random() * 0.3, _ov.z + Math.sin(q) * d, Math.random() < 0.5 ? b1 : b2, 0.016, 0.08, 0.3, 3); }
+  if (B.zring && B.zring.visible && FX.list.length < 160 && Math.random() < dt * 26) {
+    const i = Math.random() * 4 | 0, a = B['zr' + i], c = Math.random() < 0.35 ? B['zr' + ((i + 1) % 4)] : hb();
+    a.localToWorld(_ov.set(0, 0.25, 0)); c.getWorldPosition(_ov2); bolt3(_ov.x, _ov.y, _ov.z, _ov2.x, _ov2.y, _ov2.z, Math.random() < 0.6 ? b1 : b2, 0.022, 0.16, 0.12, 5);
+  }
 }
 function lyraExtras(v, u, t, dt) {       // Lyra: flakes of snow shed from the snowflake in her staff, drifting down; more as she runs
   if (!nearCam(u.x, u.y, 100) || Math.random() > dt * (3 + (u.moving ? 3 : 0))) return;
@@ -607,7 +611,7 @@ function odileExtras(v, u, t, dt, ux, uz) {
   }
   return aura;
 }
-const _ov = new THREE.Vector3();
+const _ov = new THREE.Vector3(), _ov2 = new THREE.Vector3();
 /* How large a hero stands. The Ironwill Totem makes its bearer a third again as tall for as long as it works (he swells with a
    little bounce and settles back when it ends), so nobody can miss that it is on. Looks only: reach and hit size stay as they were. */
 const TOTEM_BIG = 1.34, SOV_BIG = 1.1;
