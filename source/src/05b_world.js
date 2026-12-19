@@ -245,7 +245,6 @@ function buildTerrain(texSize) {
        float dm = texture2D(uMask, vUv).r;
        vec3 det = mix(texture2D(uDetA, vUv * 58.0).rgb, texture2D(uDetB, vUv * 27.0).rgb, dm);
        diffuseColor.rgb *= texelColor.rgb * (0.5 + det);`);
-    fowInject(sh);
   };
   const CH = 8, per = N / CH, cm = cell * S3;
   for (let cj = 0; cj < CH; cj++) for (let ci = 0; ci < CH; ci++) {
@@ -284,9 +283,9 @@ function buildWater() {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aEdge', new THREE.Float32BufferAttribute(edge, 1)); g.setIndex(idx);
   const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { uTime: TIME, uFow: FOW.uni, uFowT: TIME },
-    vertexShader: 'attribute float aEdge; varying float vE; varying vec2 vW; varying vec3 vFowP; void main(){ vE = aEdge; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; vFowP = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
-    fragmentShader: FOW_GLSL + `uniform float uTime; varying float vE; varying vec2 vW;
+    transparent: true, depthWrite: false, uniforms: { uTime: TIME },
+    vertexShader: 'attribute float aEdge; varying float vE; varying vec2 vW; void main(){ vE = aEdge; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; gl_Position = projectionMatrix * viewMatrix * wp; }',
+    fragmentShader: `uniform float uTime; varying float vE; varying vec2 vW;
       float wv(vec2 p, float t){ return sin(p.x * 1.9 + t * 1.3) + sin(p.y * 2.3 - t * 1.1) + sin((p.x + p.y) * 1.4 + t * 0.7) + sin((p.x - p.y) * 2.9 - t * 1.7); }
       void main(){
         vec2 fl = vec2(0.22, 0.22) * uTime;
@@ -295,7 +294,6 @@ function buildWater() {
         vec3 col = mix(vec3(0.10, 0.42, 0.58), vec3(0.24, 0.70, 0.76), 0.5 + 0.5 * c) + ca * vec3(0.30, 0.36, 0.34);
         float foam = (1.0 - smoothstep(0.0, 0.55, vE)) * (0.55 + 0.45 * sin(vE * 26.0 - uTime * 2.4 + c * 5.0));
         col = mix(col, vec3(0.90, 0.99, 1.0), clamp(foam, 0.0, 1.0) * 0.7);
-        col = pow(fowShade(pow(col, vec3(2.2)), vFowP), vec3(0.4545));       // (the fog over the jungle; the water's colours are not linear ones)
         gl_FragColor = vec4(col, smoothstep(0.0, 0.3, vE) * 0.56 + clamp(foam, 0.0, 1.0) * 0.22 * step(0.02, vE));
       }`,
   });
@@ -343,14 +341,14 @@ function buildForest() {
     if (h < 1.05) { trees.push({ t: 'tC', x, y, z, ry: v2 * TAU, s: 0.9 + h * 0.8, c, b }); continue; }
     trees.push({ t: v > 0.62 ? 'tB' : 'tA', x, y: y - 0.04, z, ry: v2 * TAU, s: h, sx: (0.85 + v3 * 0.35) * (inside ? 1 : 1.35), c, b });
   }
-  const tm = new THREE.MeshLambertMaterial({ vertexColors: true }); tm.onBeforeCompile = fowWith(swayInject(0.035, 0.3));
+  const tm = new THREE.MeshLambertMaterial({ vertexColors: true }); tm.onBeforeCompile = swayInject(0.035, 0.3);
   scatter({ tA, tB, tC }, tm, trees, true);
   scatter({ rk }, GX.mat.vcFlat, rocks, true);
 }
 
 /* ---------- hideable tall grass ---------- */
 function buildBushes() {
-  GX.mat.grass = new THREE.MeshLambertMaterial({ vertexColors: true }); GX.mat.grass.onBeforeCompile = fowWith(swayInject(0.11, 0.0));       // the grass never changes: whoever stands in it does (heroBush)
+  GX.mat.grass = new THREE.MeshLambertMaterial({ vertexColors: true }); GX.mat.grass.onBeforeCompile = swayInject(0.11, 0.0);       // the grass never changes: whoever stands in it does (heroBush)
   MAP.bushes.forEach((b, bi) => {
     const pb = new PB(), n = Math.round(52 + b.r * 0.2), R = b.r * S3;
     for (let i = 0; i < n; i++) {
@@ -435,7 +433,7 @@ function buildProps() {
     for (const pit of MAPS.brawl ? [] : [MAP.turtle, MAP.lord]) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 1.1, x = pit.x + Math.cos(a) * 560, y = pit.y + Math.sin(a) * 560; if (sdWalk(x, y) >= 60) { xmasTree(posts, glow, x * S3, y * S3, 1.8, i + 40); break; } }
   }
   const pm = posts.mesh(GX.mat.vc); pm.matrixAutoUpdate = false; WORLD.group.add(pm);
-  const gm = new THREE.Mesh(glow.geo(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })); gm.material.onBeforeCompile = fowInject; gm.matrixAutoUpdate = false; WORLD.group.add(gm);
+  const gm = new THREE.Mesh(glow.geo(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })); gm.matrixAutoUpdate = false; WORLD.group.add(gm);
 }
 function buildWorld(texSize) {
   WORLD.tsize = texSize; WORLD.key = MAPS.key; WORLD.half = worldHalf(); WORLD.far = MAPS.remade || MAPS.yards ? worldFar() : null; WORLD.loops = {};       // (which layout it is built for: worldSide)
@@ -443,24 +441,19 @@ function buildWorld(texSize) {
   buildTerrain(texSize); buildWater(); buildForest(); buildBushes(); buildDecor(); buildProps();
 }
 
-/* ---------- the fog over the jungle ----------
+/* ---------- what the jungle hides ----------
    Whatever is not lane, base or a turret's yard and lies inside the ring of the lanes is jungle: its paths and camps, the river and
-   the two pits (Riverback's and the Shardlord's), and the rock and trees between them. The side the screen belongs to sees the
-   jungle only where one of its own stands near enough: a hero, a minion, a turret, its crystal, as far as each of them sees an enemy
-   (tickVision: 980, 720, 900). Elsewhere the jungle lies under fog: the ground and what grows on it are dimmed and greyed, and what
-   is in there is not shown: the monsters of the camps and of the pits (seen), what is cast and thrown and struck there (ingestFx,
-   syncProjs, syncAreas), and what it sounds like (playWorldSfx). The lanes are never fogged.
+   the two pits (Riverback's and the Shardlord's), and the rock and trees between them. The side the screen belongs to sees into
+   the jungle only where one of its own stands near enough: a hero, a minion, a turret, its crystal, as far as each of them sees an
+   enemy (tickVision: 980, 720, 900). The ground itself looks the same everywhere, nothing is darkened; but what is in the jungle
+   out of that sight is not shown: the monsters of the camps and of the pits (seen), what is cast and thrown and struck there
+   (ingestFx, syncProjs, syncAreas), and what it sounds like (playWorldSfx). On the lanes nothing is hidden by this.
    All of it is the view's: the game itself is as it was (a bot knows what it knew, a recording plays as it did), and whoever only
-   watches (V.team < 0) sees everything. A brawl has no jungle and no fog.
-   FOW.J: for every cell of the fog's own grid, how much jungle it is (0 on the lanes, 1 well off them). FOW.f: how thick the fog
-   stands there now, which follows what is seen a little behind so that it draws back and closes in rather than jumps; FOW.px is
-   that as the picture the ground's shaders read (fowInject). FOW.eyes: where the side's own stand and how far each sees. */
-const FOW_N = 192, FOW_C = W / FOW_N, FOW_SOFT = 150, FOW_HZ = 1 / 15;
-const FOW = { key: null, J: null, vis: null, f: null, px: null, tex: null, uni: { value: null }, on: false, any: false, clear: true, acc: 1, eyes: [], ne: 0, cv: null, img: null, mmN: 0, G: null, rp: false, camp: [] };
-function fowInit() {
-  const n = FOW_N; FOW.J = new Float32Array(n * n); FOW.vis = new Float32Array(n * n); FOW.f = new Float32Array(n * n); FOW.px = new Uint8Array(n * n);
-  const t = FOW.tex = new THREE.DataTexture(FOW.px, n, n, THREE.LuminanceFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; FOW.uni.value = t;
-}
+   watches (V.team < 0) sees everything. A brawl has no jungle.
+   FOW.J: for every cell of a grid of its own, how much jungle it is (0 on the lanes, 1 well off them). FOW.eyes: where the side's
+   own stand and how far each sees. */
+const FOW_N = 192, FOW_C = W / FOW_N;
+const FOW = { key: null, J: new Float32Array(FOW_N * FOW_N), on: false, any: false, eyes: [], ne: 0, G: null, camp: [] };
 function fowMask() {       // which of the ground is jungle, for the layout that stands now
   const n = FOW_N, c = FOW_C, J = FOW.J, out = new Uint8Array(n * n), st = []; let any = false;
   FOW.key = MAPS.key + '|' + MAPS.rev;
@@ -474,8 +467,7 @@ function fowMask() {       // which of the ground is jungle, for the layout that
   }
   FOW.any = any;
 }
-function fowTick(dt) {
-  if (!FOW.tex) fowInit();
+function fowTick() {       // every frame: where the side's eyes are
   if (FOW.key !== MAPS.key + '|' + MAPS.rev) fowMask();
   const T = V.team, on = FOW.on = T >= 0 && FOW.any, E = FOW.eyes; let ne = 0;
   if (on) {
@@ -483,29 +475,10 @@ function fowTick(dt) {
     else for (const u of G.units) { if (u.team !== T || u.dead || u.kind === 'monster') continue; E[ne * 3] = u.x; E[ne * 3 + 1] = u.y; E[ne * 3 + 2] = u.kind === 'hero' ? 980 : u.kind === 'minion' ? 720 : 900; ne++; }
   }
   FOW.ne = ne;
-  let fresh = FOW.rp !== RP.on; FOW.rp = RP.on;       // (a replay of the last seconds begins or ends: the fog stands at once as it should)
-  if (!RP.on && FOW.G !== G) { FOW.G = G; FOW.camp = []; fresh = true; }       // another match: so too, and nothing is known of its camps
-  FOW.acc += dt; if (FOW.acc < FOW_HZ && !fresh) return; const step = Math.min(FOW.acc, 0.25); FOW.acc = 0;
-  const n = FOW_N, c = FOW_C, J = FOW.J, vis = FOW.vis, f = FOW.f, px = FOW.px;
-  if (!on) { if (!FOW.clear) { FOW.clear = true; f.fill(0); px.fill(0); FOW.tex.needsUpdate = true; } return; }
-  FOW.clear = false; vis.fill(0);
-  for (let e = 0; e < ne; e++) {       // each of them clears a round of it, soft at the rim
-    const ex = E[e * 3] / c - 0.5, ey = E[e * 3 + 1] / c - 0.5, R = E[e * 3 + 2] / c, r0 = Math.max(0, R - FOW_SOFT / c), R2 = R * R, q2 = r0 * r0;
-    const i0 = Math.max(0, Math.ceil(ex - R)), i1 = Math.min(n - 1, Math.floor(ex + R)), j0 = Math.max(0, Math.ceil(ey - R)), j1 = Math.min(n - 1, Math.floor(ey + R));
-    for (let j = j0; j <= j1; j++) { const dy = j - ey, o = j * n; for (let i = i0; i <= i1; i++) { const dx = i - ex, d2 = dx * dx + dy * dy; if (d2 >= R2) continue; const v = d2 <= q2 ? 1 : (R - Math.sqrt(d2)) / (R - r0); if (v > vis[o + i]) vis[o + i] = v; } }
-  }
-  const k = fresh ? 1 : 1 - Math.exp(-step / 0.16);
-  for (let q = 0; q < n * n; q++) { if (J[q] === 0) continue; const v = f[q] += (J[q] * (1 - vis[q]) - f[q]) * k; px[q] = v * 255 + 0.5 | 0; }
-  FOW.tex.needsUpdate = true;
-  if (++FOW.mmN % 3 === 0 || fresh) fowMini();
+  if (!RP.on && FOW.G !== G) { FOW.G = G; FOW.camp = []; }       // another match: nothing is known of its camps
 }
-function fowMini() {       // the same fog as a picture for the minimap to lay over its ground (drawMinimap)
-  const n = FOW_N; if (!FOW.cv) { const cv = FOW.cv = document.createElement('canvas'); cv.width = cv.height = n; FOW.img = cv.getContext('2d').createImageData(n, n); const d = FOW.img.data; for (let q = 0; q < n * n; q++) { d[q * 4] = 6; d[q * 4 + 1] = 12; d[q * 4 + 2] = 20; } }
-  const d = FOW.img.data, f = FOW.f; for (let q = 0; q < n * n; q++) d[q * 4 + 3] = f[q] * 165 | 0;
-  FOW.cv.getContext('2d').putImageData(FOW.img, 0, 0);
-}
-/* Does this place lie under the fog for the side the screen belongs to? (Asked of the eyes themselves, not of the fog as it is drawn,
-   which trails a little behind them.) Within some 40 units of a lane it does not: that is the lane's own edge. */
+/* Is this place in the jungle and out of sight of the side the screen belongs to? Within some 40 units of a lane it is not: that is
+   the lane's own edge. */
 function fowDark(x, y) {
   if (!FOW.on) return false;
   const n = FOW_N, i = x / FOW_C | 0, j = y / FOW_C | 0; if (i < 0 || j < 0 || i >= n || j >= n || FOW.J[j * n + i] < 0.5) return false;
@@ -513,32 +486,9 @@ function fowDark(x, y) {
   return true;
 }
 /* A camp on the minimap: is it known to be up? Its first coming is known to everyone; after that a side knows of a camp what it saw
-   there last, so one that the other side has emptied under the fog still shows until somebody looks. */
+   there last, so one that the other side has emptied out of sight still shows until somebody looks. */
 function fowCamp(c) {
   const up = c.units.length > 0; if (!FOW.on || RP.on) return up;
   if (!fowDark(c.x, c.y) || (FOW.camp[c.id] === undefined && up)) FOW.camp[c.id] = up;
   return FOW.camp[c.id] === true;
 }
-/* The fog on what stands in the world. A material that is given this reads the fog's picture at the place of each of its points and
-   is dimmed, greyed and turned a little blue by as much as the fog is thick there, with a slow drift in it. */
-const FOW_GLSL = `uniform sampler2D uFow; uniform float uFowT; varying vec3 vFowP;
-vec3 fowShade(vec3 c, vec3 p) {
-  float f = texture2D(uFow, p.xz * ${(1 / WM).toFixed(6)}).r; if (f < 0.004) return c;
-  float w = sin(p.x * 0.9 + uFowT * 0.33) * sin(p.z * 1.1 - uFowT * 0.27) + 0.5 * sin((p.x + p.z) * 2.3 + uFowT * 0.55);
-  float l = dot(c, vec3(0.3, 0.59, 0.11));
-  vec3 d = mix(vec3(l), c, 0.35) * vec3(0.16, 0.21, 0.30) + vec3(0.006, 0.010, 0.017) * (1.0 + 0.5 * w);
-  return mix(c, d, f * 0.94);
-}
-`;
-function fowInject(sh) {
-  if (!FOW.tex) fowInit();
-  sh.uniforms.uFow = FOW.uni; sh.uniforms.uFowT = TIME;
-  sh.vertexShader = 'varying vec3 vFowP;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-    #ifdef USE_INSTANCING
-      vFowP = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
-    #else
-      vFowP = (modelMatrix * vec4(transformed, 1.0)).xyz;
-    #endif`);
-  sh.fragmentShader = FOW_GLSL + sh.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = fowShade(gl_FragColor.rgb, vFowP);\n  #include <tonemapping_fragment>');
-}
-function fowWith(inj) { return sh => { inj(sh); fowInject(sh); }; }       // (a material that has an injection of its own already)

@@ -1803,7 +1803,7 @@ function ingestFx() {
   const me = V.me, mid = me ? me.id : -1; sayFx(); sfxFx();       // (first, what a hero has to say about it: 06v_voice)
   for (const e of G.fx) {
     const x = e.x * S3, z = e.y * S3;
-    if (e.k !== 'dmg' && e.k !== 'gold' && e.k !== 'boon' && e.k !== 'tp' && e.k !== 'tpAt' && fowDark(e.x, e.y)) continue;       // under the jungle's fog: not seen
+    if (e.k !== 'dmg' && e.k !== 'gold' && e.k !== 'boon' && e.k !== 'tp' && e.k !== 'tpAt' && fowDark(e.x, e.y)) continue;       // in the jungle out of sight: not seen
     if (e.k === 'dmg') {
       if (mid < 0 || (e.src !== mid && e.tgt !== mid) || e.v < 1) continue;
       text3(x, 1.9, z, String(Math.round(e.v)), e.tgt === mid ? '#ff7a6a' : e.crit ? '#ffd76a' : e.type === 'magic' ? '#c9a4ff' : e.type === 'true' ? '#ffffff' : '#ffe9d6', e.crit); continue;
