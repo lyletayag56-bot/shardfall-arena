@@ -8702,8 +8702,8 @@ function gfxInit(cv) {
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035;
   sc.add(sun); sc.add(sun.target);
   GX.cam = new THREE.PerspectiveCamera(32, 1, 0.5, 140);
-  GX.mat.vc = new THREE.MeshLambertMaterial({ vertexColors: true });
-  GX.mat.vcFlat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  GX.mat.vc = new THREE.MeshLambertMaterial({ vertexColors: true }); GX.mat.vc.onBeforeCompile = fowInject;       // (the rocks and posts of the world wear these two: under the jungle's fog they are dimmed with the ground, 05b_world)
+  GX.mat.vcFlat = new THREE.MeshLambertMaterial({ vertexColors: true }); GX.mat.vcFlat.onBeforeCompile = fowInject;
   GX.mat.vcGhost = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false });
   { const o = { vertexColors: true, roughness: 0.4, metalness: 0.15, emissive: lin('#8a5c12'), emissiveIntensity: 0.6 };       // turret plating: gold that glows a little of itself
     GX.mat.gold = new THREE.MeshStandardMaterial(o); GX.mat.goldGhost = new THREE.MeshStandardMaterial(Object.assign({ transparent: true, opacity: 0.3, depthWrite: false }, o)); }
@@ -9033,6 +9033,7 @@ function buildTerrain(texSize) {
        float dm = texture2D(uMask, vUv).r;
        vec3 det = mix(texture2D(uDetA, vUv * 58.0).rgb, texture2D(uDetB, vUv * 27.0).rgb, dm);
        diffuseColor.rgb *= texelColor.rgb * (0.5 + det);`);
+    fowInject(sh);
   };
   const CH = 8, per = N / CH, cm = cell * S3;
   for (let cj = 0; cj < CH; cj++) for (let ci = 0; ci < CH; ci++) {
@@ -9071,9 +9072,9 @@ function buildWater() {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aEdge', new THREE.Float32BufferAttribute(edge, 1)); g.setIndex(idx);
   const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { uTime: TIME },
-    vertexShader: 'attribute float aEdge; varying float vE; varying vec2 vW; void main(){ vE = aEdge; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; gl_Position = projectionMatrix * viewMatrix * wp; }',
-    fragmentShader: `uniform float uTime; varying float vE; varying vec2 vW;
+    transparent: true, depthWrite: false, uniforms: { uTime: TIME, uFow: FOW.uni, uFowT: TIME },
+    vertexShader: 'attribute float aEdge; varying float vE; varying vec2 vW; varying vec3 vFowP; void main(){ vE = aEdge; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; vFowP = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
+    fragmentShader: FOW_GLSL + `uniform float uTime; varying float vE; varying vec2 vW;
       float wv(vec2 p, float t){ return sin(p.x * 1.9 + t * 1.3) + sin(p.y * 2.3 - t * 1.1) + sin((p.x + p.y) * 1.4 + t * 0.7) + sin((p.x - p.y) * 2.9 - t * 1.7); }
       void main(){
         vec2 fl = vec2(0.22, 0.22) * uTime;
@@ -9082,6 +9083,7 @@ function buildWater() {
         vec3 col = mix(vec3(0.10, 0.42, 0.58), vec3(0.24, 0.70, 0.76), 0.5 + 0.5 * c) + ca * vec3(0.30, 0.36, 0.34);
         float foam = (1.0 - smoothstep(0.0, 0.55, vE)) * (0.55 + 0.45 * sin(vE * 26.0 - uTime * 2.4 + c * 5.0));
         col = mix(col, vec3(0.90, 0.99, 1.0), clamp(foam, 0.0, 1.0) * 0.7);
+        col = pow(fowShade(pow(col, vec3(2.2)), vFowP), vec3(0.4545));       // (the fog over the jungle; the water's colours are not linear ones)
         gl_FragColor = vec4(col, smoothstep(0.0, 0.3, vE) * 0.56 + clamp(foam, 0.0, 1.0) * 0.22 * step(0.02, vE));
       }`,
   });
@@ -9129,14 +9131,14 @@ function buildForest() {
     if (h < 1.05) { trees.push({ t: 'tC', x, y, z, ry: v2 * TAU, s: 0.9 + h * 0.8, c, b }); continue; }
     trees.push({ t: v > 0.62 ? 'tB' : 'tA', x, y: y - 0.04, z, ry: v2 * TAU, s: h, sx: (0.85 + v3 * 0.35) * (inside ? 1 : 1.35), c, b });
   }
-  const tm = new THREE.MeshLambertMaterial({ vertexColors: true }); tm.onBeforeCompile = swayInject(0.035, 0.3);
+  const tm = new THREE.MeshLambertMaterial({ vertexColors: true }); tm.onBeforeCompile = fowWith(swayInject(0.035, 0.3));
   scatter({ tA, tB, tC }, tm, trees, true);
   scatter({ rk }, GX.mat.vcFlat, rocks, true);
 }
 
 /* ---------- hideable tall grass ---------- */
 function buildBushes() {
-  GX.mat.grass = new THREE.MeshLambertMaterial({ vertexColors: true }); GX.mat.grass.onBeforeCompile = swayInject(0.11, 0.0);       // the grass never changes: whoever stands in it does (heroBush)
+  GX.mat.grass = new THREE.MeshLambertMaterial({ vertexColors: true }); GX.mat.grass.onBeforeCompile = fowWith(swayInject(0.11, 0.0));       // the grass never changes: whoever stands in it does (heroBush)
   MAP.bushes.forEach((b, bi) => {
     const pb = new PB(), n = Math.round(52 + b.r * 0.2), R = b.r * S3;
     for (let i = 0; i < n; i++) {
@@ -9221,13 +9223,113 @@ function buildProps() {
     for (const pit of MAPS.brawl ? [] : [MAP.turtle, MAP.lord]) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 1.1, x = pit.x + Math.cos(a) * 560, y = pit.y + Math.sin(a) * 560; if (sdWalk(x, y) >= 60) { xmasTree(posts, glow, x * S3, y * S3, 1.8, i + 40); break; } }
   }
   const pm = posts.mesh(GX.mat.vc); pm.matrixAutoUpdate = false; WORLD.group.add(pm);
-  const gm = new THREE.Mesh(glow.geo(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })); gm.matrixAutoUpdate = false; WORLD.group.add(gm);
+  const gm = new THREE.Mesh(glow.geo(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })); gm.material.onBeforeCompile = fowInject; gm.matrixAutoUpdate = false; WORLD.group.add(gm);
 }
 function buildWorld(texSize) {
   WORLD.tsize = texSize; WORLD.key = MAPS.key; WORLD.half = worldHalf(); WORLD.far = MAPS.remade || MAPS.yards ? worldFar() : null; WORLD.loops = {};       // (which layout it is built for: worldSide)
   WORLD.group = new THREE.Group(); GX.scene.add(WORLD.group);
   buildTerrain(texSize); buildWater(); buildForest(); buildBushes(); buildDecor(); buildProps();
 }
+
+/* ---------- the fog over the jungle ----------
+   Whatever is not lane, base or a turret's yard and lies inside the ring of the lanes is jungle: its paths and camps, the river and
+   the two pits (Riverback's and the Shardlord's), and the rock and trees between them. The side the screen belongs to sees the
+   jungle only where one of its own stands near enough: a hero, a minion, a turret, its crystal, as far as each of them sees an enemy
+   (tickVision: 980, 720, 900). Elsewhere the jungle lies under fog: the ground and what grows on it are dimmed and greyed, and what
+   is in there is not shown: the monsters of the camps and of the pits (seen), what is cast and thrown and struck there (ingestFx,
+   syncProjs, syncAreas), and what it sounds like (playWorldSfx). The lanes are never fogged.
+   All of it is the view's: the game itself is as it was (a bot knows what it knew, a recording plays as it did), and whoever only
+   watches (V.team < 0) sees everything. A brawl has no jungle and no fog.
+   FOW.J: for every cell of the fog's own grid, how much jungle it is (0 on the lanes, 1 well off them). FOW.f: how thick the fog
+   stands there now, which follows what is seen a little behind so that it draws back and closes in rather than jumps; FOW.px is
+   that as the picture the ground's shaders read (fowInject). FOW.eyes: where the side's own stand and how far each sees. */
+const FOW_N = 192, FOW_C = W / FOW_N, FOW_SOFT = 150, FOW_HZ = 1 / 15;
+const FOW = { key: null, J: null, vis: null, f: null, px: null, tex: null, uni: { value: null }, on: false, any: false, clear: true, acc: 1, eyes: [], ne: 0, cv: null, img: null, mmN: 0, G: null, rp: false, camp: [] };
+function fowInit() {
+  const n = FOW_N; FOW.J = new Float32Array(n * n); FOW.vis = new Float32Array(n * n); FOW.f = new Float32Array(n * n); FOW.px = new Uint8Array(n * n);
+  const t = FOW.tex = new THREE.DataTexture(FOW.px, n, n, THREE.LuminanceFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; FOW.uni.value = t;
+}
+function fowMask() {       // which of the ground is jungle, for the layout that stands now
+  const n = FOW_N, c = FOW_C, J = FOW.J, out = new Uint8Array(n * n), st = []; let any = false;
+  FOW.key = MAPS.key + '|' + MAPS.rev;
+  if (MAPS.brawl) J.fill(0);
+  else {
+    for (let k = 0; k < n * n; k++) J[k] = -laneSd((k % n + 0.5) * c, ((k / n | 0) + 0.5) * c);       // how far off the lanes
+    const push = k => { if (!out[k] && J[k] > 0) { out[k] = 1; st.push(k); } };       // what can be reached from the edge of the world without crossing a lane lies outside the ring of them: that is not jungle
+    for (let i = 0; i < n; i++) { push(i); push((n - 1) * n + i); push(i * n); push(i * n + n - 1); }
+    while (st.length) { const k = st.pop(), i = k % n, j = k / n | 0; if (i) push(k - 1); if (i < n - 1) push(k + 1); if (j) push(k - n); if (j < n - 1) push(k + n); }
+    for (let k = 0; k < n * n; k++) { const v = out[k] ? 0 : clamp(J[k] / 80, 0, 1); J[k] = v; if (v > 0) any = true; }
+  }
+  FOW.any = any;
+}
+function fowTick(dt) {
+  if (!FOW.tex) fowInit();
+  if (FOW.key !== MAPS.key + '|' + MAPS.rev) fowMask();
+  const T = V.team, on = FOW.on = T >= 0 && FOW.any, E = FOW.eyes; let ne = 0;
+  if (on) {
+    if (V.dark && V.me) { E[0] = V.me.x; E[1] = V.me.y; E[2] = NIGHT_R; ne = 1; }       // its lamps are out: no further than its player's own hero makes out (seen)
+    else for (const u of G.units) { if (u.team !== T || u.dead || u.kind === 'monster') continue; E[ne * 3] = u.x; E[ne * 3 + 1] = u.y; E[ne * 3 + 2] = u.kind === 'hero' ? 980 : u.kind === 'minion' ? 720 : 900; ne++; }
+  }
+  FOW.ne = ne;
+  let fresh = FOW.rp !== RP.on; FOW.rp = RP.on;       // (a replay of the last seconds begins or ends: the fog stands at once as it should)
+  if (!RP.on && FOW.G !== G) { FOW.G = G; FOW.camp = []; fresh = true; }       // another match: so too, and nothing is known of its camps
+  FOW.acc += dt; if (FOW.acc < FOW_HZ && !fresh) return; const step = Math.min(FOW.acc, 0.25); FOW.acc = 0;
+  const n = FOW_N, c = FOW_C, J = FOW.J, vis = FOW.vis, f = FOW.f, px = FOW.px;
+  if (!on) { if (!FOW.clear) { FOW.clear = true; f.fill(0); px.fill(0); FOW.tex.needsUpdate = true; } return; }
+  FOW.clear = false; vis.fill(0);
+  for (let e = 0; e < ne; e++) {       // each of them clears a round of it, soft at the rim
+    const ex = E[e * 3] / c - 0.5, ey = E[e * 3 + 1] / c - 0.5, R = E[e * 3 + 2] / c, r0 = Math.max(0, R - FOW_SOFT / c), R2 = R * R, q2 = r0 * r0;
+    const i0 = Math.max(0, Math.ceil(ex - R)), i1 = Math.min(n - 1, Math.floor(ex + R)), j0 = Math.max(0, Math.ceil(ey - R)), j1 = Math.min(n - 1, Math.floor(ey + R));
+    for (let j = j0; j <= j1; j++) { const dy = j - ey, o = j * n; for (let i = i0; i <= i1; i++) { const dx = i - ex, d2 = dx * dx + dy * dy; if (d2 >= R2) continue; const v = d2 <= q2 ? 1 : (R - Math.sqrt(d2)) / (R - r0); if (v > vis[o + i]) vis[o + i] = v; } }
+  }
+  const k = fresh ? 1 : 1 - Math.exp(-step / 0.16);
+  for (let q = 0; q < n * n; q++) { if (J[q] === 0) continue; const v = f[q] += (J[q] * (1 - vis[q]) - f[q]) * k; px[q] = v * 255 + 0.5 | 0; }
+  FOW.tex.needsUpdate = true;
+  if (++FOW.mmN % 3 === 0 || fresh) fowMini();
+}
+function fowMini() {       // the same fog as a picture for the minimap to lay over its ground (drawMinimap)
+  const n = FOW_N; if (!FOW.cv) { const cv = FOW.cv = document.createElement('canvas'); cv.width = cv.height = n; FOW.img = cv.getContext('2d').createImageData(n, n); const d = FOW.img.data; for (let q = 0; q < n * n; q++) { d[q * 4] = 6; d[q * 4 + 1] = 12; d[q * 4 + 2] = 20; } }
+  const d = FOW.img.data, f = FOW.f; for (let q = 0; q < n * n; q++) d[q * 4 + 3] = f[q] * 165 | 0;
+  FOW.cv.getContext('2d').putImageData(FOW.img, 0, 0);
+}
+/* Does this place lie under the fog for the side the screen belongs to? (Asked of the eyes themselves, not of the fog as it is drawn,
+   which trails a little behind them.) Within some 40 units of a lane it does not: that is the lane's own edge. */
+function fowDark(x, y) {
+  if (!FOW.on) return false;
+  const n = FOW_N, i = x / FOW_C | 0, j = y / FOW_C | 0; if (i < 0 || j < 0 || i >= n || j >= n || FOW.J[j * n + i] < 0.5) return false;
+  const E = FOW.eyes; for (let e = 0, m = FOW.ne * 3; e < m; e += 3) { const dx = E[e] - x, dy = E[e + 1] - y, r = E[e + 2]; if (dx * dx + dy * dy < r * r) return false; }
+  return true;
+}
+/* A camp on the minimap: is it known to be up? Its first coming is known to everyone; after that a side knows of a camp what it saw
+   there last, so one that the other side has emptied under the fog still shows until somebody looks. */
+function fowCamp(c) {
+  const up = c.units.length > 0; if (!FOW.on || RP.on) return up;
+  if (!fowDark(c.x, c.y) || (FOW.camp[c.id] === undefined && up)) FOW.camp[c.id] = up;
+  return FOW.camp[c.id] === true;
+}
+/* The fog on what stands in the world. A material that is given this reads the fog's picture at the place of each of its points and
+   is dimmed, greyed and turned a little blue by as much as the fog is thick there, with a slow drift in it. */
+const FOW_GLSL = `uniform sampler2D uFow; uniform float uFowT; varying vec3 vFowP;
+vec3 fowShade(vec3 c, vec3 p) {
+  float f = texture2D(uFow, p.xz * ${(1 / WM).toFixed(6)}).r; if (f < 0.004) return c;
+  float w = sin(p.x * 0.9 + uFowT * 0.33) * sin(p.z * 1.1 - uFowT * 0.27) + 0.5 * sin((p.x + p.z) * 2.3 + uFowT * 0.55);
+  float l = dot(c, vec3(0.3, 0.59, 0.11));
+  vec3 d = mix(vec3(l), c, 0.35) * vec3(0.16, 0.21, 0.30) + vec3(0.006, 0.010, 0.017) * (1.0 + 0.5 * w);
+  return mix(c, d, f * 0.94);
+}
+`;
+function fowInject(sh) {
+  if (!FOW.tex) fowInit();
+  sh.uniforms.uFow = FOW.uni; sh.uniforms.uFowT = TIME;
+  sh.vertexShader = 'varying vec3 vFowP;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+    #ifdef USE_INSTANCING
+      vFowP = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+    #else
+      vFowP = (modelMatrix * vec4(transformed, 1.0)).xyz;
+    #endif`);
+  sh.fragmentShader = FOW_GLSL + sh.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = fowShade(gl_FragColor.rgb, vFowP);\n  #include <tonemapping_fragment>');
+}
+function fowWith(inj) { return sh => { inj(sh); fowInject(sh); }; }       // (a material that has an injection of its own already)
 
 /* ============================================================
    3D models: baked low-poly rigs for heroes, minions, monsters
@@ -14118,6 +14220,7 @@ function ingestFx() {
   const me = V.me, mid = me ? me.id : -1; sayFx(); sfxFx();       // (first, what a hero has to say about it: 06v_voice)
   for (const e of G.fx) {
     const x = e.x * S3, z = e.y * S3;
+    if (e.k !== 'dmg' && e.k !== 'gold' && e.k !== 'boon' && e.k !== 'tp' && e.k !== 'tpAt' && fowDark(e.x, e.y)) continue;       // under the jungle's fog: not seen
     if (e.k === 'dmg') {
       if (mid < 0 || (e.src !== mid && e.tgt !== mid) || e.v < 1) continue;
       text3(x, 1.9, z, String(Math.round(e.v)), e.tgt === mid ? '#ff7a6a' : e.crit ? '#ffd76a' : e.type === 'magic' ? '#c9a4ff' : e.type === 'true' ? '#ffffff' : '#ffe9d6', e.crit); continue;
@@ -14328,7 +14431,7 @@ function syncProjs(dt) {
       if (v.arc) y += Math.sin(clamp(1 - d / v.d0, 0, 1) * Math.PI) * v.arc;       // a hop, not a straight line
     }
     if (v.low) y = v.low;
-    const vis = (V.team < 0 || p.team === V.team || nearCam(p.x, p.y, 0)) && !(p.wait > 0); let px = p.x * S3, pz = p.y * S3;       // (wait: a needle of Senka's that has not left his hand yet)
+    const vis = (V.team < 0 || p.team === V.team || (nearCam(p.x, p.y, 0) && !fowDark(p.x, p.y))) && !(p.wait > 0); let px = p.x * S3, pz = p.y * S3;       // (wait: a needle of Senka's that has not left his hand yet)
     if (p.nn && !p.fan) { const o = (p.nk - (p.nn - 1) / 2) * 0.1; px -= Math.sin(p.ang) * o; pz += Math.cos(p.ang) * o; y += p.nk & 1 ? 0.07 : -0.03; }       // his needles fly side by side (those of a fan go each its own way)
     v.m.visible = vis; v.m.position.set(px, y, pz); v.m.rotation.y = -p.ang;
     if (v.grow) v.m.scale.setScalar(1 + (p.k || 0) * 1.1);
@@ -14625,7 +14728,7 @@ function syncAreas(t, dt) {
   const tick = FX.tick;
   for (const a of G.areas) {
     let v = a._v; if (!v || v.dead) { v = a._v = areaView(a); FX.av.push(v); }
-    v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = a.look === 'scorch' ? nearCam((a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2, 950) : nearCam(a.x, a.y, 400);
+    v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = (a.look === 'scorch' ? nearCam((a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2, 950) : nearCam(a.x, a.y, 400)) && !(a.team !== V.team && fowDark(a.x, a.y));
     g.position.set(x, 0, z); g.visible = near; if (!near) continue;
     if (a.look === 'cranemark') { const k = Math.min(1, (a.dur - a.t) / 0.2), out = Math.min(1, Math.max(0, a.t) / 0.4), f = k * out * v.dim; v.rim.material.opacity = (0.7 + 0.2 * Math.sin(t * 7)) * f; v.sq.material.opacity = 0.4 * f; v.sq.rotation.y = t * 1.4; v.cr.rotation.y = -t * 2; v.cr.position.y = v.gl.position.y = 0.75 + Math.sin(t * 3) * 0.06; craneFlap(v.cr, Math.sin(t * 11)); v.cr.visible = v.gl.visible = f > 0.3; continue; }
     if (a.look === 'pstorm') {       // (it opens out as she begins and falls in through its last third of a second)
@@ -14881,7 +14984,7 @@ function pickTarget(px, py, maxPx) {
 }
 /* Whether the side the screen belongs to sees a unit. With that side's lamps out (V.dark: Senka's Snuff the Lamps), nothing further
    from its player's own hero than he can make out is seen, friend or foe; turrets and crystals stand where they stand. */
-function seen(u) { if (V.team < 0) return true; if (V.dark && u !== V.me && nightHid(u)) return false; return u.team === V.team || u.team === NEUTRAL || u.vis[V.team]; }
+function seen(u) { if (V.team < 0) return true; if (V.dark && u !== V.me && nightHid(u)) return false; return u.team === V.team || (u.team === NEUTRAL ? !fowDark(u.x, u.y) : u.vis[V.team]); }       // (a monster: where the jungle's fog does not lie, 05b_world)
 function nightHid(u) { const me = V.me; if (u.kind === 'turret' || u.kind === 'crystal') return false; const dx = u.x - me.x, dy = u.y - me.y; return dx * dx + dy * dy > NIGHT_R * NIGHT_R; }
 
 /* ---------- unit views ---------- */
@@ -15759,6 +15862,7 @@ function renderFrame(dt) {
   V.dark = V.team >= 0 && !!V.me && (G.night[V.team] > G.t || V.me.blindT > G.t);       // (or he himself is blinded: Hana's storm)
   V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
   if (SCV.on) { if (UI.state === 'menu' && UI.mview !== 'help') { scvRender(dt); return; } heroesClose(); }       // the lobby and the Heroes view have the glade on the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
+  fowTick(dt);
   camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   if (!(POST.ok && V.q > 0 && postRender(GX.scene, GX.cam, V.q > 1 ? 2 : 4))) GX.r.render(GX.scene, GX.cam);       // (Medium and High: by way of the picture that is given its glow and its colours; Low, or where that cannot be done: straight to the screen)
@@ -15789,7 +15893,8 @@ function drawMinimap() {
   if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + (0.62 * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * k, y * k, r * q, 0, TAU); g.fill(); };
   if (G.brawl) for (const r of G.runes) if (G.t >= r.upT) { dot(r.x, r.y, 3.4, 'rgba(125,255,176,0.35)'); dot(r.x, r.y, 2, '#7dffb0'); }       // a brawl: the runes that are up
-  for (const c of G.camps) if (c.units.length) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : '#e9c46a');
+  if (FOW.on && FOW.cv) g.drawImage(FOW.cv, 0, 0, n, n);       // the fog over the jungle
+  for (const c of G.camps) if (fowCamp(c)) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : '#e9c46a');
   for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { const tc = e.tk != null ? TURTLES[e.tk].c : null; if (tc) { g.globalAlpha = 0.4; dot(e.x, e.y, 5.5, tc); g.globalAlpha = 1; dot(e.x, e.y, 3.2, tc); } else { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); } }
   for (const s of G.turrets) { if (s.dead) continue; const c = tcol(s.team, T), w = 3.4 * q, e = s.plate > 0 ? Math.max(1.5, 1.4 * q) : 0; g.fillStyle = e ? '#f2c14e' : '#0b1418'; g.fillRect(s.x * k - w - 1 - e, s.y * k - w - 1 - e, w * 2 + 2 + e * 2, w * 2 + 2 + e * 2); g.fillStyle = c; g.fillRect(s.x * k - w, s.y * k - w, w * 2, w * 2); }
   for (const s of G.crystals) { if (s.dead) continue; const c = tcol(s.team, T), w = 6.5 * q; g.fillStyle = '#0b1418'; g.beginPath(); g.moveTo(s.x * k, s.y * k - w - 1.5); g.lineTo(s.x * k + w * 0.7 + 1.5, s.y * k); g.lineTo(s.x * k, s.y * k + w + 1.5); g.lineTo(s.x * k - w * 0.7 - 1.5, s.y * k); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(s.x * k, s.y * k - w); g.lineTo(s.x * k + w * 0.7, s.y * k); g.lineTo(s.x * k, s.y * k + w); g.lineTo(s.x * k - w * 0.7, s.y * k); g.fill(); }
@@ -16513,7 +16618,7 @@ function snd(n, v) {
 }
 function playWorldSfx() {
   if (RP.on) { for (const s of RP.sfx) { const d = hyp(s.x - V.cam.x, s.y - V.cam.y); if (d < 1300) snd(s.n, (1 - d / 1500) * 0.8); } RP.sfx.length = 0; G.sfx.length = 0; return; }
-  for (const s of G.sfx) { const d = hyp(s.x - V.cam.x, s.y - V.cam.y); if (d > 1300 || sfxHush(s)) continue; let v = 1 - d / 1500; if (s.n === 'level') v = 1; snd(s.n, v * (UI.state === 'menu' || (UI.state === 'watch' && UI.w.speed >= 4) ? 0 : 1)); }
+  for (const s of G.sfx) { const d = hyp(s.x - V.cam.x, s.y - V.cam.y); if (d > 1300 || (s.n !== 'horn' && fowDark(s.x, s.y)) || sfxHush(s)) continue; let v = 1 - d / 1500; if (s.n === 'level') v = 1; snd(s.n, v * (UI.state === 'menu' || (UI.state === 'watch' && UI.w.speed >= 4) ? 0 : 1)); }
   G.sfx.length = 0;
 }
 

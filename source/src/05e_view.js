@@ -105,7 +105,7 @@ function pickTarget(px, py, maxPx) {
 }
 /* Whether the side the screen belongs to sees a unit. With that side's lamps out (V.dark: Senka's Snuff the Lamps), nothing further
    from its player's own hero than he can make out is seen, friend or foe; turrets and crystals stand where they stand. */
-function seen(u) { if (V.team < 0) return true; if (V.dark && u !== V.me && nightHid(u)) return false; return u.team === V.team || u.team === NEUTRAL || u.vis[V.team]; }
+function seen(u) { if (V.team < 0) return true; if (V.dark && u !== V.me && nightHid(u)) return false; return u.team === V.team || (u.team === NEUTRAL ? !fowDark(u.x, u.y) : u.vis[V.team]); }       // (a monster: where the jungle's fog does not lie, 05b_world)
 function nightHid(u) { const me = V.me; if (u.kind === 'turret' || u.kind === 'crystal') return false; const dx = u.x - me.x, dy = u.y - me.y; return dx * dx + dy * dy > NIGHT_R * NIGHT_R; }
 
 /* ---------- unit views ---------- */
@@ -983,6 +983,7 @@ function renderFrame(dt) {
   V.dark = V.team >= 0 && !!V.me && (G.night[V.team] > G.t || V.me.blindT > G.t);       // (or he himself is blinded: Hana's storm)
   V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
   if (SCV.on) { if (UI.state === 'menu' && UI.mview !== 'help') { scvRender(dt); return; } heroesClose(); }       // the lobby and the Heroes view have the glade on the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
+  fowTick(dt);
   camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   if (!(POST.ok && V.q > 0 && postRender(GX.scene, GX.cam, V.q > 1 ? 2 : 4))) GX.r.render(GX.scene, GX.cam);       // (Medium and High: by way of the picture that is given its glow and its colours; Low, or where that cannot be done: straight to the screen)
@@ -1013,7 +1014,8 @@ function drawMinimap() {
   if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + (0.62 * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * k, y * k, r * q, 0, TAU); g.fill(); };
   if (G.brawl) for (const r of G.runes) if (G.t >= r.upT) { dot(r.x, r.y, 3.4, 'rgba(125,255,176,0.35)'); dot(r.x, r.y, 2, '#7dffb0'); }       // a brawl: the runes that are up
-  for (const c of G.camps) if (c.units.length) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : '#e9c46a');
+  if (FOW.on && FOW.cv) g.drawImage(FOW.cv, 0, 0, n, n);       // the fog over the jungle
+  for (const c of G.camps) if (fowCamp(c)) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : '#e9c46a');
   for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { const tc = e.tk != null ? TURTLES[e.tk].c : null; if (tc) { g.globalAlpha = 0.4; dot(e.x, e.y, 5.5, tc); g.globalAlpha = 1; dot(e.x, e.y, 3.2, tc); } else { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); } }
   for (const s of G.turrets) { if (s.dead) continue; const c = tcol(s.team, T), w = 3.4 * q, e = s.plate > 0 ? Math.max(1.5, 1.4 * q) : 0; g.fillStyle = e ? '#f2c14e' : '#0b1418'; g.fillRect(s.x * k - w - 1 - e, s.y * k - w - 1 - e, w * 2 + 2 + e * 2, w * 2 + 2 + e * 2); g.fillStyle = c; g.fillRect(s.x * k - w, s.y * k - w, w * 2, w * 2); }
   for (const s of G.crystals) { if (s.dead) continue; const c = tcol(s.team, T), w = 6.5 * q; g.fillStyle = '#0b1418'; g.beginPath(); g.moveTo(s.x * k, s.y * k - w - 1.5); g.lineTo(s.x * k + w * 0.7 + 1.5, s.y * k); g.lineTo(s.x * k, s.y * k + w + 1.5); g.lineTo(s.x * k - w * 0.7 - 1.5, s.y * k); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(s.x * k, s.y * k - w); g.lineTo(s.x * k + w * 0.7, s.y * k); g.lineTo(s.x * k, s.y * k + w); g.lineTo(s.x * k - w * 0.7, s.y * k); g.fill(); }

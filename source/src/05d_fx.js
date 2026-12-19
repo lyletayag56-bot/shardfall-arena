@@ -1803,6 +1803,7 @@ function ingestFx() {
   const me = V.me, mid = me ? me.id : -1; sayFx(); sfxFx();       // (first, what a hero has to say about it: 06v_voice)
   for (const e of G.fx) {
     const x = e.x * S3, z = e.y * S3;
+    if (e.k !== 'dmg' && e.k !== 'gold' && e.k !== 'boon' && e.k !== 'tp' && e.k !== 'tpAt' && fowDark(e.x, e.y)) continue;       // under the jungle's fog: not seen
     if (e.k === 'dmg') {
       if (mid < 0 || (e.src !== mid && e.tgt !== mid) || e.v < 1) continue;
       text3(x, 1.9, z, String(Math.round(e.v)), e.tgt === mid ? '#ff7a6a' : e.crit ? '#ffd76a' : e.type === 'magic' ? '#c9a4ff' : e.type === 'true' ? '#ffffff' : '#ffe9d6', e.crit); continue;
@@ -2013,7 +2014,7 @@ function syncProjs(dt) {
       if (v.arc) y += Math.sin(clamp(1 - d / v.d0, 0, 1) * Math.PI) * v.arc;       // a hop, not a straight line
     }
     if (v.low) y = v.low;
-    const vis = (V.team < 0 || p.team === V.team || nearCam(p.x, p.y, 0)) && !(p.wait > 0); let px = p.x * S3, pz = p.y * S3;       // (wait: a needle of Senka's that has not left his hand yet)
+    const vis = (V.team < 0 || p.team === V.team || (nearCam(p.x, p.y, 0) && !fowDark(p.x, p.y))) && !(p.wait > 0); let px = p.x * S3, pz = p.y * S3;       // (wait: a needle of Senka's that has not left his hand yet)
     if (p.nn && !p.fan) { const o = (p.nk - (p.nn - 1) / 2) * 0.1; px -= Math.sin(p.ang) * o; pz += Math.cos(p.ang) * o; y += p.nk & 1 ? 0.07 : -0.03; }       // his needles fly side by side (those of a fan go each its own way)
     v.m.visible = vis; v.m.position.set(px, y, pz); v.m.rotation.y = -p.ang;
     if (v.grow) v.m.scale.setScalar(1 + (p.k || 0) * 1.1);
@@ -2310,7 +2311,7 @@ function syncAreas(t, dt) {
   const tick = FX.tick;
   for (const a of G.areas) {
     let v = a._v; if (!v || v.dead) { v = a._v = areaView(a); FX.av.push(v); }
-    v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = a.look === 'scorch' ? nearCam((a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2, 950) : nearCam(a.x, a.y, 400);
+    v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = (a.look === 'scorch' ? nearCam((a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2, 950) : nearCam(a.x, a.y, 400)) && !(a.team !== V.team && fowDark(a.x, a.y));
     g.position.set(x, 0, z); g.visible = near; if (!near) continue;
     if (a.look === 'cranemark') { const k = Math.min(1, (a.dur - a.t) / 0.2), out = Math.min(1, Math.max(0, a.t) / 0.4), f = k * out * v.dim; v.rim.material.opacity = (0.7 + 0.2 * Math.sin(t * 7)) * f; v.sq.material.opacity = 0.4 * f; v.sq.rotation.y = t * 1.4; v.cr.rotation.y = -t * 2; v.cr.position.y = v.gl.position.y = 0.75 + Math.sin(t * 3) * 0.06; craneFlap(v.cr, Math.sin(t * 11)); v.cr.visible = v.gl.visible = f > 0.3; continue; }
     if (a.look === 'pstorm') {       // (it opens out as she begins and falls in through its last third of a second)
