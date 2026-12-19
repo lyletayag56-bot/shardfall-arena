@@ -259,7 +259,7 @@ function snd(n, v) {
 }
 function playWorldSfx() {
   if (RP.on) { for (const s of RP.sfx) { const d = hyp(s.x - V.cam.x, s.y - V.cam.y); if (d < 1300) snd(s.n, (1 - d / 1500) * 0.8); } RP.sfx.length = 0; G.sfx.length = 0; return; }
-  for (const s of G.sfx) { const d = hyp(s.x - V.cam.x, s.y - V.cam.y); if (d > 1300 || sfxHush(s)) continue; let v = 1 - d / 1500; if (s.n === 'level') v = 1; snd(s.n, v * (UI.state === 'menu' || (UI.state === 'watch' && UI.w.speed >= 4) ? 0 : 1)); }
+  for (const s of G.sfx) { const d = hyp(s.x - V.cam.x, s.y - V.cam.y); if (d > 1300 || (s.n !== 'horn' && fowDark(s.x, s.y)) || sfxHush(s)) continue; let v = 1 - d / 1500; if (s.n === 'level') v = 1; snd(s.n, v * (UI.state === 'menu' || (UI.state === 'watch' && UI.w.speed >= 4) ? 0 : 1)); }
   G.sfx.length = 0;
 }
 
