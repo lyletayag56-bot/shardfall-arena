@@ -332,8 +332,8 @@ function gfxInit(cv) {
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035;
   sc.add(sun); sc.add(sun.target);
   GX.cam = new THREE.PerspectiveCamera(32, 1, 0.5, 140);
-  GX.mat.vc = new THREE.MeshLambertMaterial({ vertexColors: true }); GX.mat.vc.onBeforeCompile = fowInject;       // (the rocks and posts of the world wear these two: under the jungle's fog they are dimmed with the ground, 05b_world)
-  GX.mat.vcFlat = new THREE.MeshLambertMaterial({ vertexColors: true }); GX.mat.vcFlat.onBeforeCompile = fowInject;
+  GX.mat.vc = new THREE.MeshLambertMaterial({ vertexColors: true });
+  GX.mat.vcFlat = new THREE.MeshLambertMaterial({ vertexColors: true });
   GX.mat.vcGhost = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false });
   { const o = { vertexColors: true, roughness: 0.4, metalness: 0.15, emissive: lin('#8a5c12'), emissiveIntensity: 0.6 };       // turret plating: gold that glows a little of itself
     GX.mat.gold = new THREE.MeshStandardMaterial(o); GX.mat.goldGhost = new THREE.MeshStandardMaterial(Object.assign({ transparent: true, opacity: 0.3, depthWrite: false }, o)); }
