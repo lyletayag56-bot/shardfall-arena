@@ -165,7 +165,7 @@ function makeView(u) {
     v = heroInstance(u.key, u.skin); if (u.lan) { v.lan = 1; v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.2); lanLite(v); } else if (u.kind === 'clone' && (V.team < 0 || u.team === V.team)) { v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.5); v.echo = 1; } v.sc = 1.16 * v.size; v.top = v.top0 = 2.78 + v.hover; v.big = 1; v.bigV = 0; v.castN = u.castN; v.gT = 0; v.lx = u.x; v.ly = u.y;       // bars clear a crest or a hovering head
     v.ring = new THREE.Mesh(FG.ring, new THREE.MeshBasicMaterial({ color: lin(relHex(u)), transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
     v.ring.scale.set(0.58, 1, 0.58); v.ring.position.y = 0.05; v.ring.renderOrder = 2;
-  } else { v = unitInstance(u); v.sc = u.kind === 'minion' && u.mtype !== 'lord' ? 1.12 : 1; v.top *= v.sc; }
+  } else { v = unitInstance(u); v.sc = (u.kind === 'minion' && u.mtype !== 'lord' && !v.mob ? 1.12 : 1) * (u.vs || 1); v.top *= v.sc; }       // (vs: a foe of Wave Defense that stands larger or smaller than its shape does)
   v.o.scale.setScalar(v.sc); v.root = new THREE.Group(); v.root.add(v.o); if (v.ring) v.root.add(v.ring);
   v.blob = new THREE.Mesh(FG.disc, GX.mat.blob || (GX.mat.blob = new THREE.MeshBasicMaterial({ map: GX.tex.blob, transparent: true, depthWrite: false, toneMapped: false })));
   v.blob.scale.set(u.r * S3 * 1.5, 1, u.r * S3 * 1.5); v.blob.position.y = 0.04; v.blob.renderOrder = 1; v.root.add(v.blob);
@@ -849,7 +849,9 @@ function drawOverlay(dt) {
       else if (u.form && u.def.forms && (u.def.forms.sov ? u.pv.st : u.def.forms.beast && u.pv.bt)) { const k = u.def.forms.sov ? clamp((u.pv.st - G.t) / SOV_T, 0, 1) : clamp((u.pv.bt - G.t) / BEAST_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 3.5 * us); g.fillStyle = skinColor(u.key, u.skin, 2); g.fillRect(x, y + h + 7 * us, w * k, 3.5 * us); }       // how much longer the Sovereign is out (in a recording of an older match: how much longer he is the Stormhorn)
       if (u.recallT > 0) { const k = 1 - u.recallT / 6; g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = '#9fd8ff'; g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }
     } else if (u.kind === 'minion') {
-      if (u.mtype === 'lord') drawBar(g, px - 62 * us, by - 8, 124 * us, 7.5 * us, u.hp / u.maxHp, col, 0);
+      if (u.fk && u.epic) { const w = (u.boss ? 150 : 92) * us; drawBar(g, px - w / 2, by - 8, w, (u.boss ? 8.5 : 6) * us, u.hp / u.maxHp, u.boss ? '#ff4d6d' : '#ff8a5a', 0); label(u.name, px, by - 14, (u.boss ? 12.5 : 10.5) * us, u.boss ? '#ffd0d8' : '#ffdccb'); }       // Wave Defense: an elite has its name over it, a great one a bar to match
+      else if (u.fk && u.r >= 40) drawBar(g, px - 26 * us, by - 3, 52 * us, 4.6 * us, u.hp / u.maxHp, col, 0);
+      else if (u.mtype === 'lord') drawBar(g, px - 62 * us, by - 8, 124 * us, 7.5 * us, u.hp / u.maxHp, col, 0);
       else drawBar(g, px - 18 * us, by - 2, 36 * us, 3.6 * us, u.hp / u.maxHp, col, 0);
     } else if (u.epic) { const tc = u.tk != null ? TURTLES[u.tk].c : null; drawBar(g, px - 72 * us, by - 8, 144 * us, 8.5 * us, u.hp / u.maxHp, tc || '#c070ff', 0); label(u.name, px, by - 14, 12.5 * us, tc ? lite(tc, 0.5) : '#ead6ff'); }
     else if (u.hp < u.maxHp || u.r > 40) drawBar(g, px - 25 * us, by - 4, 50 * us, 4.6 * us, u.hp / u.maxHp, u.mtype === 'azure' ? '#4f9dff' : u.mtype === 'crimson' ? '#ff6a4a' : u.mtype === 'skitter' ? '#5fe0c8' : '#e8b55a', 0);
@@ -984,7 +986,7 @@ function renderFrame(dt) {
   V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
   if (SCV.on) { if (UI.state === 'menu' && UI.mview !== 'help') { scvRender(dt); return; } heroesClose(); }       // the lobby and the Heroes view have the glade on the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
   fowTick();
-  camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
+  camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); wdSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   if (!(POST.ok && V.q > 0 && postRender(GX.scene, GX.cam, V.q > 1 ? 2 : 4))) GX.r.render(GX.scene, GX.cam);       // (Medium and High: by way of the picture that is given its glow and its colours; Low, or where that cannot be done: straight to the screen)
   drawOverlay(dt);
@@ -1018,7 +1020,8 @@ function drawMinimap() {
   for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { const tc = e.tk != null ? TURTLES[e.tk].c : null; if (tc) { g.globalAlpha = 0.4; dot(e.x, e.y, 5.5, tc); g.globalAlpha = 1; dot(e.x, e.y, 3.2, tc); } else { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); } }
   for (const s of G.turrets) { if (s.dead) continue; const c = tcol(s.team, T), w = 3.4 * q, e = s.plate > 0 ? Math.max(1.5, 1.4 * q) : 0; g.fillStyle = e ? '#f2c14e' : '#0b1418'; g.fillRect(s.x * k - w - 1 - e, s.y * k - w - 1 - e, w * 2 + 2 + e * 2, w * 2 + 2 + e * 2); g.fillStyle = c; g.fillRect(s.x * k - w, s.y * k - w, w * 2, w * 2); }
   for (const s of G.crystals) { if (s.dead) continue; const c = tcol(s.team, T), w = 6.5 * q; g.fillStyle = '#0b1418'; g.beginPath(); g.moveTo(s.x * k, s.y * k - w - 1.5); g.lineTo(s.x * k + w * 0.7 + 1.5, s.y * k); g.lineTo(s.x * k, s.y * k + w + 1.5); g.lineTo(s.x * k - w * 0.7 - 1.5, s.y * k); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(s.x * k, s.y * k - w); g.lineTo(s.x * k + w * 0.7, s.y * k); g.lineTo(s.x * k, s.y * k + w); g.lineTo(s.x * k - w * 0.7, s.y * k); g.fill(); }
-  for (const u of G.units) if (u.kind === 'minion' && !u.dead && seen(u)) dot(u.x, u.y, u.mtype === 'lord' ? 4 : 1.5, u.mtype === 'lord' ? '#c070ff' : tcol(u.team, T));
+  if (G.wd) G.wd.rifts.forEach((r, i) => { const on = G.wd.q[i].length > 0, ph = (t * 1.2 + i * 0.3) % 1; if (on) { g.strokeStyle = `rgba(210,130,255,${(1 - ph).toFixed(3)})`; g.lineWidth = 1.6 * Math.max(1, q); g.beginPath(); g.arc(r.x * k, r.y * k, (3 + ph * 8) * q, 0, TAU); g.stroke(); } dot(r.x, r.y, 4.4, 'rgba(26,6,38,0.9)'); dot(r.x, r.y, 3, on ? '#e0a0ff' : '#8a4fc0'); });       // Wave Defense: the three rifts (ringing while something is coming out)
+  for (const u of G.units) if (u.kind === 'minion' && !u.dead && seen(u)) { if (u.fk && u.epic) { dot(u.x, u.y, u.boss ? 5.6 : 3.8, '#0b1418'); dot(u.x, u.y, u.boss ? 4.4 : 2.8, u.boss ? '#ff4d6d' : '#ff9a5a'); } else dot(u.x, u.y, u.mtype === 'lord' ? 4 : 1.5, u.mtype === 'lord' ? '#c070ff' : tcol(u.team, T)); }
   for (const u of G.units) if (u.kind === 'clone' && !u.dead && seen(u) && (T < 0 || u.team === T)) { g.strokeStyle = tcol(u.team, T); g.lineWidth = 1.4 * Math.max(1, q); g.beginPath(); g.arc(u.x * k, u.y * k, 3.2 * q, 0, TAU); g.stroke(); }
   const mmH = T < 0 ? G.heroes : G.heroes.concat(G.units.filter(u => u.kind === 'clone' && u.team !== T));
   for (let pass = 0; pass < 3; pass++) for (const h of mmH) {       // allies first, enemies over them, the player on top: icons this size overlap in a fight
@@ -1150,6 +1153,35 @@ function brawlSync(t) {
   });
   for (let i = 0; i < B.shards.length; i++) { const o = B.shards[i], q = G.glyphs[i]; o.visible = !!q; if (q) { const x = q.x * S3, z = q.y * S3; o.position.set(x, hAt(x, z) + 0.55 + Math.sin(t * 3 + i) * 0.07, z); o.rotation.y = t * 2.2; } }
   B.walls.forEach((o, T) => { const sp = MAP.spawn[T], x = sp.x * S3, z = sp.y * S3, c = T === V.team || (V.team < 0 && T === BLUE) ? '#6fc2ff' : '#ff6a5a'; o.position.set(x, hAt(x, z), z); if (o.userData.c !== c) { o.userData.c = c; for (const m of o.children) m.material.color.copy(lin(c)); } });
+}
+/* ---------- Wave Defense's own things on the ground ----------
+   The three rifts the foes come through: a dark pool on the lane with a ring of light turning about it and shards hanging over it;
+   bright and quick while something is coming out, low between waves. Made the first time such a match is on the screen, and out of
+   sight in any other. */
+const WDV = { g: null, rifts: [] };
+function wdBuild() {
+  const D = WDV, g = D.g = new THREE.Group(); GX.scene.add(g);
+  const poolG = new THREE.CircleGeometry(1.5, 40); poolG.rotateX(-HP2); const ringG = new THREE.RingGeometry(1.5, 1.72, 56); ringG.rotateX(-HP2); const runeG = new THREE.RingGeometry(0.78, 0.9, 5); runeG.rotateX(-HP2); const shardG = new THREE.OctahedronGeometry(0.2);
+  for (let i = 0; i < 3; i++) {
+    const o = new THREE.Group(), bm = c => new THREE.MeshBasicMaterial({ color: lin(c), transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
+    const pool = new THREE.Mesh(poolG, bm('#14051f')), ring = new THREE.Mesh(ringG, bm('#c070ff')), rune = new THREE.Mesh(runeG, bm('#ff7ad0')), h = halo('#b060ff', 4.6, 0.5), shards = []; h.material = h.material.clone();       // (a halo's material is shared: each rift dims its own)
+    pool.renderOrder = 1; ring.renderOrder = rune.renderOrder = 2; pool.position.y = 0.01; ring.position.y = 0.03; rune.position.y = 0.05; h.position.y = 1.1;
+    for (let j = 0; j < 5; j++) { const m = new THREE.Mesh(shardG, new THREE.MeshBasicMaterial({ color: lin(j % 2 ? '#ff9ae0' : '#d9a8ff'), toneMapped: false })); m.scale.set(0.7, 1.9, 0.7); o.add(m); shards.push(m); }
+    o.add(pool, ring, rune, h); g.add(o); D.rifts.push({ o, pool, ring, rune, h, shards });
+  }
+}
+function wdSync(t) {
+  const D = WDV; if (typeof G === 'undefined' || !G || !G.wd) { if (D.g) D.g.visible = false; return; }
+  if (!D.g) wdBuild(); D.g.visible = true;
+  G.wd.rifts.forEach((r, i) => {
+    const v = D.rifts[i]; if (!v) return; const on = G.wd.q[i].length > 0, x = r.x * S3, z = r.y * S3, k = on ? 1 : 0.45;
+    v.on = (v.on == null ? k : v.on + (k - v.on) * 0.08);
+    v.o.position.set(x, hAt(x, z) + 0.04, z); v.ring.rotation.y = t * (on ? 1.6 : 0.3); v.rune.rotation.y = -t * (on ? 2.6 : 0.5);
+    v.ring.material.opacity = 0.35 + 0.5 * v.on + (on ? 0.12 * Math.sin(t * 11 + i) : 0); v.rune.material.opacity = 0.25 + 0.6 * v.on; v.pool.material.opacity = 0.5 + 0.35 * v.on;
+    v.h.material.opacity = 0.18 + 0.42 * v.on + 0.05 * Math.sin(t * 3 + i); v.h.scale.setScalar(3.4 + 1.4 * v.on + 0.2 * Math.sin(t * 2.3 + i));
+    v.shards.forEach((m, j) => { const a = t * (on ? 1.5 : 0.5) + j * TAU / 5 + i, rr = 1.05 + 0.18 * Math.sin(t * 1.7 + j * 2); m.position.set(Math.cos(a) * rr, 0.75 + 0.55 * v.on + 0.22 * Math.sin(t * 2.1 + j * 1.9), Math.sin(a) * rr); m.rotation.y = -a * 2; });
+    if (on && Math.random() < 0.3 && nearCam(r.x, r.y, 300)) { const a = Math.random() * TAU, rr = Math.random() * 1.4; FX.add.emit(x + Math.cos(a) * rr, 0.1, z + Math.sin(a) * rr, 0, 1.6 + Math.random() * 1.4, 0, 0.8, 0.14, 0.03, Math.random() < 0.5 ? '#e0a0ff' : '#ff8ad8', 0.85, 0, 0); }
+  });
 }
 function showcaseYaw(dt) {       // the turn the player gave the hero on the pedestal: a drag let go while still turning runs down, an arrow key's step comes in over a moment
   if (SHOW.grab == null && SHOW.vel) { SHOW.yaw += SHOW.vel * dt; SHOW.vel *= Math.exp(-3.4 * dt); if (Math.abs(SHOW.vel) < 0.03) SHOW.vel = 0; }

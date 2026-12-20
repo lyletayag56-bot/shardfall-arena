@@ -2054,7 +2054,9 @@ function unitInstance(u) {
   let tpl, v = { kind: u.kind, walk: 0, runK: 0, seed: Math.random() * 9, clipT: 9, clipDur: 0.4, lastAtk: 0, face: null, deadT: 0 };
   const sw = WORLD.swap ? 's' : '';       // (a team's things are kept in both colours: which one is the allies' depends on who is looking)
   if (u.kind === 'minion') {
-    if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw, () => buildMonster('lord', teamHex(u.team))); v.sub = 'lord'; v.top = 3.5; }
+    const md = u.mdl && u.mdl !== 'lord' && u.mdl !== 'melee' && u.mdl !== 'ranged' && u.mdl !== 'siege' ? u.mdl : null;       // Wave Defense: a foe in the shape of one of the creatures of the woods (v.mob: it moves as they do)
+    if (md) { const tk = md === 'turtle' ? 2 : null; tpl = unitTemplate('wd' + md, () => buildMonster(md, null, tk)); v.sub = md; v.mob = 1; v.top = tk != null ? 4.3 : { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95 }[md]; }
+    else if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw, () => buildMonster('lord', teamHex(u.team))); v.sub = 'lord'; v.top = 3.5; }
     else { tpl = unitTemplate(u.mtype + u.team + sw, () => buildMinion(u.mtype, u.team)); v.sub = u.mtype; v.top = u.mtype === 'siege' ? 1.15 : 1.3; }
   } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk), () => buildMonster(u.mtype, null, tk)); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95, turtle: 1.6, lord: 3.5 }[u.mtype]; }
   else if (u.kind === 'turret') { tpl = unitTemplate('t' + u.team + sw, () => buildTurret(u.team)); v.top = 4.75; }
@@ -3023,7 +3025,7 @@ function animUnit(v, u, s, t, dt) {
   v.runK += ((s.moving ? 1 : 0) - v.runK) * Math.min(1, dt * 10);
   if (s.moving) v.walk += dt * s.speed * (sub === 'lord' ? 2.2 : 6);
   const sw = Math.sin(v.walk), A = s.atk, k = Math.min(1, dt * 22);
-  if (v.kind === 'minion' && sub !== 'lord') {
+  if (v.kind === 'minion' && sub !== 'lord' && !v.mob) {
     if (sub === 'siege') {
       B.chassis.position.y = 0.3 + Math.abs(sw) * 0.02 * v.runK; B.chassis.rotation.z = sw * 0.03 * v.runK;
       B.barrel.position.z = 0.08 - (A >= 0 ? (A < 0.6 ? 0 : (1 - seg01(A, 0.6, 1)) * 0.22) : 0);
