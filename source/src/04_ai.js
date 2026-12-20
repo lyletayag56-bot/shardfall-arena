@@ -65,6 +65,7 @@ function nearOwnTurret(h) { for (const s of G.turrets) if (s.team === h.team && 
 /* team-level calls, refreshed once a second */
 function aiTeam() {
   G.team = G.team || [{}, {}];
+  if (G.wd) { wdTeam(); return; }       // Wave Defense: nothing to push and nobody to gank; who holds which lane (wdTeam)
   for (const T of [BLUE, RED]) {
     const mine = G.heroes.filter(h => h.team === T), alive = mine.filter(h => !h.dead).length;
     const foeAlive = G.heroes.filter(h => h.team !== T && !h.dead).length;
@@ -849,6 +850,85 @@ function aiBrawlBack(h, foes) {
   const st = nextStructure(T, 'mid'), path = LANE_PATH[T].mid;
   return st ? pointAlong(path, Math.max(140, progOf(path, st.x, st.y) - 260)) : { x: h.x, y: h.y };
 }
+/* ---------------- Wave Defense: the bots that hold the lanes ----------------
+   wdTeam, once a second: how hard each lane is pressed (tm.press: what is alive in it, a great one counting for eight and an elite
+   for four, and what its rift has yet to let out), and who goes where (tm.go[hero id]: the lane a bot is helping in, when it is not
+   its own). A bot whose own lane has nothing in it and nothing coming goes to the lane that is pressed hardest for the heroes it
+   has, stays until that lane is quiet, and is back in its own the moment something is on its way there. A player counts as
+   holding the lane whose wall he is nearest: a lane he has left is a lane with nobody in it.
+   aiDefend, a bot's every thought: it stands at the foremost wall of its lane that still stands and fights what comes to it there,
+   inside the wall's reach, where the wall is shooting too. Whoever fights hand to hand stands before the wall while he is whole
+   (what comes down the lane goes for him, and the wall is spared) and behind it once he is hurt; whoever shoots stands behind it.
+   What is breaking the wall is struck first: the rams and the raiders. Everything it has is for a great one or an elite, and for a
+   wave that comes thick. It does not go home between waves: the lull mends it (WD.breath). */
+function wdLaneOf(h) {       // the lane a hero is holding: a bot's is the one it has been sent to, a player's the one whose foremost wall he is nearest
+  const tm = G.team[h.team]; if (h.ai) return (tm.go && tm.go[h.id]) || h.ai.homeLane;
+  let best = 'mid', bd = 1e9; for (const n of LANES_M) { const st = nextStructure(h.team, n); if (!st) continue; const d = hyp(st.x - h.x, st.y - h.y); if (d < bd - 1) { bd = d; best = n; } }
+  return best;
+}
+function wdTeam() {
+  const T = BLUE, tm = G.team[T], S = G.wd, L = LANE_NAMES, mine = G.heroes.filter(h => h.team === T);
+  tm.alive = mine.filter(h => !h.dead).length; tm.foeAlive = 0; tm.avg = mine.reduce((s, h) => s + h.level, 0) / Math.max(1, mine.length);
+  tm.push = null; tm.pushAll = false; tm.lord = false; tm.escort = null; tm.escortU = null; tm.org = 0; tm.base = null; tm.call = null;
+  const press = [0, 0, 0], held = [0, 0, 0], go = tm.go || (tm.go = {});
+  for (const u of G.units) if (u.fk && !u.dead) press[L.indexOf(u.lane)] += u.boss ? 8 : u.epic ? 4 : u.r >= 40 ? 2 : 1;
+  for (let i = 0; i < 3; i++) press[i] += S.q[i].length;
+  tm.press = press;
+  for (const h of mine) if (!h.dead) held[L.indexOf(wdLaneOf(h))]++;
+  for (const h of mine) {
+    if (!h.ai) continue;
+    const hi = L.indexOf(h.ai.homeLane), cur = go[h.id] ? L.indexOf(go[h.id]) : -1;
+    if (h.dead || press[hi] > 0) { if (cur >= 0) { go[h.id] = null; if (!h.dead) { held[cur]--; held[hi]++; } } continue; }       // its own lane wants it
+    if (cur >= 0 && press[cur] > 0) continue;       // where it is helping is not done with yet
+    if (cur >= 0) { go[h.id] = null; held[cur]--; held[hi]++; }
+    let bi = -1, bn = 2.4;
+    for (let i = 0; i < 3; i++) { if (i === hi || !press[i]) continue; const need = press[i] / (held[i] + 0.5); if (need > bn) { bn = need; bi = i; } }
+    if (bi >= 0) { go[h.id] = L[bi]; held[hi]--; held[bi]++; }
+  }
+}
+function aiDefend(h, hpF, mpF) {
+  const a = h.ai, T = h.team, S = G.wd, home = MAP.spawn[T], lane = wdLaneOf(h), path = LANE_PATH[T][lane];
+  a.lane = lane; a.mode = 'lane';
+  const st = nextStructure(T, lane); if (!st) { a.goal = home; return; }
+  const ps = progOf(path, st.x, st.y);
+  if (a.wdBack) { if (hpF > 0.6) a.wdBack = false; } else if (hpF < a.retreatAt + 0.06) a.wdBack = true;       // hurt: behind the wall until it is better
+  const back = !!a.wdBack, zone = back ? st.r + 150 + h.range : st.range - 100 + h.range;       // how far from the wall something may be and still be gone for: from where the bot strikes it, the bot is inside the wall's reach
+  let best = null, bs = 1e9, near = 0, onMe = 0, nf = null, nd = 1e9;
+  for (const u of G.units) {
+    if (!u.fk || u.dead) continue;
+    const d = hyp(u.x - h.x, u.y - h.y) - u.r; if (d < nd) { nd = d; nf = u; }
+    if (d < 380) near++; if (u.tgt === h && d < u.range + 220) onMe++;
+    if (d > 950) continue;
+    const ds = hyp(u.x - st.x, u.y - st.y) - u.r; if (ds > zone && d > h.range + 110 && !(u.tgt === h && d < 700 && !back)) continue;       // (what is shooting at it from further out is gone for too)
+    const breaker = u.mtype === 'siege' || u.sack;       // what is there for the walls and nothing else: before everything, however much there is of it
+    let s = d + ds * 0.35 + (breaker ? 0 : u.hp * 0.22);
+    if (breaker) s -= 300; else if (u.tgt === st) s -= 120;       // then what is breaking the wall, before what is not
+    if (u.hp < h.ad * 2.2) s -= 160;       // and what a blow or two will finish
+    if (s < bs) { bs = s; best = u; }
+  }
+  if (nf) nf._d = hyp(nf.x - h.x, nf.y - h.y);
+  if (hpF < 0.42 && G.t - h.lastDmgT < 1.2) aiSpell(h, nf, 'hurt');
+  const want = back ? ps - 250 : h.melee ? ps + Math.max(140, st.range - 220) : ps - 80, post = pointAlong(path, Math.max(120, want));
+  if (back && onMe > 0 && nd < 420) {       // hurt, and they are on it: away from them, toward home
+    a.plan = 'Falling back'; aiEscape(h, nf);
+    a.goal = pointAlong(path, Math.max(120, ps - 520)); if (!h.melee && best && hyp(best.x - h.x, best.y - h.y) - best.r <= h.range) a.tgt = best;
+    return;
+  }
+  if (best) {
+    a.tgt = best; a.mode = 'fight'; a.plan = best.epic ? 'Fighting ' + best.name : lane === a.homeLane ? 'Holding ' + LANE_WORD[lane] : 'Helping ' + LANE_WORD[lane];
+    let clump = 0; for (const u of G.units) if (u.fk && !u.dead && hyp(u.x - best.x, u.y - best.y) < 270) clump++;
+    const big = best.epic || best.r >= 40, d = hyp(best.x - h.x, best.y - h.y) - best.r;
+    if (h.spellCd <= 0) {
+      if (h.spell === 'inspire' && (big || clump >= 4) && d <= h.range + 60) castSkill(h, 3, h.x, h.y);
+      else if (h.spell === 'petrify' && near >= 3 && (hpF < 0.7 || clump >= 4)) castSkill(h, 3, h.x, h.y);
+    }
+    aiPve(h, best, best.epic || (clump >= 4 && !(S.boss && S.alive > clump)) || (big && mpF > 0.6));       // everything it has for an elite and for a thick wave; with a great one about, the great one's share is kept for it
+    if (!h.melee && onMe > 0 && nf && nf.range <= 260 && nd < 260) { const an = fatan2(h.y - nf.y, h.x - nf.x), kx = h.x + fcos(an) * 220, ky = h.y + fsin(an) * 220; if (walkable(kx, ky)) a.kite = { x: kx, y: ky }; }       // (whoever shoots keeps what is hitting it at arm's length)
+    return;
+  }
+  a.plan = S.phase === 'rest' ? 'Waiting at ' + LANE_WORD[lane] : lane === a.homeLane ? 'Holding ' + LANE_WORD[lane] : 'Helping ' + LANE_WORD[lane];
+  a.goal = post;
+}
 function aiDecide(h) {
   const a = h.ai, P = a.P, T = h.team, tm = (G.team && G.team[T]) || {}, org = a.org;
   aiShop(h); aiLevel(h);
@@ -862,6 +942,7 @@ function aiDecide(h) {
   aiItem(h, foes);
   aiSupport(h);
   if (aiRecast(h, null, foes, true)) return;
+  if (G.wd) { aiDefend(h, hpF, mpF); return; }       // Wave Defense: it holds a lane against what comes through the rifts, and there is nobody else to fight
   const call = org && tm.call && tm.call.members.includes(h) ? tm.call : null;
   const base = tm.base && !tm.base.dead && smart49(T, 512) ? tm.base : null, dBase = base ? hyp(base.x - h.x, base.y - h.y) : 1e9;       // (kit 49) the base is under attack: see baseWatch
   const hold = !!base && (dBase < 1500 || (!!tm.baseWho && tm.baseWho.includes(h))), stand = hold && dBase < 1500, bold = smart49(T, 1024);
@@ -1331,19 +1412,19 @@ function aiWave(h, m, mpF) {
     if ((A.t === 'self' || A.t === 'near') ? d <= A.r : d <= (s.range || 300) * 0.9) { if (castSkill(h, i, m.x, m.y)) return; }
   }
 }
-function aiPve(h, m) {
+function aiPve(h, m, all) {       // (all: with everything it has, as against a great beast)
   const d = hyp(m.x - h.x, m.y - h.y) - m.r, mpF = h.mp / h.maxMp;
   if (h.spell === 'retribution' && h.spellCd <= 0 && d < 480 && (m.hp <= retriDmg(h) || (!m.epic && m.hp > retriDmg(h) * 1.6 && m.r > 40))) { if (castSkill(h, 3, m.x, m.y)) return; }
   if (aiRecast(h, m, [])) return;
   if (mpF < 0.3 || rnd() > h.ai.P.skill) return;
-  for (const i of m.epic ? combOf(h) : basicsOf(h)) {
+  for (const i of m.epic || all ? combOf(h) : basicsOf(h)) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || A.hero || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;       // hero: a skill that does nothing to a creep
     let ok = false;
     if (A.t === 'line' || A.t === 'point') ok = d <= (s.range || 300) * 0.85;
     else if (A.t === 'near' || A.t === 'self') ok = d <= A.r * 0.8;
     else if (A.t === 'camo') ok = !h.camo && !lethalReady(h) && d <= h.range + 120;
     else if (A.t === 'buff' && !A.ult) ok = d <= h.range + 60;
-    else if (A.t === 'buff' && m.epic) ok = d <= h.range + 60;
+    else if (A.t === 'buff' && (m.epic || all)) ok = d <= h.range + 60;
     else if (A.t === 'target' && A.any) ok = d <= (s.range || 300) * 0.8;       // (any: a skill aimed at one of them that a creep will do for: Glasswalk)
     else if (A.t === 'echoes') ok = (m.epic || m.r > 40) && d <= h.range + 90;       // (Halvar: his echoes for anything big enough to be worth them)
     else if (A.t === 'sov') ok = !h.form && d <= h.range + 80;

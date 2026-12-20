@@ -1812,7 +1812,7 @@ function ingestFx() {
     if (e.k === 'mana') { if (nearCam(e.x, e.y, 0)) for (let i = 0; i < 4; i++) FX.add.emit(x + (Math.random() - .5) * 0.7, 0.3 + Math.random() * 0.8, z + (Math.random() - .5) * 0.7, 0, 1.3, 0, 0.7, 0.15, 0.04, '#6fb7ff', 0.9, -0.5, 0); if (e.tgt === mid && e.v > 8) text3(x + 0.55, 1.75, z, '+' + Math.round(e.v), '#6fb7ff', false, 0.85); continue; }
     if (e.k === 'gold') { if (e.id === mid) { text3(x, e.plate ? 3.5 : 1.3, z, '+' + e.v + 'g', '#f2c14e', false, 1.0); sparks(x, e.plate ? 2.0 : 0.6, z + (e.plate ? 0.55 : 0), 6, '#ffd76a', 1.6, 0.14, 0.6, 1.6, 7); } continue; }
     if (e.k === 'boon') { boonFx(e, x, z); continue; }
-    if (e.k === 'lordQuake') { if (nearCam(e.x, e.y, 900)) { ring3(x, z, 7.2, 1.2, e.t || 1.4, '#ffb040', 0.85, true); text3(x, 5.2, z, 'SHATTER', '#ffb040', true, 1.2); } continue; }       // the Shardlord's Shatter: the ring closing on it as the ground is about to break
+    if (e.k === 'lordQuake') { if (nearCam(e.x, e.y, 900)) { ring3(x, z, e.r ? e.r * S3 * 1.9 : 7.2, 1.2, e.t || 1.4, e.c || '#ffb040', 0.85, true); text3(x, 5.2, z, e.say || 'SHATTER', e.c || '#ffb040', true, 1.2); } continue; }       // the Shardlord's Shatter: the ring closing on it as the ground is about to break
     if (e.k === 'glass') { if (nearCam(e.x, e.y, 300)) { ring3(x, z, 0.3, 1.7, 0.45, '#ffd76a', 0.9, true); sparks(x, 1.5, z, 9, '#ffe9a8', 1.8, 0.12, 0.6, 1.3, 5); } if (e.id === mid) text3(x, 3.2, z, 'ULTIMATE −' + (e.v >= 9.5 ? Math.round(e.v) : +e.v.toFixed(1)) + 's', '#ffd76a', false, 1.3); continue; }       // Victor's Hourglass turns: for its bearer, how many seconds it took off
     if (e.k === 'tp' || e.k === 'tpAt') { tpFx(e, e.k === 'tpAt'); continue; }       // (wherever the camera is now: it lasts, and the camera may come)
     if (!nearCam(e.x, e.y, 300)) continue;
@@ -1832,6 +1832,7 @@ function ingestFx() {
         break;
       case 'burst': disc3(x, z, r * 0.3, r, 0.4, c, 0.3, true); ring3(x, z, r * 0.4, r * 1.05, 0.42, c, 0.85); flash3(x, 0.6, z, r * 1.5, 0.26, c); sparks(x, 0.5, z, 10, c, r * 3.2, 0.16, 0.5, 0.8); break;
       case 'ring': ring3(x, z, r * 0.2, r, 0.5, c, 0.9); break;
+      case 'rift': ring3(x, z, 0.5, 2.6, 0.55, '#e0a0ff', 0.85, true); flash3(x, 0.9, z, 2.6, 0.3, '#c070ff'); sparks(x, 0.4, z, 8, '#ffb0ec', 3, 0.14, 0.6, 2.2); break;       // Wave Defense: a rank comes through a rift
       case 'quake': quakeFx(x, z, r, c, 1); break;
       case 'slash': slash3(x, z, e.ang, e.a, r, 0.26, c); break;
       case 'beam': beamFx(x, z, e.x2 * S3, e.y2 * S3, e.w * S3 * 0.5, c); break;

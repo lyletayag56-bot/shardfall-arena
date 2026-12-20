@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Shardfall Arena 3D</title><meta name="description" content="A 5v5 arena battle that runs in your browser: twenty-five heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:type" content="website"><meta property="og:title" content="Shardfall Arena 3D"><meta property="og:description" content="A 5v5 arena battle that runs in your browser: twenty-five heroes, three lanes and a jungle. Play against bots, fight a 1v1, or sit down at a table with friends by sending them a link."><meta property="og:url" content="https://lyletayag56-bot.github.io/shardfall-arena/"><meta property="og:image" content="https://lyletayag56-bot.github.io/shardfall-arena/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#081216"><link rel="canonical" href="https://lyletayag56-bot.github.io/shardfall-arena/"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shardfall"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#081216;color:#e8f0ee}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Shardfall Arena 3D</title><meta name="description" content="A 5v5 arena battle that runs in your browser: twenty-five heroes, three lanes and a jungle. Play against bots, fight a 1v1, hold three lanes against waves of foes, or sit down at a table with friends by sending them a link."><meta property="og:type" content="website"><meta property="og:title" content="Shardfall Arena 3D"><meta property="og:description" content="A 5v5 arena battle that runs in your browser: twenty-five heroes, three lanes and a jungle. Play against bots, fight a 1v1, hold three lanes against waves of foes, or sit down at a table with friends by sending them a link."><meta property="og:url" content="https://lyletayag56-bot.github.io/shardfall-arena/"><meta property="og:image" content="https://lyletayag56-bot.github.io/shardfall-arena/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#081216"><link rel="canonical" href="https://lyletayag56-bot.github.io/shardfall-arena/"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shardfall"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#081216;color:#e8f0ee}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
 <style>
@@ -67,6 +67,21 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--gold);
 #boon[hidden] { display: none; } #boon.e { border-bottom-color: var(--enemy); } #boon i { width: 9px; height: 9px; transform: rotate(45deg); background: var(--bc, #fff); box-shadow: 0 0 7px var(--bc, #fff); } #boon b { font-weight: 600; text-transform: uppercase; color: var(--bc, #fff); }
 #boon em { font-style: normal; color: var(--ally); } #boon.e em { color: var(--enemy); } #boon.lost em { color: #9aa3a8; text-decoration: line-through; } #boon.lost i { opacity: .35; box-shadow: none; } #boon span { opacity: .8; font-variant-numeric: tabular-nums; }
 #app.port #boon { top: 42px; font-size: 12px; } #app.rp #boon { display: none; }
+/* Wave Defense (#app.dfn): under the clock the wave, and what is left of it or how long until the next. Where the enemy's portraits
+   would be, the three lanes (.tl): the walls each still has (the bar under it), and how many foes are in it now (the count). */
+#wave { position: absolute; left: 50%; top: 50px; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; padding: 2px 10px; white-space: nowrap; font-family: var(--f-display); font-size: 13px; line-height: 18px; letter-spacing: .05em; color: var(--text); background: rgba(9,20,25,.85); border-bottom: 2px solid var(--brass); }
+#wave[hidden] { display: none; } #wave b { font-weight: 600; text-transform: uppercase; color: var(--gold); } #wave em { font-style: normal; } #wave span { opacity: .8; font-variant-numeric: tabular-nums; }
+#wave.boss { border-bottom-color: #ff4d6d; } #wave.boss b { color: #ff8598; } #wave.rest { border-bottom-color: var(--ally); }
+#app.port #wave { top: 42px; font-size: 12px; } #app.rp #wave { display: none; }
+.tl { position: relative; display: grid; place-items: center; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ally); background: #0b1418; transition: border-color .2s; }
+.tl svg { width: 58%; height: 58%; } .tl.hot { border-color: var(--enemy); } .tl.gone { border-color: #58656b; } .tl.gone svg { opacity: .4; }
+.tl.great { border-color: #ffd0d8; box-shadow: 0 0 0 2px #ff3d63, 0 0 14px 5px rgba(255, 61, 99, .85); animation: tlGreat .7s ease-in-out infinite alternate; }       /* a great beast is in the lane: a ring about the lane's own, and it beats */
+@keyframes tlGreat { to { box-shadow: 0 0 0 3px #ff3d63, 0 0 20px 8px rgba(255, 61, 99, .95); } }
+@media (prefers-reduced-motion: reduce) { .tl.great { animation: none; } }
+.tl i { position: absolute; left: 2px; right: 2px; bottom: -6px; height: 3px; display: flex; gap: 2px; } .tl u { flex: 1; background: var(--ally); } .tl u.x { background: #25343b; }
+.tl b { position: absolute; right: -7px; top: -5px; min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 3px; border-radius: 8px; font: 700 11px/16px var(--f-ui); text-align: center; color: #fff; background: #c93a3a; box-shadow: 0 0 0 1.5px #0b1418; } .tl b:empty { display: none; }
+#app.tC .tl { width: 26px; height: 26px; } #app.tE .tl { width: 20px; height: 20px; border-width: 1.5px; } #app.tE .tl i { bottom: -5px; height: 2px; } #app.tE .tl b { right: -6px; top: -5px; min-width: 13px; height: 13px; font-size: 9px; line-height: 13px; }
+#app.dfn #tmE { gap: 9px; padding-left: 2px; } #app.dfn.tE #tmE { gap: 7px; } #app.dfn #score .enemy { color: #ff8a7a; }
 #clock { padding: 2px 10px 0; font-size: 22px; line-height: 34px; background: rgba(9,20,25,.85); color: var(--text); letter-spacing: .04em; border-bottom: 3px solid var(--brass); }
 #topR { position: absolute; right: var(--gr); top: 8px; display: flex; gap: 6px; align-items: center; }
 #kda { padding: 0 10px; height: 34px; line-height: 35px; font-family: var(--f-display); font-size: 21px; letter-spacing: .05em; }
@@ -457,7 +472,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 /* playing together: the lobby, a table and its seats */
 .mpbig { margin: 0; font: 600 22px/1.2 var(--f-display); letter-spacing: .05em; text-transform: uppercase; }
-#mp .meta, #duel .meta { margin: 0; color: var(--mute); font-size: 13.5px; line-height: 1.45; max-width: 68ch; }
+#mp .meta, #duel .meta, #dfn .meta { margin: 0; color: var(--mute); font-size: 13.5px; line-height: 1.45; max-width: 68ch; }
 .mpfd b, #pauseNet b { color: var(--text); } .mpnote { margin: 0; padding: 8px 12px; border-left: 3px solid var(--gold); background: #2b2a1a; font-size: 14px; line-height: 1.4; }
 .mpme { display: flex; align-items: center; gap: 10px; } .mpme label { color: var(--brass); font-weight: 700; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
 .mpme input { flex: 0 1 220px; min-width: 0; min-height: 40px; padding: 4px 10px; background: var(--ink); border: 1px solid var(--line); color: var(--text); font: 600 16px var(--f-ui); border-radius: 0; -webkit-user-select: text; user-select: text; }
@@ -499,10 +514,10 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .dueltop { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; } .dueltop .mpyou { flex: 1 1 200px; min-width: 0; }
 .mpyou { display: flex; align-items: center; gap: 10px; } .mpyou img { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--self); object-fit: cover; background: #0b1418; } .mpyou > div { display: grid; gap: 2px; } .mpyou b { font-size: 16px; } .mpyou span { color: var(--mute); font-size: 13px; }
 .pheroes .any { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); border: 1px dashed var(--line); font: 700 22px/1 var(--f-display); color: var(--mute); }
-#app.h460 .pheroes .any { width: 34px; height: 34px; font-size: 18px; } #app.h460 .mpyou img { width: 38px; height: 38px; } #duelLv .chip { min-width: 74px; justify-content: center; }
+#app.h460 .pheroes .any { width: 34px; height: 34px; font-size: 18px; } #app.h460 .mpyou img { width: 38px; height: 38px; } #duelLv .chip, #dfnLv .chip { min-width: 74px; justify-content: center; } #dfnLanes .chip { min-width: 104px; }
 #app.h460 #mp .sheet > header, #app.h460 #duel .sheet > header { padding: 5px 12px; } #app.h460 #mp .sheet h2, #app.h460 #duel .sheet h2 { font-size: 21px; } #app.h460 #mp .sheet .body, #app.h460 #duel .sheet .body { padding: 9px 12px 12px; }
 #app.h460 .mphead b { font-size: 18px; } #app.h460 .mphead span { display: none; } #app.h460 .mptm { padding: 6px; gap: 4px; } #app.h460 .mptm h3 { font-size: 16px; margin: 0; }
-#app.h460 #mp .stack, #app.h460 #duel .stack { gap: 10px; } #app.h460 #mp .btn, #app.h460 #duel .btn { min-height: 38px; padding: 3px 14px 0; font-size: 19px; } #app.h460 .mps { min-height: 36px; } #app.h460 .mps img { width: 28px; height: 28px; } #app.h460 #mp .meta, #app.h460 #duel .meta { font-size: 12.5px; }
+#app.h460 #mp .stack, #app.h460 #duel .stack, #app.h460 #dfn .stack { gap: 10px; } #app.h460 #mp .btn, #app.h460 #duel .btn, #app.h460 #dfn .btn { min-height: 38px; padding: 3px 14px 0; font-size: 19px; } #app.h460 .mps { min-height: 36px; } #app.h460 .mps img { width: 28px; height: 28px; } #app.h460 #mp .meta, #app.h460 #duel .meta, #app.h460 #dfn .meta { font-size: 12.5px; }
 #app.w720 .mpteams { gap: 6px; } #app.w720 .mptm { padding: 6px; } #app.w720 .mplv .chip { padding: 2px 6px; font-size: 12px; } #app.h460 .mpgo .chip { min-height: 38px; }
 #btnChat { position: absolute; left: var(--gl); top: calc(8px + var(--mm) + 10px); z-index: 2; }
 #chatLog { position: absolute; left: calc(var(--gl) + 42px); top: calc(8px + var(--mm) + 10px); width: min(46%, 380px); display: grid; gap: 3px; justify-items: start; pointer-events: none; z-index: 1; }
@@ -759,7 +774,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 #app.h460 .mload { gap: 11px; margin-top: 11px; padding-top: 12px; } #app.h460 .mld { gap: 8px 16px; } #app.h460 .mlc { gap: 8px; } #app.h460 .mlc .ii { width: 30px; height: 30px; } #app.h460 .mlc small { font-size: 9px; letter-spacing: .12em; } #app.h460 .mlc b { margin-top: 0; font-size: 13px; }
 #app.h460 .mchg { min-height: 32px; padding: 3px 12px 0 13px; gap: 9px; font-size: 16px; letter-spacing: .12em; } #app.h460 .mchg::after { width: 6px; height: 6px; margin-top: -3px; }
 #app.h460 .marr { width: 34px; height: 60px; margin-top: -30px; } #app.h460 .marr::before { width: 12px; height: 12px; }
-#app.h460 .mmode { padding: 8px 30px 6px 3px; } #app.h460 .mmode b { font-size: 20px; letter-spacing: .08em; } #app.h460 .mmode small { display: none; } #app.h460 .mmode::after { right: 10px; width: 7px; height: 7px; margin-top: -4px; }
+#app.h460 .mmode { padding: 7px 30px 5px 3px; } #app.h460 .mmode b { font-size: 20px; letter-spacing: .08em; } #app.h460 .mmode small { display: none; } #app.h460 .mmode::after { right: 10px; width: 7px; height: 7px; margin-top: -4px; }
 #app.h460 .mgo { gap: 6px; margin-top: 10px; } #app.h460 .mdiff > span { font-size: 9.5px; letter-spacing: .16em; } #app.h460 .mdiff .chip { min-height: 26px; padding: 2px 9px 1px; font-size: 11px; letter-spacing: .1em; }
 #app.h460 #btnStart { min-height: 52px; gap: 1px; padding: 8px 12px 5px; clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px); } #app.h460 #btnStart b { font-size: 27px; letter-spacing: .1em; margin-right: -.1em; } #app.h460 #btnStart small { font-size: 8.5px; letter-spacing: .2em; margin-right: -.2em; }
 #app.h460 #btnLock { min-height: 44px; margin-top: 8px; padding: 4px 30px 0; font-size: 25px; clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px); }
@@ -932,6 +947,10 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .ldw { display: block; max-width: 100%; font-size: clamp(9px, calc(var(--cw) * .105), 13px); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ldpb { display: block; width: 84%; height: 3px; margin-top: clamp(2px, calc(var(--cw) * .035), 6px); overflow: hidden; background: rgba(255,255,255,.14); } .ldpb i { display: block; height: 100%; background: var(--tc); transform: scaleX(var(--k)); transform-origin: 0 50%; }
 .ldc.me .ldp { background: var(--gold); } .ldc.me .ldw { color: var(--gold); } .ldc.me .ldpb i { background: var(--gold); } .ldc.hu .ldw { color: var(--text); }
+/* Wave Defense: where the enemy's cards would be, the great beasts and the wave each leads (.ldfoe: a card that is not a button) */
+.ldfoe { cursor: default; pointer-events: none; } .ldfoe .ldp::before { content: ''; position: absolute; inset: 2px; clip-path: var(--cut); background: radial-gradient(120% 64% at 50% 30%, #5a1a26, #1a0a12 72%); }
+.ldfoe .ldp > em { position: absolute; z-index: 1; left: 0; right: 0; top: 14%; font: 700 clamp(26px, calc(var(--cw) * .6), 116px)/1 var(--f-display); font-style: normal; letter-spacing: .02em; color: #ff9a8a; text-shadow: 0 0 26px rgba(255,77,109,.55), 0 2px 0 rgba(0,0,0,.4); }
+.ldfoe .ldp canvas { z-index: 1; } .ldfoe .ldp canvas + em, .ldfoe .ldp canvas ~ em { display: none; }
 .ldsp { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: clamp(5px, calc(var(--vh) * 1.3), 11px); }
 .ldsp .ii { width: clamp(22px, calc(var(--vh) * 4.6), 36px); height: clamp(22px, calc(var(--vh) * 4.6), 36px); border-radius: 50%; background: rgba(6,14,18,.9); border-color: rgba(201,164,90,.6); transition: border-color .15s, box-shadow .15s; } .ldsp .ii svg { width: 60%; height: 60%; }
 .ldsp em { max-width: 100%; font-style: normal; font-size: clamp(8.5px, calc(var(--cw) * .125), 10.5px); line-height: 1.1; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #c2d2d2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
@@ -977,6 +996,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 /* (the small phone: its cards small, the picture each hero has in a list, the lane and the spell in its corners) */
 #app #load.ldrows:not(.ldtall) .ldsp { position: absolute; top: 5px; right: 5px; margin: 0; } #app #load.ldrows:not(.ldtall) .ldsp em, #app #load.ldrows:not(.ldtall) .ldpb { display: none; } #app #load.ldrows:not(.ldtall) .ldl { position: absolute; left: 3px; bottom: calc(var(--ch) - 30px); width: 20px; height: 20px; margin: 0; }
 #app #load.ldrows:not(.ldtall) .ldn { align-items: flex-start; padding: 0 5px 4px; gap: 0; } #app #load.ldrows:not(.ldtall) .ldn b { font-size: clamp(10px, calc(var(--cw) * .185), 22px); } #app #load.ldrows:not(.ldtall) .ldp::after { background: linear-gradient(0deg, rgba(4,10,14,.94) 2%, rgba(4,10,14,0) 56%); } #app #load.ldrows:not(.ldtall) .ldbar { display: block; }
+#app #load .ldfoe.ldfoe .ldn b { font-size: clamp(9px, calc(var(--cw) * .135), 26px); letter-spacing: 0; }       /* (a great beast's name is longer than a hero's: smaller, in every layout of the sheet) */
 #app.port #load.duo { --cw: min(calc(var(--vw) * 31), calc(var(--vh) * 28), 290px); }
 @media (prefers-reduced-motion: reduce) { #load { transition: none; } .ldc, .ldp canvas, #ldInfo, .ldfx::before { animation: none; } .ldfx i { display: none; } }
 </style>
@@ -992,7 +1012,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <div id="joyZone"></div>
     <div id="joy" class="idle"><i id="joyKnob"></i></div>
     <div id="mmWrap" title="Hold to look there"><canvas id="mm"></canvas></div>
-    <div id="topC"><div class="tm" id="tmA"></div><button id="score" aria-label="Scoreboard: kills, items and battle spells"><span class="sc ally" id="scA">0</span><span id="clock">00:00</span><span class="sc enemy" id="scE">0</span></button><div class="tm" id="tmE"></div><div id="boon" role="status" hidden></div></div>
+    <div id="topC"><div class="tm" id="tmA"></div><button id="score" aria-label="Scoreboard: kills, items and battle spells"><span class="sc ally" id="scA">0</span><span id="clock">00:00</span><span class="sc enemy" id="scE">0</span></button><div class="tm" id="tmE"></div><div id="boon" role="status" hidden></div><div id="wave" role="status" hidden></div></div>
     <div id="topR">
       <div id="netPing" class="plate" role="status" hidden></div>
       <div id="kda" class="plate" title="Kills / Deaths / Assists">0 / 0 / 0</div>
@@ -1082,6 +1102,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
         <div class="mmodes" role="group" aria-label="Ways to play">
           <button class="mmode" id="btnOnline"><b>Quick match</b><small>Online, with whoever is playing</small></button>
           <button class="mmode" id="btnBrawl"><b>Brawl</b><small>One lane, five a side</small></button>
+          <button class="mmode" id="btnDefense"><b>Wave Defense</b><small>Three heroes hold three lanes</small></button>
           <button class="mmode" id="btnDuel"><b>1v1</b><small>A duel on the mid lane</small></button>
           <button class="mmode" id="btnFriends"><b>Friends</b><small>A table of your own, by link</small></button>
           <button class="mmode" id="btnPractice"><b>Practice</b><small>The map to yourself</small></button>
@@ -1141,6 +1162,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Friends</dt><dd><b>Friends</b> opens a table that everyone who has this page open can join from their own Friends list. Each player picks a side, a hero and says they are ready; the host starts. All on one side is your team against bots; on both sides is friends against friends; bots fill the empty places. Inside Claude everyone must be signed in and have the page shared with them by name; on the open web anyone with the page can join, and a table has an invite link to send. Your own hero answers the stick at once; skills and attacks land a moment after the press, on every screen at the same time. A pressed skill’s button is ringed until it is done, and the small plate at the top says how long that moment is on your device, in thousandths of a second: it is made of your own connection, so one slow connection at a table is one player’s delay, not everyone’s. On the open web the players’ devices connect straight to each other where their networks allow, which makes for the least delay. The match cannot be paused, and if someone looks away for more than a few seconds a bot plays on for them.</dd>
             <dt>1v1</dt><dd><b>1v1</b> is one hero a side on the middle lane: two turrets, then the crystal, no jungle. Fight a bot of the level and hero you choose, or a friend at a 1v1 table. From the sixth minute the turrets and crystals take more and more damage, so it does not drag on.</dd>
             <dt>Brawl</dt><dd><b>Brawl</b> is five a side on one lane. You are dealt three heroes and take one (one reroll). Everyone starts at level 4 with 800 gold. The shop is open only inside your base circle, before you step out and each time you fall; once out, the base is shut and there is no recall. Mending runes and Reedskitters by the river give health back.</dd>
+            <dt>Wave Defense</dt><dd><b>Wave Defense</b> is three heroes holding three lanes, one each, against fifteen waves that come through the rifts where the enemy's outer turrets would stand. There are no enemy heroes, and the woods are empty. Every wave is stronger than the one before. From the fourth on, one lane has more than its share (the banner says which), and a great beast leads the fifth, the tenth and the last: it marks the ground before it strikes, so step out of the ring. Rams and Reedskitters go for the walls and nothing else. A foe pays whoever slays it, with a share for everyone near; an elite pays everyone. Slay a whole wave and everyone is paid again, the fallen come back and the walls mend a little, and between waves you mend where you stand, so nobody has to go home. A wave that is not slain in 80 seconds does not hold the next one up. The top row shows the wave, how many foes it has left, and for each lane the turrets standing and the foes in it. Choose your lane and how strong the waves are on the sheet; bots hold the other lanes, or friends do at a Wave Defense table. Slay the last wave and you have won. Lose the crystal and it is over.</dd>
             <dt>Level up</dt><dd>Tap the gold + over a skill, or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. The ultimate unlocks at levels 4, 8 and 12.</dd>
             <dt>Watch</dt><dd><b>Watch</b>, then <b>Watch a 5v5</b> or <b>Watch a Brawl</b>, plays a full match between bots, with nobody at the controls. Each side has a skill level of its own, chosen above the button (Hard against Easy, say, or both the same), and the pause menu changes either side's level while the match is running. A director follows whatever is most worth seeing: a fight, a team gathering for the Shardlord, a base under attack. Tap a portrait at the top, or a hero on the battlefield or the plate at the bottom (it steps to the next hero), to follow someone yourself; drag the battlefield or press the minimap to look around freely; <b>Auto</b> hands the view back to the director. The plate shows the hero's health, mana, items, score and what that bot is doing right now, and the two lines under the minimap say what each team has called. The speed button runs the match at 1, 2 or 4 times. On a keyboard: <kbd>Space</kbd> pauses, <kbd>A</kbd> is Auto, <kbd>1</kbd> to <kbd>5</kbd> follow the blue heroes and <kbd>6</kbd> to <kbd>0</kbd> the red, the arrow keys move the view, <kbd>+</kbd> and <kbd>&minus;</kbd> change the speed.</dd>
             <dt>Replays</dt><dd>Every match you play is recorded. When it ends, <b>Watch replay</b> on the result screen plays it again, and the <b>Watch</b> button on the menu lists your last six matches (kept on this device only). A replay is the match itself happening again, so you can watch it from anywhere: the view starts on your own hero, a tap on a portrait or a hero follows someone else, <b>Auto</b> hands it to the director, and both teams are in sight the whole time, with what each of them called under the minimap. The bar at the bottom shows where you are: your kills and deaths are the tall marks, the other kills the short ones, turrets the squares and the great beasts the diamonds. Tap a mark to go to a few seconds before it, drag along the bar to go anywhere, or use the 15 second buttons (pressed several times in a row, the jumps add up); the speed button goes up to 8 times, and the button between the two pauses the match while you look around. Going back half a minute or so is immediate. A long jump, either way, has to run the match to that moment, so it takes a few seconds, with a plate showing how far it has got. On a keyboard: <kbd>Space</kbd> or <kbd>K</kbd> pauses, <kbd>J</kbd> and <kbd>L</kbd> jump back and forward, <kbd>Home</kbd> goes to the start. A new version of the game cannot play recordings made by an older one.</dd>
@@ -1208,6 +1230,12 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <div><p class="eyebrow">Bot level</p><div class="chips" id="bwLv"></div></div>
     <p class="meta">One lane, five a side, two turrets and the crystal. Everyone starts at level 4 with 800 gold, and gold and experience come faster. The shop is open only inside your base circle: before you step out, and again each time you fall. Once you are out the base is shut: no recall, no fountain. By the river in the middle, a Reedskitter gives a little health and mana when it falls, and a mending rune heals everyone of your side near it a moment after one of you steps on it. A hero that has lived long leaves a heartshard where it falls: pick it up.</p>
   </div></div></div>
+  <div id="dfn" class="modal" hidden><div class="sheet" style="width:min(100%,720px)"><header><h2>Wave Defense</h2><button class="x" data-close="dfn" aria-label="Close"></button></header><div class="body stack">
+    <div class="dueltop"><div class="mpyou" id="dfnYou"></div><div class="row"><button class="btn go" id="dfnGo">Defend</button><button class="btn" id="dfnFriend">With friends</button></div></div>
+    <div><p class="eyebrow">Your lane</p><div class="chips" id="dfnLanes" role="group" aria-label="The lane you hold"></div></div>
+    <div><p class="eyebrow">The waves</p><div class="chips" id="dfnLv" role="group" aria-label="How strong the waves are"></div></div>
+    <p class="meta">Three heroes hold three lanes, one each, against fifteen waves that come through the rifts. Every wave is stronger than the one before, and a great beast leads the fifth, the tenth and the last. Bots take the lanes you leave. Slay a whole wave and everyone is paid, the fallen come back and the walls mend a little. Between waves you get your breath back where you stand, and the shop is open wherever you are. Hold until the last wave is slain: lose the crystal and it is over.</p>
+  </div></div></div>
   <div id="reps" class="modal" hidden><div class="sheet" style="width:min(100%,720px)"><header><h2>Watch</h2><button class="x" data-close="reps" aria-label="Close"></button></header><div class="body stack">
     <div class="row repbots"><div><p class="eyebrow">Bots</p><div class="wdr" id="wdSheet"></div><p class="meta" id="repBots"></p></div><div class="repgo"><button class="btn" id="btnWatchBots">Watch a 5v5</button><button class="btn" id="btnWatchBrawl">Watch a Brawl</button></div></div>
     <div><p class="eyebrow">Your matches</p><div id="repList"></div><p class="meta" id="repNote"></p></div>
@@ -1229,7 +1257,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = '57eb44a8';
+const SIM_ID = '074d407d';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -4544,7 +4572,7 @@ const xpNeed = lv => 150 + 42 * (lv - 1);
    machine (which hero the screen follows: nothing in the sim depends on it). opts.det: sines and cosines that are the same on every
    machine (see mathSet); a networked match always has it. */
 function newGame(opts) {
-  const brawl = opts.mode === 'brawl', duel = opts.mode === 'duel', one = duel || brawl; mathSet(!!opts.det);       // (one: one lane)
+  const brawl = opts.mode === 'brawl', duel = opts.mode === 'duel', one = duel || brawl, wdef = opts.mode === 'defense'; mathSet(!!opts.det);       // (one: one lane; wdef: Wave Defense)
   const map = mapSet(brawl ? MAP_BRAWL : opts.map != null ? opts.map : (opts.kit || KIT_V) >= 36 ? MAP_NOW : '');       // the ground it is played on: the layout it names, else the layout of the day (for a match of before kit 36: the classic one)
   G = {
     seed: (opts.seed || 1) >>> 0, seed0: (opts.seed || 1) >>> 0, t: 0, uid: 0, fxOn: opts.fx !== false,
@@ -4558,18 +4586,20 @@ function newGame(opts) {
     laneFront: [{}, {}], epic: { turtle: null, lord: null, turtleT: 120, lordT: 480, turtleDone: false, turtleN: 0 }, boon: null,
     alert: [null, null], plateOff: false, plateWarn: false, orgOv: opts.org || null,       // orgOv: [blue, red] team-play levels forced on the bots (tests)
     dull: opts.dull == null ? -1 : opts.dull, aiOff: opts.aiOff | 0, aiOffT: opts.aiOffT || null,       // (tests) dull: the side whose bots play as they did before kit 34; aiOff: which of the things they have learnt since are left out (the bits of smart); aiOffT: the same for each side, [blue, red]
-    kit: opts.kit || KIT_V, map, det: !!opts.det, duel, brawl, runes: [], glyphs: [], lanes: one ? DUEL_LANES : LANE_NAMES, lanesM: one ? DUEL_LANES : LANES_M, humans: null, net: null, pre: 0, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
+    kit: opts.kit || KIT_V, map, det: !!opts.det, duel, brawl, wd: null, runes: [], glyphs: [], lanes: one ? DUEL_LANES : LANE_NAMES, lanesM: one ? DUEL_LANES : LANES_M, humans: null, net: null, pre: 0, botDiff: null,       // lanes: the lanes in play (lanesM: the middle one first)
     /* practice: the player alone on the map, no waves unless asked for, crystals sealed. free: no cooldowns, mana never runs out.
        sum/n/t0/last: damage the player has dealt to heroes in the current burst (a burst ends after 3 quiet seconds) */
     practice: opts.practice ? { free: false, waves: false, sum: 0, n: 0, t0: 0, last: -9 } : null,
   };
   if (G.practice) G.waveT = 1e9;
   if (one) { G.epic.turtleDone = true; G.epic.lordT = 1e12; }       // no great beasts in a duel, nor in a brawl
+  if (wdef) { G.waveT = 1e9; G.epic.turtleDone = true; G.epic.lordT = 1e12; G.plateOff = true; wdNew(); }       // Wave Defense: no minions of the usual kind, no beasts in their pits, no plating; what comes instead comes through the rifts (wdTick)
   // structures
   for (const t of MAP.turrets) {
     if (duel && (t.lane !== 'mid' || t.tier === 2)) continue;       // a duel: the middle lane's outer and inner turrets only
+    if (wdef && t.team === RED) continue;       // Wave Defense: the other side has no turrets
     const s = newUnit('turret', t.team, t.x, t.y, { r: 62, maxHp: TURRET_HP[t.tier], armor: 45, mr: 45, ad: TURRET_AD[t.tier], range: t.range || TURRET_RANGE, asp: 1.0, lane: t.lane, tier: t.tier, ramp: 0, tgt: null });
-    s.hp = s.maxHp; s.plate = t.tier === 1 && !brawl ? PLATES * PLATE_HP : 0; G.turrets.push(s);
+    s.hp = s.maxHp; s.plate = t.tier === 1 && !brawl && !wdef ? PLATES * PLATE_HP : 0; G.turrets.push(s);
   }
   for (const team of [BLUE, RED]) {
     const c = newUnit('crystal', team, MAP.crystal[team].x, MAP.crystal[team].y, { r: 105, maxHp: CRYSTAL_HP, armor: 50, mr: 50, ad: CRYSTAL_AD, range: CRYSTAL_RANGE, asp: 1.0, ramp: 0, tgt: null });
@@ -4591,14 +4621,14 @@ function newGame(opts) {
   const humans = opts.humans || null; if (humans) G.humans = humans.map(() => null);
   for (const team of [BLUE, RED]) {
     const taken = {}, roster = [];
-    const left = opts.practice ? [] : duel ? ['mid'] : brawl ? ['mid', 'mid', 'mid', 'mid', 'mid'] : need.slice(), cap = left.length;       // (a brawl: five places, all of them the one lane)
+    const left = opts.practice ? [] : wdef ? (team === BLUE ? WD.places.slice() : []) : duel ? ['mid'] : brawl ? ['mid', 'mid', 'mid', 'mid', 'mid'] : need.slice(), cap = left.length;       // (a brawl: five places, all of them the one lane. Wave Defense: three, a lane each, and nobody on the other side)
     if (humans) humans.forEach((p, seat) => {       // each takes the place it asked for; one that asked for none, the place its hero is made for, or the first that is free
       if (p.team !== team || roster.length >= cap || taken[p.hero]) return;
-      const def = HEROES[p.hero], ri = roleOf(def, p.role), asked = !one && need.includes(p.pos) ? p.pos : null, want = one ? 'mid' : posOf(def, ri), pos = asked || (left.includes(want) ? want : left[0]); taken[def.key] = 1;
+      const def = HEROES[p.hero], ri = roleOf(def, p.role), asked = wdef ? (left.includes(p.pos) ? p.pos : null) : !one && need.includes(p.pos) ? p.pos : null, want = one ? 'mid' : wdef ? wdPlace(posOf(def, ri)) : posOf(def, ri), pos = asked || (left.includes(want) ? want : left[0]); taken[def.key] = 1;       // (Wave Defense: a lane is one hero's; whoever asks for one that is taken has the first that is free)
       roster.push({ key: def.key, pos, seat, spell: p.spell, skin: p.skin | 0, role: ri, name: typeof p.name === 'string' && p.name ? p.name.slice(0, 14) : '' }); if (left.includes(pos)) left.splice(left.indexOf(pos), 1);
     });
     else if (team === BLUE && opts.player) {
-      const def = HEROES[opts.player.hero], ri = roleOf(def, opts.player.role), pos = one ? 'mid' : need.includes(opts.player.pos) ? opts.player.pos : posOf(def, ri); taken[def.key] = 1;
+      const def = HEROES[opts.player.hero], ri = roleOf(def, opts.player.role), pos = one ? 'mid' : wdef ? wdPlace(opts.player.pos || posOf(def, ri)) : need.includes(opts.player.pos) ? opts.player.pos : posOf(def, ri); taken[def.key] = 1;
       roster.push({ key: def.key, pos, player: true, spell: opts.player.spell, role: ri });
       left.splice(left.indexOf(pos), 1);
     }
@@ -4606,7 +4636,7 @@ function newGame(opts) {
     while (left.length > Math.max(0, cap - roster.length)) left.splice(left.indexOf(POS_SPARE.find(q => left.includes(q))), 1);       // (two players in one place: fewer bots than places)
     if (one) { for (const pos of left) { const pick = duel && opts.foe && team === RED && HEROES[opts.foe.hero] ? opts.foe.hero : null, pool = keys.filter(k => !taken[k]), key = pick || pool[(rnd() * pool.length) | 0]; taken[key] = 1; roster.push({ key, pos, role: pick ? roleOf(HEROES[key], opts.foe.role) : 0 }); } }       // a duel: any hero will do for the other side (or the one asked for)
     else for (const pos of left) {
-      const pool = keys.filter(k => !taken[k] && (fits[pos].includes(HEROES[k].cls) || roleAt(k, pos) >= 0));
+      const pool = keys.filter(k => !taken[k] && (fits[pos].includes(HEROES[k].cls) || roleAt(k, pos) >= 0) && !(wdef && WD.unfit.includes(k)));
       const key = pool[(rnd() * pool.length) | 0] || keys.find(k => !taken[k]);
       taken[key] = 1; roster.push({ key, pos, role: Math.max(0, roleAt(key, pos)) });
     }
@@ -4623,13 +4653,14 @@ function newGame(opts) {
         h.spell = r.pos === 'jungle' ? 'retribution' : h.def.spell; if (one && h.spell === 'retribution') h.spell = 'execute';       // (nothing to smite in a duel)
         aiInit(h, r.pos, d);
       }
+      if (wdef && h.spell === 'execute') h.spell = 'retribution';       // (no hero to execute in Wave Defense: whoever would have that spell, player or bot, has the one for what comes through the rifts)
       h.retri = h.spell === 'retribution';
     });
   }
   if (brawl) { for (const h of G.heroes) { pracLevel(h, BRAWL.level, !!h.ai); h.gold = h.goldEarned = BRAWL.gold; } G.runes = MAP.runes.map(r => ({ x: r.x, y: r.y, upT: BRAWL.rune0, armT: 0, team: -1 })); }       // a brawl: everybody begins at this level, with this much gold
   if (humans) { G.player = opts.me != null && G.humans[opts.me] ? G.humans[opts.me] : null; G.net = { me: opts.me == null ? -1 : opts.me, turn: 0, out: [], hold: {}, gone: false }; G.pre = NET_PRE; }       // (pre: a match between players waits before it begins, see NET_PRE)
   // jungle camps
-  if (!duel) MAP.camps.forEach((c, i) => G.camps.push({ id: i, x: c.x, y: c.y, type: c.type, side: c.side, units: [], respT: brawl ? 20 : c.type === 'small' ? 25 : 30 }));
+  if (!duel && !wdef) MAP.camps.forEach((c, i) => G.camps.push({ id: i, x: c.x, y: c.y, type: c.type, side: c.side, units: [], respT: brawl ? 20 : c.type === 'small' ? 25 : 30 }));
   if (typeof aiCost === 'function') { aiCost(BLUE); aiCost(RED); }       // the bots' map of ground to stay off, made now and not in the middle of a fight
   if (opts.rec && G.player && !G.practice) G.rec = recNew(opts);
   return G;
@@ -4843,7 +4874,7 @@ function whoOf(u) {
   if (u.kind === 'clone') return { wk: 'hero', who: u.name, key: u.key, skin: u.skin, wid: u.owner.id, team: u.team };
   if (u.kind === 'turret') return { wk: 'turret', who: 'Turret', key: '', skin: 0, wid: 0, team: u.team };
   if (u.kind === 'crystal') return { wk: 'turret', who: 'Enemy fountain', key: '', skin: 0, wid: 0, team: u.team };
-  if (u.kind === 'minion') return { wk: 'minion', who: u.mtype === 'lord' ? 'Shardlord' : 'Minions', key: u.mtype, skin: 0, wid: 0, team: u.team };
+  if (u.kind === 'minion') return { wk: 'minion', who: u.fk ? u.name : u.mtype === 'lord' ? 'Shardlord' : 'Minions', key: u.mtype, skin: 0, wid: 0, team: u.team };
   return { wk: 'monster', who: u.name || 'Creep', key: u.mtype || '', skin: 0, wid: 0, team: NEUTRAL };
 }
 function hitName(src, f) {
@@ -4860,7 +4891,7 @@ function hitName(src, f) {
   if (src.kind === 'turret') return ['Turret shot', 'tower'];
   if (src.kind === 'crystal') return ['Fountain beam', 'home'];
   if (src.kind === 'clone') return src.lan ? ['Incense Echoes', 'incense'] : ['Echoes', 'echo'];       // (an echo's blows are put down to the skill that made it, as every blow is to its skill)
-  if (src.kind === 'minion') return [src.mtype === 'lord' ? (f.basic ? 'Shardlord strike' : 'Shardlord slam') : src.mtype === 'siege' ? 'Siege minion' : src.mtype === 'ranged' ? 'Ranged minion' : 'Melee minion', 'pawn'];
+  if (src.kind === 'minion') return [src.fk ? (f.basic ? 'Attack' : 'Slam') : src.mtype === 'lord' ? (f.basic ? 'Shardlord strike' : 'Shardlord slam') : src.mtype === 'siege' ? 'Siege minion' : src.mtype === 'ranged' ? 'Ranged minion' : 'Melee minion', 'pawn'];
   return [f.basic ? 'Attack' : 'Slam', 'claws'];
 }
 function logHit(src, tgt, a, abs, type, f) {
@@ -4963,7 +4994,7 @@ function dmg(src, tgt, amt, type, f) {
   let a = amt;
   if (type === 'phys') { let ar = tgt.armor; if (tgt.shredT > G.t) ar *= 1 - tgt.shredK; if (f.penP) ar *= 1 - f.penP; if (src) ar = ar * (1 - (src.ppenP || 0)) - (src.ppen || 0); if (f.pen) ar -= f.pen; a *= 100 / (100 + Math.max(0, ar)); }       // (pen: armour this one blow goes through: Inspire's; penP: a share of it: Vance's Siege Blast on a full gauge)
   else if (type === 'magic') { let mr = tgt.mr; if (src) mr = mr * (1 - (src.mpenP || 0)) - (src.mpen || 0); a *= 100 / (100 + Math.max(0, mr)); const im = immuneOf(tgt); if (im && im.mres) a *= 1 - im.mres; }
-  if (structure && src && minionsNear(src.team, tgt.x, tgt.y, tgt.range + 60) === 0) a *= 0.4;         // backdoor protection
+  if (structure && src && !src.fk && minionsNear(src.team, tgt.x, tgt.y, tgt.range + 60) === 0) a *= 0.4;         // backdoor protection (not against what comes through the rifts: those come for the walls from wherever they stand)
   if (structure && src) { tgt.hitBy = src; tgt.hitT = G.t; }
   if (src) {
     if (src.kind === 'minion' && tgt.kind === 'hero') a *= 0.75;
@@ -5000,11 +5031,12 @@ function dmg(src, tgt, amt, type, f) {
   if (tgt.kind === 'hero' && a > 0) logHit(src, tgt, a, a - left, type, f);
   if (tgt.kind === 'hero' && tgt.has.dawnshard && tgt.hp > 0 && tgt.hp < tgt.maxHp * LAST_AT && !(tgt.lastCd > G.t)) { tgt.lastCd = G.t + LAST_CD; shield(tgt, lastShield(tgt), LAST_T); addBuff(tgt, { k: 'laststand', t: LAST_T, armor: LAST_DEF, mr: LAST_DEF, msMul: LAST_MS }); fx('laststand', tgt.x, tgt.y, { id: tgt.id, dur: LAST_T }); sfx('guard', tgt.x, tgt.y); }       // Dawnshard Blade
   if (tgt.kind === 'hero' && tgt.has.hauberk && tgt.hp > 0 && tgt.hp < tgt.maxHp * RALLY_AT && !(tgt.rallyCd > G.t)) { tgt.rallyCd = G.t + RALLY_CD; tgt.rally = { n: RALLY_N, acc: RALLY_T / RALLY_N }; fx('rally', tgt.x, tgt.y, { id: tgt.id, dur: RALLY_T }); sfx('guard', tgt.x, tgt.y); }       // Leaden Hauberk (Rally: tickHero)
-  if (src && src.kind === 'clone' && !src.owner.dead) { const o = src.owner; o.lastCombatT = G.t; tgt.lastHeroHit = o; tgt.lastHeroHitT = G.t; if (tgt.kind === 'hero') { tgt.dmgLog[o.id] = G.t; o.stats.dmgHero += a; } else if (structure) o.stats.dmgTurret += a; }       // (what an echo does is put down to whoever it is an echo of)
+  if (src && src.kind === 'clone' && !src.owner.dead) { const o = src.owner; o.lastCombatT = G.t; tgt.lastHeroHit = o; tgt.lastHeroHitT = G.t; if (tgt.kind === 'hero') { tgt.dmgLog[o.id] = G.t; o.stats.dmgHero += a; } else if (structure) o.stats.dmgTurret += a; else if (tgt.fk) o.stats.dmgFoe = (o.stats.dmgFoe || 0) + a; }       // (what an echo does is put down to whoever it is an echo of)
   if (src && src.kind === 'hero') {
     if (!f.dot) { src.lastCombatT = G.t; src.revealT = G.t + 1.2; tgt.lastHeroHit = src; tgt.lastHeroHitT = G.t; }       // (nor does it count as the last blow of a hero's for whoever finishes the target off: only its own kill is its own)
     if (tgt.kind === 'hero') { tgt.dmgLog[src.id] = G.t; if (!f.dot) { src.aggroT = G.t; src.aggroV = tgt; } src.stats.dmgHero += a; if (src.team !== tgt.team && !f.reflect) { if (type === 'phys') tgt.stats.inP += amt; else if (type === 'magic') tgt.stats.inM += amt; if (f.basic) tgt.stats.inB += amt; } }
     else if (structure) src.stats.dmgTurret += a;
+    else if (tgt.fk) src.stats.dmgFoe = (src.stats.dmgFoe || 0) + a;       // (Wave Defense: what it has done to the foes)
     if (!f.noVamp && a > 0) {
       if (f.basic && src.ls > 0) heal(src, src, a * src.ls * (structure ? 0 : 1));
       else if (f.skill && src.sv > 0) heal(src, src, a * src.sv * (tgt.kind === 'hero' ? 1 : 0.35));
@@ -5056,6 +5088,7 @@ function kill(u, src) {
   if (!kh && u.lastHeroHit && G.t - u.lastHeroHitT < (u.kind === 'hero' ? 8 : 2.5)) kh = u.lastHeroHit;
   const foe = u.team === NEUTRAL ? (kh ? kh.team : -1) : 1 - u.team;
   if (u.kind === 'hero') heroDeath(u, kh, src);
+  else if (u.fk) wdSlain(u, kh);       // (Wave Defense: a foe from the rifts)
   else if (u.kind === 'minion') {
     const sc = 1 + Math.min(G.t / 60, 25) * 0.02, d = MINION[u.mtype];
     if (kh) { giveGold(kh, Math.round(d.gold * sc)); kh.stats.cs++; fx('gold', u.x, u.y, { v: Math.round(d.gold * sc), id: kh.id }); }
@@ -5079,7 +5112,7 @@ function kill(u, src) {
 }
 function heroDeath(u, kh, src) {
   const vs = u.streak; u.deaths++; u.streak = 0; u.multi = 0; u.locked = false; u.reviveT = 0;
-  u.respawnT = G.practice ? 3 : G.brawl ? 5 + u.level * 0.9 + Math.min(G.t / 60, 15) : 4 + u.level * 1.6 + Math.min(G.t / 60, 20) * 0.7;
+  u.respawnT = G.practice ? 3 : G.brawl ? 5 + u.level * 0.9 + Math.min(G.t / 60, 15) : G.wd ? WD.respawn[0] + u.level * WD.respawn[1] : 4 + u.level * 1.6 + Math.min(G.t / 60, 20) * 0.7;
   if (G.brawl) { if (G.t - (u.bornT || 0) >= BRAWL.glyphLife) { G.glyphs.push({ x: u.x, y: u.y, from: G.t + BRAWL.glyphWait, until: G.t + BRAWL.glyphT }); fx('ring', u.x, u.y, { c: '#ff9fc0', r: 90 }); } u.out = false; }       // it had lived long: a heartshard where it fell. And the shop is open to it again
   const hadBuffs = ['azure', 'crimson'].filter(k => hasBuff(u, k));
   if (u.snipe) snipeEnd(u, true); if (u.camo) u.camo = false;
@@ -5107,7 +5140,7 @@ function heroDeath(u, kh, src) {
   const xp = 110 + 28 * u.level, share = assists.concat(kh ? [kh] : []);
   if (share.length) { const m = XP_SHARE[Math.min(share.length, 5) - 1]; for (const h of share) giveXp(h, xp * m); }
   fx('death', u.x, u.y, { c: u.team === BLUE ? '#46b4ff' : '#ff5d5d', id: u.id }); sfx('death', u.x, u.y);
-  ev({ t: 'kill', killer: kh ? kh.id : 0, by: kh ? kh.name : (src ? src.kind : 'the wilds'), victim: u.id, assists: assists.map(a => a.id), first, multi, streak: kh ? kh.streak : 0, shutdown: vs >= 3 });
+  ev({ t: 'kill', killer: kh ? kh.id : 0, by: kh ? kh.name : (src ? (src.fk ? src.name : src.kind) : 'the wilds'), victim: u.id, assists: assists.map(a => a.id), first, multi, streak: kh ? kh.streak : 0, shutdown: vs >= 3 });
   if (G.heroes.every(h => h.team !== u.team || h.dead)) ev({ t: 'ace', team: E });
 }
 function grantJungleBuff(h, type) {
@@ -5149,7 +5182,7 @@ function updateStructureLocks() {
       for (const t of ts) { t.locked = prevAlive; if (!t.dead) prevAlive = true; }
       if (!prevAlive) open = true;
     }
-    if (G.crystals[team]) G.crystals[team].locked = !open || !!G.practice;
+    if (G.crystals[team]) G.crystals[team].locked = !open || !!G.practice || (!!G.wd && team === RED);       // (Wave Defense: the other side's crystal is sealed, there is nothing to win there)
   }
 }
 function laneOpen(team, lane) { return G.turrets.every(t => t.team !== team || t.lane !== lane || t.dead); }
@@ -5399,7 +5432,7 @@ function fireBasic(u, t) {
   if (u.kind === 'hero') {
     if (structure) { amt = Math.max(u.ad, u.def.base.ad + u.def.base.adG * (u.level - 1) + u.ap * 0.6); if (u.def.cannon) { if (u.camo) camoOff(u); prAdd(u, PR_HIT); } }       // (Vance: a shot at a wall builds Pressure too; the round a full gauge holds is kept for something alive)
     else if (ls ? rnd() < u.crit + LETHAL_CRIT : u.crit > 0 && rnd() < u.crit) { crit = true; amt *= u.critDmg; }
-  } else if (u.kind === 'minion') { if (structure) amt *= (u.mtype === 'siege' ? 2.4 : u.mtype === 'lord' ? 2.0 : 1.0); }
+  } else if (u.kind === 'minion') { if (structure) amt *= u.fk ? u.stK : (u.mtype === 'siege' ? 2.4 : u.mtype === 'lord' ? 2.0 : 1.0); }
   else if (u.kind === 'clone') { if (structure) amt *= 0.5; }
   else if (u.kind === 'turret' || u.kind === 'crystal') {
     amt = (u.ad + Math.min(G.t / 60, 20) * 12);
@@ -5958,15 +5991,18 @@ function tickStructure(s, dt) {
 }
 function tickMinion(m, dt) {
   if (m.stunT > 0 || m.disp) return;
+  if (m.pw) wdPower(m, dt);       // (a foe of Wave Defense that can do more than strike)
   m.thinkT -= dt;
   if (m.thinkT <= 0 || (m.tgt && (m.tgt.dead || m.tgt.locked))) {
     m.thinkT = 0.3 + rnd() * 0.1; let best = null, bd = 1e9;
-    const ar = m.mtype === 'lord' ? 620 : 540;
+    const ar = m.fk ? m.ar : m.mtype === 'lord' ? 620 : 540;
     for (const u of G.units) {
       if (u.dead || u.team === m.team || u.team === NEUTRAL || u.locked) continue;
+      if (m.sack && u.kind !== 'turret' && u.kind !== 'crystal') continue;       // (a raider: walls and nothing else)
       if (u.kind === 'hero' && !u.vis[m.team] && !(G.night[m.team] > G.t && u.visW && u.visW[m.team])) continue;       // (by night a minion sees as by day: visW)
       let d = hyp(u.x - m.x, u.y - m.y) - u.r; if (d > ar) continue;
-      if (u.kind === 'hero') d += 260; else if (u.kind === 'turret' || u.kind === 'crystal') d += (m.mtype === 'siege' || m.mtype === 'lord') ? -200 : 120;
+      if (m.fk) { if (u.kind === 'hero') d += m.ph; else if (u.kind === 'turret' || u.kind === 'crystal') d += m.ps; }       // (a foe of Wave Defense has its own likings)
+      else if (u.kind === 'hero') d += 260; else if (u.kind === 'turret' || u.kind === 'crystal') d += (m.mtype === 'siege' || m.mtype === 'lord') ? -200 : 120;
       if (d < bd) { bd = d; best = u; }
     }
     if (!best && m.tgt) m.wp = nextWp(m.path, m.x, m.y);
@@ -6330,6 +6366,7 @@ function tickVision() {
     for (const e of G.units) {
       if (e.team !== 1 - T || e.dead) continue;
       if (e.kind !== 'hero' && e.kind !== 'minion' && e.kind !== 'clone') { e.vis[T] = true; continue; }
+      if (e.fk) { e.vis[T] = true; continue; }       // (Wave Defense: what has come through a rift is seen wherever it is)
       let seen = false;
       for (const v of viewers) {
         const sr = v.kind === 'hero' ? 980 : v.kind === 'minion' ? 720 : 900;
@@ -6423,6 +6460,182 @@ function brawlWall() {       // the bases are shut: at the end of every step who
     }
   }
 }
+/* ---------------- Wave Defense ----------------
+   Three heroes of one side, a lane each, hold their base against what comes through three rifts (newGame, opts.mode 'defense').
+   The ground is the ordinary one. The other side has no heroes, no turrets and no minions of the usual kind, its crystal is sealed,
+   and the woods are empty. What is its own:
+   - G.wd: { n: the wave (1..of), of, phase: 'rest' | 'fight', t: seconds to the next wave while resting, T0: when this one began,
+     q: what each lane's rift has yet to let out, gapT, alive: foes on the map, left: alive and those still to come, size, name,
+     boss, thrust: the lane that has more than its share this wave (-1: none), rifts: [{ lane, x, y, prog: how far down the lane the
+     foes come out }], k: the difficulty's
+     [health, attack], slain, cleared: the last wave all slain };
+   - a foe is a minion of the red side with a kind of its own (u.fk, a key of WD_FOES; u.mtype: the ordinary minion it is counted
+     as by whatever asks). Each wave's foes are stronger than the last one's (hpK, adK), and worth more (payK);
+   - what a foe is worth goes to the hero that slew it, with a share to the heroes near; what a wall slew is shared by the heroes
+     near; an elite's is everybody's. A wave all slain pays everybody, brings back the fallen and mends the walls a little;
+   - a wave that is not dealt with in `late` seconds does not hold the next one up;
+   - whoever falls is back sooner than elsewhere (respawn), and gold comes in by itself a little faster (gold1); between waves
+     everybody mends where they stand (breath): nobody has to go home;
+   - the match is won when the last wave is slain, and lost when the crystal falls. */
+const WD = {
+  places: ['top', 'mid', 'carry'],       // the three places, a hero to a lane (carry: the bottom one)
+  first: 14, rest: 12, restBoss: 16, late: 80,       // seconds: before the first wave · between waves · before a great one · after which a wave no longer holds the next one up
+  rank: 3, gap: 1.5,       // foes to a rank · seconds between ranks
+  hpK: 0.18, adK: 0.13, payK: 0.07,       // what a wave adds to the one before: health, attack, what a foe is worth
+  diff: [[0.85, 0.9], [1.04, 1.04], [1.2, 1.15]],       // easy, normal, hard: the foes' health and attack (with three bots of the middle kind holding the lanes, all but every match is won on easy, some seven in ten on normal, one in five on hard)
+  thrust0: 4, thrustK: 0.5,       // from this wave on one lane has this much more than its share (never when a great one comes)
+  gold1: 3, share: 1050, shareK: [0.4, 0.65],       // gold a second · how near a hero has a share of a foe · the share when a hero slew it, and when a wall did
+  clearG: [60, 16], clearX: [50, 14], mend: 0.1, up: 2, breath: 0.05,       // a wave all slain: gold and experience (a + b for each wave), what the walls mend, seconds until the fallen are back; and between waves a hero mends this share of health and mana a second
+  respawn: [5, 1],       // seconds a fallen hero is away: a + b for each level
+  unfit: ['kiri', 'sari'],       // heroes a bot holds no lane with alone (measured: lanes they held fell in nearly every match): no bot takes them for a lane nobody took
+};
+/* The foes. as: the ordinary minion it is counted as; mdl: what it looks like (a minion, or one of the creatures of the woods; vs:
+   how large); st: what its blows on a wall are multiplied by; ph, ps: how much further off than it is a hero / a wall seems to it
+   when it chooses whom to strike (a minion's own: 260 and 120); ar: how far it looks; sack: it strikes walls and nothing else;
+   epic: an elite (hard to hold, and what it is worth is everybody's); boss: one of the three great ones; flat: as strong whatever
+   the wave; pw: what it can do beyond striking (wdPower). */
+const WD_FOES = {
+  grunt:   { name: 'Rift Grunt',    as: 'melee',  mdl: 'melee',   hp: 900,   ad: 60,  range: 110, asp: 0.9,  r: 22, ms: 235, armor: 8,  gold: 20, xp: 26, st: 0.5, ph: 140 },
+  archer:  { name: 'Rift Archer',   as: 'ranged', mdl: 'ranged',  hp: 600,   ad: 74,  range: 470, asp: 0.8,  r: 20, ms: 235, armor: 4,  gold: 20, xp: 26, st: 0.5, ph: 0, ps: 160 },
+  ram:     { name: 'Rift Ram',      as: 'siege',  mdl: 'siege',   hp: 1800,  ad: 80,  range: 560, asp: 0.6,  r: 30, ms: 222, armor: 22, gold: 42, xp: 50, st: 1.6, ps: -200 },
+  skulk:   { name: 'Mosskin',       as: 'melee',  mdl: 'sprite',  hp: 500,   ad: 44,  range: 100, asp: 1.1,  r: 20, ms: 300, armor: 4,  gold: 12, xp: 16, st: 0.5, vs: 0.8, ph: 60, ps: 160 },
+  raider:  { name: 'Reedskitter',   as: 'melee',  mdl: 'skitter', hp: 1050,  ad: 54,  range: 110, asp: 1.0,  r: 26, ms: 315, armor: 10, gold: 28, xp: 34, st: 1.2, sack: true, vs: 0.85 },
+  brute:   { name: 'Stonehide',     as: 'melee',  mdl: 'warden',  hp: 3300,  ad: 135, range: 130, asp: 0.75, r: 40, ms: 215, armor: 22, gold: 64, xp: 80, st: 0.7, ph: 120 },
+  azure:   { name: 'Azure Golem',   as: 'melee',  mdl: 'azure',   hp: 6200,  ad: 170, range: 140, asp: 0.8,  r: 46, ms: 220, armor: 28, gold: 70, xp: 110, st: 0.8, ph: 0, ps: 200, epic: true,
+             pw: [{ k: 'slam', cd: 7, t0: 2, reach: 430, delay: 1.0, r: 230, dk: 1.5, slow: [0.3, 1.5], c: '#6fb0ff', n: 'Golem Slam' }] },
+  crimson: { name: 'Crimson Brute', as: 'melee',  mdl: 'crimson', hp: 6200,  ad: 170, range: 140, asp: 0.8,  r: 46, ms: 220, armor: 28, gold: 70, xp: 110, st: 0.8, ph: 0, ps: 200, epic: true,
+             pw: [{ k: 'slam', cd: 7, t0: 2, reach: 430, delay: 1.0, r: 230, dk: 1.5, slow: [0.3, 1.5], c: '#ff7a5a', n: 'Brute Slam' }] },
+  turtle:  { name: 'Riverback',     as: 'melee',  mdl: 'turtle',  hp: 15000, ad: 170, range: 230, asp: 0.7,  r: 120, vs: 0.95, ms: 200, armor: 40, gold: 220, xp: 300, st: 1.45, ps: -200, ar: 620, epic: true, boss: true, flat: true,
+             pw: [{ k: 'crash', cd: 9, t0: 4, reach: 300, delay: 1.3, r: 340, dk: 1.3, up: 0.9, c: '#7fe0ff', n: 'Tidal Crash' }] },
+  twinA:   { name: 'Azure Twin',    as: 'melee',  mdl: 'azure',   hp: 13000, ad: 240, range: 160, asp: 0.8,  r: 62, ms: 225, armor: 34, gold: 170, xp: 240, st: 0.85, ph: 0, ps: 200, ar: 620, epic: true, boss: true, flat: true, vs: 1.45,
+             pw: [{ k: 'slam', cd: 6, t0: 2, reach: 470, delay: 1.0, r: 270, dk: 1.6, slow: [0.35, 1.5], c: '#6fb0ff', n: 'Twin Slam' }] },
+  twinC:   { name: 'Crimson Twin',  as: 'melee',  mdl: 'crimson', hp: 13000, ad: 240, range: 160, asp: 0.8,  r: 62, ms: 225, armor: 34, gold: 170, xp: 240, st: 0.85, ph: 0, ps: 200, ar: 620, epic: true, boss: true, flat: true, vs: 1.45,
+             pw: [{ k: 'slam', cd: 6, t0: 2, reach: 470, delay: 1.0, r: 270, dk: 1.6, slow: [0.35, 1.5], c: '#ff7a5a', n: 'Twin Slam' }] },
+  lord:    { name: 'The Shardlord', as: 'lord',   mdl: 'lord',    hp: 26000, ad: 270, range: 240, asp: 0.75, r: 80, ms: 205, armor: 55, gold: 400, xp: 0, st: 1.3, ps: -200, ar: 620, epic: true, boss: true, flat: true,
+             pw: [{ k: 'slam', cd: 6, t0: 3, reach: 520, delay: 1.0, r: 260, dk: 1.6, slow: [0.3, 1.5], c: '#c070ff', n: 'Shardlord Slam' },
+                  { k: 'crash', cd: 10, t0: 6, reach: 330, delay: 1.4, r: 380, dk: 1.1, up: 1.0, c: '#ffb040', n: 'Shatter' },
+                  { k: 'call', cd: 18, t0: 10, kind: 'skulk', n: 4 }] },
+};
+/* The waves. What comes down each lane, a letter a foe, in the order it comes out: g grunt, a archer, r ram, s skulk (Mosskin),
+   k raider (Reedskitter), b brute (Stonehide), o a golem (the azure one; in the bottom lane the crimson one), and the great ones:
+   T Riverback, A and C the twin golems, L the Shardlord. all: every lane that is not named; lead: one lane, a different one each
+   match (the great one of that wave comes down it). */
+const WD_KEY = { g: 'grunt', a: 'archer', r: 'ram', s: 'skulk', k: 'raider', b: 'brute', o: 'azure', T: 'turtle', A: 'twinA', C: 'twinC', L: 'lord' };
+const WD_WAVES = [
+  { name: 'Scouts',          all: 'ggg' },
+  { name: 'Skirmishers',     all: 'ggga' },
+  { name: 'Mosskin Pack',    all: 'ggssss' },
+  { name: 'Siege Line',      all: 'gggaar' },
+  { name: 'Riverback',       boss: true, lead: 'ggaaT', all: 'gggaa' },
+  { name: 'Reed Raiders',    all: 'kkkkaa' },
+  { name: 'Stonehides',      all: 'gggbaa' },
+  { name: 'The Swarm',       all: 'ssssssssaar' },
+  { name: 'Heavy Assault',   all: 'ggbbaar' },
+  { name: 'The Twin Golems', boss: true, top: 'ggaaA', bot: 'ggaaC', mid: 'gggaar' },
+  { name: 'Wall Breakers',   all: 'kkkkkbaaa' },
+  { name: 'War Host',        all: 'ggggbaaarr' },
+  { name: 'Golem Guard',     all: 'ggggaaao' },
+  { name: 'The Last Host',   all: 'ssssssbbaaarr' },
+  { name: 'The Shardlord',   boss: true, mid: 'bbaaaL', all: 'ggggaao' },
+];
+function wdPlace(pos) { return pos === 'top' ? 'top' : pos === 'mid' || pos === 'jungle' ? 'mid' : 'carry'; }       // the lane a place of the ordinary match stands for
+function wdNew() {
+  const k = WD.diff[Math.max(0, Math.min(WD.diff.length - 1, G.diff | 0))];
+  const rifts = LANE_NAMES.map(lane => {       // a rift: where the other side's outer turret of the lane would stand (a layout with none there: a third of the way down the lane)
+    const path = LANE_PATH[RED][lane]; let t1 = null;
+    for (const t of MAP.turrets) if (t.team === RED && t.lane === lane && t.tier === 1) t1 = t;
+    const prog = t1 ? progOf(path, t1.x, t1.y) : path.len * 0.36, p = t1 || pointAlong(path, prog);
+    return { lane, x: p.x, y: p.y, prog };
+  });
+  G.wd = { n: 0, of: WD_WAVES.length, phase: 'rest', t: WD.first, T0: 0, q: [[], [], []], gapT: [0, 0, 0], alive: 0, left: 0, size: 0, name: '', boss: false, thrust: -1, rifts, k, slain: 0, cleared: 0 };
+}
+function wdFoe(kind, li, x, y, ox, oy) {       // one foe of this kind in lane li, here
+  const S = G.wd, d = WD_FOES[kind], lane = LANE_NAMES[li], path = LANE_PATH[RED][lane], n = d.flat ? 1 : S.n;
+  const hk = (1 + WD.hpK * (n - 1)) * S.k[0], ak = (1 + WD.adK * (n - 1)) * S.k[1], pay = 1 + WD.payK * (n - 1);
+  const m = newUnit('minion', RED, x, y, { mtype: d.as, fk: kind, name: d.name, mdl: d.mdl, vs: d.vs || 1, lane, path, wp: 1, r: d.r, maxHp: d.hp * hk, ad: d.ad * ak, armor: d.armor, mr: d.armor, range: d.range, asp: d.asp, msBase: d.ms, ms: d.ms,
+    thinkT: rnd() * 0.3, tgt: null, ox, oy, epic: !!d.epic, boss: !!d.boss, sack: !!d.sack, stK: d.st || 1, ph: d.ph == null ? 260 : d.ph, ps: d.ps == null ? 120 : d.ps, ar: d.ar || 540, gold: Math.round(d.gold * pay), xp: d.xp * pay, wave: S.n,
+    pw: d.pw ? d.pw.map(p => ({ d: p, t: p.t0 })) : null });
+  m.hp = m.maxHp; m.wp = nextWp(path, m.x, m.y); S.alive++; return m;
+}
+function wdRank(li) {       // the next rank out of lane li's rift: up to WD.rank abreast (a big one comes alone)
+  const S = G.wd, q = S.q[li], rf = S.rifts[li], path = LANE_PATH[RED][rf.lane]; let k = 0;
+  while (q.length && k < WD.rank) {
+    const kind = q[0], big = WD_FOES[kind].r >= 40; if (big && k > 0) break;
+    q.shift();
+    const along = rf.prog + rnd() * 30, side = big ? 0 : (k === 0 ? 0 : k === 1 ? -46 : 46) + (rnd() - 0.5) * 16;
+    const p = pointAlong(path, along), p2 = pointAlong(path, along + 30), nx = -(p2.y - p.y) / 30, ny = (p2.x - p.x) / 30, ok = walkable(p.x + nx * side, p.y + ny * side);
+    wdFoe(kind, li, ok ? p.x + nx * side : p.x, ok ? p.y + ny * side : p.y, ok ? nx * side : 0, ok ? ny * side : 0);
+    k++; if (big) break;
+  }
+  fx('rift', rf.x, rf.y, { lane: li });
+}
+function wdStart() {       // the next wave: what each rift is to let out
+  const S = G.wd, n = ++S.n, wv = WD_WAVES[n - 1]; let size = 0;
+  S.phase = 'fight'; S.T0 = G.t; S.name = wv.name; S.boss = !!wv.boss;
+  S.thrust = n >= WD.thrust0 && !wv.boss ? (rnd() * 3) | 0 : -1;
+  const lead = wv.lead ? (rnd() * 3) | 0 : -1, at = [];       // (at: the lanes a great one comes down)
+  for (let li = 0; li < 3; li++) {
+    const s = (li === lead ? wv.lead : wv[LANE_NAMES[li]]) || wv.all, list = [];
+    for (let i = 0; i < s.length; i++) {
+      const kind = s[i] === 'o' && li === 2 ? 'crimson' : WD_KEY[s[i]]; list.push(kind);
+      if (li === S.thrust && i % 2 === 0 && list.length - i - 1 < Math.round(s.length * WD.thrustK) && !WD_FOES[kind].epic) list.push(kind);       // (the lane with more than its share: every other one of them twice)
+    }
+    for (const kind of list) S.q[li].push(kind); S.gapT[li] = 0; size += list.length; if (list.some(k => WD_FOES[k].boss)) at.push(LANE_NAMES[li]);
+  }
+  S.size = size; S.left = S.alive + S.q[0].length + S.q[1].length + S.q[2].length;
+  ev({ t: 'wave', n, of: S.of, name: wv.name, boss: !!wv.boss, lane: S.thrust >= 0 ? LANE_NAMES[S.thrust] : null, at, size });
+}
+function wdCleared() {       // every foe of the wave is slain
+  const S = G.wd, n = S.n, g = WD.clearG[0] + WD.clearG[1] * n, x = WD.clearX[0] + WD.clearX[1] * n, last = n >= S.of;
+  for (const h of G.heroes) if (h.team === BLUE) { giveGold(h, g); giveXp(h, x); if (h.dead && h.respawnT > WD.up) h.respawnT = WD.up; }
+  if (!last) for (const s of G.turrets.concat([G.crystals[BLUE]])) if (s.team === BLUE && !s.dead && s.hp < s.maxHp) { s.hp = Math.min(s.maxHp, s.hp + s.maxHp * WD.mend); fx('ring', s.x, s.y, { c: '#7dffb0', r: 150 }); }
+  S.cleared = n; S.thrust = -1; S.left = 0;
+  ev({ t: 'waveClear', n, of: S.of, gold: g });
+  if (last) { G.over = true; G.winner = BLUE; ev({ t: 'end', winner: BLUE }); return; }
+  S.phase = 'rest'; S.t = WD_WAVES[n].boss ? WD.restBoss : WD.rest;
+}
+function wdTick(dt) {
+  const S = G.wd;
+  if (S.phase === 'rest') {       // the lull: everybody gets their breath back where they stand
+    for (const h of G.heroes) if (h.team === BLUE && !h.dead) { if (h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + h.maxHp * WD.breath * dt); if (h.mp < h.maxMp) h.mp = Math.min(h.maxMp, h.mp + h.maxMp * WD.breath * dt); }
+    S.t -= dt; if (S.t <= 0) wdStart(); return;
+  }
+  let queued = 0;
+  for (let li = 0; li < 3; li++) { const q = S.q[li]; if (!q.length) continue; S.gapT[li] -= dt; if (S.gapT[li] <= 0) { S.gapT[li] += WD.gap; wdRank(li); } queued += q.length; }
+  S.left = queued + S.alive;
+  if (S.left === 0) { wdCleared(); return; }
+  if (!queued && S.n < S.of && G.t - S.T0 >= WD.late) { ev({ t: 'waveLate', n: S.n }); wdStart(); }       // it has taken too long: the next wave comes on top of what is left of this one
+}
+function wdSlain(u, kh) {       // a foe is down: what it is worth, and to whom
+  const S = G.wd, g = u.gold; S.alive--; S.slain++;
+  if (u.epic) {       // an elite: everybody's, wherever they are
+    for (const h of G.heroes) if (h.team === BLUE) { giveGold(h, g); giveXp(h, u.xp); }
+    if (kh) { kh.stats.cs++; fx('gold', u.x, u.y, { v: g, id: kh.id }); }
+    if (u.boss) { ev({ t: 'bossDown', name: u.name, by: kh ? kh.name : null, n: S.n }); sfx('horn', u.x, u.y); }
+  } else {
+    if (kh) { giveGold(kh, g); kh.stats.cs++; fx('gold', u.x, u.y, { v: g, id: kh.id }); }
+    const part = Math.round(g * WD.shareK[kh ? 0 : 1]);
+    for (const h of G.heroes) if (h.team === BLUE && h !== kh && !h.dead && hyp(h.x - u.x, h.y - u.y) < WD.share) giveGold(h, part);
+    shareXp(BLUE, u.x, u.y, u.xp, WD.share, kh);
+  }
+  fx('poof', u.x, u.y, { c: '#ff5d5d', big: u.r > 40 });
+}
+/* What a foe can do beyond striking (m.pw: [{ d: the power as WD_FOES has it, t: seconds until it is ready }]). A power waits for a
+   hero to be within its reach; the ground it will hit is marked first, for `delay` seconds, as every such blow is.
+   slam: the ground under the nearest hero; crash: the ground about the foe itself, and whoever is still on it is thrown into the
+   air; call: more foes come up beside it. */
+function wdPower(m, dt) {
+  for (const p of m.pw) {
+    if (p.t > 0) { p.t -= dt; if (p.t > 0) continue; }
+    const d = p.d; let best = null, bd = d.reach || 600;
+    for (const h of G.heroes) { if (h.team === m.team || h.dead || h.locked || h.away === true) continue; const q = hyp(h.x - m.x, h.y - m.y) - h.r; if (q < bd) { bd = q; best = h; } }
+    if (!best) continue;
+    p.t = d.cd;
+    if (d.k === 'slam') delayAoE(m, best.x, best.y, { delay: d.delay, r: d.r, c: d.c, hit(e) { dmg(m, e, m.ad * d.dk, 'magic', { n: d.n, ic: 'claws' }); if (d.slow && !e.dead) slow(e, d.slow[0], d.slow[1]); } });
+    else if (d.k === 'crash') { fx('lordQuake', m.x, m.y, { id: m.id, t: d.delay, say: d.n.toUpperCase(), c: d.c, r: d.r }); delayAoE(m, m.x, m.y, { delay: d.delay, r: d.r, c: d.c, follow: m, hit(e) { dmg(m, e, m.ad * d.dk, 'magic', { n: d.n, ic: 'claws' }); if (d.up && !e.dead) knockUp(e, d.up, 160); } }); }
+    else if (d.k === 'call') { const li = LANE_NAMES.indexOf(m.lane); for (let i = 0; i < d.n; i++) { const a = i / d.n * TAU, q = nearestWalkable(m.x + fcos(a) * (m.r + 60), m.y + fsin(a) * (m.r + 60)); wdFoe(d.kind, li, q.x, q.y, 0, 0); fx('ring', q.x, q.y, { c: '#c070ff', r: 70 }); } sfx('horn', m.x, m.y); }
+  }
+}
 function step(dt) {
   if (G.over) return;
   if (G.det !== _mathDet) mathSet(G.det);       // (more than one match can be alive at a time: each is stepped with its own arithmetic)
@@ -6433,8 +6646,9 @@ function step(dt) {
   G.visT -= dt; if (G.visT <= 0) { G.visT = 0.2; tickVision(); }
   G.frontT -= dt; if (G.frontT <= 0) { G.frontT = 0.4; tickFronts(); }
   G.teamT = (G.teamT || 0) - dt; if (G.teamT <= 0) { G.teamT = 1; aiTeam(); }
-  if (G.t > 10 && !G.practice) { G.goldAcc = (G.goldAcc || 0) + (G.brawl ? BRAWL.gold1 : 2.4) * dt; if (G.goldAcc >= 1) { const g = Math.floor(G.goldAcc); G.goldAcc -= g; for (const h of G.heroes) giveGold(h, g); } }
+  if (G.t > 10 && !G.practice) { G.goldAcc = (G.goldAcc || 0) + (G.brawl ? BRAWL.gold1 : G.wd ? WD.gold1 : 2.4) * dt; if (G.goldAcc >= 1) { const g = Math.floor(G.goldAcc); G.goldAcc -= g; for (const h of G.heroes) giveGold(h, g); } }
   if (G.brawl) brawlTick(dt);
+  if (G.wd) { wdTick(dt); if (G.over) return; }
   const U = G.units;
   for (let i = 0; i < U.length; i++) {
     const u = U[i];
@@ -6480,7 +6694,7 @@ const KIT_V = 50, KIT_0 = 19;       // which state of the heroes' skills a match
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '7d8704f1': 1, '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1, 'ddb53de8': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; the one of kit 47, whose Riverback is the one it had; and the one before this, kits 48 and 49, whose matches Zarek leaves as they were)
+const SIM_SAME = { '7d8704f1': 1, '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1, 'ddb53de8': 1, '57eb44a8': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; the one of kit 47, whose Riverback is the one it had; the one of kits 48 and 49, whose matches Zarek leaves as they were; and the one before this, kit 50, whose matches Wave Defense leaves as they were: it is a kind of match of its own)
 function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -6498,7 +6712,7 @@ function simHash() {
 }
 function recNew(opts) {
   return { dt: bufNew(16384), ev: bufNew(8192), chk: [], steps: 0, last: 0, mc: MOVE_NONE, bits: 0, hint: 0, marks: [],
-    opts: Object.assign({ seed: G.seed0, diff: G.diff, roster: opts.roster || HERO_KEYS.length, kit: G.kit }, G.kit >= 36 ? { map: G.map } : null, { player: Object.assign({ hero: opts.player.hero, spell: opts.player.spell, skin: opts.player.skin | 0, role: opts.player.role | 0 }, POS_KEYS.includes(opts.player.pos) ? { pos: opts.player.pos } : null) }, opts.mode === 'duel' ? { mode: 'duel', foe: opts.foe ? { hero: opts.foe.hero, role: opts.foe.role | 0 } : null } : null, opts.mode === 'brawl' ? { mode: 'brawl' } : null) };
+    opts: Object.assign({ seed: G.seed0, diff: G.diff, roster: opts.roster || HERO_KEYS.length, kit: G.kit }, G.kit >= 36 ? { map: G.map } : null, { player: Object.assign({ hero: opts.player.hero, spell: opts.player.spell, skin: opts.player.skin | 0, role: opts.player.role | 0 }, POS_KEYS.includes(opts.player.pos) ? { pos: opts.player.pos } : null) }, opts.mode === 'duel' ? { mode: 'duel', foe: opts.foe ? { hero: opts.foe.hero, role: opts.foe.role | 0 } : null } : null, opts.mode === 'brawl' ? { mode: 'brawl' } : null, opts.mode === 'defense' ? { mode: 'defense' } : null) };
 }
 function recEv(R, k) { bufVar(R.ev, R.steps - R.last); R.last = R.steps; bufPut(R.ev, k); }
 function recMark(R, o) {       // what the timeline of a recording shows
@@ -6585,7 +6799,7 @@ function netApply(frames) {
 /* a seat whose player has gone: a bot takes the hero over, on every machine at the same turn */
 function netGone(seat) {
   const h = G.humans[seat]; if (!h || !h.isPlayer) return;
-  h.isPlayer = false; h.inp = null; h.left = true; if (h.spell === 'retribution' && h.pos !== 'jungle') h.spell = h.def.spell === 'retribution' ? 'execute' : h.def.spell;
+  h.isPlayer = false; h.inp = null; h.left = true; if (!G.wd && h.spell === 'retribution' && h.pos !== 'jungle') h.spell = h.def.spell === 'retribution' ? 'execute' : h.def.spell;
   aiInit(h, h.pos, h.botDiff == null ? 1 : h.botDiff); if (seat === G.net.me) G.net.gone = true;
   ev({ t: 'left', id: h.id, seat });
 }
@@ -6689,6 +6903,7 @@ function nearOwnTurret(h) { for (const s of G.turrets) if (s.team === h.team && 
 /* team-level calls, refreshed once a second */
 function aiTeam() {
   G.team = G.team || [{}, {}];
+  if (G.wd) { wdTeam(); return; }       // Wave Defense: nothing to push and nobody to gank; who holds which lane (wdTeam)
   for (const T of [BLUE, RED]) {
     const mine = G.heroes.filter(h => h.team === T), alive = mine.filter(h => !h.dead).length;
     const foeAlive = G.heroes.filter(h => h.team !== T && !h.dead).length;
@@ -7473,6 +7688,85 @@ function aiBrawlBack(h, foes) {
   const st = nextStructure(T, 'mid'), path = LANE_PATH[T].mid;
   return st ? pointAlong(path, Math.max(140, progOf(path, st.x, st.y) - 260)) : { x: h.x, y: h.y };
 }
+/* ---------------- Wave Defense: the bots that hold the lanes ----------------
+   wdTeam, once a second: how hard each lane is pressed (tm.press: what is alive in it, a great one counting for eight and an elite
+   for four, and what its rift has yet to let out), and who goes where (tm.go[hero id]: the lane a bot is helping in, when it is not
+   its own). A bot whose own lane has nothing in it and nothing coming goes to the lane that is pressed hardest for the heroes it
+   has, stays until that lane is quiet, and is back in its own the moment something is on its way there. A player counts as
+   holding the lane whose wall he is nearest: a lane he has left is a lane with nobody in it.
+   aiDefend, a bot's every thought: it stands at the foremost wall of its lane that still stands and fights what comes to it there,
+   inside the wall's reach, where the wall is shooting too. Whoever fights hand to hand stands before the wall while he is whole
+   (what comes down the lane goes for him, and the wall is spared) and behind it once he is hurt; whoever shoots stands behind it.
+   What is breaking the wall is struck first: the rams and the raiders. Everything it has is for a great one or an elite, and for a
+   wave that comes thick. It does not go home between waves: the lull mends it (WD.breath). */
+function wdLaneOf(h) {       // the lane a hero is holding: a bot's is the one it has been sent to, a player's the one whose foremost wall he is nearest
+  const tm = G.team[h.team]; if (h.ai) return (tm.go && tm.go[h.id]) || h.ai.homeLane;
+  let best = 'mid', bd = 1e9; for (const n of LANES_M) { const st = nextStructure(h.team, n); if (!st) continue; const d = hyp(st.x - h.x, st.y - h.y); if (d < bd - 1) { bd = d; best = n; } }
+  return best;
+}
+function wdTeam() {
+  const T = BLUE, tm = G.team[T], S = G.wd, L = LANE_NAMES, mine = G.heroes.filter(h => h.team === T);
+  tm.alive = mine.filter(h => !h.dead).length; tm.foeAlive = 0; tm.avg = mine.reduce((s, h) => s + h.level, 0) / Math.max(1, mine.length);
+  tm.push = null; tm.pushAll = false; tm.lord = false; tm.escort = null; tm.escortU = null; tm.org = 0; tm.base = null; tm.call = null;
+  const press = [0, 0, 0], held = [0, 0, 0], go = tm.go || (tm.go = {});
+  for (const u of G.units) if (u.fk && !u.dead) press[L.indexOf(u.lane)] += u.boss ? 8 : u.epic ? 4 : u.r >= 40 ? 2 : 1;
+  for (let i = 0; i < 3; i++) press[i] += S.q[i].length;
+  tm.press = press;
+  for (const h of mine) if (!h.dead) held[L.indexOf(wdLaneOf(h))]++;
+  for (const h of mine) {
+    if (!h.ai) continue;
+    const hi = L.indexOf(h.ai.homeLane), cur = go[h.id] ? L.indexOf(go[h.id]) : -1;
+    if (h.dead || press[hi] > 0) { if (cur >= 0) { go[h.id] = null; if (!h.dead) { held[cur]--; held[hi]++; } } continue; }       // its own lane wants it
+    if (cur >= 0 && press[cur] > 0) continue;       // where it is helping is not done with yet
+    if (cur >= 0) { go[h.id] = null; held[cur]--; held[hi]++; }
+    let bi = -1, bn = 2.4;
+    for (let i = 0; i < 3; i++) { if (i === hi || !press[i]) continue; const need = press[i] / (held[i] + 0.5); if (need > bn) { bn = need; bi = i; } }
+    if (bi >= 0) { go[h.id] = L[bi]; held[hi]--; held[bi]++; }
+  }
+}
+function aiDefend(h, hpF, mpF) {
+  const a = h.ai, T = h.team, S = G.wd, home = MAP.spawn[T], lane = wdLaneOf(h), path = LANE_PATH[T][lane];
+  a.lane = lane; a.mode = 'lane';
+  const st = nextStructure(T, lane); if (!st) { a.goal = home; return; }
+  const ps = progOf(path, st.x, st.y);
+  if (a.wdBack) { if (hpF > 0.6) a.wdBack = false; } else if (hpF < a.retreatAt + 0.06) a.wdBack = true;       // hurt: behind the wall until it is better
+  const back = !!a.wdBack, zone = back ? st.r + 150 + h.range : st.range - 100 + h.range;       // how far from the wall something may be and still be gone for: from where the bot strikes it, the bot is inside the wall's reach
+  let best = null, bs = 1e9, near = 0, onMe = 0, nf = null, nd = 1e9;
+  for (const u of G.units) {
+    if (!u.fk || u.dead) continue;
+    const d = hyp(u.x - h.x, u.y - h.y) - u.r; if (d < nd) { nd = d; nf = u; }
+    if (d < 380) near++; if (u.tgt === h && d < u.range + 220) onMe++;
+    if (d > 950) continue;
+    const ds = hyp(u.x - st.x, u.y - st.y) - u.r; if (ds > zone && d > h.range + 110 && !(u.tgt === h && d < 700 && !back)) continue;       // (what is shooting at it from further out is gone for too)
+    const breaker = u.mtype === 'siege' || u.sack;       // what is there for the walls and nothing else: before everything, however much there is of it
+    let s = d + ds * 0.35 + (breaker ? 0 : u.hp * 0.22);
+    if (breaker) s -= 300; else if (u.tgt === st) s -= 120;       // then what is breaking the wall, before what is not
+    if (u.hp < h.ad * 2.2) s -= 160;       // and what a blow or two will finish
+    if (s < bs) { bs = s; best = u; }
+  }
+  if (nf) nf._d = hyp(nf.x - h.x, nf.y - h.y);
+  if (hpF < 0.42 && G.t - h.lastDmgT < 1.2) aiSpell(h, nf, 'hurt');
+  const want = back ? ps - 250 : h.melee ? ps + Math.max(140, st.range - 220) : ps - 80, post = pointAlong(path, Math.max(120, want));
+  if (back && onMe > 0 && nd < 420) {       // hurt, and they are on it: away from them, toward home
+    a.plan = 'Falling back'; aiEscape(h, nf);
+    a.goal = pointAlong(path, Math.max(120, ps - 520)); if (!h.melee && best && hyp(best.x - h.x, best.y - h.y) - best.r <= h.range) a.tgt = best;
+    return;
+  }
+  if (best) {
+    a.tgt = best; a.mode = 'fight'; a.plan = best.epic ? 'Fighting ' + best.name : lane === a.homeLane ? 'Holding ' + LANE_WORD[lane] : 'Helping ' + LANE_WORD[lane];
+    let clump = 0; for (const u of G.units) if (u.fk && !u.dead && hyp(u.x - best.x, u.y - best.y) < 270) clump++;
+    const big = best.epic || best.r >= 40, d = hyp(best.x - h.x, best.y - h.y) - best.r;
+    if (h.spellCd <= 0) {
+      if (h.spell === 'inspire' && (big || clump >= 4) && d <= h.range + 60) castSkill(h, 3, h.x, h.y);
+      else if (h.spell === 'petrify' && near >= 3 && (hpF < 0.7 || clump >= 4)) castSkill(h, 3, h.x, h.y);
+    }
+    aiPve(h, best, best.epic || (clump >= 4 && !(S.boss && S.alive > clump)) || (big && mpF > 0.6));       // everything it has for an elite and for a thick wave; with a great one about, the great one's share is kept for it
+    if (!h.melee && onMe > 0 && nf && nf.range <= 260 && nd < 260) { const an = fatan2(h.y - nf.y, h.x - nf.x), kx = h.x + fcos(an) * 220, ky = h.y + fsin(an) * 220; if (walkable(kx, ky)) a.kite = { x: kx, y: ky }; }       // (whoever shoots keeps what is hitting it at arm's length)
+    return;
+  }
+  a.plan = S.phase === 'rest' ? 'Waiting at ' + LANE_WORD[lane] : lane === a.homeLane ? 'Holding ' + LANE_WORD[lane] : 'Helping ' + LANE_WORD[lane];
+  a.goal = post;
+}
 function aiDecide(h) {
   const a = h.ai, P = a.P, T = h.team, tm = (G.team && G.team[T]) || {}, org = a.org;
   aiShop(h); aiLevel(h);
@@ -7486,6 +7780,7 @@ function aiDecide(h) {
   aiItem(h, foes);
   aiSupport(h);
   if (aiRecast(h, null, foes, true)) return;
+  if (G.wd) { aiDefend(h, hpF, mpF); return; }       // Wave Defense: it holds a lane against what comes through the rifts, and there is nobody else to fight
   const call = org && tm.call && tm.call.members.includes(h) ? tm.call : null;
   const base = tm.base && !tm.base.dead && smart49(T, 512) ? tm.base : null, dBase = base ? hyp(base.x - h.x, base.y - h.y) : 1e9;       // (kit 49) the base is under attack: see baseWatch
   const hold = !!base && (dBase < 1500 || (!!tm.baseWho && tm.baseWho.includes(h))), stand = hold && dBase < 1500, bold = smart49(T, 1024);
@@ -7955,19 +8250,19 @@ function aiWave(h, m, mpF) {
     if ((A.t === 'self' || A.t === 'near') ? d <= A.r : d <= (s.range || 300) * 0.9) { if (castSkill(h, i, m.x, m.y)) return; }
   }
 }
-function aiPve(h, m) {
+function aiPve(h, m, all) {       // (all: with everything it has, as against a great beast)
   const d = hyp(m.x - h.x, m.y - h.y) - m.r, mpF = h.mp / h.maxMp;
   if (h.spell === 'retribution' && h.spellCd <= 0 && d < 480 && (m.hp <= retriDmg(h) || (!m.epic && m.hp > retriDmg(h) * 1.6 && m.r > 40))) { if (castSkill(h, 3, m.x, m.y)) return; }
   if (aiRecast(h, m, [])) return;
   if (mpF < 0.3 || rnd() > h.ai.P.skill) return;
-  for (const i of m.epic ? combOf(h) : basicsOf(h)) {
+  for (const i of m.epic || all ? combOf(h) : basicsOf(h)) {
     const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || A.hero || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;       // hero: a skill that does nothing to a creep
     let ok = false;
     if (A.t === 'line' || A.t === 'point') ok = d <= (s.range || 300) * 0.85;
     else if (A.t === 'near' || A.t === 'self') ok = d <= A.r * 0.8;
     else if (A.t === 'camo') ok = !h.camo && !lethalReady(h) && d <= h.range + 120;
     else if (A.t === 'buff' && !A.ult) ok = d <= h.range + 60;
-    else if (A.t === 'buff' && m.epic) ok = d <= h.range + 60;
+    else if (A.t === 'buff' && (m.epic || all)) ok = d <= h.range + 60;
     else if (A.t === 'target' && A.any) ok = d <= (s.range || 300) * 0.8;       // (any: a skill aimed at one of them that a creep will do for: Glasswalk)
     else if (A.t === 'echoes') ok = (m.epic || m.r > 40) && d <= h.range + 90;       // (Halvar: his echoes for anything big enough to be worth them)
     else if (A.t === 'sov') ok = !h.form && d <= h.range + 80;
@@ -11337,7 +11632,9 @@ function unitInstance(u) {
   let tpl, v = { kind: u.kind, walk: 0, runK: 0, seed: Math.random() * 9, clipT: 9, clipDur: 0.4, lastAtk: 0, face: null, deadT: 0 };
   const sw = WORLD.swap ? 's' : '';       // (a team's things are kept in both colours: which one is the allies' depends on who is looking)
   if (u.kind === 'minion') {
-    if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw, () => buildMonster('lord', teamHex(u.team))); v.sub = 'lord'; v.top = 3.5; }
+    const md = u.mdl && u.mdl !== 'lord' && u.mdl !== 'melee' && u.mdl !== 'ranged' && u.mdl !== 'siege' ? u.mdl : null;       // Wave Defense: a foe in the shape of one of the creatures of the woods (v.mob: it moves as they do)
+    if (md) { const tk = md === 'turtle' ? 2 : null; tpl = unitTemplate('wd' + md, () => buildMonster(md, null, tk)); v.sub = md; v.mob = 1; v.top = tk != null ? 4.3 : { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95 }[md]; }
+    else if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw, () => buildMonster('lord', teamHex(u.team))); v.sub = 'lord'; v.top = 3.5; }
     else { tpl = unitTemplate(u.mtype + u.team + sw, () => buildMinion(u.mtype, u.team)); v.sub = u.mtype; v.top = u.mtype === 'siege' ? 1.15 : 1.3; }
   } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk), () => buildMonster(u.mtype, null, tk)); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95, turtle: 1.6, lord: 3.5 }[u.mtype]; }
   else if (u.kind === 'turret') { tpl = unitTemplate('t' + u.team + sw, () => buildTurret(u.team)); v.top = 4.75; }
@@ -12306,7 +12603,7 @@ function animUnit(v, u, s, t, dt) {
   v.runK += ((s.moving ? 1 : 0) - v.runK) * Math.min(1, dt * 10);
   if (s.moving) v.walk += dt * s.speed * (sub === 'lord' ? 2.2 : 6);
   const sw = Math.sin(v.walk), A = s.atk, k = Math.min(1, dt * 22);
-  if (v.kind === 'minion' && sub !== 'lord') {
+  if (v.kind === 'minion' && sub !== 'lord' && !v.mob) {
     if (sub === 'siege') {
       B.chassis.position.y = 0.3 + Math.abs(sw) * 0.02 * v.runK; B.chassis.rotation.z = sw * 0.03 * v.runK;
       B.barrel.position.z = 0.08 - (A >= 0 ? (A < 0.6 ? 0 : (1 - seg01(A, 0.6, 1)) * 0.22) : 0);
@@ -14179,7 +14476,7 @@ function ingestFx() {
     if (e.k === 'mana') { if (nearCam(e.x, e.y, 0)) for (let i = 0; i < 4; i++) FX.add.emit(x + (Math.random() - .5) * 0.7, 0.3 + Math.random() * 0.8, z + (Math.random() - .5) * 0.7, 0, 1.3, 0, 0.7, 0.15, 0.04, '#6fb7ff', 0.9, -0.5, 0); if (e.tgt === mid && e.v > 8) text3(x + 0.55, 1.75, z, '+' + Math.round(e.v), '#6fb7ff', false, 0.85); continue; }
     if (e.k === 'gold') { if (e.id === mid) { text3(x, e.plate ? 3.5 : 1.3, z, '+' + e.v + 'g', '#f2c14e', false, 1.0); sparks(x, e.plate ? 2.0 : 0.6, z + (e.plate ? 0.55 : 0), 6, '#ffd76a', 1.6, 0.14, 0.6, 1.6, 7); } continue; }
     if (e.k === 'boon') { boonFx(e, x, z); continue; }
-    if (e.k === 'lordQuake') { if (nearCam(e.x, e.y, 900)) { ring3(x, z, 7.2, 1.2, e.t || 1.4, '#ffb040', 0.85, true); text3(x, 5.2, z, 'SHATTER', '#ffb040', true, 1.2); } continue; }       // the Shardlord's Shatter: the ring closing on it as the ground is about to break
+    if (e.k === 'lordQuake') { if (nearCam(e.x, e.y, 900)) { ring3(x, z, e.r ? e.r * S3 * 1.9 : 7.2, 1.2, e.t || 1.4, e.c || '#ffb040', 0.85, true); text3(x, 5.2, z, e.say || 'SHATTER', e.c || '#ffb040', true, 1.2); } continue; }       // the Shardlord's Shatter: the ring closing on it as the ground is about to break
     if (e.k === 'glass') { if (nearCam(e.x, e.y, 300)) { ring3(x, z, 0.3, 1.7, 0.45, '#ffd76a', 0.9, true); sparks(x, 1.5, z, 9, '#ffe9a8', 1.8, 0.12, 0.6, 1.3, 5); } if (e.id === mid) text3(x, 3.2, z, 'ULTIMATE −' + (e.v >= 9.5 ? Math.round(e.v) : +e.v.toFixed(1)) + 's', '#ffd76a', false, 1.3); continue; }       // Victor's Hourglass turns: for its bearer, how many seconds it took off
     if (e.k === 'tp' || e.k === 'tpAt') { tpFx(e, e.k === 'tpAt'); continue; }       // (wherever the camera is now: it lasts, and the camera may come)
     if (!nearCam(e.x, e.y, 300)) continue;
@@ -14199,6 +14496,7 @@ function ingestFx() {
         break;
       case 'burst': disc3(x, z, r * 0.3, r, 0.4, c, 0.3, true); ring3(x, z, r * 0.4, r * 1.05, 0.42, c, 0.85); flash3(x, 0.6, z, r * 1.5, 0.26, c); sparks(x, 0.5, z, 10, c, r * 3.2, 0.16, 0.5, 0.8); break;
       case 'ring': ring3(x, z, r * 0.2, r, 0.5, c, 0.9); break;
+      case 'rift': ring3(x, z, 0.5, 2.6, 0.55, '#e0a0ff', 0.85, true); flash3(x, 0.9, z, 2.6, 0.3, '#c070ff'); sparks(x, 0.4, z, 8, '#ffb0ec', 3, 0.14, 0.6, 2.2); break;       // Wave Defense: a rank comes through a rift
       case 'quake': quakeFx(x, z, r, c, 1); break;
       case 'slash': slash3(x, z, e.ang, e.a, r, 0.26, c); break;
       case 'beam': beamFx(x, z, e.x2 * S3, e.y2 * S3, e.w * S3 * 0.5, c); break;
@@ -14994,7 +15292,7 @@ function makeView(u) {
     v = heroInstance(u.key, u.skin); if (u.lan) { v.lan = 1; v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.2); lanLite(v); } else if (u.kind === 'clone' && (V.team < 0 || u.team === V.team)) { v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.5); v.echo = 1; } v.sc = 1.16 * v.size; v.top = v.top0 = 2.78 + v.hover; v.big = 1; v.bigV = 0; v.castN = u.castN; v.gT = 0; v.lx = u.x; v.ly = u.y;       // bars clear a crest or a hovering head
     v.ring = new THREE.Mesh(FG.ring, new THREE.MeshBasicMaterial({ color: lin(relHex(u)), transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
     v.ring.scale.set(0.58, 1, 0.58); v.ring.position.y = 0.05; v.ring.renderOrder = 2;
-  } else { v = unitInstance(u); v.sc = u.kind === 'minion' && u.mtype !== 'lord' ? 1.12 : 1; v.top *= v.sc; }
+  } else { v = unitInstance(u); v.sc = (u.kind === 'minion' && u.mtype !== 'lord' && !v.mob ? 1.12 : 1) * (u.vs || 1); v.top *= v.sc; }       // (vs: a foe of Wave Defense that stands larger or smaller than its shape does)
   v.o.scale.setScalar(v.sc); v.root = new THREE.Group(); v.root.add(v.o); if (v.ring) v.root.add(v.ring);
   v.blob = new THREE.Mesh(FG.disc, GX.mat.blob || (GX.mat.blob = new THREE.MeshBasicMaterial({ map: GX.tex.blob, transparent: true, depthWrite: false, toneMapped: false })));
   v.blob.scale.set(u.r * S3 * 1.5, 1, u.r * S3 * 1.5); v.blob.position.y = 0.04; v.blob.renderOrder = 1; v.root.add(v.blob);
@@ -15678,7 +15976,9 @@ function drawOverlay(dt) {
       else if (u.form && u.def.forms && (u.def.forms.sov ? u.pv.st : u.def.forms.beast && u.pv.bt)) { const k = u.def.forms.sov ? clamp((u.pv.st - G.t) / SOV_T, 0, 1) : clamp((u.pv.bt - G.t) / BEAST_T, 0, 1); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 3.5 * us); g.fillStyle = skinColor(u.key, u.skin, 2); g.fillRect(x, y + h + 7 * us, w * k, 3.5 * us); }       // how much longer the Sovereign is out (in a recording of an older match: how much longer he is the Stormhorn)
       if (u.recallT > 0) { const k = 1 - u.recallT / 6; g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x, y + h + 7 * us, w, 4 * us); g.fillStyle = '#9fd8ff'; g.fillRect(x, y + h + 7 * us, w * k, 4 * us); }
     } else if (u.kind === 'minion') {
-      if (u.mtype === 'lord') drawBar(g, px - 62 * us, by - 8, 124 * us, 7.5 * us, u.hp / u.maxHp, col, 0);
+      if (u.fk && u.epic) { const w = (u.boss ? 150 : 92) * us; drawBar(g, px - w / 2, by - 8, w, (u.boss ? 8.5 : 6) * us, u.hp / u.maxHp, u.boss ? '#ff4d6d' : '#ff8a5a', 0); label(u.name, px, by - 14, (u.boss ? 12.5 : 10.5) * us, u.boss ? '#ffd0d8' : '#ffdccb'); }       // Wave Defense: an elite has its name over it, a great one a bar to match
+      else if (u.fk && u.r >= 40) drawBar(g, px - 26 * us, by - 3, 52 * us, 4.6 * us, u.hp / u.maxHp, col, 0);
+      else if (u.mtype === 'lord') drawBar(g, px - 62 * us, by - 8, 124 * us, 7.5 * us, u.hp / u.maxHp, col, 0);
       else drawBar(g, px - 18 * us, by - 2, 36 * us, 3.6 * us, u.hp / u.maxHp, col, 0);
     } else if (u.epic) { const tc = u.tk != null ? TURTLES[u.tk].c : null; drawBar(g, px - 72 * us, by - 8, 144 * us, 8.5 * us, u.hp / u.maxHp, tc || '#c070ff', 0); label(u.name, px, by - 14, 12.5 * us, tc ? lite(tc, 0.5) : '#ead6ff'); }
     else if (u.hp < u.maxHp || u.r > 40) drawBar(g, px - 25 * us, by - 4, 50 * us, 4.6 * us, u.hp / u.maxHp, u.mtype === 'azure' ? '#4f9dff' : u.mtype === 'crimson' ? '#ff6a4a' : u.mtype === 'skitter' ? '#5fe0c8' : '#e8b55a', 0);
@@ -15813,7 +16113,7 @@ function renderFrame(dt) {
   V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
   if (SCV.on) { if (UI.state === 'menu' && UI.mview !== 'help') { scvRender(dt); return; } heroesClose(); }       // the lobby and the Heroes view have the glade on the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
   fowTick();
-  camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
+  camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); wdSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   if (!(POST.ok && V.q > 0 && postRender(GX.scene, GX.cam, V.q > 1 ? 2 : 4))) GX.r.render(GX.scene, GX.cam);       // (Medium and High: by way of the picture that is given its glow and its colours; Low, or where that cannot be done: straight to the screen)
   drawOverlay(dt);
@@ -15847,7 +16147,8 @@ function drawMinimap() {
   for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { const tc = e.tk != null ? TURTLES[e.tk].c : null; if (tc) { g.globalAlpha = 0.4; dot(e.x, e.y, 5.5, tc); g.globalAlpha = 1; dot(e.x, e.y, 3.2, tc); } else { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); } }
   for (const s of G.turrets) { if (s.dead) continue; const c = tcol(s.team, T), w = 3.4 * q, e = s.plate > 0 ? Math.max(1.5, 1.4 * q) : 0; g.fillStyle = e ? '#f2c14e' : '#0b1418'; g.fillRect(s.x * k - w - 1 - e, s.y * k - w - 1 - e, w * 2 + 2 + e * 2, w * 2 + 2 + e * 2); g.fillStyle = c; g.fillRect(s.x * k - w, s.y * k - w, w * 2, w * 2); }
   for (const s of G.crystals) { if (s.dead) continue; const c = tcol(s.team, T), w = 6.5 * q; g.fillStyle = '#0b1418'; g.beginPath(); g.moveTo(s.x * k, s.y * k - w - 1.5); g.lineTo(s.x * k + w * 0.7 + 1.5, s.y * k); g.lineTo(s.x * k, s.y * k + w + 1.5); g.lineTo(s.x * k - w * 0.7 - 1.5, s.y * k); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(s.x * k, s.y * k - w); g.lineTo(s.x * k + w * 0.7, s.y * k); g.lineTo(s.x * k, s.y * k + w); g.lineTo(s.x * k - w * 0.7, s.y * k); g.fill(); }
-  for (const u of G.units) if (u.kind === 'minion' && !u.dead && seen(u)) dot(u.x, u.y, u.mtype === 'lord' ? 4 : 1.5, u.mtype === 'lord' ? '#c070ff' : tcol(u.team, T));
+  if (G.wd) G.wd.rifts.forEach((r, i) => { const on = G.wd.q[i].length > 0, ph = (t * 1.2 + i * 0.3) % 1; if (on) { g.strokeStyle = `rgba(210,130,255,${(1 - ph).toFixed(3)})`; g.lineWidth = 1.6 * Math.max(1, q); g.beginPath(); g.arc(r.x * k, r.y * k, (3 + ph * 8) * q, 0, TAU); g.stroke(); } dot(r.x, r.y, 4.4, 'rgba(26,6,38,0.9)'); dot(r.x, r.y, 3, on ? '#e0a0ff' : '#8a4fc0'); });       // Wave Defense: the three rifts (ringing while something is coming out)
+  for (const u of G.units) if (u.kind === 'minion' && !u.dead && seen(u)) { if (u.fk && u.epic) { dot(u.x, u.y, u.boss ? 5.6 : 3.8, '#0b1418'); dot(u.x, u.y, u.boss ? 4.4 : 2.8, u.boss ? '#ff4d6d' : '#ff9a5a'); } else dot(u.x, u.y, u.mtype === 'lord' ? 4 : 1.5, u.mtype === 'lord' ? '#c070ff' : tcol(u.team, T)); }
   for (const u of G.units) if (u.kind === 'clone' && !u.dead && seen(u) && (T < 0 || u.team === T)) { g.strokeStyle = tcol(u.team, T); g.lineWidth = 1.4 * Math.max(1, q); g.beginPath(); g.arc(u.x * k, u.y * k, 3.2 * q, 0, TAU); g.stroke(); }
   const mmH = T < 0 ? G.heroes : G.heroes.concat(G.units.filter(u => u.kind === 'clone' && u.team !== T));
   for (let pass = 0; pass < 3; pass++) for (const h of mmH) {       // allies first, enemies over them, the player on top: icons this size overlap in a fight
@@ -15979,6 +16280,35 @@ function brawlSync(t) {
   });
   for (let i = 0; i < B.shards.length; i++) { const o = B.shards[i], q = G.glyphs[i]; o.visible = !!q; if (q) { const x = q.x * S3, z = q.y * S3; o.position.set(x, hAt(x, z) + 0.55 + Math.sin(t * 3 + i) * 0.07, z); o.rotation.y = t * 2.2; } }
   B.walls.forEach((o, T) => { const sp = MAP.spawn[T], x = sp.x * S3, z = sp.y * S3, c = T === V.team || (V.team < 0 && T === BLUE) ? '#6fc2ff' : '#ff6a5a'; o.position.set(x, hAt(x, z), z); if (o.userData.c !== c) { o.userData.c = c; for (const m of o.children) m.material.color.copy(lin(c)); } });
+}
+/* ---------- Wave Defense's own things on the ground ----------
+   The three rifts the foes come through: a dark pool on the lane with a ring of light turning about it and shards hanging over it;
+   bright and quick while something is coming out, low between waves. Made the first time such a match is on the screen, and out of
+   sight in any other. */
+const WDV = { g: null, rifts: [] };
+function wdBuild() {
+  const D = WDV, g = D.g = new THREE.Group(); GX.scene.add(g);
+  const poolG = new THREE.CircleGeometry(1.5, 40); poolG.rotateX(-HP2); const ringG = new THREE.RingGeometry(1.5, 1.72, 56); ringG.rotateX(-HP2); const runeG = new THREE.RingGeometry(0.78, 0.9, 5); runeG.rotateX(-HP2); const shardG = new THREE.OctahedronGeometry(0.2);
+  for (let i = 0; i < 3; i++) {
+    const o = new THREE.Group(), bm = c => new THREE.MeshBasicMaterial({ color: lin(c), transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
+    const pool = new THREE.Mesh(poolG, bm('#14051f')), ring = new THREE.Mesh(ringG, bm('#c070ff')), rune = new THREE.Mesh(runeG, bm('#ff7ad0')), h = halo('#b060ff', 4.6, 0.5), shards = []; h.material = h.material.clone();       // (a halo's material is shared: each rift dims its own)
+    pool.renderOrder = 1; ring.renderOrder = rune.renderOrder = 2; pool.position.y = 0.01; ring.position.y = 0.03; rune.position.y = 0.05; h.position.y = 1.1;
+    for (let j = 0; j < 5; j++) { const m = new THREE.Mesh(shardG, new THREE.MeshBasicMaterial({ color: lin(j % 2 ? '#ff9ae0' : '#d9a8ff'), toneMapped: false })); m.scale.set(0.7, 1.9, 0.7); o.add(m); shards.push(m); }
+    o.add(pool, ring, rune, h); g.add(o); D.rifts.push({ o, pool, ring, rune, h, shards });
+  }
+}
+function wdSync(t) {
+  const D = WDV; if (typeof G === 'undefined' || !G || !G.wd) { if (D.g) D.g.visible = false; return; }
+  if (!D.g) wdBuild(); D.g.visible = true;
+  G.wd.rifts.forEach((r, i) => {
+    const v = D.rifts[i]; if (!v) return; const on = G.wd.q[i].length > 0, x = r.x * S3, z = r.y * S3, k = on ? 1 : 0.45;
+    v.on = (v.on == null ? k : v.on + (k - v.on) * 0.08);
+    v.o.position.set(x, hAt(x, z) + 0.04, z); v.ring.rotation.y = t * (on ? 1.6 : 0.3); v.rune.rotation.y = -t * (on ? 2.6 : 0.5);
+    v.ring.material.opacity = 0.35 + 0.5 * v.on + (on ? 0.12 * Math.sin(t * 11 + i) : 0); v.rune.material.opacity = 0.25 + 0.6 * v.on; v.pool.material.opacity = 0.5 + 0.35 * v.on;
+    v.h.material.opacity = 0.18 + 0.42 * v.on + 0.05 * Math.sin(t * 3 + i); v.h.scale.setScalar(3.4 + 1.4 * v.on + 0.2 * Math.sin(t * 2.3 + i));
+    v.shards.forEach((m, j) => { const a = t * (on ? 1.5 : 0.5) + j * TAU / 5 + i, rr = 1.05 + 0.18 * Math.sin(t * 1.7 + j * 2); m.position.set(Math.cos(a) * rr, 0.75 + 0.55 * v.on + 0.22 * Math.sin(t * 2.1 + j * 1.9), Math.sin(a) * rr); m.rotation.y = -a * 2; });
+    if (on && Math.random() < 0.3 && nearCam(r.x, r.y, 300)) { const a = Math.random() * TAU, rr = Math.random() * 1.4; FX.add.emit(x + Math.cos(a) * rr, 0.1, z + Math.sin(a) * rr, 0, 1.6 + Math.random() * 1.4, 0, 0.8, 0.14, 0.03, Math.random() < 0.5 ? '#e0a0ff' : '#ff8ad8', 0.85, 0, 0); }
+  });
 }
 function showcaseYaw(dt) {       // the turn the player gave the hero on the pedestal: a drag let go while still turning runs down, an arrow key's step comes in over a moment
   if (SHOW.grab == null && SHOW.vel) { SHOW.yaw += SHOW.vel * dt; SHOW.vel *= Math.exp(-3.4 * dt); if (Math.abs(SHOW.vel) < 0.03) SHOW.vel = 0; }
@@ -16598,6 +16928,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
+  { go: 'defense', ic: 'tower', tag: 'New mode', title: 'Wave Defense', btn: 'Defend', line: 'Three heroes hold three lanes against fifteen waves, each stronger than the last.', text: 'A new way to play: three heroes, three lanes, one each, and fifteen waves of foes that come through the rifts. Every wave is stronger than the one before, one lane is pressed harder than the others, and a great beast leads the fifth wave, the tenth and the last: Riverback, the Twin Golems, the Shardlord. Slay a whole wave and everyone is paid, the fallen come back and the walls mend a little. Hold a lane yourself beside two bots, or bring friends to hold the others.' },
   { hero: 'zarek', tag: 'New hero', title: 'Zarek, the Fulgurite Conduit', line: 'A storm-mage of brass and lightning-glass: the first hero with four skills.', text: 'A midlane mage who wires the battlefield. His skills charge whoever they strike, and the charged are joined to him and to each other by his Ionic Circuit, which burns them while it holds and gives him back mana. Arcing Discharge is a fast bolt that ricochets off his spires and rods; Grounding Spire blasts and slows, then stands to feed his circuit; Voltage Tether plants two rods with lightning between them that roots whoever crosses it; and Fulgurite Cataclysm brings a thunderbolt down into a diamond of spires, stunning whoever is in his circuit. He is the first hero with four skills: the fourth is on W, and on its own button on a phone.' },
   { hero: 'kaela', tag: 'Buffed', title: 'Kaela, the Crimson Duelist', line: 'Lunging Strike shields her, Bloodrage stuns, and her rage cleaves.', text: 'Kaela hits harder and holds longer. Lunging Strike now raises a shield as she lands. Bloodrage stuns every enemy caught in its eruption, and for as long as she rages, each of her basic attacks cleaves: everyone else in a cone behind her target takes part of the blow.' },
   { hero: 'golgoth', tag: 'New hero', title: 'Golgoth, the Rot-Behemoth', line: 'A hulk of root and rot who grows spore pods about him and stands among them.', text: 'A tank of root and bark under a hump of moss, alight with fungus. Every few seconds a spore pod sprouts beside him, and while he stands among his pods he mends fast and is the harder to hurt. Overgrowth tears a line of roots through the ground and roots the first enemy it reaches; Spore Burst blinds the heroes round him and mends him by what it does; and Mycelial Onslaught sends the rot under the ground to erupt where he points, throwing everyone there into the air and leaving the rot in them, which burns and slows them.' },
@@ -16809,6 +17140,86 @@ function brawlBind() {
   $('bwGo').addEventListener('click', () => { auInit(); $('brawl').hidden = true; startBrawl(); });
   $('bwFriend').addEventListener('click', () => { $('brawl').hidden = true; netOpen(); });
 }
+/* ---------------- Wave Defense: the sheet it is begun from, and what a match of it shows ----------------
+   The hero, its look and its battle spell are the ones chosen on the menu (Execute has no hero to strike there: Retribution is
+   brought in its place). What the sheet chooses: the lane the player holds (UI.dfnLane: 'top', 'mid' or 'carry', the bottom one;
+   until one is chosen, the one nearest the hero's own place), and how strong the waves are (UI.diff: the level is the waves' here,
+   and the bots at the player's side are Normal whatever it is).
+   A match of it has its own top row (#app.dfn): the two great figures are the wave and how many foes it has left; under the clock
+   (#wave) the wave by name, and how many are left or how long until the next; where the enemy's portraits would be, the three
+   lanes (.tl, UI.tls): how many of each one's walls stand, and how many foes are in it. */
+const DFN_LANES = { top: { name: 'Top lane', ic: 'lnExp', c: '#8fd0ff' }, mid: { name: 'Mid lane', ic: 'lnMid', c: '#c9a4ff' }, carry: { name: 'Bottom lane', ic: 'lnGold', c: '#f2c14e' } };
+const DFN_BOSSES = WD_WAVES.map((w, i) => ({ n: i + 1, name: w.name, boss: !!w.boss })).filter(w => w.boss);       // the great ones, and the wave each leads
+const DFN_TIPS = ['A foe is worth most to whoever slays it, but everyone near has a share: nobody loses by helping.', 'Rams and Reedskitters go for the walls and nothing else. Slay them first.', 'Between waves you mend where you stand. Buy then: the shop is open wherever you are.', 'A wave that is not slain in time does not hold the next one up.', 'The lanes at the top of the screen show where the foes are. A lane with none can spare its hero for a moment.', 'A great beast marks the ground before it strikes. Step out of the ring.'];
+const dfnLane = () => (DFN_LANES[UI.dfnLane] ? UI.dfnLane : wdPlace(laneOf(UI.hero)));
+const dfnSpell = () => (UI.spell === 'execute' ? 'retribution' : UI.spell);
+function dfnOpen() { auInit(); snd('ui'); dfnRender(); $('dfn').hidden = false; document.querySelectorAll('#dfn .x').forEach(b => b.innerHTML = icon('x')); }
+function dfnRender() {
+  const d = HEROES[UI.hero], ln = dfnLane(), sp = dfnSpell();
+  $('dfnYou').innerHTML = `<img src="${portrait(UI.hero, UI.skins[UI.hero] | 0)}" alt=""><div><b>${esc(d.name)}</b><span>${esc(d.roles ? d.roles[roleIx(UI.hero)].as || d.roles[roleIx(UI.hero)].cls : d.cls)} · ${esc(SPELLS[sp].name)}${sp !== UI.spell ? ' (nobody to Execute here)' : ''} · chosen on the menu</span></div>`;
+  $('dfnLanes').innerHTML = WD.places.map(k => `<button class="chip" data-ln="${k}" aria-pressed="${k === ln}"><span class="ii">${icon(DFN_LANES[k].ic, DFN_LANES[k].c)}</span><span class="nm">${DFN_LANES[k].name}</span></button>`).join('');
+  $('dfnLv').innerHTML = DIFFS.map((q, i) => `<button class="chip plain" data-d="${i}" aria-pressed="${i === UI.diff}">${q.name}</button>`).join('');
+}
+function startDefense() {
+  UI.mode = 'defense';
+  newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: UI.diff, mode: 'defense', rec: true, player: { hero: UI.hero, spell: dfnSpell(), skin: UI.skins[UI.hero] | 0, role: roleIx(UI.hero), pos: dfnLane() } });
+  enterPlay(); const me = G.player, L = DFN_LANES[me.pos];
+  loadShow('Wave Defense', `Three lanes · ${G.wd.of} waves · ${DIFFS[G.diff].name}`, () => {
+    banner('Hold the line', `${L.name} · the first wave comes in ${Math.ceil(G.wd.t)} seconds`, '#f2c14e'); annSay('welcome', true);
+    hint(`You hold the ${L.name.toLowerCase()}. Stand by your outer turret and slay what comes out of the rift; a bot holds each of the other two. Learn a skill with the gold +.`, 12);
+    snd('horn');
+  });
+}
+function dfnBind() {
+  $('btnDefense').addEventListener('click', dfnOpen);
+  $('dfnLanes').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.dfnLane = b.dataset.ln; snd('ui'); dfnRender(); });
+  $('dfnLv').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.diff = +b.dataset.d; snd('ui'); syncMenu(); dfnRender(); });
+  $('dfnGo').addEventListener('click', () => { auInit(); $('dfn').hidden = true; startDefense(); });
+  $('dfnFriend').addEventListener('click', () => { $('dfn').hidden = true; netOpen(); });
+}
+function dfnTiles() { return WD.places.map((k, i) => `<div class="tl" data-l="${i}" title="${DFN_LANES[k].name}" role="img" aria-label="${DFN_LANES[k].name}">${icon(DFN_LANES[k].ic, DFN_LANES[k].c)}<b></b><i><u></u><u></u><u></u></i></div>`).join(''); }       // the three lanes, where the enemy's portraits would be
+function dfnLoad(i0) { return DFN_BOSSES.map((b, i) => `<div class="ldc ldfoe" style="--i:${i0 + i}"><span class="ldp"><em>${b.n}</em><span class="ldn"><b>${esc(b.name.replace(/^The /, ''))}</b><span class="ldw">Wave ${b.n}</span></span></span><span class="ldsp"><span class="ii">${icon('skull', '#ff8a7a')}</span><em>Great beast</em></span></div>`).join(''); }       // on the sheet a match begins under, where the enemy's cards would be: the great ones, and the wave each leads
+function dfnHud() {       // the top row, each frame (played or watched): false in any other kind of match
+  const S = G.wd, el = $('wave'); if (UI.last.wvOn !== !!S) { UI.last.wvOn = !!S; el.hidden = !S; } if (!S) return false;
+  const rest = S.phase === 'rest', nx = Math.min(S.of, rest ? S.n + 1 : S.n), w = WD_WAVES[nx - 1], id = nx * 2 + (rest ? 1 : 0);
+  setTxt('scA', nx); setTxt('scE', rest ? 0 : S.left);
+  if (UI.last.wvId !== id) { UI.last.wvId = id; el.className = (rest ? 'rest' : '') + (w.boss ? ' boss' : ''); el.innerHTML = `<b>Wave ${nx} / ${S.of}</b><em>${esc(w.name)}</em><span id="waveT"></span>`; delete UI.last.waveT; }
+  setTxt('waveT', rest ? 'in ' + Math.max(0, Math.ceil(S.t)) + 's' : S.left + ' left');
+  if (UI.tls) {
+    const n = [S.q[0].length, S.q[1].length, S.q[2].length], wl = [0, 0, 0], gr = [false, false, false];       // (gr: a great one is in the lane, or about to come out into it)
+    for (let i = 0; i < 3; i++) if (S.boss) for (const k of S.q[i]) if (WD_FOES[k].boss) gr[i] = true;
+    for (const u of G.units) if (u.fk && !u.dead) { const li = LANE_NAMES.indexOf(u.lane); if (li >= 0) { n[li]++; if (u.boss) gr[li] = true; } }
+    for (const t of G.turrets) if (t.team === BLUE && !t.dead) { const li = LANE_NAMES.indexOf(t.lane); if (li >= 0) wl[li]++; }
+    for (const p of UI.tls) {
+      const i = p.i; if (p.n !== n[i]) { p.n = n[i]; p.el.children[1].textContent = n[i] || ''; p.el.classList.toggle('hot', n[i] > 0); }
+      if (p.g !== gr[i]) { p.g = gr[i]; p.el.classList.toggle('great', gr[i]); }
+      if (p.w !== wl[i]) { p.w = wl[i]; const us = p.el.lastChild.children; for (let k = 0; k < us.length; k++) us[k].classList.toggle('x', k >= wl[i]); p.el.classList.toggle('gone', !wl[i]); }
+      if (p.n !== p.sn || p.w !== p.sw || p.g !== p.sg) { p.sn = p.n; p.sw = p.w; p.sg = p.g; const tx = `${DFN_LANES[WD.places[i]].name}: ${p.w} ${p.w === 1 ? 'turret' : 'turrets'} standing, ${p.n} ${p.n === 1 ? 'foe' : 'foes'}${p.g ? ', a great beast among them' : ''}`; p.el.title = tx; p.el.setAttribute('aria-label', tx); }
+    }
+  }
+  return true;
+}
+const LANE_CAP = { top: 'the top lane', mid: 'the middle lane', bot: 'the bottom lane' }, LANE_ADJ = { top: 'top', mid: 'middle', bot: 'bottom' };
+function dfnEv(e) {       // an event of a match of Wave Defense, as its banners tell it (played or watched): true when it was one of the mode's own
+  if (e.t === 'wave') {
+    if (e.boss) { const at = e.at && e.at.length && e.at.length < 3 ? (e.at.length === 1 ? LANE_CAP[e.at[0]] : `the ${e.at.map(l => LANE_ADJ[l]).join(' and ')} lanes`) : '';       // (at: the lanes a great one comes down)
+      banner(e.name, `Wave ${e.n} of ${e.of}${e.n === e.of ? ' · the last' : ''} · ${at ? 'down ' + at : 'a great beast leads it'}`, '#ff5d7a'); snd('roar'); annSay(e.n === e.of ? 'march_them' : e.name === 'Riverback' ? 'river_spawn' : ''); }
+    else { banner(`Wave ${e.n} · ${e.name}`, e.lane ? 'The main thrust comes down ' + LANE_CAP[e.lane] : e.size + ' foes, through all three rifts', '#f2c14e'); snd('horn'); }
+    return true;
+  }
+  if (e.t === 'waveClear') { if (e.n < e.of) { banner(`Wave ${e.n} cleared`, `${e.gold} gold each · the walls mend`, '#5fe08a'); snd('level'); } return true; }
+  if (e.t === 'waveLate') { banner('They keep coming', `Wave ${e.n} still stands, and the next is here`, '#ff5d5d'); snd('dark'); return true; }
+  if (e.t === 'bossDown') { const me = G.player; banner(e.name.replace(/^The /, '') + ' slain', e.by ? 'by ' + (me && e.by === me.name ? 'you' : e.by) : 'by the walls', '#5fe08a'); snd('kill'); annSay(e.name === 'Riverback' ? 'river_us' : e.name === 'The Shardlord' ? 'lord_us' : ''); return true; }
+  return false;
+}
+const slainBy = e => e.by === 'turret' ? 'Turret' : e.by === 'minion' ? 'Minions' : e.by === 'monster' ? 'Creeps' : G.wd && e.by && e.by !== 'crystal' ? e.by : 'Crystal';       // what slew a hero, where it was no hero (in Wave Defense: the foe, by its name)
+const dfnScore = h => (h.stats.dmgFoe || 0) / 2500 + h.stats.cs * 0.12 - h.deaths * 1.5 + h.stats.heal / 4000 + h.stats.taken / 6000;       // who did most for the defence
+function dfnBoard(full) {       // the scoreboard of a match of Wave Defense: one side, and what each has slain
+  const S = G.wd, hs = G.heroes.filter(h => h.team === BLUE).sort((p, q) => WD.places.indexOf(p.pos) - WD.places.indexOf(q.pos)), n = full ? 9 : 7; let mvp = null;
+  if (full && G.winner >= 0) for (const h of hs) if (!mvp || dfnScore(h) > dfnScore(mvp)) mvp = h;
+  const row = h => { const L = DFN_LANES[h.pos]; return `<tr class="a${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${L ? `<i class="ln" title="${L.name}" role="img" aria-label="${L.name}">${icon(L.ic, L.c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : ''}</div></td><td class="sp">${spellCell(h, full)}</td><td>${h.level}</td><td>${h.stats.cs}</td><td>${h.deaths}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round((h.stats.dmgFoe || 0) / 100) / 10}k</td><td>${Math.round(h.stats.taken / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`; };
+  return `<table class="tbl"><tr><th>Hero</th><th class="sp">Spell</th><th>Lvl</th><th>Slain</th><th>Deaths</th><th>Gold</th>${full ? '<th>Damage<br>dealt</th><th>Dmg<br>taken</th>' : ''}<th>Items</th></tr><tr class="sep"><td colspan="${n}" style="color:var(--ally)">${G.player ? 'Your team' : 'The defenders'} · ${S.cleared} of ${S.of} waves cleared · ${S.slain} foes slain</td></tr>${hs.map(row).join('')}</table>`;
+}
 function buildMenu() {
   $('roster').innerHTML = HERO_KEYS.map(k => { const d = HEROES[k]; return `<button class="hc" data-h="${k}" aria-pressed="false"><img src="${portrait(k, UI.skins[k])}" alt=""><i class="hl"></i><b${d.name.length > 7 ? ' class="long"' : d.name.length > 5 ? ' class="l6"' : ''}>${d.name}</b><small${d.cls2 ? ' class="dual"' : ''}>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</small></button>`; }).join('');
   $('roster').addEventListener('click', e => { const b = e.target.closest('.hc'); if (!b) return; heroSet(b.dataset.h); snd('ui'); syncMenu(); });
@@ -16820,7 +17231,7 @@ function buildMenu() {
   $('diffs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.diff = +b.dataset.d; snd('ui'); syncMenu(); });
   $('skins').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.skins[UI.hero] = +b.dataset.k; snd('ui'); const im = document.querySelector(`.hc[data-h="${UI.hero}"] img`); if (im) im.src = portrait(UI.hero, UI.skins[UI.hero]); syncMenu(); });
   $('dhead').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; roleSet(+b.dataset.r); snd('ui'); syncMenu(); });
-  $('btnStart').addEventListener('click', () => { auInit(); startMatch(); }); brawlBind();
+  $('btnStart').addEventListener('click', () => { auInit(); startMatch(); }); brawlBind(); dfnBind();
   $('btnWatch').addEventListener('click', () => { auInit(); snd('ui'); openReps(); });
   $('btnWatchBots').addEventListener('click', () => { auInit(); $('reps').hidden = true; startWatch('std'); }); $('btnWatchBrawl').addEventListener('click', () => { auInit(); $('reps').hidden = true; startWatch('brawl'); });
   $('btnRep').addEventListener('click', () => { if (UI.lastRep) startPlayback(UI.lastRep); });
@@ -16838,7 +17249,7 @@ function buildMenu() {
   $('btnNews').addEventListener('click', () => { snd('ui'); newsOpen(false); });
   $('news').addEventListener('click', e => {       // a press beside the sheet, on its cross or on Close shuts it; anything else in it leads to what it is about
     const b = e.target.closest('[data-h], [data-go], [data-nx]'); if (!b) return; const D = b.dataset; newsClose(!!(D.h || D.go));
-    if (D.go === 'brawl') brawlOpen(); else if (D.go === 'online') netOpen(); else if (D.go === 'watch') openReps();
+    if (D.go === 'brawl') brawlOpen(); else if (D.go === 'defense') dfnOpen(); else if (D.go === 'online') netOpen(); else if (D.go === 'watch') openReps();
     else { snd('ui'); if (D.h) { heroSet(D.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; syncMenu(); menuView('heroes'); } }
   });
   $('hcFil').innerHTML = HERO_CLASSES.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="false">${c}</button>`).join('');
@@ -16935,22 +17346,23 @@ const LOAD_TIPS = {
   std: ['Recall and Heal are built into every hero. Go home before the fight you cannot win.', 'Both teams go for Riverback. Be at the upper river a few seconds before it surfaces, or the enemy takes its blessing.', 'A team whose crystal is under attack comes home to hold it. Bring a wave and bring numbers.', 'The Shardlord shatters the ground around it every ten seconds. Step out of the ring before it closes.', 'Riverback surfaces as Wind, Shield, then Chaos, and every one after as the Elder. Slay it and your whole team is blessed.', 'A Riverback blessing lasts until the next Riverback surfaces. Die and you lose it, unless you struck the last blow.', 'A new skill point shows as a gold +. Spend it at once.', 'In the Jungle, clear the camps on your side of the river, then help a lane.', 'The roamer starts in the bottom lane, beside the gold laner.', 'Drag the open space above the skill buttons to look ahead. Let go and the view comes back.', 'Hold the minimap to look anywhere on the map.'],
   brawl: ['Buy before you step out of the circle: the base shuts behind you.', 'Everyone starts at level 4. Spend your four skill points first.', 'There is no recall in a Brawl. You shop again each time you fall.'],
   duel: ['Two turrets, then the crystal. There is no jungle here.', 'From the sixth minute on, turrets and crystals take more and more damage.', 'Recall and Heal are built into every hero.'],
+  defense: DFN_TIPS,
   watch: ['The director follows the action. Pick a portrait or a hero to follow them instead.', 'Drag the battlefield to look around. Auto hands the view back to the director.', 'The speed button plays the match at two or four times its pace.', 'The pause menu changes either side’s skill level while they play.'],
 };
 const loading = () => LD.on && !LD.out;       // the sheet is up, and not on its way out: nothing the player does reaches the match
 function loadShow(head, sub, then) {
-  const me = G.player, el = $('load'), duo = G.heroes.length === 2, lanes = !G.brawl && !G.duel, tips = LOAD_TIPS[!me ? 'watch' : G.brawl ? 'brawl' : G.duel ? 'duel' : 'std'], T0 = me ? me.team : BLUE;       // (me: nobody, when it is bots that are watched: Blue is on the left then)
+  const me = G.player, el = $('load'), duo = G.heroes.length === 2, lanes = !G.brawl && !G.duel, tips = LOAD_TIPS[!me ? 'watch' : G.wd ? 'defense' : G.brawl ? 'brawl' : G.duel ? 'duel' : 'std'], T0 = me ? me.team : BLUE;       // (me: nobody, when it is bots that are watched: Blue is on the left then)
   const side = t => { const a = G.heroes.filter(h => h.team === t); return lanes ? a.sort((p, q) => POS_KEYS.indexOf(p.pos) - POS_KEYS.indexOf(q.pos)) : a; }, mine = side(T0), theirs = side(1 - T0);
-  el.querySelectorAll('.ldband').forEach((b, i) => { b.textContent = me ? (i ? 'Enemy team' : 'Your team') : i ? 'Red team' : 'Blue team'; });
+  el.querySelectorAll('.ldband').forEach((b, i) => { b.textContent = G.wd && i ? G.wd.of + ' waves' : me ? (i ? 'Enemy team' : 'Your team') : i ? 'Red team' : 'Blue team'; });
   const card = (h, i) => {
-    const ln = lanes && LANES[h.pos], hu = h.isPlayer && h !== me, s = SPELLS[h.spell] || SPELLS.flicker, nm = esc(HEROES[h.key].name), who = h === me ? 'You' : hu ? esc(h.name) : 'Bot';
+    const ln = lanes && (G.wd ? DFN_LANES : LANES)[h.pos], hu = h.isPlayer && h !== me, s = SPELLS[h.spell] || SPELLS.flicker, nm = esc(HEROES[h.key].name), who = h === me ? 'You' : hu ? esc(h.name) : 'Bot';
     const art = `<img src="${portrait(h.key, h.skin)}" alt="">`, chip = `<span class="ldsp"><span class="ii">${icon(s.ic, s.c)}</span><em>${esc(s.name)}</em></span>`;
     return `<button class="ldc${h === me ? ' me' : hu ? ' hu' : ''}" data-i="${i}" style="--i:${i}" aria-expanded="false" aria-label="${nm}, ${h === me ? 'you' : hu ? esc(h.name) : 'a bot'}. Battle spell: ${esc(s.name)}. Press to read about it.">`
       + (duo ? `<span class="ldp">${art}<b>${nm}</b></span><span class="ldw">${who}</span>${chip}` : `<span class="ldp">${art}<span class="ldn">${ln ? `<i class="ldl" title="${esc(ln.name)}">${icon(ln.ic, ln.c)}</i>` : ''}<b>${nm}</b><span class="ldw">${who}</span><span class="ldpb"><i></i></span></span></span>${chip}`) + '</button>';
   };
-  LD.list = mine.concat(theirs); $('ldH').textContent = head; $('ldSub').textContent = sub; $('ldA').innerHTML = mine.map(card).join(''); $('ldB').innerHTML = theirs.map((h, i) => card(h, i + mine.length)).join('');
+  LD.list = mine.concat(theirs); $('ldH').textContent = head; $('ldSub').textContent = sub; $('ldA').innerHTML = mine.map(card).join(''); $('ldB').innerHTML = G.wd ? dfnLoad(mine.length) : theirs.map((h, i) => card(h, i + mine.length)).join('');
   $('ldTip').innerHTML = '<b>Tip</b>' + esc(LD.seen++ ? tips[(Math.random() * tips.length) | 0] : (HAS_TOUCH ? 'Tap' : 'Click') + ' a hero here to read about the battle spell it brings.');       // (the first time, what this sheet itself can do)
-  el.style.setProperty('--n', Math.max(mine.length, theirs.length, 1)); el.style.setProperty('--k', '0'); LD.k = 0; $('ldBar').style.transform = 'scaleX(0)'; setTxt('ldSt', 'Loading the battlefield…'); $('ldSt').classList.remove('warn'); $('ldTm').classList.remove('wait');
+  el.style.setProperty('--n', Math.max(mine.length, G.wd ? DFN_BOSSES.length : theirs.length, 1)); el.style.setProperty('--k', '0'); LD.k = 0; $('ldBar').style.transform = 'scaleX(0)'; setTxt('ldSt', 'Loading the battlefield…'); $('ldSt').classList.remove('warn'); $('ldTm').classList.remove('wait');
   { const st = scvStill(), bg = $('ldBg'); bg.hidden = !st; if (st) { bg.width = st.width; bg.height = st.height; bg.getContext('2d').drawImage(st, 0, 0); } }       // the glade as it stands at this hour, behind it all
   el.classList.toggle('duo', duo); el.classList.remove('out'); LD.fit = -1; LD.sz = ''; loadFit(); el.hidden = false;
   if (!LD.bound) { LD.bound = true; el.addEventListener('click', e => { if (!loading()) return; const c = e.target.closest('.ldc'); if (c) snd('ui'); loadTip(c ? +c.dataset.i : -1); }); }
@@ -17080,13 +17492,13 @@ function endMatch() {
   endReplay(); $('recap').hidden = true;
   if (UI.state === 'play') UI.lastRep = keepMatch(false);
   UI.ended = true; UI.endT = 2.6; V.aim = null; UI.sk = null;
-  const c = G.crystals[1 - G.winner]; V.peek = { x: c.x, y: c.y };
+  const c = G.crystals[1 - G.winner]; V.peek = G.wd && G.winner === BLUE ? null : { x: c.x, y: c.y };       // (the crystal that fell. Wave Defense held: none did)
   snd(G.winner === myT() || !G.player ? 'win' : 'lose'); annSay(G.winner === annSide() ? 'win' : 'lose');
 }
 function showEnd() {
   const win = G.winner === myT(), me = G.player, B = UI.state === 'watch' ? UI.pb : null, done = G.over, T0 = myT();       // B: this was a recording; it may stop short of the end (the match was left)
   $('endT').textContent = !done ? 'End of the recording' : me ? (win ? 'Victory' : 'Defeat') : (win ? 'Blue team wins' : 'Red team wins'); $('endT').className = !done ? '' : me ? (win ? 'win' : 'lose') : (win ? 'blue' : 'red');
-  $('endM').textContent = `${B ? 'Replay · ' : ''}${fmtTime(G.t)} · ${G.kills[T0]} ${G.kills[T0] === 1 ? 'kill' : 'kills'} to ${G.kills[1 - T0]} · ${typeof netEndSay === 'function' && netEndSay() || (me ? DIFFS[G.diff].name + ' enemies' : wdSay(UI.w && UI.w.diffs || [G.diff, G.diff]))}${done ? '' : ' · you left the match here'}`;
+  $('endM').textContent = `${B ? 'Replay · ' : ''}${fmtTime(G.t)} · ${G.wd ? (G.wd.cleared >= G.wd.of ? `all ${G.wd.of} waves held` : `${G.wd.cleared} of ${G.wd.of} waves cleared`) : `${G.kills[T0]} ${G.kills[T0] === 1 ? 'kill' : 'kills'} to ${G.kills[1 - T0]}`} · ${typeof netEndSay === 'function' && netEndSay() || (G.wd ? DIFFS[G.diff].name + ' waves' : me ? DIFFS[G.diff].name + ' enemies' : wdSay(UI.w && UI.w.diffs || [G.diff, G.diff]))}${done ? '' : ' · you left the match here'}`;
   $('btnAgain').textContent = B ? 'Watch again' : NET.M ? 'Back to the table' : me ? 'Play again' : 'Watch another'; $('btnMenu').textContent = NET.M ? 'Leave' : me && !B ? 'Change hero' : 'Menu';
   $('btnRep').hidden = !(UI.state === 'play' && UI.lastRep);
   $('endTbl').innerHTML = boardHtml(true); $('end').hidden = false;
@@ -17111,7 +17523,7 @@ function toMenu() {
   if (CINE.on) { cineSet(false); cineShow(); }
   if (NET.M) { netLeaveMatch(); setTimeout(() => { if (!NET.M && NET.chan && $('mp').hidden) { netOff(); netLobbySay(); } }, 700); }       // a networked match is left for good: the others are told, a bot takes the hero, and the seat at the table is given up
   if (UI.state === 'play' && G && G.rec && !G.over) keepMatch(true);       // a match that is left is kept as far as it went
-  endReplay(); watchOff(); loadOff(); UI.state = 'menu'; UI.paused = false; $('hud').hidden = true; $('menu').hidden = false; menuView('play'); for (const id of ['shop', 'board', 'pause', 'end', 'prac', 'recap', 'reps', 'duel']) $(id).hidden = true;
+  endReplay(); watchOff(); loadOff(); UI.state = 'menu'; UI.paused = false; $('hud').hidden = true; $('menu').hidden = false; menuView('play'); for (const id of ['shop', 'board', 'pause', 'end', 'prac', 'recap', 'reps', 'duel', 'dfn']) $(id).hidden = true;
   $('vig').className = ''; $('netWait').hidden = true; startDemo(); prefs(true);       // (what was set in the match, the zooms among it, kept)
 }
 const fmtTime = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0');
@@ -17122,6 +17534,7 @@ function spellCell(h, full) {       // a hero's battle spell on the scoreboard: 
   return `<span class="spl${cd ? ' cd' : ''}" title="${s.name}${cd ? ': ready in ' + cd + 's' : ''}"><span class="ii">${icon(s.ic, s.c)}</span><span class="nm">${s.name}</span>${cd ? `<b>${cd}s</b>` : ''}</span>`;
 }
 function boardHtml(full) {
+  if (G.wd) return dfnBoard(full);
   let mvp = null, mvpL = null;       // the best of the side that won, and the best of the side that lost (where it had more than one hero)
   if (full && G.winner >= 0) { for (const h of G.heroes) if (h.team === G.winner) { if (!mvp || mvpScore(h) > mvpScore(mvp)) mvp = h; } else if (!mvpL || mvpScore(h) > mvpScore(mvpL)) mvpL = h; if (mvpL && G.heroes.filter(h => h.team === mvpL.team).length < 2) mvpL = null; }
   const T0 = myT(), lanes = !G.duel && !G.brawl && !G.practice, row = h => `<tr class="${h.team === T0 ? 'a' : 'e'}${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${lanes && (h.team === T0 || !G.player) && LANES[h.pos] ? `<i class="ln" title="${LANES[h.pos].name}" role="img" aria-label="${LANES[h.pos].name}">${icon(LANES[h.pos].ic, LANES[h.pos].c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : h === mvpL ? '<span class="tag lo" title="Best of the losing team">MVP</span>' : ''}</div></td><td class="sp">${spellCell(h, full)}</td><td>${h.level}</td><td>${h.kills} / ${h.deaths} / ${h.assists}</td><td>${h.stats.cs}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round(h.stats.dmgHero / 100) / 10}k</td><td>${Math.round(h.stats.dmgTurret / 100) / 10}k</td><td>${Math.round(h.stats.taken / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`;
@@ -17133,8 +17546,9 @@ function boardHtml(full) {
 /* ---------------- HUD ---------------- */
 function buildTeams() {       // the portraits beside the score: whoever is on the map now
   const me = G.player;
-  for (const [id, T] of [['tmA', myT()], ['tmE', 1 - myT()]]) $(id).innerHTML = G.heroes.filter(h => h.team === T).map(h => `<div class="tp${h === me ? ' me' : ''}" data-id="${h.id}" title="${esc(h.name)}"><img src="${portrait(h.key, h.skin)}" alt=""><i></i><span></span></div>`).join('');
+  for (const [id, T] of [['tmA', myT()], ['tmE', 1 - myT()]]) $(id).innerHTML = G.wd && id === 'tmE' ? dfnTiles() : G.heroes.filter(h => h.team === T).map(h => `<div class="tp${h === me ? ' me' : ''}" data-id="${h.id}" title="${esc(h.name)}"><img src="${portrait(h.key, h.skin)}" alt=""><i></i><span></span></div>`).join('');
   UI.tps = Array.from(document.querySelectorAll('.tp')).map(el => ({ el, h: G.heroes.find(h => h.id === +el.dataset.id), hp: -1, tx: null }));
+  UI.tls = G.wd ? Array.from(document.querySelectorAll('#tmE .tl')).map(el => ({ el, i: +el.dataset.l, n: -1, w: -1 })) : null; $('app').classList.toggle('dfn', !!G.wd); delete UI.last.wvId; $('wcE').firstChild.textContent = G.wd ? 'Waves' : 'Red';       // (Wave Defense: the three lanes)
 }
 /* The three skill buttons, for the form the hero is in now. A two-form hero's buttons are redrawn each time she changes. */
 function skillButtons() {
@@ -17167,7 +17581,7 @@ function buildHud() {
   btn('bHl', MEND.ic, MEND.c, 'G', '<span class="cd"></span><span class="cdn"></span>'); $('bHl').setAttribute('aria-label', MEND.name + ': ' + MEND.desc);
   $('bIt').hidden = true; $('bIt').classList.remove('live', 'idle'); UI.last.itk = null;
   const ps = d.passive && d.passive.stacks; $('bAtk').classList.remove('charged');
-  btn('bRc', 'home', '#9fd8ff', 'B'); $('bRc').hidden = !!G.brawl;       // (no going home in a brawl)
+  btn('bRc', 'home', '#9fd8ff', 'B'); $('bRc').hidden = !!G.brawl; $('kda').title = G.wd ? 'Foes you have slain' : 'Kills / Deaths / Assists';       // (no going home in a brawl)
   btn('bAtk', 'sword', '#fff', 'Space', ps ? `<span class="pips stk">${'<i></i>'.repeat(ps)}</span>` : ''); delete UI.last.mood; btn('bMin', 'pawn', '#e8f0ee', 'C'); btn('bTur', 'tower', '#e8f0ee', 'V');
   $('btnPause').innerHTML = icon('pause'); $('btnPrac').innerHTML = icon('target') + '<span>Practice</span>'; $('coin').innerHTML = icon('coin', '#f2c14e');
   document.querySelectorAll('.x').forEach(b => b.innerHTML = icon('x'));
@@ -17217,11 +17631,11 @@ function boonChip(me) {
 }
 function updateHud(dt) {
   const me = G.player;
-  setTxt('gold', Math.floor(me.gold)); setTxt('scA', G.kills[me.team]); setTxt('scE', G.kills[1 - me.team]); setTxt('clock', fmtTime(G.t)); boonChip(me);
+  setTxt('gold', Math.floor(me.gold)); if (!dfnHud()) { setTxt('scA', G.kills[me.team]); setTxt('scE', G.kills[1 - me.team]); } setTxt('clock', fmtTime(G.t)); boonChip(me);
   if (G.practice) { const P = G.practice, live = G.t - P.last < 3, tx = P.n ? `Practice · ${live ? 'burst' : 'last burst'} <b>${Math.round(P.sum).toLocaleString('en-US')}</b> damage in ${Math.max(0.1, P.last - P.t0).toFixed(1)}s` + (P.free ? ' · no cooldowns' : '') : 'Practice' + (P.free ? ' · no cooldowns' : ' · hit a dummy to measure a burst'); if (UI.last.pi !== tx) { UI.last.pi = tx; $('pracInfo').innerHTML = tx; } }
   { const f = me.flurry && !me.dead && me.flurry.n > 0 && me.flurry.until > G.t ? me.flurry.n : 0; if (UI.last.fl !== f) { UI.last.fl = f; const b = $('bAtk'); b.classList.toggle('fl', f > 0); if (f) b.dataset.n = f; else delete b.dataset.n; } }       // fast attacks in hand: the attack button says how many
-  const kda = `${me.kills} / ${me.deaths} / ${me.assists}`; setTxt('kda', kda); setTxt('stLv', me.level);
-  const tk = kda.length * 100 + ('' + G.kills[BLUE]).length * 10 + ('' + G.kills[RED]).length; if (UI.last.tk !== tk && !RP.on) { UI.last.tk = tk; fitTop(); }       // a figure gained a digit: the top row is measured again
+  const kda = G.wd ? me.stats.cs + ' slain' : `${me.kills} / ${me.deaths} / ${me.assists}`; setTxt('kda', kda); setTxt('stLv', me.level);
+  const tk = kda.length * 100 + (G.wd ? $('scA').textContent.length * 10 + $('scE').textContent.length : ('' + G.kills[BLUE]).length * 10 + ('' + G.kills[RED]).length); if (UI.last.tk !== tk && !RP.on) { UI.last.tk = tk; fitTop(); }       // a figure gained a digit: the top row is measured again
   const hp = Math.max(0, me.hp), hpF = hp / me.maxHp;
   $('stHp').firstChild.style.transform = `scaleX(${hpF.toFixed(3)})`; $('stMp').firstChild.style.transform = `scaleX(${(me.mp / me.maxMp).toFixed(3)})`;
   $('stXp').firstChild.style.transform = `scaleX(${me.level >= 15 ? 1 : (me.xp / xpNeed(me.level)).toFixed(3)})`; gaugeBar(me);
@@ -17391,18 +17805,20 @@ function drainEvents() {
     if (e.t === 'kill') {
       const v = byId(e.victim), k = byId(e.killer), allyKill = v.team !== T0;
       const fe = document.createElement('div'); fe.className = 'fe';
-      fe.innerHTML = (k ? `<span class="${k.team === T0 ? 'a' : 'e'}" style="display:flex;align-items:center;gap:5px"><img src="${portrait(k.key, k.skin)}" alt="">${k === me ? 'You' : esc(k.name)}</span>` : `<span style="color:var(--mute)">${esc(e.by === 'turret' ? 'Turret' : e.by === 'minion' ? 'Minions' : e.by === 'monster' ? 'Creeps' : 'Crystal')}</span>`) + icon('sword') + `<span class="${v.team === T0 ? 'a' : 'e'}" style="display:flex;align-items:center;gap:5px">${v === me ? 'You' : esc(v.name)}<img src="${portrait(v.key, v.skin)}" alt=""></span>`;
+      fe.innerHTML = (k ? `<span class="${k.team === T0 ? 'a' : 'e'}" style="display:flex;align-items:center;gap:5px"><img src="${portrait(k.key, k.skin)}" alt="">${k === me ? 'You' : esc(k.name)}</span>` : `<span style="color:var(--mute)">${esc(slainBy(e))}</span>`) + icon('sword') + `<span class="${v.team === T0 ? 'a' : 'e'}" style="display:flex;align-items:center;gap:5px">${v === me ? 'You' : esc(v.name)}<img src="${portrait(v.key, v.skin)}" alt=""></span>`;
       const f = $('feed'); f.appendChild(fe); while (f.children.length > 4) f.removeChild(f.firstChild); setTimeout(() => fe.remove(), 6000);
       const col = allyKill ? '#46b4ff' : '#ff5d5d';
       if (e.first) banner('First blood', k ? `${k === me ? 'You' : k.name} drew first blood` : '', col, k, v);
       else if (e.multi >= 2) banner(MULTI[Math.min(e.multi, 5)], k === me ? 'You are on fire' : k.name, col, k, v);
-      else if (v === me) banner('You have been slain', k ? 'by ' + k.name : '', '#ff5d5d', k, v);
+      else if (v === me) banner('You have been slain', k ? 'by ' + k.name : G.wd && e.by ? 'by ' + slainBy(e).replace(/^The /, 'the ') : '', '#ff5d5d', k, v);
       else if (k === me) banner('Enemy slain', 'You took down ' + v.name, '#5fe08a', k, v);
       else if (e.shutdown) banner('Shut down', v.name + "'s streak is over", col, k, v);
       else if (e.streak === 3 || e.streak === 5 || e.streak >= 7) banner(e.streak >= 7 ? 'Unstoppable' : e.streak === 5 ? 'Rampage' : 'Killing spree', k === me ? 'You' : k.name, col, k, v);
       else if (k) banner(allyKill ? 'Enemy slain' : 'Ally slain', `${k.name} took down ${v === me ? 'you' : v.name}`, col, k, v);
+      else if (G.wd && !allyKill) { banner('Ally slain', `${v.name} fell in the ${DFN_LANES[v.pos] ? DFN_LANES[v.pos].name.toLowerCase() : 'fight'}`, col); annSay('slain_ally'); }
       if (k === me || e.assists.includes(me.id)) snd('kill');
-    } else if (e.t === 'turret') banner(e.team === T0 ? 'Turret lost' : 'Turret destroyed', (e.lane === 'mid' ? 'Mid' : e.lane === 'top' ? 'Top' : 'Bottom') + ' lane' + (e.tier === 3 ? ' · base exposed' : ''), e.team === T0 ? '#ff5d5d' : '#46b4ff');
+    } else if (dfnEv(e)) { /* told */ }
+    else if (e.t === 'turret') banner(e.team === T0 ? 'Turret lost' : 'Turret destroyed', (e.lane === 'mid' ? 'Mid' : e.lane === 'top' ? 'Top' : 'Bottom') + ' lane' + (e.tier === 3 ? ' · base exposed' : ''), e.team === T0 ? '#ff5d5d' : '#46b4ff');
     else if (e.t === 'rush') banner('The walls weaken', 'Turrets and crystals take more damage from here on', '#f2c14e');
     else if (e.t === 'night') { const h = byId(e.by); snd('dark'); banner(e.team === T0 ? 'The lamps are out' : 'Night falls on them', e.team === T0 ? 'You see only what is near you' : (h && h !== me ? h.name + ': t' : 'T') + 'hey see only what is near them', '#a99bf0'); }
     else if (e.t === 'left') { const h = byId(e.id); if (h && h !== me) banner(h.name + ' has left', 'A bot plays on in ' + (h.team === T0 ? 'your' : 'their') + ' place', '#f2c14e'); }
@@ -17702,7 +18118,7 @@ function bindInput() {
   // keyboard
   window.addEventListener('keydown', e => {
     if (UI.state === 'watch') { watchKey(e, e.key.length === 1 ? e.key.toLowerCase() : e.key); return; }
-    if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('news').hidden) { newsClose(); return; } if (!$('reps').hidden) { closeModal('reps'); return; } if (!$('duel').hidden) { $('duel').hidden = true; return; } if (!$('brawl').hidden) { $('brawl').hidden = true; return; } if (!$('snd').hidden) { $('snd').hidden = true; return; } } if (SCV.on && UI.mview === 'heroes' && !document.querySelector('.modal:not([hidden])')) scaseKey(e); return; }       // (the Heroes view: the glade has the keys while no sheet is over it)
+    if (UI.state === 'menu') { if (e.key === 'Escape') { if (!$('news').hidden) { newsClose(); return; } if (!$('reps').hidden) { closeModal('reps'); return; } if (!$('duel').hidden) { $('duel').hidden = true; return; } if (!$('brawl').hidden) { $('brawl').hidden = true; return; } if (!$('dfn').hidden) { $('dfn').hidden = true; return; } if (!$('snd').hidden) { $('snd').hidden = true; return; } } if (SCV.on && UI.mview === 'heroes' && !document.querySelector('.modal:not([hidden])')) scaseKey(e); return; }       // (the Heroes view: the glade has the keys while no sheet is over it)
     if (UI.state !== 'play') return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (loading()) { if (k === 'Escape') loadTip(-1); return; }       // (under the sheet a match begins under, nothing but putting away the spell it is telling)
     if (e.target && e.target.tagName === 'INPUT') return;       // (typing a line to the others)
@@ -17897,7 +18313,7 @@ function bindInput() {
   cv.addEventListener('wheel', e => { if (UI.state === 'menu' || UI.paused) return; if (CINE.on && CINE.k > 0) { cineZoom(e.deltaY > 0 ? 1.08 : 1 / 1.08); return; } V.zoomK = clamp(V.zoomK * (e.deltaY > 0 ? 1.07 : 0.935), 0.78, 1.3); viewResize(cv); }, { passive: true });
   $('btnFull').addEventListener('click', () => { try { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else { const p = d.documentElement.requestFullscreen && d.documentElement.requestFullscreen(); if (p && p.then) p.then(() => { const o = screen.orientation; if (o && o.lock) { const q = o.lock('landscape'); if (q && q.catch) q.catch(() => { /* not lockable here: the turned frame covers it */ }); } }, () => { $('btnFull').textContent = 'Full screen unavailable'; }); else if (!p) $('btnFull').textContent = 'Full screen unavailable'; } } catch (e) { $('btnFull').textContent = 'Full screen unavailable'; } });
   $('btnFlip').addEventListener('click', () => { LAND.flip = !LAND.flip; prefs(true); layoutApp(); viewResize(cv); snd('ui'); });
-  $('btnQuit').addEventListener('click', toMenu); $('btnMenu').addEventListener('click', toMenu); $('btnAgain').addEventListener('click', () => { if (NET.M) netStop(''); else if (UI.state !== 'watch') { if (UI.mode === 'duel') startDuel(); else if (UI.mode === 'brawl') { toMenu(); brawlOpen(); } else startMatch(); } else if (UI.pb) startPlayback(UI.pb.e); else startWatch(); });
+  $('btnQuit').addEventListener('click', toMenu); $('btnMenu').addEventListener('click', toMenu); $('btnAgain').addEventListener('click', () => { if (NET.M) netStop(''); else if (UI.state !== 'watch') { if (UI.mode === 'duel') startDuel(); else if (UI.mode === 'brawl') { toMenu(); brawlOpen(); } else if (UI.mode === 'defense') startDefense(); else startMatch(); } else if (UI.pb) startPlayback(UI.pb.e); else startWatch(); });
   $('cats').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.shopCat = b.dataset.c; renderShop(); });
   $('items').addEventListener('click', e => {
     const p = e.target.closest('button.pri'); if (p) { prioToggle(p.dataset.p); return; }
@@ -18068,8 +18484,8 @@ function watchFrame(dt) {
 }
 function watchHud(dt) {
   const w = UI.w, f = w.focus;
-  setTxt('scA', G.kills[BLUE]); setTxt('scE', G.kills[RED]); setTxt('clock', fmtTime(G.t)); boonChip(null);
-  const tk = ('' + G.kills[BLUE]).length * 10 + ('' + G.kills[RED]).length; if (UI.last.tk !== tk) { UI.last.tk = tk; fitTop(); }
+  if (!dfnHud()) { setTxt('scA', G.kills[BLUE]); setTxt('scE', G.kills[RED]); } setTxt('clock', fmtTime(G.t)); boonChip(null);
+  const tk = G.wd ? $('scA').textContent.length * 10 + $('scE').textContent.length : ('' + G.kills[BLUE]).length * 10 + ('' + G.kills[RED]).length; if (UI.last.tk !== tk) { UI.last.tk = tk; fitTop(); }
   for (const p of UI.tps) {
     const h = p.h, tx = h.dead ? String(Math.ceil(h.respawnT)) : '', fr = h.dead ? 0 : Math.round(h.hp / h.maxHp * 25) / 25, on = h === f;
     if (p.hp !== fr) { p.hp = fr; p.el.style.setProperty('--h', fr); }
@@ -18087,12 +18503,12 @@ function watchHud(dt) {
     if (UI.last.hs !== hs) { UI.last.hs = hs; $('stHp').lastChild.textContent = hs; } if (UI.last.ms !== ms) { UI.last.ms = ms; $('stMp').lastChild.textContent = ms; }
     const ik = f.items.join(',');
     if (UI.last.ik !== ik) { UI.last.ik = ik; $('stItems').innerHTML = Array.from({ length: 6 }, (_, i) => f.items[i] ? `<div class="slot ii${ITEMS[f.items[i]].part ? ' part' : ''}" title="${esc(ITEMS[f.items[i]].name)}">${icon(ITEMS[f.items[i]].ic, ITEMS[f.items[i]].c)}</div>` : '<div class="slot"></div>').join(''); }
-    setTxt('wStat', `${f.kills} / ${f.deaths} / ${f.assists} · ${(f.goldEarned / 1000).toFixed(1)}k`);
+    setTxt('wStat', (G.wd ? `${f.stats.cs} slain · ${f.deaths} ${f.deaths === 1 ? 'death' : 'deaths'}` : `${f.kills} / ${f.deaths} / ${f.assists}`) + ` · ${(f.goldEarned / 1000).toFixed(1)}k`);
     setTxt('wPlan', f.dead ? 'Back in ' + Math.ceil(f.respawnT) : f.ai ? f.ai.plan || '' : f === G.player && G.pb ? pbDid() : '');
   }
   for (const [id, T] of [['wcA', BLUE], ['wcE', RED]]) {       // what each team is up to
-    const tm = G.team && G.team[T], c = tm && tm.call, tx = c ? callText(c) : tm && tm.escort ? 'Marching ' + LANE_SAY[tm.escort] + ' with the Shardlord' : tm && tm.pushAll ? 'All in' : 'In their lanes';
-    if (UI.last[id] !== tx) { UI.last[id] = tx; const el = $(id); el.lastChild.textContent = tx; el.classList.toggle('idle', !c && !(tm && (tm.escort || tm.pushAll))); }
+    const tm = G.team && G.team[T], c = !G.wd && tm && tm.call, S = G.wd, tx = S ? (T === BLUE ? 'Holding their lanes' : S.phase === 'rest' ? 'Gathering beyond the rifts' : S.left + (S.left === 1 ? ' foe' : ' foes') + ' on the way') : c ? callText(c) : tm && tm.escort ? 'Marching ' + LANE_SAY[tm.escort] + ' with the Shardlord' : tm && tm.pushAll ? 'All in' : 'In their lanes';
+    if (UI.last[id] !== tx) { UI.last[id] = tx; const el = $(id); el.lastChild.textContent = tx; el.classList.toggle('idle', S ? T === BLUE || S.phase === 'rest' : !c && !(tm && (tm.escort || tm.pushAll))); }
   }
   if (UI.pb) pbHud();
   tickBanners(dt);
@@ -18105,13 +18521,14 @@ function drainWatch() {
     try { annEv(e); } catch (x) { /* the match goes on without it */ }
     if (e.t === 'kill') {
       const v = byId(e.victim), k = byId(e.killer), col = TEAM_HEX[1 - v.team];
-      feedLine((k ? `<span class="${k.team === BLUE ? 'a' : 'e'}" style="display:flex;align-items:center;gap:5px"><img src="${portrait(k.key, k.skin)}" alt="">${k.name}</span>` : `<span style="color:var(--mute)">${esc(e.by === 'turret' ? 'Turret' : e.by === 'minion' ? 'Minions' : e.by === 'monster' ? 'Creeps' : 'Crystal')}</span>`) + icon('sword') + `<span class="${v.team === BLUE ? 'a' : 'e'}" style="display:flex;align-items:center;gap:5px">${v.name}<img src="${portrait(v.key, v.skin)}" alt=""></span>`);
+      feedLine((k ? `<span class="${k.team === BLUE ? 'a' : 'e'}" style="display:flex;align-items:center;gap:5px"><img src="${portrait(k.key, k.skin)}" alt="">${k.name}</span>` : `<span style="color:var(--mute)">${esc(slainBy(e))}</span>`) + icon('sword') + `<span class="${v.team === BLUE ? 'a' : 'e'}" style="display:flex;align-items:center;gap:5px">${v.name}<img src="${portrait(v.key, v.skin)}" alt=""></span>`);
       if (e.first) banner('First blood', k ? k.name + ' drew first blood' : '', col, k, v);
       else if (e.multi >= 2 && k) banner(MULTI[Math.min(e.multi, 5)], k.name, col, k, v);
       else if (e.shutdown) banner('Shut down', v.name + "'s streak is over", col, k, v);
       else if (k && (e.streak === 3 || e.streak === 5 || e.streak >= 7)) banner(e.streak >= 7 ? 'Unstoppable' : e.streak === 5 ? 'Rampage' : 'Killing spree', k.name, col, k, v);
       if (UI.w.mode === 'auto' && k && !k.dead && v === UI.w.focus) { UI.w.hold = 1.2; UI.w.pickT = 0; }
-    } else if (e.t === 'turret') banner('Turret destroyed', TEAM_SAY[1 - e.team] + ' takes it · ' + ln(e.lane) + (e.tier === 3 ? ' · base exposed' : ''), TEAM_HEX[1 - e.team]);
+    } else if (dfnEv(e)) { /* told */ }
+    else if (e.t === 'turret') banner(G.wd ? 'Turret lost' : 'Turret destroyed', (G.wd ? '' : TEAM_SAY[1 - e.team] + ' takes it · ') + ln(e.lane) + (e.tier === 3 ? ' · base exposed' : ''), TEAM_HEX[1 - e.team]);
     else if (e.t === 'spawn' && e.kind != null) { const d = TURTLES[e.kind]; banner(d.name + ' has surfaced', 'Upper river · slay it for ' + d.say, d.c); }
     else if (e.t === 'epic' && e.kind != null) { const d = TURTLES[e.kind]; banner(d.name + ' slain', TEAM_SAY[e.team] + ' gains ' + d.say, TEAM_HEX[e.team]); }
     else if (e.t === 'spawn') banner(e.which === 'lord' ? 'The Shardlord wakes' : 'Riverback has surfaced', e.which === 'lord' ? 'Lower river · it marches for whoever slays it' : 'Upper river · gold and experience for a whole team', '#c070ff');
@@ -18178,7 +18595,7 @@ function repsDel(id) { const i = REPS.list.findIndex(e => e.id === id); if (i < 
 function keepMatch(left) {
   const rec = recTake(); if (!rec) return null; G.rec = null;
   if (rec.steps < 600 || (left && G.t < 45)) return null;       // nothing worth keeping
-  const me = G.player, now = Date.now(), e = { id: REPS.list.some(q => q.id === now) ? now + 1 : now, when: now, hero: me.key, skin: me.skin, role: me.role, duel: G.duel ? 1 : undefined, brawl: G.brawl ? 1 : undefined, diff: G.diff, win: left ? null : G.winner === BLUE, t: G.t, k: me.kills, d: me.deaths, a: me.assists, sim: rec.sim, rec };
+  const me = G.player, now = Date.now(), e = { id: REPS.list.some(q => q.id === now) ? now + 1 : now, when: now, hero: me.key, skin: me.skin, role: me.role, duel: G.duel ? 1 : undefined, brawl: G.brawl ? 1 : undefined, def: G.wd ? 1 : undefined, wave: G.wd ? G.wd.cleared : undefined, of: G.wd ? G.wd.of : undefined, diff: G.diff, win: left ? null : G.winner === BLUE, t: G.t, k: me.kills, d: me.deaths, a: me.assists, sim: rec.sim, rec };
   repsPut(e); return e;
 }
 function repWhen(t) { try { const d = new Date(t); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } }
@@ -18186,7 +18603,7 @@ function repsShow() {
   if ($('reps').hidden) return;
   $('repList').innerHTML = REPS.list.length ? REPS.list.map(e => {
     const d = HEROES[e.hero], can = simPlays(e.sim), ro = d.roles && d.roles[e.role | 0], res = e.win == null ? 'Left at ' + fmtTime(e.t) : e.win ? 'Victory' : 'Defeat';
-    return `<div class="rep${can ? '' : ' old'}" data-id="${e.id}"><img src="${portrait(e.hero, e.skin)}" alt=""><div class="rt"><b class="${e.win == null ? '' : e.win ? 'w' : 'l'}">${res}</b><span>${e.duel ? '1v1 · ' : e.brawl ? 'Brawl · ' : ''}${esc(d.name)}${ro ? ' (' + (ro.as || ro.cls) + ')' : ''} · ${e.k} / ${e.d} / ${e.a} · ${fmtTime(e.t)} · ${DIFFS[e.diff] ? DIFFS[e.diff].name : ''}</span><small>${esc(repWhen(e.when))}${can ? '' : ' · from an older version of the game: it cannot be played any more'}</small></div><button class="btn sm" data-w="${e.id}"${can ? '' : ' disabled'}>Watch</button><button class="del" data-x="${e.id}" aria-label="Delete this recording">${icon('x')}</button></div>`;
+    return `<div class="rep${can ? '' : ' old'}" data-id="${e.id}"><img src="${portrait(e.hero, e.skin)}" alt=""><div class="rt"><b class="${e.win == null ? '' : e.win ? 'w' : 'l'}">${res}</b><span>${e.duel ? '1v1 · ' : e.brawl ? 'Brawl · ' : e.def ? 'Wave Defense · ' : ''}${esc(d.name)}${ro ? ' (' + (ro.as || ro.cls) + ')' : ''} · ${e.def ? `${e.wave | 0} of ${e.of || WD_WAVES.length} waves` : `${e.k} / ${e.d} / ${e.a}`} · ${fmtTime(e.t)} · ${DIFFS[e.diff] ? DIFFS[e.diff].name : ''}</span><small>${esc(repWhen(e.when))}${can ? '' : ' · from an older version of the game: it cannot be played any more'}</small></div><button class="btn sm" data-w="${e.id}"${can ? '' : ' disabled'}>Watch</button><button class="del" data-x="${e.id}" aria-label="Delete this recording">${icon('x')}</button></div>`;
   }).join('') : '<div class="repempty">No matches yet. Play one and it is kept here to watch again: where you went, what the enemy was doing where you could not see, how each fight went.</div>';
   $('repNote').textContent = REPS.list.length ? `The last ${REPS.max} matches are kept${REPS.state === 1 ? ', on this device only' : REPS.state === 2 ? ' until this page is closed (this browser is not letting the page keep anything)' : ''}.` : '';
   $('repBots').textContent = 'Five against five in three lanes, or a Brawl in one: each side at the level given it here. A director follows the action.'; wdShow();
@@ -19309,7 +19726,7 @@ function linkAsk(name) { const R = LK.rooms.get(name); if (R && !R.left) lkAsk(R
    NET.ok: 0 not asked yet, 1 connected, -1 this view cannot connect. chan: the table (null: not at one). P: the pages at the table,
    as read. hs: this page hosts. go: what the host started. M: the match in progress, as the turn exchange holds it (ncNew).
    ============================================================ */
-const NETV = 15;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
+const NETV = 16;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
 const NET_AWAY = 6000;        // ms the page of a seat may be missing from the table during a match before the seat counts as gone (connections are refreshed now and then, and that is no leaving)
 const NET_GO_MS = 15000;      // ms the host keeps saying how a match started
 const NET_BYTES = 3900;       // the most a page may keep in a room is 4 KiB
@@ -19318,11 +19735,11 @@ const NET_Q_SETTLE = 2500;    // ms a page waits before it may call a match (unt
 const NET_Q_PICK = 20, NET_Q_QUICK = 3;       // seconds a quick match's table stands before the match starts · and once everyone at it is ready
 const NET_Q_NEXT = 4000;      // ms after a match should have been called that the next in line calls it instead, and so on down the line
 const NET_Q_LATE = 15000;     // ms past the time a quick match's table should have started that those at it wait before they leave it for the queue again
-const NET_Q_CAP = { team: 10, brawl: 10, duel: 2 };
+const NET_Q_CAP = { team: 10, brawl: 10, duel: 2, defense: 3 };
 const NET = { ok: 0, busy: false, room: null, chan: null, named: false, code: null, me: null, nick: '', team: 0, ready: false, pt: 0, hs: 0, ht: 0, cfg: { md: 'team', df: [1, 1] },
   go: null, goT: 0, lastN: 0, quitN: 0, P: [], host: null, hostT: 0, tables: [], here: 0, since: 0, M: null, seats: null, abs: [], prev: new Map(), pubT: 0, note: '', off: [], sig: '', lsig: '',
   waitShown: false, auto: false, hereN: -1, offT: 0, warned: false, timer: 0, say: null, look: true, web: false, want: null, down: false, dnT: 0, pingT: 0, via: null, last: null, fdSum: 0, fdN: 0, fdRelay: 0, mch: null, moff: null, mprev: null, min: null, mT: 0, mSayT: 0, tsig: '', tT: 0,
-  q: null, qm: false, qg: null, qe: 0, ql: -1, qAt: 0, qQ: [], qc: { team: 0, brawl: 0, duel: 0 }, qCall: null, qWas: null, qNo: '' };
+  q: null, qm: false, qg: null, qe: 0, ql: -1, qAt: 0, qQ: [], qc: { team: 0, brawl: 0, duel: 0, defense: 0 }, qCall: null, qWas: null, qNo: '' };
 const NET_SITE = typeof SITE_URL === 'string' && /^https:\/\//.test(SITE_URL) ? SITE_URL : '';       // where the page lives on the open web, if it does (said to those whom Claude's room does not take)
 const netNick = s => (typeof s === 'string' ? s : '').replace(/[^\p{L}\p{N} _.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
 const netCode = () => { const A = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 5; i++) s += A[(Math.random() * A.length) | 0]; return s; };
@@ -19371,7 +19788,7 @@ function netLobbySay() {       // what everyone with the page open sees of this 
   if (sig === NET.lsig) return; NET.lsig = sig; if (typeof NET.room.slow === 'function') NET.room.slow(!L); netPut(NET.room, { L, o });
 }
 function netLobbyPeers(peers) {
-  let here = 0, share = false, call = null; const T = new Map(), Q = [], qc = { team: 0, brawl: 0, duel: 0 }, code = /^[a-z0-9]{3,8}$/;
+  let here = 0, share = false, call = null; const T = new Map(), Q = [], qc = { team: 0, brawl: 0, duel: 0, defense: 0 }, code = /^[a-z0-9]{3,8}$/;
   for (const p of peers) if (p && p.sameTab) NET.me = p.peer;
   const alone = NET.qm && NET.hs && NET.chan && !NET.M && !NET.busy && NET.P.filter(p => p.ok).length <= 1;       // (this page has called a match and nobody has come yet)
   for (const p of peers) {
@@ -19415,7 +19832,7 @@ function netQueueStep() {       // a table this page has been called to is sat d
   netQueueSit(netCode(), true, q.md, g.findIndex(x => x.me), g.map(x => x.peer), q);
 }
 async function netQueueSit(code, host, md, ix, group, was) {
-  NET.q = null; NET.qm = true; NET.qg = group; NET.qWas = was; NET.team = ix % 2 ? 1 : 0; NET.ql = NET_Q_PICK; NET.qAt = performance.now(); NET.qe = NET.qAt + NET_Q_PICK * 1000;
+  NET.q = null; NET.qm = true; NET.qg = group; NET.qWas = was; NET.team = netMd(md) === 'defense' ? 0 : ix % 2 ? 1 : 0; NET.ql = NET_Q_PICK; NET.qAt = performance.now(); NET.qe = NET.qAt + NET_Q_PICK * 1000;
   if (!host) NET.cfg = { md: netMd(md), df: [1, 1] };
   await netSit(code, host, md);
   if (!NET.chan) { NET.qm = false; NET.qg = null; if (NET.ok === 1 && !NET.q) netQueueBack(''); return; }       // (the table could not be had: waiting goes on)
@@ -19429,7 +19846,7 @@ function netQueueBack(note) {       // from a table that came to nothing, back t
 }
 function netQueueHero() {       // at a quick match's table: this page's hero has been taken on its side by someone who sat down first, and another is taken
   netMine(); const { S } = netSeats(), me = NET.P.find(p => p.me); if (!me || !me.clash) return;       // (its own row as it stands now, not as the room last sent it back)
-  const tk = {}; for (const p of S[NET.team]) if (!p.me) tk[p.h] = 1;
+  const tk = {}; for (const p of S[netSide()]) if (!p.me) tk[p.h] = 1;
   const pool = (NET.cfg.md === 'brawl' ? brawlHand().offer : HERO_KEYS).filter(k => !tk[k]), same = pool.filter(k => HEROES[k].cls === HEROES[UI.hero].cls), from = same.length ? same : pool;
   if (!from.length) return;       // (a brawl's three all taken: the host deals another when the match starts)
   const was = HEROES[UI.hero].name; heroSet(from[(Math.random() * from.length) | 0]); NET.note = `${was} was taken on your side first, so you have ${HEROES[UI.hero].name}. Pick another if you like.`;
@@ -19494,12 +19911,12 @@ function netShareNow() {
 function netTableLost() { if (NET.ok !== 1) return; netStop(NET.M ? 'The connection to the table was lost, and the match goes on without this device.' : 'The connection to the table was lost. You can join it again from the list.', 2); }
 function netMine() {       // this page's own row at the table, as it stands now (what the room sends back says the same a moment later)
   const p = NET.P.find(q => q.me), h = UI.hero; if (!p) return;
-  p.nm = netNick(NET.nick) || 'Player'; p.tm = NET.team; p.h = h; p.k = UI.skins[h] | 0; p.sp = UI.spell; p.r = roleIx(h); p.ps = POS_KEYS.indexOf(laneOf(h)); p.rd = NET.ready; p.pt = NET.pt; p.st = !!NET.M; p.hs = !!NET.hs;
+  p.nm = netNick(NET.nick) || 'Player'; p.tm = NET.team; p.h = h; p.k = UI.skins[h] | 0; p.sp = netSp(); p.r = roleIx(h); p.ps = netPs(h); p.rd = NET.ready; p.pt = NET.pt; p.st = !!NET.M; p.hs = !!NET.hs;
   NET.P.sort((a, b) => a.pt - b.pt || (a.peer < b.peer ? -1 : 1));
 }
 function netSay() {       // this page's place at the table, and during a match its part in the turn exchange
   if (!NET.chan) return; const h = UI.hero, M = NET.M, now = performance.now(); if (!M) netMine();
-  const T = { v: NETV, sim: SIM_NAME, c: NET.code, nm: NET.nick, tm: NET.team, h, k: UI.skins[h] | 0, sp: UI.spell, r: roleIx(h), ps: POS_KEYS.indexOf(laneOf(h)), rd: NET.ready ? 1 : 0, pt: NET.pt, st: M ? 1 : 0, ln: NET.lastN };
+  const T = { v: NETV, sim: SIM_NAME, c: NET.code, nm: NET.nick, tm: NET.team, h, k: UI.skins[h] | 0, sp: netSp(), r: roleIx(h), ps: netPs(h), rd: NET.ready ? 1 : 0, pt: NET.pt, st: M ? 1 : 0, ln: NET.lastN };
   if (NET.web) T.dl = NET.dlSaid = netLines();
   if (NET.qm) { T.qm = 1; if (NET.hs && !M) T.ql = NET.ql; }
   if (NET.hs) { T.hs = 1; T.ht = NET.ht; T.cfg = NET.cfg; if (NET.go && now - NET.goT < NET_GO_MS) T.go = NET.go; }
@@ -19556,7 +19973,7 @@ function netTablePeers(peers) {
   if (host) NET.hostT = now;
   if (host && !host.me && NET.hs) { NET.hs = 0; NET.go = null; netSay(); netLobbySay(); }       // two hosts: the earlier keeps the table
   NET.host = host ? host.peer : NET.hs ? NET.me : null;
-  if (host && !host.me) { const c = host.T.cfg, df = c && Array.isArray(c.df) ? c.df : []; if (c && typeof c === 'object') { const md = netMd(c.md); if (md !== NET.cfg.md) { NET.cfg = { md, df: NET.cfg.df }; netLobbySay(); } NET.cfg = { md, df: [DIFFS[df[0]] ? df[0] : 1, DIFFS[df[1]] ? df[1] : 1] }; } }
+  if (host && !host.me) { const c = host.T.cfg, df = c && Array.isArray(c.df) ? c.df : []; if (c && typeof c === 'object') { const md = netMd(c.md); if (md !== NET.cfg.md) { NET.cfg = { md, df: NET.cfg.df }; netLobbySay(); netSay(); } NET.cfg = { md, df: [DIFFS[df[0]] ? df[0] : 1, DIFFS[df[1]] ? df[1] : 1] }; } }
   if (NET.qm && host && !host.me && host.T.ql >= 0 && host.T.ql <= NET_Q_PICK) NET.ql = host.T.ql | 0;
   const go = host && host.T.go; if (go && typeof go === 'object' && (go.n | 0) > NET.lastN && !NET.M) netGo(go);
   if (NET.qm && !NET.M) netQueueHero();
@@ -19565,12 +19982,26 @@ function netTablePeers(peers) {
   else netRender();
 }
 /* the seats as the table has them: for each side, who sits (in the order they sat down), and whose hero is already taken on that side */
+const netDef = () => NET.cfg.md === 'defense';       // a Wave Defense table: three seats, all on the one side, a lane each
+const netSide = () => (netDef() ? 0 : NET.team);
+const netSp = () => (netDef() ? dfnSpell() : UI.spell);       // the battle spell this page asks for (nobody to Execute in a Wave Defense)
+const netPs = h => POS_KEYS.indexOf(netDef() ? dfnLane() : laneOf(h));       // and the place: at a Wave Defense table, a lane of the three
 function netSeats() {
-  const cap = NET.cfg.md === 'duel' ? 1 : 5, S = [[], []], out = [];
-  for (const p of NET.P) { const side = S[p.tm]; p.clash = side.some(q => q.h === p.h); if (side.length < cap && p.ok) side.push(p); else { p.clash = false; out.push(p); } }
+  const def = netDef(), cap = NET.cfg.md === 'duel' ? 1 : def ? 3 : 5, S = [[], []], out = [];
+  for (const p of NET.P) { const side = S[def ? 0 : p.tm]; p.clash = side.some(q => q.h === p.h); if (side.length < cap && p.ok) side.push(p); else { p.clash = false; out.push(p); } }
   return { S, out, cap };
 }
-function netMd(x) { return x === 'duel' ? 'duel' : x === 'brawl' ? 'brawl' : 'team'; }       // the kinds of match a table can be set to
+function netMd(x) { return x === 'duel' ? 'duel' : x === 'brawl' ? 'brawl' : x === 'defense' ? 'defense' : 'team'; }       // the kinds of match a table can be set to
+/* A Wave Defense table: the lane each of those seated will hold, as the match will have it (newGame): the lane asked for, if nobody
+   who sat down sooner has it; else the lane the hero is made for, or the first that is free. */
+function netDfnLanes(side) {
+  const left = WD.places.slice(), got = new Map();
+  for (const p of side) {
+    const d = HEROES[p.h], ri = d.roles ? Math.max(0, Math.min(d.roles.length - 1, p.r | 0)) : 0, ask = POS_KEYS[p.ps], want = wdPlace(d.roles ? d.roles[ri].pos : d.pos);
+    const pos = left.includes(ask) ? ask : left.includes(want) ? want : left[0]; got.set(p, pos); if (left.includes(pos)) left.splice(left.indexOf(pos), 1);
+  }
+  return got;
+}
 function netCanStart() {
   const { S } = netSeats(), all = S[0].concat(S[1]);
   if (!all.length) return 'Nobody is seated.';
@@ -19592,13 +20023,13 @@ function netQuick(all) {
   return true;
 }
 function netHostStart(quick) {       // quick: a quick match's table starts itself, ready or not; the sides are evened out and a hero taken twice on a side is dealt anew
-  if (!NET.hs || NET.M || (quick ? !NET.qm : netCanStart())) return; const { S } = netSeats(), seats = [];
-  if (quick) for (let t = 0; t < 2; t++) while (S[t].length - S[1 - t].length >= 2) { const p = S[t].pop(); p.tm = 1 - t; S[1 - t].push(p); }
+  if (!NET.hs || NET.M || (quick ? !NET.qm : netCanStart())) return; const { S } = netSeats(), seats = [], def = netDef();
+  if (quick && !def) for (let t = 0; t < 2; t++) while (S[t].length - S[1 - t].length >= 2) { const p = S[t].pop(); p.tm = 1 - t; S[1 - t].push(p); }
   for (const side of S) {
     const tk = {};
     for (const p of side) {
       let h = p.h; if (tk[h]) { const pool = HERO_KEYS.filter(k => !tk[k]), same = pool.filter(k => HEROES[k].cls === HEROES[h].cls), from = same.length ? same : pool; h = from[(Math.random() * from.length) | 0]; }
-      tk[h] = 1; seats.push(h === p.h ? [p.peer, p.tm, h, Math.min(Math.max(p.k, 0), SKINS[h].length - 1), p.sp || HEROES[h].spell, p.r, p.nm, p.ps] : [p.peer, p.tm, h, 0, p.sp || HEROES[h].spell, 0, p.nm, p.ps]);
+      tk[h] = 1; const tm = def ? 0 : p.tm; seats.push(h === p.h ? [p.peer, tm, h, Math.min(Math.max(p.k, 0), SKINS[h].length - 1), p.sp || HEROES[h].spell, p.r, p.nm, p.ps] : [p.peer, tm, h, 0, p.sp || HEROES[h].spell, 0, p.nm, p.ps]);
     }
   }
   let n = NET.lastN; for (const p of NET.P) if (p.ln > n) n = p.ln;       // (a number no page at the table has seen: whoever hosts)
@@ -19608,35 +20039,37 @@ function netHostStart(quick) {       // quick: a quick match's table starts itse
 }
 /* ---------------- a match ---------------- */
 function netGo(go) {
-  const n = go.n | 0, duel = go.md === 'duel', brawl = go.md === 'brawl', seats = Array.isArray(go.seats) ? go.seats : [], humans = [], peers = [], cnt = [0, 0], taken = [{}, {}];
+  const n = go.n | 0, duel = go.md === 'duel', brawl = go.md === 'brawl', def = go.md === 'defense', seats = Array.isArray(go.seats) ? go.seats : [], humans = [], peers = [], cnt = [0, 0], taken = [{}, {}];
   if (n <= NET.lastN) return; NET.lastN = n; NET.seen = { code: NET.code, n };
   if (UI.state !== 'menu') { netSay(); return; }       // (something else is on this screen: the others will play on without this page)
-  let ok = seats.length > 0 && seats.length <= (duel ? 2 : 10);
+  let ok = seats.length > 0 && seats.length <= (duel ? 2 : def ? 3 : 10);
   for (const q of seats) {       // (what a host says is read like anything else: a start that makes no sense is no start)
     if (!ok) break; if (!Array.isArray(q) || typeof q[0] !== 'string' || q[0].length > 80 || !HEROES[q[2]] || peers.includes(q[0])) { ok = false; break; }
-    const tm = q[1] === 1 ? 1 : 0, d = HEROES[q[2]]; if (++cnt[tm] > (duel ? 1 : 5) || taken[tm][q[2]]) { ok = false; break; } taken[tm][q[2]] = 1;
+    const tm = q[1] === 1 && !def ? 1 : 0, d = HEROES[q[2]]; if (++cnt[tm] > (duel ? 1 : def ? 3 : 5) || taken[tm][q[2]]) { ok = false; break; } taken[tm][q[2]] = 1;
     peers.push(q[0]); humans.push({ team: tm, hero: q[2], skin: Math.min(Math.max(q[3] | 0, 0), SKINS[q[2]].length - 1), spell: SPELLS[q[4]] ? q[4] : d.spell, role: Math.min(Math.max(q[5] | 0, 0), (d.roles ? d.roles.length : 1) - 1), name: netNick(q[6]) || 'Player', pos: POS_KEYS[q[7]] });       // (pos: the lane asked for)
   }
   if (!ok) { netSay(); return; }
   const me = peers.indexOf(NET.me);
   if (me < 0) { NET.note = 'A match has just started at this table. You can join the next one.'; netSay(); netRender(true); return; }
   const df = [DIFFS[go.df && go.df[0]] ? go.df[0] : 1, DIFFS[go.df && go.df[1]] ? go.df[1] : 1];
-  newGame({ seed: (go.seed >>> 0) || 1, fx: true, det: true, mode: duel ? 'duel' : brawl ? 'brawl' : undefined, diff: df[1], diffs: df, humans, me });
+  newGame({ seed: (go.seed >>> 0) || 1, fx: true, det: true, mode: duel ? 'duel' : brawl ? 'brawl' : def ? 'defense' : undefined, diff: df[1], diffs: df, humans, me });       // (a Wave Defense: df[1] is how strong the waves are, df[0] how well the bots on the players' side play)
   if (brawl) UI.bw = null;       // (the hand this brawl was begun with is played: the next one is dealt anew)
   if (!G.player) { NET.note = 'This page could not be seated in the match.'; startDemo(); netSay(); netRender(true); return; }
   const mine = humans.filter(h => h.team === humans[me].team).length, foes = humans.length - mine;
   netMatchLeave(); NET.seats = peers; NET.M = ncNew(n, humans.length, me, performance.now(), go.ts === 1 ? 1 : 2); netMatchRoom(n);       // (ts 1: a match of quick turns, the host having found everyone joined by direct lines)
   if (NET.web) { const M = NET.M; let ms = 0, all = peers.length > 1; for (const q of peers) if (q !== NET.me) { const v = linkInfo(q); if (!v.direct) all = false; if (v.ms > ms) ms = v.ms; } if (all && ms > 0) M.D = Math.min(NC_D0 * M.k, Math.max(NC_DMIN, Math.ceil((ms / 2 + 25) / M.turn) + 1)); }       // (with a direct line to everyone, how short the road is, is known already: no need to begin a turn further ahead than it takes)
-  NET.abs = humans.map(() => 0); NET.prev = new Map(); NET.ready = false; NET.quitN = 0; NET.note = ''; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; NET.via = null; NP.fill(null); NET.waitShown = false; NET.offT = 0; NET.say = { duel, brawl, df, n: humans.length, foes, qm: go.qm === 1 };
+  NET.abs = humans.map(() => 0); NET.prev = new Map(); NET.ready = false; NET.quitN = 0; NET.note = ''; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; NET.via = null; NP.fill(null); NET.waitShown = false; NET.offT = 0; NET.say = { duel, brawl, def, df, n: humans.length, foes, qm: go.qm === 1 };
   UI.mode = 'net'; $('mp').hidden = true; enterPlay(); annSay('welcome', true);
-  const head = duel ? '1v1 · Mid lane' : brawl ? 'Brawl' : go.qm === 1 ? 'Quick match' : foes ? 'Friends against friends' : 'Playing together', many = `${humans.length} ${humans.length === 1 ? 'player' : 'players'} · bots fill the other places`;
-  loadShow(head, duel ? (foes ? 'Against ' + humans[1 - me].name : 'Against a bot') : brawl ? 'One lane · ' + many : go.qm === 1 || !foes ? '5v5 · ' + many : many, () => {
-  banner(head, duel ? (foes ? 'Against ' + humans[1 - me].name : 'Break their turrets, then the crystal') : `${LANES[G.player.pos].name} · ${many}`, '#f2c14e');
-  hint((G.player.team === RED ? 'Your side starts at the top right this time: your own team is still the blue one on your screen. ' : '') + (duel ? 'One lane, two turrets and the crystal. ' : brawl ? 'Brawl: buy before you step out of the circle. The base shuts behind you, and the shop opens again each time you fall. ' : mine > 1 && go.qm !== 1 ? 'Your friends are on your side. ' : '') + 'Your hero answers the stick at once. Skills and attacks land a moment after the press, on every screen at the same time: that is what keeps everyone in the same match.', 11);
+  const head = duel ? '1v1 · Mid lane' : brawl ? 'Brawl' : def ? 'Wave Defense' : go.qm === 1 ? 'Quick match' : foes ? 'Friends against friends' : 'Playing together', many = def ? (humans.length >= 3 ? 'three players, a lane each' : humans.length === 2 ? '2 players · a bot holds the third lane' : '1 player · bots hold the other two lanes') : `${humans.length} ${humans.length === 1 ? 'player' : 'players'} · bots fill the other places`;
+  const hold = def ? DFN_LANES[G.player.pos].name : '';       // (a Wave Defense: the lane this player holds)
+  loadShow(head, duel ? (foes ? 'Against ' + humans[1 - me].name : 'Against a bot') : brawl ? 'One lane · ' + many : def ? `${G.wd.of} waves · ${DIFFS[G.diff].name} · ${many}` : go.qm === 1 || !foes ? '5v5 · ' + many : many, () => {
+  if (def) banner('Hold the line', `${hold} · the first wave comes in ${Math.ceil(G.wd.t)} seconds`, '#f2c14e');
+  else banner(head, duel ? (foes ? 'Against ' + humans[1 - me].name : 'Break their turrets, then the crystal') : `${LANES[G.player.pos].name} · ${many}`, '#f2c14e');
+  hint((G.player.team === RED ? 'Your side starts at the top right this time: your own team is still the blue one on your screen. ' : '') + (duel ? 'One lane, two turrets and the crystal. ' : def ? `You hold the ${hold.toLowerCase()}: stand by your outer turret and slay what comes out of the rift. ${humans.length >= 3 ? 'Your friends hold the other two lanes. ' : humans.length === 2 ? 'Your friend holds a lane, and a bot the third. ' : 'A bot holds each of the other two. '}` : brawl ? 'Brawl: buy before you step out of the circle. The base shuts behind you, and the shop opens again each time you fall. ' : mine > 1 && go.qm !== 1 ? 'Your friends are on your side. ' : '') + 'Your hero answers the stick at once. Skills and attacks land a moment after the press, on every screen at the same time: that is what keeps everyone in the same match.', 11);
   snd('horn'); });
   chatReset(); netSay(); netLobbySay();
 }
-function netEndSay() { const s = NET.M && NET.say; return !s ? '' : s.duel ? (s.foes ? (s.qm ? '1v1 quick match' : '1v1 against a friend') : '1v1') : `${s.n} ${s.n === 1 ? 'player' : 'players'}, ${wdSay(s.df)}`; }
+function netEndSay() { const s = NET.M && NET.say; return !s ? '' : s.def ? `${s.n} ${s.n === 1 ? 'player' : 'players'}, ${DIFFS[s.df[1]].name} waves` : s.duel ? (s.foes ? (s.qm ? '1v1 quick match' : '1v1 against a friend') : '1v1') : `${s.n} ${s.n === 1 ? 'player' : 'players'}, ${wdSay(s.df)}`; }
 /* Where this player's own hero is about to be.
    In a networked match what a player does is done some turns later, on every machine at once, and a hero that only starts to walk a
    third of a second after the stick is pushed feels like wading. So this player's own hero is not drawn where the match has it now
@@ -19780,7 +20213,8 @@ function netOpen(quiet) {
   NET.auto = false; if (NET.ok === 0) netConnect(); else netLobbySay(); netRender(true);
 }
 /* ---------------- the sheet ---------------- */
-const NET_MD = { team: '5v5', duel: '1v1 · Mid lane', brawl: 'Brawl · one lane, five a side' };
+const NET_MD = { team: '5v5', duel: '1v1 · Mid lane', brawl: 'Brawl · one lane, five a side', defense: 'Wave Defense · three lanes' };
+const NET_KIND = { team: '5v5', brawl: 'Brawl', duel: '1v1', defense: 'Defense' };       // (the same, short, for a button)
 function netRender(force) {
   const el = $('mpBody'); if (!el || $('mp').hidden) return;
   if (NET.chan && NET.cfg && NET.cfg.md === 'brawl' && !NET.M && !brawlHand().offer.includes(UI.hero)) { heroSet(brawlHand().offer[0]); NET.ready = false; syncMenu(); netSay(); }       // a table set to Brawl: the hero is one of the three this player was dealt
@@ -19798,36 +20232,37 @@ function netRender(force) {
     if (q) h = me + note + down       // waiting for a quick match: nothing else is offered meanwhile
       + `<div class="mpq"><i></i><div><b>Looking for players…</b><span>${NET_MD[q.md]} · <em data-live>${fmtTime(Math.max(0, (performance.now() - q.at) / 1000))}</em> · ${qn === 0 ? 'nobody else is waiting yet' : qn === 1 ? 'one other player is waiting' : qn + ' other players are waiting'}</span></div><button class="btn" data-unq>Cancel</button></div>`
       + `<div class="mpyou"><img src="${portrait(UI.hero, UI.skins[UI.hero] | 0)}" alt=""><div><b>${esc(HEROES[UI.hero].name)}</b><span>${q.md === 'brawl' ? 'In a Brawl you take one of the three heroes you are dealt, once the match is found' : 'Your hero, as chosen on the menu. You can still change it once the match is found'}</span></div></div>`
-      + `<p class="meta">${q.md === 'duel' ? 'The match begins as soon as one other player is looking for a 1v1.' : 'With ten players waiting the match begins at once. With fewer, it begins after half a minute with those who are here, shared out over both sides, and bots take the places left.'} Keep this sheet open: closing it stops the search.</p>`;
+      + `<p class="meta">${q.md === 'duel' ? 'The match begins as soon as one other player is looking for a 1v1.' : q.md === 'defense' ? 'With three players waiting the match begins at once. With two, it begins after half a minute, and a bot holds the third lane.' : 'With ten players waiting the match begins at once. With fewer, it begins after half a minute with those who are here, shared out over both sides, and bots take the places left.'} Keep this sheet open: closing it stops the search.</p>`;
     else h = me + note + netFdNote(site) + down
-      + `<div><p class="eyebrow">Quick match</p><div class="row mpqs">${['team', 'brawl', 'duel'].map(k => `<button class="btn${k === 'team' ? ' go' : ''}" data-q="${k}">${k === 'team' ? '5v5' : k === 'brawl' ? 'Brawl' : '1v1'}<small>${NET.qc[k] ? NET.qc[k] + ' waiting' : 'find a match'}</small></button>`).join('')}</div><p class="meta">Play with whoever is online: pick a kind of match and wait for the others. Nobody needs a link. A 5v5 or a Brawl that is not full after half a minute begins with those who are there, and bots take the places left.</p></div>`
+      + `<div><p class="eyebrow">Quick match</p><div class="row mpqs">${['team', 'brawl', 'duel', 'defense'].map(k => `<button class="btn${k === 'team' ? ' go' : ''}" data-q="${k}">${NET_KIND[k]}<small>${NET.qc[k] ? NET.qc[k] + ' waiting' : 'find a match'}</small></button>`).join('')}</div><p class="meta">Play with whoever is online: pick a kind of match and wait for the others. Nobody needs a link. A 5v5, a Brawl or a Wave Defense that is not full after half a minute begins with those who are there, and bots take the places left.</p></div>`
       + `<div><p class="eyebrow">Tables open now</p><div class="mptables">${T.length ? T.map(t => `<div class="mpt"><div><b>${esc(t.host)}’s table</b><span>${NET_MD[t.md]} · ${t.n} ${t.n === 1 ? 'player' : 'players'}${t.st ? ' · playing now' : ''}${t.ok ? '' : ' · another version of the page'}</span></div><button class="btn sm go" data-join="${t.code}"${t.ok ? '' : ' disabled'}>Join</button></div>`).join('') : `<p class="meta">${NET.look ? 'Looking for open tables…' : `None yet. Host one, and it shows here for everyone who has this page open and has pressed Friends (${oth <= 0 ? 'nobody else has the page open right now' : oth === 1 ? 'one other person has the page open right now' : oth + ' other people have the page open right now'}).`}</p>`}</div></div>`
       + (NET.web && T.some(t => !t.ok) ? `<p class="mpnote">A table here is on another copy of the page than yours: one of the two is older. <button class="btn sm" data-fresh>Get the newest page</button></p>` : '')
-      + `<div class="row"><button class="btn go" data-host="team">Host a 5v5</button><button class="btn" data-host="duel">Host a 1v1</button><button class="btn" data-host="brawl">Host a Brawl</button></div>`
-      + `<p class="meta">In a 5v5 each player picks a side: all on one side is your team against bots, on both sides is friends against friends, and bots fill whatever places are left. A 1v1 is two players on the middle lane. ${NET.web ? 'Anyone who opens this page and presses Friends sees the open tables. To bring your friends straight to yours, send them the invite link you get at the table.' : 'Your friends need this page shared with them by name and to be signed in; a public link is not enough.' + (site ? ' On the open page nobody needs to sign in, and the players’ devices connect straight to each other where their networks allow, which makes for the least delay: ' + site + '.' : '')}</p>`
+      + `<div class="row"><button class="btn go" data-host="team">Host a 5v5</button><button class="btn" data-host="duel">Host a 1v1</button><button class="btn" data-host="brawl">Host a Brawl</button><button class="btn" data-host="defense">Host a Wave Defense</button></div>`
+      + `<p class="meta">In a 5v5 each player picks a side: all on one side is your team against bots, on both sides is friends against friends, and bots fill whatever places are left. A 1v1 is two players on the middle lane. A Wave Defense is up to three players on one side, a lane each, against fifteen waves of foes. ${NET.web ? 'Anyone who opens this page and presses Friends sees the open tables. To bring your friends straight to yours, send them the invite link you get at the table.' : 'Your friends need this page shared with them by name and to be signed in; a public link is not enough.' + (site ? ' On the open page nobody needs to sign in, and the players’ devices connect straight to each other where their networks allow, which makes for the least delay: ' + site + '.' : '')}</p>`
       + (NET.web ? `<div class="mpdir"><button class="chip plain" data-direct aria-pressed="${UI.direct !== false}">Direct lines: ${UI.direct !== false ? 'on' : 'off'}</button><span class="meta">Players at one table connect their devices straight to each other where they can, which is what makes a match quick. It lets those devices see each other’s network address. Off: everything goes through the relay, slower.</span></div>` : '');
   } else {
-    const { S, out } = netSeats(), host = NET.P.find(p => p.peer === NET.host), duel = NET.cfg.md === 'duel', brawl = NET.cfg.md === 'brawl', why = netCanStart(), hs = !!NET.hs, qm = NET.qm, ql = Math.max(0, NET.ql | 0);
-    const lv = t => hs && !qm ? `<div class="mplv" role="group" aria-label="${t ? 'Red' : 'Blue'} bots">${DIFFS.map((d, i) => `<button class="chip plain" data-df="${t}" data-d="${i}" aria-pressed="${NET.cfg.df[t] === i}">${d.name}</button>`).join('')}</div>` : `<small>${DIFFS[NET.cfg.df[t]].name}</small>`;
+    const { S, out } = netSeats(), host = NET.P.find(p => p.peer === NET.host), duel = NET.cfg.md === 'duel', brawl = NET.cfg.md === 'brawl', def = netDef(), why = netCanStart(), hs = !!NET.hs, qm = NET.qm, ql = Math.max(0, NET.ql | 0), holds = def ? netDfnLanes(S[0]) : null;
+    const lv = t => hs && !qm ? `<div class="mplv" role="group" aria-label="${def ? (t ? 'How strong the waves are' : 'Bots on your side') : (t ? 'Red' : 'Blue') + ' bots'}">${DIFFS.map((d, i) => `<button class="chip plain" data-df="${t}" data-d="${i}" aria-pressed="${NET.cfg.df[t] === i}">${d.name}</button>`).join('')}</div>` : `<small>${DIFFS[NET.cfg.df[t]].name}</small>`;
     const via = p => { if (!NET.web || p.me) return ''; const v = linkInfo(p.peer), ms = v.ms > 0 ? ' ' + Math.max(10, Math.round(v.ms / 10) * 10) + ' ms' : ''; return v.direct ? ' · direct' + ms : ' · relay' + (ms ? ' ~' + ms.trim() : ''); };
-    const seat = p => `<div class="mps${p.me ? ' me' : ''}${p.rd ? ' rd' : ''}${p.clash ? ' bad' : ''}"><img src="${portrait(p.h, Math.min(Math.max(p.k, 0), SKINS[p.h].length - 1))}" alt=""><div><b>${esc(netName(p))}${p.peer === NET.host ? '<em>Host</em>' : ''}</b><span>${esc(HEROES[p.h].name)}${HEROES[p.h].roles ? ' · ' + (q => q.as || q.cls)(HEROES[p.h].roles[Math.min(Math.max(p.r, 0), HEROES[p.h].roles.length - 1)]) : ''}${!duel && POS_KEYS[p.ps] ? ' · ' + LANES[POS_KEYS[p.ps]].name : ''}${p.clash ? ' · taken on this side' : ''}${via(p)}</span></div><i>${p.st ? 'Playing' : p.rd && (qm || p.peer !== NET.host) ? 'Ready' : ''}</i></div>`;
-    const bots = t => duel ? (S[t].length ? '' : S[1 - t].length ? `<div class="mps bot"><div><b>A bot</b><span>plays this side</span></div>${lv(t)}</div>` : `<div class="mps bot"><div><b>Empty</b></div></div>`) : `<div class="mps bot"><div><b>${5 - S[t].length} ${5 - S[t].length === 1 ? 'bot' : 'bots'}</b></div>${S[t].length < 5 ? lv(t) : ''}</div>`;
+    const seat = p => `<div class="mps${p.me ? ' me' : ''}${p.rd ? ' rd' : ''}${p.clash ? ' bad' : ''}"><img src="${portrait(p.h, Math.min(Math.max(p.k, 0), SKINS[p.h].length - 1))}" alt=""><div><b>${esc(netName(p))}${p.peer === NET.host ? '<em>Host</em>' : ''}</b><span>${esc(HEROES[p.h].name)}${HEROES[p.h].roles ? ' · ' + (q => q.as || q.cls)(HEROES[p.h].roles[Math.min(Math.max(p.r, 0), HEROES[p.h].roles.length - 1)]) : ''}${def ? (holds.has(p) ? ' · ' + DFN_LANES[holds.get(p)].name : '') : !duel && POS_KEYS[p.ps] ? ' · ' + LANES[POS_KEYS[p.ps]].name : ''}${p.clash ? ' · taken on this side' : ''}${via(p)}</span></div><i>${p.st ? 'Playing' : p.rd && (qm || p.peer !== NET.host) ? 'Ready' : ''}</i></div>`;
+    const bots = t => def ? (t ? '' : `<div class="mps bot"><div><b>${3 - S[0].length} ${3 - S[0].length === 1 ? 'bot' : 'bots'}</b><span>${S[0].length < 2 ? 'for the lanes nobody takes' : S[0].length < 3 ? 'for the lane nobody takes' : 'a player in every lane'}</span></div>${S[0].length < 3 ? lv(0) : ''}</div>`) : duel ? (S[t].length ? '' : S[1 - t].length ? `<div class="mps bot"><div><b>A bot</b><span>plays this side</span></div>${lv(t)}</div>` : `<div class="mps bot"><div><b>Empty</b></div></div>`) : `<div class="mps bot"><div><b>${5 - S[t].length} ${5 - S[t].length === 1 ? 'bot' : 'bots'}</b></div>${S[t].length < 5 ? lv(t) : ''}</div>`;
     const twice = t => {       // two of a side in one lane: which lanes nobody takes then (as the match will have it)
+      if (def) { const not = S[0].filter(p => holds.get(p) !== POS_KEYS[p.ps] && WD.places.includes(POS_KEYS[p.ps])); return not.length ? `<p class="meta mpdup">${[...new Set(not.map(p => DFN_LANES[POS_KEYS[p.ps]].name))].join(' and ')} asked for more than once: whoever sat down first holds it, and ${not.map(p => esc(netName(p))).join(' and ')} ${not.length === 1 ? 'has' : 'have'} another.</p>` : ''; }
       if (duel) return ''; const got = S[t].map(p => POS_KEYS[p.ps]).filter(Boolean), left = POS_KEYS.filter(k => !got.includes(k)), dup = POS_KEYS.filter(k => got.filter(g => g === k).length > 1); if (!dup.length) return '';
       const none = []; while (left.length > 5 - S[t].length) none.push(left.splice(left.indexOf(POS_SPARE.find(q => left.includes(q))), 1)[0]);
       return `<p class="meta mpdup">${dup.map(k => LANES[k].name).join(' and ')} taken more than once${none.length ? ': nobody takes the ' + none.map(k => LANES[k].name).join(' or the ') : ''}.</p>`; };
     const side = (t, nm) => `<div class="mptm ${t ? 'e' : 'a'}"><h3>${nm}</h3>${S[t].map(seat).join('')}${bots(t)}${twice(t)}</div>`;
-    h = `<div class="mphead"><div><b>${qm ? 'Match found' : host ? esc(host.me ? 'Your table' : host.nm + '’s table') : 'Table'}</b><span>${NET_MD[NET.cfg.md]} · ${qm ? 'pick your hero' : NET.web ? 'send your friends the link below' : 'your friends find it under Friends'}</span></div>${qm ? `<div class="mpcount" role="timer" aria-label="Seconds until the match starts"><b data-live>${ql}</b><span>s</span></div>` : hs ? `<div class="chips" role="group" aria-label="Kind of match">${['team', 'duel', 'brawl'].map(k => `<button class="chip plain" data-md="${k}" aria-pressed="${NET.cfg.md === k}">${k === 'team' ? '5v5' : k === 'brawl' ? 'Brawl' : '1v1'}</button>`).join('')}</div>` : ''}</div>` + note + netFdNote(site) + (NET.down ? `<p class="mpnote">The connection has dropped. Trying to get it back…</p>` : '')
+    h = `<div class="mphead"><div><b>${qm ? 'Match found' : host ? esc(host.me ? 'Your table' : host.nm + '’s table') : 'Table'}</b><span>${NET_MD[NET.cfg.md]} · ${qm ? 'pick your hero' : NET.web ? 'send your friends the link below' : 'your friends find it under Friends'}</span></div>${qm ? `<div class="mpcount" role="timer" aria-label="Seconds until the match starts"><b data-live>${ql}</b><span>s</span></div>` : hs ? `<div class="chips" role="group" aria-label="Kind of match">${['team', 'duel', 'brawl', 'defense'].map(k => `<button class="chip plain" data-md="${k}" aria-pressed="${NET.cfg.md === k}">${NET_KIND[k]}</button>`).join('')}</div>` : ''}</div>` + note + netFdNote(site) + (NET.down ? `<p class="mpnote">The connection has dropped. Trying to get it back…</p>` : '')
       + (NET.web && !qm ? `<div class="mplink"><span>Invite link</span><code id="mpLink">${esc(netLink(NET.code))}</code><button class="btn sm" data-copy>${NET.copied ? 'Copied' : 'Copy'}</button>${typeof navigator.share === 'function' ? '<button class="btn sm" data-share>Share</button>' : ''}</div>` : '')
-      + `<div class="mpteams">${side(0, 'Blue')}${side(1, 'Red')}</div>`
-      + (out.length ? `<p class="meta">Not seated: ${out.map(p => esc(netName(p)) + (p.ok ? '' : ' (another version of the page)')).join(', ')}. ${duel ? 'A 1v1 has one seat a side.' : 'A side has five seats.'}</p>` : '')
+      + (def ? `<div class="mpteams">${side(0, 'Defenders')}<div class="mptm e"><h3>The waves</h3><div class="mps bot"><div><b>${WD_WAVES.length} waves</b><span>stronger each time</span></div>${lv(1)}</div></div></div>` : `<div class="mpteams">${side(0, 'Blue')}${side(1, 'Red')}</div>`)
+      + (out.length ? `<p class="meta">Not seated: ${out.map(p => esc(netName(p)) + (p.ok ? '' : ' (another version of the page)')).join(', ')}. ${duel ? 'A 1v1 has one seat a side.' : def ? 'A Wave Defense has three seats.' : 'A side has five seats.'}</p>` : '')
       + (NET.web && NET.P.some(p => !p.ok) ? `<p class="mpnote">Not everyone here has the same copy of the page, and only the same copies can play together. Whoever has the older one should get the newest. <button class="btn sm" data-fresh>Get the newest page</button></p>` : '')
-      + (qm ? `<div class="row mpgo"><button class="btn${NET.ready ? ' on' : ' go'}" data-ready aria-pressed="${NET.ready}">${NET.ready ? 'Ready ✓' : 'I am ready'}</button><span class="meta" role="status">You are on the ${NET.team ? 'red' : 'blue'} side. The match starts when the count runs out, or sooner once everyone is ready.</span></div>` : '')
-      + (qm ? '' : `<div class="row mpgo"><div class="chips" role="group" aria-label="Your side">${[0, 1].map(t => `<button class="chip plain ${t ? 'e' : 'a'}" data-tm="${t}" aria-pressed="${NET.team === t}">${t ? 'Red' : 'Blue'}</button>`).join('')}</div>${hs ? `<button class="btn go" data-start${why ? ' disabled' : ''}>Start the match</button>` : `<button class="btn${NET.ready ? ' on' : ' go'}" data-ready aria-pressed="${NET.ready}">${NET.ready ? 'Ready ✓' : 'I am ready'}</button>`}<span class="meta" role="status">${esc(hs ? (why || (NET.P.length > 1 ? 'Everyone is ready.' : 'Start alone against bots, or wait for your friends.')) : why ? (host ? host.nm : 'The host') + ' starts the match when everyone is ready. ' + why : 'Everyone is ready: ' + (host ? host.nm : 'the host') + ' can start the match.')}</span></div>`)
-      + `<div class="mpmine"><p class="eyebrow">${brawl ? 'Your three heroes' : 'Your hero'}</p>${brawl ? `<p class="meta mpbw">Dealt at random: take one of the three.<button class="chip plain" data-reroll${brawlHand().rolls > 0 ? '' : ' disabled'}>${brawlHand().rolls > 0 ? 'Reroll all three' : 'No reroll left'}</button></p>` : ''}<div class="pheroes mph">${(brawl ? brawlHand().offer : HERO_KEYS).map(k => `<button data-hero="${k}" aria-pressed="${k === UI.hero}"${S[NET.team].some(p => !p.me && p.h === k) ? ' class="tk"' : ''}><img src="${portrait(k, UI.skins[k] | 0)}" alt="">${esc(HEROES[k].name)}</button>`).join('')}</div>`
+      + (qm ? `<div class="row mpgo"><button class="btn${NET.ready ? ' on' : ' go'}" data-ready aria-pressed="${NET.ready}">${NET.ready ? 'Ready ✓' : 'I am ready'}</button><span class="meta" role="status">${def ? 'You are one of the defenders' : `You are on the ${NET.team ? 'red' : 'blue'} side`}. The match starts when the count runs out, or sooner once everyone is ready.</span></div>` : '')
+      + (qm ? '' : `<div class="row mpgo">${def ? '' : `<div class="chips" role="group" aria-label="Your side">${[0, 1].map(t => `<button class="chip plain ${t ? 'e' : 'a'}" data-tm="${t}" aria-pressed="${NET.team === t}">${t ? 'Red' : 'Blue'}</button>`).join('')}</div>`}${hs ? `<button class="btn go" data-start${why ? ' disabled' : ''}>Start the match</button>` : `<button class="btn${NET.ready ? ' on' : ' go'}" data-ready aria-pressed="${NET.ready}">${NET.ready ? 'Ready ✓' : 'I am ready'}</button>`}<span class="meta" role="status">${esc(hs ? (why || (NET.P.length > 1 ? 'Everyone is ready.' : (def ? 'Start with two bots at your side, or wait for your friends.' : 'Start alone against bots, or wait for your friends.'))) : why ? (host ? host.nm : 'The host') + ' starts the match when everyone is ready. ' + why : 'Everyone is ready: ' + (host ? host.nm : 'the host') + ' can start the match.')}</span></div>`)
+      + `<div class="mpmine"><p class="eyebrow">${brawl ? 'Your three heroes' : 'Your hero'}</p>${brawl ? `<p class="meta mpbw">Dealt at random: take one of the three.<button class="chip plain" data-reroll${brawlHand().rolls > 0 ? '' : ' disabled'}>${brawlHand().rolls > 0 ? 'Reroll all three' : 'No reroll left'}</button></p>` : ''}<div class="pheroes mph">${(brawl ? brawlHand().offer : HERO_KEYS).map(k => `<button data-hero="${k}" aria-pressed="${k === UI.hero}"${S[netSide()].some(p => !p.me && p.h === k) ? ' class="tk"' : ''}><img src="${portrait(k, UI.skins[k] | 0)}" alt="">${esc(HEROES[k].name)}</button>`).join('')}</div>`
       + (HEROES[UI.hero].roles ? `<div class="roles" role="group" aria-label="Role to play ${HEROES[UI.hero].name} in"><span>Play as</span>${HEROES[UI.hero].roles.map((r, i) => `<button class="chip plain" data-role="${i}" aria-pressed="${i === roleIx(UI.hero)}">${r.as || r.cls}</button>`).join('')}</div>` : '')
-      + (duel || brawl ? '' : `<div class="chips lanes mpln" role="group" aria-label="The lane you take">${POS_KEYS.map(k => `<button class="chip${k === laneOwn(UI.hero) ? ' own' : ''}" data-lane="${k}" aria-pressed="${k === laneOf(UI.hero)}"><span class="ii">${icon(LANES[k].ic, LANES[k].c)}</span>${LANES[k].name}</button>`).join('')}</div>`)
-      + `<div class="mpopt"><div class="chips" role="group" aria-label="Skin">${SKINS[UI.hero].map((k, i) => `<button class="chip plain" data-skin="${i}" aria-pressed="${i === (UI.skins[UI.hero] | 0)}">${esc(k.name)}</button>`).join('')}</div><div class="chips" role="group" aria-label="Battle spell">${Object.keys(SPELLS).map(k => `<button class="chip plain" data-spell="${k}" aria-pressed="${k === UI.spell}">${esc(SPELLS[k].name)}</button>`).join('')}</div></div></div>`
+      + (def ? `<div class="chips lanes mpln" role="group" aria-label="The lane you hold">${WD.places.map(k => `<button class="chip${k === wdPlace(laneOwn(UI.hero)) ? ' own' : ''}" data-hold="${k}" aria-pressed="${k === dfnLane()}"><span class="ii">${icon(DFN_LANES[k].ic, DFN_LANES[k].c)}</span>${DFN_LANES[k].name}</button>`).join('')}</div>` : duel || brawl ? '' : `<div class="chips lanes mpln" role="group" aria-label="The lane you take">${POS_KEYS.map(k => `<button class="chip${k === laneOwn(UI.hero) ? ' own' : ''}" data-lane="${k}" aria-pressed="${k === laneOf(UI.hero)}"><span class="ii">${icon(LANES[k].ic, LANES[k].c)}</span>${LANES[k].name}</button>`).join('')}</div>`)
+      + `<div class="mpopt"><div class="chips" role="group" aria-label="Skin">${SKINS[UI.hero].map((k, i) => `<button class="chip plain" data-skin="${i}" aria-pressed="${i === (UI.skins[UI.hero] | 0)}">${esc(k.name)}</button>`).join('')}</div><div class="chips" role="group" aria-label="Battle spell">${Object.keys(SPELLS).filter(k => !def || k !== 'execute').map(k => `<button class="chip plain" data-spell="${k}" aria-pressed="${k === netSp()}">${esc(SPELLS[k].name)}</button>`).join('')}</div></div></div>`
       + `<div class="row"><button class="btn" data-leave>${qm ? 'Leave the match' : 'Leave the table'}</button><span class="meta">Closing this sheet leaves ${qm ? 'it' : 'the table'} too.</span></div>`;
   }
   if (NET.web && NET.ok === 1) {       // how this page is connected, in a line; and for whoever needs to find out why it misbehaves, the last things that happened
@@ -19865,9 +20300,10 @@ function bindNet() {
     else if (d.leave != null) { snd('ui'); netLeaveTable(); }
     else if (d.tm && !NET.qm) { NET.team = +d.tm ? 1 : 0; NET.pt = Date.now(); NET.ready = false; snd('ui'); netSay(); netRender(true); }
     else if (d.reroll != null) { if (NET.cfg.md === 'brawl' && brawlRoll()) { heroSet(brawlHand().offer[0]); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); } else snd('deny'); }
-    else if (d.hero) { if (NET.qm && netSeats().S[NET.team].some(p => !p.me && p.h === d.hero)) snd('deny'); else if (HEROES[d.hero] && (NET.cfg.md !== 'brawl' || brawlHand().offer.includes(d.hero))) { heroSet(d.hero); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); } }
+    else if (d.hero) { if (NET.qm && netSeats().S[netSide()].some(p => !p.me && p.h === d.hero)) snd('deny'); else if (HEROES[d.hero] && (NET.cfg.md !== 'brawl' || brawlHand().offer.includes(d.hero))) { heroSet(d.hero); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); } }
     else if (d.role) { roleSet(+d.role); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); }
     else if (d.lane) { laneSet(d.lane); NET.ready = false; snd('ui'); syncMenu(); netSay(); netRender(true); }
+    else if (d.hold) { if (DFN_LANES[d.hold]) { UI.dfnLane = d.hold; NET.ready = false; snd('ui'); netSay(); netRender(true); } }       // (a Wave Defense table: the lane to hold)
     else if (d.skin) { if (SKINS[UI.hero][+d.skin]) { UI.skins[UI.hero] = +d.skin; const im = document.querySelector(`.hc[data-h="${UI.hero}"] img`); if (im) im.src = portrait(UI.hero, UI.skins[UI.hero]); snd('ui'); syncMenu(); netSay(); netRender(true); } }
     else if (d.spell) { if (SPELLS[d.spell]) { UI.spell = d.spell; snd('ui'); syncMenu(); netSay(); netRender(true); } }
     else if (d.ready != null) { netMine(); netSeats(); const me = NET.P.find(p => p.me); if (me && me.clash && !NET.ready) { snd('deny'); return; } NET.ready = !NET.ready; snd('ui'); netSay(); netRender(true); }
