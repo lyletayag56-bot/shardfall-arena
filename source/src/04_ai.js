@@ -871,8 +871,8 @@ function wdTeam() {
   tm.alive = mine.filter(h => !h.dead).length; tm.foeAlive = 0; tm.avg = mine.reduce((s, h) => s + h.level, 0) / Math.max(1, mine.length);
   tm.push = null; tm.pushAll = false; tm.lord = false; tm.escort = null; tm.escortU = null; tm.org = 0; tm.base = null; tm.call = null;
   const press = [0, 0, 0], held = [0, 0, 0], go = tm.go || (tm.go = {});
-  for (const u of G.units) if (u.fk && !u.dead) press[L.indexOf(u.lane)] += u.boss ? 8 : u.epic ? 4 : u.r >= 40 ? 2 : 1;
-  for (let i = 0; i < 3; i++) press[i] += S.q[i].length;
+  for (const u of G.units) if (u.fk && !u.dead) press[L.indexOf(u.lane)] += u.boss ? 8 : u.epic ? 4 : u.r >= 40 ? 2 : u.fk === 'crawler' ? 0.5 : 1;
+  for (let i = 0; i < 3; i++) for (const k of S.q[i]) press[i] += k === 'crawler' ? 0.5 : 1;
   tm.press = press;
   for (const h of mine) if (!h.dead) held[L.indexOf(wdLaneOf(h))]++;
   for (const h of mine) {
@@ -900,7 +900,7 @@ function aiDefend(h, hpF, mpF) {
     if (d < 380) near++; if (u.tgt === h && d < u.range + 220) onMe++;
     if (d > 950) continue;
     const ds = hyp(u.x - st.x, u.y - st.y) - u.r; if (ds > zone && d > h.range + 110 && !(u.tgt === h && d < 700 && !back)) continue;       // (what is shooting at it from further out is gone for too)
-    const breaker = u.mtype === 'siege' || u.sack;       // what is there for the walls and nothing else: before everything, however much there is of it
+    const breaker = u.mtype === 'siege' || u.sack || u.fk === 'shaman';       // what is there for the walls and nothing else, and who mends the rest: before everything, however much there is of it
     let s = d + ds * 0.35 + (breaker ? 0 : u.hp * 0.22);
     if (breaker) s -= 300; else if (u.tgt === st) s -= 120;       // then what is breaking the wall, before what is not
     if (u.hp < h.ad * 2.2) s -= 160;       // and what a blow or two will finish
@@ -922,15 +922,53 @@ function aiDefend(h, hpF, mpF) {
       if (h.spell === 'inspire' && (big || clump >= 4) && d <= h.range + 60) castSkill(h, 3, h.x, h.y);
       else if (h.spell === 'petrify' && near >= 3 && (hpF < 0.7 || clump >= 4)) castSkill(h, 3, h.x, h.y);
     }
-    aiPve(h, best, best.epic || (clump >= 4 && !(S.boss && S.alive > clump)) || (big && mpF > 0.6));       // everything it has for an elite and for a thick wave; with a great one about, the great one's share is kept for it
+    if (best.kind === 'hero') { aiCombat(h, best, aiFoes(h, 1100)); aiSpell(h, best, 'fight'); }       // (a fallen hero is fought as a hero is)
+    else aiPve(h, best, best.epic || (clump >= 4 && !(S.boss && S.alive > clump)) || (big && mpF > 0.6));       // everything it has for an elite and for a thick wave; with a great one about, the great one's share is kept for it
     if (!h.melee && onMe > 0 && nf && nf.range <= 260 && nd < 260) { const an = fatan2(h.y - nf.y, h.x - nf.x), kx = h.x + fcos(an) * 220, ky = h.y + fsin(an) * 220; if (walkable(kx, ky)) a.kite = { x: kx, y: ky }; }       // (whoever shoots keeps what is hitting it at arm's length)
     return;
   }
+  if (aiForage(h, st, hpF, mpF, nd)) return;
   a.plan = S.phase === 'rest' ? 'Waiting at ' + LANE_WORD[lane] : lane === a.homeLane ? 'Holding ' + LANE_WORD[lane] : 'Helping ' + LANE_WORD[lane];
   a.goal = post;
 }
+/* A lane with nothing in it and nothing on its way: whoever holds it and is whole goes for the nearest camp of the woods on this side,
+   if it is near enough to be back from in time (between waves: while enough of the lull is left to get there). */
+function aiForage(h, st, hpF, mpF, nd) {
+  const a = h.ai, S = G.wd, tm = G.team[h.team], li = LANE_NAMES.indexOf(a.homeLane);
+  if (hpF < 0.6 || mpF < 0.3 || nd < 900 || (tm.go && tm.go[h.id]) || (S.phase === 'rest' ? S.t < 1 && !a.forage : tm.press && tm.press[li] > 0)) { a.forage = 0; return false; }
+  let best = null, bd = 1e9;
+  for (const c of G.camps) {
+    if (c.side === 1 - h.team || !c.units.length || G.heroes.some(p => p !== h && p.team === h.team && !p.dead && hyp(p.x - c.x, p.y - c.y) < 380)) continue;
+    const ds = hyp(c.x - st.x, c.y - st.y); if (ds > (c.type === 'hoard' ? 2300 : 1750)) continue;
+    const d = hyp(c.x - h.x, c.y - h.y) - (c.type === 'hoard' ? 700 : 0) - (a.forage === c.id + 1 ? 300 : 0); if (d < bd) { bd = d; best = c; }
+  }
+  if (!best) { a.forage = 0; return false; }
+  a.forage = best.id + 1; let m = best.units[0]; for (const u of best.units) if (u.hp < m.hp) m = u;
+  a.plan = 'Clearing the jungle'; a.tgt = m; aiPve(h, m, best.type === 'hoard'); return true;
+}
+/* A fallen hero: down its lane, at whatever hero comes near it, and at the wall in its way when none does. It does not fall back,
+   does not mend and does not shop; it strikes with everything it has whenever it has it. */
+function aiRaid(h) {
+  const a = h.ai, T = h.team, path = LANE_PATH[T][h.lane], home = MAP.spawn[1 - T], foes = aiFoes(h, 1150), hpF = h.hp / h.maxHp;
+  a.tgt = null; a.kite = null; a.goal = null; a.mode = 'fight'; a.lane = h.lane;
+  if (aiRecast(h, null, foes, true)) return;
+  const st = nextStructure(1 - T, h.lane), pr = progOf(path, h.x, h.y); let best = null, bs = 1e9;
+  for (const e of foes) {
+    if (e._d > 900 || hyp(e.x - home.x, e.y - home.y) < 700) continue;       // (not onto their fountain)
+    const s = e._d + 500 * e.hp / e.maxHp + (a.on === e.id ? -120 : 0) + Math.abs(progOf(path, e.x, e.y) - pr) * 0.15; if (s < bs) { bs = s; best = e; }
+  }
+  if (best) {
+    a.on = best.id; h.tgt = a.tgt = best; a.plan = 'Hunting ' + best.name; aiCombat(h, best, foes); aiSpell(h, best, 'fight');
+    if (!h.melee && best._d < 260 && best.melee) { const an = fatan2(h.y - best.y, h.x - best.x), kx = h.x + fcos(an) * 200, ky = h.y + fsin(an) * 200; if (walkable(kx, ky)) a.kite = { x: kx, y: ky }; }
+    return;
+  }
+  h.tgt = null;
+  if (st && !st.locked && hyp(st.x - h.x, st.y - h.y) - st.r < Math.max(620, h.range + 60)) { h.tgt = a.tgt = st; a.plan = 'Breaking the wall'; return; }
+  a.plan = 'Marching'; a.goal = pointAlong(path, Math.min(path.len, pr + 420));
+}
 function aiDecide(h) {
   const a = h.ai, P = a.P, T = h.team, tm = (G.team && G.team[T]) || {}, org = a.org;
+  if (h.fk) { aiRaid(h); return; }       // Wave Defense: a fallen hero
   aiShop(h); aiLevel(h);
   a.tgt = null; a.kite = null; a.goal = null; a.plan = '';
   const hpF = h.hp / h.maxHp, mpF = h.def.energy ? 1 : h.mp / h.maxMp, home = MAP.spawn[T], dHome = hyp(h.x - home.x, h.y - home.y);       // (Focus is never a reason to go home)

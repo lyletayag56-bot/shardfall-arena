@@ -947,10 +947,8 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 .ldw { display: block; max-width: 100%; font-size: clamp(9px, calc(var(--cw) * .105), 13px); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ldpb { display: block; width: 84%; height: 3px; margin-top: clamp(2px, calc(var(--cw) * .035), 6px); overflow: hidden; background: rgba(255,255,255,.14); } .ldpb i { display: block; height: 100%; background: var(--tc); transform: scaleX(var(--k)); transform-origin: 0 50%; }
 .ldc.me .ldp { background: var(--gold); } .ldc.me .ldw { color: var(--gold); } .ldc.me .ldpb i { background: var(--gold); } .ldc.hu .ldw { color: var(--text); }
-/* Wave Defense: where the enemy's cards would be, the great beasts and the wave each leads (.ldfoe: a card that is not a button) */
-.ldfoe { cursor: default; pointer-events: none; } .ldfoe .ldp::before { content: ''; position: absolute; inset: 2px; clip-path: var(--cut); background: radial-gradient(120% 64% at 50% 30%, #5a1a26, #1a0a12 72%); }
-.ldfoe .ldp > em { position: absolute; z-index: 1; left: 0; right: 0; top: 14%; font: 700 clamp(26px, calc(var(--cw) * .6), 116px)/1 var(--f-display); font-style: normal; letter-spacing: .02em; color: #ff9a8a; text-shadow: 0 0 26px rgba(255,77,109,.55), 0 2px 0 rgba(0,0,0,.4); }
-.ldfoe .ldp canvas { z-index: 1; } .ldfoe .ldp canvas + em, .ldfoe .ldp canvas ~ em { display: none; }
+/* Wave Defense: where the enemy's cards would be, the heroes that have fallen (.ldfoe: a card that is not a button) */
+.ldfoe { cursor: default; pointer-events: none; } .ldfoe .ldp { background: #7a3fb0; } .ldfoe .ldp > img { filter: grayscale(.75) brightness(.7) sepia(.35) hue-rotate(215deg) saturate(1.7); } .ldfoe .ldw { color: #d9a0ff; }
 .ldsp { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: clamp(5px, calc(var(--vh) * 1.3), 11px); }
 .ldsp .ii { width: clamp(22px, calc(var(--vh) * 4.6), 36px); height: clamp(22px, calc(var(--vh) * 4.6), 36px); border-radius: 50%; background: rgba(6,14,18,.9); border-color: rgba(201,164,90,.6); transition: border-color .15s, box-shadow .15s; } .ldsp .ii svg { width: 60%; height: 60%; }
 .ldsp em { max-width: 100%; font-style: normal; font-size: clamp(8.5px, calc(var(--cw) * .125), 10.5px); line-height: 1.1; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #c2d2d2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
@@ -1162,7 +1160,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Friends</dt><dd><b>Friends</b> opens a table that everyone who has this page open can join from their own Friends list. Each player picks a side, a hero and says they are ready; the host starts. All on one side is your team against bots; on both sides is friends against friends; bots fill the empty places. Inside Claude everyone must be signed in and have the page shared with them by name; on the open web anyone with the page can join, and a table has an invite link to send. Your own hero answers the stick at once; skills and attacks land a moment after the press, on every screen at the same time. A pressed skill’s button is ringed until it is done, and the small plate at the top says how long that moment is on your device, in thousandths of a second: it is made of your own connection, so one slow connection at a table is one player’s delay, not everyone’s. On the open web the players’ devices connect straight to each other where their networks allow, which makes for the least delay. The match cannot be paused, and if someone looks away for more than a few seconds a bot plays on for them.</dd>
             <dt>1v1</dt><dd><b>1v1</b> is one hero a side on the middle lane: two turrets, then the crystal, no jungle. Fight a bot of the level and hero you choose, or a friend at a 1v1 table. From the sixth minute the turrets and crystals take more and more damage, so it does not drag on.</dd>
             <dt>Brawl</dt><dd><b>Brawl</b> is five a side on one lane. You are dealt three heroes and take one (one reroll). Everyone starts at level 4 with 800 gold. The shop is open only inside your base circle, before you step out and each time you fall; once out, the base is shut and there is no recall. Mending runes and Reedskitters by the river give health back.</dd>
-            <dt>Wave Defense</dt><dd><b>Wave Defense</b> is three heroes holding three lanes, one each, against fifteen waves that come through the rifts where the enemy's outer turrets would stand. There are no enemy heroes, and the woods are empty. Every wave is stronger than the one before. From the fourth on, one lane has more than its share (the banner says which), and a great beast leads the fifth, the tenth and the last: it marks the ground before it strikes, so step out of the ring. Rams and Reedskitters go for the walls and nothing else. A foe pays whoever slays it, with a share for everyone near; an elite pays everyone. Slay a whole wave and everyone is paid again, the fallen come back and the walls mend a little, and between waves you mend where you stand, so nobody has to go home. A wave that is not slain in 80 seconds does not hold the next one up. The top row shows the wave, how many foes it has left, and for each lane the turrets standing and the foes in it. Choose your lane and how strong the waves are on the sheet; bots hold the other lanes, or friends do at a Wave Defense table. Slay the last wave and you have won. Lose the crystal and it is over.</dd>
+            <dt>Wave Defense</dt><dd><b>Wave Defense</b> is three heroes holding three lanes, one each, against fifteen waves that come through the rifts where the enemy's outer turrets would stand, in an arena gone dark. Every wave is stronger than the one before. On most of them one lane has more than its share (the banner says which), and a great beast leads the fifth, the eighth, the tenth and the last: it marks the ground before it strikes, so step out of the ring.<br><b>The fallen</b> are heroes that fight for the other side: larger, far harder to slay, and each with a great skill no living hero has. The skill is named over its head as it begins, and the ground is marked where it will strike. Four of them wait beyond the rifts in every match, never the heroes you brought. The first comes on the fourth wave, and later they come together. Slay one and everyone is paid.<br><b>The foes</b>: rams and Reedskitters go for the walls and nothing else. Gloom Crawlers come in packs, and between the rifts' own foes some creep out of the grass beside a lane. A Blightpod bursts where it dies. A Hollow Wraith chills whoever it strikes. A Hexcaller mends the foes about it and calls up crawlers: slay it first.<br><b>The jungle</b> is there to be farmed. Its camps pay half as much again as in a match, come back sooner, and pay your allies a share. A Gildback comes to each river pit after a minute or so, worth gold to all three of you, and more every time; it shows ringed on the map. Go between waves, or when your lane is empty.<br>A foe pays whoever slays it, with a share for everyone near; an elite pays everyone. Slay a whole wave and everyone is paid again, the slain come back and the walls mend a little, and between waves you mend where you stand, so nobody has to go home. A wave that is not slain in 75 seconds does not hold the next one up. The top row shows the wave, how many foes it has left, and for each lane the turrets standing and the foes in it. Choose your lane and how strong the waves are on the sheet; bots hold the other lanes, or friends do at a Wave Defense table. Slay the last wave and you have won. Lose the crystal and it is over.</dd>
             <dt>Level up</dt><dd>Tap the gold + over a skill, or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>. The ultimate unlocks at levels 4, 8 and 12.</dd>
             <dt>Watch</dt><dd><b>Watch</b>, then <b>Watch a 5v5</b> or <b>Watch a Brawl</b>, plays a full match between bots, with nobody at the controls. Each side has a skill level of its own, chosen above the button (Hard against Easy, say, or both the same), and the pause menu changes either side's level while the match is running. A director follows whatever is most worth seeing: a fight, a team gathering for the Shardlord, a base under attack. Tap a portrait at the top, or a hero on the battlefield or the plate at the bottom (it steps to the next hero), to follow someone yourself; drag the battlefield or press the minimap to look around freely; <b>Auto</b> hands the view back to the director. The plate shows the hero's health, mana, items, score and what that bot is doing right now, and the two lines under the minimap say what each team has called. The speed button runs the match at 1, 2 or 4 times. On a keyboard: <kbd>Space</kbd> pauses, <kbd>A</kbd> is Auto, <kbd>1</kbd> to <kbd>5</kbd> follow the blue heroes and <kbd>6</kbd> to <kbd>0</kbd> the red, the arrow keys move the view, <kbd>+</kbd> and <kbd>&minus;</kbd> change the speed.</dd>
             <dt>Replays</dt><dd>Every match you play is recorded. When it ends, <b>Watch replay</b> on the result screen plays it again, and the <b>Watch</b> button on the menu lists your last six matches (kept on this device only). A replay is the match itself happening again, so you can watch it from anywhere: the view starts on your own hero, a tap on a portrait or a hero follows someone else, <b>Auto</b> hands it to the director, and both teams are in sight the whole time, with what each of them called under the minimap. The bar at the bottom shows where you are: your kills and deaths are the tall marks, the other kills the short ones, turrets the squares and the great beasts the diamonds. Tap a mark to go to a few seconds before it, drag along the bar to go anywhere, or use the 15 second buttons (pressed several times in a row, the jumps add up); the speed button goes up to 8 times, and the button between the two pauses the match while you look around. Going back half a minute or so is immediate. A long jump, either way, has to run the match to that moment, so it takes a few seconds, with a plate showing how far it has got. On a keyboard: <kbd>Space</kbd> or <kbd>K</kbd> pauses, <kbd>J</kbd> and <kbd>L</kbd> jump back and forward, <kbd>Home</kbd> goes to the start. A new version of the game cannot play recordings made by an older one.</dd>
@@ -1234,7 +1232,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <div class="dueltop"><div class="mpyou" id="dfnYou"></div><div class="row"><button class="btn go" id="dfnGo">Defend</button><button class="btn" id="dfnFriend">With friends</button></div></div>
     <div><p class="eyebrow">Your lane</p><div class="chips" id="dfnLanes" role="group" aria-label="The lane you hold"></div></div>
     <div><p class="eyebrow">The waves</p><div class="chips" id="dfnLv" role="group" aria-label="How strong the waves are"></div></div>
-    <p class="meta">Three heroes hold three lanes, one each, against fifteen waves that come through the rifts. Every wave is stronger than the one before, and a great beast leads the fifth, the tenth and the last. Bots take the lanes you leave. Slay a whole wave and everyone is paid, the fallen come back and the walls mend a little. Between waves you get your breath back where you stand, and the shop is open wherever you are. Hold until the last wave is slain: lose the crystal and it is over.</p>
+    <p class="meta">Three heroes hold three lanes, one each, against fifteen waves that come through the rifts of an arena gone dark. Every wave is stronger than the one before. Great beasts lead some of them, and heroes that have fallen come with others, each with a great skill of its own. Farm the jungle between waves: its camps pay well here, and a Gildback in a river pit pays all three of you. Slay a whole wave and everyone is paid, the slain come back and the walls mend a little. Bots take the lanes you leave. Hold until the last wave is slain: lose the crystal and it is over.</p>
   </div></div></div>
   <div id="reps" class="modal" hidden><div class="sheet" style="width:min(100%,720px)"><header><h2>Watch</h2><button class="x" data-close="reps" aria-label="Close"></button></header><div class="body stack">
     <div class="row repbots"><div><p class="eyebrow">Bots</p><div class="wdr" id="wdSheet"></div><p class="meta" id="repBots"></p></div><div class="repgo"><button class="btn" id="btnWatchBots">Watch a 5v5</button><button class="btn" id="btnWatchBrawl">Watch a Brawl</button></div></div>
@@ -1257,7 +1255,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = '074d407d';
+const SIM_ID = 'b021a977';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -4520,6 +4518,7 @@ const MONSTER = {
   crimson: { name: 'Crimson Brute',  hp: 3300, ad: 88,  range: 130, asp: 0.8, r: 46, gold: 96,  xp: 140, armor: 20, leash: 520 },
   turtle:  { name: 'Riverback',      hp: 7500, ad: 140, range: 170, asp: 0.7, r: 74, gold: 0,   xp: 0,   armor: 35, leash: 560, epic: true },
   lord:    { name: 'The Shardlord',  hp: 13000, ad: 230, range: 200, asp: 0.7, r: 86, gold: 0,  xp: 0,   armor: 50, leash: 560, epic: true },
+  hoard:   { name: 'Gildback',       hp: 4200, ad: 105, range: 140, asp: 0.8, r: 50, gold: 110, xp: 160, armor: 24, leash: 520 },       // (Wave Defense only: see WD.hoard)
 };
 /* ---------------- Riverback's four kinds, and what each leaves the side that slays it (KIT_V 48) ----------------
    Riverback comes up as one kind after another: the first is the Wind Riverback, the next (once that one is slain) the Shield
@@ -4660,7 +4659,8 @@ function newGame(opts) {
   if (brawl) { for (const h of G.heroes) { pracLevel(h, BRAWL.level, !!h.ai); h.gold = h.goldEarned = BRAWL.gold; } G.runes = MAP.runes.map(r => ({ x: r.x, y: r.y, upT: BRAWL.rune0, armT: 0, team: -1 })); }       // a brawl: everybody begins at this level, with this much gold
   if (humans) { G.player = opts.me != null && G.humans[opts.me] ? G.humans[opts.me] : null; G.net = { me: opts.me == null ? -1 : opts.me, turn: 0, out: [], hold: {}, gone: false }; G.pre = NET_PRE; }       // (pre: a match between players waits before it begins, see NET_PRE)
   // jungle camps
-  if (!duel && !wdef) MAP.camps.forEach((c, i) => G.camps.push({ id: i, x: c.x, y: c.y, type: c.type, side: c.side, units: [], respT: brawl ? 20 : c.type === 'small' ? 25 : 30 }));
+  if (!duel) MAP.camps.forEach((c, i) => G.camps.push({ id: i, x: c.x, y: c.y, type: c.type, side: c.side, units: [], respT: brawl ? 20 : c.type === 'small' ? 25 : 30 }));
+  if (wdef) wdPeople();
   if (typeof aiCost === 'function') { aiCost(BLUE); aiCost(RED); }       // the bots' map of ground to stay off, made now and not in the middle of a fight
   if (opts.rec && G.player && !G.practice) G.rec = recNew(opts);
   return G;
@@ -4716,6 +4716,7 @@ function recalc(h) {
   const oldMax = h.maxHp;
   const fm0 = h.form && h.def.forms ? h.def.forms : null;
   h.maxHp = b.hp + b.hpG * l + (it.hp || 0) + (fm0 && fm0.hp ? fm0.hp(h) : 0);       // (forms.hp: the Stormhorn's own)
+  if (h.wdK) h.maxHp *= h.wdK;       // (a fallen hero of Wave Defense)
   h.maxMp = h.def.energy ? ENERGY_MAX : b.mp + b.mpG * l + (it.mp || 0);       // (energy: Focus, a bar of one size whatever she carries)
   h.ad = (b.ad + b.adG * l + (it.ad || 0) + ad) * (1 + adP);
   h.ap = ((it.ap || 0) + ap) * (h.has.zenith ? 1.2 : 1);
@@ -4998,6 +4999,7 @@ function dmg(src, tgt, amt, type, f) {
   if (structure && src) { tgt.hitBy = src; tgt.hitT = G.t; }
   if (src) {
     if (src.kind === 'minion' && tgt.kind === 'hero') a *= 0.75;
+    if (src.fk && src.kind === 'hero') a *= structure ? src.wdD * WD.fallen.wall : src.wdD;       // (a fallen hero of Wave Defense)
     if (src.kind === 'hero' && tgt.kind === 'monster' && src.retri) a *= 1.25;
     if (src.kind === 'monster' && tgt.kind === 'hero' && tgt.retri) a *= 0.75;
     if (src.kind === 'hero' && tgt.kind === 'minion' && f.skill) a *= 1.1;
@@ -5121,6 +5123,7 @@ function heroDeath(u, kh, src) {
   if (u.boon) { if (G.boon && G.boon.by === u.id) { u.shellT = -99; u.wet = false; } else { boonOff(u); fx('boonLost', u.x, u.y, { id: u.id }); } }       // (the one who slew Riverback keeps its blessing; his shell is whole again when he is back)
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
   u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; u.pm = null; u.pb = null; u.cb = null; u.rot = null; u.ion = null; u.blindT = 0; endFlurry(u); if (u.def.cannon) { u.siege = null; u.pv.pr = 0; } if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
+  if (u.fk) { wdFell(u, kh); return; }       // (a fallen hero: what it was worth is a foe's worth)
   const E = 1 - u.team; G.kills[E]++;
   const assists = [];
   for (const h of G.heroes) if (h.team === E && h !== kh && G.t - (u.dmgLog[h.id] || -99) < 10) assists.push(h);
@@ -5150,8 +5153,9 @@ function grantJungleBuff(h, type) {
 function monsterDeath(u, kh) {
   const d = MONSTER[u.mtype], sc = 1 + Math.min(G.t / 60, 25) * 0.025;
   fx('poof', u.x, u.y, { c: '#c9d6c0', big: u.r > 40 });
-  if (u.camp) { const c = u.camp; c.units = c.units.filter(m => m !== u); if (!c.units.length) c.respT = c.type === 'small' ? 70 : c.type === 'skitter' ? (G.brawl ? 45 : 75) : 90; }
+  if (u.camp) { const c = u.camp; c.units = c.units.filter(m => m !== u); if (!c.units.length) c.respT = c.type === 'small' ? 70 : c.type === 'skitter' ? (G.brawl ? 45 : 75) : 90; if (G.wd) c.respT = c.type === 'hoard' ? WD.hoard.again : c.respT * WD.camp.resp; }
   if (!kh) return;
+  if (G.wd) { wdHunt(u, kh, d, sc); return; }       // (Wave Defense: the woods pay better, and pay everybody)
   if (u.mtype === 'turtle' || u.mtype === 'lord') {
     const T = kh.team, big = u.mtype === 'lord', tk = !big && u.tk != null, k = tk ? TURTLE_K : 1;       // (tk: one of Riverback's kinds, KIT_V 48)
     for (const h of G.heroes) if (h.team === T) { giveGold(h, Math.round((big ? 130 : 100) * k)); giveXp(h, Math.round((big ? 320 : 220) * k)); }
@@ -6217,7 +6221,7 @@ function tickHero(h, dt) {
   if (h.spellCd > 0) h.spellCd -= dt; if (h.healCd > 0) h.healCd -= dt; if (h.actCd > 0) h.actCd -= dt;
   if (h.dead) {
     h.respawnT -= dt;
-    if (h.ai) aiDead(h);
+    if (h.ai && !h.fk) aiDead(h);
     if (h.respawnT <= 0) { const sp = G.practice && h.isPlayer ? pracSpot() : MAP.spawn[h.team]; h.dead = false; h.bornT = G.t; h.x = sp.x + (rnd() - .5) * 120; h.y = sp.y + (rnd() - .5) * 120; recalc(h); h.hp = h.maxHp; h.mp = h.maxMp; h.vis = [true, true]; h.lastDmgT = -99; if (h.ai) { h.ai.path = null; h.ai.mode = 'lane'; } fx('ring', h.x, h.y, { c: '#fff', r: 120 }); }
     return;
   }
@@ -6260,7 +6264,7 @@ function tickHero(h, dt) {
   if (h.stunT > 0) { h.dash = null; return; }
   if (h.dash) { stepDash(h, dt); return; }
   if (h.tauntT > 0) { h.mvx = h.mvy = 0; h.atkTarget = h.tauntBy; h.chase = true; }       // called out: at whoever did it, and nothing else (a player's stick and a bot's plans wait)
-  else if (h.isPlayer) playerControl(h); else if (h.ai) aiTick(h, dt); else { h.mvx = h.mvy = 0; h.atkTarget = null; }       // a dummy just stands there
+  else if (h.isPlayer) playerControl(h); else if (h.ai) { if (h.fk && h.pw) wdPower(h, dt); aiTick(h, dt); } else { h.mvx = h.mvy = 0; h.atkTarget = null; }       // a dummy just stands there
   if (h.dead) return;
   if (h.siege) siegeHold(h);       // Vance at anchor: he stays where he is, until he moves of his own accord
   if (h.castLock > 0) return;
@@ -6462,81 +6466,116 @@ function brawlWall() {       // the bases are shut: at the end of every step who
 }
 /* ---------------- Wave Defense ----------------
    Three heroes of one side, a lane each, hold their base against what comes through three rifts (newGame, opts.mode 'defense').
-   The ground is the ordinary one. The other side has no heroes, no turrets and no minions of the usual kind, its crystal is sealed,
-   and the woods are empty. What is its own:
+   The ground is the ordinary one. The other side has no turrets and no minions of the usual kind, and its crystal is sealed.
+   What is its own:
    - G.wd: { n: the wave (1..of), of, phase: 'rest' | 'fight', t: seconds to the next wave while resting, T0: when this one began,
      q: what each lane's rift has yet to let out, gapT, alive: foes on the map, left: alive and those still to come, size, name,
      boss, thrust: the lane that has more than its share this wave (-1: none), rifts: [{ lane, x, y, prog: how far down the lane the
      foes come out }], k: the difficulty's
-     [health, attack], slain, cleared: the last wave all slain };
+     [health, attack], slain, cleared: the last wave all slain, nests: [for each lane, the tall grass beside it that crawlers wait in],
+     lurk: [{ t, li, n }] the ambushes this wave still has to spring, fallen: the ids of the fallen heroes, next: which of them wakes next };
    - a foe is a minion of the red side with a kind of its own (u.fk, a key of WD_FOES; u.mtype: the ordinary minion it is counted
      as by whatever asks). Each wave's foes are stronger than the last one's (hpK, adK), and worth more (payK);
    - what a foe is worth goes to the hero that slew it, with a share to the heroes near; what a wall slew is shared by the heroes
      near; an elite's is everybody's. A wave all slain pays everybody, brings back the fallen and mends the walls a little;
    - a wave that is not dealt with in `late` seconds does not hold the next one up;
+   - the fallen heroes: real heroes, of the red side, with their own skills and one more besides (WD_FALLEN). WD.fallen.n of them are
+     chosen when the match is made, out of those nobody is playing, and lie dead until a wave calls for one (letter H). It then
+     steps out of a rift, as strong as the wave says, walks down the lane (aiRaid) and is slain like any other elite; a later wave may
+     call it again. A fallen hero is a hero to everything that asks (u.kind) and a foe as well (u.fk 'fallen');
+   - the woods are not empty: the ordinary camps are there, on both sides, back sooner than elsewhere, and what is slain in them pays
+     whoever slew it and everybody else a share (WD.camp). In the two pits a Gildback comes up now and then, which pays everybody (WD.hoard);
+   - from wave `lurk0` on crawlers come out of the tall grass beside a lane as well, nearer to the walls than the rifts are;
    - whoever falls is back sooner than elsewhere (respawn), and gold comes in by itself a little faster (gold1); between waves
      everybody mends where they stand (breath): nobody has to go home;
    - the match is won when the last wave is slain, and lost when the crystal falls. */
 const WD = {
   places: ['top', 'mid', 'carry'],       // the three places, a hero to a lane (carry: the bottom one)
-  first: 14, rest: 12, restBoss: 16, late: 80,       // seconds: before the first wave · between waves · before a great one · after which a wave no longer holds the next one up
-  rank: 3, gap: 1.5,       // foes to a rank · seconds between ranks
-  hpK: 0.18, adK: 0.13, payK: 0.07,       // what a wave adds to the one before: health, attack, what a foe is worth
-  diff: [[0.85, 0.9], [1.04, 1.04], [1.2, 1.15]],       // easy, normal, hard: the foes' health and attack (with three bots of the middle kind holding the lanes, all but every match is won on easy, some seven in ten on normal, one in five on hard)
-  thrust0: 4, thrustK: 0.5,       // from this wave on one lane has this much more than its share (never when a great one comes)
+  first: 16, rest: 14, restBoss: 18, late: 75,       // seconds: before the first wave · between waves · before a great one · after which a wave no longer holds the next one up
+  rank: 3, gap: 1.3,       // foes to a rank (crawlers: five) · seconds between ranks
+  hpK: 0.12, adK: 0.09, payK: 0.07,       // what a wave adds to the one before: health, attack, what a foe is worth
+  diff: [[0.93, 0.92], [1.0, 0.99], [1.14, 1.1]],       // easy, normal, hard: the foes' health and attack
+  thrust0: 4, thrustK: 0.4,       // from this wave on one lane has this much more than its share (never when a great one comes)
   gold1: 3, share: 1050, shareK: [0.4, 0.65],       // gold a second · how near a hero has a share of a foe · the share when a hero slew it, and when a wall did
-  clearG: [60, 16], clearX: [50, 14], mend: 0.1, up: 2, breath: 0.05,       // a wave all slain: gold and experience (a + b for each wave), what the walls mend, seconds until the fallen are back; and between waves a hero mends this share of health and mana a second
+  clearG: [60, 16], clearX: [40, 10], mend: 0.1, up: 2, breath: 0.05,       // a wave all slain: gold and experience (a + b for each wave), what the walls mend, seconds until the fallen are back; and between waves a hero mends this share of health and mana a second
   respawn: [5, 1],       // seconds a fallen hero is away: a + b for each level
   unfit: ['kiri', 'sari'],       // heroes a bot holds no lane with alone (measured: lanes they held fell in nearly every match): no bot takes them for a lane nobody took
+  camp: { gold: 1.5, share: 0.5, resp: 0.6 },       // the woods: what a creature pays, times what it does elsewhere · what every other hero has of it · how long a camp is empty, as a share of what it is elsewhere
+  hoard: { first: 55, again: 100, gold: 120, more: 14 },       // Gildbacks: seconds before the first comes up in one pit (the other has its own half as long again after) · before the next in the same pit · gold for every hero, and that much more for each wave gone by
+  lurk0: 3, lurkN: [3, 0.28], lurkGap: 8,       // ambushes: from this wave on · crawlers in one: a + b for each wave · seconds between two of them
+  fallen: { n: 4, hp: [1.9, 0.12], ad: [0.62, 0.024], pow: 150, lv: [4, 0.8], item: 0.3, wall: 0.8, gold: 90, xp: 130, scale: 1.24 },       // fallen heroes: how many lie waiting · their health and their damage, times what a hero of their level and bag has: a + b for each wave · the attack their own super skill goes by (grown by adK) · level: a + b for each wave · complete items: this for each wave · their damage to walls · worth
 };
 /* The foes. as: the ordinary minion it is counted as; mdl: what it looks like (a minion, or one of the creatures of the woods; vs:
    how large); st: what its blows on a wall are multiplied by; ph, ps: how much further off than it is a hero / a wall seems to it
    when it chooses whom to strike (a minion's own: 260 and 120); ar: how far it looks; sack: it strikes walls and nothing else;
-   epic: an elite (hard to hold, and what it is worth is everybody's); boss: one of the three great ones; flat: as strong whatever
-   the wave; pw: what it can do beyond striking (wdPower). */
+   epic: an elite (hard to hold, and what it is worth is everybody's); boss: one of the great ones; flat: as strong whatever
+   the wave; pw: what it can do beyond striking (wdPower); burst: what it leaves where it falls (a marked blast: { delay, r, dk, slow }). */
 const WD_FOES = {
-  grunt:   { name: 'Rift Grunt',    as: 'melee',  mdl: 'melee',   hp: 900,   ad: 60,  range: 110, asp: 0.9,  r: 22, ms: 235, armor: 8,  gold: 20, xp: 26, st: 0.5, ph: 140 },
-  archer:  { name: 'Rift Archer',   as: 'ranged', mdl: 'ranged',  hp: 600,   ad: 74,  range: 470, asp: 0.8,  r: 20, ms: 235, armor: 4,  gold: 20, xp: 26, st: 0.5, ph: 0, ps: 160 },
-  ram:     { name: 'Rift Ram',      as: 'siege',  mdl: 'siege',   hp: 1800,  ad: 80,  range: 560, asp: 0.6,  r: 30, ms: 222, armor: 22, gold: 42, xp: 50, st: 1.6, ps: -200 },
-  skulk:   { name: 'Mosskin',       as: 'melee',  mdl: 'sprite',  hp: 500,   ad: 44,  range: 100, asp: 1.1,  r: 20, ms: 300, armor: 4,  gold: 12, xp: 16, st: 0.5, vs: 0.8, ph: 60, ps: 160 },
-  raider:  { name: 'Reedskitter',   as: 'melee',  mdl: 'skitter', hp: 1050,  ad: 54,  range: 110, asp: 1.0,  r: 26, ms: 315, armor: 10, gold: 28, xp: 34, st: 1.2, sack: true, vs: 0.85 },
-  brute:   { name: 'Stonehide',     as: 'melee',  mdl: 'warden',  hp: 3300,  ad: 135, range: 130, asp: 0.75, r: 40, ms: 215, armor: 22, gold: 64, xp: 80, st: 0.7, ph: 120 },
+  grunt:   { name: 'Rift Grunt',    as: 'melee',  mdl: 'melee',   hp: 900,   ad: 60,  range: 110, asp: 0.9,  r: 22, ms: 235, armor: 8,  gold: 18, xp: 23, st: 0.5, ph: 140 },
+  archer:  { name: 'Rift Archer',   as: 'ranged', mdl: 'ranged',  hp: 600,   ad: 74,  range: 470, asp: 0.8,  r: 20, ms: 235, armor: 4,  gold: 18, xp: 23, st: 0.5, ph: 0, ps: 160 },
+  ram:     { name: 'Rift Ram',      as: 'siege',  mdl: 'siege',   hp: 1800,  ad: 80,  range: 560, asp: 0.6,  r: 30, ms: 222, armor: 22, gold: 40, xp: 46, st: 1.6, ps: -200 },
+  skulk:   { name: 'Mosskin',       as: 'melee',  mdl: 'sprite',  hp: 500,   ad: 44,  range: 100, asp: 1.1,  r: 20, ms: 300, armor: 4,  gold: 11, xp: 14, st: 0.5, vs: 0.8, ph: 60, ps: 160 },
+  raider:  { name: 'Reedskitter',   as: 'melee',  mdl: 'skitter', hp: 1050,  ad: 54,  range: 110, asp: 1.0,  r: 26, ms: 315, armor: 10, gold: 26, xp: 31, st: 1.2, sack: true, vs: 0.85 },
+  brute:   { name: 'Stonehide',     as: 'melee',  mdl: 'warden',  hp: 3300,  ad: 135, range: 130, asp: 0.75, r: 40, ms: 215, armor: 22, gold: 60, xp: 72, st: 0.7, ph: 120 },
+  crawler: { name: 'Gloom Crawler', as: 'melee',  mdl: 'crawler', vs: 0.85, hp: 290,   ad: 34,  range: 90,  asp: 1.25, r: 16, ms: 335, armor: 0,  gold: 6,  xp: 8,  st: 0.45, ph: 0, ps: 200, ar: 640 },
+  burster: { name: 'Blightpod',     as: 'melee',  mdl: 'burster', hp: 820,   ad: 58,  range: 90,  asp: 0.7,  r: 27, ms: 262, armor: 4,  gold: 22, xp: 26, st: 1.0, ph: 40, ps: 60,
+             burst: { delay: 0.75, r: 215, dk: 3.0, slow: [0.35, 1.5], c: '#a6e04a', n: 'Blight Burst' } },
+  wraith:  { name: 'Hollow Wraith', as: 'ranged', mdl: 'wraith',  hp: 980,   ad: 88,  range: 440, asp: 0.7,  r: 24, ms: 225, armor: 2,  gold: 32, xp: 38, st: 0.4, ph: -80, ps: 260, ar: 640,
+             pw: [{ k: 'slam', cd: 5.5, t0: 1.5, reach: 580, delay: 0.85, r: 135, dk: 1.5, slow: [0.4, 1.6], c: '#7ad0e0', n: 'Grave Chill' }] },
+  shaman:  { name: 'Hexcaller',     as: 'ranged', mdl: 'shaman',  hp: 1700,  ad: 70,  range: 500, asp: 0.7,  r: 27, ms: 218, armor: 8,  gold: 55, xp: 60, st: 0.4, ph: 0, ps: 200,
+             pw: [{ k: 'mend', cd: 5, t0: 2, reach: 900, r: 430, pct: 0.13, c: '#6fe08a' }, { k: 'call', cd: 13, t0: 5, reach: 900, kind: 'crawler', n: 3 }] },
   azure:   { name: 'Azure Golem',   as: 'melee',  mdl: 'azure',   hp: 6200,  ad: 170, range: 140, asp: 0.8,  r: 46, ms: 220, armor: 28, gold: 70, xp: 110, st: 0.8, ph: 0, ps: 200, epic: true,
              pw: [{ k: 'slam', cd: 7, t0: 2, reach: 430, delay: 1.0, r: 230, dk: 1.5, slow: [0.3, 1.5], c: '#6fb0ff', n: 'Golem Slam' }] },
   crimson: { name: 'Crimson Brute', as: 'melee',  mdl: 'crimson', hp: 6200,  ad: 170, range: 140, asp: 0.8,  r: 46, ms: 220, armor: 28, gold: 70, xp: 110, st: 0.8, ph: 0, ps: 200, epic: true,
              pw: [{ k: 'slam', cd: 7, t0: 2, reach: 430, delay: 1.0, r: 230, dk: 1.5, slow: [0.3, 1.5], c: '#ff7a5a', n: 'Brute Slam' }] },
+  fallen:  { name: 'Fallen Hero',   r: 44, epic: true },       // (a hero: wdWake)
   turtle:  { name: 'Riverback',     as: 'melee',  mdl: 'turtle',  hp: 15000, ad: 170, range: 230, asp: 0.7,  r: 120, vs: 0.95, ms: 200, armor: 40, gold: 220, xp: 300, st: 1.45, ps: -200, ar: 620, epic: true, boss: true, flat: true,
              pw: [{ k: 'crash', cd: 9, t0: 4, reach: 300, delay: 1.3, r: 340, dk: 1.3, up: 0.9, c: '#7fe0ff', n: 'Tidal Crash' }] },
-  twinA:   { name: 'Azure Twin',    as: 'melee',  mdl: 'azure',   hp: 13000, ad: 240, range: 160, asp: 0.8,  r: 62, ms: 225, armor: 34, gold: 170, xp: 240, st: 0.85, ph: 0, ps: 200, ar: 620, epic: true, boss: true, flat: true, vs: 1.45,
+  brood:   { name: 'The Broodmother', as: 'melee', mdl: 'brood', vs: 2.5, hp: 16000, ad: 190, range: 190, asp: 0.8,  r: 88, ms: 215, armor: 30, gold: 200, xp: 270, st: 1.2, ph: 0, ps: 40, ar: 620, epic: true, boss: true, flat: true,
+             pw: [{ k: 'call', cd: 8, t0: 3, reach: 900, kind: 'crawler', n: 5 }, { k: 'ring', cd: 9, t0: 5, reach: 560, delay: 0.9, r: 130, n8: 6, ring: 230, dk: 1.1, slow: [0.45, 2], c: '#c8d0a0', n: 'Web Snare' }] },
+  twinA:   { name: 'Azure Twin',    as: 'melee',  mdl: 'azure',   hp: 14000, ad: 240, range: 160, asp: 0.8,  r: 62, ms: 225, armor: 34, gold: 170, xp: 240, st: 0.85, ph: 0, ps: 200, ar: 620, epic: true, boss: true, flat: true, vs: 1.45,
              pw: [{ k: 'slam', cd: 6, t0: 2, reach: 470, delay: 1.0, r: 270, dk: 1.6, slow: [0.35, 1.5], c: '#6fb0ff', n: 'Twin Slam' }] },
-  twinC:   { name: 'Crimson Twin',  as: 'melee',  mdl: 'crimson', hp: 13000, ad: 240, range: 160, asp: 0.8,  r: 62, ms: 225, armor: 34, gold: 170, xp: 240, st: 0.85, ph: 0, ps: 200, ar: 620, epic: true, boss: true, flat: true, vs: 1.45,
+  twinC:   { name: 'Crimson Twin',  as: 'melee',  mdl: 'crimson', hp: 14000, ad: 240, range: 160, asp: 0.8,  r: 62, ms: 225, armor: 34, gold: 170, xp: 240, st: 0.85, ph: 0, ps: 200, ar: 620, epic: true, boss: true, flat: true, vs: 1.45,
              pw: [{ k: 'slam', cd: 6, t0: 2, reach: 470, delay: 1.0, r: 270, dk: 1.6, slow: [0.35, 1.5], c: '#ff7a5a', n: 'Twin Slam' }] },
-  lord:    { name: 'The Shardlord', as: 'lord',   mdl: 'lord',    hp: 26000, ad: 270, range: 240, asp: 0.75, r: 80, ms: 205, armor: 55, gold: 400, xp: 0, st: 1.3, ps: -200, ar: 620, epic: true, boss: true, flat: true,
+  lord:    { name: 'The Shardlord', as: 'lord',   mdl: 'lord',    hp: 30000, ad: 280, range: 240, asp: 0.75, r: 80, ms: 205, armor: 55, gold: 400, xp: 0, st: 1.3, ps: -200, ar: 620, epic: true, boss: true, flat: true,
              pw: [{ k: 'slam', cd: 6, t0: 3, reach: 520, delay: 1.0, r: 260, dk: 1.6, slow: [0.3, 1.5], c: '#c070ff', n: 'Shardlord Slam' },
                   { k: 'crash', cd: 10, t0: 6, reach: 330, delay: 1.4, r: 380, dk: 1.1, up: 1.0, c: '#ffb040', n: 'Shatter' },
-                  { k: 'call', cd: 18, t0: 10, kind: 'skulk', n: 4 }] },
+                  { k: 'call', cd: 16, t0: 9, kind: 'crawler', n: 6 }] },
+};
+/* The heroes that may have fallen, and the super skill each has over and above its own three (a power, wdPower; hk: its health is this much of a fallen hero's, for the hardier ones). Left out: heroes
+   whose own skills go by their health (a fallen hero has several times a hero's), and those a bot makes little of. */
+const WD_FALLEN = {
+  kaela:    { k: 'line',  cd: 8,  t0: 3, reach: 640, delay: 0.75, r: 135, n8: 6, dk: 2.0, c: '#ff6a3a', n: 'Cinder Fissure', hk: 0.9 },
+  thorn:    { k: 'pull',  cd: 11, t0: 4, reach: 430, delay: 1.0, r: 470, r2: 250, dk: 1.2, dk2: 2.4, c: '#8fd06a', n: 'Grave Chains', hk: 0.72 },
+  vex:      { k: 'stalk', cd: 8,  t0: 3, reach: 900, delay: 0.9, r: 200, dk: 2.3, slow: [0.4, 1.5], c: '#a070ff', n: 'Death From Dusk' },
+  lyra:     { k: 'ring',  cd: 9,  t0: 3, reach: 700, delay: 0.95, r: 125, n8: 7, ring: 245, mid: 190, dk: 1.9, slow: [0.5, 2], c: '#9fe8ff', n: 'Winter Grave' },
+  zephyr:   { k: 'rain',  cd: 8,  t0: 3, reach: 760, delay: 0.8, r: 140, n8: 8, dk: 1.8, c: '#8ff0e0', n: 'Dead Sky' },
+  orin:     { k: 'fan',   cd: 8,  t0: 3, reach: 760, delay: 0.75, r: 110, n8: 5, dk: 1.8, c: '#ffb35c', n: 'Volley of the Damned' },
+  senka:    { k: 'stalk', cd: 7,  t0: 3, reach: 900, delay: 0.85, r: 190, dk: 2.2, slow: [0.5, 1.5], c: '#c9b6ff', n: 'Lightless Leap' },
+  zephyrus: { k: 'line',  cd: 8,  t0: 3, reach: 700, delay: 0.7, r: 140, n8: 6, dk: 1.9, up: 0.7, c: '#9ff3e6', n: 'Ruin Gale', hk: 0.9 },
+  zarek:    { k: 'rain',  cd: 7,  t0: 3, reach: 760, delay: 0.75, r: 130, n8: 9, dk: 1.7, c: '#7fe6ff', n: 'Storm of Shards' },
 };
 /* The waves. What comes down each lane, a letter a foe, in the order it comes out: g grunt, a archer, r ram, s skulk (Mosskin),
-   k raider (Reedskitter), b brute (Stonehide), o a golem (the azure one; in the bottom lane the crimson one), and the great ones:
-   T Riverback, A and C the twin golems, L the Shardlord. all: every lane that is not named; lead: one lane, a different one each
-   match (the great one of that wave comes down it). */
-const WD_KEY = { g: 'grunt', a: 'archer', r: 'ram', s: 'skulk', k: 'raider', b: 'brute', o: 'azure', T: 'turtle', A: 'twinA', C: 'twinC', L: 'lord' };
+   k raider (Reedskitter), b brute (Stonehide), c crawler, u burster (Blightpod), w wraith, h shaman (Hexcaller), o a golem (the azure one; in the bottom lane the crimson one), H a fallen hero, and the great ones:
+   T Riverback, B the Broodmother, A and C the twin golems, L the Shardlord. all: every lane that is not named; lead: one lane, a different one each
+   match (the great one or the fallen hero of that wave comes down it). */
+const WD_KEY = { g: 'grunt', a: 'archer', r: 'ram', s: 'skulk', k: 'raider', b: 'brute', c: 'crawler', u: 'burster', w: 'wraith', h: 'shaman', o: 'azure', H: 'fallen', T: 'turtle', B: 'brood', A: 'twinA', C: 'twinC', L: 'lord' };
 const WD_WAVES = [
-  { name: 'Scouts',          all: 'ggg' },
-  { name: 'Skirmishers',     all: 'ggga' },
-  { name: 'Mosskin Pack',    all: 'ggssss' },
-  { name: 'Siege Line',      all: 'gggaar' },
-  { name: 'Riverback',       boss: true, lead: 'ggaaT', all: 'gggaa' },
-  { name: 'Reed Raiders',    all: 'kkkkaa' },
-  { name: 'Stonehides',      all: 'gggbaa' },
-  { name: 'The Swarm',       all: 'ssssssssaar' },
-  { name: 'Heavy Assault',   all: 'ggbbaar' },
-  { name: 'The Twin Golems', boss: true, top: 'ggaaA', bot: 'ggaaC', mid: 'gggaar' },
-  { name: 'Wall Breakers',   all: 'kkkkkbaaa' },
-  { name: 'War Host',        all: 'ggggbaaarr' },
-  { name: 'Golem Guard',     all: 'ggggaaao' },
-  { name: 'The Last Host',   all: 'ssssssbbaaarr' },
-  { name: 'The Shardlord',   boss: true, mid: 'bbaaaL', all: 'ggggaao' },
+  { name: 'Scouts',            all: 'gggcc' },
+  { name: 'Creeping Things',   all: 'ggaccccc' },
+  { name: 'Mosskin Pack',      all: 'ggassssau' },
+  { name: 'The First Fallen',  lead: 'gggaaHccc', all: 'gggaacccr' },
+  { name: 'Riverback',         boss: true, lead: 'ggaawT', all: 'gggaawu' },
+  { name: 'Reed Raiders',      lead: 'kkkkaawH', all: 'kkkkaawccccc' },
+  { name: 'Stonehides',        all: 'ggbbaawuuh' },
+  { name: 'The Broodmother',   boss: true, lead: 'cccccaaB', all: 'cccccccccaaur' },
+  { name: 'Heavy Assault',     lead: 'ggbbaarH',  all: 'ggbbaawrh' },
+  { name: 'The Twin Golems',   boss: true, top: 'ggaawA', bot: 'ggaawC', mid: 'gggaawHr' },
+  { name: 'Wall Breakers',     all: 'kkkkkbbuuaah' },
+  { name: 'War Host',          lead: 'gggbbaawrH', all: 'gggbbaawwrh' },
+  { name: 'The Three Fallen',  all: 'ggaawwcccccH' },
+  { name: 'The Last Host',     all: 'ssscccccbbwaaruuh' },
+  { name: 'The Shardlord',     boss: true, mid: 'bbaawwhL', all: 'gggaawwoH' },
 ];
 function wdPlace(pos) { return pos === 'top' ? 'top' : pos === 'mid' || pos === 'jungle' ? 'mid' : 'carry'; }       // the lane a place of the ordinary match stands for
 function wdNew() {
@@ -6547,7 +6586,62 @@ function wdNew() {
     const prog = t1 ? progOf(path, t1.x, t1.y) : path.len * 0.36, p = t1 || pointAlong(path, prog);
     return { lane, x: p.x, y: p.y, prog };
   });
-  G.wd = { n: 0, of: WD_WAVES.length, phase: 'rest', t: WD.first, T0: 0, q: [[], [], []], gapT: [0, 0, 0], alive: 0, left: 0, size: 0, name: '', boss: false, thrust: -1, rifts, k, slain: 0, cleared: 0 };
+  const nests = LANE_NAMES.map((lane, li) => {       // the tall grass beside this lane, between the rift and the foremost wall, that somebody could walk out of straight onto the road (none: a stretch of the road itself)
+    const path = LANE_PATH[RED][lane]; let end = path.len * 0.66;
+    for (const t of MAP.turrets) if (t.team === BLUE && t.lane === lane && t.tier === 1) end = progOf(path, t.x, t.y);
+    const out = [];
+    for (const b of MAP.bushes) { const pr = progOf(path, b.x, b.y), q = pointAlong(path, pr); if (pr > rifts[li].prog + 250 && pr < end - 260 && hyp(q.x - b.x, q.y - b.y) < 820 && walkable(b.x, b.y) && losWalk(b.x, b.y, q.x, q.y)) out.push({ x: b.x, y: b.y }); }
+    if (!out.length) { const q = pointAlong(path, (rifts[li].prog + end) / 2); out.push({ x: q.x, y: q.y }); }
+    return out;
+  });
+  G.wd = { n: 0, of: WD_WAVES.length, phase: 'rest', t: WD.first, T0: 0, q: [[], [], []], gapT: [0, 0, 0], alive: 0, left: 0, size: 0, name: '', boss: false, thrust: -1, rifts, k, slain: 0, cleared: 0, nests, lurk: [], fallen: [], next: 0, hoards: 0 };
+}
+function wdPeople() {       // once the players' side is made: the heroes that have fallen, and the two pits
+  const S = G.wd, pool = Object.keys(WD_FALLEN).filter(k => HEROES[k] && !G.heroes.some(h => h.key === k));
+  for (let i = 0; i < WD.fallen.n && pool.length; i++) {
+    const key = pool.splice((rnd() * pool.length) | 0, 1)[0], rf = S.rifts[1], h = makeHero(key, RED, rf.x, rf.y, 0), ro = h.def.roles && h.def.roles[0];
+    if (ro) { h.cls = ro.cls; h.bld = ro.build; }
+    h.fk = 'fallen'; h.epic = true; h.name = 'Fallen ' + h.def.name; h.lane = 'mid'; h.pos = 'mid'; h.r = WD_FOES.fallen.r; h.gold = 0; h.spell = h.def.spell; h.sting = h.cls === 'Mage'; h.vs = WD.fallen.scale; h.wdD = 1; h.wdK = 1; h.tgt = null;
+    aiInit(h, 'mid', G.diff); h.dead = true; h.hp = 0; h.respawnT = 1e12; S.fallen.push(h.id);
+  }
+  [MAP.turtle, MAP.lord].forEach((p, i) => G.camps.push({ id: G.camps.length, x: p.x, y: p.y, type: 'hoard', side: NEUTRAL, units: [], respT: WD.hoard.first * (1 + i * 0.5) }));
+}
+function wdWake(li, x, y) {       // the next fallen hero steps out of lane li's rift; null if they are all about already
+  const S = G.wd, F = WD.fallen, n = S.n; let h = null;
+  for (let i = 0; i < S.fallen.length && !h; i++) { const q = unitById(S.fallen[(S.next + i) % S.fallen.length]); if (q && q.dead) { h = q; S.next = (S.next + i + 1) % S.fallen.length; } }
+  if (!h) return null;
+  h.dead = false; h.bornT = G.t; h.x = x; h.y = y; h.z = 0; h.lane = LANE_NAMES[li]; h.ai.lane = h.ai.homeLane = h.lane; h.ai.path = null; h.ai.tgt = null; h.ai.think = 0; h.face = Math.PI * 0.75; h.respawnT = 0;
+  h.wdK = (F.hp[0] + F.hp[1] * (n - 1)) * S.k[0] * (WD_FALLEN[h.key].hk || 1); h.wdD = (F.ad[0] + F.ad[1] * (n - 1)) * S.k[1]; h.pwA = F.pow * (1 + WD.adK * (n - 1)) * S.k[1] / h.wdD;       // (pwA: what its super skill strikes with, before dmg makes it wdD times that)
+  const pay = 1 + WD.payK * (n - 1); h.worth = Math.round(F.gold * pay); h.xpW = F.xp * pay; h.wave = n;
+  const bag = (h.bld || h.def.build).filter(k => k !== 'bastion'); h.items = bag.slice(0, Math.min(6, Math.floor(1 + n * F.item))); recalcItems(h);
+  pracLevel(h, Math.round(F.lv[0] + F.lv[1] * n), true); h.vis = [true, true]; h.lastDmgT = -99; h.stunT = h.rootT = 0; h.spellCd = 8; h.dmgLog = {}; h.lastHeroHit = null;
+  addBuff(h, { k: 'fallen', t: 1e9, cdr: 20, mpR: 0.02, msMul: 0.92, noSlow: false }); recalc(h); h.hp = h.maxHp; h.mp = h.maxMp;
+  h.pw = [{ d: WD_FALLEN[h.key], t: WD_FALLEN[h.key].t0 }]; S.alive++;
+  ev({ t: 'fallen', id: h.id, name: h.name, lane: h.lane, say: WD_FALLEN[h.key].n }); fx('fallen', x, y, { id: h.id }); sfx('horn', x, y);
+  return h;
+}
+function wdFell(u, kh) {       // a fallen hero is slain again: a kill for whoever did it, and what it was worth is everybody's
+  u.respawnT = 1e12; u.pw = null; const near = [];
+  for (const h of G.heroes) if (h.team !== u.team && h !== kh && G.t - (u.dmgLog[h.id] || -99) < 10) near.push(h);
+  G.kills[1 - u.team]++; if (kh) kh.kills++; for (const h of near) h.assists++;
+  for (const h of near.concat(kh ? [kh] : [])) { const pv = h.def.passive; if (pv && pv.takedown) pv.takedown(h); if (h.has.victorglass && h.cds[2] > 0) { const cut = h.cds[2] * GLASS_K; h.cds[2] -= cut; fx('glass', h.x, h.y, { id: h.id, v: cut }); } }
+  u.dmgLog = {}; fx('death', u.x, u.y, { c: '#a070ff', id: u.id }); sfx('death', u.x, u.y);
+  ev({ t: 'fallenDown', id: u.id, name: u.name, by: kh ? kh.name : null });
+  wdSlain(u, kh);
+}
+function wdHunt(u, kh, d, sc) {       // something of the woods is slain
+  const C = WD.camp, S = G.wd; kh.stats.cs++;
+  if (u.mtype === 'hoard') {
+    const g = WD.hoard.gold + WD.hoard.more * S.n; S.hoards++;
+    for (const h of G.heroes) if (h.team === kh.team) { giveGold(h, g); fx('gold', h.x, h.y, { v: g, id: h.id }); }
+    giveGold(kh, Math.round(d.gold * sc)); shareXp(kh.team, u.x, u.y, d.xp * sc, 700, kh); fx('hoard', u.x, u.y, { id: kh.id }); sfx('coin', u.x, u.y); ev({ t: 'hoard', by: kh.name, id: kh.id, gold: g }); return;
+  }
+  const g = Math.round(d.gold * sc * C.gold), part = Math.round(g * C.share);
+  giveGold(kh, g); fx('gold', u.x, u.y, { v: g, id: kh.id });
+  for (const h of G.heroes) if (h.team === kh.team && h !== kh) giveGold(h, part);
+  shareXp(kh.team, u.x, u.y, d.xp * sc, 700, kh);
+  if (u.mtype === 'azure' || u.mtype === 'crimson') grantJungleBuff(kh, u.mtype);
+  if (d.mend && !kh.dead) { heal(kh, kh, kh.maxHp * d.mend); kh.mp = Math.min(kh.maxMp, kh.mp + kh.maxMp * d.mend); fx('ring', kh.x, kh.y, { c: '#7dffb0', r: 110 }); }
 }
 function wdFoe(kind, li, x, y, ox, oy) {       // one foe of this kind in lane li, here
   const S = G.wd, d = WD_FOES[kind], lane = LANE_NAMES[li], path = LANE_PATH[RED][lane], n = d.flat ? 1 : S.n;
@@ -6557,33 +6651,41 @@ function wdFoe(kind, li, x, y, ox, oy) {       // one foe of this kind in lane l
     pw: d.pw ? d.pw.map(p => ({ d: p, t: p.t0 })) : null });
   m.hp = m.maxHp; m.wp = nextWp(path, m.x, m.y); S.alive++; return m;
 }
-function wdRank(li) {       // the next rank out of lane li's rift: up to WD.rank abreast (a big one comes alone)
-  const S = G.wd, q = S.q[li], rf = S.rifts[li], path = LANE_PATH[RED][rf.lane]; let k = 0;
-  while (q.length && k < WD.rank) {
-    const kind = q[0], big = WD_FOES[kind].r >= 40; if (big && k > 0) break;
+function wdRank(li) {       // the next rank out of lane li's rift: up to WD.rank abreast, crawlers five (a big one comes alone)
+  const S = G.wd, q = S.q[li], rf = S.rifts[li], path = LANE_PATH[RED][rf.lane], abreast = q[0] === 'crawler' ? 5 : WD.rank; let k = 0;
+  while (q.length && k < abreast) {
+    const kind = q[0], big = WD_FOES[kind].r >= 40; if (k > 0 && (big || (kind === 'crawler') !== (abreast === 5))) break;
     q.shift();
-    const along = rf.prog + rnd() * 30, side = big ? 0 : (k === 0 ? 0 : k === 1 ? -46 : 46) + (rnd() - 0.5) * 16;
+    const along = rf.prog + rnd() * 30, side = big ? 0 : (k + 1 >> 1) * (k & 1 ? -46 : 46) + (rnd() - 0.5) * 16;
     const p = pointAlong(path, along), p2 = pointAlong(path, along + 30), nx = -(p2.y - p.y) / 30, ny = (p2.x - p.x) / 30, ok = walkable(p.x + nx * side, p.y + ny * side);
+    if (kind === 'fallen') { if (!wdWake(li, p.x, p.y)) wdFoe(li === 2 ? 'crimson' : 'azure', li, p.x, p.y, 0, 0); break; }       // (all of them about already: a golem in its place)
     wdFoe(kind, li, ok ? p.x + nx * side : p.x, ok ? p.y + ny * side : p.y, ok ? nx * side : 0, ok ? ny * side : 0);
     k++; if (big) break;
   }
   fx('rift', rf.x, rf.y, { lane: li });
 }
+function wdLurk(a) {       // an ambush: crawlers out of the tall grass beside a lane
+  const S = G.wd, N = S.nests[a.li], b = N[(rnd() * N.length) | 0];
+  for (let i = 0; i < a.n; i++) { const an = i / a.n * TAU, q = nearestWalkable(b.x + fcos(an) * 52, b.y + fsin(an) * 52), m = wdFoe('crawler', a.li, q.x, q.y, (i % 3 - 1) * 34, (i % 2) * 34 - 17); m.lurk = 1; }
+  fx('lurk', b.x, b.y, {}); sfx('thud', b.x, b.y); ev({ t: 'lurk', lane: LANE_NAMES[a.li], n: a.n });
+}
+const wdLurking = S => { let n = 0; for (const a of S.lurk) n += a.n; return n; };
 function wdStart() {       // the next wave: what each rift is to let out
   const S = G.wd, n = ++S.n, wv = WD_WAVES[n - 1]; let size = 0;
   S.phase = 'fight'; S.T0 = G.t; S.name = wv.name; S.boss = !!wv.boss;
   S.thrust = n >= WD.thrust0 && !wv.boss ? (rnd() * 3) | 0 : -1;
-  const lead = wv.lead ? (rnd() * 3) | 0 : -1, at = [];       // (at: the lanes a great one comes down)
+  const lead = wv.lead ? (rnd() * 3) | 0 : -1, at = [], fell = [];       // (at: the lanes a great one comes down; fell: those a fallen hero does)
   for (let li = 0; li < 3; li++) {
     const s = (li === lead ? wv.lead : wv[LANE_NAMES[li]]) || wv.all, list = [];
     for (let i = 0; i < s.length; i++) {
       const kind = s[i] === 'o' && li === 2 ? 'crimson' : WD_KEY[s[i]]; list.push(kind);
       if (li === S.thrust && i % 2 === 0 && list.length - i - 1 < Math.round(s.length * WD.thrustK) && !WD_FOES[kind].epic) list.push(kind);       // (the lane with more than its share: every other one of them twice)
     }
-    for (const kind of list) S.q[li].push(kind); S.gapT[li] = 0; size += list.length; if (list.some(k => WD_FOES[k].boss)) at.push(LANE_NAMES[li]);
+    for (const kind of list) S.q[li].push(kind); S.gapT[li] = 0; size += list.length; if (list.some(k => WD_FOES[k].boss)) at.push(LANE_NAMES[li]); if (list.includes('fallen')) fell.push(LANE_NAMES[li]);
   }
-  S.size = size; S.left = S.alive + S.q[0].length + S.q[1].length + S.q[2].length;
-  ev({ t: 'wave', n, of: S.of, name: wv.name, boss: !!wv.boss, lane: S.thrust >= 0 ? LANE_NAMES[S.thrust] : null, at, size });
+  if (n >= WD.lurk0) { const c = 1 + Math.floor(n / 4); for (let i = 0; i < c; i++) { const a = { t: 4 + i * WD.lurkGap + rnd() * 3, li: (rnd() * 3) | 0, n: Math.floor(WD.lurkN[0] + WD.lurkN[1] * n) }; S.lurk.push(a); size += a.n; } }
+  S.size = size; S.left = S.alive + S.q[0].length + S.q[1].length + S.q[2].length + wdLurking(S);
+  ev({ t: 'wave', n, of: S.of, name: wv.name, boss: !!wv.boss, lane: S.thrust >= 0 ? LANE_NAMES[S.thrust] : null, at, fell, size });
 }
 function wdCleared() {       // every foe of the wave is slain
   const S = G.wd, n = S.n, g = WD.clearG[0] + WD.clearG[1] * n, x = WD.clearX[0] + WD.clearX[1] * n, last = n >= S.of;
@@ -6602,38 +6704,60 @@ function wdTick(dt) {
   }
   let queued = 0;
   for (let li = 0; li < 3; li++) { const q = S.q[li]; if (!q.length) continue; S.gapT[li] -= dt; if (S.gapT[li] <= 0) { S.gapT[li] += WD.gap; wdRank(li); } queued += q.length; }
+  if (S.lurk.length) { for (const a of S.lurk) { a.t -= dt; if (a.t <= 0) wdLurk(a); } S.lurk = S.lurk.filter(a => a.t > 0); queued += wdLurking(S); }
   S.left = queued + S.alive;
   if (S.left === 0) { wdCleared(); return; }
   if (!queued && S.n < S.of && G.t - S.T0 >= WD.late) { ev({ t: 'waveLate', n: S.n }); wdStart(); }       // it has taken too long: the next wave comes on top of what is left of this one
 }
 function wdSlain(u, kh) {       // a foe is down: what it is worth, and to whom
-  const S = G.wd, g = u.gold; S.alive--; S.slain++;
+  const S = G.wd, hero = u.kind === 'hero', g = hero ? u.worth : u.gold, xp = hero ? u.xpW : u.xp; S.alive--; S.slain++;
   if (u.epic) {       // an elite: everybody's, wherever they are
-    for (const h of G.heroes) if (h.team === BLUE) { giveGold(h, g); giveXp(h, u.xp); }
+    for (const h of G.heroes) if (h.team === BLUE) { giveGold(h, g); giveXp(h, xp); }
     if (kh) { kh.stats.cs++; fx('gold', u.x, u.y, { v: g, id: kh.id }); }
     if (u.boss) { ev({ t: 'bossDown', name: u.name, by: kh ? kh.name : null, n: S.n }); sfx('horn', u.x, u.y); }
   } else {
     if (kh) { giveGold(kh, g); kh.stats.cs++; fx('gold', u.x, u.y, { v: g, id: kh.id }); }
     const part = Math.round(g * WD.shareK[kh ? 0 : 1]);
     for (const h of G.heroes) if (h.team === BLUE && h !== kh && !h.dead && hyp(h.x - u.x, h.y - u.y) < WD.share) giveGold(h, part);
-    shareXp(BLUE, u.x, u.y, u.xp, WD.share, kh);
+    shareXp(BLUE, u.x, u.y, xp, WD.share, kh);
   }
-  fx('poof', u.x, u.y, { c: '#ff5d5d', big: u.r > 40 });
+  const b = !hero && WD_FOES[u.fk].burst;       // (a Blightpod: what is in it, a moment after)
+  if (b) delayAoE(u, u.x, u.y, { delay: b.delay, r: b.r, c: b.c, hit(e) { dmg(u, e, u.ad * b.dk, 'magic', { n: b.n, ic: 'claws' }); if (!e.dead) slow(e, b.slow[0], b.slow[1]); } });
+  if (!hero) fx('poof', u.x, u.y, { c: '#ff5d5d', big: u.r > 40 });
 }
-/* What a foe can do beyond striking (m.pw: [{ d: the power as WD_FOES has it, t: seconds until it is ready }]). A power waits for a
+/* What a foe can do beyond striking (m.pw: [{ d: the power as WD_FOES or WD_FALLEN has it, t: seconds until it is ready }]). A power waits for a
    hero to be within its reach; the ground it will hit is marked first, for `delay` seconds, as every such blow is.
    slam: the ground under the nearest hero; crash: the ground about the foe itself, and whoever is still on it is thrown into the
-   air; call: more foes come up beside it. */
+   air; call: more foes come up beside it; mend: every foe within r of it is given back a share of its health.
+   The fallen heroes' (and the Broodmother's): line: a row of blasts running out from it through the nearest hero, one after another;
+   fan: three such rows; rain: blasts all about the heroes near; ring: a ring of them round the nearest hero, and then the middle of
+   it (mid) if he has stayed; pull: whoever is near is drawn in to it, and struck there a moment later; stalk: the ground under the
+   weakest hero within reach, and it is there itself when the blow falls. */
 function wdPower(m, dt) {
   for (const p of m.pw) {
     if (p.t > 0) { p.t -= dt; if (p.t > 0) continue; }
-    const d = p.d; let best = null, bd = d.reach || 600;
-    for (const h of G.heroes) { if (h.team === m.team || h.dead || h.locked || h.away === true) continue; const q = hyp(h.x - m.x, h.y - m.y) - h.r; if (q < bd) { bd = q; best = h; } }
+    const d = p.d; let best = null, bd = d.reach || 600; const near = [];
+    for (const h of G.heroes) { if (h.team === m.team || h.dead || h.locked || h.away === true) continue; const q = hyp(h.x - m.x, h.y - m.y) - h.r; if (q < (d.reach || 600)) near.push(h); if (q < bd) { bd = q; best = h; } }
     if (!best) continue;
-    p.t = d.cd;
-    if (d.k === 'slam') delayAoE(m, best.x, best.y, { delay: d.delay, r: d.r, c: d.c, hit(e) { dmg(m, e, m.ad * d.dk, 'magic', { n: d.n, ic: 'claws' }); if (d.slow && !e.dead) slow(e, d.slow[0], d.slow[1]); } });
-    else if (d.k === 'crash') { fx('lordQuake', m.x, m.y, { id: m.id, t: d.delay, say: d.n.toUpperCase(), c: d.c, r: d.r }); delayAoE(m, m.x, m.y, { delay: d.delay, r: d.r, c: d.c, follow: m, hit(e) { dmg(m, e, m.ad * d.dk, 'magic', { n: d.n, ic: 'claws' }); if (d.up && !e.dead) knockUp(e, d.up, 160); } }); }
-    else if (d.k === 'call') { const li = LANE_NAMES.indexOf(m.lane); for (let i = 0; i < d.n; i++) { const a = i / d.n * TAU, q = nearestWalkable(m.x + fcos(a) * (m.r + 60), m.y + fsin(a) * (m.r + 60)); wdFoe(d.kind, li, q.x, q.y, 0, 0); fx('ring', q.x, q.y, { c: '#c070ff', r: 70 }); } sfx('horn', m.x, m.y); }
+    if (d.k === 'mend') {       // (kept until somebody needs it)
+      const hurt = G.units.filter(u => u.fk && !u.dead && u !== m && u.hp < u.maxHp * 0.85 && hyp(u.x - m.x, u.y - m.y) < d.r); if (!hurt.length) continue;
+      for (const u of hurt) { u.hp = Math.min(u.maxHp, u.hp + u.maxHp * d.pct * (u.epic ? 0.3 : 1)); fx('ring', u.x, u.y, { c: d.c, r: 60 }); } fx('ring', m.x, m.y, { c: d.c, r: d.r }); p.t = d.cd; continue;
+    }
+    p.t = d.cd; const A = m.pwA || m.ad;
+    const at = (x, y, delay, o) => delayAoE(m, x, y, Object.assign({ delay, r: d.r, c: d.c, hit(e) { dmg(m, e, A * d.dk, 'magic', { n: d.n, ic: 'claws' }); if (e.dead) return; if (d.slow) slow(e, d.slow[0], d.slow[1]); if (d.up) knockUp(e, d.up, 150); } }, o));
+    if (m.kind === 'hero') { fx('super', m.x, m.y, { id: m.id, say: d.n.toUpperCase(), c: d.c }); sfx('horn', m.x, m.y); }
+    const row = ang => { const gap = d.r * 1.35; for (let i = 0; i < d.n8; i++) { const R = m.r + d.r * 0.7 + i * gap; at(m.x + fcos(ang) * R, m.y + fsin(ang) * R, d.delay + i * 0.11); } };
+    if (d.k === 'slam') at(best.x, best.y, d.delay);
+    else if (d.k === 'crash') { fx('lordQuake', m.x, m.y, { id: m.id, t: d.delay, say: d.n.toUpperCase(), c: d.c, r: d.r }); at(m.x, m.y, d.delay, { follow: m }); }
+    else if (d.k === 'call') { const li = LANE_NAMES.indexOf(m.lane); for (let i = 0; i < d.n; i++) { const a = i / d.n * TAU, q = nearestWalkable(m.x + fcos(a) * (m.r + 60), m.y + fsin(a) * (m.r + 60)); wdFoe(d.kind, li, q.x, q.y, 0, 0); fx('ring', q.x, q.y, { c: '#c070ff', r: 70 }); } if (m.epic) sfx('horn', m.x, m.y); }
+    else if (d.k === 'line') row(fatan2(best.y - m.y, best.x - m.x));
+    else if (d.k === 'fan') { const a = fatan2(best.y - m.y, best.x - m.x); row(a - 0.34); row(a); row(a + 0.34); }
+    else if (d.k === 'rain') for (let i = 0; i < d.n8; i++) { const h = near[i % near.length], a = rnd() * TAU, R = i < near.length ? 0 : 60 + rnd() * 260; at(h.x + fcos(a) * R, h.y + fsin(a) * R, d.delay + i * 0.14); }
+    else if (d.k === 'ring') { const x = best.x, y = best.y, a0 = rnd() * TAU; for (let i = 0; i < d.n8; i++) { const a = a0 + i / d.n8 * TAU; at(x + fcos(a) * d.ring, y + fsin(a) * d.ring, d.delay); } if (d.mid) at(x, y, d.delay + 0.75, { r: d.mid }); }
+    else if (d.k === 'pull') { fx('lordQuake', m.x, m.y, { id: m.id, t: d.delay, say: d.n.toUpperCase(), c: d.c, r: d.r });
+      at(m.x, m.y, d.delay, { follow: m, hit(e) { dmg(m, e, A * d.dk, 'magic', { n: d.n, ic: 'claws' }); if (e.dead || e.kind !== 'hero') return; const a = fatan2(e.y - m.y, e.x - m.x); pullTo(e, m.x + fcos(a) * 110, m.y + fsin(a) * 110, 0.3); slow(e, 0.4, 1.2); } });
+      delayAoE(m, m.x, m.y, { delay: d.delay + 1.0, r: d.r2, c: d.c, follow: m, hit(e) { dmg(m, e, A * d.dk2, 'magic', { n: d.n, ic: 'claws' }); } }); }
+    else if (d.k === 'stalk') { let w = best; for (const h of near) if (h.hp / h.maxHp < w.hp / w.maxHp - 0.05 && hyp(h.x - MAP.spawn[h.team].x, h.y - MAP.spawn[h.team].y) > 900) w = h; const x = w.x, y = w.y; at(x, y, d.delay, { done() { if (!m.dead && !(m.stunT > 0)) blink(m, x, y); } }); }
   }
 }
 function step(dt) {
@@ -6646,7 +6770,7 @@ function step(dt) {
   G.visT -= dt; if (G.visT <= 0) { G.visT = 0.2; tickVision(); }
   G.frontT -= dt; if (G.frontT <= 0) { G.frontT = 0.4; tickFronts(); }
   G.teamT = (G.teamT || 0) - dt; if (G.teamT <= 0) { G.teamT = 1; aiTeam(); }
-  if (G.t > 10 && !G.practice) { G.goldAcc = (G.goldAcc || 0) + (G.brawl ? BRAWL.gold1 : G.wd ? WD.gold1 : 2.4) * dt; if (G.goldAcc >= 1) { const g = Math.floor(G.goldAcc); G.goldAcc -= g; for (const h of G.heroes) giveGold(h, g); } }
+  if (G.t > 10 && !G.practice) { G.goldAcc = (G.goldAcc || 0) + (G.brawl ? BRAWL.gold1 : G.wd ? WD.gold1 : 2.4) * dt; if (G.goldAcc >= 1) { const g = Math.floor(G.goldAcc); G.goldAcc -= g; for (const h of G.heroes) if (!h.fk) giveGold(h, g); } }
   if (G.brawl) brawlTick(dt);
   if (G.wd) { wdTick(dt); if (G.over) return; }
   const U = G.units;
@@ -6694,8 +6818,8 @@ const KIT_V = 50, KIT_0 = 19;       // which state of the heroes' skills a match
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '7d8704f1': 1, '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1, 'ddb53de8': 1, '57eb44a8': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; the one of kit 47, whose Riverback is the one it had; the one of kits 48 and 49, whose matches Zarek leaves as they were; and the one before this, kit 50, whose matches Wave Defense leaves as they were: it is a kind of match of its own)
-function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
+const SIM_SAME = { '074d407d': 1, '7d8704f1': 1, '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1, 'ddb53de8': 1, '57eb44a8': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; the one of kit 47, whose Riverback is the one it had; the one of kits 48 and 49, whose matches Zarek leaves as they were; and the one before this, kit 50, whose matches Wave Defense leaves as they were: it is a kind of match of its own)
+function simPlays(id, def) { return id === SIM_NAME || (!def && SIM_SAME[id] === 1); }       // (def: a recording of Wave Defense, which only the rules it was made under can play)
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
 function bufPut(b, v) { if (b.n >= b.a.length) { const a = new Uint8Array(b.a.length * 2); a.set(b.a); b.a = a; } b.a[b.n++] = v; }
@@ -7709,8 +7833,8 @@ function wdTeam() {
   tm.alive = mine.filter(h => !h.dead).length; tm.foeAlive = 0; tm.avg = mine.reduce((s, h) => s + h.level, 0) / Math.max(1, mine.length);
   tm.push = null; tm.pushAll = false; tm.lord = false; tm.escort = null; tm.escortU = null; tm.org = 0; tm.base = null; tm.call = null;
   const press = [0, 0, 0], held = [0, 0, 0], go = tm.go || (tm.go = {});
-  for (const u of G.units) if (u.fk && !u.dead) press[L.indexOf(u.lane)] += u.boss ? 8 : u.epic ? 4 : u.r >= 40 ? 2 : 1;
-  for (let i = 0; i < 3; i++) press[i] += S.q[i].length;
+  for (const u of G.units) if (u.fk && !u.dead) press[L.indexOf(u.lane)] += u.boss ? 8 : u.epic ? 4 : u.r >= 40 ? 2 : u.fk === 'crawler' ? 0.5 : 1;
+  for (let i = 0; i < 3; i++) for (const k of S.q[i]) press[i] += k === 'crawler' ? 0.5 : 1;
   tm.press = press;
   for (const h of mine) if (!h.dead) held[L.indexOf(wdLaneOf(h))]++;
   for (const h of mine) {
@@ -7738,7 +7862,7 @@ function aiDefend(h, hpF, mpF) {
     if (d < 380) near++; if (u.tgt === h && d < u.range + 220) onMe++;
     if (d > 950) continue;
     const ds = hyp(u.x - st.x, u.y - st.y) - u.r; if (ds > zone && d > h.range + 110 && !(u.tgt === h && d < 700 && !back)) continue;       // (what is shooting at it from further out is gone for too)
-    const breaker = u.mtype === 'siege' || u.sack;       // what is there for the walls and nothing else: before everything, however much there is of it
+    const breaker = u.mtype === 'siege' || u.sack || u.fk === 'shaman';       // what is there for the walls and nothing else, and who mends the rest: before everything, however much there is of it
     let s = d + ds * 0.35 + (breaker ? 0 : u.hp * 0.22);
     if (breaker) s -= 300; else if (u.tgt === st) s -= 120;       // then what is breaking the wall, before what is not
     if (u.hp < h.ad * 2.2) s -= 160;       // and what a blow or two will finish
@@ -7760,15 +7884,53 @@ function aiDefend(h, hpF, mpF) {
       if (h.spell === 'inspire' && (big || clump >= 4) && d <= h.range + 60) castSkill(h, 3, h.x, h.y);
       else if (h.spell === 'petrify' && near >= 3 && (hpF < 0.7 || clump >= 4)) castSkill(h, 3, h.x, h.y);
     }
-    aiPve(h, best, best.epic || (clump >= 4 && !(S.boss && S.alive > clump)) || (big && mpF > 0.6));       // everything it has for an elite and for a thick wave; with a great one about, the great one's share is kept for it
+    if (best.kind === 'hero') { aiCombat(h, best, aiFoes(h, 1100)); aiSpell(h, best, 'fight'); }       // (a fallen hero is fought as a hero is)
+    else aiPve(h, best, best.epic || (clump >= 4 && !(S.boss && S.alive > clump)) || (big && mpF > 0.6));       // everything it has for an elite and for a thick wave; with a great one about, the great one's share is kept for it
     if (!h.melee && onMe > 0 && nf && nf.range <= 260 && nd < 260) { const an = fatan2(h.y - nf.y, h.x - nf.x), kx = h.x + fcos(an) * 220, ky = h.y + fsin(an) * 220; if (walkable(kx, ky)) a.kite = { x: kx, y: ky }; }       // (whoever shoots keeps what is hitting it at arm's length)
     return;
   }
+  if (aiForage(h, st, hpF, mpF, nd)) return;
   a.plan = S.phase === 'rest' ? 'Waiting at ' + LANE_WORD[lane] : lane === a.homeLane ? 'Holding ' + LANE_WORD[lane] : 'Helping ' + LANE_WORD[lane];
   a.goal = post;
 }
+/* A lane with nothing in it and nothing on its way: whoever holds it and is whole goes for the nearest camp of the woods on this side,
+   if it is near enough to be back from in time (between waves: while enough of the lull is left to get there). */
+function aiForage(h, st, hpF, mpF, nd) {
+  const a = h.ai, S = G.wd, tm = G.team[h.team], li = LANE_NAMES.indexOf(a.homeLane);
+  if (hpF < 0.6 || mpF < 0.3 || nd < 900 || (tm.go && tm.go[h.id]) || (S.phase === 'rest' ? S.t < 1 && !a.forage : tm.press && tm.press[li] > 0)) { a.forage = 0; return false; }
+  let best = null, bd = 1e9;
+  for (const c of G.camps) {
+    if (c.side === 1 - h.team || !c.units.length || G.heroes.some(p => p !== h && p.team === h.team && !p.dead && hyp(p.x - c.x, p.y - c.y) < 380)) continue;
+    const ds = hyp(c.x - st.x, c.y - st.y); if (ds > (c.type === 'hoard' ? 2300 : 1750)) continue;
+    const d = hyp(c.x - h.x, c.y - h.y) - (c.type === 'hoard' ? 700 : 0) - (a.forage === c.id + 1 ? 300 : 0); if (d < bd) { bd = d; best = c; }
+  }
+  if (!best) { a.forage = 0; return false; }
+  a.forage = best.id + 1; let m = best.units[0]; for (const u of best.units) if (u.hp < m.hp) m = u;
+  a.plan = 'Clearing the jungle'; a.tgt = m; aiPve(h, m, best.type === 'hoard'); return true;
+}
+/* A fallen hero: down its lane, at whatever hero comes near it, and at the wall in its way when none does. It does not fall back,
+   does not mend and does not shop; it strikes with everything it has whenever it has it. */
+function aiRaid(h) {
+  const a = h.ai, T = h.team, path = LANE_PATH[T][h.lane], home = MAP.spawn[1 - T], foes = aiFoes(h, 1150), hpF = h.hp / h.maxHp;
+  a.tgt = null; a.kite = null; a.goal = null; a.mode = 'fight'; a.lane = h.lane;
+  if (aiRecast(h, null, foes, true)) return;
+  const st = nextStructure(1 - T, h.lane), pr = progOf(path, h.x, h.y); let best = null, bs = 1e9;
+  for (const e of foes) {
+    if (e._d > 900 || hyp(e.x - home.x, e.y - home.y) < 700) continue;       // (not onto their fountain)
+    const s = e._d + 500 * e.hp / e.maxHp + (a.on === e.id ? -120 : 0) + Math.abs(progOf(path, e.x, e.y) - pr) * 0.15; if (s < bs) { bs = s; best = e; }
+  }
+  if (best) {
+    a.on = best.id; h.tgt = a.tgt = best; a.plan = 'Hunting ' + best.name; aiCombat(h, best, foes); aiSpell(h, best, 'fight');
+    if (!h.melee && best._d < 260 && best.melee) { const an = fatan2(h.y - best.y, h.x - best.x), kx = h.x + fcos(an) * 200, ky = h.y + fsin(an) * 200; if (walkable(kx, ky)) a.kite = { x: kx, y: ky }; }
+    return;
+  }
+  h.tgt = null;
+  if (st && !st.locked && hyp(st.x - h.x, st.y - h.y) - st.r < Math.max(620, h.range + 60)) { h.tgt = a.tgt = st; a.plan = 'Breaking the wall'; return; }
+  a.plan = 'Marching'; a.goal = pointAlong(path, Math.min(path.len, pr + 420));
+}
 function aiDecide(h) {
   const a = h.ai, P = a.P, T = h.team, tm = (G.team && G.team[T]) || {}, org = a.org;
+  if (h.fk) { aiRaid(h); return; }       // Wave Defense: a fallen hero
   aiShop(h); aiLevel(h);
   a.tgt = null; a.kite = null; a.goal = null; a.plan = '';
   const hpF = h.hp / h.maxHp, mpF = h.def.energy ? 1 : h.mp / h.maxMp, home = MAP.spawn[T], dHome = hyp(h.x - home.x, h.y - home.y);       // (Focus is never a reason to go home)
@@ -9092,17 +9254,18 @@ const PAL = {
   river: '#2c88a0', river2: '#45adbf', camp: '#8f8a66', pit: '#236a84', stone: '#8d96a0', stone2: '#aab3bc',
   blue: '#46b4ff', red: '#ff5d5d',
 };
-const WORLD = { N: 240, hgt: null, group: null, bushes: [], water: null, skirtY: 0.74, swap: false, gtex: null, mtex: null, sideG: null, key: '', half: true, far: null, loops: {}, tsize: 2048 };
+const WORLD = { N: 240, hgt: null, group: null, bushes: [], water: null, skirtY: 0.74, swap: false, gtex: null, mtex: null, sideG: null, key: '', half: true, far: null, loops: {}, tsize: 2048, gloom: false };
 const teamHex = t => { if (WORLD.swap && (t === BLUE || t === RED)) t = 1 - t; return t === BLUE ? PAL.blue : t === RED ? PAL.red : '#e8b55a'; };
 /* Which team is shown in the allies' colour. A player on the red team sees their own side blue and the other red, like the bars, the
    minimap and the score on their screen (the map itself is not turned: their base stays at the top right). Nothing is painted again
    for it: the two bases differ only in colour and the map is the same after a half turn, so the ground's paint and the bases'
    ornaments are simply turned half round; the units and buildings are built in the other colour as they come (see unitInstance). */
 function worldSide(swap) {
-  swap = !!swap;
+  swap = !!swap; const gl = !!(typeof G !== 'undefined' && G && G.wd);       // (Wave Defense is fought in the same place gone dark: gloomPaint)
   /* The layout the match is played on is another than the one that stands built, or it is one that does not look the same turned
      half round: the world is built again, for such a one in the colours it is seen in (nothing is turned then). */
-  if (WORLD.key !== MAPS.key || (!WORLD.half && WORLD.swap !== swap)) { worldDrop(); WORLD.swap = worldHalf() ? false : swap; buildWorld(WORLD.tsize); }
+  if (WORLD.gloom !== gl || WORLD.key !== MAPS.key || (!WORLD.half && WORLD.swap !== swap)) { worldDrop(); WORLD.gloom = gl; WORLD.swap = worldHalf() ? false : swap; buildWorld(WORLD.tsize); }
+  moodSet();
   if (WORLD.swap === swap) return; WORLD.swap = swap;
   if (WORLD.gtex) { WORLD.gtex.center.set(0.5, 0.5); WORLD.gtex.rotation = swap ? Math.PI : 0; WORLD.gtex.updateMatrix(); }
   if (WORLD.sideG) { WORLD.sideG.rotation.y = swap ? Math.PI : 0; WORLD.sideG.position.set(swap ? W * S3 : 0, 0, swap ? W * S3 : 0); WORLD.sideG.updateMatrixWorld(true); }
@@ -9130,6 +9293,7 @@ function worldFar() {
 function worldDrop() {       // the world as it stands built is taken down (its meshes' buffers and its textures are freed; the materials it shares with others are left)
   const g = WORLD.group; if (!g) return; GX.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
   if (WORLD.gtex) WORLD.gtex.dispose(); if (WORLD.mtex) WORLD.mtex.dispose(); for (const t of WORLD.dtex || []) t.dispose();
+  GLM.on = false; for (const m of GLM.mats) m.dispose(); GLM.mats = [];
   WORLD.group = WORLD.sideG = WORLD.gtex = WORLD.mtex = WORLD.dtex = WORLD.far = null; WORLD.bushes = []; WORLD.loops = {};
 }
 /* signed distance to the walkable area in sim units: <0 walkable, >0 inside a wall */
@@ -9317,7 +9481,7 @@ function detailTex(kind) {
 function buildTerrain(texSize) {
   const N = WORLD.N, cell = W / N, R = N + 1, H = WORLD.hgt = new Float32Array(R * R);
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = i * cell, y = j * cell; H[j * R + i] = heightOf(sdWalk(x, y), x, y); }
-  const art = paintWorld(texSize);
+  const art = paintWorld(texSize); if (WORLD.gloom) gloomPaint(art.color);
   const tex = WORLD.gtex = new THREE.CanvasTexture(art.color); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = GX.maxAniso;
   const mtex = WORLD.mtex = new THREE.CanvasTexture(art.mask), dA = detailTex('grass'), dB = detailTex('stone'); WORLD.dtex = [dA, dB];
   const mat = new THREE.MeshLambertMaterial({ map: tex });
@@ -9346,7 +9510,7 @@ function buildTerrain(texSize) {
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; WORLD.group.add(m);
   }
   // forest floor continuing past the map edge
-  const sk = new THREE.MeshLambertMaterial({ color: lin(shade(PAL.top, -0.12)) }), E = 16;
+  const sk = new THREE.MeshLambertMaterial({ color: lin(WORLD.gloom ? '#141c1b' : shade(PAL.top, -0.12)) }), E = 16;
   for (const [x0, z0, x1, z1] of [[-E, -E, WM + E, 0], [-E, WM, WM + E, WM + E], [-E, 0, 0, WM], [WM, 0, WM + E, WM]]) {
     const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-Math.PI / 2);
     const m = new THREE.Mesh(g, sk); m.position.set((x0 + x1) / 2, WORLD.skirtY - 0.01, (z0 + z1) / 2); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); WORLD.group.add(m);
@@ -9354,6 +9518,10 @@ function buildTerrain(texSize) {
 }
 
 /* ---------- river ---------- */
+function waterCol(c) {       // the four colours of the water: its deep, its light, the glint on it and its foam
+  const v = (r, g, b) => ({ value: new THREE.Vector3(r, g, b) }), h = x => { const q = new THREE.Color(x); return v(q.r, q.g, q.b); };
+  return c ? { uW0: h(c[0]), uW1: h(c[1]), uW2: h(c[2]), uW3: h(c[3]) } : { uW0: v(0.10, 0.42, 0.58), uW1: v(0.24, 0.70, 0.76), uW2: v(0.30, 0.36, 0.34), uW3: v(0.90, 0.99, 1.0) };
+}
 function buildWater() {
   const river = MAP.corridors.find(c => c.kind === 'river'), pits = MAP.circles.filter(c => c.kind === 'pit');
   const sd = (x, y) => { let d = polyDist(x, y, river.pts) - river.w / 2 + 34; for (const p of pits) d = Math.min(d, Math.hypot(x - p.x, y - p.y) - p.r + 38); return d; };
@@ -9366,17 +9534,17 @@ function buildWater() {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aEdge', new THREE.Float32BufferAttribute(edge, 1)); g.setIndex(idx);
   const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { uTime: TIME },
+    transparent: true, depthWrite: false, uniforms: Object.assign({ uTime: TIME }, waterCol(WORLD.gloom ? ['#0d1a1c', '#1d3330', '#24382c', '#5d7466'] : null)),
     vertexShader: 'attribute float aEdge; varying float vE; varying vec2 vW; void main(){ vE = aEdge; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; gl_Position = projectionMatrix * viewMatrix * wp; }',
-    fragmentShader: `uniform float uTime; varying float vE; varying vec2 vW;
+    fragmentShader: `uniform float uTime; uniform vec3 uW0, uW1, uW2, uW3; varying float vE; varying vec2 vW;
       float wv(vec2 p, float t){ return sin(p.x * 1.9 + t * 1.3) + sin(p.y * 2.3 - t * 1.1) + sin((p.x + p.y) * 1.4 + t * 0.7) + sin((p.x - p.y) * 2.9 - t * 1.7); }
       void main(){
         vec2 fl = vec2(0.22, 0.22) * uTime;
         float a = wv(vW * 1.5 + fl, uTime) * 0.25, b = wv(vW * 3.9 - fl * 1.6, uTime * 1.3) * 0.25, c = a * 0.6 + b * 0.4;
         float ca = 1.0 - smoothstep(0.02, 0.30, abs(c));
-        vec3 col = mix(vec3(0.10, 0.42, 0.58), vec3(0.24, 0.70, 0.76), 0.5 + 0.5 * c) + ca * vec3(0.30, 0.36, 0.34);
+        vec3 col = mix(uW0, uW1, 0.5 + 0.5 * c) + ca * uW2;
         float foam = (1.0 - smoothstep(0.0, 0.55, vE)) * (0.55 + 0.45 * sin(vE * 26.0 - uTime * 2.4 + c * 5.0));
-        col = mix(col, vec3(0.90, 0.99, 1.0), clamp(foam, 0.0, 1.0) * 0.7);
+        col = mix(col, uW3, clamp(foam, 0.0, 1.0) * 0.7);
         gl_FragColor = vec4(col, smoothstep(0.0, 0.3, vE) * 0.56 + clamp(foam, 0.0, 1.0) * 0.22 * step(0.02, vE));
       }`,
   });
@@ -9400,6 +9568,16 @@ function scatter(geos, mat, items, shadow) {
     im.castShadow = !!shadow; im.receiveShadow = true; im.matrixAutoUpdate = false; im.frustumCulled = true; WORLD.group.add(im);
   }
 }
+function deadTrees() {       // two bare trees, all limbs, for the woods of Wave Defense: as tall as the green ones (about 1), so they stand where those did
+  const bark = '#ffffff', tip = '#b9b2b0';
+  const limb = (pb, x, y, z, az, th, L, r) => { const dx = Math.sin(th) * Math.cos(az), dy = Math.cos(th), dz = Math.sin(th) * Math.sin(az); pb.cyl(r * 0.3, r, L, bark, { x: x + dx * L / 2, y: y + dy * L / 2, z: z + dz * L / 2, rz: -th * Math.cos(az), rx: th * Math.sin(az), c2: tip, sh: 0.6 }, 4); return [x + dx * L, y + dy * L, z + dz * L]; };
+  const make = seed => {
+    const pb = new PB(); let p = limb(pb, 0, 0, 0, seed, 0.1, 0.42, 0.075); p = limb(pb, p[0], p[1] - 0.03, p[2], seed + 2.4, 0.22, 0.34, 0.052);
+    for (let i = 0; i < 5; i++) { const az = seed + i * 1.257 + hash2(i, seed, 3) * 0.6, y = 0.36 + i * 0.075, q = limb(pb, p[0] * (y / 0.8), y, p[2] * (y / 0.8), az, 0.85 - i * 0.09, 0.3 + hash2(i, seed, 5) * 0.12, 0.03); limb(pb, q[0], q[1], q[2], az + 0.7, 0.35, 0.2, 0.014); limb(pb, q[0], q[1], q[2], az - 0.6, 1.0, 0.17, 0.012); }
+    limb(pb, p[0], p[1] - 0.02, p[2], seed + 1, 0.3, 0.3, 0.028); return pb.geo();
+  };
+  return { dA: make(1), dB: make(4) };
+}
 function buildForest() {
   const leaf = '#f4fbef', leaf2 = '#d9ead2', bark = '#8a6a48';
   const tA = new PB().cyl(0.04, 0.07, 0.5, bark, { y: 0.25 }, 6)
@@ -9408,8 +9586,8 @@ function buildForest() {
     .cone(0.3, 0.42, leaf2, { y: 0.42, sh: 0.5, flat: true }, 7).cone(0.23, 0.38, leaf, { y: 0.67, sh: 0.55, flat: true }, 7).cone(0.15, 0.34, leaf, { y: 0.9, sh: 0.6, flat: true }, 6).geo();
   const tC = new PB().ico(0.3, leaf2, { y: 0.2, sy: 0.75, sh: 0.5 }).ico(0.22, leaf, { x: 0.2, y: 0.17, z: 0.12, sy: 0.8, sh: 0.5 }).ico(0.2, leaf, { x: -0.17, y: 0.16, z: -0.1, sy: 0.8, sh: 0.5 }).geo();
   const rk = new PB().dod(0.3, '#ffffff', { y: 0.12, sy: 0.7, sh: 0.6 }).dod(0.17, '#e9e9e9', { x: 0.24, y: 0.07, z: 0.1, sy: 0.7, sh: 0.6 }).geo();
-  const trees = [], rocks = [], E0 = -11, E1 = WM + 11, step = 1.3;
-  const blueG = ['#3fa257', '#2f9468', '#4bb061', '#2c8a72'], redG = ['#86ad42', '#a2b548', '#d98c3c', '#c4623c', '#e3bd4e', '#7ba03e'];
+  const gl = WORLD.gloom, dead = gl ? deadTrees() : null, trees = [], rocks = [], E0 = -11, E1 = WM + 11, step = 1.3;
+  const blueG = gl ? ['#2c4038', '#31443a', '#27383a', '#3a4638'] : ['#3fa257', '#2f9468', '#4bb061', '#2c8a72'], redG = gl ? ['#3b3a33', '#463a34', '#4f2f2c', '#332f3c', '#40413a', '#5a2c2a'] : ['#86ad42', '#a2b548', '#d98c3c', '#c4623c', '#e3bd4e', '#7ba03e'];
   for (let gz = 0; E0 + gz * step < E1; gz++) for (let gx = 0; E0 + gx * step < E1; gx++) {
     const x = E0 + (gx + 0.15 + 0.7 * hash2(gx, gz, 21)) * step, z = E0 + (gz + 0.15 + 0.7 * hash2(gx, gz, 22)) * step, sx = x / S3, sy = z / S3;
     const inside = sx > 0 && sy > 0 && sx < W && sy < W, sd = inside ? sdWalk(sx, sy) : 500;
@@ -9418,25 +9596,27 @@ function buildForest() {
     let dN = 6; for (let d = 0.3; d < 6; d += 0.3) { const yy = sy - d / S3; if (yy > 0 && yy < W && sx > 0 && sx < W && sdWalk(sx, yy) < 0) { dN = d; break; } }
     const out = Math.max(-x, x - WM, z - WM, 0), y = hAt(x, z), cap = Math.min(dN * 1.3 - 0.2 - y, inside || z < 0 ? 9 : 0.5 + out * 0.85), v = hash2(gx, gz, 23), v2 = hash2(gx, gz, 24), v3 = hash2(gx, gz, 25);
     const side = smooth(((x - z) / WM + 0.28) / 0.56), fam = hash2(gx, gz, 26) < side ? redG : blueG, c = fam[Math.floor(v3 * fam.length) % fam.length], b = 0.82 + v2 * 0.3;
-    if (v < 0.09 || (sd < 95 && v < 0.2)) { rocks.push({ t: 'rk', x, y: y - 0.03, z, ry: v2 * TAU, s: 0.7 + v3 * 1.3, sy: 0.7 + v2 * 0.6, c: v3 > 0.5 ? '#9a917f' : '#7f786c', b }); continue; }
+    if (v < 0.09 || (sd < 95 && v < 0.2)) { rocks.push({ t: 'rk', x, y: y - 0.03, z, ry: v2 * TAU, s: 0.7 + v3 * 1.3, sy: 0.7 + v2 * 0.6, c: gl ? (v3 > 0.5 ? '#565862' : '#43454e') : v3 > 0.5 ? '#9a917f' : '#7f786c', b }); continue; }
     if (cap < 0.5) { if (v > 0.55) trees.push({ t: 'tC', x, y, z, ry: v2 * TAU, s: 0.7 + v3 * 0.5, c, b }); continue; }
     const want = inside ? 1.15 + v2 * 1.25 : 3.0 + v2 * 2.4, h = Math.min(cap, want);
     if (h < 1.05) { trees.push({ t: 'tC', x, y, z, ry: v2 * TAU, s: 0.9 + h * 0.8, c, b }); continue; }
+    if (gl && v < 0.62 && v2 < 0.72) { trees.push({ t: v3 > 0.5 ? 'dA' : 'dB', x, y: y - 0.04, z, ry: v2 * 7 * TAU, rx: (v3 - 0.5) * 0.22, s: h * 1.06, c: v2 > 0.4 ? '#6a6460' : '#57565f', b }); continue; }       // most of what stood here is dead
     trees.push({ t: v > 0.62 ? 'tB' : 'tA', x, y: y - 0.04, z, ry: v2 * TAU, s: h, sx: (0.85 + v3 * 0.35) * (inside ? 1 : 1.35), c, b });
   }
   const tm = new THREE.MeshLambertMaterial({ vertexColors: true }); tm.onBeforeCompile = swayInject(0.035, 0.3);
-  scatter({ tA, tB, tC }, tm, trees, true);
+  scatter(Object.assign({ tA, tB, tC }, dead), tm, trees, true);
   scatter({ rk }, GX.mat.vcFlat, rocks, true);
 }
 
 /* ---------- hideable tall grass ---------- */
 function buildBushes() {
   GX.mat.grass = new THREE.MeshLambertMaterial({ vertexColors: true }); GX.mat.grass.onBeforeCompile = swayInject(0.11, 0.0);       // the grass never changes: whoever stands in it does (heroBush)
+  const gc = WORLD.gloom ? ['#22332c', '#1d2b2a', '#74806a', '#59665a'] : ['#2f8a45', '#2a7a40', '#a6e070', '#86cf62'];
   MAP.bushes.forEach((b, bi) => {
     const pb = new PB(), n = Math.round(52 + b.r * 0.2), R = b.r * S3;
     for (let i = 0; i < n; i++) {
       const a = hash2(bi, i, 5) * TAU, d = Math.sqrt(hash2(bi, i, 6)) * R * 0.97, h = 0.55 + hash2(bi, i, 7) * 0.45, v = hash2(bi, i, 8);
-      pb.cone(0.085 + v * 0.05, h, v > 0.6 ? '#2f8a45' : '#2a7a40', { x: Math.cos(a) * d, y: h / 2, z: Math.sin(a) * d, rx: (hash2(bi, i, 9) - .5) * 0.4, rz: (hash2(bi, i, 10) - .5) * 0.4, ry: v * 3, c2: v > 0.5 ? '#a6e070' : '#86cf62', sh: 0.75, flat: true }, 4);
+      pb.cone(0.085 + v * 0.05, h, v > 0.6 ? gc[0] : gc[1], { x: Math.cos(a) * d, y: h / 2, z: Math.sin(a) * d, rx: (hash2(bi, i, 9) - .5) * 0.4, rz: (hash2(bi, i, 10) - .5) * 0.4, ry: v * 3, c2: v > 0.5 ? gc[2] : gc[3], sh: 0.75, flat: true }, 4);
     }
     const m = pb.mesh(GX.mat.grass, false); m.position.set(b.x * S3, 0, b.y * S3); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); WORLD.group.add(m); WORLD.bushes[bi] = m;
   });
@@ -9485,7 +9665,7 @@ function xmasTree(pb, glow, X, Z, k, seed) {
 }
 function buildProps() {
   // lanterns along the lanes, glowing shard clusters around the two river pits
-  const posts = new PB(), glow = new PB();
+  const posts = new PB(), glow = new PB(), gl = WORLD.gloom; if (gl) gloomProps(posts, glow);
   for (const lane of LANE_NAMES) {
     const co = MAP.corridors.find(c => c.pts === MAP.lanes[lane]); if (!co) continue; const path = LANE_PATH[BLUE][lane], hw = co.w / 2; let side = 1;
     for (let s = 520; s < path.len - 520; s += 610) {
@@ -9493,10 +9673,11 @@ function buildProps() {
       const x = p.x + nx * side * (hw + 54), y = p.y + ny * side * (hw + 54);
       if (sdWalk(x, y) < 38 || MAP.turrets.some(t => hyp(t.x - x, t.y - y) < 340)) continue;
       const X = x * S3, Z = y * S3, Y = hAt(X, Z);
+      if (gl && s > path.len * 0.42) { deadLamp(posts, X, Y, Z, s); continue; }       // Wave Defense: past the river nobody lights them any more
       posts.cyl(0.04, 0.06, 1.15, '#3d444b', { x: X, y: Y + 0.55, z: Z }, 5).box(0.22, 0.05, 0.22, '#3d444b', { x: X, y: Y + 1.14, z: Z }).cone(0.16, 0.16, '#2c3238', { x: X, y: Y + 1.52, z: Z, flat: true }, 4);
       glow.oct(0.1, '#ffe7ad', { x: X, y: Y + 1.31, z: Z, sy: 1.3, sh: 0.85 });
       const h = halo('#ffc866', 1.5, 0.5); h.position.set(X, Y + 1.31, Z); WORLD.group.add(h);
-      if (FESTIVE) {       // the season: a wreath with a bow on every lantern and a candy cane beside it; between two lanterns, on whichever side has room, a dressed tree with presents under it
+      if (FESTIVE && !gl) {       // the season: a wreath with a bow on every lantern and a candy cane beside it; between two lanterns, on whichever side has room, a dressed tree with presents under it
         posts.tor(0.24, 0.07, '#2f8a45', { x: X, y: Y + 0.82, z: Z + 0.09, c2: '#4bb061' }, 5, 10).box(0.2, 0.1, 0.06, '#d8343a', { x: X, y: Y + 0.58, z: Z + 0.15 });
         for (let i = 0; i < 5; i++) glow.sph(0.04, i & 1 ? '#ffd35a' : '#ff5a5a', { x: X + Math.cos(i * 1.26 + 0.6) * 0.24, y: Y + 0.82 + Math.sin(i * 1.26 + 0.6) * 0.24, z: Z + 0.17 }, 5, 4);
         xmasCane(posts, (x + nx * side * 16 + (q.x - p.x) * 1.9) * S3, (y + ny * side * 16 + (q.y - p.y) * 1.9) * S3, s * 0.7, 1.1);
@@ -9512,7 +9693,7 @@ function buildProps() {
     glow.oct(0.16 * k, shade(hex, -0.25), { x: X, y: Y + 0.3 * k, z: Z, sy: 2.4, rz: 0.15, c2: shade(hex, 0.45), sh: 0.7 }).oct(0.11 * k, shade(hex, -0.3), { x: X + 0.2, y: Y + 0.18 * k, z: Z + 0.08, sy: 2.0, rz: -0.5, c2: shade(hex, 0.3), sh: 0.7 }).oct(0.09 * k, shade(hex, -0.3), { x: X - 0.17, y: Y + 0.15 * k, z: Z - 0.1, sy: 2.0, rz: 0.6, c2: shade(hex, 0.3), sh: 0.7 });
     const h = halo(hex, 1.6 * k, 0.4); h.position.set(X, Y + 0.4, Z); WORLD.group.add(h);
   }
-  if (FESTIVE) {       // a great tree beside each river pit
+  if (FESTIVE && !gl) {       // a great tree beside each river pit
     for (const pit of MAPS.brawl ? [] : [MAP.turtle, MAP.lord]) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 1.1, x = pit.x + Math.cos(a) * 560, y = pit.y + Math.sin(a) * 560; if (sdWalk(x, y) >= 60) { xmasTree(posts, glow, x * S3, y * S3, 1.8, i + 40); break; } }
   }
   const pm = posts.mesh(GX.mat.vc); pm.matrixAutoUpdate = false; WORLD.group.add(pm);
@@ -9521,7 +9702,141 @@ function buildProps() {
 function buildWorld(texSize) {
   WORLD.tsize = texSize; WORLD.key = MAPS.key; WORLD.half = worldHalf(); WORLD.far = MAPS.remade || MAPS.yards ? worldFar() : null; WORLD.loops = {};       // (which layout it is built for: worldSide)
   WORLD.group = new THREE.Group(); GX.scene.add(WORLD.group);
-  buildTerrain(texSize); buildWater(); buildForest(); buildBushes(); buildDecor(); buildProps();
+  buildTerrain(texSize); buildWater(); buildForest(); buildBushes(); buildDecor(); buildProps(); if (WORLD.gloom) gloomBuild();
+}
+
+/* ---------- the arena gone dark: Wave Defense's own look ----------
+   The mode is fought on the same ground (nothing the game itself knows of is different), but after something has had it for a long
+   while. It is built that way when such a match comes on the screen, and built back when it leaves it (worldSide, WORLD.gloom):
+   - the paint has its colours taken down and its light taken out, and over it lie dark roots that spread from the three rifts,
+     cracks, claw marks, webs in the corners and old bones (gloomPaint); the river is black water; most trees are bare;
+   - the lanterns burn on the defenders' half only: past the river they stand crooked and out (deadLamp); on the rock there are
+     graves, ribs, and clutches of eggs that glow (gloomProps);
+   - the light is a cold, low one, and the picture's grade is dull (moodSet);
+   - and it is not empty (gloomBuild, gloomSync): eyes open among the trees, look at whoever is near and shut as they come close;
+     dark things creep along the tops of the walls; mist lies on the ground, thicker away from the player's hero, and ash drifts.
+   All of that keeps to the rock, where nothing that fights ever stands: whatever is on the open ground is real. */
+const GLM = { on: false, mats: [], eyes: null, bugs: null };
+const MOOD = {
+  day: { sky: '#dfeaff', ground: '#6c8a5c', hemi: 0.63, sun: '#fff0d2', sunK: 0.98, clear: '#1e4a30', sat: 1.12, con: 0.26, vig: 0.26, cool: [0.95, 0.98, 1.06], warm: [1.04, 1.01, 0.96] },
+  gloom: { sky: '#a9b8d8', ground: '#4a4f56', hemi: 0.68, sun: '#ced6e4', sunK: 0.92, clear: '#0a0f10', sat: 0.92, con: 0.3, vig: 0.46, cool: [0.90, 0.97, 1.08], warm: [1.02, 1.0, 0.98] },
+};
+function moodSet() {
+  const k = WORLD.gloom ? 'gloom' : 'day', M = MOOD[k]; if (GLM.mood === k) return; GLM.mood = k;
+  GX.hemi.color.copy(lin(M.sky)); GX.hemi.groundColor.copy(lin(M.ground)); GX.hemi.intensity = M.hemi; GX.sun.color.copy(lin(M.sun)); GX.sun.intensity = M.sunK;
+  GX.r.setClearColor(new THREE.Color(M.clear), 1);
+  if (POST.mOut) { const u = POST.mOut.uniforms; u.uSat.value = M.sat; u.uCon.value = M.con; u.uVig.value = M.vig; u.uCool.value.set(...M.cool); u.uWarm.value.set(...M.warm); }
+}
+function gloomPaint(cv) {       // over the finished painting (paintWorld): cv is its canvas
+  const g = cv.getContext('2d'), n = cv.width, k = n / W; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.58; g.fillStyle = '#808080'; g.fillRect(0, 0, n, n);
+  g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1; g.fillStyle = '#a9adb4'; g.fillRect(0, 0, n, n);
+  const gr = g.createLinearGradient(n * 0.18, n * 0.82, n, 0); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#d9d5dc'); gr.addColorStop(1, '#a698ae'); g.fillStyle = gr; g.fillRect(0, 0, n, n);       // the further toward where they come from, the worse
+  g.globalCompositeOperation = 'source-over'; g.setTransform(k, 0, 0, k, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round';
+  const D = 210, m = Math.ceil(W / D), R = (a, b, c) => hash2(a, b, c);
+  for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
+    const x = (i + R(i, j, 301)) * D, y = (j + R(i, j, 302)) * D, v = R(i, j, 303), a = R(i, j, 304) * TAU, sd = sdWalk(x, y); if (sd > 120) continue;
+    if (v < 0.34) { const q = g.createRadialGradient(x, y, 10, x, y, 90 + v * 260); q.addColorStop(0, 'rgba(6,8,12,0.5)'); q.addColorStop(1, 'rgba(6,8,12,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, 90 + v * 260, 0, TAU); g.fill(); }       // damp
+    else if (v < 0.56) {       // a crack
+      g.strokeStyle = 'rgba(6,7,10,0.72)'; let px = x, py = y, b = a; for (let q = 0; q < 6; q++) { g.lineWidth = 7 - q; g.beginPath(); g.moveTo(px, py); b += (R(i + q, j, 305) - 0.5) * 1.5; px += Math.cos(b) * 34; py += Math.sin(b) * 34; g.lineTo(px, py); g.stroke(); if (q === 2) { g.lineWidth = 3; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(b + 1.1) * 40, py + Math.sin(b + 1.1) * 40); g.stroke(); } }
+    } else if (v < 0.7) {       // claws went over it here
+      const c = Math.cos(a), s = Math.sin(a); for (let q = -1; q < 2; q++) { const ox = -s * q * 17, oy = c * q * 17, L = 52 - Math.abs(q) * 9; g.fillStyle = 'rgba(5,5,8,0.7)'; g.beginPath(); g.moveTo(x + ox - c * L, y + oy - s * L); g.quadraticCurveTo(x + ox - s * 7, y + oy + c * 7, x + ox + c * L, y + oy + s * L); g.quadraticCurveTo(x + ox + s * 5, y + oy - c * 5, x + ox - c * L, y + oy - s * L); g.fill(); }
+    } else if (v < 0.8 && sd < -30) {       // bones
+      g.strokeStyle = 'rgba(178,172,154,0.6)'; g.fillStyle = 'rgba(178,172,154,0.62)'; g.lineWidth = 6;
+      for (let q = 0; q < 3; q++) { const b = a + q * 1.9, X = x + Math.cos(q * 2.3 + a) * 26, Y = y + Math.sin(q * 2.3 + a) * 26, c = Math.cos(b) * 16, s = Math.sin(b) * 16; g.beginPath(); g.moveTo(X - c, Y - s); g.lineTo(X + c, Y + s); g.stroke(); for (const e of [-1, 1]) { g.beginPath(); g.arc(X + c * e, Y + s * e, 5, 0, TAU); g.fill(); } }
+      if (v > 0.75) { g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fill(); g.fillRect(x - 7, y + 7, 14, 10); g.fillStyle = 'rgba(8,8,10,0.9)'; g.beginPath(); g.arc(x - 5, y + 1, 3.6, 0, TAU); g.arc(x + 5, y + 1, 3.6, 0, TAU); g.fill(); }
+    } else if (v > 0.86 && sd > -90 && sd < 40) {       // a web, in from the wall
+      g.strokeStyle = 'rgba(190,200,210,0.26)'; g.lineWidth = 2.4; const L = 90 + v * 40; for (let q = 0; q < 8; q++) { const b = a + q * TAU / 8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(b) * L, y + Math.sin(b) * L); g.stroke(); }
+      for (let r = 0.25; r < 1; r += 0.2) { g.beginPath(); for (let q = 0; q <= 8; q++) { const b = a + q * TAU / 8, b2 = b - TAU / 16; if (q) g.quadraticCurveTo(x + Math.cos(b2) * L * r * 0.8, y + Math.sin(b2) * L * r * 0.8, x + Math.cos(b) * L * r, y + Math.sin(b) * L * r); else g.moveTo(x + Math.cos(b) * L * r, y + Math.sin(b) * L * r); } g.stroke(); }
+    }
+  }
+  // the roots: out of each rift, down its lane and into the rock on both sides
+  const root = (x, y, a, L, w, seed, d) => {
+    const st = 46; let px = x, py = y; for (let q = 0; q * st < L; q++) {
+      const f = 1 - q * st / L; a += (R(seed, q, 311) - 0.5) * 0.85; const qx = px + Math.cos(a) * st, qy = py + Math.sin(a) * st;
+      g.strokeStyle = 'rgba(12,6,18,0.82)'; g.lineWidth = Math.max(3, w * f); g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke(); g.strokeStyle = `rgba(150,80,190,${(0.34 * f).toFixed(3)})`; g.lineWidth = Math.max(1.2, w * f * 0.22); g.stroke();
+      px = qx; py = qy; if (d < 2 && R(seed, q, 312) < 0.3) root(px, py, a + (R(seed, q, 313) < 0.5 ? -0.9 : 0.9), L * f * 0.45, w * f * 0.6, seed * 7 + q, d + 1);
+    }
+  };
+  G.wd.rifts.forEach((r, i) => {
+    const q = g.createRadialGradient(r.x, r.y, 60, r.x, r.y, 620); q.addColorStop(0, 'rgba(14,4,22,0.85)'); q.addColorStop(1, 'rgba(14,4,22,0)'); g.fillStyle = q; g.beginPath(); g.arc(r.x, r.y, 620, 0, TAU); g.fill();
+    for (let b = 0; b < 11; b++) root(r.x, r.y, b / 11 * TAU + i, 520 + R(i, b, 314) * 620, 24, 40 + i * 20 + b, 0);
+    const path = LANE_PATH[RED][LANE_NAMES[i]]; for (let s = 500; s < path.len * 0.62; s += 420) { const p = pointAlong(path, s), e = pointAlong(path, s + 30), sd = R(i, s, 315) < 0.5 ? -1 : 1, a = Math.atan2(e.y - p.y, e.x - p.x); root(p.x - Math.sin(a) * 190 * sd, p.y + Math.cos(a) * 190 * sd, a - sd * 0.35, 420, 17, s + i, 1); }
+  });
+  for (const c of MAP.circles) if (c.kind === 'camp') for (let b = 0; b < 5; b++) root(c.x + Math.cos(b * 1.26 + c.x) * c.r * 0.95, c.y + Math.sin(b * 1.26 + c.x) * c.r * 0.95, b * 1.26 + c.x + Math.PI, c.r * 0.6, 11, (c.x + c.y | 0) + b, 1);
+  g.restore();
+}
+function deadLamp(pb, X, Y, Z, s) {
+  const lean = 0.25 + hash2(s, 4, 331) * 0.4, sd = hash2(s, 5, 331) < 0.5 ? -1 : 1, dx = Math.sin(lean) * sd, dy = Math.cos(lean), rz = -lean * sd;
+  pb.cyl(0.035, 0.06, 1.1, '#2a2d33', { x: X + dx * 0.5, y: Y + dy * 0.5, z: Z, rz }, 5).box(0.22, 0.05, 0.22, '#2a2d33', { x: X + dx * 1.08, y: Y + dy * 1.08, z: Z, rz }).cone(0.16, 0.16, '#1d2025', { x: X + dx * 1.34, y: Y + dy * 1.34, z: Z, rz, flat: true }, 4);
+}
+function gloomProps(pb, glow) {       // on the rock beside the ways: graves, ribs and eggs
+  const bone = '#a49c88', D = 250, m = Math.ceil(W / D);
+  for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
+    const x = (i + hash2(i, j, 341)) * D, y = (j + hash2(i, j, 342)) * D, v = hash2(i, j, 343), a = hash2(i, j, 344) * TAU, sd = sdWalk(x, y); if (x < 90 || y < 90 || x > W - 90 || y > W - 90 || sd < 50 || sd > 105 || sdWalk(x, y + 130) > 0 && v < 0.5) continue;
+    const X = x * S3, Z = y * S3, Y = hAt(X, Z) - 0.05;
+    if (v < 0.3) { for (let q = 0; q < 2 + (v * 20 & 1); q++) { const gx = X + q * 0.42 - 0.3, gz = Z + (q & 1) * 0.16, h = 0.42 + hash2(i, q, 345) * 0.2, rz = (hash2(j, q, 346) - 0.5) * 0.5; pb.box(0.26, h, 0.08, '#5b5f69', { x: gx, y: hAt(gx, gz) + h / 2 - 0.05, z: gz, rz, c2: '#7a7f8a' }).cyl(0.13, 0.13, 0.08, '#767b86', { x: gx - Math.sin(rz) * h * 0.5, y: hAt(gx, gz) + h - 0.06, z: gz, rx: Math.PI / 2 }, 10); } }
+    else if (v < 0.56) {       // what is left of something large
+      const c = Math.cos(a), s = Math.sin(a); for (let q = 0; q < 5; q++) { const d = (q - 2) * 0.24, r = 0.36 - Math.abs(q - 1.6) * 0.05; pb.tor(r, 0.03, bone, { x: X + c * d, y: Y + 0.02, z: Z - s * d, ry: a + Math.PI / 2, c2: '#c8c0aa', sh: 0.7 }, 4, 9, Math.PI * 0.86); }
+      pb.ico(0.17, bone, { x: X + c * 0.85, y: Y + 0.14, z: Z - s * 0.85, sh: 0.7 }).cone(0.05, 0.26, bone, { x: X + c * 0.85, y: Y + 0.32, z: Z - s * 0.85 + 0.1, rx: 0.6 }, 5).cone(0.05, 0.26, bone, { x: X + c * 0.85, y: Y + 0.32, z: Z - s * 0.85 - 0.1, rx: -0.6 }, 5);
+    } else if (v < 0.78) {       // a clutch of eggs
+      const col = v < 0.68 ? ['#3b5a34', '#a6e06a', '#a9ff6a'] : ['#4a2f5c', '#c98af0', '#c07cff'];
+      for (let q = 0; q < 5; q++) { const b = q * 1.26 + a, d = q ? 0.24 : 0, k = 0.13 + hash2(i + q, j, 347) * 0.07; glow.sph(k, col[0], { x: X + Math.cos(b) * d, y: Y + k * 1.1, z: Z + Math.sin(b) * d, sy: 1.45, c2: col[1], sh: 0.75 }, 8, 6); }
+      const h = halo(col[2], 1.3, 0.34); h.position.set(X, Y + 0.35, Z); WORLD.group.add(h);
+    } else pb.cone(0.13, 0.95, '#1c1622', { x: X, y: Y + 0.42, z: Z, rz: 0.3 * Math.cos(a), rx: 0.3 * Math.sin(a), c2: '#4a3a58', flat: true }, 5).cone(0.09, 0.62, '#1c1622', { x: X + 0.2, y: Y + 0.26, z: Z + 0.05, rz: -0.5, c2: '#4a3a58', flat: true }, 5).cone(0.08, 0.5, '#1c1622', { x: X - 0.18, y: Y + 0.2, z: Z + 0.08, rz: 0.6, c2: '#4a3a58', flat: true }, 5);
+  }
+}
+const EYE_C = ['#ff4a3a', '#ff4a3a', '#ffb03a', '#b8ff5a', '#c58aff'];
+function gloomBuild() {
+  const eyes = [], bugs = [], step = 92, n = Math.ceil(W / step), rock = (x, y) => { const s = sdWalk(x, y); return s > 62 ? s : 0; };
+  for (let j = 1; j < n; j++) for (let i = 1; i < n; i++) {
+    const x = (i + hash2(i, j, 351) - 0.5) * step, y = (j + hash2(i, j, 352) - 0.5) * step, v = hash2(i, j, 353); if (x < 60 || y < 60 || x > W - 60 || y > W - 60) continue; const sd = rock(x, y); if (!sd || sd > 170) continue;
+    if (v < 0.6 && (sdWalk(x, y + 150) < 0 || v < 0.12)) eyes.push({ x: x * S3, z: y * S3, y: hAt(x * S3, y * S3) + 0.28 + hash2(i, j, 354) * 0.4, k: 1.0 + hash2(i, j, 355) * 0.8, ph: hash2(i, j, 356) * 50, per: 5 + hash2(i, j, 357) * 7, c: EYE_C[hash2(i, j, 358) * EYE_C.length | 0], o: 0 });
+    else if (v > 0.66) for (let q = 0; q < 6; q++) {       // somewhere on the same rock to creep to and back
+      const a = hash2(i + q, j, 359) * TAU, d = 130 + hash2(i, j + q, 360) * 190, x2 = x + Math.cos(a) * d, y2 = y + Math.sin(a) * d; let ok = x2 > 60 && y2 > 60 && x2 < W - 60 && y2 < W - 60;
+      for (let f = 0.15; ok && f <= 1; f += 0.17) if (!rock(x + (x2 - x) * f, y + (y2 - y) * f)) ok = false;
+      if (ok) { bugs.push({ x: x * S3, z: y * S3, dx: (x2 - x) * S3, dz: (y2 - y) * S3, k: 0.75 + hash2(i, j, 361) * 0.75, ph: hash2(i, j, 362) * 60, per: 5.5 + hash2(i, j, 363) * 6, c: EYE_C[hash2(i, j, 364) * EYE_C.length | 0] }); break; }
+    }
+  }
+  const inst = (geo, mat, list) => { const m = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length)); m.frustumCulled = false; m.matrixAutoUpdate = false; const z = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < m.count; i++) m.setMatrixAt(i, z); WORLD.group.add(m); return m; };
+  const lit = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, opacity: 0 }), dark = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const eg = () => new PB().sph(0.05, '#ffffff', { x: -0.09, sy: 0.5, rz: -0.42, sx: 1.5, sz: 0.6 }, 7, 5).sph(0.05, '#ffffff', { x: 0.09, sy: 0.5, rz: 0.42, sx: 1.5, sz: 0.6 }, 7, 5);
+  const body = new PB().ico(0.2, '#17141d', { y: 0.17, z: -0.1, sy: 0.75, sz: 1.3 }).ico(0.13, '#1f1a28', { y: 0.17, z: 0.17 });
+  for (const s of [-1, 1]) for (let q = 0; q < 3; q++) body.cone(0.028, 0.34, '#120f17', { x: s * 0.24, y: 0.15, z: (q - 1) * 0.17, rz: s * 0.95, rx: (q - 1) * 0.35 }, 4).cone(0.02, 0.26, '#120f17', { x: s * 0.38, y: 0.1, z: (q - 1) * 0.23, rz: s * 2.7 }, 4);
+  const be = new PB().oct(0.035, '#ffffff', { x: -0.06, y: 0.21, z: 0.28 }).oct(0.035, '#ffffff', { x: 0.06, y: 0.21, z: 0.28 });
+  GLM.eyes = eyes; GLM.bugs = bugs; GLM.eM = inst(eg().geo(), lit, eyes); GLM.bM = inst(body.geo(), dark, bugs); GLM.bE = inst(be.geo(), lit, bugs);
+  eyes.forEach((e, i) => GLM.eM.setColorAt(i, lin(e.c))); bugs.forEach((b, i) => GLM.bE.setColorAt(i, lin(b.c)));
+  const fog = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: TIME, uAt: { value: new THREE.Vector2() } },
+    vertexShader: 'varying vec2 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; gl_Position = projectionMatrix * viewMatrix * wp; }',
+    fragmentShader: `uniform float uTime; uniform vec2 uAt; varying vec2 vW;
+      float w(vec2 p, float t){ return sin(p.x + 1.3 * sin(p.y * 0.7 + t)) * sin(p.y * 1.1 + 1.1 * sin(p.x * 0.6 - t * 0.8)); }
+      void main(){
+        float t = uTime * 0.16, n = 0.55 * w(vW * 0.34 + vec2(t, -t * 0.6), t) + 0.3 * w(vW * 0.83 - vec2(t * 1.4, t * 0.5), t * 1.3) + 0.15 * w(vW * 1.9 + t, t * 2.0);
+        float d = distance(vW, uAt), far = smoothstep(4.5, 13.0, d), m = smoothstep(-0.25, 0.9, n);
+        vec3 col = mix(vec3(0.035, 0.045, 0.06), vec3(0.42, 0.47, 0.52), m * 0.75);
+        gl_FragColor = vec4(col, m * (0.09 + 0.17 * far) + far * 0.15);
+      }` });
+  const pg = new THREE.PlaneGeometry(64, 64); pg.rotateX(-Math.PI / 2); const mist = GLM.mist = new THREE.Mesh(pg, fog); mist.renderOrder = 2; mist.frustumCulled = false; WORLD.group.add(mist);
+  GLM.mats = [lit, dark, fog]; GLM.on = true; GLM.m4 = new THREE.Matrix4(); GLM.q = new THREE.Quaternion(); GLM.e = new THREE.Euler(); GLM.p = new THREE.Vector3(); GLM.s = new THREE.Vector3();
+}
+function gloomSync(t, dt) {
+  const L = GLM; if (!L.on) return; const cx = V.cam.x * S3, cz = V.cam.y * S3, me = V.me && !V.me.dead ? V.me : V.focus, ax = me ? me.x * S3 : cx, az = me ? me.y * S3 : cz, M = L.m4;
+  L.mist.visible = V.q > 0; L.mist.position.set(cx, 0.85, cz); const u = L.mist.material.uniforms.uAt.value; u.x += (ax - u.x) * Math.min(1, dt * 3); u.y += (az - u.y) * Math.min(1, dt * 3); if (Math.hypot(u.x - ax, u.y - az) > 14) u.set(ax, az);
+  const put = (mesh, i, x, y, z, ry, sx, sy, sz) => { L.e.set(0, ry, 0); M.compose(L.p.set(x, y, z), L.q.setFromEuler(L.e), L.s.set(sx, sy, sz)); mesh.setMatrixAt(i, M); };
+  let ne = 0; L.eyes.forEach((e, i) => {
+    if (Math.abs(e.x - cx) > 15 || Math.abs(e.z - cz) > 14) { if (e.o > 0) { e.o = 0; put(L.eM, i, 0, -5, 0, 0, 0, 0, 0); ne = 1; } return; }
+    const d = Math.hypot(e.x - ax, e.z - az), c = (t + e.ph) % (e.per * 2), open = d > 2.6 && c < e.per * 1.5, bl = (t * 0.9 + e.ph) % 3.1 < 0.13 ? 0.08 : 1;       // open for a while, gone for a while; it blinks, and shuts when somebody comes close
+    e.o += ((open ? 1 : 0) - e.o) * Math.min(1, dt * (open ? 3 : 12)); const s = e.k * Math.min(1, 0.4 + e.o), dx = ax - e.x, dz = az - e.z, l = Math.max(1, d), sy = e.o < 0.03 ? 0 : s * e.o * bl;
+    put(L.eM, i, e.x + dx / l * 0.09, e.y, e.z + dz / l * 0.09, clamp(Math.atan2(dx, Math.max(0.2, dz)), -0.8, 0.8), sy ? s : 0, sy, sy ? s : 0); ne = 1;
+  });
+  let nb = 0; L.bugs.forEach((b, i) => {
+    if (Math.abs(b.x - cx) > 17 || Math.abs(b.z - cz) > 16) { if (b.on) { b.on = 0; put(L.bM, i, 0, -5, 0, 0, 0, 0, 0); put(L.bE, i, 0, -5, 0, 0, 0, 0, 0); nb = 1; } return; }
+    b.on = 1; nb = 1; const c = ((t + b.ph) / b.per) % 2, leg = c < 1 ? c : 2 - c, go = clamp((leg - 0.36) / 0.28, 0, 1), f = smooth(go), run = go > 0 && go < 1, x = b.x + b.dx * f, z = b.z + b.dz * f, dir = Math.atan2(b.dx, b.dz) + (c < 1 ? 0 : Math.PI);
+    const ry = dir + (run ? Math.sin(t * 26 + b.ph) * 0.13 : Math.sin(t * 0.9 + b.ph) * 0.35), y = hAt(x, z) - 0.02 + (run ? Math.abs(Math.sin(t * 21 + b.ph)) * 0.04 : 0);
+    put(L.bM, i, x, y, z, ry, b.k, b.k * (run ? 0.9 : 1 + 0.05 * Math.sin(t * 2.2 + b.ph)), b.k); put(L.bE, i, x, y, z, ry, b.k, b.k, b.k);
+  });
+  if (ne) L.eM.instanceMatrix.needsUpdate = true; if (nb) { L.bM.instanceMatrix.needsUpdate = true; L.bE.instanceMatrix.needsUpdate = true; }
+  if (V.q > 0 && Math.random() < dt * 9) FX.add.emit(cx + (Math.random() - 0.5) * 20, 0.3 + Math.random() * 2, cz + (Math.random() - 0.5) * 15, 0.25, 0.12 + Math.random() * 0.2, 0.1, 3.4, 0.05, 0.02, Math.random() < 0.7 ? '#7f8a94' : '#9a6ac0', 0.5, 0, 0);       // ash and embers of the rifts
 }
 
 /* ---------- what the jungle hides ----------
@@ -11516,6 +11831,65 @@ function turtleParts(tk, nb, pb, B, body, glows, root) {
   }
 }
 
+/* ---------- what else comes through the rifts (Wave Defense) ----------
+   crawler: a thing of eight thin legs, low to the ground (legA and legB: the two sets it goes on by turns); brood: the mother of them,
+   the same with a sack of eggs behind and tusks before; burster: a bloated pod on three stubs of legs, lit from inside; wraith: an
+   empty hood and two long hands over nothing; shaman: a bent thing under antlers, with a staff that burns green; hoard: a beetle with a back of gold
+   (Gildback, in the pits). */
+function wdCrawlerParts(nb, pb, B, body, glows, big) {
+  const c = big ? '#3a2b3a' : '#2c2733', c2 = big ? '#6a4a55' : '#4c4358', leg = '#1c1922', eye = big ? '#ff5a3a' : '#ff4a4a', y = big ? 0.36 : 0.24;
+  nb('hips', 0, y, 0, body); nb('legA', 0, 0, 0, B.hips); nb('legB', 0, 0, 0, B.hips);
+  pb('hips').sph(0.17, c, { y: 0.0, z: 0.12, sy: 0.72, sz: 1.1, c2, sh: 0.6 }, 9, 6).sph(big ? 0.36 : 0.24, c, { y: big ? 0.13 : 0.07, z: big ? -0.4 : -0.24, sy: 0.82, sz: 1.2, c2, sh: 0.55 }, 10, 7);
+  for (const k of [-1, 1]) spikeOn(pb('hips'), 0.03, '#cfc4a8', [k * 0.06, -0.02, 0.27], [k * 0.03, -0.12, 0.42], null, 4);
+  for (let i = 0; i < 4; i++) { const z = 0.2 - i * 0.11, fz = 0.42 - i * 0.3;
+    for (const k of [-1, 1]) { const P = pb((i + (k > 0 ? 1 : 0)) % 2 ? 'legA' : 'legB'), kn = [k * 0.36, 0.24 + (i % 2) * 0.05, (z + fz) / 2], ft = [k * 0.6, -y, fz];
+      limbOn(P, 0.018, 0.03, leg, [k * 0.1, 0.0, z], kn, null, 4); spikeOn(P, 0.026, leg, kn, ft, { c2: '#55495f' }, 4); } }
+  const E = new PB(); for (const [x, ey, r] of [[0.05, 0.05, 0.026], [-0.05, 0.05, 0.026], [0.095, 0.075, 0.019], [-0.095, 0.075, 0.019], [0.03, 0.095, 0.016], [-0.03, 0.095, 0.016]]) E.sph(r, '#ffffff', { x, y: ey, z: 0.275 }, 5, 4);
+  glows.push(['hips', E.geo(), eye, 0, 0, 0, 1, 0]);
+  if (big) {       // the mother: ridges of bone down her, tusks, and the eggs she carries, lit from within
+    for (let i = 0; i < 5; i++) spikeOn(pb('hips'), 0.05, '#b9ad92', [0, 0.36 - Math.abs(i - 2) * 0.05, -0.12 - i * 0.14], [0, 0.62 - Math.abs(i - 2) * 0.08, -0.24 - i * 0.16], { sx: 0.6 }, 4);
+    for (const k of [-1, 1]) spikeOn(pb('hips'), 0.055, '#e2d8bd', [k * 0.13, 0.0, 0.22], [k * 0.1, -0.1, 0.62], null, 5);
+    const Q = new PB(); for (const [x, ey, z, r] of [[0.2, 0.02, -0.68, 0.11], [-0.2, 0.0, -0.66, 0.12], [0, -0.06, -0.78, 0.13], [0.32, 0.06, -0.44, 0.08], [-0.32, 0.08, -0.42, 0.085]]) Q.sph(r, '#ffffff', { x, y: ey, z }, 7, 5);
+    glows.push(['hips', Q.geo(), '#b8c26a', 0, 0, 0, 1, 0]);
+  }
+}
+function wdBursterParts(nb, pb, B, body, glows) {
+  nb('hips', 0, 0.42, 0, body);
+  pb('hips').sph(0.36, '#4c5a35', { sy: 0.95, c2: '#8a9a55', sh: 0.55 }, 11, 8).sph(0.13, '#6d3f3a', { x: 0.2, y: 0.18, z: 0.18, c2: '#a35f4e' }, 7, 5).sph(0.1, '#6d3f3a', { x: -0.24, y: 0.05, z: 0.2, c2: '#a35f4e' }, 7, 5).sph(0.12, '#6d3f3a', { x: -0.1, y: 0.2, z: -0.24, c2: '#a35f4e' }, 7, 5);
+  for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + HP2; limbOn(pb('hips'), 0.09, 0.06, '#3b4529', [Math.cos(a) * 0.18, -0.2, Math.sin(a) * 0.18], [Math.cos(a) * 0.28, -0.42, Math.sin(a) * 0.28], null, 5); }
+  for (let i = 0; i < 7; i++) { const a = i * 2.4, h = 0.1 + (i % 3) * 0.1, r = Math.sqrt(0.13 - h * h * 0.6); spikeOn(pb('hips'), 0.035, '#2f3a22', [Math.cos(a) * r * 0.9, h, Math.sin(a) * r * 0.9], [Math.cos(a) * (r + 0.12), h + 0.12, Math.sin(a) * (r + 0.12)], null, 4); }
+  const M = new PB(); M.box(0.3, 0.035, 0.03, '#ffffff', { y: -0.05, z: 0.345 }); for (const k of [-1, 0, 1]) M.box(0.03, 0.1, 0.03, '#ffffff', { x: k * 0.09, y: -0.05, z: 0.345 }); for (const [x, y, z, r] of [[0.12, 0.12, 0.31, 0.04], [-0.1, 0.13, 0.31, 0.05], [0.3, -0.06, 0.12, 0.06], [-0.3, 0.12, -0.08, 0.07], [0.1, 0.32, 0.02, 0.07]]) M.sph(r, '#ffffff', { x, y, z }, 6, 5);
+  glows.push(['hips', M.geo(), '#c8f04a', 0, 0, 0, 1, 1.5]);
+}
+function wdWraithParts(nb, pb, B, body, glows) {
+  const c = '#25262f', c2 = '#565a6e'; nb('hips', 0, 0.75, 0, body); nb('armL', 0.2, 0.26, 0.04, B.hips); nb('armR', -0.2, 0.26, 0.04, B.hips); nb('rag', 0, -0.1, 0, B.hips);
+  pb('hips').cone(0.27, 0.62, c, { y: 0.1, c2, sh: 0.6 }, 8).dome(0.19, c, { y: 0.42, z: -0.02, sy: 1.25, c2, sh: 0.7, rx: 0.35 }, Math.PI * 0.62, 9, 6).sph(0.13, '#07070c', { y: 0.45, z: 0.07 }, 7, 6);
+  spikeOn(pb('hips'), 0.09, c2, [0, 0.58, -0.08], [0, 0.72, -0.34], null, 5);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; spikeOn(pb('rag'), 0.1, c2, [Math.cos(a) * 0.17, -0.02, Math.sin(a) * 0.17], [Math.cos(a) * 0.24, -0.46 - (i % 2) * 0.14, Math.sin(a) * 0.24 - 0.1], { sz: 0.35, c2: c }, 4); }
+  for (const s of ['L', 'R']) { const k = s === 'L' ? 1 : -1; limbOn(pb('arm' + s), 0.09, 0.045, c, [0, 0, 0], [k * 0.1, -0.16, 0.26], { c2 }, 6); for (let i = -1; i <= 1; i++) spikeOn(pb('arm' + s), 0.022, '#b8b4a4', [k * 0.1 + i * 0.035, -0.17, 0.27], [k * 0.1 + i * 0.075, -0.3, 0.46], null, 4); }
+  const E = new PB(); for (const k of [-1, 1]) E.box(0.065, 0.028, 0.02, '#ffffff', { x: k * 0.055, y: 0.47, z: 0.19, rz: k * 0.35 }); glows.push(['hips', E.geo(), '#8fe6ff', 0, 0, 0, 1, 0.7]);
+}
+function wdShamanParts(nb, pb, B, body, glows) {
+  const sk = '#574a3d', cl = '#3b2f2b', bn = '#d9cfb4'; nb('hips', 0, 0.55, 0, body); nb('head', 0, 0.42, 0.14, B.hips); nb('armL', 0.24, 0.26, 0.04, B.hips); nb('armR', -0.24, 0.26, 0.06, B.hips);
+  pb('hips').cyl(0.17, 0.3, 0.7, cl, { y: -0.18, c2: '#6b5a48', sh: 0.55 }, 8).dod(0.25, sk, { y: 0.24, z: -0.04, sx: 1.1, sy: 0.8, c2: '#7b6a55' });
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; spikeOn(pb('hips'), 0.05, bn, [Math.cos(a) * 0.23, 0.02, Math.sin(a) * 0.23], [Math.cos(a) * 0.27, -0.18, Math.sin(a) * 0.27], null, 4); }
+  pb('head').sph(0.15, bn, { sy: 1.05, sz: 1.1, c2: '#f1e9d2' }, 9, 7).box(0.12, 0.12, 0.16, bn, { y: -0.08, z: 0.1 }).box(0.08, 0.02, 0.01, '#1a1512', { y: -0.1, z: 0.185 });
+  for (const k of [-1, 1]) { const H = pb('head'); H.sph(0.045, '#120d0b', { x: k * 0.06, y: 0.02, z: 0.135 }, 6, 5); limbOn(H, 0.024, 0.03, '#6b563f', [k * 0.08, 0.1, 0], [k * 0.3, 0.4, -0.05], null, 5); spikeOn(H, 0.022, '#6b563f', [k * 0.3, 0.4, -0.05], [k * 0.26, 0.68, 0.04], null, 4); spikeOn(H, 0.02, '#6b563f', [k * 0.22, 0.3, -0.04], [k * 0.46, 0.44, 0.08], null, 4); spikeOn(H, 0.02, '#6b563f', [k * 0.3, 0.4, -0.05], [k * 0.5, 0.62, -0.1], null, 4); }
+  limbOn(pb('armL'), 0.06, 0.04, sk, [0, 0, 0], [0.08, -0.22, 0.2], null, 6); limbOn(pb('armR'), 0.06, 0.04, sk, [0, 0, 0], [-0.08, -0.2, 0.22], null, 6);
+  pb('armR').cyl(0.022, 0.028, 1.25, '#4a3a2a', { x: -0.1, y: -0.12, z: 0.26 }, 5).tor(0.11, 0.02, '#6b563f', { x: -0.1, y: 0.6, z: 0.26 }, 4, 8).cone(0.03, 0.12, bn, { x: -0.1, y: 0.78, z: 0.26 }, 4);
+  glows.push(['armR', new THREE.OctahedronGeometry(0.065, 0), '#7dff9a', -0.1, 0.6, 0.26, 1.4, 0.9]); const E = new PB(); for (const k of [-1, 1]) E.sph(0.022, '#ffffff', { x: k * 0.06, y: 0.02, z: 0.17 }, 5, 4); glows.push(['head', E.geo(), '#7dff9a', 0, 0, 0, 1, 0]);
+}
+function wdHoardParts(nb, pb, B, body, glows) {
+  const g = '#c08a22', g2 = '#ffd766', dk = '#3a2c1a'; nb('hips', 0, 0.46, 0, body); nb('head', 0, 0, 0.56, B.hips); nb('legA', 0, 0, 0, B.hips); nb('legB', 0, 0, 0, B.hips);
+  pb('hips').sph(0.56, dk, { y: -0.08, sy: 0.45, sz: 1.15, c2: '#5a4428' }, 12, 7).dome(0.6, g, { y: -0.08, sy: 0.95, sz: 1.12, c2: g2, sh: 0.55 }, HP2, 12, 6).box(0.035, 0.5, 1.1, dk, { y: 0.24 });
+  for (const [x, z, r] of [[0.26, 0.2, 0.13], [-0.28, 0.12, 0.15], [0.3, -0.24, 0.15], [-0.24, -0.32, 0.12], [0.08, 0.42, 0.09]]) pb('hips').oct(r, '#ffe9a3', { x, y: 0.42 - (x * x + z * z) * 0.9, z, sy: 1.5, rz: -x, rx: z, c2: '#fff6d0' });
+  pb('head').sph(0.22, dk, { sy: 0.8, c2: '#6b5230' }, 9, 6); for (const k of [-1, 1]) { spikeOn(pb('head'), 0.06, g, [k * 0.12, 0.02, 0.14], [k * 0.24, 0.1, 0.5], { c2: g2 }, 5); spikeOn(pb('head'), 0.045, g, [k * 0.24, 0.1, 0.48], [k * 0.08, 0.12, 0.7], { c2: g2 }, 4); }
+  for (let i = 0; i < 3; i++) for (const k of [-1, 1]) { const P = pb((i + (k > 0 ? 1 : 0)) % 2 ? 'legA' : 'legB'), z = 0.36 - i * 0.36; limbOn(P, 0.04, 0.06, dk, [k * 0.42, -0.12, z], [k * 0.78, 0.04, z * 1.2], null, 5); spikeOn(P, 0.05, dk, [k * 0.78, 0.04, z * 1.2], [k * 0.94, -0.46, z * 1.35], { c2: g }, 4); }
+  const E = new PB(); for (const k of [-1, 1]) E.sph(0.04, '#ffffff', { x: k * 0.13, y: 0.08, z: 0.14 }, 6, 5); glows.push(['head', E.geo(), '#ffd76a', 0, 0, 0, 1, 0], ['hips', new THREE.OctahedronGeometry(0.16, 0), '#ffe28a', 0, 0.56, -0.05, 1.7, 1.9]);
+}
+const WD_PARTS = { crawler: (nb, pb, B, b, g) => wdCrawlerParts(nb, pb, B, b, g, false), brood: (nb, pb, B, b, g) => wdCrawlerParts(nb, pb, B, b, g, true), burster: wdBursterParts, wraith: wdWraithParts, shaman: wdShamanParts, hoard: wdHoardParts };
+const MOB_TOP = { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95, crawler: 0.8, brood: 1.0, burster: 1.1, wraith: 1.75, shaman: 1.75, hoard: 1.35 };       // where the bar of each stands over it
+
 /* ---------- jungle monsters ---------- */
 function buildMonster(type, hexOverride, tk) {
   const root = new THREE.Group(), body = bone('body', 0, 0, 0, root), B = { body }, P = {};
@@ -11562,6 +11936,7 @@ function buildMonster(type, hexOverride, tk) {
     pb('head').sph(0.25, '#5f9a68', { sz: 1.2, c2: '#7fba80' }, 10, 8).sph(0.19, '#5f9a68', { y: -0.04, z: -0.26 }, 8, 6);
     for (const k of [-1, 1]) pb('head').sph(0.055, '#ffe9a0', { x: k * 0.14, y: 0.1, z: 0.2, sh: 1 }, 6, 5).sph(0.028, '#1b1b22', { x: k * 0.15, y: 0.1, z: 0.245, sh: 1 }, 5, 4);
     glows.push(['hips', new THREE.OctahedronGeometry(0.16, 0), '#8fe6d6', -0.3, 0.42, 0.05, 1.8, 0], ['hips', new THREE.OctahedronGeometry(0.24, 0), '#8fe6d6', 0, 0.56, -0.05, 2.0, 1.6], ['hips', new THREE.OctahedronGeometry(0.16, 0), '#8fe6d6', 0.3, 0.42, 0.05, 1.8, 0], ['hips', new THREE.OctahedronGeometry(0.13, 0), '#8fe6d6', 0.05, 0.36, -0.42, 1.6, 0]);
+  } else if (WD_PARTS[type]) { WD_PARTS[type](nb, pb, B, body, glows);
   } else {   // lord
     const c = hexOverride || '#c070ff', d1 = '#3a2f47', d2 = '#55456a', d0 = '#2a2233';
     nb('hips', 0, 1.2, 0, body); nb('head', 0, 0.98, 0.12, B.hips); nb('armL', 0.92, 0.66, 0, B.hips); nb('armR', -0.92, 0.66, 0, B.hips);
@@ -11569,7 +11944,7 @@ function buildMonster(type, hexOverride, tk) {
       .box(0.5, 0.16, 0.6, d1, { x: 0.3, y: -1.12, z: 0.06 }).box(0.5, 0.16, 0.6, d1, { x: -0.3, y: -1.12, z: 0.06 }).box(0.9, 0.5, 0.2, d2, { y: 0.5, z: 0.6 });
     for (const k of [-1, 1]) pb('hips').cone(0.16, 0.5, '#e8e0cc', { x: k * 0.8, y: 1.0, rz: -k * 0.5 }, 6).cone(0.12, 0.4, '#e8e0cc', { x: k * 0.55, y: 1.02, z: -0.3, rz: -k * 0.3, rx: -0.4 }, 5);
     pb('head').dod(0.32, d0, { sy: 0.92 });
-    if (FESTIVE) pb('head').tor(0.27, 0.085, '#f7f4ee', { y: 0.2, rx: HP2, sh: 0.9 }, 6, 12).cone(0.25, 0.55, '#d8262e', { x: -0.05, y: 0.5, z: -0.03, rz: 0.22, c2: '#ef4a4a', sh: 0.8 }, 9).cone(0.12, 0.34, '#d8262e', { x: -0.27, y: 0.66, z: -0.05, rz: 1.75, sh: 0.9 }, 7).sph(0.1, '#f7f4ee', { x: -0.44, y: 0.6, z: -0.05, sh: 0.9 }, 7, 6);       // the season: a Santa hat between the horns, its tip flopped over to one side
+    if (FESTIVE && !WORLD.gloom) pb('head').tor(0.27, 0.085, '#f7f4ee', { y: 0.2, rx: HP2, sh: 0.9 }, 6, 12).cone(0.25, 0.55, '#d8262e', { x: -0.05, y: 0.5, z: -0.03, rz: 0.22, c2: '#ef4a4a', sh: 0.8 }, 9).cone(0.12, 0.34, '#d8262e', { x: -0.27, y: 0.66, z: -0.05, rz: 1.75, sh: 0.9 }, 7).sph(0.1, '#f7f4ee', { x: -0.44, y: 0.6, z: -0.05, sh: 0.9 }, 7, 6);       // the season: a Santa hat between the horns, its tip flopped over to one side
     for (const k of [-1, 1]) pb('head').cone(0.1, 0.36, '#e8e0cc', { x: k * 0.32, y: 0.2, rz: -k * 1.0 }, 6).cone(0.065, 0.36, '#f6f0df', { x: k * 0.52, y: 0.44, rz: -k * 0.2 }, 6);
     for (const s of ['L', 'R']) { pb('arm' + s).dod(0.32, d2, {}).box(0.34, 0.74, 0.36, d1, { y: -0.52 }).dod(0.3, d0, { y: -1.04 }); for (let i = -1; i <= 1; i++) pb('arm' + s).cone(0.06, 0.26, '#e8e0cc', { x: i * 0.13, y: -1.3, z: 0.12, rx: Math.PI - 0.3 }, 5); }
     glows.push(['hips', new THREE.OctahedronGeometry(0.26, 0), c, 0, 0.5, 0.7, 1.5, 2.2], ['head', new THREE.BoxGeometry(0.11, 0.05, 0.02), c, 0.11, 0.02, 0.3, 1, 0], ['head', new THREE.BoxGeometry(0.11, 0.05, 0.02), c, -0.11, 0.02, 0.3, 1, 0],
@@ -11633,10 +12008,10 @@ function unitInstance(u) {
   const sw = WORLD.swap ? 's' : '';       // (a team's things are kept in both colours: which one is the allies' depends on who is looking)
   if (u.kind === 'minion') {
     const md = u.mdl && u.mdl !== 'lord' && u.mdl !== 'melee' && u.mdl !== 'ranged' && u.mdl !== 'siege' ? u.mdl : null;       // Wave Defense: a foe in the shape of one of the creatures of the woods (v.mob: it moves as they do)
-    if (md) { const tk = md === 'turtle' ? 2 : null; tpl = unitTemplate('wd' + md, () => buildMonster(md, null, tk)); v.sub = md; v.mob = 1; v.top = tk != null ? 4.3 : { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95 }[md]; }
-    else if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw, () => buildMonster('lord', teamHex(u.team))); v.sub = 'lord'; v.top = 3.5; }
+    if (md) { const tk = md === 'turtle' ? 2 : null; tpl = unitTemplate('wd' + md, () => buildMonster(md, null, tk)); v.sub = md; v.mob = 1; v.top = tk != null ? 4.3 : MOB_TOP[md]; }
+    else if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw + (WORLD.gloom ? 'g' : ''), () => buildMonster('lord', teamHex(u.team))); v.sub = 'lord'; v.top = 3.5; }
     else { tpl = unitTemplate(u.mtype + u.team + sw, () => buildMinion(u.mtype, u.team)); v.sub = u.mtype; v.top = u.mtype === 'siege' ? 1.15 : 1.3; }
-  } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk), () => buildMonster(u.mtype, null, tk)); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95, turtle: 1.6, lord: 3.5 }[u.mtype]; }
+  } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk), () => buildMonster(u.mtype, null, tk)); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : u.mtype === 'turtle' ? 1.6 : u.mtype === 'lord' ? 3.5 : MOB_TOP[u.mtype]; }
   else if (u.kind === 'turret') { tpl = unitTemplate('t' + u.team + sw, () => buildTurret(u.team)); v.top = 4.75; }
   else { tpl = unitTemplate('c' + u.team + sw, () => buildCrystal(u.team)); v.top = 5.3; }
   v.o = tpl.clone(true); v.b = bonesOf(v.o);
@@ -12620,6 +12995,19 @@ function animUnit(v, u, s, t, dt) {
   if (sub === 'sprite') {
     const hop = s.moving ? Math.abs(Math.sin(v.walk)) * 0.16 : 0, lunge = A >= 0 ? tri(A, 0, -0.12, 0.3) : 0;
     B.hips.position.y = 0.26 + hop; B.hips.position.z = lunge; B.hips.scale.y = 1 + br * 0.04 - (A >= 0 ? tri(A, 0, 0.12, -0.08) : 0);
+  } else if (sub === 'crawler' || sub === 'brood' || sub === 'hoard') {       // many legs, in two sets: one goes forward as the other goes back
+    const w = v.walk * (sub === 'crawler' ? 2.1 : 1.1), s2 = Math.sin(w), c2 = Math.cos(w), big = sub !== 'crawler', y0 = sub === 'hoard' ? 0.46 : sub === 'brood' ? 0.36 : 0.24, tw = !s.moving && Math.sin(t * 0.9 + v.seed * 3) > 0.93 ? Math.sin(t * 40) * 0.08 : 0;       // (tw: standing, it twitches now and then)
+    B.legA.rotation.y = s2 * 0.3 * v.runK + tw; B.legB.rotation.y = -s2 * 0.3 * v.runK - tw; B.legA.position.y = Math.max(0, c2) * 0.05 * v.runK; B.legB.position.y = Math.max(0, -c2) * 0.05 * v.runK;
+    B.hips.position.y = y0 + br * 0.012 + Math.abs(s2) * 0.02 * v.runK + (A >= 0 ? tri(A, 0, big ? 0.14 : 0.2, 0) : 0); B.hips.position.z = A >= 0 ? tri(A, 0, -0.1, big ? 0.16 : 0.3) : 0; B.hips.rotation.x = A >= 0 ? tri(A, 0, -0.45, 0.2) : 0; B.hips.rotation.z = s2 * 0.05 * v.runK;
+    if (B.head) B.head.rotation.y = Math.sin(t * 0.8 + v.seed) * 0.2;
+  } else if (sub === 'burster') {       // it waddles, and what is in it swells and sinks
+    const sw2 = 1 + 0.07 * Math.sin(t * 5 + v.seed), hop = Math.abs(sw) * 0.08 * v.runK; B.hips.position.y = 0.42 + hop; B.hips.rotation.z = sw * 0.16 * v.runK; B.hips.scale.set(sw2, 2 - sw2 + (A >= 0 ? tri(A, 0, 0.18, -0.12) : 0), sw2); B.hips.position.z = A >= 0 ? tri(A, 0, -0.08, 0.2) : 0;
+  } else if (sub === 'wraith') {       // it goes by floating
+    B.hips.position.y = 0.75 + Math.sin(t * 1.7 + v.seed) * 0.07; B.hips.rotation.x = 0.1 + 0.22 * v.runK + (A >= 0 ? tri(A, 0, -0.2, 0.25) : 0); B.hips.rotation.z = Math.sin(t * 1.1 + v.seed) * 0.06; B.rag.rotation.x = 0.25 * v.runK + Math.sin(t * 2.6 + v.seed) * 0.12; B.rag.rotation.z = Math.sin(t * 2.1 + v.seed) * 0.08;
+    const a = A >= 0 ? tri(A, -0.2, -1.5, -0.5) : -0.2 + Math.sin(t * 1.9 + v.seed) * 0.14; B.armL.rotation.x += (a - B.armL.rotation.x) * Math.min(1, dt * 20); B.armR.rotation.x += (a - 0.1 - B.armR.rotation.x) * Math.min(1, dt * 20);
+  } else if (sub === 'shaman') {
+    B.hips.position.y = 0.55 + Math.abs(sw) * 0.04 * v.runK + br * 0.01; B.hips.rotation.x = 0.16 + (A >= 0 ? tri(A, 0, -0.15, 0.1) : 0); B.hips.rotation.z = sw * 0.08 * v.runK; B.head.rotation.y = Math.sin(t * 1.3 + v.seed) * 0.3; B.head.rotation.x = -0.1 + br * 0.05;
+    const a = A >= 0 ? tri(A, 0, -0.9, 0.25) : br * 0.04; B.armR.rotation.x += (a - B.armR.rotation.x) * Math.min(1, dt * 20); B.armL.rotation.x = -0.2 + sw * 0.3 * v.runK;
   } else if (sub === 'turtle') {
     if (B.jaw) {       // one of Riverback's kinds (turtleParts): it breathes heavily, sways its head, and lunges with its jaws wide to bite
       const slow = Math.sin(t * 1.3 + v.seed);
@@ -14496,6 +14884,10 @@ function ingestFx() {
         break;
       case 'burst': disc3(x, z, r * 0.3, r, 0.4, c, 0.3, true); ring3(x, z, r * 0.4, r * 1.05, 0.42, c, 0.85); flash3(x, 0.6, z, r * 1.5, 0.26, c); sparks(x, 0.5, z, 10, c, r * 3.2, 0.16, 0.5, 0.8); break;
       case 'ring': ring3(x, z, r * 0.2, r, 0.5, c, 0.9); break;
+      case 'fallen': ring3(x, z, 0.5, 5.2, 0.9, '#b04aff', 0.95, true); ring3(x, z, 0.3, 3.4, 0.7, '#ff5ad0', 0.8, true); flash3(x, 1.4, z, 5, 0.45, '#b04aff'); smoke(x, 0.5, z, 16, '#0d0a14', 1.1, 1.5, 1.2); sparks(x, 0.8, z, 18, '#d79aff', 4.2, 0.17, 0.9, 2.6); break;       // a fallen hero steps out
+      case 'super': text3(x, 4.6, z, e.say, e.c, true, 1.25); ring3(x, z, 0.4, 2.6, 0.5, e.c, 0.9, true); flash3(x, 1.4, z, 3.2, 0.3, e.c); break;       // and does what no hero of his kind could
+      case 'lurk': smoke(x, 0.3, z, 12, '#1a2016', 0.7, 0.9, 1.0); debris(x, 0.4, z, 10, '#3a4630', 3, 0.12, 0.7); ring3(x, z, 0.3, 2.4, 0.5, '#c43a3a', 0.6, true); break;       // crawlers out of the grass
+      case 'hoard': ring3(x, z, 0.4, 4.2, 0.8, '#ffd76a', 0.95, true); flash3(x, 1, z, 4, 0.4, '#ffe28a'); sparks(x, 0.7, z, 34, '#ffd76a', 4.4, 0.17, 1.1, 3.2, 8); break;       // a Gildback bursts into coin
       case 'rift': ring3(x, z, 0.5, 2.6, 0.55, '#e0a0ff', 0.85, true); flash3(x, 0.9, z, 2.6, 0.3, '#c070ff'); sparks(x, 0.4, z, 8, '#ffb0ec', 3, 0.14, 0.6, 2.2); break;       // Wave Defense: a rank comes through a rift
       case 'quake': quakeFx(x, z, r, c, 1); break;
       case 'slash': slash3(x, z, e.ang, e.a, r, 0.26, c); break;
@@ -15285,11 +15677,32 @@ function lanLite(v) {
   v.o.traverse(x => { if (x.isMesh) { x.castShadow = false; if (!x.userData.cm) x.visible = false; } else if (x.isSprite) x.visible = false; });
   for (const n of ['pony', 'scarf', 'wtail', 'lcore']) if (v.b[n]) v.b[n].visible = false;
 }
+/* A fallen hero of Wave Defense is the hero as he was with the colour gone out of him: horns on his head, spines on his shoulders, a
+   light in his eyes that was not there; what is left of him smokes, and the ground under him is dark (fallenExtras, every frame). */
+const FALLEN_C = '#b04aff';
+function fallenDress(v, u) {
+  v.fallen = 1; v.mat.color.copy(lin('#8a7fa0'));
+  if (!GX.fallenG) {
+    const h = new PB(), s = new PB(), e = new PB();
+    for (const k of [-1, 1]) { spikeOn(h, 0.07, '#1b1522', [k * 0.17, 0.4, 0.0], [k * 0.44, 0.66, -0.08], { c2: '#3a2b4a' }, 5); spikeOn(h, 0.055, '#3a2b4a', [k * 0.41, 0.62, -0.07], [k * 0.36, 0.98, 0.08], { c2: '#cfc0e0' }, 5); e.box(0.075, 0.03, 0.02, '#ffffff', { x: k * 0.09, y: 0.27, z: 0.27, rz: k * 0.3 }); }
+    for (const [x, y, z, l] of [[0.3, 0.42, -0.1, 0.42], [0.2, 0.46, -0.2, 0.52], [0.38, 0.32, -0.16, 0.32]]) for (const k of [-1, 1]) spikeOn(s, 0.06, '#1b1522', [k * x, y, z], [k * (x + l * 0.55), y + l * 0.75, z - l * 0.45], { c2: '#8a6ab0' }, 4);
+    GX.fallenG = [h.geo(), s.geo(), e.geo()];
+  }
+  const put = (b, g, m) => { if (!b) return; const q = new THREE.Mesh(g, m); q.userData.own = 0; q.castShadow = m === GX.mat.vcFlat; b.add(q); };
+  put(v.b.head, GX.fallenG[0], GX.mat.vcFlat); put(v.b.head, GX.fallenG[2], glowMat('#ff5ad0')); put(v.b.spine, GX.fallenG[1], GX.mat.vcFlat);
+}
+function fallenExtras(v, u, t, dt) {
+  const m = lazyFx(v, 'flG', () => { const g = new THREE.Group(), a = new THREE.Mesh(FG.plane, fxMat('#000000', 0.75, { map: GX.tex.moon, blending: THREE.NormalBlending })), b = new THREE.Mesh(FG.plane, fxMat(FALLEN_C, 0.55, { map: GX.tex.rune })); a.scale.set(2.6, 1, 2.6); b.scale.set(2.7, 1, 2.7); a.position.y = 0.04; b.position.y = 0.055; g.add(a); g.add(b); return g; });
+  m.visible = true; m.position.y = -(u.z || 0) * S3; m.children[1].rotation.y = -t * 0.5; m.children[1].material.opacity = 0.4 + 0.12 * Math.sin(t * 2.3);
+  const x = u.x * S3, z = u.y * S3, y = (u.z || 0) * S3; if (V.q === 0 && Math.random() < 0.5) return;
+  if (Math.random() < dt * 20) FX.alpha.emit(x + (Math.random() - .5) * 0.7, y + 0.4 + Math.random() * 1.8, z + (Math.random() - .5) * 0.7, -u.vx * S3 * 0.15, 0.7, -u.vy * S3 * 0.15, 0.9, 0.3, 0.8, '#0d0a14', 0.5, -0.2, 1);
+  if (Math.random() < dt * 9) FX.add.emit(x + (Math.random() - .5) * 0.8, y + 0.2 + Math.random() * 1.6, z + (Math.random() - .5) * 0.8, 0, 0.9, 0, 0.8, 0.13, 0.02, Math.random() < 0.3 ? '#ff7ad9' : FALLEN_C, 0.9, -0.2, 0.4);
+}
 function relHex(u) { return u === V.me ? COL.self : tcol(u.team, V.team); }
 function makeView(u) {
   let v;
   if (u.kind === 'hero' || u.kind === 'clone') {       // (clone: one of Halvar's Lantern Echoes: his own shape in smoke and fire, the colour of his lantern, seen through, and plainly not him to either side. In a recording of an older match, an echo as it was then: to the other side him to the life, to his own a shade paler)
-    v = heroInstance(u.key, u.skin); if (u.lan) { v.lan = 1; v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.2); lanLite(v); } else if (u.kind === 'clone' && (V.team < 0 || u.team === V.team)) { v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.5); v.echo = 1; } v.sc = 1.16 * v.size; v.top = v.top0 = 2.78 + v.hover; v.big = 1; v.bigV = 0; v.castN = u.castN; v.gT = 0; v.lx = u.x; v.ly = u.y;       // bars clear a crest or a hovering head
+    v = heroInstance(u.key, u.skin); if (u.lan) { v.lan = 1; v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.2); lanLite(v); } else if (u.kind === 'clone' && (V.team < 0 || u.team === V.team)) { v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.5); v.echo = 1; } v.sc = 1.16 * v.size * (u.vs || 1); v.top = v.top0 = (2.78 + v.hover) * (u.vs || 1); if (u.fk) fallenDress(v, u); v.big = 1; v.bigV = 0; v.castN = u.castN; v.gT = 0; v.lx = u.x; v.ly = u.y;       // bars clear a crest or a hovering head
     v.ring = new THREE.Mesh(FG.ring, new THREE.MeshBasicMaterial({ color: lin(relHex(u)), transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
     v.ring.scale.set(0.58, 1, 0.58); v.ring.position.y = 0.05; v.ring.renderOrder = 2;
   } else { v = unitInstance(u); v.sc = (u.kind === 'minion' && u.mtype !== 'lord' && !v.mob ? 1.12 : 1) * (u.vs || 1); v.top *= v.sc; }       // (vs: a foe of Wave Defense that stands larger or smaller than its shape does)
@@ -15507,6 +15920,7 @@ function boonExtras(v, u, t, dt, ux, uz) {
   if (b & 4 && Math.random() < dt * 13) { const a = Math.random() * TAU, hp = Math.random() < 0.5; FX.add.emit(ux + Math.cos(a) * 0.42, 0.1 + Math.random() * 0.6, uz + Math.sin(a) * 0.42, Math.cos(a + 1.6) * 0.7, 1.5 + Math.random() * 0.8, Math.sin(a + 1.6) * 0.7, 0.75, 0.14, 0.02, hp ? CHAOS_HP : CHAOS_MP, 0.9, 0, 0.4); }       // health and mana coming up through him
 }
 function heroExtras(v, u, t, dt) {
+  if (v.fallen) fallenExtras(v, u, t, dt);
   let aura = null; const ux = u.x * S3, uz = u.y * S3, skn = SKINS[u.key][u.skin], ps = u.def.passive;
   if (ps && ps.moods) moodExtras(v, u, ps, t, dt, ux, uz);
   if (ps && ps.quiet) { const rdy = (u.pv.n || 0) >= ps.stacks && !u.snipe && !u.camo; if (rdy || v.lsG) { let h = v.lsG; if (!h) { h = v.lsG = halo(skinColor(u.key, u.skin, 2), 0.6, 0.9); h.position.set(0, 0.125, 0.37); v.b.wpnR.add(h); } h.visible = rdy; if (rdy) h.scale.setScalar(0.5 + 0.14 * Math.sin(t * 7)); } }       // a Long Shot ready: a light in the glass of her gun
@@ -15758,7 +16172,8 @@ function syncViews(t, dt) {
     v.tick = tick; v.u = u;
     const hero = u.kind === 'hero' || u.kind === 'clone';
     if (hero) { if (u.dead) v.deadT += dt; else if (v.deadT > 0) { v.deadT = 0; v.mat.opacity = 1; v.mat.transparent = false; v.b.body.rotation.x = 0; v.b.body.position.y = 0; v.face = null; } }
-    const show = seen(u) && u.away !== true && nearCam(u.x, u.y, 500) && !(hero && u.dead && v.deadT > 2.3);       // (away: Odile in the glass, where only her cuts are seen)
+    const show = seen(u) && u.away !== true && nearCam(u.x, u.y, 500) && !(hero && u.dead && (v.deadT > 2.3 || (u.fk && u.bornT == null)));       // (a fallen hero that no wave has called yet: nowhere to be seen)
+          // (away: Odile in the glass, where only her cuts are seen)
     v.root.visible = show; if (!show) { v.lastAtk = u.atkAnim; if (hero && u.camo && !u.dead && !seen(u) && nearCam(u.x, u.y, 200)) camoHint(v, u, dt); continue; }
     if (u.sear && !u.dead) searExtras(v, u, dt);
     let px = u.x, py = u.y; const mine = AH.on && u === V.me && !V.replay;       // this player's own hero in a networked match: drawn where it is about to be (see netAhead)
@@ -15801,7 +16216,7 @@ function syncViews(t, dt) {
         if (fading && quick && v.deadT > f0 + fd) v.o.visible = false; else if (!v.o.visible) v.o.visible = true; }       // the Eclipse skin is gone by the time its eclipse bursts
       v.ring.visible = !u.dead;
       if (st.moving && !v.hover && !u.leap && Math.random() < dt * 7) FX.alpha.emit(u.x * S3 + (Math.random() - .5) * 0.3, 0.06, u.y * S3 + (Math.random() - .5) * 0.3, 0, 0.35, 0, 0.45, 0.14, 0.4, '#d8cfb4', 0.3, -0.2, 1);
-      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.bnG) v.bnG.visible = false; if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; if (v.vnR) v.vnR.visible = false; if (v.vnH) v.vnH.visible = false; if (v.sovG) v.sovG.visible = false; if (v.vnP) { v.vnP = 0; if (v.b.fill) v.b.fill.scale.z = VN_GLASS; } }
+      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.bnG) v.bnG.visible = false; if (v.flG) v.flG.visible = false; if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; if (v.vnR) v.vnR.visible = false; if (v.vnH) v.vnH.visible = false; if (v.sovG) v.sovG.visible = false; if (v.vnP) { v.vnP = 0; if (v.b.fill) v.b.fill.scale.z = VN_GLASS; } }
     } else {
       animUnit(v, u, st, t, dt); if (u.tk != null && u.kind === 'monster') turtleExtras(v, u, t, dt);
       const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
@@ -15955,13 +16370,13 @@ function drawOverlay(dt) {
       for (let j = 0; j < LAN_HITS; j++) { const x = x0 + j * (pw + gap); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x - 1, y - 1, pw + 2, ph + 2); g.fillStyle = col; g.fillRect(x, y, pw * clamp(u.hp - j, 0, 1), ph); }
       g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x0 - 1, y + ph + 2 * us, tw + 2, 2.5 * us); g.fillStyle = skinColor(u.key, u.skin, 1); g.fillRect(x0 - 1, y + ph + 2 * us, (tw + 2) * clamp(u.life / LAN_T, 0, 1), 2.5 * us);
     } else if (u.kind === 'hero' || u.kind === 'clone') {
-      const w = 80 * us, h = 8.5 * us, x = px - w / 2 + 7 * us, y = by - h - 4 * us, mine = u === me, mo = u.owner || u;       // (an echo shows his mana, not its own: its own would give it away)
+      const w = (u.fk ? 116 : 80) * us, h = 8.5 * us, x = px - w / 2 + 7 * us, y = by - h - 4 * us, mine = u === me, mo = u.owner || u;       // (an echo shows his mana, not its own: its own would give it away)
       const wd = u.kind === 'hero' && hasBuff(u, 'wither');       // withered: a shield is drawn as what it is worth, and the bar is crossed with the mark's colour
-      drawBar(g, x, y, w, h, u.hp / u.maxHp, mine ? COL.self : col, shieldOf(u) * (wd ? WITHER_K : 1) / u.maxHp, 500, u.kind === 'clone' && !v.echo ? mo.maxHp : u.maxHp);       // (nor do the marks along an echo's bar count its own health, to the side that must not know it from him)
+      drawBar(g, x, y, w, h, u.hp / u.maxHp, mine ? COL.self : u.fk ? '#d65cff' : col, shieldOf(u) * (wd ? WITHER_K : 1) / u.maxHp, u.fk ? 2500 : 500, u.kind === 'clone' && !v.echo ? mo.maxHp : u.maxHp);       // (nor do the marks along an echo's bar count its own health, to the side that must not know it from him)
       g.fillStyle = '#16222a'; g.fillRect(x, y + h + 1.5, w, 3 * us); g.fillStyle = '#4f8dff'; g.fillRect(x, y + h + 1.5, w * (mo.mp / mo.maxMp), 3 * us);
       g.fillStyle = 'rgba(8,14,18,0.9)'; g.beginPath(); g.arc(x - 9 * us, y + h / 2 + 1, 9.5 * us, 0, TAU); g.fill(); g.strokeStyle = mine ? COL.self : col; g.lineWidth = 1.5; g.stroke();
       g.fillStyle = '#fff'; g.font = `700 ${12 * us}px ${F1}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(u.level, x - 9 * us, y + h / 2 + 1.5);
-      label(mine ? 'You' : v.echo ? 'Echo' : u.name, px + 3 * us, y - 4 * us, 11 * us, mine ? '#d6ffe0' : u.team === V.team || (V.team < 0 && u.team === BLUE) ? '#cfe9ff' : '#ffd2d2');
+      label(mine ? 'You' : v.echo ? 'Echo' : u.name, px + 3 * us, y - 4 * us, (u.fk ? 13 : 11) * us, mine ? '#d6ffe0' : u.fk ? '#edc8ff' : u.team === V.team || (V.team < 0 && u.team === BLUE) ? '#cfe9ff' : '#ffd2d2');
       if (u.sg) for (let j = 0; j < u.sg.n; j++) { const sx = x + w + (8 + j * 9.5) * us, sy = y + h / 2; g.fillStyle = '#ffb21e'; g.strokeStyle = 'rgba(24,14,0,0.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, sy - 5.5 * us); g.lineTo(sx + 3.8 * us, sy); g.lineTo(sx, sy + 5.5 * us); g.lineTo(sx - 3.8 * us, sy); g.closePath(); g.stroke(); g.fill(); }       // Miel's stings in this hero: a pip for each, at the end of the bar
       if (wd) { g.save(); g.beginPath(); g.rect(x, y, w * clamp(u.hp / u.maxHp, 0, 1), h); g.clip(); g.strokeStyle = 'rgba(54,30,110,0.6)'; g.lineWidth = 1.6 * us; g.beginPath(); for (let q = x - h; q < x + w; q += 5 * us) { g.moveTo(q, y + h); g.lineTo(q + h, y); } g.stroke(); g.restore(); }
       { let sx = x + w + (8 + (u.sg ? u.sg.n : 0) * 9.5) * us; const sy = y + h / 2;       // marks at the end of the bar, after the stings: withered, alight, leaden
@@ -15981,7 +16396,7 @@ function drawOverlay(dt) {
       else if (u.mtype === 'lord') drawBar(g, px - 62 * us, by - 8, 124 * us, 7.5 * us, u.hp / u.maxHp, col, 0);
       else drawBar(g, px - 18 * us, by - 2, 36 * us, 3.6 * us, u.hp / u.maxHp, col, 0);
     } else if (u.epic) { const tc = u.tk != null ? TURTLES[u.tk].c : null; drawBar(g, px - 72 * us, by - 8, 144 * us, 8.5 * us, u.hp / u.maxHp, tc || '#c070ff', 0); label(u.name, px, by - 14, 12.5 * us, tc ? lite(tc, 0.5) : '#ead6ff'); }
-    else if (u.hp < u.maxHp || u.r > 40) drawBar(g, px - 25 * us, by - 4, 50 * us, 4.6 * us, u.hp / u.maxHp, u.mtype === 'azure' ? '#4f9dff' : u.mtype === 'crimson' ? '#ff6a4a' : u.mtype === 'skitter' ? '#5fe0c8' : '#e8b55a', 0);
+    else if (u.hp < u.maxHp || u.r > 40) drawBar(g, px - 25 * us, by - 4, 50 * us, 4.6 * us, u.hp / u.maxHp, u.mtype === 'azure' ? '#4f9dff' : u.mtype === 'crimson' ? '#ff6a4a' : u.mtype === 'skitter' ? '#5fe0c8' : u.mtype === 'hoard' ? '#ffd23f' : '#e8b55a', 0);
   }
   for (const v of V.structs.values()) {
     const u = v.u; if (u.dead || !nearCam(u.x, u.y, 500) || !w2s(u.x * S3, v.top, u.y * S3, p)) continue;
@@ -16113,7 +16528,7 @@ function renderFrame(dt) {
   V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
   if (SCV.on) { if (UI.state === 'menu' && UI.mview !== 'help') { scvRender(dt); return; } heroesClose(); }       // the lobby and the Heroes view have the glade on the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
   fowTick();
-  camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); wdSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
+  camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); wdSync(t); gloomSync(t, dt); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   if (!(POST.ok && V.q > 0 && postRender(GX.scene, GX.cam, V.q > 1 ? 2 : 4))) GX.r.render(GX.scene, GX.cam);       // (Medium and High: by way of the picture that is given its glow and its colours; Low, or where that cannot be done: straight to the screen)
   drawOverlay(dt);
@@ -16128,12 +16543,13 @@ function mmInit(cv) {
   V.mm = cv; const d = Math.min(window.devicePixelRatio || 1, 2), n = Math.round((cv.clientWidth || 150) * d);
   cv.width = cv.height = n;
   const b = document.createElement('canvas'); b.width = b.height = n; const g = b.getContext('2d'), k = n / W;
-  g.fillStyle = '#12301f'; g.fillRect(0, 0, n, n); g.setTransform(k, 0, 0, k, 0, 0);
-  g.save(); clipBounds(g, 0); g.fillStyle = '#3f7f48'; g.strokeStyle = '#3f7f48'; traceWalk(g, 0); g.restore();
-  for (const c of MAP.corridors) if (c.kind === 'river') strokePoly(g, c.pts, c.w - 60, '#2f8fb0');
-  for (const c of MAP.circles) if (c.kind === 'pit') { g.fillStyle = '#2f8fb0'; g.beginPath(); g.arc(c.x, c.y, c.r - 40, 0, TAU); g.fill(); }
-  if (MAPS.yards) { g.fillStyle = '#c9b383'; traceYard(g, 75); g.fill('evenodd'); }       // (the turrets' yards are road as well)
-  for (const c of MAP.corridors) if (c.kind === 'lane') strokePoly(g, c.pts, c.w - 150, '#c9b383');
+  const C = WORLD.gloom ? ['#0b1112', '#2f3b37', '#1e4148', '#6d675d'] : ['#12301f', '#3f7f48', '#2f8fb0', '#c9b383'];       // rock, ground, water, road
+  g.fillStyle = C[0]; g.fillRect(0, 0, n, n); g.setTransform(k, 0, 0, k, 0, 0);
+  g.save(); clipBounds(g, 0); g.fillStyle = C[1]; g.strokeStyle = C[1]; traceWalk(g, 0); g.restore();
+  for (const c of MAP.corridors) if (c.kind === 'river') strokePoly(g, c.pts, c.w - 60, C[2]);
+  for (const c of MAP.circles) if (c.kind === 'pit') { g.fillStyle = C[2]; g.beginPath(); g.arc(c.x, c.y, c.r - 40, 0, TAU); g.fill(); }
+  if (MAPS.yards) { g.fillStyle = C[3]; traceYard(g, 75); g.fill('evenodd'); }       // (the turrets' yards are road as well)
+  for (const c of MAP.corridors) if (c.kind === 'lane') strokePoly(g, c.pts, c.w - 150, C[3]);
   for (const c of MAP.circles) if (c.kind === 'base') { g.fillStyle = c.team === (V.team === RED ? RED : BLUE) ? '#3a6fa8' : '#a84a4a'; g.beginPath(); g.arc(c.x, c.y, c.r - 60, 0, TAU); g.fill(); }
   V.mmBg = b;
 }
@@ -16143,7 +16559,8 @@ function drawMinimap() {
   if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + (0.62 * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * k, y * k, r * q, 0, TAU); g.fill(); };
   if (G.brawl) for (const r of G.runes) if (G.t >= r.upT) { dot(r.x, r.y, 3.4, 'rgba(125,255,176,0.35)'); dot(r.x, r.y, 2, '#7dffb0'); }       // a brawl: the runes that are up
-  for (const c of G.camps) if (fowCamp(c)) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : '#e9c46a');
+  for (const c of G.camps) if (fowCamp(c)) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : c.type === 'hoard' ? '#ffd23f' : '#e9c46a'); if (G.wd) for (const c of G.camps) if (c.type === 'hoard' && fowCamp(c)) { g.strokeStyle = '#ffd23f'; g.lineWidth = Math.max(1, q); g.beginPath(); g.arc(c.x * k, c.y * k, 4.4 * q, 0, TAU); g.stroke(); }       // (Wave Defense: a Gildback, ringed: it is worth the walk)
+
   for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { const tc = e.tk != null ? TURTLES[e.tk].c : null; if (tc) { g.globalAlpha = 0.4; dot(e.x, e.y, 5.5, tc); g.globalAlpha = 1; dot(e.x, e.y, 3.2, tc); } else { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); } }
   for (const s of G.turrets) { if (s.dead) continue; const c = tcol(s.team, T), w = 3.4 * q, e = s.plate > 0 ? Math.max(1.5, 1.4 * q) : 0; g.fillStyle = e ? '#f2c14e' : '#0b1418'; g.fillRect(s.x * k - w - 1 - e, s.y * k - w - 1 - e, w * 2 + 2 + e * 2, w * 2 + 2 + e * 2); g.fillStyle = c; g.fillRect(s.x * k - w, s.y * k - w, w * 2, w * 2); }
   for (const s of G.crystals) { if (s.dead) continue; const c = tcol(s.team, T), w = 6.5 * q; g.fillStyle = '#0b1418'; g.beginPath(); g.moveTo(s.x * k, s.y * k - w - 1.5); g.lineTo(s.x * k + w * 0.7 + 1.5, s.y * k); g.lineTo(s.x * k, s.y * k + w + 1.5); g.lineTo(s.x * k - w * 0.7 - 1.5, s.y * k); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(s.x * k, s.y * k - w); g.lineTo(s.x * k + w * 0.7, s.y * k); g.lineTo(s.x * k, s.y * k + w); g.lineTo(s.x * k - w * 0.7, s.y * k); g.fill(); }
@@ -16152,7 +16569,7 @@ function drawMinimap() {
   for (const u of G.units) if (u.kind === 'clone' && !u.dead && seen(u) && (T < 0 || u.team === T)) { g.strokeStyle = tcol(u.team, T); g.lineWidth = 1.4 * Math.max(1, q); g.beginPath(); g.arc(u.x * k, u.y * k, 3.2 * q, 0, TAU); g.stroke(); }
   const mmH = T < 0 ? G.heroes : G.heroes.concat(G.units.filter(u => u.kind === 'clone' && u.team !== T));
   for (let pass = 0; pass < 3; pass++) for (const h of mmH) {       // allies first, enemies over them, the player on top: icons this size overlap in a fight
-    if (h.dead || !seen(h) || (h === me ? 2 : h.team === T ? 0 : 1) !== pass) continue; const c = h === me ? COL.self : tcol(h.team, T), r = MM_HERO * q, x = h.x * k, y = h.y * k;
+    if (h.dead || !seen(h) || (h === me ? 2 : h.team === T ? 0 : 1) !== pass) continue; const c = h === me ? COL.self : h.fk ? '#d65cff' : tcol(h.team, T), r = MM_HERO * q, x = h.x * k, y = h.y * k;
     g.fillStyle = '#0b1418'; g.beginPath(); g.arc(x, y, r + 2.6 * q, 0, TAU); g.fill();
     g.fillStyle = c; g.beginPath(); g.arc(x, y, r + 1.8 * q, 0, TAU); g.fill();
     g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.drawImage(PORT_CV[h.key + h.skin] || PORT_CV[h.key + 0], x - r, y - r * 0.95, r * 2, r * 2); g.restore();
@@ -16191,15 +16608,15 @@ function portrait(key, skin) { return PORT[key + (skin | 0)] || PORT[key + 0] ||
    game's own picture (which the next frame draws over) and copied out of it, as the pedestal is. Kept for the next time it is
    asked for (the last few dozen of them). bg (on the canvas, as data): the colour of its ground as it came out, for the page to lay behind it. */
 const POSTER = {};
-function heroPoster(key, skin, w, h, slim) {       // slim: for a tall narrow place: the picture this many of the model's own measures across, from the top of the hero down (the ui's loadArt says how many: head to waist over the foot of a card)
+function heroPoster(key, skin, w, h, slim, fallen) {       // slim: for a tall narrow place: the picture this many of the model's own measures across, from the top of the hero down (the ui's loadArt says how many: head to waist over the foot of a card)
   skin |= 0; if (!GX.ok || !HEROES[key] || !(w >= 8) || !(h >= 8)) return null;
-  const r = GX.r, pr = r.getPixelRatio(), cw = Math.min(Math.round(w), V.vw), ch = Math.min(Math.round(h), V.vh), id = key + skin + ':' + cw + 'x' + ch + '@' + pr + (slim ? 's' + slim : '');
+  const r = GX.r, pr = r.getPixelRatio(), cw = Math.min(Math.round(w), V.vw), ch = Math.min(Math.round(h), V.vh), id = key + skin + ':' + cw + 'x' + ch + '@' + pr + (slim ? 's' + slim : '') + (fallen ? 'f' : '');
   if (POSTER[id]) return POSTER[id];
-  const sc = new THREE.Scene(), a = cw / ch, cam = new THREE.PerspectiveCamera(24, a, 0.1, 40), L = heroLook(key, skin), v = heroInstance(key, skin), gc = L.glow || L.trim;
-  sc.add(new THREE.HemisphereLight(lin('#eef4ff'), lin('#6c7482'), 0.74)); const dl = new THREE.DirectionalLight(lin('#fff0d6'), 0.95); dl.position.set(-3.5, 4.5, 5); sc.add(dl);
+  const sc = new THREE.Scene(), a = cw / ch, cam = new THREE.PerspectiveCamera(24, a, 0.1, 40), L = heroLook(key, skin), v = heroInstance(key, skin), gc = fallen ? FALLEN_C : L.glow || L.trim; if (fallen) fallenDress(v);
+  sc.add(new THREE.HemisphereLight(lin('#eef4ff'), lin('#6c7482'), fallen ? 0.5 : 0.74)); const dl = new THREE.DirectionalLight(lin('#fff0d6'), fallen ? 0.6 : 0.95); dl.position.set(-3.5, 4.5, 5); sc.add(dl);
   const rim = new THREE.DirectionalLight(lin(gc), 0.7); rim.position.set(4.5, 2.5, -4); sc.add(rim);
   for (let i = 0; i < 40; i++) animHero(v, { moving: false, speed: 2, atk: -1, cast: 0, busy: true }, i * 0.03, 0.03);
-  v.o.rotation.y = -0.5; sc.add(v.o); sc.background = new THREE.Color(shade(L.body, -0.7));
+  v.o.rotation.y = -0.5; sc.add(v.o); sc.background = new THREE.Color(fallen ? '#160822' : shade(L.body, -0.7));
   const glow = halo(gc, 8, 0.5); glow.position.set(0.3, 1.5 + v.hover, -2); sc.add(glow);
   const span = slim ? slim / a : a < 0.95 ? 2.2 : a < 1.5 ? 1.7 : 1.15, top = (v.ptop || 2.3) + v.hover, cy = top - span / 2, d = span / (2 * Math.tan(12 * Math.PI / 180));       // a tall place has most of the figure, a wide one its head and shoulders
   cam.position.set(0.5, cy - 0.25, d); cam.lookAt(0.02, cy, 0); cam.updateProjectionMatrix();
@@ -16928,7 +17345,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
-  { go: 'defense', ic: 'tower', tag: 'New mode', title: 'Wave Defense', btn: 'Defend', line: 'Three heroes hold three lanes against fifteen waves, each stronger than the last.', text: 'A new way to play: three heroes, three lanes, one each, and fifteen waves of foes that come through the rifts. Every wave is stronger than the one before, one lane is pressed harder than the others, and a great beast leads the fifth wave, the tenth and the last: Riverback, the Twin Golems, the Shardlord. Slay a whole wave and everyone is paid, the fallen come back and the walls mend a little. Hold a lane yourself beside two bots, or bring friends to hold the others.' },
+  { go: 'defense', ic: 'tower', tag: 'New mode', title: 'Wave Defense goes dark', btn: 'Defend', line: 'Fallen heroes, new monsters, a jungle to farm, and an arena gone dark.', text: 'Harder waves, and worse things in them. Heroes that fell come back through the rifts, each with a great skill no living hero has. Crawlers creep out of the grass behind you, Blightpods burst where they die, and the Broodmother leads the eighth wave. The jungle is there to be farmed: its camps pay well, and a Gildback in a river pit is worth gold to all three of you. And the arena has gone dark, with eyes that open among the trees.' },
   { hero: 'zarek', tag: 'New hero', title: 'Zarek, the Fulgurite Conduit', line: 'A storm-mage of brass and lightning-glass: the first hero with four skills.', text: 'A midlane mage who wires the battlefield. His skills charge whoever they strike, and the charged are joined to him and to each other by his Ionic Circuit, which burns them while it holds and gives him back mana. Arcing Discharge is a fast bolt that ricochets off his spires and rods; Grounding Spire blasts and slows, then stands to feed his circuit; Voltage Tether plants two rods with lightning between them that roots whoever crosses it; and Fulgurite Cataclysm brings a thunderbolt down into a diamond of spires, stunning whoever is in his circuit. He is the first hero with four skills: the fourth is on W, and on its own button on a phone.' },
   { hero: 'kaela', tag: 'Buffed', title: 'Kaela, the Crimson Duelist', line: 'Lunging Strike shields her, Bloodrage stuns, and her rage cleaves.', text: 'Kaela hits harder and holds longer. Lunging Strike now raises a shield as she lands. Bloodrage stuns every enemy caught in its eruption, and for as long as she rages, each of her basic attacks cleaves: everyone else in a cone behind her target takes part of the blow.' },
   { hero: 'golgoth', tag: 'New hero', title: 'Golgoth, the Rot-Behemoth', line: 'A hulk of root and rot who grows spore pods about him and stands among them.', text: 'A tank of root and bark under a hump of moss, alight with fungus. Every few seconds a spore pod sprouts beside him, and while he stands among his pods he mends fast and is the harder to hurt. Overgrowth tears a line of roots through the ground and roots the first enemy it reaches; Spore Burst blinds the heroes round him and mends him by what it does; and Mycelial Onslaught sends the rot under the ground to erupt where he points, throwing everyone there into the air and leaving the rot in them, which burns and slows them.' },
@@ -17149,8 +17566,7 @@ function brawlBind() {
    (#wave) the wave by name, and how many are left or how long until the next; where the enemy's portraits would be, the three
    lanes (.tl, UI.tls): how many of each one's walls stand, and how many foes are in it. */
 const DFN_LANES = { top: { name: 'Top lane', ic: 'lnExp', c: '#8fd0ff' }, mid: { name: 'Mid lane', ic: 'lnMid', c: '#c9a4ff' }, carry: { name: 'Bottom lane', ic: 'lnGold', c: '#f2c14e' } };
-const DFN_BOSSES = WD_WAVES.map((w, i) => ({ n: i + 1, name: w.name, boss: !!w.boss })).filter(w => w.boss);       // the great ones, and the wave each leads
-const DFN_TIPS = ['A foe is worth most to whoever slays it, but everyone near has a share: nobody loses by helping.', 'Rams and Reedskitters go for the walls and nothing else. Slay them first.', 'Between waves you mend where you stand. Buy then: the shop is open wherever you are.', 'A wave that is not slain in time does not hold the next one up.', 'The lanes at the top of the screen show where the foes are. A lane with none can spare its hero for a moment.', 'A great beast marks the ground before it strikes. Step out of the ring.'];
+const DFN_TIPS = ['A foe is worth most to whoever slays it, but everyone near has a share: nobody loses by helping.', 'Rams and Reedskitters go for the walls and nothing else. Slay them first.', 'Between waves you mend where you stand. Buy then: the shop is open wherever you are.', 'A wave that is not slain in time does not hold the next one up.', 'The lanes at the top of the screen show where the foes are. A lane with none can spare its hero for a moment.', 'The camps of the jungle pay half as much again here, and your allies are paid a share. Farm between waves.', 'A Gildback in a river pit is worth gold to all three of you. It shows ringed on the map.', 'A fallen hero names its great skill as it begins one. Step out of the marks on the ground.', 'A Blightpod bursts where it dies. Slay it from afar, or step back as it falls.', 'A Hexcaller mends the foes about it and calls up crawlers. Slay it first.', 'The Hollow Wraith strikes from a distance and chills whoever it strikes. Do not chase it into the others.', 'Crawlers come out of the tall grass beside the lanes as well as out of the rifts. Look behind you.'];
 const dfnLane = () => (DFN_LANES[UI.dfnLane] ? UI.dfnLane : wdPlace(laneOf(UI.hero)));
 const dfnSpell = () => (UI.spell === 'execute' ? 'retribution' : UI.spell);
 function dfnOpen() { auInit(); snd('ui'); dfnRender(); $('dfn').hidden = false; document.querySelectorAll('#dfn .x').forEach(b => b.innerHTML = icon('x')); }
@@ -17178,7 +17594,7 @@ function dfnBind() {
   $('dfnFriend').addEventListener('click', () => { $('dfn').hidden = true; netOpen(); });
 }
 function dfnTiles() { return WD.places.map((k, i) => `<div class="tl" data-l="${i}" title="${DFN_LANES[k].name}" role="img" aria-label="${DFN_LANES[k].name}">${icon(DFN_LANES[k].ic, DFN_LANES[k].c)}<b></b><i><u></u><u></u><u></u></i></div>`).join(''); }       // the three lanes, where the enemy's portraits would be
-function dfnLoad(i0) { return DFN_BOSSES.map((b, i) => `<div class="ldc ldfoe" style="--i:${i0 + i}"><span class="ldp"><em>${b.n}</em><span class="ldn"><b>${esc(b.name.replace(/^The /, ''))}</b><span class="ldw">Wave ${b.n}</span></span></span><span class="ldsp"><span class="ii">${icon('skull', '#ff8a7a')}</span><em>Great beast</em></span></div>`).join(''); }       // on the sheet a match begins under, where the enemy's cards would be: the great ones, and the wave each leads
+function dfnLoad(L, i0) { return L.map((h, i) => `<div class="ldc ldfoe" data-i="${i0 + i}" style="--i:${i0 + i}"><span class="ldp"><img src="${portrait(h.key, h.skin)}" alt=""><span class="ldn"><b>${esc(HEROES[h.key].name)}</b><span class="ldw">Fallen</span></span></span><span class="ldsp"><span class="ii">${icon('skull', '#d9a0ff')}</span><em>${esc(WD_FALLEN[h.key].n)}</em></span></div>`).join(''); }       // on the sheet a match begins under, where the enemy's cards would be: the heroes that have fallen, and the great skill of each
 function dfnHud() {       // the top row, each frame (played or watched): false in any other kind of match
   const S = G.wd, el = $('wave'); if (UI.last.wvOn !== !!S) { UI.last.wvOn = !!S; el.hidden = !S; } if (!S) return false;
   const rest = S.phase === 'rest', nx = Math.min(S.of, rest ? S.n + 1 : S.n), w = WD_WAVES[nx - 1], id = nx * 2 + (rest ? 1 : 0);
@@ -17186,15 +17602,15 @@ function dfnHud() {       // the top row, each frame (played or watched): false 
   if (UI.last.wvId !== id) { UI.last.wvId = id; el.className = (rest ? 'rest' : '') + (w.boss ? ' boss' : ''); el.innerHTML = `<b>Wave ${nx} / ${S.of}</b><em>${esc(w.name)}</em><span id="waveT"></span>`; delete UI.last.waveT; }
   setTxt('waveT', rest ? 'in ' + Math.max(0, Math.ceil(S.t)) + 's' : S.left + ' left');
   if (UI.tls) {
-    const n = [S.q[0].length, S.q[1].length, S.q[2].length], wl = [0, 0, 0], gr = [false, false, false];       // (gr: a great one is in the lane, or about to come out into it)
-    for (let i = 0; i < 3; i++) if (S.boss) for (const k of S.q[i]) if (WD_FOES[k].boss) gr[i] = true;
-    for (const u of G.units) if (u.fk && !u.dead) { const li = LANE_NAMES.indexOf(u.lane); if (li >= 0) { n[li]++; if (u.boss) gr[li] = true; } }
+    const n = [S.q[0].length, S.q[1].length, S.q[2].length], wl = [0, 0, 0], gr = [0, 0, 0];       // (gr: a great one is in the lane, or about to come out into it: 2 a beast, 1 a fallen hero)
+    for (let i = 0; i < 3; i++) for (const k of S.q[i]) { const g = WD_FOES[k].boss ? 2 : k === 'fallen' ? 1 : 0; if (g > gr[i]) gr[i] = g; }
+    for (const u of G.units) if (u.fk && !u.dead) { const li = LANE_NAMES.indexOf(u.lane); if (li >= 0) { n[li]++; const g = u.boss ? 2 : u.fk === 'fallen' ? 1 : 0; if (g > gr[li]) gr[li] = g; } }
     for (const t of G.turrets) if (t.team === BLUE && !t.dead) { const li = LANE_NAMES.indexOf(t.lane); if (li >= 0) wl[li]++; }
     for (const p of UI.tls) {
       const i = p.i; if (p.n !== n[i]) { p.n = n[i]; p.el.children[1].textContent = n[i] || ''; p.el.classList.toggle('hot', n[i] > 0); }
-      if (p.g !== gr[i]) { p.g = gr[i]; p.el.classList.toggle('great', gr[i]); }
+      if (p.g !== gr[i]) { p.g = gr[i]; p.el.classList.toggle('great', gr[i] > 0); }
       if (p.w !== wl[i]) { p.w = wl[i]; const us = p.el.lastChild.children; for (let k = 0; k < us.length; k++) us[k].classList.toggle('x', k >= wl[i]); p.el.classList.toggle('gone', !wl[i]); }
-      if (p.n !== p.sn || p.w !== p.sw || p.g !== p.sg) { p.sn = p.n; p.sw = p.w; p.sg = p.g; const tx = `${DFN_LANES[WD.places[i]].name}: ${p.w} ${p.w === 1 ? 'turret' : 'turrets'} standing, ${p.n} ${p.n === 1 ? 'foe' : 'foes'}${p.g ? ', a great beast among them' : ''}`; p.el.title = tx; p.el.setAttribute('aria-label', tx); }
+      if (p.n !== p.sn || p.w !== p.sw || p.g !== p.sg) { p.sn = p.n; p.sw = p.w; p.sg = p.g; const tx = `${DFN_LANES[WD.places[i]].name}: ${p.w} ${p.w === 1 ? 'turret' : 'turrets'} standing, ${p.n} ${p.n === 1 ? 'foe' : 'foes'}${p.g > 1 ? ', a great beast among them' : p.g ? ', a fallen hero among them' : ''}`; p.el.title = tx; p.el.setAttribute('aria-label', tx); }
     }
   }
   return true;
@@ -17207,6 +17623,10 @@ function dfnEv(e) {       // an event of a match of Wave Defense, as its banners
     else { banner(`Wave ${e.n} · ${e.name}`, e.lane ? 'The main thrust comes down ' + LANE_CAP[e.lane] : e.size + ' foes, through all three rifts', '#f2c14e'); snd('horn'); }
     return true;
   }
+  if (e.t === 'fallen') { const h = G.heroes.find(q => q.id === e.id); banner(e.name, `${e.say} · down ${LANE_CAP[e.lane]}`, '#d65cff', h); snd('dark'); return true; }
+  if (e.t === 'fallenDown') { const me = G.player; banner(e.name + ' is slain', e.by ? 'by ' + (me && e.by === me.name ? 'you' : e.by) + ' · everyone is paid' : 'by the walls · everyone is paid', '#5fe08a'); snd('kill'); return true; }
+  if (e.t === 'hoard') { const me = G.player, mine = me && e.id === me.id; if (mine) banner('Gildback slain', `${e.gold} gold for each of you`, '#ffd23f'); feedLine(`<span class="a">${mine ? 'You' : esc(e.by)}</span>${icon('sword')}<span style="color:#ffd23f">Gildback · ${e.gold} gold each</span>`); return true; }
+  if (e.t === 'lurk') { const me = G.player; if (me && WD.places.indexOf(me.pos) === LANE_NAMES.indexOf(e.lane)) banner('Something is behind you', 'Crawlers come out of the grass beside your lane', '#ff8a5a'); else feedLine(`<span class="e">Crawlers out of the grass by ${LANE_CAP[e.lane]}</span>`); return true; }
   if (e.t === 'waveClear') { if (e.n < e.of) { banner(`Wave ${e.n} cleared`, `${e.gold} gold each · the walls mend`, '#5fe08a'); snd('level'); } return true; }
   if (e.t === 'waveLate') { banner('They keep coming', `Wave ${e.n} still stands, and the next is here`, '#ff5d5d'); snd('dark'); return true; }
   if (e.t === 'bossDown') { const me = G.player; banner(e.name.replace(/^The /, '') + ' slain', e.by ? 'by ' + (me && e.by === me.name ? 'you' : e.by) : 'by the walls', '#5fe08a'); snd('kill'); annSay(e.name === 'Riverback' ? 'river_us' : e.name === 'The Shardlord' ? 'lord_us' : ''); return true; }
@@ -17237,7 +17657,7 @@ function buildMenu() {
   $('btnRep').addEventListener('click', () => { if (UI.lastRep) startPlayback(UI.lastRep); });
   $('repList').addEventListener('click', e => {
     const w = e.target.closest('[data-w]'), x = e.target.closest('[data-x]');
-    if (w) { const q = REPS.list.find(r => r.id === +w.dataset.w); if (q && simPlays(q.sim)) { auInit(); startPlayback(q); } return; }
+    if (w) { const q = REPS.list.find(r => r.id === +w.dataset.w); if (q && simPlays(q.sim, q.def)) { auInit(); startPlayback(q); } return; }
     if (x) { if (x.classList.contains('arm')) { repsDel(+x.dataset.x); snd('ui'); } else { for (const o of document.querySelectorAll('#repList .del.arm')) { o.classList.remove('arm'); o.innerHTML = icon('x'); } x.classList.add('arm'); x.textContent = 'Delete?'; } }       // (the page cannot ask "are you sure": the button asks, and a second press answers)
   });
   $('btnHow').addEventListener('click', () => { snd('ui'); menuView(UI.mview === 'help' ? 'play' : 'help'); });
@@ -17353,16 +17773,16 @@ const loading = () => LD.on && !LD.out;       // the sheet is up, and not on its
 function loadShow(head, sub, then) {
   const me = G.player, el = $('load'), duo = G.heroes.length === 2, lanes = !G.brawl && !G.duel, tips = LOAD_TIPS[!me ? 'watch' : G.wd ? 'defense' : G.brawl ? 'brawl' : G.duel ? 'duel' : 'std'], T0 = me ? me.team : BLUE;       // (me: nobody, when it is bots that are watched: Blue is on the left then)
   const side = t => { const a = G.heroes.filter(h => h.team === t); return lanes ? a.sort((p, q) => POS_KEYS.indexOf(p.pos) - POS_KEYS.indexOf(q.pos)) : a; }, mine = side(T0), theirs = side(1 - T0);
-  el.querySelectorAll('.ldband').forEach((b, i) => { b.textContent = G.wd && i ? G.wd.of + ' waves' : me ? (i ? 'Enemy team' : 'Your team') : i ? 'Red team' : 'Blue team'; });
+  el.querySelectorAll('.ldband').forEach((b, i) => { b.textContent = G.wd && i ? 'The fallen' : me ? (i ? 'Enemy team' : 'Your team') : i ? 'Red team' : 'Blue team'; });
   const card = (h, i) => {
     const ln = lanes && (G.wd ? DFN_LANES : LANES)[h.pos], hu = h.isPlayer && h !== me, s = SPELLS[h.spell] || SPELLS.flicker, nm = esc(HEROES[h.key].name), who = h === me ? 'You' : hu ? esc(h.name) : 'Bot';
     const art = `<img src="${portrait(h.key, h.skin)}" alt="">`, chip = `<span class="ldsp"><span class="ii">${icon(s.ic, s.c)}</span><em>${esc(s.name)}</em></span>`;
     return `<button class="ldc${h === me ? ' me' : hu ? ' hu' : ''}" data-i="${i}" style="--i:${i}" aria-expanded="false" aria-label="${nm}, ${h === me ? 'you' : hu ? esc(h.name) : 'a bot'}. Battle spell: ${esc(s.name)}. Press to read about it.">`
       + (duo ? `<span class="ldp">${art}<b>${nm}</b></span><span class="ldw">${who}</span>${chip}` : `<span class="ldp">${art}<span class="ldn">${ln ? `<i class="ldl" title="${esc(ln.name)}">${icon(ln.ic, ln.c)}</i>` : ''}<b>${nm}</b><span class="ldw">${who}</span><span class="ldpb"><i></i></span></span></span>${chip}`) + '</button>';
   };
-  LD.list = mine.concat(theirs); $('ldH').textContent = head; $('ldSub').textContent = sub; $('ldA').innerHTML = mine.map(card).join(''); $('ldB').innerHTML = G.wd ? dfnLoad(mine.length) : theirs.map((h, i) => card(h, i + mine.length)).join('');
+  LD.list = mine.concat(theirs); $('ldH').textContent = head; $('ldSub').textContent = sub; $('ldA').innerHTML = mine.map(card).join(''); $('ldB').innerHTML = G.wd ? dfnLoad(theirs, mine.length) : theirs.map((h, i) => card(h, i + mine.length)).join('');
   $('ldTip').innerHTML = '<b>Tip</b>' + esc(LD.seen++ ? tips[(Math.random() * tips.length) | 0] : (HAS_TOUCH ? 'Tap' : 'Click') + ' a hero here to read about the battle spell it brings.');       // (the first time, what this sheet itself can do)
-  el.style.setProperty('--n', Math.max(mine.length, G.wd ? DFN_BOSSES.length : theirs.length, 1)); el.style.setProperty('--k', '0'); LD.k = 0; $('ldBar').style.transform = 'scaleX(0)'; setTxt('ldSt', 'Loading the battlefield…'); $('ldSt').classList.remove('warn'); $('ldTm').classList.remove('wait');
+  el.style.setProperty('--n', Math.max(mine.length, theirs.length, 1)); el.style.setProperty('--k', '0'); LD.k = 0; $('ldBar').style.transform = 'scaleX(0)'; setTxt('ldSt', 'Loading the battlefield…'); $('ldSt').classList.remove('warn'); $('ldTm').classList.remove('wait');
   { const st = scvStill(), bg = $('ldBg'); bg.hidden = !st; if (st) { bg.width = st.width; bg.height = st.height; bg.getContext('2d').drawImage(st, 0, 0); } }       // the glade as it stands at this hour, behind it all
   el.classList.toggle('duo', duo); el.classList.remove('out'); LD.fit = -1; LD.sz = ''; loadFit(); el.hidden = false;
   if (!LD.bound) { LD.bound = true; el.addEventListener('click', e => { if (!loading()) return; const c = e.target.closest('.ldc'); if (c) snd('ui'); loadTip(c ? +c.dataset.i : -1); }); }
@@ -17376,7 +17796,7 @@ function loadClock() { const s = Math.max(0, Math.ceil(LD.hold ? LOAD_MIN - LD.e
 function loadArt(p) {       // the hero of one card, drawn for its place (heroPoster): the tall cards, and the two of a 1v1. A small square card keeps the picture it came with.
   // A tall card has its hero close, from the head down to the waist: the waist (LOAD_WAIST below the top of the picture, in the model's own measure) where the plate with its name begins, but never so close that the head is cut by the sides (LOAD_HEAD across at the least)
   const c = p.parentNode, h = LD.list[+c.dataset.i], w = p.clientWidth - 4, hh = p.clientHeight - 4, duo = $('load').classList.contains('duo'); if (!h || !(duo || hh > w * 1.5)) return;
-  const pl = p.querySelector('.ldn'), fr = pl ? clamp(pl.offsetTop / p.clientHeight, 0.5, 0.9) : 0.7, a = w / hh, src = heroPoster(h.key, h.skin, w, hh, duo ? 0 : +(Math.max(LOAD_WAIST / fr, LOAD_HEAD / a) * a).toFixed(2)); if (!src) return;
+  const pl = p.querySelector('.ldn'), fr = pl ? clamp(pl.offsetTop / p.clientHeight, 0.5, 0.9) : 0.7, a = w / hh, src = heroPoster(h.key, h.skin, w, hh, duo ? 0 : +(Math.max(LOAD_WAIST / fr, LOAD_HEAD / a) * a).toFixed(2), !!h.fk); if (!src) return;
   const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0); p.insertBefore(cv, p.firstChild.nextSibling);       // (a copy: the picture kept is one canvas, and two cards may be of the same hero)
 }
 function loadTip(i) {       // the battle spell of the hero on card i, told beside its card (the same card again, or -1: put away)
@@ -18286,7 +18706,7 @@ function bindInput() {
   $('btnAuto').addEventListener('click', () => { if (UI.state !== 'watch') return; watchAuto(UI.w.mode !== 'auto'); snd('ui'); });
   $('btnSpeed').addEventListener('click', () => { if (UI.state !== 'watch') return; watchSpeed(); snd('ui'); });
   $('topC').addEventListener('click', e => { const t = e.target.closest('.tp'); if (!t || UI.state !== 'watch' || UI.ended) return; const h = G.heroes.find(q => q.id === +t.dataset.id); if (h) { watchFocus(h, true); snd('ui'); } });
-  $('stPort').addEventListener('click', () => { if (UI.state !== 'watch' || UI.ended) return; const L = G.heroes, i = L.indexOf(UI.w.focus); watchFocus(L[(i + 1) % L.length], true); snd('ui'); });
+  $('stPort').addEventListener('click', () => { if (UI.state !== 'watch' || UI.ended) return; const L = G.heroes.filter(h => !h.fk), i = L.indexOf(UI.w.focus); watchFocus(L[(i + 1) % L.length], true); snd('ui'); });
   $('quick').addEventListener('click', () => { if (UI.state !== 'play') return; const k = $('quick').dataset.k; if (!k) { if (!UI.paused && !UI.ended) { snd('ui'); openModal('shop'); } } else if (act(A_BUY, k)) { bought(k); snd('gold'); UI.last.qk = null; } });       // (dimmed, it is what is being saved for: the shop opens)
   $('score').addEventListener('click', () => { if (!(UI.state === 'play' || UI.state === 'watch') || RP.on) return; snd('ui'); openModal('board'); });       // the score is the scoreboard's button
   $('btnPause').addEventListener('click', () => { snd('ui'); openModal('pause'); });
@@ -18446,14 +18866,14 @@ function watchDirect(dt) {
   if (w.mode !== 'auto' || w.hold > 0) return;
   const f = w.focus; w.pickT -= dt; if (w.pickT > 0 && f && !f.dead) return; w.pickT = 0.6;
   let best = null, bs = -1e9, next = null, ns = -1e9;
-  for (const h of G.heroes) { const sc = watchScore(h); if (sc > bs) { bs = sc; best = h; } if (h !== f && sc > ns) { ns = sc; next = h; } }
+  for (const h of G.heroes) { if (h.fk) continue; const sc = watchScore(h); if (sc > bs) { bs = sc; best = h; } if (h !== f && sc > ns) { ns = sc; next = h; } }
   const cur = f && !f.dead ? watchScore(f) : -1e9;
   if (!f || f.dead || (best !== f && (bs > cur + 2.4 || (w.heldT > 5 && bs > cur + 0.9)))) watchFocus(best);       // something clearly better, or a little better after a while
   else if (w.heldT > 14 && cur < 2.5 && next) watchFocus(next);       // nothing much anywhere: move on, so every lane gets its turn
 }
 function watchPick(px, py, maxPx) {       // the hero under a tap
   let best = null, bd = maxPx;
-  for (const h of G.heroes) { if (h.dead || !w2s(h.x * S3, 1.0, h.y * S3, _aps)) continue; const d = Math.hypot(_aps.x - px, (_aps.y - py) * 0.7) - h.r * V.z * 0.7; if (d < bd) { bd = d; best = h; } }
+  for (const h of G.heroes) { if (h.dead || h.fk || !w2s(h.x * S3, 1.0, h.y * S3, _aps)) continue; const d = Math.hypot(_aps.x - px, (_aps.y - py) * 0.7) - h.r * V.z * 0.7; if (d < bd) { bd = d; best = h; } }
   return best;
 }
 function watchFrame(dt) {
@@ -18556,7 +18976,7 @@ function watchKey(e, k) {       // the keyboard while watching
   if (e.repeat) return;
   if (k === 'a') { watchAuto(UI.w.mode !== 'auto'); snd('ui'); return; }
   if (k === '+' || k === '=') { watchSpeed(1); snd('ui'); return; } if (k === '-' || k === '_') { watchSpeed(-1); snd('ui'); return; }
-  if (k >= '0' && k <= '9') { const i = k === '0' ? 9 : +k - 1, h = G.heroes.filter(q => q.team === (i < 5 ? BLUE : RED))[i % 5]; if (h) { watchFocus(h, true); snd('ui'); } }
+  if (k >= '0' && k <= '9') { const i = k === '0' ? 9 : +k - 1, h = G.heroes.filter(q => !q.fk && q.team === (i < 5 ? BLUE : RED))[i % 5]; if (h) { watchFocus(h, true); snd('ui'); } }
 }
 
 /* ---------------- recordings of the player's own matches ----------------
@@ -18602,7 +19022,7 @@ function repWhen(t) { try { const d = new Date(t); return d.toLocaleDateString(u
 function repsShow() {
   if ($('reps').hidden) return;
   $('repList').innerHTML = REPS.list.length ? REPS.list.map(e => {
-    const d = HEROES[e.hero], can = simPlays(e.sim), ro = d.roles && d.roles[e.role | 0], res = e.win == null ? 'Left at ' + fmtTime(e.t) : e.win ? 'Victory' : 'Defeat';
+    const d = HEROES[e.hero], can = simPlays(e.sim, e.def), ro = d.roles && d.roles[e.role | 0], res = e.win == null ? 'Left at ' + fmtTime(e.t) : e.win ? 'Victory' : 'Defeat';
     return `<div class="rep${can ? '' : ' old'}" data-id="${e.id}"><img src="${portrait(e.hero, e.skin)}" alt=""><div class="rt"><b class="${e.win == null ? '' : e.win ? 'w' : 'l'}">${res}</b><span>${e.duel ? '1v1 · ' : e.brawl ? 'Brawl · ' : e.def ? 'Wave Defense · ' : ''}${esc(d.name)}${ro ? ' (' + (ro.as || ro.cls) + ')' : ''} · ${e.def ? `${e.wave | 0} of ${e.of || WD_WAVES.length} waves` : `${e.k} / ${e.d} / ${e.a}`} · ${fmtTime(e.t)} · ${DIFFS[e.diff] ? DIFFS[e.diff].name : ''}</span><small>${esc(repWhen(e.when))}${can ? '' : ' · from an older version of the game: it cannot be played any more'}</small></div><button class="btn sm" data-w="${e.id}"${can ? '' : ' disabled'}>Watch</button><button class="del" data-x="${e.id}" aria-label="Delete this recording">${icon('x')}</button></div>`;
   }).join('') : '<div class="repempty">No matches yet. Play one and it is kept here to watch again: where you went, what the enemy was doing where you could not see, how each fight went.</div>';
   $('repNote').textContent = REPS.list.length ? `The last ${REPS.max} matches are kept${REPS.state === 1 ? ', on this device only' : REPS.state === 2 ? ' until this page is closed (this browser is not letting the page keep anything)' : ''}.` : '';
@@ -18626,7 +19046,7 @@ function openReps() { repsOpen(); $('reps').hidden = false; document.querySelect
 const PB_JUMP = 15, PB_LAG = [32, 110], PB_LEAD = 8;
 function bindWd() { for (const id of ['wdSheet', 'wdPause']) { const el = $(id); el.innerHTML = wdHtml(); el.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) wdPick(+b.dataset.t, +b.dataset.d); }); } wdShow(); }
 function startPlayback(e) {
-  if (!e || !simPlays(e.sim)) return;
+  if (!e || !simPlays(e.sim, e.def)) return;
   pbOpen(e.rec); const me = G.player;
   watchEnter(me); UI.w.diffs = [1, G.diff]; wdTags();
   UI.pb = { e, rec: e.rec, acc: 0, held: false, seek: null, drag: -1, drift: false, spare: [], spareT: 1.5, ahead: null, want: -1, wantT: 0 };
@@ -20238,7 +20658,7 @@ function netRender(force) {
       + `<div><p class="eyebrow">Tables open now</p><div class="mptables">${T.length ? T.map(t => `<div class="mpt"><div><b>${esc(t.host)}’s table</b><span>${NET_MD[t.md]} · ${t.n} ${t.n === 1 ? 'player' : 'players'}${t.st ? ' · playing now' : ''}${t.ok ? '' : ' · another version of the page'}</span></div><button class="btn sm go" data-join="${t.code}"${t.ok ? '' : ' disabled'}>Join</button></div>`).join('') : `<p class="meta">${NET.look ? 'Looking for open tables…' : `None yet. Host one, and it shows here for everyone who has this page open and has pressed Friends (${oth <= 0 ? 'nobody else has the page open right now' : oth === 1 ? 'one other person has the page open right now' : oth + ' other people have the page open right now'}).`}</p>`}</div></div>`
       + (NET.web && T.some(t => !t.ok) ? `<p class="mpnote">A table here is on another copy of the page than yours: one of the two is older. <button class="btn sm" data-fresh>Get the newest page</button></p>` : '')
       + `<div class="row"><button class="btn go" data-host="team">Host a 5v5</button><button class="btn" data-host="duel">Host a 1v1</button><button class="btn" data-host="brawl">Host a Brawl</button><button class="btn" data-host="defense">Host a Wave Defense</button></div>`
-      + `<p class="meta">In a 5v5 each player picks a side: all on one side is your team against bots, on both sides is friends against friends, and bots fill whatever places are left. A 1v1 is two players on the middle lane. A Wave Defense is up to three players on one side, a lane each, against fifteen waves of foes. ${NET.web ? 'Anyone who opens this page and presses Friends sees the open tables. To bring your friends straight to yours, send them the invite link you get at the table.' : 'Your friends need this page shared with them by name and to be signed in; a public link is not enough.' + (site ? ' On the open page nobody needs to sign in, and the players’ devices connect straight to each other where their networks allow, which makes for the least delay: ' + site + '.' : '')}</p>`
+      + `<p class="meta">In a 5v5 each player picks a side: all on one side is your team against bots, on both sides is friends against friends, and bots fill whatever places are left. A 1v1 is two players on the middle lane. A Wave Defense is up to three players on one side, a lane each, against fifteen waves of foes and the heroes that lead them. ${NET.web ? 'Anyone who opens this page and presses Friends sees the open tables. To bring your friends straight to yours, send them the invite link you get at the table.' : 'Your friends need this page shared with them by name and to be signed in; a public link is not enough.' + (site ? ' On the open page nobody needs to sign in, and the players’ devices connect straight to each other where their networks allow, which makes for the least delay: ' + site + '.' : '')}</p>`
       + (NET.web ? `<div class="mpdir"><button class="chip plain" data-direct aria-pressed="${UI.direct !== false}">Direct lines: ${UI.direct !== false ? 'on' : 'off'}</button><span class="meta">Players at one table connect their devices straight to each other where they can, which is what makes a match quick. It lets those devices see each other’s network address. Off: everything goes through the relay, slower.</span></div>` : '');
   } else {
     const { S, out } = netSeats(), host = NET.P.find(p => p.peer === NET.host), duel = NET.cfg.md === 'duel', brawl = NET.cfg.md === 'brawl', def = netDef(), why = netCanStart(), hs = !!NET.hs, qm = NET.qm, ql = Math.max(0, NET.ql | 0), holds = def ? netDfnLanes(S[0]) : null;
