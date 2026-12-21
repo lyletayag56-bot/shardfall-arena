@@ -833,7 +833,7 @@ function nightVeil(g, me, k, t) {
 function drawOverlay(dt) {
   const g = V.og, d = V.odpr, me = V.me, t = V.t, us = clamp(Math.min(V.vh / 760, V.vw / 1000), 0.72, 1.25), p = _sp;
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, V.vw, V.vh);
-  if (V.nightK > 0.01 && me && V.team >= 0) nightVeil(g, me, V.nightK, t);       // (first: the bars and names of what he still sees are drawn over it)
+  if (V.nightK > 0.01 && me && V.team >= 0) nightVeil(g, me, V.nightK * (G.wd ? 0.5 : 1), t);       // (first: the bars and names of what he still sees are drawn over it)
   const F1 = "Teko, 'Arial Narrow', sans-serif", F2 = "'Barlow Semi Condensed', 'Arial Narrow', sans-serif";
   const label = (txt, x, y, size, fill) => { g.font = `600 ${size}px ${F2}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(txt, x, y); g.fillStyle = fill; g.fillText(txt, x, y); };
   for (const v of V.views.values()) {
@@ -1024,7 +1024,7 @@ function mmInit(cv) {
   V.mm = cv; const d = Math.min(window.devicePixelRatio || 1, 2), n = Math.round((cv.clientWidth || 150) * d);
   cv.width = cv.height = n;
   const b = document.createElement('canvas'); b.width = b.height = n; const g = b.getContext('2d'), k = n / W;
-  const C = WORLD.gloom ? ['#0b1112', '#2f3b37', '#1e4148', '#6d675d'] : ['#12301f', '#3f7f48', '#2f8fb0', '#c9b383'];       // rock, ground, water, road
+  const C = WORLD.gloom ? ['#12201b', '#40584a', '#2a6270', '#948a74'] : ['#12301f', '#3f7f48', '#2f8fb0', '#c9b383'];       // rock, ground, water, road
   g.fillStyle = C[0]; g.fillRect(0, 0, n, n); g.setTransform(k, 0, 0, k, 0, 0);
   g.save(); clipBounds(g, 0); g.fillStyle = C[1]; g.strokeStyle = C[1]; traceWalk(g, 0); g.restore();
   for (const c of MAP.corridors) if (c.kind === 'river') strokePoly(g, c.pts, c.w - 60, C[2]);
@@ -1037,7 +1037,7 @@ function mmInit(cv) {
 function drawMinimap() {
   const cv = V.mm; if (!cv || !V.mmBg) return; const g = cv.getContext('2d'), n = cv.width, k = n / W, me = V.me, T = V.team, t = V.t, q = n / 160;
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(V.mmBg, 0, 0);
-  if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + (0.62 * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
+  if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + ((G.wd ? 0.35 : 0.62) * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * k, y * k, r * q, 0, TAU); g.fill(); };
   if (G.brawl) for (const r of G.runes) if (G.t >= r.upT) { dot(r.x, r.y, 3.4, 'rgba(125,255,176,0.35)'); dot(r.x, r.y, 2, '#7dffb0'); }       // a brawl: the runes that are up
   for (const c of G.camps) if (fowCamp(c)) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : c.type === 'hoard' ? '#ffd23f' : '#e9c46a'); if (G.wd) for (const c of G.camps) if (c.type === 'hoard' && fowCamp(c)) { g.strokeStyle = '#ffd23f'; g.lineWidth = Math.max(1, q); g.beginPath(); g.arc(c.x * k, c.y * k, 4.4 * q, 0, TAU); g.stroke(); }       // (Wave Defense: a Gildback, ringed: it is worth the walk)

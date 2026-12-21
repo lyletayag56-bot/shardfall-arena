@@ -9510,7 +9510,7 @@ function buildTerrain(texSize) {
     const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; WORLD.group.add(m);
   }
   // forest floor continuing past the map edge
-  const sk = new THREE.MeshLambertMaterial({ color: lin(WORLD.gloom ? '#141c1b' : shade(PAL.top, -0.12)) }), E = 16;
+  const sk = new THREE.MeshLambertMaterial({ color: lin(WORLD.gloom ? '#22352c' : shade(PAL.top, -0.12)) }), E = 16;
   for (const [x0, z0, x1, z1] of [[-E, -E, WM + E, 0], [-E, WM, WM + E, WM + E], [-E, 0, 0, WM], [WM, 0, WM + E, WM]]) {
     const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-Math.PI / 2);
     const m = new THREE.Mesh(g, sk); m.position.set((x0 + x1) / 2, WORLD.skirtY - 0.01, (z0 + z1) / 2); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); WORLD.group.add(m);
@@ -9534,7 +9534,7 @@ function buildWater() {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aEdge', new THREE.Float32BufferAttribute(edge, 1)); g.setIndex(idx);
   const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: Object.assign({ uTime: TIME }, waterCol(WORLD.gloom ? ['#0d1a1c', '#1d3330', '#24382c', '#5d7466'] : null)),
+    transparent: true, depthWrite: false, uniforms: Object.assign({ uTime: TIME }, waterCol(WORLD.gloom ? ['#17383f', '#2f5f60', '#3a5a4c', '#8fae9e'] : null)),
     vertexShader: 'attribute float aEdge; varying float vE; varying vec2 vW; void main(){ vE = aEdge; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; gl_Position = projectionMatrix * viewMatrix * wp; }',
     fragmentShader: `uniform float uTime; uniform vec3 uW0, uW1, uW2, uW3; varying float vE; varying vec2 vW;
       float wv(vec2 p, float t){ return sin(p.x * 1.9 + t * 1.3) + sin(p.y * 2.3 - t * 1.1) + sin((p.x + p.y) * 1.4 + t * 0.7) + sin((p.x - p.y) * 2.9 - t * 1.7); }
@@ -9587,7 +9587,7 @@ function buildForest() {
   const tC = new PB().ico(0.3, leaf2, { y: 0.2, sy: 0.75, sh: 0.5 }).ico(0.22, leaf, { x: 0.2, y: 0.17, z: 0.12, sy: 0.8, sh: 0.5 }).ico(0.2, leaf, { x: -0.17, y: 0.16, z: -0.1, sy: 0.8, sh: 0.5 }).geo();
   const rk = new PB().dod(0.3, '#ffffff', { y: 0.12, sy: 0.7, sh: 0.6 }).dod(0.17, '#e9e9e9', { x: 0.24, y: 0.07, z: 0.1, sy: 0.7, sh: 0.6 }).geo();
   const gl = WORLD.gloom, dead = gl ? deadTrees() : null, trees = [], rocks = [], E0 = -11, E1 = WM + 11, step = 1.3;
-  const blueG = gl ? ['#2c4038', '#31443a', '#27383a', '#3a4638'] : ['#3fa257', '#2f9468', '#4bb061', '#2c8a72'], redG = gl ? ['#3b3a33', '#463a34', '#4f2f2c', '#332f3c', '#40413a', '#5a2c2a'] : ['#86ad42', '#a2b548', '#d98c3c', '#c4623c', '#e3bd4e', '#7ba03e'];
+  const blueG = gl ? ['#47705a', '#4f7860', '#406468', '#5c7455'] : ['#3fa257', '#2f9468', '#4bb061', '#2c8a72'], redG = gl ? ['#6a6a54', '#7a6450', '#8a4c42', '#5c5670', '#6e7058', '#94483e'] : ['#86ad42', '#a2b548', '#d98c3c', '#c4623c', '#e3bd4e', '#7ba03e'];
   for (let gz = 0; E0 + gz * step < E1; gz++) for (let gx = 0; E0 + gx * step < E1; gx++) {
     const x = E0 + (gx + 0.15 + 0.7 * hash2(gx, gz, 21)) * step, z = E0 + (gz + 0.15 + 0.7 * hash2(gx, gz, 22)) * step, sx = x / S3, sy = z / S3;
     const inside = sx > 0 && sy > 0 && sx < W && sy < W, sd = inside ? sdWalk(sx, sy) : 500;
@@ -9596,11 +9596,11 @@ function buildForest() {
     let dN = 6; for (let d = 0.3; d < 6; d += 0.3) { const yy = sy - d / S3; if (yy > 0 && yy < W && sx > 0 && sx < W && sdWalk(sx, yy) < 0) { dN = d; break; } }
     const out = Math.max(-x, x - WM, z - WM, 0), y = hAt(x, z), cap = Math.min(dN * 1.3 - 0.2 - y, inside || z < 0 ? 9 : 0.5 + out * 0.85), v = hash2(gx, gz, 23), v2 = hash2(gx, gz, 24), v3 = hash2(gx, gz, 25);
     const side = smooth(((x - z) / WM + 0.28) / 0.56), fam = hash2(gx, gz, 26) < side ? redG : blueG, c = fam[Math.floor(v3 * fam.length) % fam.length], b = 0.82 + v2 * 0.3;
-    if (v < 0.09 || (sd < 95 && v < 0.2)) { rocks.push({ t: 'rk', x, y: y - 0.03, z, ry: v2 * TAU, s: 0.7 + v3 * 1.3, sy: 0.7 + v2 * 0.6, c: gl ? (v3 > 0.5 ? '#565862' : '#43454e') : v3 > 0.5 ? '#9a917f' : '#7f786c', b }); continue; }
+    if (v < 0.09 || (sd < 95 && v < 0.2)) { rocks.push({ t: 'rk', x, y: y - 0.03, z, ry: v2 * TAU, s: 0.7 + v3 * 1.3, sy: 0.7 + v2 * 0.6, c: gl ? (v3 > 0.5 ? '#80828a' : '#686a72') : v3 > 0.5 ? '#9a917f' : '#7f786c', b }); continue; }
     if (cap < 0.5) { if (v > 0.55) trees.push({ t: 'tC', x, y, z, ry: v2 * TAU, s: 0.7 + v3 * 0.5, c, b }); continue; }
     const want = inside ? 1.15 + v2 * 1.25 : 3.0 + v2 * 2.4, h = Math.min(cap, want);
     if (h < 1.05) { trees.push({ t: 'tC', x, y, z, ry: v2 * TAU, s: 0.9 + h * 0.8, c, b }); continue; }
-    if (gl && v < 0.62 && v2 < 0.72) { trees.push({ t: v3 > 0.5 ? 'dA' : 'dB', x, y: y - 0.04, z, ry: v2 * 7 * TAU, rx: (v3 - 0.5) * 0.22, s: h * 1.06, c: v2 > 0.4 ? '#6a6460' : '#57565f', b }); continue; }       // most of what stood here is dead
+    if (gl && v < 0.62 && v2 < 0.72) { trees.push({ t: v3 > 0.5 ? 'dA' : 'dB', x, y: y - 0.04, z, ry: v2 * 7 * TAU, rx: (v3 - 0.5) * 0.22, s: h * 1.06, c: v2 > 0.4 ? '#978d84' : '#807f8a', b }); continue; }       // most of what stood here is dead
     trees.push({ t: v > 0.62 ? 'tB' : 'tA', x, y: y - 0.04, z, ry: v2 * TAU, s: h, sx: (0.85 + v3 * 0.35) * (inside ? 1 : 1.35), c, b });
   }
   const tm = new THREE.MeshLambertMaterial({ vertexColors: true }); tm.onBeforeCompile = swayInject(0.035, 0.3);
@@ -9611,7 +9611,7 @@ function buildForest() {
 /* ---------- hideable tall grass ---------- */
 function buildBushes() {
   GX.mat.grass = new THREE.MeshLambertMaterial({ vertexColors: true }); GX.mat.grass.onBeforeCompile = swayInject(0.11, 0.0);       // the grass never changes: whoever stands in it does (heroBush)
-  const gc = WORLD.gloom ? ['#22332c', '#1d2b2a', '#74806a', '#59665a'] : ['#2f8a45', '#2a7a40', '#a6e070', '#86cf62'];
+  const gc = WORLD.gloom ? ['#2f5340', '#2a483e', '#9aac84', '#7c9078'] : ['#2f8a45', '#2a7a40', '#a6e070', '#86cf62'];
   MAP.bushes.forEach((b, bi) => {
     const pb = new PB(), n = Math.round(52 + b.r * 0.2), R = b.r * S3;
     for (let i = 0; i < n; i++) {
@@ -9719,7 +9719,7 @@ function buildWorld(texSize) {
 const GLM = { on: false, mats: [], eyes: null, bugs: null };
 const MOOD = {
   day: { sky: '#dfeaff', ground: '#6c8a5c', hemi: 0.63, sun: '#fff0d2', sunK: 0.98, clear: '#1e4a30', sat: 1.12, con: 0.26, vig: 0.26, cool: [0.95, 0.98, 1.06], warm: [1.04, 1.01, 0.96] },
-  gloom: { sky: '#a9b8d8', ground: '#4a4f56', hemi: 0.68, sun: '#ced6e4', sunK: 0.92, clear: '#0a0f10', sat: 0.92, con: 0.3, vig: 0.46, cool: [0.90, 0.97, 1.08], warm: [1.02, 1.0, 0.98] },
+  gloom: { sky: '#cfdaee', ground: '#6a7068', hemi: 0.74, sun: '#e6e8ea', sunK: 1.0, clear: '#18221f', sat: 0.98, con: 0.22, vig: 0.3, cool: [0.94, 0.98, 1.06], warm: [1.02, 1.0, 0.98] },
 };
 function moodSet() {
   const k = WORLD.gloom ? 'gloom' : 'day', M = MOOD[k]; if (GLM.mood === k) return; GLM.mood = k;
@@ -9729,9 +9729,9 @@ function moodSet() {
 }
 function gloomPaint(cv) {       // over the finished painting (paintWorld): cv is its canvas
   const g = cv.getContext('2d'), n = cv.width, k = n / W; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-  g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.58; g.fillStyle = '#808080'; g.fillRect(0, 0, n, n);
-  g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1; g.fillStyle = '#a9adb4'; g.fillRect(0, 0, n, n);
-  const gr = g.createLinearGradient(n * 0.18, n * 0.82, n, 0); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#d9d5dc'); gr.addColorStop(1, '#a698ae'); g.fillStyle = gr; g.fillRect(0, 0, n, n);       // the further toward where they come from, the worse
+  g.globalCompositeOperation = 'saturation'; g.globalAlpha = 0.42; g.fillStyle = '#808080'; g.fillRect(0, 0, n, n);
+  g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1; g.fillStyle = '#e2e4e8'; g.fillRect(0, 0, n, n);
+  const gr = g.createLinearGradient(n * 0.18, n * 0.82, n, 0); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#efecf1'); gr.addColorStop(1, '#cfc4d6'); g.fillStyle = gr; g.fillRect(0, 0, n, n);       // the further toward where they come from, the worse
   g.globalCompositeOperation = 'source-over'; g.setTransform(k, 0, 0, k, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round';
   const D = 210, m = Math.ceil(W / D), R = (a, b, c) => hash2(a, b, c);
   for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
@@ -9813,8 +9813,8 @@ function gloomBuild() {
       void main(){
         float t = uTime * 0.16, n = 0.55 * w(vW * 0.34 + vec2(t, -t * 0.6), t) + 0.3 * w(vW * 0.83 - vec2(t * 1.4, t * 0.5), t * 1.3) + 0.15 * w(vW * 1.9 + t, t * 2.0);
         float d = distance(vW, uAt), far = smoothstep(4.5, 13.0, d), m = smoothstep(-0.25, 0.9, n);
-        vec3 col = mix(vec3(0.035, 0.045, 0.06), vec3(0.42, 0.47, 0.52), m * 0.75);
-        gl_FragColor = vec4(col, m * (0.09 + 0.17 * far) + far * 0.15);
+        vec3 col = mix(vec3(0.10, 0.12, 0.14), vec3(0.50, 0.55, 0.58), m * 0.75);
+        gl_FragColor = vec4(col, m * (0.08 + 0.12 * far) + far * 0.04);
       }` });
   const pg = new THREE.PlaneGeometry(64, 64); pg.rotateX(-Math.PI / 2); const mist = GLM.mist = new THREE.Mesh(pg, fog); mist.renderOrder = 2; mist.frustumCulled = false; WORLD.group.add(mist);
   GLM.mats = [lit, dark, fog]; GLM.on = true; GLM.m4 = new THREE.Matrix4(); GLM.q = new THREE.Quaternion(); GLM.e = new THREE.Euler(); GLM.p = new THREE.Vector3(); GLM.s = new THREE.Vector3();
@@ -16352,7 +16352,7 @@ function nightVeil(g, me, k, t) {
 function drawOverlay(dt) {
   const g = V.og, d = V.odpr, me = V.me, t = V.t, us = clamp(Math.min(V.vh / 760, V.vw / 1000), 0.72, 1.25), p = _sp;
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, V.vw, V.vh);
-  if (V.nightK > 0.01 && me && V.team >= 0) nightVeil(g, me, V.nightK, t);       // (first: the bars and names of what he still sees are drawn over it)
+  if (V.nightK > 0.01 && me && V.team >= 0) nightVeil(g, me, V.nightK * (G.wd ? 0.5 : 1), t);       // (first: the bars and names of what he still sees are drawn over it)
   const F1 = "Teko, 'Arial Narrow', sans-serif", F2 = "'Barlow Semi Condensed', 'Arial Narrow', sans-serif";
   const label = (txt, x, y, size, fill) => { g.font = `600 ${size}px ${F2}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(txt, x, y); g.fillStyle = fill; g.fillText(txt, x, y); };
   for (const v of V.views.values()) {
@@ -16543,7 +16543,7 @@ function mmInit(cv) {
   V.mm = cv; const d = Math.min(window.devicePixelRatio || 1, 2), n = Math.round((cv.clientWidth || 150) * d);
   cv.width = cv.height = n;
   const b = document.createElement('canvas'); b.width = b.height = n; const g = b.getContext('2d'), k = n / W;
-  const C = WORLD.gloom ? ['#0b1112', '#2f3b37', '#1e4148', '#6d675d'] : ['#12301f', '#3f7f48', '#2f8fb0', '#c9b383'];       // rock, ground, water, road
+  const C = WORLD.gloom ? ['#12201b', '#40584a', '#2a6270', '#948a74'] : ['#12301f', '#3f7f48', '#2f8fb0', '#c9b383'];       // rock, ground, water, road
   g.fillStyle = C[0]; g.fillRect(0, 0, n, n); g.setTransform(k, 0, 0, k, 0, 0);
   g.save(); clipBounds(g, 0); g.fillStyle = C[1]; g.strokeStyle = C[1]; traceWalk(g, 0); g.restore();
   for (const c of MAP.corridors) if (c.kind === 'river') strokePoly(g, c.pts, c.w - 60, C[2]);
@@ -16556,7 +16556,7 @@ function mmInit(cv) {
 function drawMinimap() {
   const cv = V.mm; if (!cv || !V.mmBg) return; const g = cv.getContext('2d'), n = cv.width, k = n / W, me = V.me, T = V.team, t = V.t, q = n / 160;
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(V.mmBg, 0, 0);
-  if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + (0.62 * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
+  if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + ((G.wd ? 0.35 : 0.62) * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * k, y * k, r * q, 0, TAU); g.fill(); };
   if (G.brawl) for (const r of G.runes) if (G.t >= r.upT) { dot(r.x, r.y, 3.4, 'rgba(125,255,176,0.35)'); dot(r.x, r.y, 2, '#7dffb0'); }       // a brawl: the runes that are up
   for (const c of G.camps) if (fowCamp(c)) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : c.type === 'hoard' ? '#ffd23f' : '#e9c46a'); if (G.wd) for (const c of G.camps) if (c.type === 'hoard' && fowCamp(c)) { g.strokeStyle = '#ffd23f'; g.lineWidth = Math.max(1, q); g.beginPath(); g.arc(c.x * k, c.y * k, 4.4 * q, 0, TAU); g.stroke(); }       // (Wave Defense: a Gildback, ringed: it is worth the walk)
