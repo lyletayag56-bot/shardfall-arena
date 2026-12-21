@@ -290,7 +290,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
-  { go: 'defense', ic: 'tower', tag: 'New mode', title: 'Wave Defense', btn: 'Defend', line: 'Three heroes hold three lanes against fifteen waves, each stronger than the last.', text: 'A new way to play: three heroes, three lanes, one each, and fifteen waves of foes that come through the rifts. Every wave is stronger than the one before, one lane is pressed harder than the others, and a great beast leads the fifth wave, the tenth and the last: Riverback, the Twin Golems, the Shardlord. Slay a whole wave and everyone is paid, the fallen come back and the walls mend a little. Hold a lane yourself beside two bots, or bring friends to hold the others.' },
+  { go: 'defense', ic: 'tower', tag: 'New mode', title: 'Wave Defense goes dark', btn: 'Defend', line: 'Fallen heroes, new monsters, a jungle to farm, and an arena gone dark.', text: 'Harder waves, and worse things in them. Heroes that fell come back through the rifts, each with a great skill no living hero has. Crawlers creep out of the grass behind you, Blightpods burst where they die, and the Broodmother leads the eighth wave. The jungle is there to be farmed: its camps pay well, and a Gildback in a river pit is worth gold to all three of you. And the arena has gone dark, with eyes that open among the trees.' },
   { hero: 'zarek', tag: 'New hero', title: 'Zarek, the Fulgurite Conduit', line: 'A storm-mage of brass and lightning-glass: the first hero with four skills.', text: 'A midlane mage who wires the battlefield. His skills charge whoever they strike, and the charged are joined to him and to each other by his Ionic Circuit, which burns them while it holds and gives him back mana. Arcing Discharge is a fast bolt that ricochets off his spires and rods; Grounding Spire blasts and slows, then stands to feed his circuit; Voltage Tether plants two rods with lightning between them that roots whoever crosses it; and Fulgurite Cataclysm brings a thunderbolt down into a diamond of spires, stunning whoever is in his circuit. He is the first hero with four skills: the fourth is on W, and on its own button on a phone.' },
   { hero: 'kaela', tag: 'Buffed', title: 'Kaela, the Crimson Duelist', line: 'Lunging Strike shields her, Bloodrage stuns, and her rage cleaves.', text: 'Kaela hits harder and holds longer. Lunging Strike now raises a shield as she lands. Bloodrage stuns every enemy caught in its eruption, and for as long as she rages, each of her basic attacks cleaves: everyone else in a cone behind her target takes part of the blow.' },
   { hero: 'golgoth', tag: 'New hero', title: 'Golgoth, the Rot-Behemoth', line: 'A hulk of root and rot who grows spore pods about him and stands among them.', text: 'A tank of root and bark under a hump of moss, alight with fungus. Every few seconds a spore pod sprouts beside him, and while he stands among his pods he mends fast and is the harder to hurt. Overgrowth tears a line of roots through the ground and roots the first enemy it reaches; Spore Burst blinds the heroes round him and mends him by what it does; and Mycelial Onslaught sends the rot under the ground to erupt where he points, throwing everyone there into the air and leaving the rot in them, which burns and slows them.' },
@@ -511,8 +511,7 @@ function brawlBind() {
    (#wave) the wave by name, and how many are left or how long until the next; where the enemy's portraits would be, the three
    lanes (.tl, UI.tls): how many of each one's walls stand, and how many foes are in it. */
 const DFN_LANES = { top: { name: 'Top lane', ic: 'lnExp', c: '#8fd0ff' }, mid: { name: 'Mid lane', ic: 'lnMid', c: '#c9a4ff' }, carry: { name: 'Bottom lane', ic: 'lnGold', c: '#f2c14e' } };
-const DFN_BOSSES = WD_WAVES.map((w, i) => ({ n: i + 1, name: w.name, boss: !!w.boss })).filter(w => w.boss);       // the great ones, and the wave each leads
-const DFN_TIPS = ['A foe is worth most to whoever slays it, but everyone near has a share: nobody loses by helping.', 'Rams and Reedskitters go for the walls and nothing else. Slay them first.', 'Between waves you mend where you stand. Buy then: the shop is open wherever you are.', 'A wave that is not slain in time does not hold the next one up.', 'The lanes at the top of the screen show where the foes are. A lane with none can spare its hero for a moment.', 'A great beast marks the ground before it strikes. Step out of the ring.'];
+const DFN_TIPS = ['A foe is worth most to whoever slays it, but everyone near has a share: nobody loses by helping.', 'Rams and Reedskitters go for the walls and nothing else. Slay them first.', 'Between waves you mend where you stand. Buy then: the shop is open wherever you are.', 'A wave that is not slain in time does not hold the next one up.', 'The lanes at the top of the screen show where the foes are. A lane with none can spare its hero for a moment.', 'The camps of the jungle pay half as much again here, and your allies are paid a share. Farm between waves.', 'A Gildback in a river pit is worth gold to all three of you. It shows ringed on the map.', 'A fallen hero names its great skill as it begins one. Step out of the marks on the ground.', 'A Blightpod bursts where it dies. Slay it from afar, or step back as it falls.', 'A Hexcaller mends the foes about it and calls up crawlers. Slay it first.', 'The Hollow Wraith strikes from a distance and chills whoever it strikes. Do not chase it into the others.', 'Crawlers come out of the tall grass beside the lanes as well as out of the rifts. Look behind you.'];
 const dfnLane = () => (DFN_LANES[UI.dfnLane] ? UI.dfnLane : wdPlace(laneOf(UI.hero)));
 const dfnSpell = () => (UI.spell === 'execute' ? 'retribution' : UI.spell);
 function dfnOpen() { auInit(); snd('ui'); dfnRender(); $('dfn').hidden = false; document.querySelectorAll('#dfn .x').forEach(b => b.innerHTML = icon('x')); }
@@ -540,7 +539,7 @@ function dfnBind() {
   $('dfnFriend').addEventListener('click', () => { $('dfn').hidden = true; netOpen(); });
 }
 function dfnTiles() { return WD.places.map((k, i) => `<div class="tl" data-l="${i}" title="${DFN_LANES[k].name}" role="img" aria-label="${DFN_LANES[k].name}">${icon(DFN_LANES[k].ic, DFN_LANES[k].c)}<b></b><i><u></u><u></u><u></u></i></div>`).join(''); }       // the three lanes, where the enemy's portraits would be
-function dfnLoad(i0) { return DFN_BOSSES.map((b, i) => `<div class="ldc ldfoe" style="--i:${i0 + i}"><span class="ldp"><em>${b.n}</em><span class="ldn"><b>${esc(b.name.replace(/^The /, ''))}</b><span class="ldw">Wave ${b.n}</span></span></span><span class="ldsp"><span class="ii">${icon('skull', '#ff8a7a')}</span><em>Great beast</em></span></div>`).join(''); }       // on the sheet a match begins under, where the enemy's cards would be: the great ones, and the wave each leads
+function dfnLoad(L, i0) { return L.map((h, i) => `<div class="ldc ldfoe" data-i="${i0 + i}" style="--i:${i0 + i}"><span class="ldp"><img src="${portrait(h.key, h.skin)}" alt=""><span class="ldn"><b>${esc(HEROES[h.key].name)}</b><span class="ldw">Fallen</span></span></span><span class="ldsp"><span class="ii">${icon('skull', '#d9a0ff')}</span><em>${esc(WD_FALLEN[h.key].n)}</em></span></div>`).join(''); }       // on the sheet a match begins under, where the enemy's cards would be: the heroes that have fallen, and the great skill of each
 function dfnHud() {       // the top row, each frame (played or watched): false in any other kind of match
   const S = G.wd, el = $('wave'); if (UI.last.wvOn !== !!S) { UI.last.wvOn = !!S; el.hidden = !S; } if (!S) return false;
   const rest = S.phase === 'rest', nx = Math.min(S.of, rest ? S.n + 1 : S.n), w = WD_WAVES[nx - 1], id = nx * 2 + (rest ? 1 : 0);
@@ -548,15 +547,15 @@ function dfnHud() {       // the top row, each frame (played or watched): false 
   if (UI.last.wvId !== id) { UI.last.wvId = id; el.className = (rest ? 'rest' : '') + (w.boss ? ' boss' : ''); el.innerHTML = `<b>Wave ${nx} / ${S.of}</b><em>${esc(w.name)}</em><span id="waveT"></span>`; delete UI.last.waveT; }
   setTxt('waveT', rest ? 'in ' + Math.max(0, Math.ceil(S.t)) + 's' : S.left + ' left');
   if (UI.tls) {
-    const n = [S.q[0].length, S.q[1].length, S.q[2].length], wl = [0, 0, 0], gr = [false, false, false];       // (gr: a great one is in the lane, or about to come out into it)
-    for (let i = 0; i < 3; i++) if (S.boss) for (const k of S.q[i]) if (WD_FOES[k].boss) gr[i] = true;
-    for (const u of G.units) if (u.fk && !u.dead) { const li = LANE_NAMES.indexOf(u.lane); if (li >= 0) { n[li]++; if (u.boss) gr[li] = true; } }
+    const n = [S.q[0].length, S.q[1].length, S.q[2].length], wl = [0, 0, 0], gr = [0, 0, 0];       // (gr: a great one is in the lane, or about to come out into it: 2 a beast, 1 a fallen hero)
+    for (let i = 0; i < 3; i++) for (const k of S.q[i]) { const g = WD_FOES[k].boss ? 2 : k === 'fallen' ? 1 : 0; if (g > gr[i]) gr[i] = g; }
+    for (const u of G.units) if (u.fk && !u.dead) { const li = LANE_NAMES.indexOf(u.lane); if (li >= 0) { n[li]++; const g = u.boss ? 2 : u.fk === 'fallen' ? 1 : 0; if (g > gr[li]) gr[li] = g; } }
     for (const t of G.turrets) if (t.team === BLUE && !t.dead) { const li = LANE_NAMES.indexOf(t.lane); if (li >= 0) wl[li]++; }
     for (const p of UI.tls) {
       const i = p.i; if (p.n !== n[i]) { p.n = n[i]; p.el.children[1].textContent = n[i] || ''; p.el.classList.toggle('hot', n[i] > 0); }
-      if (p.g !== gr[i]) { p.g = gr[i]; p.el.classList.toggle('great', gr[i]); }
+      if (p.g !== gr[i]) { p.g = gr[i]; p.el.classList.toggle('great', gr[i] > 0); }
       if (p.w !== wl[i]) { p.w = wl[i]; const us = p.el.lastChild.children; for (let k = 0; k < us.length; k++) us[k].classList.toggle('x', k >= wl[i]); p.el.classList.toggle('gone', !wl[i]); }
-      if (p.n !== p.sn || p.w !== p.sw || p.g !== p.sg) { p.sn = p.n; p.sw = p.w; p.sg = p.g; const tx = `${DFN_LANES[WD.places[i]].name}: ${p.w} ${p.w === 1 ? 'turret' : 'turrets'} standing, ${p.n} ${p.n === 1 ? 'foe' : 'foes'}${p.g ? ', a great beast among them' : ''}`; p.el.title = tx; p.el.setAttribute('aria-label', tx); }
+      if (p.n !== p.sn || p.w !== p.sw || p.g !== p.sg) { p.sn = p.n; p.sw = p.w; p.sg = p.g; const tx = `${DFN_LANES[WD.places[i]].name}: ${p.w} ${p.w === 1 ? 'turret' : 'turrets'} standing, ${p.n} ${p.n === 1 ? 'foe' : 'foes'}${p.g > 1 ? ', a great beast among them' : p.g ? ', a fallen hero among them' : ''}`; p.el.title = tx; p.el.setAttribute('aria-label', tx); }
     }
   }
   return true;
@@ -569,6 +568,10 @@ function dfnEv(e) {       // an event of a match of Wave Defense, as its banners
     else { banner(`Wave ${e.n} · ${e.name}`, e.lane ? 'The main thrust comes down ' + LANE_CAP[e.lane] : e.size + ' foes, through all three rifts', '#f2c14e'); snd('horn'); }
     return true;
   }
+  if (e.t === 'fallen') { const h = G.heroes.find(q => q.id === e.id); banner(e.name, `${e.say} · down ${LANE_CAP[e.lane]}`, '#d65cff', h); snd('dark'); return true; }
+  if (e.t === 'fallenDown') { const me = G.player; banner(e.name + ' is slain', e.by ? 'by ' + (me && e.by === me.name ? 'you' : e.by) + ' · everyone is paid' : 'by the walls · everyone is paid', '#5fe08a'); snd('kill'); return true; }
+  if (e.t === 'hoard') { const me = G.player, mine = me && e.id === me.id; if (mine) banner('Gildback slain', `${e.gold} gold for each of you`, '#ffd23f'); feedLine(`<span class="a">${mine ? 'You' : esc(e.by)}</span>${icon('sword')}<span style="color:#ffd23f">Gildback · ${e.gold} gold each</span>`); return true; }
+  if (e.t === 'lurk') { const me = G.player; if (me && WD.places.indexOf(me.pos) === LANE_NAMES.indexOf(e.lane)) banner('Something is behind you', 'Crawlers come out of the grass beside your lane', '#ff8a5a'); else feedLine(`<span class="e">Crawlers out of the grass by ${LANE_CAP[e.lane]}</span>`); return true; }
   if (e.t === 'waveClear') { if (e.n < e.of) { banner(`Wave ${e.n} cleared`, `${e.gold} gold each · the walls mend`, '#5fe08a'); snd('level'); } return true; }
   if (e.t === 'waveLate') { banner('They keep coming', `Wave ${e.n} still stands, and the next is here`, '#ff5d5d'); snd('dark'); return true; }
   if (e.t === 'bossDown') { const me = G.player; banner(e.name.replace(/^The /, '') + ' slain', e.by ? 'by ' + (me && e.by === me.name ? 'you' : e.by) : 'by the walls', '#5fe08a'); snd('kill'); annSay(e.name === 'Riverback' ? 'river_us' : e.name === 'The Shardlord' ? 'lord_us' : ''); return true; }
@@ -599,7 +602,7 @@ function buildMenu() {
   $('btnRep').addEventListener('click', () => { if (UI.lastRep) startPlayback(UI.lastRep); });
   $('repList').addEventListener('click', e => {
     const w = e.target.closest('[data-w]'), x = e.target.closest('[data-x]');
-    if (w) { const q = REPS.list.find(r => r.id === +w.dataset.w); if (q && simPlays(q.sim)) { auInit(); startPlayback(q); } return; }
+    if (w) { const q = REPS.list.find(r => r.id === +w.dataset.w); if (q && simPlays(q.sim, q.def)) { auInit(); startPlayback(q); } return; }
     if (x) { if (x.classList.contains('arm')) { repsDel(+x.dataset.x); snd('ui'); } else { for (const o of document.querySelectorAll('#repList .del.arm')) { o.classList.remove('arm'); o.innerHTML = icon('x'); } x.classList.add('arm'); x.textContent = 'Delete?'; } }       // (the page cannot ask "are you sure": the button asks, and a second press answers)
   });
   $('btnHow').addEventListener('click', () => { snd('ui'); menuView(UI.mview === 'help' ? 'play' : 'help'); });
@@ -715,16 +718,16 @@ const loading = () => LD.on && !LD.out;       // the sheet is up, and not on its
 function loadShow(head, sub, then) {
   const me = G.player, el = $('load'), duo = G.heroes.length === 2, lanes = !G.brawl && !G.duel, tips = LOAD_TIPS[!me ? 'watch' : G.wd ? 'defense' : G.brawl ? 'brawl' : G.duel ? 'duel' : 'std'], T0 = me ? me.team : BLUE;       // (me: nobody, when it is bots that are watched: Blue is on the left then)
   const side = t => { const a = G.heroes.filter(h => h.team === t); return lanes ? a.sort((p, q) => POS_KEYS.indexOf(p.pos) - POS_KEYS.indexOf(q.pos)) : a; }, mine = side(T0), theirs = side(1 - T0);
-  el.querySelectorAll('.ldband').forEach((b, i) => { b.textContent = G.wd && i ? G.wd.of + ' waves' : me ? (i ? 'Enemy team' : 'Your team') : i ? 'Red team' : 'Blue team'; });
+  el.querySelectorAll('.ldband').forEach((b, i) => { b.textContent = G.wd && i ? 'The fallen' : me ? (i ? 'Enemy team' : 'Your team') : i ? 'Red team' : 'Blue team'; });
   const card = (h, i) => {
     const ln = lanes && (G.wd ? DFN_LANES : LANES)[h.pos], hu = h.isPlayer && h !== me, s = SPELLS[h.spell] || SPELLS.flicker, nm = esc(HEROES[h.key].name), who = h === me ? 'You' : hu ? esc(h.name) : 'Bot';
     const art = `<img src="${portrait(h.key, h.skin)}" alt="">`, chip = `<span class="ldsp"><span class="ii">${icon(s.ic, s.c)}</span><em>${esc(s.name)}</em></span>`;
     return `<button class="ldc${h === me ? ' me' : hu ? ' hu' : ''}" data-i="${i}" style="--i:${i}" aria-expanded="false" aria-label="${nm}, ${h === me ? 'you' : hu ? esc(h.name) : 'a bot'}. Battle spell: ${esc(s.name)}. Press to read about it.">`
       + (duo ? `<span class="ldp">${art}<b>${nm}</b></span><span class="ldw">${who}</span>${chip}` : `<span class="ldp">${art}<span class="ldn">${ln ? `<i class="ldl" title="${esc(ln.name)}">${icon(ln.ic, ln.c)}</i>` : ''}<b>${nm}</b><span class="ldw">${who}</span><span class="ldpb"><i></i></span></span></span>${chip}`) + '</button>';
   };
-  LD.list = mine.concat(theirs); $('ldH').textContent = head; $('ldSub').textContent = sub; $('ldA').innerHTML = mine.map(card).join(''); $('ldB').innerHTML = G.wd ? dfnLoad(mine.length) : theirs.map((h, i) => card(h, i + mine.length)).join('');
+  LD.list = mine.concat(theirs); $('ldH').textContent = head; $('ldSub').textContent = sub; $('ldA').innerHTML = mine.map(card).join(''); $('ldB').innerHTML = G.wd ? dfnLoad(theirs, mine.length) : theirs.map((h, i) => card(h, i + mine.length)).join('');
   $('ldTip').innerHTML = '<b>Tip</b>' + esc(LD.seen++ ? tips[(Math.random() * tips.length) | 0] : (HAS_TOUCH ? 'Tap' : 'Click') + ' a hero here to read about the battle spell it brings.');       // (the first time, what this sheet itself can do)
-  el.style.setProperty('--n', Math.max(mine.length, G.wd ? DFN_BOSSES.length : theirs.length, 1)); el.style.setProperty('--k', '0'); LD.k = 0; $('ldBar').style.transform = 'scaleX(0)'; setTxt('ldSt', 'Loading the battlefield…'); $('ldSt').classList.remove('warn'); $('ldTm').classList.remove('wait');
+  el.style.setProperty('--n', Math.max(mine.length, theirs.length, 1)); el.style.setProperty('--k', '0'); LD.k = 0; $('ldBar').style.transform = 'scaleX(0)'; setTxt('ldSt', 'Loading the battlefield…'); $('ldSt').classList.remove('warn'); $('ldTm').classList.remove('wait');
   { const st = scvStill(), bg = $('ldBg'); bg.hidden = !st; if (st) { bg.width = st.width; bg.height = st.height; bg.getContext('2d').drawImage(st, 0, 0); } }       // the glade as it stands at this hour, behind it all
   el.classList.toggle('duo', duo); el.classList.remove('out'); LD.fit = -1; LD.sz = ''; loadFit(); el.hidden = false;
   if (!LD.bound) { LD.bound = true; el.addEventListener('click', e => { if (!loading()) return; const c = e.target.closest('.ldc'); if (c) snd('ui'); loadTip(c ? +c.dataset.i : -1); }); }
@@ -738,7 +741,7 @@ function loadClock() { const s = Math.max(0, Math.ceil(LD.hold ? LOAD_MIN - LD.e
 function loadArt(p) {       // the hero of one card, drawn for its place (heroPoster): the tall cards, and the two of a 1v1. A small square card keeps the picture it came with.
   // A tall card has its hero close, from the head down to the waist: the waist (LOAD_WAIST below the top of the picture, in the model's own measure) where the plate with its name begins, but never so close that the head is cut by the sides (LOAD_HEAD across at the least)
   const c = p.parentNode, h = LD.list[+c.dataset.i], w = p.clientWidth - 4, hh = p.clientHeight - 4, duo = $('load').classList.contains('duo'); if (!h || !(duo || hh > w * 1.5)) return;
-  const pl = p.querySelector('.ldn'), fr = pl ? clamp(pl.offsetTop / p.clientHeight, 0.5, 0.9) : 0.7, a = w / hh, src = heroPoster(h.key, h.skin, w, hh, duo ? 0 : +(Math.max(LOAD_WAIST / fr, LOAD_HEAD / a) * a).toFixed(2)); if (!src) return;
+  const pl = p.querySelector('.ldn'), fr = pl ? clamp(pl.offsetTop / p.clientHeight, 0.5, 0.9) : 0.7, a = w / hh, src = heroPoster(h.key, h.skin, w, hh, duo ? 0 : +(Math.max(LOAD_WAIST / fr, LOAD_HEAD / a) * a).toFixed(2), !!h.fk); if (!src) return;
   const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0); p.insertBefore(cv, p.firstChild.nextSibling);       // (a copy: the picture kept is one canvas, and two cards may be of the same hero)
 }
 function loadTip(i) {       // the battle spell of the hero on card i, told beside its card (the same card again, or -1: put away)
@@ -1648,7 +1651,7 @@ function bindInput() {
   $('btnAuto').addEventListener('click', () => { if (UI.state !== 'watch') return; watchAuto(UI.w.mode !== 'auto'); snd('ui'); });
   $('btnSpeed').addEventListener('click', () => { if (UI.state !== 'watch') return; watchSpeed(); snd('ui'); });
   $('topC').addEventListener('click', e => { const t = e.target.closest('.tp'); if (!t || UI.state !== 'watch' || UI.ended) return; const h = G.heroes.find(q => q.id === +t.dataset.id); if (h) { watchFocus(h, true); snd('ui'); } });
-  $('stPort').addEventListener('click', () => { if (UI.state !== 'watch' || UI.ended) return; const L = G.heroes, i = L.indexOf(UI.w.focus); watchFocus(L[(i + 1) % L.length], true); snd('ui'); });
+  $('stPort').addEventListener('click', () => { if (UI.state !== 'watch' || UI.ended) return; const L = G.heroes.filter(h => !h.fk), i = L.indexOf(UI.w.focus); watchFocus(L[(i + 1) % L.length], true); snd('ui'); });
   $('quick').addEventListener('click', () => { if (UI.state !== 'play') return; const k = $('quick').dataset.k; if (!k) { if (!UI.paused && !UI.ended) { snd('ui'); openModal('shop'); } } else if (act(A_BUY, k)) { bought(k); snd('gold'); UI.last.qk = null; } });       // (dimmed, it is what is being saved for: the shop opens)
   $('score').addEventListener('click', () => { if (!(UI.state === 'play' || UI.state === 'watch') || RP.on) return; snd('ui'); openModal('board'); });       // the score is the scoreboard's button
   $('btnPause').addEventListener('click', () => { snd('ui'); openModal('pause'); });
@@ -1808,14 +1811,14 @@ function watchDirect(dt) {
   if (w.mode !== 'auto' || w.hold > 0) return;
   const f = w.focus; w.pickT -= dt; if (w.pickT > 0 && f && !f.dead) return; w.pickT = 0.6;
   let best = null, bs = -1e9, next = null, ns = -1e9;
-  for (const h of G.heroes) { const sc = watchScore(h); if (sc > bs) { bs = sc; best = h; } if (h !== f && sc > ns) { ns = sc; next = h; } }
+  for (const h of G.heroes) { if (h.fk) continue; const sc = watchScore(h); if (sc > bs) { bs = sc; best = h; } if (h !== f && sc > ns) { ns = sc; next = h; } }
   const cur = f && !f.dead ? watchScore(f) : -1e9;
   if (!f || f.dead || (best !== f && (bs > cur + 2.4 || (w.heldT > 5 && bs > cur + 0.9)))) watchFocus(best);       // something clearly better, or a little better after a while
   else if (w.heldT > 14 && cur < 2.5 && next) watchFocus(next);       // nothing much anywhere: move on, so every lane gets its turn
 }
 function watchPick(px, py, maxPx) {       // the hero under a tap
   let best = null, bd = maxPx;
-  for (const h of G.heroes) { if (h.dead || !w2s(h.x * S3, 1.0, h.y * S3, _aps)) continue; const d = Math.hypot(_aps.x - px, (_aps.y - py) * 0.7) - h.r * V.z * 0.7; if (d < bd) { bd = d; best = h; } }
+  for (const h of G.heroes) { if (h.dead || h.fk || !w2s(h.x * S3, 1.0, h.y * S3, _aps)) continue; const d = Math.hypot(_aps.x - px, (_aps.y - py) * 0.7) - h.r * V.z * 0.7; if (d < bd) { bd = d; best = h; } }
   return best;
 }
 function watchFrame(dt) {
@@ -1918,7 +1921,7 @@ function watchKey(e, k) {       // the keyboard while watching
   if (e.repeat) return;
   if (k === 'a') { watchAuto(UI.w.mode !== 'auto'); snd('ui'); return; }
   if (k === '+' || k === '=') { watchSpeed(1); snd('ui'); return; } if (k === '-' || k === '_') { watchSpeed(-1); snd('ui'); return; }
-  if (k >= '0' && k <= '9') { const i = k === '0' ? 9 : +k - 1, h = G.heroes.filter(q => q.team === (i < 5 ? BLUE : RED))[i % 5]; if (h) { watchFocus(h, true); snd('ui'); } }
+  if (k >= '0' && k <= '9') { const i = k === '0' ? 9 : +k - 1, h = G.heroes.filter(q => !q.fk && q.team === (i < 5 ? BLUE : RED))[i % 5]; if (h) { watchFocus(h, true); snd('ui'); } }
 }
 
 /* ---------------- recordings of the player's own matches ----------------
@@ -1964,7 +1967,7 @@ function repWhen(t) { try { const d = new Date(t); return d.toLocaleDateString(u
 function repsShow() {
   if ($('reps').hidden) return;
   $('repList').innerHTML = REPS.list.length ? REPS.list.map(e => {
-    const d = HEROES[e.hero], can = simPlays(e.sim), ro = d.roles && d.roles[e.role | 0], res = e.win == null ? 'Left at ' + fmtTime(e.t) : e.win ? 'Victory' : 'Defeat';
+    const d = HEROES[e.hero], can = simPlays(e.sim, e.def), ro = d.roles && d.roles[e.role | 0], res = e.win == null ? 'Left at ' + fmtTime(e.t) : e.win ? 'Victory' : 'Defeat';
     return `<div class="rep${can ? '' : ' old'}" data-id="${e.id}"><img src="${portrait(e.hero, e.skin)}" alt=""><div class="rt"><b class="${e.win == null ? '' : e.win ? 'w' : 'l'}">${res}</b><span>${e.duel ? '1v1 · ' : e.brawl ? 'Brawl · ' : e.def ? 'Wave Defense · ' : ''}${esc(d.name)}${ro ? ' (' + (ro.as || ro.cls) + ')' : ''} · ${e.def ? `${e.wave | 0} of ${e.of || WD_WAVES.length} waves` : `${e.k} / ${e.d} / ${e.a}`} · ${fmtTime(e.t)} · ${DIFFS[e.diff] ? DIFFS[e.diff].name : ''}</span><small>${esc(repWhen(e.when))}${can ? '' : ' · from an older version of the game: it cannot be played any more'}</small></div><button class="btn sm" data-w="${e.id}"${can ? '' : ' disabled'}>Watch</button><button class="del" data-x="${e.id}" aria-label="Delete this recording">${icon('x')}</button></div>`;
   }).join('') : '<div class="repempty">No matches yet. Play one and it is kept here to watch again: where you went, what the enemy was doing where you could not see, how each fight went.</div>';
   $('repNote').textContent = REPS.list.length ? `The last ${REPS.max} matches are kept${REPS.state === 1 ? ', on this device only' : REPS.state === 2 ? ' until this page is closed (this browser is not letting the page keep anything)' : ''}.` : '';
@@ -1988,7 +1991,7 @@ function openReps() { repsOpen(); $('reps').hidden = false; document.querySelect
 const PB_JUMP = 15, PB_LAG = [32, 110], PB_LEAD = 8;
 function bindWd() { for (const id of ['wdSheet', 'wdPause']) { const el = $(id); el.innerHTML = wdHtml(); el.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) wdPick(+b.dataset.t, +b.dataset.d); }); } wdShow(); }
 function startPlayback(e) {
-  if (!e || !simPlays(e.sim)) return;
+  if (!e || !simPlays(e.sim, e.def)) return;
   pbOpen(e.rec); const me = G.player;
   watchEnter(me); UI.w.diffs = [1, G.diff]; wdTags();
   UI.pb = { e, rec: e.rec, acc: 0, held: false, seek: null, drag: -1, drift: false, spare: [], spareT: 1.5, ahead: null, want: -1, wantT: 0 };

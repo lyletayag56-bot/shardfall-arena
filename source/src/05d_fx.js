@@ -1832,6 +1832,10 @@ function ingestFx() {
         break;
       case 'burst': disc3(x, z, r * 0.3, r, 0.4, c, 0.3, true); ring3(x, z, r * 0.4, r * 1.05, 0.42, c, 0.85); flash3(x, 0.6, z, r * 1.5, 0.26, c); sparks(x, 0.5, z, 10, c, r * 3.2, 0.16, 0.5, 0.8); break;
       case 'ring': ring3(x, z, r * 0.2, r, 0.5, c, 0.9); break;
+      case 'fallen': ring3(x, z, 0.5, 5.2, 0.9, '#b04aff', 0.95, true); ring3(x, z, 0.3, 3.4, 0.7, '#ff5ad0', 0.8, true); flash3(x, 1.4, z, 5, 0.45, '#b04aff'); smoke(x, 0.5, z, 16, '#0d0a14', 1.1, 1.5, 1.2); sparks(x, 0.8, z, 18, '#d79aff', 4.2, 0.17, 0.9, 2.6); break;       // a fallen hero steps out
+      case 'super': text3(x, 4.6, z, e.say, e.c, true, 1.25); ring3(x, z, 0.4, 2.6, 0.5, e.c, 0.9, true); flash3(x, 1.4, z, 3.2, 0.3, e.c); break;       // and does what no hero of his kind could
+      case 'lurk': smoke(x, 0.3, z, 12, '#1a2016', 0.7, 0.9, 1.0); debris(x, 0.4, z, 10, '#3a4630', 3, 0.12, 0.7); ring3(x, z, 0.3, 2.4, 0.5, '#c43a3a', 0.6, true); break;       // crawlers out of the grass
+      case 'hoard': ring3(x, z, 0.4, 4.2, 0.8, '#ffd76a', 0.95, true); flash3(x, 1, z, 4, 0.4, '#ffe28a'); sparks(x, 0.7, z, 34, '#ffd76a', 4.4, 0.17, 1.1, 3.2, 8); break;       // a Gildback bursts into coin
       case 'rift': ring3(x, z, 0.5, 2.6, 0.55, '#e0a0ff', 0.85, true); flash3(x, 0.9, z, 2.6, 0.3, '#c070ff'); sparks(x, 0.4, z, 8, '#ffb0ec', 3, 0.14, 0.6, 2.2); break;       // Wave Defense: a rank comes through a rift
       case 'quake': quakeFx(x, z, r, c, 1); break;
       case 'slash': slash3(x, z, e.ang, e.a, r, 0.26, c); break;

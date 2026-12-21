@@ -22,6 +22,7 @@ const MONSTER = {
   crimson: { name: 'Crimson Brute',  hp: 3300, ad: 88,  range: 130, asp: 0.8, r: 46, gold: 96,  xp: 140, armor: 20, leash: 520 },
   turtle:  { name: 'Riverback',      hp: 7500, ad: 140, range: 170, asp: 0.7, r: 74, gold: 0,   xp: 0,   armor: 35, leash: 560, epic: true },
   lord:    { name: 'The Shardlord',  hp: 13000, ad: 230, range: 200, asp: 0.7, r: 86, gold: 0,  xp: 0,   armor: 50, leash: 560, epic: true },
+  hoard:   { name: 'Gildback',       hp: 4200, ad: 105, range: 140, asp: 0.8, r: 50, gold: 110, xp: 160, armor: 24, leash: 520 },       // (Wave Defense only: see WD.hoard)
 };
 /* ---------------- Riverback's four kinds, and what each leaves the side that slays it (KIT_V 48) ----------------
    Riverback comes up as one kind after another: the first is the Wind Riverback, the next (once that one is slain) the Shield
@@ -162,7 +163,8 @@ function newGame(opts) {
   if (brawl) { for (const h of G.heroes) { pracLevel(h, BRAWL.level, !!h.ai); h.gold = h.goldEarned = BRAWL.gold; } G.runes = MAP.runes.map(r => ({ x: r.x, y: r.y, upT: BRAWL.rune0, armT: 0, team: -1 })); }       // a brawl: everybody begins at this level, with this much gold
   if (humans) { G.player = opts.me != null && G.humans[opts.me] ? G.humans[opts.me] : null; G.net = { me: opts.me == null ? -1 : opts.me, turn: 0, out: [], hold: {}, gone: false }; G.pre = NET_PRE; }       // (pre: a match between players waits before it begins, see NET_PRE)
   // jungle camps
-  if (!duel && !wdef) MAP.camps.forEach((c, i) => G.camps.push({ id: i, x: c.x, y: c.y, type: c.type, side: c.side, units: [], respT: brawl ? 20 : c.type === 'small' ? 25 : 30 }));
+  if (!duel) MAP.camps.forEach((c, i) => G.camps.push({ id: i, x: c.x, y: c.y, type: c.type, side: c.side, units: [], respT: brawl ? 20 : c.type === 'small' ? 25 : 30 }));
+  if (wdef) wdPeople();
   if (typeof aiCost === 'function') { aiCost(BLUE); aiCost(RED); }       // the bots' map of ground to stay off, made now and not in the middle of a fight
   if (opts.rec && G.player && !G.practice) G.rec = recNew(opts);
   return G;
@@ -218,6 +220,7 @@ function recalc(h) {
   const oldMax = h.maxHp;
   const fm0 = h.form && h.def.forms ? h.def.forms : null;
   h.maxHp = b.hp + b.hpG * l + (it.hp || 0) + (fm0 && fm0.hp ? fm0.hp(h) : 0);       // (forms.hp: the Stormhorn's own)
+  if (h.wdK) h.maxHp *= h.wdK;       // (a fallen hero of Wave Defense)
   h.maxMp = h.def.energy ? ENERGY_MAX : b.mp + b.mpG * l + (it.mp || 0);       // (energy: Focus, a bar of one size whatever she carries)
   h.ad = (b.ad + b.adG * l + (it.ad || 0) + ad) * (1 + adP);
   h.ap = ((it.ap || 0) + ap) * (h.has.zenith ? 1.2 : 1);
@@ -500,6 +503,7 @@ function dmg(src, tgt, amt, type, f) {
   if (structure && src) { tgt.hitBy = src; tgt.hitT = G.t; }
   if (src) {
     if (src.kind === 'minion' && tgt.kind === 'hero') a *= 0.75;
+    if (src.fk && src.kind === 'hero') a *= structure ? src.wdD * WD.fallen.wall : src.wdD;       // (a fallen hero of Wave Defense)
     if (src.kind === 'hero' && tgt.kind === 'monster' && src.retri) a *= 1.25;
     if (src.kind === 'monster' && tgt.kind === 'hero' && tgt.retri) a *= 0.75;
     if (src.kind === 'hero' && tgt.kind === 'minion' && f.skill) a *= 1.1;
@@ -623,6 +627,7 @@ function heroDeath(u, kh, src) {
   if (u.boon) { if (G.boon && G.boon.by === u.id) { u.shellT = -99; u.wet = false; } else { boonOff(u); fx('boonLost', u.x, u.y, { id: u.id }); } }       // (the one who slew Riverback keeps its blessing; his shell is whole again when he is back)
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
   u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; u.pm = null; u.pb = null; u.cb = null; u.rot = null; u.ion = null; u.blindT = 0; endFlurry(u); if (u.def.cannon) { u.siege = null; u.pv.pr = 0; } if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
+  if (u.fk) { wdFell(u, kh); return; }       // (a fallen hero: what it was worth is a foe's worth)
   const E = 1 - u.team; G.kills[E]++;
   const assists = [];
   for (const h of G.heroes) if (h.team === E && h !== kh && G.t - (u.dmgLog[h.id] || -99) < 10) assists.push(h);
@@ -652,8 +657,9 @@ function grantJungleBuff(h, type) {
 function monsterDeath(u, kh) {
   const d = MONSTER[u.mtype], sc = 1 + Math.min(G.t / 60, 25) * 0.025;
   fx('poof', u.x, u.y, { c: '#c9d6c0', big: u.r > 40 });
-  if (u.camp) { const c = u.camp; c.units = c.units.filter(m => m !== u); if (!c.units.length) c.respT = c.type === 'small' ? 70 : c.type === 'skitter' ? (G.brawl ? 45 : 75) : 90; }
+  if (u.camp) { const c = u.camp; c.units = c.units.filter(m => m !== u); if (!c.units.length) c.respT = c.type === 'small' ? 70 : c.type === 'skitter' ? (G.brawl ? 45 : 75) : 90; if (G.wd) c.respT = c.type === 'hoard' ? WD.hoard.again : c.respT * WD.camp.resp; }
   if (!kh) return;
+  if (G.wd) { wdHunt(u, kh, d, sc); return; }       // (Wave Defense: the woods pay better, and pay everybody)
   if (u.mtype === 'turtle' || u.mtype === 'lord') {
     const T = kh.team, big = u.mtype === 'lord', tk = !big && u.tk != null, k = tk ? TURTLE_K : 1;       // (tk: one of Riverback's kinds, KIT_V 48)
     for (const h of G.heroes) if (h.team === T) { giveGold(h, Math.round((big ? 130 : 100) * k)); giveXp(h, Math.round((big ? 320 : 220) * k)); }
@@ -1719,7 +1725,7 @@ function tickHero(h, dt) {
   if (h.spellCd > 0) h.spellCd -= dt; if (h.healCd > 0) h.healCd -= dt; if (h.actCd > 0) h.actCd -= dt;
   if (h.dead) {
     h.respawnT -= dt;
-    if (h.ai) aiDead(h);
+    if (h.ai && !h.fk) aiDead(h);
     if (h.respawnT <= 0) { const sp = G.practice && h.isPlayer ? pracSpot() : MAP.spawn[h.team]; h.dead = false; h.bornT = G.t; h.x = sp.x + (rnd() - .5) * 120; h.y = sp.y + (rnd() - .5) * 120; recalc(h); h.hp = h.maxHp; h.mp = h.maxMp; h.vis = [true, true]; h.lastDmgT = -99; if (h.ai) { h.ai.path = null; h.ai.mode = 'lane'; } fx('ring', h.x, h.y, { c: '#fff', r: 120 }); }
     return;
   }
@@ -1762,7 +1768,7 @@ function tickHero(h, dt) {
   if (h.stunT > 0) { h.dash = null; return; }
   if (h.dash) { stepDash(h, dt); return; }
   if (h.tauntT > 0) { h.mvx = h.mvy = 0; h.atkTarget = h.tauntBy; h.chase = true; }       // called out: at whoever did it, and nothing else (a player's stick and a bot's plans wait)
-  else if (h.isPlayer) playerControl(h); else if (h.ai) aiTick(h, dt); else { h.mvx = h.mvy = 0; h.atkTarget = null; }       // a dummy just stands there
+  else if (h.isPlayer) playerControl(h); else if (h.ai) { if (h.fk && h.pw) wdPower(h, dt); aiTick(h, dt); } else { h.mvx = h.mvy = 0; h.atkTarget = null; }       // a dummy just stands there
   if (h.dead) return;
   if (h.siege) siegeHold(h);       // Vance at anchor: he stays where he is, until he moves of his own accord
   if (h.castLock > 0) return;
@@ -1964,81 +1970,116 @@ function brawlWall() {       // the bases are shut: at the end of every step who
 }
 /* ---------------- Wave Defense ----------------
    Three heroes of one side, a lane each, hold their base against what comes through three rifts (newGame, opts.mode 'defense').
-   The ground is the ordinary one. The other side has no heroes, no turrets and no minions of the usual kind, its crystal is sealed,
-   and the woods are empty. What is its own:
+   The ground is the ordinary one. The other side has no turrets and no minions of the usual kind, and its crystal is sealed.
+   What is its own:
    - G.wd: { n: the wave (1..of), of, phase: 'rest' | 'fight', t: seconds to the next wave while resting, T0: when this one began,
      q: what each lane's rift has yet to let out, gapT, alive: foes on the map, left: alive and those still to come, size, name,
      boss, thrust: the lane that has more than its share this wave (-1: none), rifts: [{ lane, x, y, prog: how far down the lane the
      foes come out }], k: the difficulty's
-     [health, attack], slain, cleared: the last wave all slain };
+     [health, attack], slain, cleared: the last wave all slain, nests: [for each lane, the tall grass beside it that crawlers wait in],
+     lurk: [{ t, li, n }] the ambushes this wave still has to spring, fallen: the ids of the fallen heroes, next: which of them wakes next };
    - a foe is a minion of the red side with a kind of its own (u.fk, a key of WD_FOES; u.mtype: the ordinary minion it is counted
      as by whatever asks). Each wave's foes are stronger than the last one's (hpK, adK), and worth more (payK);
    - what a foe is worth goes to the hero that slew it, with a share to the heroes near; what a wall slew is shared by the heroes
      near; an elite's is everybody's. A wave all slain pays everybody, brings back the fallen and mends the walls a little;
    - a wave that is not dealt with in `late` seconds does not hold the next one up;
+   - the fallen heroes: real heroes, of the red side, with their own skills and one more besides (WD_FALLEN). WD.fallen.n of them are
+     chosen when the match is made, out of those nobody is playing, and lie dead until a wave calls for one (letter H). It then
+     steps out of a rift, as strong as the wave says, walks down the lane (aiRaid) and is slain like any other elite; a later wave may
+     call it again. A fallen hero is a hero to everything that asks (u.kind) and a foe as well (u.fk 'fallen');
+   - the woods are not empty: the ordinary camps are there, on both sides, back sooner than elsewhere, and what is slain in them pays
+     whoever slew it and everybody else a share (WD.camp). In the two pits a Gildback comes up now and then, which pays everybody (WD.hoard);
+   - from wave `lurk0` on crawlers come out of the tall grass beside a lane as well, nearer to the walls than the rifts are;
    - whoever falls is back sooner than elsewhere (respawn), and gold comes in by itself a little faster (gold1); between waves
      everybody mends where they stand (breath): nobody has to go home;
    - the match is won when the last wave is slain, and lost when the crystal falls. */
 const WD = {
   places: ['top', 'mid', 'carry'],       // the three places, a hero to a lane (carry: the bottom one)
-  first: 14, rest: 12, restBoss: 16, late: 80,       // seconds: before the first wave · between waves · before a great one · after which a wave no longer holds the next one up
-  rank: 3, gap: 1.5,       // foes to a rank · seconds between ranks
-  hpK: 0.18, adK: 0.13, payK: 0.07,       // what a wave adds to the one before: health, attack, what a foe is worth
-  diff: [[0.85, 0.9], [1.04, 1.04], [1.2, 1.15]],       // easy, normal, hard: the foes' health and attack (with three bots of the middle kind holding the lanes, all but every match is won on easy, some seven in ten on normal, one in five on hard)
-  thrust0: 4, thrustK: 0.5,       // from this wave on one lane has this much more than its share (never when a great one comes)
+  first: 16, rest: 14, restBoss: 18, late: 75,       // seconds: before the first wave · between waves · before a great one · after which a wave no longer holds the next one up
+  rank: 3, gap: 1.3,       // foes to a rank (crawlers: five) · seconds between ranks
+  hpK: 0.12, adK: 0.09, payK: 0.07,       // what a wave adds to the one before: health, attack, what a foe is worth
+  diff: [[0.93, 0.92], [1.0, 0.99], [1.14, 1.1]],       // easy, normal, hard: the foes' health and attack
+  thrust0: 4, thrustK: 0.4,       // from this wave on one lane has this much more than its share (never when a great one comes)
   gold1: 3, share: 1050, shareK: [0.4, 0.65],       // gold a second · how near a hero has a share of a foe · the share when a hero slew it, and when a wall did
-  clearG: [60, 16], clearX: [50, 14], mend: 0.1, up: 2, breath: 0.05,       // a wave all slain: gold and experience (a + b for each wave), what the walls mend, seconds until the fallen are back; and between waves a hero mends this share of health and mana a second
+  clearG: [60, 16], clearX: [40, 10], mend: 0.1, up: 2, breath: 0.05,       // a wave all slain: gold and experience (a + b for each wave), what the walls mend, seconds until the fallen are back; and between waves a hero mends this share of health and mana a second
   respawn: [5, 1],       // seconds a fallen hero is away: a + b for each level
   unfit: ['kiri', 'sari'],       // heroes a bot holds no lane with alone (measured: lanes they held fell in nearly every match): no bot takes them for a lane nobody took
+  camp: { gold: 1.5, share: 0.5, resp: 0.6 },       // the woods: what a creature pays, times what it does elsewhere · what every other hero has of it · how long a camp is empty, as a share of what it is elsewhere
+  hoard: { first: 55, again: 100, gold: 120, more: 14 },       // Gildbacks: seconds before the first comes up in one pit (the other has its own half as long again after) · before the next in the same pit · gold for every hero, and that much more for each wave gone by
+  lurk0: 3, lurkN: [3, 0.28], lurkGap: 8,       // ambushes: from this wave on · crawlers in one: a + b for each wave · seconds between two of them
+  fallen: { n: 4, hp: [1.9, 0.12], ad: [0.62, 0.024], pow: 150, lv: [4, 0.8], item: 0.3, wall: 0.8, gold: 90, xp: 130, scale: 1.24 },       // fallen heroes: how many lie waiting · their health and their damage, times what a hero of their level and bag has: a + b for each wave · the attack their own super skill goes by (grown by adK) · level: a + b for each wave · complete items: this for each wave · their damage to walls · worth
 };
 /* The foes. as: the ordinary minion it is counted as; mdl: what it looks like (a minion, or one of the creatures of the woods; vs:
    how large); st: what its blows on a wall are multiplied by; ph, ps: how much further off than it is a hero / a wall seems to it
    when it chooses whom to strike (a minion's own: 260 and 120); ar: how far it looks; sack: it strikes walls and nothing else;
-   epic: an elite (hard to hold, and what it is worth is everybody's); boss: one of the three great ones; flat: as strong whatever
-   the wave; pw: what it can do beyond striking (wdPower). */
+   epic: an elite (hard to hold, and what it is worth is everybody's); boss: one of the great ones; flat: as strong whatever
+   the wave; pw: what it can do beyond striking (wdPower); burst: what it leaves where it falls (a marked blast: { delay, r, dk, slow }). */
 const WD_FOES = {
-  grunt:   { name: 'Rift Grunt',    as: 'melee',  mdl: 'melee',   hp: 900,   ad: 60,  range: 110, asp: 0.9,  r: 22, ms: 235, armor: 8,  gold: 20, xp: 26, st: 0.5, ph: 140 },
-  archer:  { name: 'Rift Archer',   as: 'ranged', mdl: 'ranged',  hp: 600,   ad: 74,  range: 470, asp: 0.8,  r: 20, ms: 235, armor: 4,  gold: 20, xp: 26, st: 0.5, ph: 0, ps: 160 },
-  ram:     { name: 'Rift Ram',      as: 'siege',  mdl: 'siege',   hp: 1800,  ad: 80,  range: 560, asp: 0.6,  r: 30, ms: 222, armor: 22, gold: 42, xp: 50, st: 1.6, ps: -200 },
-  skulk:   { name: 'Mosskin',       as: 'melee',  mdl: 'sprite',  hp: 500,   ad: 44,  range: 100, asp: 1.1,  r: 20, ms: 300, armor: 4,  gold: 12, xp: 16, st: 0.5, vs: 0.8, ph: 60, ps: 160 },
-  raider:  { name: 'Reedskitter',   as: 'melee',  mdl: 'skitter', hp: 1050,  ad: 54,  range: 110, asp: 1.0,  r: 26, ms: 315, armor: 10, gold: 28, xp: 34, st: 1.2, sack: true, vs: 0.85 },
-  brute:   { name: 'Stonehide',     as: 'melee',  mdl: 'warden',  hp: 3300,  ad: 135, range: 130, asp: 0.75, r: 40, ms: 215, armor: 22, gold: 64, xp: 80, st: 0.7, ph: 120 },
+  grunt:   { name: 'Rift Grunt',    as: 'melee',  mdl: 'melee',   hp: 900,   ad: 60,  range: 110, asp: 0.9,  r: 22, ms: 235, armor: 8,  gold: 18, xp: 23, st: 0.5, ph: 140 },
+  archer:  { name: 'Rift Archer',   as: 'ranged', mdl: 'ranged',  hp: 600,   ad: 74,  range: 470, asp: 0.8,  r: 20, ms: 235, armor: 4,  gold: 18, xp: 23, st: 0.5, ph: 0, ps: 160 },
+  ram:     { name: 'Rift Ram',      as: 'siege',  mdl: 'siege',   hp: 1800,  ad: 80,  range: 560, asp: 0.6,  r: 30, ms: 222, armor: 22, gold: 40, xp: 46, st: 1.6, ps: -200 },
+  skulk:   { name: 'Mosskin',       as: 'melee',  mdl: 'sprite',  hp: 500,   ad: 44,  range: 100, asp: 1.1,  r: 20, ms: 300, armor: 4,  gold: 11, xp: 14, st: 0.5, vs: 0.8, ph: 60, ps: 160 },
+  raider:  { name: 'Reedskitter',   as: 'melee',  mdl: 'skitter', hp: 1050,  ad: 54,  range: 110, asp: 1.0,  r: 26, ms: 315, armor: 10, gold: 26, xp: 31, st: 1.2, sack: true, vs: 0.85 },
+  brute:   { name: 'Stonehide',     as: 'melee',  mdl: 'warden',  hp: 3300,  ad: 135, range: 130, asp: 0.75, r: 40, ms: 215, armor: 22, gold: 60, xp: 72, st: 0.7, ph: 120 },
+  crawler: { name: 'Gloom Crawler', as: 'melee',  mdl: 'crawler', vs: 0.85, hp: 290,   ad: 34,  range: 90,  asp: 1.25, r: 16, ms: 335, armor: 0,  gold: 6,  xp: 8,  st: 0.45, ph: 0, ps: 200, ar: 640 },
+  burster: { name: 'Blightpod',     as: 'melee',  mdl: 'burster', hp: 820,   ad: 58,  range: 90,  asp: 0.7,  r: 27, ms: 262, armor: 4,  gold: 22, xp: 26, st: 1.0, ph: 40, ps: 60,
+             burst: { delay: 0.75, r: 215, dk: 3.0, slow: [0.35, 1.5], c: '#a6e04a', n: 'Blight Burst' } },
+  wraith:  { name: 'Hollow Wraith', as: 'ranged', mdl: 'wraith',  hp: 980,   ad: 88,  range: 440, asp: 0.7,  r: 24, ms: 225, armor: 2,  gold: 32, xp: 38, st: 0.4, ph: -80, ps: 260, ar: 640,
+             pw: [{ k: 'slam', cd: 5.5, t0: 1.5, reach: 580, delay: 0.85, r: 135, dk: 1.5, slow: [0.4, 1.6], c: '#7ad0e0', n: 'Grave Chill' }] },
+  shaman:  { name: 'Hexcaller',     as: 'ranged', mdl: 'shaman',  hp: 1700,  ad: 70,  range: 500, asp: 0.7,  r: 27, ms: 218, armor: 8,  gold: 55, xp: 60, st: 0.4, ph: 0, ps: 200,
+             pw: [{ k: 'mend', cd: 5, t0: 2, reach: 900, r: 430, pct: 0.13, c: '#6fe08a' }, { k: 'call', cd: 13, t0: 5, reach: 900, kind: 'crawler', n: 3 }] },
   azure:   { name: 'Azure Golem',   as: 'melee',  mdl: 'azure',   hp: 6200,  ad: 170, range: 140, asp: 0.8,  r: 46, ms: 220, armor: 28, gold: 70, xp: 110, st: 0.8, ph: 0, ps: 200, epic: true,
              pw: [{ k: 'slam', cd: 7, t0: 2, reach: 430, delay: 1.0, r: 230, dk: 1.5, slow: [0.3, 1.5], c: '#6fb0ff', n: 'Golem Slam' }] },
   crimson: { name: 'Crimson Brute', as: 'melee',  mdl: 'crimson', hp: 6200,  ad: 170, range: 140, asp: 0.8,  r: 46, ms: 220, armor: 28, gold: 70, xp: 110, st: 0.8, ph: 0, ps: 200, epic: true,
              pw: [{ k: 'slam', cd: 7, t0: 2, reach: 430, delay: 1.0, r: 230, dk: 1.5, slow: [0.3, 1.5], c: '#ff7a5a', n: 'Brute Slam' }] },
+  fallen:  { name: 'Fallen Hero',   r: 44, epic: true },       // (a hero: wdWake)
   turtle:  { name: 'Riverback',     as: 'melee',  mdl: 'turtle',  hp: 15000, ad: 170, range: 230, asp: 0.7,  r: 120, vs: 0.95, ms: 200, armor: 40, gold: 220, xp: 300, st: 1.45, ps: -200, ar: 620, epic: true, boss: true, flat: true,
              pw: [{ k: 'crash', cd: 9, t0: 4, reach: 300, delay: 1.3, r: 340, dk: 1.3, up: 0.9, c: '#7fe0ff', n: 'Tidal Crash' }] },
-  twinA:   { name: 'Azure Twin',    as: 'melee',  mdl: 'azure',   hp: 13000, ad: 240, range: 160, asp: 0.8,  r: 62, ms: 225, armor: 34, gold: 170, xp: 240, st: 0.85, ph: 0, ps: 200, ar: 620, epic: true, boss: true, flat: true, vs: 1.45,
+  brood:   { name: 'The Broodmother', as: 'melee', mdl: 'brood', vs: 2.5, hp: 16000, ad: 190, range: 190, asp: 0.8,  r: 88, ms: 215, armor: 30, gold: 200, xp: 270, st: 1.2, ph: 0, ps: 40, ar: 620, epic: true, boss: true, flat: true,
+             pw: [{ k: 'call', cd: 8, t0: 3, reach: 900, kind: 'crawler', n: 5 }, { k: 'ring', cd: 9, t0: 5, reach: 560, delay: 0.9, r: 130, n8: 6, ring: 230, dk: 1.1, slow: [0.45, 2], c: '#c8d0a0', n: 'Web Snare' }] },
+  twinA:   { name: 'Azure Twin',    as: 'melee',  mdl: 'azure',   hp: 14000, ad: 240, range: 160, asp: 0.8,  r: 62, ms: 225, armor: 34, gold: 170, xp: 240, st: 0.85, ph: 0, ps: 200, ar: 620, epic: true, boss: true, flat: true, vs: 1.45,
              pw: [{ k: 'slam', cd: 6, t0: 2, reach: 470, delay: 1.0, r: 270, dk: 1.6, slow: [0.35, 1.5], c: '#6fb0ff', n: 'Twin Slam' }] },
-  twinC:   { name: 'Crimson Twin',  as: 'melee',  mdl: 'crimson', hp: 13000, ad: 240, range: 160, asp: 0.8,  r: 62, ms: 225, armor: 34, gold: 170, xp: 240, st: 0.85, ph: 0, ps: 200, ar: 620, epic: true, boss: true, flat: true, vs: 1.45,
+  twinC:   { name: 'Crimson Twin',  as: 'melee',  mdl: 'crimson', hp: 14000, ad: 240, range: 160, asp: 0.8,  r: 62, ms: 225, armor: 34, gold: 170, xp: 240, st: 0.85, ph: 0, ps: 200, ar: 620, epic: true, boss: true, flat: true, vs: 1.45,
              pw: [{ k: 'slam', cd: 6, t0: 2, reach: 470, delay: 1.0, r: 270, dk: 1.6, slow: [0.35, 1.5], c: '#ff7a5a', n: 'Twin Slam' }] },
-  lord:    { name: 'The Shardlord', as: 'lord',   mdl: 'lord',    hp: 26000, ad: 270, range: 240, asp: 0.75, r: 80, ms: 205, armor: 55, gold: 400, xp: 0, st: 1.3, ps: -200, ar: 620, epic: true, boss: true, flat: true,
+  lord:    { name: 'The Shardlord', as: 'lord',   mdl: 'lord',    hp: 30000, ad: 280, range: 240, asp: 0.75, r: 80, ms: 205, armor: 55, gold: 400, xp: 0, st: 1.3, ps: -200, ar: 620, epic: true, boss: true, flat: true,
              pw: [{ k: 'slam', cd: 6, t0: 3, reach: 520, delay: 1.0, r: 260, dk: 1.6, slow: [0.3, 1.5], c: '#c070ff', n: 'Shardlord Slam' },
                   { k: 'crash', cd: 10, t0: 6, reach: 330, delay: 1.4, r: 380, dk: 1.1, up: 1.0, c: '#ffb040', n: 'Shatter' },
-                  { k: 'call', cd: 18, t0: 10, kind: 'skulk', n: 4 }] },
+                  { k: 'call', cd: 16, t0: 9, kind: 'crawler', n: 6 }] },
+};
+/* The heroes that may have fallen, and the super skill each has over and above its own three (a power, wdPower; hk: its health is this much of a fallen hero's, for the hardier ones). Left out: heroes
+   whose own skills go by their health (a fallen hero has several times a hero's), and those a bot makes little of. */
+const WD_FALLEN = {
+  kaela:    { k: 'line',  cd: 8,  t0: 3, reach: 640, delay: 0.75, r: 135, n8: 6, dk: 2.0, c: '#ff6a3a', n: 'Cinder Fissure', hk: 0.9 },
+  thorn:    { k: 'pull',  cd: 11, t0: 4, reach: 430, delay: 1.0, r: 470, r2: 250, dk: 1.2, dk2: 2.4, c: '#8fd06a', n: 'Grave Chains', hk: 0.72 },
+  vex:      { k: 'stalk', cd: 8,  t0: 3, reach: 900, delay: 0.9, r: 200, dk: 2.3, slow: [0.4, 1.5], c: '#a070ff', n: 'Death From Dusk' },
+  lyra:     { k: 'ring',  cd: 9,  t0: 3, reach: 700, delay: 0.95, r: 125, n8: 7, ring: 245, mid: 190, dk: 1.9, slow: [0.5, 2], c: '#9fe8ff', n: 'Winter Grave' },
+  zephyr:   { k: 'rain',  cd: 8,  t0: 3, reach: 760, delay: 0.8, r: 140, n8: 8, dk: 1.8, c: '#8ff0e0', n: 'Dead Sky' },
+  orin:     { k: 'fan',   cd: 8,  t0: 3, reach: 760, delay: 0.75, r: 110, n8: 5, dk: 1.8, c: '#ffb35c', n: 'Volley of the Damned' },
+  senka:    { k: 'stalk', cd: 7,  t0: 3, reach: 900, delay: 0.85, r: 190, dk: 2.2, slow: [0.5, 1.5], c: '#c9b6ff', n: 'Lightless Leap' },
+  zephyrus: { k: 'line',  cd: 8,  t0: 3, reach: 700, delay: 0.7, r: 140, n8: 6, dk: 1.9, up: 0.7, c: '#9ff3e6', n: 'Ruin Gale', hk: 0.9 },
+  zarek:    { k: 'rain',  cd: 7,  t0: 3, reach: 760, delay: 0.75, r: 130, n8: 9, dk: 1.7, c: '#7fe6ff', n: 'Storm of Shards' },
 };
 /* The waves. What comes down each lane, a letter a foe, in the order it comes out: g grunt, a archer, r ram, s skulk (Mosskin),
-   k raider (Reedskitter), b brute (Stonehide), o a golem (the azure one; in the bottom lane the crimson one), and the great ones:
-   T Riverback, A and C the twin golems, L the Shardlord. all: every lane that is not named; lead: one lane, a different one each
-   match (the great one of that wave comes down it). */
-const WD_KEY = { g: 'grunt', a: 'archer', r: 'ram', s: 'skulk', k: 'raider', b: 'brute', o: 'azure', T: 'turtle', A: 'twinA', C: 'twinC', L: 'lord' };
+   k raider (Reedskitter), b brute (Stonehide), c crawler, u burster (Blightpod), w wraith, h shaman (Hexcaller), o a golem (the azure one; in the bottom lane the crimson one), H a fallen hero, and the great ones:
+   T Riverback, B the Broodmother, A and C the twin golems, L the Shardlord. all: every lane that is not named; lead: one lane, a different one each
+   match (the great one or the fallen hero of that wave comes down it). */
+const WD_KEY = { g: 'grunt', a: 'archer', r: 'ram', s: 'skulk', k: 'raider', b: 'brute', c: 'crawler', u: 'burster', w: 'wraith', h: 'shaman', o: 'azure', H: 'fallen', T: 'turtle', B: 'brood', A: 'twinA', C: 'twinC', L: 'lord' };
 const WD_WAVES = [
-  { name: 'Scouts',          all: 'ggg' },
-  { name: 'Skirmishers',     all: 'ggga' },
-  { name: 'Mosskin Pack',    all: 'ggssss' },
-  { name: 'Siege Line',      all: 'gggaar' },
-  { name: 'Riverback',       boss: true, lead: 'ggaaT', all: 'gggaa' },
-  { name: 'Reed Raiders',    all: 'kkkkaa' },
-  { name: 'Stonehides',      all: 'gggbaa' },
-  { name: 'The Swarm',       all: 'ssssssssaar' },
-  { name: 'Heavy Assault',   all: 'ggbbaar' },
-  { name: 'The Twin Golems', boss: true, top: 'ggaaA', bot: 'ggaaC', mid: 'gggaar' },
-  { name: 'Wall Breakers',   all: 'kkkkkbaaa' },
-  { name: 'War Host',        all: 'ggggbaaarr' },
-  { name: 'Golem Guard',     all: 'ggggaaao' },
-  { name: 'The Last Host',   all: 'ssssssbbaaarr' },
-  { name: 'The Shardlord',   boss: true, mid: 'bbaaaL', all: 'ggggaao' },
+  { name: 'Scouts',            all: 'gggcc' },
+  { name: 'Creeping Things',   all: 'ggaccccc' },
+  { name: 'Mosskin Pack',      all: 'ggassssau' },
+  { name: 'The First Fallen',  lead: 'gggaaHccc', all: 'gggaacccr' },
+  { name: 'Riverback',         boss: true, lead: 'ggaawT', all: 'gggaawu' },
+  { name: 'Reed Raiders',      lead: 'kkkkaawH', all: 'kkkkaawccccc' },
+  { name: 'Stonehides',        all: 'ggbbaawuuh' },
+  { name: 'The Broodmother',   boss: true, lead: 'cccccaaB', all: 'cccccccccaaur' },
+  { name: 'Heavy Assault',     lead: 'ggbbaarH',  all: 'ggbbaawrh' },
+  { name: 'The Twin Golems',   boss: true, top: 'ggaawA', bot: 'ggaawC', mid: 'gggaawHr' },
+  { name: 'Wall Breakers',     all: 'kkkkkbbuuaah' },
+  { name: 'War Host',          lead: 'gggbbaawrH', all: 'gggbbaawwrh' },
+  { name: 'The Three Fallen',  all: 'ggaawwcccccH' },
+  { name: 'The Last Host',     all: 'ssscccccbbwaaruuh' },
+  { name: 'The Shardlord',     boss: true, mid: 'bbaawwhL', all: 'gggaawwoH' },
 ];
 function wdPlace(pos) { return pos === 'top' ? 'top' : pos === 'mid' || pos === 'jungle' ? 'mid' : 'carry'; }       // the lane a place of the ordinary match stands for
 function wdNew() {
@@ -2049,7 +2090,62 @@ function wdNew() {
     const prog = t1 ? progOf(path, t1.x, t1.y) : path.len * 0.36, p = t1 || pointAlong(path, prog);
     return { lane, x: p.x, y: p.y, prog };
   });
-  G.wd = { n: 0, of: WD_WAVES.length, phase: 'rest', t: WD.first, T0: 0, q: [[], [], []], gapT: [0, 0, 0], alive: 0, left: 0, size: 0, name: '', boss: false, thrust: -1, rifts, k, slain: 0, cleared: 0 };
+  const nests = LANE_NAMES.map((lane, li) => {       // the tall grass beside this lane, between the rift and the foremost wall, that somebody could walk out of straight onto the road (none: a stretch of the road itself)
+    const path = LANE_PATH[RED][lane]; let end = path.len * 0.66;
+    for (const t of MAP.turrets) if (t.team === BLUE && t.lane === lane && t.tier === 1) end = progOf(path, t.x, t.y);
+    const out = [];
+    for (const b of MAP.bushes) { const pr = progOf(path, b.x, b.y), q = pointAlong(path, pr); if (pr > rifts[li].prog + 250 && pr < end - 260 && hyp(q.x - b.x, q.y - b.y) < 820 && walkable(b.x, b.y) && losWalk(b.x, b.y, q.x, q.y)) out.push({ x: b.x, y: b.y }); }
+    if (!out.length) { const q = pointAlong(path, (rifts[li].prog + end) / 2); out.push({ x: q.x, y: q.y }); }
+    return out;
+  });
+  G.wd = { n: 0, of: WD_WAVES.length, phase: 'rest', t: WD.first, T0: 0, q: [[], [], []], gapT: [0, 0, 0], alive: 0, left: 0, size: 0, name: '', boss: false, thrust: -1, rifts, k, slain: 0, cleared: 0, nests, lurk: [], fallen: [], next: 0, hoards: 0 };
+}
+function wdPeople() {       // once the players' side is made: the heroes that have fallen, and the two pits
+  const S = G.wd, pool = Object.keys(WD_FALLEN).filter(k => HEROES[k] && !G.heroes.some(h => h.key === k));
+  for (let i = 0; i < WD.fallen.n && pool.length; i++) {
+    const key = pool.splice((rnd() * pool.length) | 0, 1)[0], rf = S.rifts[1], h = makeHero(key, RED, rf.x, rf.y, 0), ro = h.def.roles && h.def.roles[0];
+    if (ro) { h.cls = ro.cls; h.bld = ro.build; }
+    h.fk = 'fallen'; h.epic = true; h.name = 'Fallen ' + h.def.name; h.lane = 'mid'; h.pos = 'mid'; h.r = WD_FOES.fallen.r; h.gold = 0; h.spell = h.def.spell; h.sting = h.cls === 'Mage'; h.vs = WD.fallen.scale; h.wdD = 1; h.wdK = 1; h.tgt = null;
+    aiInit(h, 'mid', G.diff); h.dead = true; h.hp = 0; h.respawnT = 1e12; S.fallen.push(h.id);
+  }
+  [MAP.turtle, MAP.lord].forEach((p, i) => G.camps.push({ id: G.camps.length, x: p.x, y: p.y, type: 'hoard', side: NEUTRAL, units: [], respT: WD.hoard.first * (1 + i * 0.5) }));
+}
+function wdWake(li, x, y) {       // the next fallen hero steps out of lane li's rift; null if they are all about already
+  const S = G.wd, F = WD.fallen, n = S.n; let h = null;
+  for (let i = 0; i < S.fallen.length && !h; i++) { const q = unitById(S.fallen[(S.next + i) % S.fallen.length]); if (q && q.dead) { h = q; S.next = (S.next + i + 1) % S.fallen.length; } }
+  if (!h) return null;
+  h.dead = false; h.bornT = G.t; h.x = x; h.y = y; h.z = 0; h.lane = LANE_NAMES[li]; h.ai.lane = h.ai.homeLane = h.lane; h.ai.path = null; h.ai.tgt = null; h.ai.think = 0; h.face = Math.PI * 0.75; h.respawnT = 0;
+  h.wdK = (F.hp[0] + F.hp[1] * (n - 1)) * S.k[0] * (WD_FALLEN[h.key].hk || 1); h.wdD = (F.ad[0] + F.ad[1] * (n - 1)) * S.k[1]; h.pwA = F.pow * (1 + WD.adK * (n - 1)) * S.k[1] / h.wdD;       // (pwA: what its super skill strikes with, before dmg makes it wdD times that)
+  const pay = 1 + WD.payK * (n - 1); h.worth = Math.round(F.gold * pay); h.xpW = F.xp * pay; h.wave = n;
+  const bag = (h.bld || h.def.build).filter(k => k !== 'bastion'); h.items = bag.slice(0, Math.min(6, Math.floor(1 + n * F.item))); recalcItems(h);
+  pracLevel(h, Math.round(F.lv[0] + F.lv[1] * n), true); h.vis = [true, true]; h.lastDmgT = -99; h.stunT = h.rootT = 0; h.spellCd = 8; h.dmgLog = {}; h.lastHeroHit = null;
+  addBuff(h, { k: 'fallen', t: 1e9, cdr: 20, mpR: 0.02, msMul: 0.92, noSlow: false }); recalc(h); h.hp = h.maxHp; h.mp = h.maxMp;
+  h.pw = [{ d: WD_FALLEN[h.key], t: WD_FALLEN[h.key].t0 }]; S.alive++;
+  ev({ t: 'fallen', id: h.id, name: h.name, lane: h.lane, say: WD_FALLEN[h.key].n }); fx('fallen', x, y, { id: h.id }); sfx('horn', x, y);
+  return h;
+}
+function wdFell(u, kh) {       // a fallen hero is slain again: a kill for whoever did it, and what it was worth is everybody's
+  u.respawnT = 1e12; u.pw = null; const near = [];
+  for (const h of G.heroes) if (h.team !== u.team && h !== kh && G.t - (u.dmgLog[h.id] || -99) < 10) near.push(h);
+  G.kills[1 - u.team]++; if (kh) kh.kills++; for (const h of near) h.assists++;
+  for (const h of near.concat(kh ? [kh] : [])) { const pv = h.def.passive; if (pv && pv.takedown) pv.takedown(h); if (h.has.victorglass && h.cds[2] > 0) { const cut = h.cds[2] * GLASS_K; h.cds[2] -= cut; fx('glass', h.x, h.y, { id: h.id, v: cut }); } }
+  u.dmgLog = {}; fx('death', u.x, u.y, { c: '#a070ff', id: u.id }); sfx('death', u.x, u.y);
+  ev({ t: 'fallenDown', id: u.id, name: u.name, by: kh ? kh.name : null });
+  wdSlain(u, kh);
+}
+function wdHunt(u, kh, d, sc) {       // something of the woods is slain
+  const C = WD.camp, S = G.wd; kh.stats.cs++;
+  if (u.mtype === 'hoard') {
+    const g = WD.hoard.gold + WD.hoard.more * S.n; S.hoards++;
+    for (const h of G.heroes) if (h.team === kh.team) { giveGold(h, g); fx('gold', h.x, h.y, { v: g, id: h.id }); }
+    giveGold(kh, Math.round(d.gold * sc)); shareXp(kh.team, u.x, u.y, d.xp * sc, 700, kh); fx('hoard', u.x, u.y, { id: kh.id }); sfx('coin', u.x, u.y); ev({ t: 'hoard', by: kh.name, id: kh.id, gold: g }); return;
+  }
+  const g = Math.round(d.gold * sc * C.gold), part = Math.round(g * C.share);
+  giveGold(kh, g); fx('gold', u.x, u.y, { v: g, id: kh.id });
+  for (const h of G.heroes) if (h.team === kh.team && h !== kh) giveGold(h, part);
+  shareXp(kh.team, u.x, u.y, d.xp * sc, 700, kh);
+  if (u.mtype === 'azure' || u.mtype === 'crimson') grantJungleBuff(kh, u.mtype);
+  if (d.mend && !kh.dead) { heal(kh, kh, kh.maxHp * d.mend); kh.mp = Math.min(kh.maxMp, kh.mp + kh.maxMp * d.mend); fx('ring', kh.x, kh.y, { c: '#7dffb0', r: 110 }); }
 }
 function wdFoe(kind, li, x, y, ox, oy) {       // one foe of this kind in lane li, here
   const S = G.wd, d = WD_FOES[kind], lane = LANE_NAMES[li], path = LANE_PATH[RED][lane], n = d.flat ? 1 : S.n;
@@ -2059,33 +2155,41 @@ function wdFoe(kind, li, x, y, ox, oy) {       // one foe of this kind in lane l
     pw: d.pw ? d.pw.map(p => ({ d: p, t: p.t0 })) : null });
   m.hp = m.maxHp; m.wp = nextWp(path, m.x, m.y); S.alive++; return m;
 }
-function wdRank(li) {       // the next rank out of lane li's rift: up to WD.rank abreast (a big one comes alone)
-  const S = G.wd, q = S.q[li], rf = S.rifts[li], path = LANE_PATH[RED][rf.lane]; let k = 0;
-  while (q.length && k < WD.rank) {
-    const kind = q[0], big = WD_FOES[kind].r >= 40; if (big && k > 0) break;
+function wdRank(li) {       // the next rank out of lane li's rift: up to WD.rank abreast, crawlers five (a big one comes alone)
+  const S = G.wd, q = S.q[li], rf = S.rifts[li], path = LANE_PATH[RED][rf.lane], abreast = q[0] === 'crawler' ? 5 : WD.rank; let k = 0;
+  while (q.length && k < abreast) {
+    const kind = q[0], big = WD_FOES[kind].r >= 40; if (k > 0 && (big || (kind === 'crawler') !== (abreast === 5))) break;
     q.shift();
-    const along = rf.prog + rnd() * 30, side = big ? 0 : (k === 0 ? 0 : k === 1 ? -46 : 46) + (rnd() - 0.5) * 16;
+    const along = rf.prog + rnd() * 30, side = big ? 0 : (k + 1 >> 1) * (k & 1 ? -46 : 46) + (rnd() - 0.5) * 16;
     const p = pointAlong(path, along), p2 = pointAlong(path, along + 30), nx = -(p2.y - p.y) / 30, ny = (p2.x - p.x) / 30, ok = walkable(p.x + nx * side, p.y + ny * side);
+    if (kind === 'fallen') { if (!wdWake(li, p.x, p.y)) wdFoe(li === 2 ? 'crimson' : 'azure', li, p.x, p.y, 0, 0); break; }       // (all of them about already: a golem in its place)
     wdFoe(kind, li, ok ? p.x + nx * side : p.x, ok ? p.y + ny * side : p.y, ok ? nx * side : 0, ok ? ny * side : 0);
     k++; if (big) break;
   }
   fx('rift', rf.x, rf.y, { lane: li });
 }
+function wdLurk(a) {       // an ambush: crawlers out of the tall grass beside a lane
+  const S = G.wd, N = S.nests[a.li], b = N[(rnd() * N.length) | 0];
+  for (let i = 0; i < a.n; i++) { const an = i / a.n * TAU, q = nearestWalkable(b.x + fcos(an) * 52, b.y + fsin(an) * 52), m = wdFoe('crawler', a.li, q.x, q.y, (i % 3 - 1) * 34, (i % 2) * 34 - 17); m.lurk = 1; }
+  fx('lurk', b.x, b.y, {}); sfx('thud', b.x, b.y); ev({ t: 'lurk', lane: LANE_NAMES[a.li], n: a.n });
+}
+const wdLurking = S => { let n = 0; for (const a of S.lurk) n += a.n; return n; };
 function wdStart() {       // the next wave: what each rift is to let out
   const S = G.wd, n = ++S.n, wv = WD_WAVES[n - 1]; let size = 0;
   S.phase = 'fight'; S.T0 = G.t; S.name = wv.name; S.boss = !!wv.boss;
   S.thrust = n >= WD.thrust0 && !wv.boss ? (rnd() * 3) | 0 : -1;
-  const lead = wv.lead ? (rnd() * 3) | 0 : -1, at = [];       // (at: the lanes a great one comes down)
+  const lead = wv.lead ? (rnd() * 3) | 0 : -1, at = [], fell = [];       // (at: the lanes a great one comes down; fell: those a fallen hero does)
   for (let li = 0; li < 3; li++) {
     const s = (li === lead ? wv.lead : wv[LANE_NAMES[li]]) || wv.all, list = [];
     for (let i = 0; i < s.length; i++) {
       const kind = s[i] === 'o' && li === 2 ? 'crimson' : WD_KEY[s[i]]; list.push(kind);
       if (li === S.thrust && i % 2 === 0 && list.length - i - 1 < Math.round(s.length * WD.thrustK) && !WD_FOES[kind].epic) list.push(kind);       // (the lane with more than its share: every other one of them twice)
     }
-    for (const kind of list) S.q[li].push(kind); S.gapT[li] = 0; size += list.length; if (list.some(k => WD_FOES[k].boss)) at.push(LANE_NAMES[li]);
+    for (const kind of list) S.q[li].push(kind); S.gapT[li] = 0; size += list.length; if (list.some(k => WD_FOES[k].boss)) at.push(LANE_NAMES[li]); if (list.includes('fallen')) fell.push(LANE_NAMES[li]);
   }
-  S.size = size; S.left = S.alive + S.q[0].length + S.q[1].length + S.q[2].length;
-  ev({ t: 'wave', n, of: S.of, name: wv.name, boss: !!wv.boss, lane: S.thrust >= 0 ? LANE_NAMES[S.thrust] : null, at, size });
+  if (n >= WD.lurk0) { const c = 1 + Math.floor(n / 4); for (let i = 0; i < c; i++) { const a = { t: 4 + i * WD.lurkGap + rnd() * 3, li: (rnd() * 3) | 0, n: Math.floor(WD.lurkN[0] + WD.lurkN[1] * n) }; S.lurk.push(a); size += a.n; } }
+  S.size = size; S.left = S.alive + S.q[0].length + S.q[1].length + S.q[2].length + wdLurking(S);
+  ev({ t: 'wave', n, of: S.of, name: wv.name, boss: !!wv.boss, lane: S.thrust >= 0 ? LANE_NAMES[S.thrust] : null, at, fell, size });
 }
 function wdCleared() {       // every foe of the wave is slain
   const S = G.wd, n = S.n, g = WD.clearG[0] + WD.clearG[1] * n, x = WD.clearX[0] + WD.clearX[1] * n, last = n >= S.of;
@@ -2104,38 +2208,60 @@ function wdTick(dt) {
   }
   let queued = 0;
   for (let li = 0; li < 3; li++) { const q = S.q[li]; if (!q.length) continue; S.gapT[li] -= dt; if (S.gapT[li] <= 0) { S.gapT[li] += WD.gap; wdRank(li); } queued += q.length; }
+  if (S.lurk.length) { for (const a of S.lurk) { a.t -= dt; if (a.t <= 0) wdLurk(a); } S.lurk = S.lurk.filter(a => a.t > 0); queued += wdLurking(S); }
   S.left = queued + S.alive;
   if (S.left === 0) { wdCleared(); return; }
   if (!queued && S.n < S.of && G.t - S.T0 >= WD.late) { ev({ t: 'waveLate', n: S.n }); wdStart(); }       // it has taken too long: the next wave comes on top of what is left of this one
 }
 function wdSlain(u, kh) {       // a foe is down: what it is worth, and to whom
-  const S = G.wd, g = u.gold; S.alive--; S.slain++;
+  const S = G.wd, hero = u.kind === 'hero', g = hero ? u.worth : u.gold, xp = hero ? u.xpW : u.xp; S.alive--; S.slain++;
   if (u.epic) {       // an elite: everybody's, wherever they are
-    for (const h of G.heroes) if (h.team === BLUE) { giveGold(h, g); giveXp(h, u.xp); }
+    for (const h of G.heroes) if (h.team === BLUE) { giveGold(h, g); giveXp(h, xp); }
     if (kh) { kh.stats.cs++; fx('gold', u.x, u.y, { v: g, id: kh.id }); }
     if (u.boss) { ev({ t: 'bossDown', name: u.name, by: kh ? kh.name : null, n: S.n }); sfx('horn', u.x, u.y); }
   } else {
     if (kh) { giveGold(kh, g); kh.stats.cs++; fx('gold', u.x, u.y, { v: g, id: kh.id }); }
     const part = Math.round(g * WD.shareK[kh ? 0 : 1]);
     for (const h of G.heroes) if (h.team === BLUE && h !== kh && !h.dead && hyp(h.x - u.x, h.y - u.y) < WD.share) giveGold(h, part);
-    shareXp(BLUE, u.x, u.y, u.xp, WD.share, kh);
+    shareXp(BLUE, u.x, u.y, xp, WD.share, kh);
   }
-  fx('poof', u.x, u.y, { c: '#ff5d5d', big: u.r > 40 });
+  const b = !hero && WD_FOES[u.fk].burst;       // (a Blightpod: what is in it, a moment after)
+  if (b) delayAoE(u, u.x, u.y, { delay: b.delay, r: b.r, c: b.c, hit(e) { dmg(u, e, u.ad * b.dk, 'magic', { n: b.n, ic: 'claws' }); if (!e.dead) slow(e, b.slow[0], b.slow[1]); } });
+  if (!hero) fx('poof', u.x, u.y, { c: '#ff5d5d', big: u.r > 40 });
 }
-/* What a foe can do beyond striking (m.pw: [{ d: the power as WD_FOES has it, t: seconds until it is ready }]). A power waits for a
+/* What a foe can do beyond striking (m.pw: [{ d: the power as WD_FOES or WD_FALLEN has it, t: seconds until it is ready }]). A power waits for a
    hero to be within its reach; the ground it will hit is marked first, for `delay` seconds, as every such blow is.
    slam: the ground under the nearest hero; crash: the ground about the foe itself, and whoever is still on it is thrown into the
-   air; call: more foes come up beside it. */
+   air; call: more foes come up beside it; mend: every foe within r of it is given back a share of its health.
+   The fallen heroes' (and the Broodmother's): line: a row of blasts running out from it through the nearest hero, one after another;
+   fan: three such rows; rain: blasts all about the heroes near; ring: a ring of them round the nearest hero, and then the middle of
+   it (mid) if he has stayed; pull: whoever is near is drawn in to it, and struck there a moment later; stalk: the ground under the
+   weakest hero within reach, and it is there itself when the blow falls. */
 function wdPower(m, dt) {
   for (const p of m.pw) {
     if (p.t > 0) { p.t -= dt; if (p.t > 0) continue; }
-    const d = p.d; let best = null, bd = d.reach || 600;
-    for (const h of G.heroes) { if (h.team === m.team || h.dead || h.locked || h.away === true) continue; const q = hyp(h.x - m.x, h.y - m.y) - h.r; if (q < bd) { bd = q; best = h; } }
+    const d = p.d; let best = null, bd = d.reach || 600; const near = [];
+    for (const h of G.heroes) { if (h.team === m.team || h.dead || h.locked || h.away === true) continue; const q = hyp(h.x - m.x, h.y - m.y) - h.r; if (q < (d.reach || 600)) near.push(h); if (q < bd) { bd = q; best = h; } }
     if (!best) continue;
-    p.t = d.cd;
-    if (d.k === 'slam') delayAoE(m, best.x, best.y, { delay: d.delay, r: d.r, c: d.c, hit(e) { dmg(m, e, m.ad * d.dk, 'magic', { n: d.n, ic: 'claws' }); if (d.slow && !e.dead) slow(e, d.slow[0], d.slow[1]); } });
-    else if (d.k === 'crash') { fx('lordQuake', m.x, m.y, { id: m.id, t: d.delay, say: d.n.toUpperCase(), c: d.c, r: d.r }); delayAoE(m, m.x, m.y, { delay: d.delay, r: d.r, c: d.c, follow: m, hit(e) { dmg(m, e, m.ad * d.dk, 'magic', { n: d.n, ic: 'claws' }); if (d.up && !e.dead) knockUp(e, d.up, 160); } }); }
-    else if (d.k === 'call') { const li = LANE_NAMES.indexOf(m.lane); for (let i = 0; i < d.n; i++) { const a = i / d.n * TAU, q = nearestWalkable(m.x + fcos(a) * (m.r + 60), m.y + fsin(a) * (m.r + 60)); wdFoe(d.kind, li, q.x, q.y, 0, 0); fx('ring', q.x, q.y, { c: '#c070ff', r: 70 }); } sfx('horn', m.x, m.y); }
+    if (d.k === 'mend') {       // (kept until somebody needs it)
+      const hurt = G.units.filter(u => u.fk && !u.dead && u !== m && u.hp < u.maxHp * 0.85 && hyp(u.x - m.x, u.y - m.y) < d.r); if (!hurt.length) continue;
+      for (const u of hurt) { u.hp = Math.min(u.maxHp, u.hp + u.maxHp * d.pct * (u.epic ? 0.3 : 1)); fx('ring', u.x, u.y, { c: d.c, r: 60 }); } fx('ring', m.x, m.y, { c: d.c, r: d.r }); p.t = d.cd; continue;
+    }
+    p.t = d.cd; const A = m.pwA || m.ad;
+    const at = (x, y, delay, o) => delayAoE(m, x, y, Object.assign({ delay, r: d.r, c: d.c, hit(e) { dmg(m, e, A * d.dk, 'magic', { n: d.n, ic: 'claws' }); if (e.dead) return; if (d.slow) slow(e, d.slow[0], d.slow[1]); if (d.up) knockUp(e, d.up, 150); } }, o));
+    if (m.kind === 'hero') { fx('super', m.x, m.y, { id: m.id, say: d.n.toUpperCase(), c: d.c }); sfx('horn', m.x, m.y); }
+    const row = ang => { const gap = d.r * 1.35; for (let i = 0; i < d.n8; i++) { const R = m.r + d.r * 0.7 + i * gap; at(m.x + fcos(ang) * R, m.y + fsin(ang) * R, d.delay + i * 0.11); } };
+    if (d.k === 'slam') at(best.x, best.y, d.delay);
+    else if (d.k === 'crash') { fx('lordQuake', m.x, m.y, { id: m.id, t: d.delay, say: d.n.toUpperCase(), c: d.c, r: d.r }); at(m.x, m.y, d.delay, { follow: m }); }
+    else if (d.k === 'call') { const li = LANE_NAMES.indexOf(m.lane); for (let i = 0; i < d.n; i++) { const a = i / d.n * TAU, q = nearestWalkable(m.x + fcos(a) * (m.r + 60), m.y + fsin(a) * (m.r + 60)); wdFoe(d.kind, li, q.x, q.y, 0, 0); fx('ring', q.x, q.y, { c: '#c070ff', r: 70 }); } if (m.epic) sfx('horn', m.x, m.y); }
+    else if (d.k === 'line') row(fatan2(best.y - m.y, best.x - m.x));
+    else if (d.k === 'fan') { const a = fatan2(best.y - m.y, best.x - m.x); row(a - 0.34); row(a); row(a + 0.34); }
+    else if (d.k === 'rain') for (let i = 0; i < d.n8; i++) { const h = near[i % near.length], a = rnd() * TAU, R = i < near.length ? 0 : 60 + rnd() * 260; at(h.x + fcos(a) * R, h.y + fsin(a) * R, d.delay + i * 0.14); }
+    else if (d.k === 'ring') { const x = best.x, y = best.y, a0 = rnd() * TAU; for (let i = 0; i < d.n8; i++) { const a = a0 + i / d.n8 * TAU; at(x + fcos(a) * d.ring, y + fsin(a) * d.ring, d.delay); } if (d.mid) at(x, y, d.delay + 0.75, { r: d.mid }); }
+    else if (d.k === 'pull') { fx('lordQuake', m.x, m.y, { id: m.id, t: d.delay, say: d.n.toUpperCase(), c: d.c, r: d.r });
+      at(m.x, m.y, d.delay, { follow: m, hit(e) { dmg(m, e, A * d.dk, 'magic', { n: d.n, ic: 'claws' }); if (e.dead || e.kind !== 'hero') return; const a = fatan2(e.y - m.y, e.x - m.x); pullTo(e, m.x + fcos(a) * 110, m.y + fsin(a) * 110, 0.3); slow(e, 0.4, 1.2); } });
+      delayAoE(m, m.x, m.y, { delay: d.delay + 1.0, r: d.r2, c: d.c, follow: m, hit(e) { dmg(m, e, A * d.dk2, 'magic', { n: d.n, ic: 'claws' }); } }); }
+    else if (d.k === 'stalk') { let w = best; for (const h of near) if (h.hp / h.maxHp < w.hp / w.maxHp - 0.05 && hyp(h.x - MAP.spawn[h.team].x, h.y - MAP.spawn[h.team].y) > 900) w = h; const x = w.x, y = w.y; at(x, y, d.delay, { done() { if (!m.dead && !(m.stunT > 0)) blink(m, x, y); } }); }
   }
 }
 function step(dt) {
@@ -2148,7 +2274,7 @@ function step(dt) {
   G.visT -= dt; if (G.visT <= 0) { G.visT = 0.2; tickVision(); }
   G.frontT -= dt; if (G.frontT <= 0) { G.frontT = 0.4; tickFronts(); }
   G.teamT = (G.teamT || 0) - dt; if (G.teamT <= 0) { G.teamT = 1; aiTeam(); }
-  if (G.t > 10 && !G.practice) { G.goldAcc = (G.goldAcc || 0) + (G.brawl ? BRAWL.gold1 : G.wd ? WD.gold1 : 2.4) * dt; if (G.goldAcc >= 1) { const g = Math.floor(G.goldAcc); G.goldAcc -= g; for (const h of G.heroes) giveGold(h, g); } }
+  if (G.t > 10 && !G.practice) { G.goldAcc = (G.goldAcc || 0) + (G.brawl ? BRAWL.gold1 : G.wd ? WD.gold1 : 2.4) * dt; if (G.goldAcc >= 1) { const g = Math.floor(G.goldAcc); G.goldAcc -= g; for (const h of G.heroes) if (!h.fk) giveGold(h, g); } }
   if (G.brawl) brawlTick(dt);
   if (G.wd) { wdTick(dt); if (G.over) return; }
   const U = G.units;
@@ -2196,8 +2322,8 @@ const KIT_V = 50, KIT_0 = 19;       // which state of the heroes' skills a match
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '7d8704f1': 1, '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1, 'ddb53de8': 1, '57eb44a8': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; the one of kit 47, whose Riverback is the one it had; the one of kits 48 and 49, whose matches Zarek leaves as they were; and the one before this, kit 50, whose matches Wave Defense leaves as they were: it is a kind of match of its own)
-function simPlays(id) { return id === SIM_NAME || SIM_SAME[id] === 1; }
+const SIM_SAME = { '074d407d': 1, '7d8704f1': 1, '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1, 'ddb53de8': 1, '57eb44a8': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; the one of kit 47, whose Riverback is the one it had; the one of kits 48 and 49, whose matches Zarek leaves as they were; and the one before this, kit 50, whose matches Wave Defense leaves as they were: it is a kind of match of its own)
+function simPlays(id, def) { return id === SIM_NAME || (!def && SIM_SAME[id] === 1); }       // (def: a recording of Wave Defense, which only the rules it was made under can play)
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
 function bufPut(b, v) { if (b.n >= b.a.length) { const a = new Uint8Array(b.a.length * 2); a.set(b.a); b.a = a; } b.a[b.n++] = v; }

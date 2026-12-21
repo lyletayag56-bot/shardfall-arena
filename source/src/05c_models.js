@@ -1938,6 +1938,65 @@ function turtleParts(tk, nb, pb, B, body, glows, root) {
   }
 }
 
+/* ---------- what else comes through the rifts (Wave Defense) ----------
+   crawler: a thing of eight thin legs, low to the ground (legA and legB: the two sets it goes on by turns); brood: the mother of them,
+   the same with a sack of eggs behind and tusks before; burster: a bloated pod on three stubs of legs, lit from inside; wraith: an
+   empty hood and two long hands over nothing; shaman: a bent thing under antlers, with a staff that burns green; hoard: a beetle with a back of gold
+   (Gildback, in the pits). */
+function wdCrawlerParts(nb, pb, B, body, glows, big) {
+  const c = big ? '#3a2b3a' : '#2c2733', c2 = big ? '#6a4a55' : '#4c4358', leg = '#1c1922', eye = big ? '#ff5a3a' : '#ff4a4a', y = big ? 0.36 : 0.24;
+  nb('hips', 0, y, 0, body); nb('legA', 0, 0, 0, B.hips); nb('legB', 0, 0, 0, B.hips);
+  pb('hips').sph(0.17, c, { y: 0.0, z: 0.12, sy: 0.72, sz: 1.1, c2, sh: 0.6 }, 9, 6).sph(big ? 0.36 : 0.24, c, { y: big ? 0.13 : 0.07, z: big ? -0.4 : -0.24, sy: 0.82, sz: 1.2, c2, sh: 0.55 }, 10, 7);
+  for (const k of [-1, 1]) spikeOn(pb('hips'), 0.03, '#cfc4a8', [k * 0.06, -0.02, 0.27], [k * 0.03, -0.12, 0.42], null, 4);
+  for (let i = 0; i < 4; i++) { const z = 0.2 - i * 0.11, fz = 0.42 - i * 0.3;
+    for (const k of [-1, 1]) { const P = pb((i + (k > 0 ? 1 : 0)) % 2 ? 'legA' : 'legB'), kn = [k * 0.36, 0.24 + (i % 2) * 0.05, (z + fz) / 2], ft = [k * 0.6, -y, fz];
+      limbOn(P, 0.018, 0.03, leg, [k * 0.1, 0.0, z], kn, null, 4); spikeOn(P, 0.026, leg, kn, ft, { c2: '#55495f' }, 4); } }
+  const E = new PB(); for (const [x, ey, r] of [[0.05, 0.05, 0.026], [-0.05, 0.05, 0.026], [0.095, 0.075, 0.019], [-0.095, 0.075, 0.019], [0.03, 0.095, 0.016], [-0.03, 0.095, 0.016]]) E.sph(r, '#ffffff', { x, y: ey, z: 0.275 }, 5, 4);
+  glows.push(['hips', E.geo(), eye, 0, 0, 0, 1, 0]);
+  if (big) {       // the mother: ridges of bone down her, tusks, and the eggs she carries, lit from within
+    for (let i = 0; i < 5; i++) spikeOn(pb('hips'), 0.05, '#b9ad92', [0, 0.36 - Math.abs(i - 2) * 0.05, -0.12 - i * 0.14], [0, 0.62 - Math.abs(i - 2) * 0.08, -0.24 - i * 0.16], { sx: 0.6 }, 4);
+    for (const k of [-1, 1]) spikeOn(pb('hips'), 0.055, '#e2d8bd', [k * 0.13, 0.0, 0.22], [k * 0.1, -0.1, 0.62], null, 5);
+    const Q = new PB(); for (const [x, ey, z, r] of [[0.2, 0.02, -0.68, 0.11], [-0.2, 0.0, -0.66, 0.12], [0, -0.06, -0.78, 0.13], [0.32, 0.06, -0.44, 0.08], [-0.32, 0.08, -0.42, 0.085]]) Q.sph(r, '#ffffff', { x, y: ey, z }, 7, 5);
+    glows.push(['hips', Q.geo(), '#b8c26a', 0, 0, 0, 1, 0]);
+  }
+}
+function wdBursterParts(nb, pb, B, body, glows) {
+  nb('hips', 0, 0.42, 0, body);
+  pb('hips').sph(0.36, '#4c5a35', { sy: 0.95, c2: '#8a9a55', sh: 0.55 }, 11, 8).sph(0.13, '#6d3f3a', { x: 0.2, y: 0.18, z: 0.18, c2: '#a35f4e' }, 7, 5).sph(0.1, '#6d3f3a', { x: -0.24, y: 0.05, z: 0.2, c2: '#a35f4e' }, 7, 5).sph(0.12, '#6d3f3a', { x: -0.1, y: 0.2, z: -0.24, c2: '#a35f4e' }, 7, 5);
+  for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + HP2; limbOn(pb('hips'), 0.09, 0.06, '#3b4529', [Math.cos(a) * 0.18, -0.2, Math.sin(a) * 0.18], [Math.cos(a) * 0.28, -0.42, Math.sin(a) * 0.28], null, 5); }
+  for (let i = 0; i < 7; i++) { const a = i * 2.4, h = 0.1 + (i % 3) * 0.1, r = Math.sqrt(0.13 - h * h * 0.6); spikeOn(pb('hips'), 0.035, '#2f3a22', [Math.cos(a) * r * 0.9, h, Math.sin(a) * r * 0.9], [Math.cos(a) * (r + 0.12), h + 0.12, Math.sin(a) * (r + 0.12)], null, 4); }
+  const M = new PB(); M.box(0.3, 0.035, 0.03, '#ffffff', { y: -0.05, z: 0.345 }); for (const k of [-1, 0, 1]) M.box(0.03, 0.1, 0.03, '#ffffff', { x: k * 0.09, y: -0.05, z: 0.345 }); for (const [x, y, z, r] of [[0.12, 0.12, 0.31, 0.04], [-0.1, 0.13, 0.31, 0.05], [0.3, -0.06, 0.12, 0.06], [-0.3, 0.12, -0.08, 0.07], [0.1, 0.32, 0.02, 0.07]]) M.sph(r, '#ffffff', { x, y, z }, 6, 5);
+  glows.push(['hips', M.geo(), '#c8f04a', 0, 0, 0, 1, 1.5]);
+}
+function wdWraithParts(nb, pb, B, body, glows) {
+  const c = '#25262f', c2 = '#565a6e'; nb('hips', 0, 0.75, 0, body); nb('armL', 0.2, 0.26, 0.04, B.hips); nb('armR', -0.2, 0.26, 0.04, B.hips); nb('rag', 0, -0.1, 0, B.hips);
+  pb('hips').cone(0.27, 0.62, c, { y: 0.1, c2, sh: 0.6 }, 8).dome(0.19, c, { y: 0.42, z: -0.02, sy: 1.25, c2, sh: 0.7, rx: 0.35 }, Math.PI * 0.62, 9, 6).sph(0.13, '#07070c', { y: 0.45, z: 0.07 }, 7, 6);
+  spikeOn(pb('hips'), 0.09, c2, [0, 0.58, -0.08], [0, 0.72, -0.34], null, 5);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; spikeOn(pb('rag'), 0.1, c2, [Math.cos(a) * 0.17, -0.02, Math.sin(a) * 0.17], [Math.cos(a) * 0.24, -0.46 - (i % 2) * 0.14, Math.sin(a) * 0.24 - 0.1], { sz: 0.35, c2: c }, 4); }
+  for (const s of ['L', 'R']) { const k = s === 'L' ? 1 : -1; limbOn(pb('arm' + s), 0.09, 0.045, c, [0, 0, 0], [k * 0.1, -0.16, 0.26], { c2 }, 6); for (let i = -1; i <= 1; i++) spikeOn(pb('arm' + s), 0.022, '#b8b4a4', [k * 0.1 + i * 0.035, -0.17, 0.27], [k * 0.1 + i * 0.075, -0.3, 0.46], null, 4); }
+  const E = new PB(); for (const k of [-1, 1]) E.box(0.065, 0.028, 0.02, '#ffffff', { x: k * 0.055, y: 0.47, z: 0.19, rz: k * 0.35 }); glows.push(['hips', E.geo(), '#8fe6ff', 0, 0, 0, 1, 0.7]);
+}
+function wdShamanParts(nb, pb, B, body, glows) {
+  const sk = '#574a3d', cl = '#3b2f2b', bn = '#d9cfb4'; nb('hips', 0, 0.55, 0, body); nb('head', 0, 0.42, 0.14, B.hips); nb('armL', 0.24, 0.26, 0.04, B.hips); nb('armR', -0.24, 0.26, 0.06, B.hips);
+  pb('hips').cyl(0.17, 0.3, 0.7, cl, { y: -0.18, c2: '#6b5a48', sh: 0.55 }, 8).dod(0.25, sk, { y: 0.24, z: -0.04, sx: 1.1, sy: 0.8, c2: '#7b6a55' });
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; spikeOn(pb('hips'), 0.05, bn, [Math.cos(a) * 0.23, 0.02, Math.sin(a) * 0.23], [Math.cos(a) * 0.27, -0.18, Math.sin(a) * 0.27], null, 4); }
+  pb('head').sph(0.15, bn, { sy: 1.05, sz: 1.1, c2: '#f1e9d2' }, 9, 7).box(0.12, 0.12, 0.16, bn, { y: -0.08, z: 0.1 }).box(0.08, 0.02, 0.01, '#1a1512', { y: -0.1, z: 0.185 });
+  for (const k of [-1, 1]) { const H = pb('head'); H.sph(0.045, '#120d0b', { x: k * 0.06, y: 0.02, z: 0.135 }, 6, 5); limbOn(H, 0.024, 0.03, '#6b563f', [k * 0.08, 0.1, 0], [k * 0.3, 0.4, -0.05], null, 5); spikeOn(H, 0.022, '#6b563f', [k * 0.3, 0.4, -0.05], [k * 0.26, 0.68, 0.04], null, 4); spikeOn(H, 0.02, '#6b563f', [k * 0.22, 0.3, -0.04], [k * 0.46, 0.44, 0.08], null, 4); spikeOn(H, 0.02, '#6b563f', [k * 0.3, 0.4, -0.05], [k * 0.5, 0.62, -0.1], null, 4); }
+  limbOn(pb('armL'), 0.06, 0.04, sk, [0, 0, 0], [0.08, -0.22, 0.2], null, 6); limbOn(pb('armR'), 0.06, 0.04, sk, [0, 0, 0], [-0.08, -0.2, 0.22], null, 6);
+  pb('armR').cyl(0.022, 0.028, 1.25, '#4a3a2a', { x: -0.1, y: -0.12, z: 0.26 }, 5).tor(0.11, 0.02, '#6b563f', { x: -0.1, y: 0.6, z: 0.26 }, 4, 8).cone(0.03, 0.12, bn, { x: -0.1, y: 0.78, z: 0.26 }, 4);
+  glows.push(['armR', new THREE.OctahedronGeometry(0.065, 0), '#7dff9a', -0.1, 0.6, 0.26, 1.4, 0.9]); const E = new PB(); for (const k of [-1, 1]) E.sph(0.022, '#ffffff', { x: k * 0.06, y: 0.02, z: 0.17 }, 5, 4); glows.push(['head', E.geo(), '#7dff9a', 0, 0, 0, 1, 0]);
+}
+function wdHoardParts(nb, pb, B, body, glows) {
+  const g = '#c08a22', g2 = '#ffd766', dk = '#3a2c1a'; nb('hips', 0, 0.46, 0, body); nb('head', 0, 0, 0.56, B.hips); nb('legA', 0, 0, 0, B.hips); nb('legB', 0, 0, 0, B.hips);
+  pb('hips').sph(0.56, dk, { y: -0.08, sy: 0.45, sz: 1.15, c2: '#5a4428' }, 12, 7).dome(0.6, g, { y: -0.08, sy: 0.95, sz: 1.12, c2: g2, sh: 0.55 }, HP2, 12, 6).box(0.035, 0.5, 1.1, dk, { y: 0.24 });
+  for (const [x, z, r] of [[0.26, 0.2, 0.13], [-0.28, 0.12, 0.15], [0.3, -0.24, 0.15], [-0.24, -0.32, 0.12], [0.08, 0.42, 0.09]]) pb('hips').oct(r, '#ffe9a3', { x, y: 0.42 - (x * x + z * z) * 0.9, z, sy: 1.5, rz: -x, rx: z, c2: '#fff6d0' });
+  pb('head').sph(0.22, dk, { sy: 0.8, c2: '#6b5230' }, 9, 6); for (const k of [-1, 1]) { spikeOn(pb('head'), 0.06, g, [k * 0.12, 0.02, 0.14], [k * 0.24, 0.1, 0.5], { c2: g2 }, 5); spikeOn(pb('head'), 0.045, g, [k * 0.24, 0.1, 0.48], [k * 0.08, 0.12, 0.7], { c2: g2 }, 4); }
+  for (let i = 0; i < 3; i++) for (const k of [-1, 1]) { const P = pb((i + (k > 0 ? 1 : 0)) % 2 ? 'legA' : 'legB'), z = 0.36 - i * 0.36; limbOn(P, 0.04, 0.06, dk, [k * 0.42, -0.12, z], [k * 0.78, 0.04, z * 1.2], null, 5); spikeOn(P, 0.05, dk, [k * 0.78, 0.04, z * 1.2], [k * 0.94, -0.46, z * 1.35], { c2: g }, 4); }
+  const E = new PB(); for (const k of [-1, 1]) E.sph(0.04, '#ffffff', { x: k * 0.13, y: 0.08, z: 0.14 }, 6, 5); glows.push(['head', E.geo(), '#ffd76a', 0, 0, 0, 1, 0], ['hips', new THREE.OctahedronGeometry(0.16, 0), '#ffe28a', 0, 0.56, -0.05, 1.7, 1.9]);
+}
+const WD_PARTS = { crawler: (nb, pb, B, b, g) => wdCrawlerParts(nb, pb, B, b, g, false), brood: (nb, pb, B, b, g) => wdCrawlerParts(nb, pb, B, b, g, true), burster: wdBursterParts, wraith: wdWraithParts, shaman: wdShamanParts, hoard: wdHoardParts };
+const MOB_TOP = { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95, crawler: 0.8, brood: 1.0, burster: 1.1, wraith: 1.75, shaman: 1.75, hoard: 1.35 };       // where the bar of each stands over it
+
 /* ---------- jungle monsters ---------- */
 function buildMonster(type, hexOverride, tk) {
   const root = new THREE.Group(), body = bone('body', 0, 0, 0, root), B = { body }, P = {};
@@ -1984,6 +2043,7 @@ function buildMonster(type, hexOverride, tk) {
     pb('head').sph(0.25, '#5f9a68', { sz: 1.2, c2: '#7fba80' }, 10, 8).sph(0.19, '#5f9a68', { y: -0.04, z: -0.26 }, 8, 6);
     for (const k of [-1, 1]) pb('head').sph(0.055, '#ffe9a0', { x: k * 0.14, y: 0.1, z: 0.2, sh: 1 }, 6, 5).sph(0.028, '#1b1b22', { x: k * 0.15, y: 0.1, z: 0.245, sh: 1 }, 5, 4);
     glows.push(['hips', new THREE.OctahedronGeometry(0.16, 0), '#8fe6d6', -0.3, 0.42, 0.05, 1.8, 0], ['hips', new THREE.OctahedronGeometry(0.24, 0), '#8fe6d6', 0, 0.56, -0.05, 2.0, 1.6], ['hips', new THREE.OctahedronGeometry(0.16, 0), '#8fe6d6', 0.3, 0.42, 0.05, 1.8, 0], ['hips', new THREE.OctahedronGeometry(0.13, 0), '#8fe6d6', 0.05, 0.36, -0.42, 1.6, 0]);
+  } else if (WD_PARTS[type]) { WD_PARTS[type](nb, pb, B, body, glows);
   } else {   // lord
     const c = hexOverride || '#c070ff', d1 = '#3a2f47', d2 = '#55456a', d0 = '#2a2233';
     nb('hips', 0, 1.2, 0, body); nb('head', 0, 0.98, 0.12, B.hips); nb('armL', 0.92, 0.66, 0, B.hips); nb('armR', -0.92, 0.66, 0, B.hips);
@@ -1991,7 +2051,7 @@ function buildMonster(type, hexOverride, tk) {
       .box(0.5, 0.16, 0.6, d1, { x: 0.3, y: -1.12, z: 0.06 }).box(0.5, 0.16, 0.6, d1, { x: -0.3, y: -1.12, z: 0.06 }).box(0.9, 0.5, 0.2, d2, { y: 0.5, z: 0.6 });
     for (const k of [-1, 1]) pb('hips').cone(0.16, 0.5, '#e8e0cc', { x: k * 0.8, y: 1.0, rz: -k * 0.5 }, 6).cone(0.12, 0.4, '#e8e0cc', { x: k * 0.55, y: 1.02, z: -0.3, rz: -k * 0.3, rx: -0.4 }, 5);
     pb('head').dod(0.32, d0, { sy: 0.92 });
-    if (FESTIVE) pb('head').tor(0.27, 0.085, '#f7f4ee', { y: 0.2, rx: HP2, sh: 0.9 }, 6, 12).cone(0.25, 0.55, '#d8262e', { x: -0.05, y: 0.5, z: -0.03, rz: 0.22, c2: '#ef4a4a', sh: 0.8 }, 9).cone(0.12, 0.34, '#d8262e', { x: -0.27, y: 0.66, z: -0.05, rz: 1.75, sh: 0.9 }, 7).sph(0.1, '#f7f4ee', { x: -0.44, y: 0.6, z: -0.05, sh: 0.9 }, 7, 6);       // the season: a Santa hat between the horns, its tip flopped over to one side
+    if (FESTIVE && !WORLD.gloom) pb('head').tor(0.27, 0.085, '#f7f4ee', { y: 0.2, rx: HP2, sh: 0.9 }, 6, 12).cone(0.25, 0.55, '#d8262e', { x: -0.05, y: 0.5, z: -0.03, rz: 0.22, c2: '#ef4a4a', sh: 0.8 }, 9).cone(0.12, 0.34, '#d8262e', { x: -0.27, y: 0.66, z: -0.05, rz: 1.75, sh: 0.9 }, 7).sph(0.1, '#f7f4ee', { x: -0.44, y: 0.6, z: -0.05, sh: 0.9 }, 7, 6);       // the season: a Santa hat between the horns, its tip flopped over to one side
     for (const k of [-1, 1]) pb('head').cone(0.1, 0.36, '#e8e0cc', { x: k * 0.32, y: 0.2, rz: -k * 1.0 }, 6).cone(0.065, 0.36, '#f6f0df', { x: k * 0.52, y: 0.44, rz: -k * 0.2 }, 6);
     for (const s of ['L', 'R']) { pb('arm' + s).dod(0.32, d2, {}).box(0.34, 0.74, 0.36, d1, { y: -0.52 }).dod(0.3, d0, { y: -1.04 }); for (let i = -1; i <= 1; i++) pb('arm' + s).cone(0.06, 0.26, '#e8e0cc', { x: i * 0.13, y: -1.3, z: 0.12, rx: Math.PI - 0.3 }, 5); }
     glows.push(['hips', new THREE.OctahedronGeometry(0.26, 0), c, 0, 0.5, 0.7, 1.5, 2.2], ['head', new THREE.BoxGeometry(0.11, 0.05, 0.02), c, 0.11, 0.02, 0.3, 1, 0], ['head', new THREE.BoxGeometry(0.11, 0.05, 0.02), c, -0.11, 0.02, 0.3, 1, 0],
@@ -2055,10 +2115,10 @@ function unitInstance(u) {
   const sw = WORLD.swap ? 's' : '';       // (a team's things are kept in both colours: which one is the allies' depends on who is looking)
   if (u.kind === 'minion') {
     const md = u.mdl && u.mdl !== 'lord' && u.mdl !== 'melee' && u.mdl !== 'ranged' && u.mdl !== 'siege' ? u.mdl : null;       // Wave Defense: a foe in the shape of one of the creatures of the woods (v.mob: it moves as they do)
-    if (md) { const tk = md === 'turtle' ? 2 : null; tpl = unitTemplate('wd' + md, () => buildMonster(md, null, tk)); v.sub = md; v.mob = 1; v.top = tk != null ? 4.3 : { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95 }[md]; }
-    else if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw, () => buildMonster('lord', teamHex(u.team))); v.sub = 'lord'; v.top = 3.5; }
+    if (md) { const tk = md === 'turtle' ? 2 : null; tpl = unitTemplate('wd' + md, () => buildMonster(md, null, tk)); v.sub = md; v.mob = 1; v.top = tk != null ? 4.3 : MOB_TOP[md]; }
+    else if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw + (WORLD.gloom ? 'g' : ''), () => buildMonster('lord', teamHex(u.team))); v.sub = 'lord'; v.top = 3.5; }
     else { tpl = unitTemplate(u.mtype + u.team + sw, () => buildMinion(u.mtype, u.team)); v.sub = u.mtype; v.top = u.mtype === 'siege' ? 1.15 : 1.3; }
-  } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk), () => buildMonster(u.mtype, null, tk)); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95, turtle: 1.6, lord: 3.5 }[u.mtype]; }
+  } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk), () => buildMonster(u.mtype, null, tk)); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : u.mtype === 'turtle' ? 1.6 : u.mtype === 'lord' ? 3.5 : MOB_TOP[u.mtype]; }
   else if (u.kind === 'turret') { tpl = unitTemplate('t' + u.team + sw, () => buildTurret(u.team)); v.top = 4.75; }
   else { tpl = unitTemplate('c' + u.team + sw, () => buildCrystal(u.team)); v.top = 5.3; }
   v.o = tpl.clone(true); v.b = bonesOf(v.o);
@@ -3042,6 +3102,19 @@ function animUnit(v, u, s, t, dt) {
   if (sub === 'sprite') {
     const hop = s.moving ? Math.abs(Math.sin(v.walk)) * 0.16 : 0, lunge = A >= 0 ? tri(A, 0, -0.12, 0.3) : 0;
     B.hips.position.y = 0.26 + hop; B.hips.position.z = lunge; B.hips.scale.y = 1 + br * 0.04 - (A >= 0 ? tri(A, 0, 0.12, -0.08) : 0);
+  } else if (sub === 'crawler' || sub === 'brood' || sub === 'hoard') {       // many legs, in two sets: one goes forward as the other goes back
+    const w = v.walk * (sub === 'crawler' ? 2.1 : 1.1), s2 = Math.sin(w), c2 = Math.cos(w), big = sub !== 'crawler', y0 = sub === 'hoard' ? 0.46 : sub === 'brood' ? 0.36 : 0.24, tw = !s.moving && Math.sin(t * 0.9 + v.seed * 3) > 0.93 ? Math.sin(t * 40) * 0.08 : 0;       // (tw: standing, it twitches now and then)
+    B.legA.rotation.y = s2 * 0.3 * v.runK + tw; B.legB.rotation.y = -s2 * 0.3 * v.runK - tw; B.legA.position.y = Math.max(0, c2) * 0.05 * v.runK; B.legB.position.y = Math.max(0, -c2) * 0.05 * v.runK;
+    B.hips.position.y = y0 + br * 0.012 + Math.abs(s2) * 0.02 * v.runK + (A >= 0 ? tri(A, 0, big ? 0.14 : 0.2, 0) : 0); B.hips.position.z = A >= 0 ? tri(A, 0, -0.1, big ? 0.16 : 0.3) : 0; B.hips.rotation.x = A >= 0 ? tri(A, 0, -0.45, 0.2) : 0; B.hips.rotation.z = s2 * 0.05 * v.runK;
+    if (B.head) B.head.rotation.y = Math.sin(t * 0.8 + v.seed) * 0.2;
+  } else if (sub === 'burster') {       // it waddles, and what is in it swells and sinks
+    const sw2 = 1 + 0.07 * Math.sin(t * 5 + v.seed), hop = Math.abs(sw) * 0.08 * v.runK; B.hips.position.y = 0.42 + hop; B.hips.rotation.z = sw * 0.16 * v.runK; B.hips.scale.set(sw2, 2 - sw2 + (A >= 0 ? tri(A, 0, 0.18, -0.12) : 0), sw2); B.hips.position.z = A >= 0 ? tri(A, 0, -0.08, 0.2) : 0;
+  } else if (sub === 'wraith') {       // it goes by floating
+    B.hips.position.y = 0.75 + Math.sin(t * 1.7 + v.seed) * 0.07; B.hips.rotation.x = 0.1 + 0.22 * v.runK + (A >= 0 ? tri(A, 0, -0.2, 0.25) : 0); B.hips.rotation.z = Math.sin(t * 1.1 + v.seed) * 0.06; B.rag.rotation.x = 0.25 * v.runK + Math.sin(t * 2.6 + v.seed) * 0.12; B.rag.rotation.z = Math.sin(t * 2.1 + v.seed) * 0.08;
+    const a = A >= 0 ? tri(A, -0.2, -1.5, -0.5) : -0.2 + Math.sin(t * 1.9 + v.seed) * 0.14; B.armL.rotation.x += (a - B.armL.rotation.x) * Math.min(1, dt * 20); B.armR.rotation.x += (a - 0.1 - B.armR.rotation.x) * Math.min(1, dt * 20);
+  } else if (sub === 'shaman') {
+    B.hips.position.y = 0.55 + Math.abs(sw) * 0.04 * v.runK + br * 0.01; B.hips.rotation.x = 0.16 + (A >= 0 ? tri(A, 0, -0.15, 0.1) : 0); B.hips.rotation.z = sw * 0.08 * v.runK; B.head.rotation.y = Math.sin(t * 1.3 + v.seed) * 0.3; B.head.rotation.x = -0.1 + br * 0.05;
+    const a = A >= 0 ? tri(A, 0, -0.9, 0.25) : br * 0.04; B.armR.rotation.x += (a - B.armR.rotation.x) * Math.min(1, dt * 20); B.armL.rotation.x = -0.2 + sw * 0.3 * v.runK;
   } else if (sub === 'turtle') {
     if (B.jaw) {       // one of Riverback's kinds (turtleParts): it breathes heavily, sways its head, and lunges with its jaws wide to bite
       const slow = Math.sin(t * 1.3 + v.seed);

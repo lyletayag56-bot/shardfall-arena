@@ -158,11 +158,32 @@ function lanLite(v) {
   v.o.traverse(x => { if (x.isMesh) { x.castShadow = false; if (!x.userData.cm) x.visible = false; } else if (x.isSprite) x.visible = false; });
   for (const n of ['pony', 'scarf', 'wtail', 'lcore']) if (v.b[n]) v.b[n].visible = false;
 }
+/* A fallen hero of Wave Defense is the hero as he was with the colour gone out of him: horns on his head, spines on his shoulders, a
+   light in his eyes that was not there; what is left of him smokes, and the ground under him is dark (fallenExtras, every frame). */
+const FALLEN_C = '#b04aff';
+function fallenDress(v, u) {
+  v.fallen = 1; v.mat.color.copy(lin('#8a7fa0'));
+  if (!GX.fallenG) {
+    const h = new PB(), s = new PB(), e = new PB();
+    for (const k of [-1, 1]) { spikeOn(h, 0.07, '#1b1522', [k * 0.17, 0.4, 0.0], [k * 0.44, 0.66, -0.08], { c2: '#3a2b4a' }, 5); spikeOn(h, 0.055, '#3a2b4a', [k * 0.41, 0.62, -0.07], [k * 0.36, 0.98, 0.08], { c2: '#cfc0e0' }, 5); e.box(0.075, 0.03, 0.02, '#ffffff', { x: k * 0.09, y: 0.27, z: 0.27, rz: k * 0.3 }); }
+    for (const [x, y, z, l] of [[0.3, 0.42, -0.1, 0.42], [0.2, 0.46, -0.2, 0.52], [0.38, 0.32, -0.16, 0.32]]) for (const k of [-1, 1]) spikeOn(s, 0.06, '#1b1522', [k * x, y, z], [k * (x + l * 0.55), y + l * 0.75, z - l * 0.45], { c2: '#8a6ab0' }, 4);
+    GX.fallenG = [h.geo(), s.geo(), e.geo()];
+  }
+  const put = (b, g, m) => { if (!b) return; const q = new THREE.Mesh(g, m); q.userData.own = 0; q.castShadow = m === GX.mat.vcFlat; b.add(q); };
+  put(v.b.head, GX.fallenG[0], GX.mat.vcFlat); put(v.b.head, GX.fallenG[2], glowMat('#ff5ad0')); put(v.b.spine, GX.fallenG[1], GX.mat.vcFlat);
+}
+function fallenExtras(v, u, t, dt) {
+  const m = lazyFx(v, 'flG', () => { const g = new THREE.Group(), a = new THREE.Mesh(FG.plane, fxMat('#000000', 0.75, { map: GX.tex.moon, blending: THREE.NormalBlending })), b = new THREE.Mesh(FG.plane, fxMat(FALLEN_C, 0.55, { map: GX.tex.rune })); a.scale.set(2.6, 1, 2.6); b.scale.set(2.7, 1, 2.7); a.position.y = 0.04; b.position.y = 0.055; g.add(a); g.add(b); return g; });
+  m.visible = true; m.position.y = -(u.z || 0) * S3; m.children[1].rotation.y = -t * 0.5; m.children[1].material.opacity = 0.4 + 0.12 * Math.sin(t * 2.3);
+  const x = u.x * S3, z = u.y * S3, y = (u.z || 0) * S3; if (V.q === 0 && Math.random() < 0.5) return;
+  if (Math.random() < dt * 20) FX.alpha.emit(x + (Math.random() - .5) * 0.7, y + 0.4 + Math.random() * 1.8, z + (Math.random() - .5) * 0.7, -u.vx * S3 * 0.15, 0.7, -u.vy * S3 * 0.15, 0.9, 0.3, 0.8, '#0d0a14', 0.5, -0.2, 1);
+  if (Math.random() < dt * 9) FX.add.emit(x + (Math.random() - .5) * 0.8, y + 0.2 + Math.random() * 1.6, z + (Math.random() - .5) * 0.8, 0, 0.9, 0, 0.8, 0.13, 0.02, Math.random() < 0.3 ? '#ff7ad9' : FALLEN_C, 0.9, -0.2, 0.4);
+}
 function relHex(u) { return u === V.me ? COL.self : tcol(u.team, V.team); }
 function makeView(u) {
   let v;
   if (u.kind === 'hero' || u.kind === 'clone') {       // (clone: one of Halvar's Lantern Echoes: his own shape in smoke and fire, the colour of his lantern, seen through, and plainly not him to either side. In a recording of an older match, an echo as it was then: to the other side him to the life, to his own a shade paler)
-    v = heroInstance(u.key, u.skin); if (u.lan) { v.lan = 1; v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.2); lanLite(v); } else if (u.kind === 'clone' && (V.team < 0 || u.team === V.team)) { v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.5); v.echo = 1; } v.sc = 1.16 * v.size; v.top = v.top0 = 2.78 + v.hover; v.big = 1; v.bigV = 0; v.castN = u.castN; v.gT = 0; v.lx = u.x; v.ly = u.y;       // bars clear a crest or a hovering head
+    v = heroInstance(u.key, u.skin); if (u.lan) { v.lan = 1; v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.2); lanLite(v); } else if (u.kind === 'clone' && (V.team < 0 || u.team === V.team)) { v.mat.color.copy(lin(u.look.glow)).lerp(_white, 0.5); v.echo = 1; } v.sc = 1.16 * v.size * (u.vs || 1); v.top = v.top0 = (2.78 + v.hover) * (u.vs || 1); if (u.fk) fallenDress(v, u); v.big = 1; v.bigV = 0; v.castN = u.castN; v.gT = 0; v.lx = u.x; v.ly = u.y;       // bars clear a crest or a hovering head
     v.ring = new THREE.Mesh(FG.ring, new THREE.MeshBasicMaterial({ color: lin(relHex(u)), transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
     v.ring.scale.set(0.58, 1, 0.58); v.ring.position.y = 0.05; v.ring.renderOrder = 2;
   } else { v = unitInstance(u); v.sc = (u.kind === 'minion' && u.mtype !== 'lord' && !v.mob ? 1.12 : 1) * (u.vs || 1); v.top *= v.sc; }       // (vs: a foe of Wave Defense that stands larger or smaller than its shape does)
@@ -380,6 +401,7 @@ function boonExtras(v, u, t, dt, ux, uz) {
   if (b & 4 && Math.random() < dt * 13) { const a = Math.random() * TAU, hp = Math.random() < 0.5; FX.add.emit(ux + Math.cos(a) * 0.42, 0.1 + Math.random() * 0.6, uz + Math.sin(a) * 0.42, Math.cos(a + 1.6) * 0.7, 1.5 + Math.random() * 0.8, Math.sin(a + 1.6) * 0.7, 0.75, 0.14, 0.02, hp ? CHAOS_HP : CHAOS_MP, 0.9, 0, 0.4); }       // health and mana coming up through him
 }
 function heroExtras(v, u, t, dt) {
+  if (v.fallen) fallenExtras(v, u, t, dt);
   let aura = null; const ux = u.x * S3, uz = u.y * S3, skn = SKINS[u.key][u.skin], ps = u.def.passive;
   if (ps && ps.moods) moodExtras(v, u, ps, t, dt, ux, uz);
   if (ps && ps.quiet) { const rdy = (u.pv.n || 0) >= ps.stacks && !u.snipe && !u.camo; if (rdy || v.lsG) { let h = v.lsG; if (!h) { h = v.lsG = halo(skinColor(u.key, u.skin, 2), 0.6, 0.9); h.position.set(0, 0.125, 0.37); v.b.wpnR.add(h); } h.visible = rdy; if (rdy) h.scale.setScalar(0.5 + 0.14 * Math.sin(t * 7)); } }       // a Long Shot ready: a light in the glass of her gun
@@ -631,7 +653,8 @@ function syncViews(t, dt) {
     v.tick = tick; v.u = u;
     const hero = u.kind === 'hero' || u.kind === 'clone';
     if (hero) { if (u.dead) v.deadT += dt; else if (v.deadT > 0) { v.deadT = 0; v.mat.opacity = 1; v.mat.transparent = false; v.b.body.rotation.x = 0; v.b.body.position.y = 0; v.face = null; } }
-    const show = seen(u) && u.away !== true && nearCam(u.x, u.y, 500) && !(hero && u.dead && v.deadT > 2.3);       // (away: Odile in the glass, where only her cuts are seen)
+    const show = seen(u) && u.away !== true && nearCam(u.x, u.y, 500) && !(hero && u.dead && (v.deadT > 2.3 || (u.fk && u.bornT == null)));       // (a fallen hero that no wave has called yet: nowhere to be seen)
+          // (away: Odile in the glass, where only her cuts are seen)
     v.root.visible = show; if (!show) { v.lastAtk = u.atkAnim; if (hero && u.camo && !u.dead && !seen(u) && nearCam(u.x, u.y, 200)) camoHint(v, u, dt); continue; }
     if (u.sear && !u.dead) searExtras(v, u, dt);
     let px = u.x, py = u.y; const mine = AH.on && u === V.me && !V.replay;       // this player's own hero in a networked match: drawn where it is about to be (see netAhead)
@@ -674,7 +697,7 @@ function syncViews(t, dt) {
         if (fading && quick && v.deadT > f0 + fd) v.o.visible = false; else if (!v.o.visible) v.o.visible = true; }       // the Eclipse skin is gone by the time its eclipse bursts
       v.ring.visible = !u.dead;
       if (st.moving && !v.hover && !u.leap && Math.random() < dt * 7) FX.alpha.emit(u.x * S3 + (Math.random() - .5) * 0.3, 0.06, u.y * S3 + (Math.random() - .5) * 0.3, 0, 0.35, 0, 0.45, 0.14, 0.4, '#d8cfb4', 0.3, -0.2, 1);
-      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.bnG) v.bnG.visible = false; if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; if (v.vnR) v.vnR.visible = false; if (v.vnH) v.vnH.visible = false; if (v.sovG) v.sovG.visible = false; if (v.vnP) { v.vnP = 0; if (v.b.fill) v.b.fill.scale.z = VN_GLASS; } }
+      if (!u.dead) heroExtras(v, u, t, dt); else { if (v.bnG) v.bnG.visible = false; if (v.flG) v.flG.visible = false; if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; if (v.vnR) v.vnR.visible = false; if (v.vnH) v.vnH.visible = false; if (v.sovG) v.sovG.visible = false; if (v.vnP) { v.vnP = 0; if (v.b.fill) v.b.fill.scale.z = VN_GLASS; } }
     } else {
       animUnit(v, u, st, t, dt); if (u.tk != null && u.kind === 'monster') turtleExtras(v, u, t, dt);
       const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
@@ -810,7 +833,7 @@ function nightVeil(g, me, k, t) {
 function drawOverlay(dt) {
   const g = V.og, d = V.odpr, me = V.me, t = V.t, us = clamp(Math.min(V.vh / 760, V.vw / 1000), 0.72, 1.25), p = _sp;
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, V.vw, V.vh);
-  if (V.nightK > 0.01 && me && V.team >= 0) nightVeil(g, me, V.nightK, t);       // (first: the bars and names of what he still sees are drawn over it)
+  if (V.nightK > 0.01 && me && V.team >= 0) nightVeil(g, me, V.nightK * (G.wd ? 0.5 : 1), t);       // (first: the bars and names of what he still sees are drawn over it)
   const F1 = "Teko, 'Arial Narrow', sans-serif", F2 = "'Barlow Semi Condensed', 'Arial Narrow', sans-serif";
   const label = (txt, x, y, size, fill) => { g.font = `600 ${size}px ${F2}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(txt, x, y); g.fillStyle = fill; g.fillText(txt, x, y); };
   for (const v of V.views.values()) {
@@ -828,13 +851,13 @@ function drawOverlay(dt) {
       for (let j = 0; j < LAN_HITS; j++) { const x = x0 + j * (pw + gap); g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x - 1, y - 1, pw + 2, ph + 2); g.fillStyle = col; g.fillRect(x, y, pw * clamp(u.hp - j, 0, 1), ph); }
       g.fillStyle = 'rgba(8,14,18,0.85)'; g.fillRect(x0 - 1, y + ph + 2 * us, tw + 2, 2.5 * us); g.fillStyle = skinColor(u.key, u.skin, 1); g.fillRect(x0 - 1, y + ph + 2 * us, (tw + 2) * clamp(u.life / LAN_T, 0, 1), 2.5 * us);
     } else if (u.kind === 'hero' || u.kind === 'clone') {
-      const w = 80 * us, h = 8.5 * us, x = px - w / 2 + 7 * us, y = by - h - 4 * us, mine = u === me, mo = u.owner || u;       // (an echo shows his mana, not its own: its own would give it away)
+      const w = (u.fk ? 116 : 80) * us, h = 8.5 * us, x = px - w / 2 + 7 * us, y = by - h - 4 * us, mine = u === me, mo = u.owner || u;       // (an echo shows his mana, not its own: its own would give it away)
       const wd = u.kind === 'hero' && hasBuff(u, 'wither');       // withered: a shield is drawn as what it is worth, and the bar is crossed with the mark's colour
-      drawBar(g, x, y, w, h, u.hp / u.maxHp, mine ? COL.self : col, shieldOf(u) * (wd ? WITHER_K : 1) / u.maxHp, 500, u.kind === 'clone' && !v.echo ? mo.maxHp : u.maxHp);       // (nor do the marks along an echo's bar count its own health, to the side that must not know it from him)
+      drawBar(g, x, y, w, h, u.hp / u.maxHp, mine ? COL.self : u.fk ? '#d65cff' : col, shieldOf(u) * (wd ? WITHER_K : 1) / u.maxHp, u.fk ? 2500 : 500, u.kind === 'clone' && !v.echo ? mo.maxHp : u.maxHp);       // (nor do the marks along an echo's bar count its own health, to the side that must not know it from him)
       g.fillStyle = '#16222a'; g.fillRect(x, y + h + 1.5, w, 3 * us); g.fillStyle = '#4f8dff'; g.fillRect(x, y + h + 1.5, w * (mo.mp / mo.maxMp), 3 * us);
       g.fillStyle = 'rgba(8,14,18,0.9)'; g.beginPath(); g.arc(x - 9 * us, y + h / 2 + 1, 9.5 * us, 0, TAU); g.fill(); g.strokeStyle = mine ? COL.self : col; g.lineWidth = 1.5; g.stroke();
       g.fillStyle = '#fff'; g.font = `700 ${12 * us}px ${F1}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(u.level, x - 9 * us, y + h / 2 + 1.5);
-      label(mine ? 'You' : v.echo ? 'Echo' : u.name, px + 3 * us, y - 4 * us, 11 * us, mine ? '#d6ffe0' : u.team === V.team || (V.team < 0 && u.team === BLUE) ? '#cfe9ff' : '#ffd2d2');
+      label(mine ? 'You' : v.echo ? 'Echo' : u.name, px + 3 * us, y - 4 * us, (u.fk ? 13 : 11) * us, mine ? '#d6ffe0' : u.fk ? '#edc8ff' : u.team === V.team || (V.team < 0 && u.team === BLUE) ? '#cfe9ff' : '#ffd2d2');
       if (u.sg) for (let j = 0; j < u.sg.n; j++) { const sx = x + w + (8 + j * 9.5) * us, sy = y + h / 2; g.fillStyle = '#ffb21e'; g.strokeStyle = 'rgba(24,14,0,0.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, sy - 5.5 * us); g.lineTo(sx + 3.8 * us, sy); g.lineTo(sx, sy + 5.5 * us); g.lineTo(sx - 3.8 * us, sy); g.closePath(); g.stroke(); g.fill(); }       // Miel's stings in this hero: a pip for each, at the end of the bar
       if (wd) { g.save(); g.beginPath(); g.rect(x, y, w * clamp(u.hp / u.maxHp, 0, 1), h); g.clip(); g.strokeStyle = 'rgba(54,30,110,0.6)'; g.lineWidth = 1.6 * us; g.beginPath(); for (let q = x - h; q < x + w; q += 5 * us) { g.moveTo(q, y + h); g.lineTo(q + h, y); } g.stroke(); g.restore(); }
       { let sx = x + w + (8 + (u.sg ? u.sg.n : 0) * 9.5) * us; const sy = y + h / 2;       // marks at the end of the bar, after the stings: withered, alight, leaden
@@ -854,7 +877,7 @@ function drawOverlay(dt) {
       else if (u.mtype === 'lord') drawBar(g, px - 62 * us, by - 8, 124 * us, 7.5 * us, u.hp / u.maxHp, col, 0);
       else drawBar(g, px - 18 * us, by - 2, 36 * us, 3.6 * us, u.hp / u.maxHp, col, 0);
     } else if (u.epic) { const tc = u.tk != null ? TURTLES[u.tk].c : null; drawBar(g, px - 72 * us, by - 8, 144 * us, 8.5 * us, u.hp / u.maxHp, tc || '#c070ff', 0); label(u.name, px, by - 14, 12.5 * us, tc ? lite(tc, 0.5) : '#ead6ff'); }
-    else if (u.hp < u.maxHp || u.r > 40) drawBar(g, px - 25 * us, by - 4, 50 * us, 4.6 * us, u.hp / u.maxHp, u.mtype === 'azure' ? '#4f9dff' : u.mtype === 'crimson' ? '#ff6a4a' : u.mtype === 'skitter' ? '#5fe0c8' : '#e8b55a', 0);
+    else if (u.hp < u.maxHp || u.r > 40) drawBar(g, px - 25 * us, by - 4, 50 * us, 4.6 * us, u.hp / u.maxHp, u.mtype === 'azure' ? '#4f9dff' : u.mtype === 'crimson' ? '#ff6a4a' : u.mtype === 'skitter' ? '#5fe0c8' : u.mtype === 'hoard' ? '#ffd23f' : '#e8b55a', 0);
   }
   for (const v of V.structs.values()) {
     const u = v.u; if (u.dead || !nearCam(u.x, u.y, 500) || !w2s(u.x * S3, v.top, u.y * S3, p)) continue;
@@ -986,7 +1009,7 @@ function renderFrame(dt) {
   V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
   if (SCV.on) { if (UI.state === 'menu' && UI.mview !== 'help') { scvRender(dt); return; } heroesClose(); }       // the lobby and the Heroes view have the glade on the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
   fowTick();
-  camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); wdSync(t); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
+  camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); wdSync(t); gloomSync(t, dt); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
   if (UI.state === 'menu') showcaseRender(dt);
   if (!(POST.ok && V.q > 0 && postRender(GX.scene, GX.cam, V.q > 1 ? 2 : 4))) GX.r.render(GX.scene, GX.cam);       // (Medium and High: by way of the picture that is given its glow and its colours; Low, or where that cannot be done: straight to the screen)
   drawOverlay(dt);
@@ -1001,22 +1024,24 @@ function mmInit(cv) {
   V.mm = cv; const d = Math.min(window.devicePixelRatio || 1, 2), n = Math.round((cv.clientWidth || 150) * d);
   cv.width = cv.height = n;
   const b = document.createElement('canvas'); b.width = b.height = n; const g = b.getContext('2d'), k = n / W;
-  g.fillStyle = '#12301f'; g.fillRect(0, 0, n, n); g.setTransform(k, 0, 0, k, 0, 0);
-  g.save(); clipBounds(g, 0); g.fillStyle = '#3f7f48'; g.strokeStyle = '#3f7f48'; traceWalk(g, 0); g.restore();
-  for (const c of MAP.corridors) if (c.kind === 'river') strokePoly(g, c.pts, c.w - 60, '#2f8fb0');
-  for (const c of MAP.circles) if (c.kind === 'pit') { g.fillStyle = '#2f8fb0'; g.beginPath(); g.arc(c.x, c.y, c.r - 40, 0, TAU); g.fill(); }
-  if (MAPS.yards) { g.fillStyle = '#c9b383'; traceYard(g, 75); g.fill('evenodd'); }       // (the turrets' yards are road as well)
-  for (const c of MAP.corridors) if (c.kind === 'lane') strokePoly(g, c.pts, c.w - 150, '#c9b383');
+  const C = WORLD.gloom ? ['#12201b', '#40584a', '#2a6270', '#948a74'] : ['#12301f', '#3f7f48', '#2f8fb0', '#c9b383'];       // rock, ground, water, road
+  g.fillStyle = C[0]; g.fillRect(0, 0, n, n); g.setTransform(k, 0, 0, k, 0, 0);
+  g.save(); clipBounds(g, 0); g.fillStyle = C[1]; g.strokeStyle = C[1]; traceWalk(g, 0); g.restore();
+  for (const c of MAP.corridors) if (c.kind === 'river') strokePoly(g, c.pts, c.w - 60, C[2]);
+  for (const c of MAP.circles) if (c.kind === 'pit') { g.fillStyle = C[2]; g.beginPath(); g.arc(c.x, c.y, c.r - 40, 0, TAU); g.fill(); }
+  if (MAPS.yards) { g.fillStyle = C[3]; traceYard(g, 75); g.fill('evenodd'); }       // (the turrets' yards are road as well)
+  for (const c of MAP.corridors) if (c.kind === 'lane') strokePoly(g, c.pts, c.w - 150, C[3]);
   for (const c of MAP.circles) if (c.kind === 'base') { g.fillStyle = c.team === (V.team === RED ? RED : BLUE) ? '#3a6fa8' : '#a84a4a'; g.beginPath(); g.arc(c.x, c.y, c.r - 60, 0, TAU); g.fill(); }
   V.mmBg = b;
 }
 function drawMinimap() {
   const cv = V.mm; if (!cv || !V.mmBg) return; const g = cv.getContext('2d'), n = cv.width, k = n / W, me = V.me, T = V.team, t = V.t, q = n / 160;
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(V.mmBg, 0, 0);
-  if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + (0.62 * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
+  if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + ((G.wd ? 0.35 : 0.62) * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * k, y * k, r * q, 0, TAU); g.fill(); };
   if (G.brawl) for (const r of G.runes) if (G.t >= r.upT) { dot(r.x, r.y, 3.4, 'rgba(125,255,176,0.35)'); dot(r.x, r.y, 2, '#7dffb0'); }       // a brawl: the runes that are up
-  for (const c of G.camps) if (fowCamp(c)) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : '#e9c46a');
+  for (const c of G.camps) if (fowCamp(c)) dot(c.x, c.y, 2.2, c.type === 'azure' ? '#4f9dff' : c.type === 'crimson' ? '#ff6a4a' : c.type === 'skitter' ? '#5fe0c8' : c.type === 'hoard' ? '#ffd23f' : '#e9c46a'); if (G.wd) for (const c of G.camps) if (c.type === 'hoard' && fowCamp(c)) { g.strokeStyle = '#ffd23f'; g.lineWidth = Math.max(1, q); g.beginPath(); g.arc(c.x * k, c.y * k, 4.4 * q, 0, TAU); g.stroke(); }       // (Wave Defense: a Gildback, ringed: it is worth the walk)
+
   for (const e of [G.epic.turtle, G.epic.lord]) if (e && !e.dead) { const tc = e.tk != null ? TURTLES[e.tk].c : null; if (tc) { g.globalAlpha = 0.4; dot(e.x, e.y, 5.5, tc); g.globalAlpha = 1; dot(e.x, e.y, 3.2, tc); } else { dot(e.x, e.y, 5.5, 'rgba(192,112,255,0.4)'); dot(e.x, e.y, 3.2, '#c070ff'); } }
   for (const s of G.turrets) { if (s.dead) continue; const c = tcol(s.team, T), w = 3.4 * q, e = s.plate > 0 ? Math.max(1.5, 1.4 * q) : 0; g.fillStyle = e ? '#f2c14e' : '#0b1418'; g.fillRect(s.x * k - w - 1 - e, s.y * k - w - 1 - e, w * 2 + 2 + e * 2, w * 2 + 2 + e * 2); g.fillStyle = c; g.fillRect(s.x * k - w, s.y * k - w, w * 2, w * 2); }
   for (const s of G.crystals) { if (s.dead) continue; const c = tcol(s.team, T), w = 6.5 * q; g.fillStyle = '#0b1418'; g.beginPath(); g.moveTo(s.x * k, s.y * k - w - 1.5); g.lineTo(s.x * k + w * 0.7 + 1.5, s.y * k); g.lineTo(s.x * k, s.y * k + w + 1.5); g.lineTo(s.x * k - w * 0.7 - 1.5, s.y * k); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(s.x * k, s.y * k - w); g.lineTo(s.x * k + w * 0.7, s.y * k); g.lineTo(s.x * k, s.y * k + w); g.lineTo(s.x * k - w * 0.7, s.y * k); g.fill(); }
@@ -1025,7 +1050,7 @@ function drawMinimap() {
   for (const u of G.units) if (u.kind === 'clone' && !u.dead && seen(u) && (T < 0 || u.team === T)) { g.strokeStyle = tcol(u.team, T); g.lineWidth = 1.4 * Math.max(1, q); g.beginPath(); g.arc(u.x * k, u.y * k, 3.2 * q, 0, TAU); g.stroke(); }
   const mmH = T < 0 ? G.heroes : G.heroes.concat(G.units.filter(u => u.kind === 'clone' && u.team !== T));
   for (let pass = 0; pass < 3; pass++) for (const h of mmH) {       // allies first, enemies over them, the player on top: icons this size overlap in a fight
-    if (h.dead || !seen(h) || (h === me ? 2 : h.team === T ? 0 : 1) !== pass) continue; const c = h === me ? COL.self : tcol(h.team, T), r = MM_HERO * q, x = h.x * k, y = h.y * k;
+    if (h.dead || !seen(h) || (h === me ? 2 : h.team === T ? 0 : 1) !== pass) continue; const c = h === me ? COL.self : h.fk ? '#d65cff' : tcol(h.team, T), r = MM_HERO * q, x = h.x * k, y = h.y * k;
     g.fillStyle = '#0b1418'; g.beginPath(); g.arc(x, y, r + 2.6 * q, 0, TAU); g.fill();
     g.fillStyle = c; g.beginPath(); g.arc(x, y, r + 1.8 * q, 0, TAU); g.fill();
     g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); g.drawImage(PORT_CV[h.key + h.skin] || PORT_CV[h.key + 0], x - r, y - r * 0.95, r * 2, r * 2); g.restore();
@@ -1064,15 +1089,15 @@ function portrait(key, skin) { return PORT[key + (skin | 0)] || PORT[key + 0] ||
    game's own picture (which the next frame draws over) and copied out of it, as the pedestal is. Kept for the next time it is
    asked for (the last few dozen of them). bg (on the canvas, as data): the colour of its ground as it came out, for the page to lay behind it. */
 const POSTER = {};
-function heroPoster(key, skin, w, h, slim) {       // slim: for a tall narrow place: the picture this many of the model's own measures across, from the top of the hero down (the ui's loadArt says how many: head to waist over the foot of a card)
+function heroPoster(key, skin, w, h, slim, fallen) {       // slim: for a tall narrow place: the picture this many of the model's own measures across, from the top of the hero down (the ui's loadArt says how many: head to waist over the foot of a card)
   skin |= 0; if (!GX.ok || !HEROES[key] || !(w >= 8) || !(h >= 8)) return null;
-  const r = GX.r, pr = r.getPixelRatio(), cw = Math.min(Math.round(w), V.vw), ch = Math.min(Math.round(h), V.vh), id = key + skin + ':' + cw + 'x' + ch + '@' + pr + (slim ? 's' + slim : '');
+  const r = GX.r, pr = r.getPixelRatio(), cw = Math.min(Math.round(w), V.vw), ch = Math.min(Math.round(h), V.vh), id = key + skin + ':' + cw + 'x' + ch + '@' + pr + (slim ? 's' + slim : '') + (fallen ? 'f' : '');
   if (POSTER[id]) return POSTER[id];
-  const sc = new THREE.Scene(), a = cw / ch, cam = new THREE.PerspectiveCamera(24, a, 0.1, 40), L = heroLook(key, skin), v = heroInstance(key, skin), gc = L.glow || L.trim;
-  sc.add(new THREE.HemisphereLight(lin('#eef4ff'), lin('#6c7482'), 0.74)); const dl = new THREE.DirectionalLight(lin('#fff0d6'), 0.95); dl.position.set(-3.5, 4.5, 5); sc.add(dl);
+  const sc = new THREE.Scene(), a = cw / ch, cam = new THREE.PerspectiveCamera(24, a, 0.1, 40), L = heroLook(key, skin), v = heroInstance(key, skin), gc = fallen ? FALLEN_C : L.glow || L.trim; if (fallen) fallenDress(v);
+  sc.add(new THREE.HemisphereLight(lin('#eef4ff'), lin('#6c7482'), fallen ? 0.5 : 0.74)); const dl = new THREE.DirectionalLight(lin('#fff0d6'), fallen ? 0.6 : 0.95); dl.position.set(-3.5, 4.5, 5); sc.add(dl);
   const rim = new THREE.DirectionalLight(lin(gc), 0.7); rim.position.set(4.5, 2.5, -4); sc.add(rim);
   for (let i = 0; i < 40; i++) animHero(v, { moving: false, speed: 2, atk: -1, cast: 0, busy: true }, i * 0.03, 0.03);
-  v.o.rotation.y = -0.5; sc.add(v.o); sc.background = new THREE.Color(shade(L.body, -0.7));
+  v.o.rotation.y = -0.5; sc.add(v.o); sc.background = new THREE.Color(fallen ? '#160822' : shade(L.body, -0.7));
   const glow = halo(gc, 8, 0.5); glow.position.set(0.3, 1.5 + v.hover, -2); sc.add(glow);
   const span = slim ? slim / a : a < 0.95 ? 2.2 : a < 1.5 ? 1.7 : 1.15, top = (v.ptop || 2.3) + v.hover, cy = top - span / 2, d = span / (2 * Math.tan(12 * Math.PI / 180));       // a tall place has most of the figure, a wide one its head and shoulders
   cam.position.set(0.5, cy - 0.25, d); cam.lookAt(0.02, cy, 0); cam.updateProjectionMatrix();
