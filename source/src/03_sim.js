@@ -22,8 +22,53 @@ const MONSTER = {
   crimson: { name: 'Crimson Brute',  hp: 3300, ad: 88,  range: 130, asp: 0.8, r: 46, gold: 96,  xp: 140, armor: 20, leash: 520 },
   turtle:  { name: 'Riverback',      hp: 7500, ad: 140, range: 170, asp: 0.7, r: 74, gold: 0,   xp: 0,   armor: 35, leash: 560, epic: true },
   lord:    { name: 'The Shardlord',  hp: 13000, ad: 230, range: 200, asp: 0.7, r: 86, gold: 0,  xp: 0,   armor: 50, leash: 560, epic: true },
-  hoard:   { name: 'Gildback',       hp: 4200, ad: 105, range: 140, asp: 0.8, r: 50, gold: 110, xp: 160, armor: 24, leash: 520 },       // (Wave Defense only: see WD.hoard)
+  hoard:   { name: 'Gildback',       hp: 4200, ad: 105, range: 140, asp: 0.8, r: 50, gold: 110, xp: 160, armor: 24, leash: 520 },       // (Wave Defense: see WD.hoard; in the two pits of the ordinary game, a lesser one: GILD)
 };
+/* ---------------- Gildbacks in the ordinary game, and the wards they become (KIT_V 51) ----------------
+   Five a side, a Gildback comes up in each of the two pits while the great beast of that pit is not there: never within `clear`
+   seconds of the beast's coming, and one that is still about when it comes is gone. Riverback's pit is by the EXP lane and the
+   Shardlord's by the Gold lane, and what the Gildback pays goes by that (GILD.exp, GILD.gold): both pay gold and experience, the one
+   a good deal more experience and the other a good deal more gold. That extra is the slayer's; friends within `near` have half as
+   much again to themselves.
+   What is left of it keeps watch for the side that slew it: a ward (a unit of kind 'ward') at the rim of the pit on the lane's side,
+   where the beast does not stand on it, for `wardT` seconds. It sees as a hero does. It counts blows and not damage: WARD_HP of them
+   from heroes of the other side break it (a skill that strikes several times at once is one blow: WARD_GAP), and minions, monsters
+   and turrets leave it alone. It is hidden from the other side as a hero is, by distance. The pit's next Gildback comes when its
+   ward's time is up (again). c.pit: which pit a camp is ('turtle', 'lord'). */
+const GILD = { hp: 2500, ad: 62, r: 44, first: 35, again: 120, clear: 25, near: 900, gold: 75, xp: 95, exp: { gold: 0, xp: 150 }, goldy: { gold: 130, xp: 0 }, wardT: 120, rim: 310 };
+const WARD_HP = 3, WARD_GAP = 0.25, WARD_SEE = 980;
+function gildSide(c) { return c.pit === 'turtle' ? 'exp' : 'gold'; }
+function gildTick(c, dt) {       // (in place of an ordinary camp's wait)
+  const E = G.epic, big = c.pit === 'turtle' ? E.turtle : E.lord, due = c.pit === 'turtle' ? (E.turtleDone ? 1e9 : E.turtleT) : E.lordT;
+  if (big && !big.dead) {
+    if (c.units.length) { const m = c.units[0]; m.dead = true; c.units = []; fx('burrow', m.x, m.y, { id: m.id }); }
+    c.respT = Math.max(c.respT, 30); return;       // (and half a minute's quiet once the beast has fallen)
+  }
+  if (c.units.length) return; c.respT -= dt; if (c.respT > 0 || due < GILD.clear) return;
+  const m = spawnMonster('hoard', c.x, c.y, c), sc = m.maxHp / MONSTER.hoard.hp; m.hp = m.maxHp = GILD.hp * sc; m.ad = GILD.ad * sc; m.r = GILD.r; c.units = [m];
+  ev({ t: 'gildUp', side: gildSide(c) });
+}
+function gildSlain(u, kh, sc) {
+  const c = u.camp, side = gildSide(c), X = side === 'exp' ? GILD.exp : GILD.goldy, g = Math.round((GILD.gold + X.gold) * sc), x = Math.round(X.xp * sc);
+  kh.stats.cs++; giveGold(kh, g); shareXp(kh.team, u.x, u.y, GILD.xp * sc, 700, kh); if (x) giveXp(kh, x);
+  fx('hoard', u.x, u.y, { id: kh.id }); fx('gold', u.x, u.y, { v: g, id: kh.id }); sfx('coin', u.x, u.y);
+  for (const h of G.heroes) if (h !== kh && h.team === kh.team && !h.dead && hyp(h.x - u.x, h.y - u.y) <= GILD.near) { const q = Math.round(X.gold * sc / 2); if (q) { giveGold(h, q); fx('gold', h.x, h.y, { v: q, id: h.id }); } if (x) giveXp(h, Math.round(x / 2)); }
+  wardUp(c, kh); ev({ t: 'gild', by: kh.name, id: kh.id, team: kh.team, side, gold: g, xp: x });
+}
+function wardUp(c, kh) {
+  const k = (c.pit === 'turtle' ? -1 : 1) * GILD.rim * Math.SQRT1_2, p = nearestWalkable(c.x + k, c.y + k), w = newUnit('ward', kh.team, p.x, p.y, { r: 30, maxHp: WARD_HP, hp: WARD_HP, range: 0, life: GILD.wardT, life0: GILD.wardT, side: gildSide(c), hitAt: -9, name: 'Gilded Ward', by: kh.id });
+  w.vis = [kh.team === BLUE, kh.team === RED]; fx('wardUp', w.x, w.y, { id: w.id, team: w.team }); G.visT = 0; return w;
+}
+function wardTick(w, dt) {       // it stands where it stands: nothing holds, moves or marks it
+  w.life -= dt; if (w.flash > 0) w.flash -= dt; if (w.buffs.length) w.buffs = []; w.stunT = w.rootT = w.tauntT = 0; w.disp = w.air = null; w.z = 0;
+  if (w.life <= 0) { w.dead = true; fx('wardEnd', w.x, w.y, { id: w.id, team: w.team }); }
+}
+function wardStruck(src, w, f) {
+  const h = src && src.kind === 'hero' ? src : src && src.kind === 'clone' ? src.owner : null; if (!h || h.team === w.team || f.dot || f.reflect || G.t - w.hitAt < WARD_GAP) return 0;
+  w.hitAt = G.t; w.hp--; w.flash = 0.12; if (src === h) { h.lastCombatT = G.t; h.revealT = G.t + 1.2; } fx('wardHit', w.x, w.y, { id: w.id, n: w.hp });
+  if (w.hp <= 0) { w.dead = true; w.hp = 0; fx('wardEnd', w.x, w.y, { id: w.id, team: w.team, hit: 1 }); sfx('thud', w.x, w.y); ev({ t: 'wardDown', by: h.name, id: h.id, team: w.team, side: w.side }); }
+  return 0;
+}
 /* ---------------- Riverback's four kinds, and what each leaves the side that slays it (KIT_V 48) ----------------
    Riverback comes up as one kind after another: the first is the Wind Riverback, the next (once that one is slain) the Shield
    Riverback, then the Chaos Riverback, and every one after those the Elder Riverback, which is all three at once (G.epic.turtleN:
@@ -165,6 +210,7 @@ function newGame(opts) {
   // jungle camps
   if (!duel) MAP.camps.forEach((c, i) => G.camps.push({ id: i, x: c.x, y: c.y, type: c.type, side: c.side, units: [], respT: brawl ? 20 : c.type === 'small' ? 25 : 30 }));
   if (wdef) wdPeople();
+  if (G.kit >= 51 && !one && !wdef) for (const pit of ['turtle', 'lord']) G.camps.push({ id: G.camps.length, x: MAP[pit].x, y: MAP[pit].y, type: 'hoard', pit, side: NEUTRAL, units: [], respT: GILD.first });       // Gildbacks, in the pits (GILD)
   if (typeof aiCost === 'function') { aiCost(BLUE); aiCost(RED); }       // the bots' map of ground to stay off, made now and not in the middle of a fight
   if (opts.rec && G.player && !G.practice) G.rec = recNew(opts);
   return G;
@@ -493,6 +539,7 @@ function dmg(src, tgt, amt, type, f) {
   if (!tgt || tgt.dead || tgt.locked || G.over) return 0;
   if (tgt.tpG > G.t) return 0;       // (somebody is on his way to it by Teleport: it cannot be hurt until he is there)
   f = f || {};
+  if (tgt.kind === 'ward') return wardStruck(src, tgt, f);
   if (tgt.lan) return lanStruck(src, tgt, f);       // (a Lantern Echo of Halvar's counts blows, not damage)
   const structure = tgt.kind === 'turret' || tgt.kind === 'crystal';
   if (structure && !f.basic) return 0;
@@ -502,6 +549,7 @@ function dmg(src, tgt, amt, type, f) {
   if (structure && src && !src.fk && minionsNear(src.team, tgt.x, tgt.y, tgt.range + 60) === 0) a *= 0.4;         // backdoor protection (not against what comes through the rifts: those come for the walls from wherever they stand)
   if (structure && src) { tgt.hitBy = src; tgt.hitT = G.t; }
   if (src) {
+    if (src.numbT > G.t) a *= 1 - NUMB_K;       // (numbed by Nerith's nettles)
     if (src.kind === 'minion' && tgt.kind === 'hero') a *= 0.75;
     if (src.fk && src.kind === 'hero') a *= structure ? src.wdD * WD.fallen.wall : src.wdD;       // (a fallen hero of Wave Defense)
     if (src.kind === 'hero' && tgt.kind === 'monster' && src.retri) a *= 1.25;
@@ -658,6 +706,7 @@ function monsterDeath(u, kh) {
   const d = MONSTER[u.mtype], sc = 1 + Math.min(G.t / 60, 25) * 0.025;
   fx('poof', u.x, u.y, { c: '#c9d6c0', big: u.r > 40 });
   if (u.camp) { const c = u.camp; c.units = c.units.filter(m => m !== u); if (!c.units.length) c.respT = c.type === 'small' ? 70 : c.type === 'skitter' ? (G.brawl ? 45 : 75) : 90; if (G.wd) c.respT = c.type === 'hoard' ? WD.hoard.again : c.respT * WD.camp.resp; }
+  if (u.camp && u.camp.pit) { u.camp.respT = GILD.again; if (kh) gildSlain(u, kh, sc); return; }       // (a Gildback of the ordinary game)
   if (!kh) return;
   if (G.wd) { wdHunt(u, kh, d, sc); return; }       // (Wave Defense: the woods pay better, and pay everybody)
   if (u.mtype === 'turtle' || u.mtype === 'lord') {
@@ -971,7 +1020,7 @@ function fireBasic(u, t) {
     if (hyp(t.x - u.x, t.y - u.y) <= u.range + t.r + 110) { apply(t); fx('hit', t.x, t.y, { c: u.kind === 'hero' || u.kind === 'clone' ? (u.look.glow || u.look.trim) : '#ffffff', big: !!crit, ax: u.x, ay: u.y, hero: u.kind === 'hero' || u.epic, id: u.kind === 'hero' ? u.id : 0 }); sfx(u.kind === 'hero' ? 'hit' : 'tick', t.x, t.y); }
   } else {
     const sp = u.kind === 'hero' ? (ls ? 2300 : u.look.weapon === 'rifle' ? 1900 : u.look.weapon === 'cannon' ? 1750 : 1500) : u.kind === 'minion' ? 1000 : 1500;
-    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : u.look.weapon === 'lance' ? 'glass' : u.look.weapon === 'cogstaff' ? 'cog' : u.look.weapon === 'cannon' ? 'cinder' : u.look.weapon === 'eclipse' ? 'void' : u.look.weapon === 'icestaff' ? 'icicle' : u.look.weapon === 'fulgspear' ? 'zap' : 'shot') : 'pellet';
+    const look = u.kind === 'turret' || u.kind === 'crystal' ? 'bolt' : u.kind === 'hero' ? (u.look.weapon === 'bow' ? 'arrow' : u.look.weapon === 'leaf' ? 'leaf' : u.look.weapon === 'rifle' ? (ls ? 'longshot' : 'slug') : u.look.weapon === 'lance' ? 'glass' : u.look.weapon === 'cogstaff' ? 'cog' : u.look.weapon === 'cannon' ? 'cinder' : u.look.weapon === 'eclipse' ? 'void' : u.look.weapon === 'icestaff' ? 'icicle' : u.look.weapon === 'fulgspear' ? 'zap' : u.look.weapon === 'tendril' ? 'nettle' : 'shot') : 'pellet';
     const c = u.kind === 'hero' ? (u.look.glow || u.look.trim) : u.team === BLUE ? '#7ac8ff' : '#ff8a7a';
     if (ctx && ctx.shot) ctx.shot(apply);       // (an Overpressure Round: Vance's own to fire, through everything in its way)
     else {
@@ -1505,7 +1554,7 @@ function tickMinion(m, dt) {
     m.thinkT = 0.3 + rnd() * 0.1; let best = null, bd = 1e9;
     const ar = m.fk ? m.ar : m.mtype === 'lord' ? 620 : 540;
     for (const u of G.units) {
-      if (u.dead || u.team === m.team || u.team === NEUTRAL || u.locked) continue;
+      if (u.dead || u.team === m.team || u.team === NEUTRAL || u.locked || u.kind === 'ward') continue;
       if (m.sack && u.kind !== 'turret' && u.kind !== 'crystal') continue;       // (a raider: walls and nothing else)
       if (u.kind === 'hero' && !u.vis[m.team] && !(G.night[m.team] > G.t && u.visW && u.visW[m.team])) continue;       // (by night a minion sees as by day: visW)
       let d = hyp(u.x - m.x, u.y - m.y) - u.r; if (d > ar) continue;
@@ -1839,6 +1888,7 @@ function spawnMonster(type, x, y, camp) {
 function tickSpawns(dt) {
   G.waveT -= dt; if (G.waveT <= 0) { G.waveT += 30; spawnWave(); }
   for (const c of G.camps) {
+    if (c.pit) { gildTick(c, dt); continue; }
     if (c.units.length) continue;
     c.respT -= dt;
     if (c.respT <= 0) {
@@ -1873,11 +1923,11 @@ function tickVision() {
     const viewers = G.units.filter(u => u.team === T && !u.dead && u.kind !== 'monster'), night = G.night[T] > G.t;       // (night: Senka has put this side's lamps out)
     for (const e of G.units) {
       if (e.team !== 1 - T || e.dead) continue;
-      if (e.kind !== 'hero' && e.kind !== 'minion' && e.kind !== 'clone') { e.vis[T] = true; continue; }
+      if (e.kind !== 'hero' && e.kind !== 'minion' && e.kind !== 'clone' && e.kind !== 'ward') { e.vis[T] = true; continue; }
       if (e.fk) { e.vis[T] = true; continue; }       // (Wave Defense: what has come through a rift is seen wherever it is)
       let seen = false;
       for (const v of viewers) {
-        const sr = v.kind === 'hero' ? 980 : v.kind === 'minion' ? 720 : 900;
+        const sr = v.kind === 'hero' ? 980 : v.kind === 'ward' ? WARD_SEE : v.kind === 'minion' ? 720 : 900;
         const dx = v.x - e.x, dy = v.y - e.y, d2 = dx * dx + dy * dy;
         if (d2 > sr * sr) continue;
         if (e.camo ? d2 < CAMO_SEE * CAMO_SEE || e.revealT > G.t : e.bush < 0 || v.bush === e.bush || d2 < 190 * 190 || e.revealT > G.t) { seen = true; break; }
@@ -1906,7 +1956,7 @@ function separate() {
   const U = G.units, n = U.length;
   if (n > _sepN) { _sepN = n + 64; _sepX = new Float64Array(_sepN); _sepY = new Float64Array(_sepN); _sepR = new Float64Array(_sepN); _sepC = new Uint8Array(_sepN); }
   const X = _sepX, Y = _sepY, R = _sepR, C = _sepC;
-  for (let i = 0; i < n; i++) { const u = U[i]; X[i] = u.x; Y[i] = u.y; R[i] = u.r; C[i] = u.dead ? 0 : u.kind === 'turret' || u.kind === 'crystal' ? 1 : u.kind === 'hero' ? (u.leap || u.dash || u.away === true ? 3 : 2) : 4; }
+  for (let i = 0; i < n; i++) { const u = U[i]; X[i] = u.x; Y[i] = u.y; R[i] = u.r; C[i] = u.dead ? 0 : u.kind === 'turret' || u.kind === 'crystal' ? 1 : u.kind === 'hero' ? (u.leap || u.dash || u.away === true ? 3 : 2) : u.kind === 'ward' ? 3 : 4; }
   for (let i = 0; i < n; i++) {
     const ca = C[i]; if (ca === 0 || ca === 3) continue;
     const sa = ca === 1, ra = R[i];
@@ -2282,6 +2332,7 @@ function step(dt) {
     const u = U[i];
     if (u.kind === 'hero') { if (!u.dead) tickCommon(u, dt); tickHero(u, dt); continue; }
     if (u.dead) continue;
+    if (u.kind === 'ward') { wardTick(u, dt); continue; }
     tickCommon(u, dt);
     if (u.kind === 'minion') tickMinion(u, dt);
     else if (u.kind === 'clone') tickEcho(u, dt);
@@ -2318,11 +2369,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 50, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 50: Zarek, the first hero with four skills (nothing an older match has is changed by him: his charges, his circuit, his spires and rods are set by his skills alone, and the fourth skill's slot is read only for a hero that has one). 49: the bots fight each other for Riverback, hold their base when it is attacked, and are bolder (04_ai.js: smart49 bits 256, 512, 1024; nothing but the bots is changed). 48: Riverback comes up as four kinds, one after another and for the whole match, and leaves the side that slays it half as much again and a blessing (TURTLES; before, there was the one, which gave gold and experience and came up no more after 470 s). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 51, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 51: Nerith, and Gildbacks in the two pits with the wards they leave (GILD; an older match has neither). 50: Zarek, the first hero with four skills (nothing an older match has is changed by him: his charges, his circuit, his spires and rods are set by his skills alone, and the fourth skill's slot is read only for a hero that has one). 49: the bots fight each other for Riverback, hold their base when it is attacked, and are bolder (04_ai.js: smart49 bits 256, 512, 1024; nothing but the bots is changed). 48: Riverback comes up as four kinds, one after another and for the whole match, and leaves the side that slays it half as much again and a blessing (TURTLES; before, there was the one, which gave gold and experience and came up no more after 470 s). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '074d407d': 1, '7d8704f1': 1, '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1, 'ddb53de8': 1, '57eb44a8': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; the one of kit 47, whose Riverback is the one it had; the one of kits 48 and 49, whose matches Zarek leaves as they were; and the one before this, kit 50, whose matches Wave Defense leaves as they were: it is a kind of match of its own)
+const SIM_SAME = { '074d407d': 1, '7d8704f1': 1, '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1, 'ddb53de8': 1, '57eb44a8': 1, 'b021a977': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; the one of kit 47, whose Riverback is the one it had; the one of kits 48 and 49, whose matches Zarek leaves as they were; and the one before this, kit 50, whose matches Wave Defense leaves as they were: it is a kind of match of its own)
 function simPlays(id, def) { return id === SIM_NAME || (!def && SIM_SAME[id] === 1); }       // (def: a recording of Wave Defense, which only the rules it was made under can play)
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }

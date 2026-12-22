@@ -1115,6 +1115,7 @@ function aiDecide(h) {
   else if (tm.push && (tm.pushAll || a.pos === 'jungle' || a.pos === 'mid' || a.pos === 'roam')) a.lane = tm.push;
   if (al && G.t - al.t < 5 && al.lane && (alarm || !org)) a.lane = al.lane;
   if (a.pos === 'jungle' && !tm.pushAll && !tm.escort && !lean && aiJungle(h, hpF)) { a.plan = 'Clearing the jungle'; return; }
+  if (G.kit >= 51 && !lean && !tm.escort && !tm.pushAll && !(call && call.type === 'defend') && !(alarm && al) && aiGild(h, hpF, mpF, nf)) return;
   if (!a.plan) a.plan = (call && call.type === 'regroup' ? 'Holding ' : 'Laning ') + LANE_WORD[a.lane];
   aiLane(h, hpF, mpF, call);
 }
@@ -1151,6 +1152,23 @@ function aiLane(h, hpF, mpF, call) {
   if (st && tanking === 0) want = Math.min(want, progOf(path, st.x, st.y) - st.range - 170);
   if (want > cap) want = cap;
   a.goal = pointAlong(path, Math.max(want, 280));
+}
+/* ---------------- Gildbacks and their wards (KIT_V 51) ----------------
+   A ward of theirs that is in sight and a few steps off comes down, with nobody of theirs about. And a laner whose lane is quiet
+   goes for the Gildback of the pit beside it: the one on the EXP lane for the one, the carry and the roamer for the other (the
+   jungler takes them with the rest of the woods: aiJungle). Whoever has begun on one finishes it. */
+function aiGild(h, hpF, mpF, nf) {
+  const a = h.ai, T = h.team; if (hpF < 0.5 || (nf && nf._d < 1000)) return false;
+  let w = null, wd = 760; for (const u of G.units) if (u.kind === 'ward' && u.team !== T && !u.dead && u.vis[T]) { const d = hyp(u.x - h.x, u.y - h.y); if (d < wd) { wd = d; w = u; } }
+  if (w && !turretThreat(T, w.x, w.y, 40, h)) { a.tgt = w; a.plan = 'Breaking a ward'; return true; }
+  const pit = a.pos === 'top' ? 'turtle' : a.pos === 'carry' || a.pos === 'roam' ? 'lord' : null; if (!pit || hpF < 0.65 || h.level < 2) return false;
+  const c = G.camps.find(q => q.pit === pit), m = c && c.units[0]; if (!m) return false;
+  const d = hyp(m.x - h.x, m.y - h.y), on = d < 700 && m.hp < m.maxHp; if (d > 2300) return false;
+  if (!on) {
+    if (h.level < 3 && !G.heroes.some(p => p !== h && p.team === T && !p.dead && hyp(p.x - m.x, p.y - m.y) < 900)) return false;
+    for (const u of G.units) if (u.kind === 'minion' && u.team !== T && !u.dead && u.vis[T] && hyp(u.x - h.x, u.y - h.y) < 1100) return false;       // (a wave to see to first)
+  }
+  a.tgt = m; a.plan = 'Hunting a Gildback'; aiPve(h, m); return true;
 }
 function aiJungle(h, hpF) {
   const a = h.ai, T = h.team;

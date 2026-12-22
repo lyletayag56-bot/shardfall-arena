@@ -625,7 +625,7 @@ function fowTick() {       // every frame: where the side's eyes are
   const T = V.team, on = FOW.on = T >= 0 && FOW.any, E = FOW.eyes; let ne = 0;
   if (on) {
     if (V.dark && V.me) { E[0] = V.me.x; E[1] = V.me.y; E[2] = NIGHT_R; ne = 1; }       // its lamps are out: no further than its player's own hero makes out (seen)
-    else for (const u of G.units) { if (u.team !== T || u.dead || u.kind === 'monster') continue; E[ne * 3] = u.x; E[ne * 3 + 1] = u.y; E[ne * 3 + 2] = u.kind === 'hero' ? 980 : u.kind === 'minion' ? 720 : 900; ne++; }
+    else for (const u of G.units) { if (u.team !== T || u.dead || u.kind === 'monster') continue; E[ne * 3] = u.x; E[ne * 3 + 1] = u.y; E[ne * 3 + 2] = u.kind === 'hero' ? 980 : u.kind === 'ward' ? WARD_SEE : u.kind === 'minion' ? 720 : 900; ne++; }
   }
   FOW.ne = ne;
   if (!RP.on && FOW.G !== G) { FOW.G = G; FOW.camp = []; }       // another match: nothing is known of its camps
