@@ -19,7 +19,8 @@ Nothing to install and no account needed. Press **Friends** to host a table; the
   tools that check such a layout with the game's own rules before it goes into the game. `voice_build.js` makes a hero's voice
   file out of the lines written in `source/src/06v_voice.js`. `source/voice_src/` holds the recordings of a hero whose lines
   were spoken elsewhere (Odile, Vance), one for each line. `sfx/` and `source/sfx_src/` are the same for a hero's recorded sound effects
-  (`tools/sfx_build.js`).
+  (`tools/sfx_build.js`). `tools/eleven_make.js` makes the recordings of the other heroes with ElevenLabs, from the lines in
+  `06v_voice.js` and the voices and sounds listed in `tools/eleven_cast.js`, and packs each hero that has all of his.
 
 Playing together needs no server of the game's own: pages find each other through public MQTT relays and, where two devices
 can reach each other, talk directly over WebRTC.

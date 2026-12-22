@@ -19899,7 +19899,7 @@ function musicBind() {       // the sliders are the game's own, like the one for
 /* ============================================================
    What a hero says.
 
-   A hero with lines (SAY_LINES: Halvar, Odile and, with a few, Vance) talks: as a match begins, at his casts, at some of his blows, over a
+   A hero with lines (SAY_LINES: all of them, Vance with only a few) talks: as a match begins, at his casts, at some of his blows, over a
    kill, as he falls and when he is back, when he is nearly spent, when he goes home, when the match is won or lost, and now
    and then to himself (or to what he carries) when nothing else is going on. A line is his voice and nothing else: nothing
    is written on the screen in a match. Under his name in the menu stands the line he greets the player with.
@@ -19915,6 +19915,9 @@ function musicBind() {       // the sliders are the game's own, like the one for
    The voice is one file for each hero, every line in it one after another with a silence between (made by
    tools/voice_build.js, which also writes where each line lies in it: SAY_AT). It is fetched when the hero is first met and
    is not waited for: until it is here, and wherever it cannot be had, he is silent.
+
+   Most heroes name their casts the same way: one, two and four are the skills by their place in his list, ult the third,
+   again a second press or what the skill is in his other form. Their recordings are made by tools/eleven_make.js.
    ============================================================ */
 const SAY_LINES = /*LINES<*/{
   halvar: {
@@ -19973,6 +19976,259 @@ const SAY_LINES = /*LINES<*/{
     death: ["Boiler's... gone cold..."],
     roam: ['Never trust a quiet lane.', 'Easy, old girl. Not yet.', 'Smells like rain. Bad for the powder.'],
   },
+  bram: {
+    takes: 'voice_src/bram', pitch: 0.96, warm: 2, cast: { 0: 'one', 4: 'again', 1: 'two', 2: 'ult' },
+    pick: ['My shield is yours. So is my word.', 'Stand behind me. That is what I am for.'],
+    start: ['Shields up. We hold together.', 'I swore an oath. Today I keep it.'],
+    one: ['Make way!', 'Shield first!', 'Move, or be moved!'], again: ['Up with you!', 'Off your feet!'], two: ['Hold the line!', 'Not one step back!'], ult: ['The earth answers!', 'Break, and be still!'],
+    atk: ['Stand down!', 'For the oath!', 'Yield!', 'Again!', 'Have at you!'],
+    kill: ['Rest now. It is over.', 'You were warned.', 'The gate stays shut.'], multi: ['Let them come. I have not moved.'],
+    death: ['My oath... is kept.', 'Hold... without me.'], respawn: ['The oath still stands. So do I.'], low: ['I have held worse than this.'], recall: ['A moment to mend the shield.'],
+    roam: ['A wall is only as good as its watchman.', 'Keep close. I will take the first blow.', 'Quiet roads make me check my straps.', 'Steady on. No one falls today.'],
+    win: ['We held. All of us.'], lose: ['The wall fell. The oath did not.'],
+  },
+  thorn: {
+    takes: 'voice_src/thorn', pitch: 0.94, warm: 2, cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['They put me in chains. I kept the chains.', 'Who needs dragging?'],
+    start: ['No more cages.', 'Let us see who pulls harder.'],
+    one: ['Get over here!', 'Come closer!', 'You are not leaving!'], two: ['Feel that in your bones!', 'Shake!'], ult: ['All of you! To me!', 'Nobody walks away!'],
+    atk: ['Break!', 'Stay put!', 'Hah! Soft!', 'Go on, hit me!', 'Rattle, rattle.'],
+    kill: ['End of your chain.', 'Dragged down.', 'Now you know the weight.'], multi: ['Plenty of chain for everyone!'],
+    death: ['Free... at last.', 'The links... give out.'], respawn: ['Takes more than that to hold me.'], low: ['Hit harder. I dare you.'], recall: ['Back in a bit. Do not wander.'],
+    roam: ['Every link was a year. I count them still.', 'Hear that rattle? So do they.', 'I do not like walls. I like breaking them.', 'Somebody out there needs a pull.'],
+    win: ['No chain holds us!'], lose: ['I have been beaten before. I got up.'],
+  },
+  kaela: {
+    takes: 'voice_src/kaela', cast: { 0: 'one', 10: 'again', 1: 'two', 2: 'ult' },
+    pick: ['First blood is mine. So is the last.', 'Pick a blade. I will still win.'],
+    start: ['Finally. I was getting bored.', 'Three beats, and you are done.'],
+    one: ['One!', 'Keep up!', 'On my count!'], again: ['And three!', 'Down you go!'], two: ['Through you!', 'Too slow!'], ult: ['Now I am angry!', 'See red!'],
+    atk: ['Ha!', 'Bleed!', 'Faster!', 'Is that your guard?', 'Again!'],
+    kill: ['Lesson over.', 'You missed a beat.', 'Next!'], multi: ['Line up! I have all day!'],
+    death: ['Not... like this.', 'Good... hit.'], respawn: ['That one did not count.'], low: ['A little blood never stopped me.'], recall: ['Do not start without me.'],
+    roam: ['My blade is thirsty.', 'One, two, three. One, two, three.', 'I only lose when I stop moving.', 'Somebody give me a real fight.'],
+    win: ['Was there ever any doubt?'], lose: ['Again. Right now. Again!'],
+  },
+  rook: {
+    takes: 'voice_src/rook', pitch: 0.9, warm: 3, cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['Mountain in the way? Not for long.', 'Big hammer. Simple plan.'],
+    start: ['Time to break something.', 'Point me at the biggest one.'],
+    one: ['Crack!', 'Down!', 'Smash!'], two: ['Hear me roar!', 'Come on, then!'], ult: ['Round and round!', 'Everybody move!'],
+    atk: ['Hrah!', 'Flat!', 'Bigger!', 'One more!', 'Oops.'],
+    kill: ['Pebble.', 'Broke him. Did not mean to. Did a little.', 'Rocks hit back harder.'], multi: ['Ha ha! Rubble! All rubble!'],
+    death: ['Timber...', 'Big man... falls loud.'], respawn: ['Who moved the ground?'], low: ['Just a scratch. A deep one.'], recall: ['Need a bite. Back soon.'],
+    roam: ['I miss the mountain. It was quiet.', 'My hammer has a name. It is Hammer.', 'Walking makes me hungry.', 'Small trees here. Very small.'],
+    win: ['Mountain broken! Now we eat!'], lose: ['Hm. Harder mountain.'],
+  },
+  vex: {
+    takes: 'voice_src/vex', cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['You will not see me. They never do.', 'Give me a name.'],
+    start: ['The dusk is patient. I am not.', 'Someone here is already dead.'],
+    one: ['Hush.', 'From the dark.', 'Caught you.'], two: ['Behind you.', 'Gone.'], ult: ['You are marked.', 'Your name is on my list.'],
+    atk: ['Shh.', 'Quietly now.', 'Bleed slow.', 'Mm. There.'],
+    kill: ['Crossed off.', 'No one heard.', 'They always look back. Too late.'], multi: ['A long list. A short night.'],
+    death: ['Back... to the dusk.', 'So... you saw me.'], respawn: ['Shadows do not stay dead.'], low: ['Time to disappear.'], recall: ['I was never here.'],
+    roam: ['Footsteps. Not mine.', 'Everyone has a shadow. I borrow them.', 'The dark tells me things.', 'Wait. Let them come alone.'],
+    win: ['The list is finished.'], lose: ['I will remember every face.'],
+  },
+  tavi: {
+    takes: 'voice_src/tavi', pitch: 1.04, ch: { again: 0.4 }, cast: { 0: 'one', 4: 'again', 5: 'again', 1: 'two', 2: 'ult' },
+    pick: ['Fast hands, faster feet!', 'Bet you cannot catch me.'],
+    start: ['Race you to the middle!', 'Sun is up. Rings are out.'],
+    one: ['Tag!', 'Catch this!', 'Glint, glint!'], again: ['Surprise!', 'Come back to me!'], two: ['Rings for everyone!', 'Pick one!'], ult: ['Ride the sand!', 'And I am gone!'],
+    atk: ['Hup!', 'Missed me!', 'Quick, quick!', 'Ha!', 'Over here!'],
+    kill: ['Left you in the dust!', 'Blink, and it is over.', 'You owe me a drink.'], multi: ['Did you see that? Tell me you saw that!'],
+    death: ['Too... slow...', 'Sand... in my eyes.'], respawn: ['Where were we? Running!'], low: ['Ow, ow! Time to dance away!'], recall: ['Water break!'],
+    roam: ['My grandmother could outrun these fellows.', 'Never stand still. Dunes do not.', 'Is it me, or is everybody slow today?', 'I can smell gold from here.'],
+    win: ['Fastest win in the desert!'], lose: ['Best of three?'],
+  },
+  kiri: {
+    takes: 'voice_src/kiri', pitch: 1.04, ch: { ult: 0.4 }, cast: { 0: 'one', 1: 'two', 7: 'again', 8: 'again', 2: 'ult' },
+    pick: ['Two faces. Which one do you trust?', 'The heron watches. The tiger waits.'],
+    start: ['The moon and the sun, both hungry.', 'Paper first. Then claws.'],
+    one: ['Sleep there, little ward.', 'Mind the paper.'], two: ['Fly far!', 'Find them.', 'Straight and true.'], again: ['Pounce!', 'Mine!', 'Run, run!'], ult: ['Turn the mask!', 'Now the tiger!', 'Come out and hunt!'],
+    atk: ['There.', 'And there.', 'Tsk.', 'Do not blink.'],
+    kill: ['Folded and put away.', 'Which face did you see last?', 'The spirits thank you.'], multi: ['Both of us are fed.'],
+    death: ['The mask... cracks.', 'An eclipse... ends.'], respawn: ['A new mask. The same teeth.'], low: ['Careful. Paper tears.'], recall: ['One moment. My mask is crooked.'],
+    roam: ['She wants to hunt. I say, not yet.', 'Every shrine has a door. I find the back one.', 'Hush, tiger. Soon.', 'The herons are restless tonight.'],
+    win: ['Both faces are smiling.'], lose: ['Then we wear mourning white.'],
+  },
+  lyra: {
+    takes: 'voice_src/lyra', air: 1.5, cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['You may kneel. The cold will help.', 'Winter chooses well.'],
+    start: ['My court is in session.', 'Let the frost settle.'],
+    one: ['Shatter.', 'Begone.', 'Cold enough?'], two: ['Stay where you are.', 'Do not move.'], ult: ['Fall, stars of winter!', 'The sky obeys me!'],
+    atk: ['Beneath me.', 'Bow.', 'Tiresome.', 'Freeze.'],
+    kill: ['Another statue for the garden.', 'You were warm once.', 'Dismissed.'], multi: ['Winter takes them all.'],
+    death: ['I... melt.', 'The throne... is empty.'], respawn: ['Winter always returns.'], low: ['You dare?'], recall: ['The queen withdraws. Briefly.'],
+    roam: ['So much mud. So little marble.', 'I once froze a sea because it was loud.', 'Listen. That is snow, thinking.', 'A crown is only cold until you wear it.'],
+    win: ['As decreed.'], lose: ['Spring comes, even for me.'],
+  },
+  zephyr: {
+    takes: 'voice_src/zephyr', cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['Smell that? Rain is coming.', 'I do not chase storms. I call them.'],
+    start: ['The wind is with us.', 'Pressure is dropping. Good.'],
+    one: ['Blow through!', 'Straight on the wind!', 'Gale!'], two: ['Round you go!', 'Spin, spin!'], ult: ['Stand clear! Here it comes!', 'Sky, open!'],
+    atk: ['Gust!', 'Whoosh!', 'Hold your hat!', 'Off you go!'],
+    kill: ['Gone with the wind.', 'You should have checked the weather.', 'Blown out like a candle.'], multi: ['Now that is a proper storm!'],
+    death: ['The air... goes still.', 'Just... a breeze.'], respawn: ['Every storm comes round again.'], low: ['Rough weather, this!'], recall: ['Drifting home a while.'],
+    roam: ['Clouds have terrible manners, and I adore them.', 'North wind says there is trouble ahead.', 'A quiet sky is a sky holding its breath.', 'I left my umbrella. On purpose.'],
+    win: ['Clear skies ahead!'], lose: ['Even storms blow out.'],
+  },
+  orin: {
+    takes: 'voice_src/orin', cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['The thornwood sends its regards.', 'Iron leaves fall in any season.'],
+    start: ['Tread lightly. The roots are listening.', 'The wood wants its due.'],
+    one: ['Rooted. Ready.', 'Steady now.'], two: ['Mind the barbs!', 'Cut deep!', 'There. Marked.'], ult: ['Bloom!', 'The brambles have you!'],
+    atk: ['Fall.', 'Skip along.', 'One leaf, five cuts.', 'Hold still.'],
+    kill: ['You will feed the roots.', 'The wood is patient. I am quick.', 'Leaf to earth.'], multi: ['Autumn comes all at once.'],
+    death: ['Back... to the soil.', 'Plant something... over me.'], respawn: ['What is cut grows back.'], low: ['Bark is thin. Careful.'], recall: ['I need water and a little sun.'],
+    roam: ['These trees have not been spoken to in years.', 'Somebody has been cutting green wood here.', 'Leave no trail. Follow every one.', 'Iron rusts. The forest waits.'],
+    win: ['The wood stands. We stand.'], lose: ['Even a burnt forest has seeds.'],
+  },
+  mira: {
+    takes: 'voice_src/mira', pitch: 1.03, cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['Watch your step. I mean it.', 'Three arrows. One of them is for you.'],
+    start: ['Tracks everywhere. Easy hunting.', 'Nobody step on the leaves I moved.'],
+    one: ['Three away!', 'Take your pick!', 'Loose!'], two: ['Snare is set.', 'Go on, take a step.'], ult: ['I see everything.', 'Eyes open!'],
+    atk: ['Got you.', 'Bullseye!', 'Next arrow.', 'Limp for me.', 'Clean shot.'],
+    kill: ['Good hunt.', 'Bagged one!', 'Should have watched your feet.'], multi: ['The whole herd!'],
+    death: ['Caught... in my own woods.', 'Missed... one.'], respawn: ['Back on the trail.'], low: ['I am the one bleeding? Not good.'], recall: ['Restocking arrows.'],
+    roam: ['Fox went by here. Smart fox.', 'Downwind. Always downwind.', 'I count traps to fall asleep.', 'Shh. Something is breathing.'],
+    win: ['Dinner is on me!'], lose: ['Every hunter goes home empty some days.'],
+  },
+  sera: {
+    takes: 'voice_src/sera', cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['Every dawn begins with one voice.', 'I will sing you home.'],
+    start: ['Take heart. The light is up.', 'Together, on my breath.'],
+    one: ['Be mended.', 'Light, find them.', 'Up again, dear one.'], two: ['Be still!', 'The light holds you.'], ult: ['Sing with me!', 'No one falls while I sing!'],
+    atk: ['Forgive me.', 'Shine.', 'Enough of this.', 'Away from them!'],
+    kill: ['Go gently.', 'May you wake somewhere kinder.', 'I am sorry it was me.'], multi: ['The dawn does not ask twice.'],
+    death: ['Keep... singing.', 'The last note... is soft.'], respawn: ['Morning again.'], low: ['My voice is shaking. Not my hands.'], recall: ['A breath between verses.'],
+    roam: ['Do you hear it? The birds are early.', 'I hum when I am frightened. Do not tell them.', 'There is always light. Sometimes you carry it.', 'Is anyone hurt? Tell me honestly.'],
+    win: ['Hear that? That is all of us!'], lose: ['We will sing it better tomorrow.'],
+  },
+  miel: {
+    takes: 'voice_src/miel', cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['Sweet as honey. Mostly.', 'The girls like you. That is rare.'],
+    start: ['Everyone fed? Good. Off we go.', 'Wake up, my darlings.'],
+    one: ['Go on, girls!', 'Sting them!', 'Fly, fly!'], two: ['Come and sit in the honey.', 'Fresh comb!'], ult: ['The queen is out!', 'All of you, swarm!'],
+    atk: ['Shoo!', 'Buzz off!', 'Sticky, is it?', 'Mind the bees!'],
+    kill: ['They did ask nicely first.', 'Oh dear. Allergic?', 'Back to the hive, girls.'], multi: ['Goodness! Hungry today, are we?'],
+    death: ['Look after... the hive.', 'Oh... so sleepy.'], respawn: ['They would not stop buzzing until I got up.'], low: ['Somebody pass the honey, quick!'], recall: ['Popping home for a jar.'],
+    roam: ['Clover to the left. Lovely.', 'Never lie to a bee. They remember.', 'You look thin. Have some honey.', 'The queen says hello. She is being polite.'],
+    win: ['Honey cakes for everyone!'], lose: ['There, there. Honey helps.'],
+  },
+  hesta: {
+    takes: 'voice_src/hesta', pitch: 0.92, warm: 2, cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['They will hear us coming. Good.', 'I am the loudest thing on this field.'],
+    start: ['Sound the advance!', 'Let them know we are here!'],
+    one: ['Coming through!', 'Onward!', 'Clear the road!'], two: ['Look at me!', 'Your quarrel is with me!', 'Hear that? Come here!'], ult: ['Stand as one!', 'Under the bronze, all of you!'],
+    atk: ['Ring!', 'Louder!', 'Dong!', 'Is that all you have?'],
+    kill: ['Silence, at last.', 'That one rang hollow.', 'Announce that!'], multi: ['Hear the bells! They toll for all of you!'],
+    death: ['The gong... goes quiet.', 'Sound... the retreat.'], respawn: ['Second verse! Louder!'], low: ['Dented! Not broken!'], recall: ['Hold them. I need a polish.'],
+    roam: ['My ears have been ringing since I was nine.', 'Chin up. We are a parade.', 'Too quiet. I can fix that.', 'Bronze remembers every blow. So do I.'],
+    win: ['Ring it out! We have won!'], lose: ['Then we march home with our heads high.'],
+  },
+  sorrel: {
+    takes: 'voice_src/sorrel', pitch: 0.95, cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['One breath. One shot.', 'I will be a long way off. You will not.'],
+    start: ['Wind from the west. Noted.', 'Finding a perch.'],
+    one: ['Fading.', 'You did not see me.'], two: ['Too close!', 'Back off!'], ult: ['Four rounds. Count them.', 'I have you.'],
+    atk: ['Breathe out.', 'Hit.', 'Reloading.', 'On target.', 'Steady.'],
+    kill: ['Dropped.', 'Never heard it, did you?', 'One shell. One fool.'], multi: ['I brought enough for everyone.'],
+    death: ['Missed... the last one.', 'Cold... on the moor.'], respawn: ['Right. New perch.'], low: ['Hit. I need distance.'], recall: ['Falling back to reload.'],
+    roam: ['The moor teaches you to lie still.', 'Grouse are harder than this.', 'Mist would be nice.', 'Somebody is whistling. Bad habit.'],
+    win: ['Clean work. Tea?'], lose: ['Wind changed. It happens.'],
+  },
+  senka: {
+    takes: 'voice_src/senka', cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['Hold still. I am taking your measure.', 'I sew best in the dark.'],
+    start: ['Such poor stitching over there.', 'Put out the lamps, and we begin.'],
+    one: ['Needles.', 'Pins and needles!', 'A little stitch.'], two: ['You are tied to this spot.', 'Stay for the fitting.'], ult: ['Lights out.', 'Good night, everyone.'],
+    atk: ['Snip.', 'A tuck here.', 'Hold still, please.', 'Loose thread.'],
+    kill: ['Finished to measure.', 'It suited you.', 'A shroud. My finest work.'], multi: ['A matching set!'],
+    death: ['Too close... to the flame.', 'Undone... at the seam.'], respawn: ['Mended. You can hardly see the scar.'], low: ['Careful! This is silk!'], recall: ['I left my good thread at home.'],
+    roam: ['Moths do not love the lamp. We resent it.', 'Who made that cloak? They should be ashamed.', 'The dark has such a lovely drape.', 'Soft wings. Sharp hands.'],
+    win: ['A perfect fit.'], lose: ['Unpick it. Begin again.'],
+  },
+  zephyrus: {
+    takes: 'voice_src/zephyrus', pitch: 0.95, warm: 1.5, cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['The high eyries have sent their best.', 'Look up. That is where I will be.'],
+    start: ['Wings wide! Into the wind!', 'The sky has already chosen a side.'],
+    one: ['Follow my wind!', 'Skyward!', 'Cut through!'], two: ['Turn it back on them!', 'The wind guards me!'], ult: ['From the heights!', 'Thunder, with me!'],
+    atk: ['Strike!', 'Swift!', 'Talons out!', 'Too low!'],
+    kill: ['Grounded.', 'You were never meant to fly.', 'The storm has passed over you.'], multi: ['The whole sky falls on them!'],
+    death: ['Lift me... once more.', 'My wings... are heavy.'], respawn: ['The wind has not finished with me.'], low: ['I have flown through worse!'], recall: ['Back to the nest. Briefly.'],
+    roam: ['From up there, every war looks small.', 'I can hear a mouse at a thousand feet.', 'The ground is so slow.', 'Feathers itch before lightning.'],
+    win: ['Let them hear it in the eyries!'], lose: ['A fallen feather is not a fallen bird.'],
+  },
+  caelen: {
+    takes: 'voice_src/caelen', cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['Everything worth making can be broken.', 'Mind the edges. All of me is edges.'],
+    start: ['Let us see how the light falls.', 'A clean canvas. For now.'],
+    one: ['Splinter.', 'Sharp, is it not?', 'Hold this for me.'], two: ['Reflect on that.', 'Let the light through!'], ult: ['Shatter, all of it!', 'Every piece, now!'],
+    atk: ['A shard.', 'Another facet.', 'Delicately.', 'Do not touch the glass.'],
+    kill: ['You had a flaw. I found it.', 'Lovely. In pieces.', 'I will use the fragments.'], multi: ['A mosaic! At last!'],
+    death: ['A crack... from end to end.', 'Sweep me up... gently.'], respawn: ['Melted down. Made again.'], low: ['I am rather fragile just now.'], recall: ['The furnace needs me.'],
+    roam: ['My hand was flesh once. This one is steadier.', 'Glass is only sand that learned to hold still.', 'Every window wants to be looked through.', 'Listen. It sings before it breaks.'],
+    win: ['Flawless. I shall sign it.'], lose: ['Then it was only a study.'],
+  },
+  sari: {
+    takes: 'voice_src/sari', pitch: 0.96, cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['We have met before. You will remember later.', 'I am never late. Time is early.'],
+    start: ['I have seen how this ends. Shall we?', 'The sand is running.'],
+    one: ['Tick, tick!', 'Mind the gears!', 'Slow down!'], two: ['Back you go!', 'Let us try that again.'], ult: ['Time, stand still!', 'Hold that thought!'],
+    atk: ['Tock.', 'I saw that coming.', 'A second too late.', 'Clockwork!'],
+    kill: ['Out of time.', 'You did that last time, too.', 'Your hour is up.'], multi: ['All in the same minute! Tidy!'],
+    death: ['Not yet... I was not... yet.', 'The last grain... falls.'], respawn: ['Let us call that a rehearsal.'], low: ['Rewind, rewind, rewind!'], recall: ['Back where I started. As usual.'],
+    roam: ['This was all sea once. Will be again.', 'I buried a watch here. Or I am about to.', 'Do not ask me the time. I get emotional.', 'Sand in the gears. Sand in everything.'],
+    win: ['Right on time!'], lose: ['In another hour, we won.'],
+  },
+  hana: {
+    takes: 'voice_src/hana', pitch: 0.97, cast: { 0: 'one', 4: 'again', 1: 'two', 2: 'ult' },
+    pick: ['My clan is gone. Their folds remain.', 'One sheet. A thousand cuts.'],
+    start: ['A name is written on every crane.', 'No sound. No trace.'],
+    one: ['Fly.', 'Three cranes.', 'Find them.'], again: ['Here.', 'Fold.'], two: ['Storm of paper!', 'Turn the page!'], ult: ['A thousand folds!', 'This is your last page!'],
+    atk: ['Crease.', 'Cut.', 'Marked.', 'Thin, isn\'t it?'],
+    kill: ['Folded.', 'Your story ends here.', 'Burn, and be forgotten.'], multi: ['The whole book, closed.'],
+    death: ['Only... paper.', 'Let me... burn bright.'], respawn: ['Unfold. Begin again.'], low: ['I am coming apart.'], recall: ['I need clean paper.'],
+    roam: ['Paper remembers every fold.', 'I fold one crane for each of them.', 'The mask is to the side. I am still myself.', 'Rain. I hate rain.'],
+    win: ['The clan can rest tonight.'], lose: ['Crumpled. Not torn.'],
+  },
+  golgoth: {
+    takes: 'voice_src/golgoth', pitch: 0.76, warm: 4, room: 'hall', cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['All things rot. I am what comes after.', 'The forest... walks.'],
+    start: ['We grow.', 'The ground is hungry.'],
+    one: ['Roots!', 'Take hold.', 'Up from below.'], two: ['Breathe deep.', 'Spores.'], ult: ['The rot rises!', 'Bloom from their bones!'],
+    atk: ['Crush.', 'Soft.', 'Feed me.', 'Hrrm.'],
+    kill: ['Good soil.', 'Sleep under the moss.', 'You will be mushrooms.'], multi: ['A feast. For the roots.'],
+    death: ['I go... to seed.', 'Rot... returns.'], respawn: ['Dead things grow best.'], low: ['Bark splits. Sap runs.'], recall: ['Back to the dark earth.'],
+    roam: ['Slow is only another word for sure.', 'I had a name before the moss.', 'Little ones live on my back. They like the view.', 'Rain soon. Good.'],
+    win: ['Now... everything grows.'], lose: ['We wait. We always wait.'],
+  },
+  zarek: {
+    takes: 'voice_src/zarek', cast: { 0: 'one', 1: 'two', 13: 'four', 2: 'ult' },
+    pick: ['Careful, I am live.', 'You bring the metal. I bring the storm.'],
+    start: ['Circuit closed. Let\'s go!', 'Feel your hair standing up? That is me.'],
+    one: ['Zap!', 'Catch the arc!', 'Discharge!'], two: ['Rods down!', 'Do not cross the line!'], four: ['Grounded!', 'Spire in!'], ult: ['Full voltage!', 'Everything I have got!'],
+    atk: ['Spark!', 'Static!', 'Shocking, right?', 'Hot wire!'],
+    kill: ['Short circuit.', 'Overloaded!', 'You should have been insulated.'], multi: ['Chain reaction! Yes!'],
+    death: ['Power... out.', 'Lost... the current.'], respawn: ['And we are back on!'], low: ['Low charge! Very low charge!'], recall: ['Going to recharge.'],
+    roam: ['Smells like copper. I love it.', 'Do not hug me. Learned that one the hard way.', 'I can hear the clouds humming.', 'Lightning does strike twice. I insist on it.'],
+    win: ['Light it up! We won!'], lose: ['Blown fuse. We will fix it.'],
+  },
+  nerith: {
+    takes: 'voice_src/nerith', room: 'hall', cast: { 0: 'one', 1: 'two', 2: 'ult' },
+    pick: ['Do you hear the bell? It is for you.', 'Drift with me a while.'],
+    start: ['The tide is coming in.', 'Hold your breath, little ones.'],
+    one: ['Out, and home again.', 'Ebb and flow.', 'With the tide!'], two: ['Float away.', 'Such a pretty bubble.'], ult: ['The drowned hour strikes!', 'Come down to the deep!'],
+    atk: ['Does it sting?', 'Hush.', 'Going numb?', 'Drift.'],
+    kill: ['The sea keeps you now.', 'Sink softly.', 'Another pearl for my string.'], multi: ['The deep is wide enough for all of you.'],
+    death: ['Dry... so dry.', 'The bell... goes under.'], respawn: ['The tide always turns.'], low: ['The water is leaving me.'], recall: ['Back to the salt.'],
+    roam: ['Your moon pulls at me. It is very rude.', 'Nobody drowns in air. How strange.', 'I had legs once. I do not miss them.', 'Ships sing, too, on the way down.'],
+    win: ['High water! And ours!'], lose: ['Low tide. Only low tide.'],
+  },
   announcer: {       // (not a hero: the voice over the match, 06a_announce.js. One line of each kind)
     takes: 'voice_src/announcer', any: true, room: 'hall',       // (any: its kinds are its own · room: said in a hall, not a small room)
     welcome: ["Welcome to Shardfall."],
@@ -20007,8 +20263,8 @@ const SAY_LINES = /*LINES<*/{
   },
 }/*>LINES*/;
 const SAY_AT = /*AT<*/{halvar: {file: 'voice/halvar.mp3', at: {pick0: [0.3,2.73], pick1: [3.33,3.23], start0: [6.87,2.73], start1: [9.9,2.44], gyre0: [12.63,1.38], gyre1: [14.32,1.5], gyre2: [16.12,1.46], palm0: [17.88,1.36], palm1: [19.54,1.38], disc0: [21.22,0.98], disc1: [22.5,1.34], echoes0: [24.13,2.06], echoes1: [26.49,1.72], echoes2: [28.51,1.93], vault0: [30.73,1.79], vault1: [32.82,1.52], sov0: [34.64,2.24], sov1: [37.18,2.14], sov2: [39.62,1.91], collapse0: [41.83,1.89], collapse1: [44.03,2.09], atk0: [46.41,1.1], atk1: [47.82,1.4], atk2: [49.52,1.36], atk3: [51.18,1.3], atk4: [52.78,1.53], atk5: [54.6,1.5], atk6: [56.4,1.25], kill0: [57.95,2.41], kill1: [60.66,2.6], kill2: [63.56,2.13], kill3: [65.98,2.13], multi0: [68.41,2.51], death0: [71.22,2.1], death1: [73.62,2.86], respawn0: [76.77,1.98], respawn1: [79.06,1.84], low0: [81.2,2.11], recall0: [83.61,2.3], roam0: [86.22,2.31], roam1: [88.82,1.57], roam2: [90.69,2.4], roam3: [93.39,2.18], roam4: [95.87,2.24], roam5: [98.41,2.21], roam6: [100.92,2.23], roam7: [103.45,1.5], win0: [105.25,2.69], lose0: [108.25,2.71]}}, odile: {file: 'voice/odile.mp3', at: {pick0: [0.3,2.64], pick1: [3.24,2.85], start0: [6.38,1.3], start1: [7.98,2.97], walk0: [11.25,0.91], walk1: [12.46,0.98], walk2: [13.74,1.63], walk3: [15.67,2.49], anneal0: [18.46,2.76], anneal1: [21.52,2.53], rise0: [24.35,1.95], rise1: [26.59,1.46], quick0: [28.36,1.27], quick1: [29.93,1.91], quick2: [32.14,2.26], twin0: [34.7,1.7], twin1: [36.7,1.62], twin2: [38.61,2.02], atk0: [40.93,1.01], atk1: [42.25,1.65], atk2: [44.2,1.39], atk3: [45.89,1.68], atk4: [47.88,1.1], atk5: [49.28,1.18], atk6: [50.76,1.19], atk7: [52.25,1.26], kill0: [53.81,1.94], kill1: [56.04,2.14], kill2: [58.48,2.91], kill3: [61.7,1.73], multi0: [63.72,2.98], death0: [67,1.86], death1: [69.15,3.24], respawn0: [72.69,0.83], respawn1: [73.82,2.12], low0: [76.24,2.14], recall0: [78.68,1.59], roam0: [80.57,2.82], roam1: [83.69,2.44], roam2: [86.42,3.16], roam3: [89.89,3.57], roam4: [93.76,1.98], roam5: [96.03,2.26], roam6: [98.59,2.95], roam7: [101.84,3.06], win0: [105.19,2.43], lose0: [107.92,2.34]}}, vance: {file: 'voice/vance.mp3', at: {pick0: [0.3,2.54], start0: [3.14,2.59], atk0: [6.03,0.98], atk1: [7.32,0.94], atk2: [8.56,1.53], atk3: [10.39,2.65], siege0: [13.34,3.51], kill0: [17.15,4.08], death0: [21.53,3.14], roam0: [24.97,2.36], roam1: [27.63,2.93], roam2: [30.86,4.1]}}, announcer: {file: 'voice/announcer.mp3', at: {welcome0: [0.3,2.56], first0: [3.16,1.86], slain_enemy0: [5.33,1.86], slain_you0: [7.48,2.07], slain_ally0: [9.85,2.45], multi20: [12.6,1.67], multi30: [14.57,1.87], multi40: [16.74,2.24], multi50: [19.28,2.2], spree30: [21.78,2.2], spree50: [24.27,2.21], spree70: [26.78,2.27], shutdown0: [29.36,1.86], ace_us0: [31.52,2.55], ace_them0: [34.37,2.68], turret_win0: [37.35,2.44], turret_lost0: [40.08,2.44], lord_spawn0: [42.82,2.44], river_spawn0: [45.55,2.21], lord_us0: [48.06,3.47], lord_them0: [51.84,3.17], march_us0: [55.3,2.95], march_them0: [58.55,3.07], river_us0: [61.92,2.97], river_them0: [65.19,2.9], rush0: [68.39,2.02], night0: [70.71,2.06], win0: [73.07,1.76], lose0: [75.13,1.4]}}}/*>AT*/;       // hero: { file, at: { 'kind' + n: [where it starts, how long it is], … } }, in seconds
-const SAY_CH = { atk: 0.45, gyre: 0.7, palm: 0.7, disc: 0.8, echoes: 0.85, vault: 0.8, walk: 0.75, anneal: 0.85, rise: 0.7, twin: 0.4 };       // how often a line of a kind is said when it could be (not here: always)
-const SAY_PRI = { twin: 0.5, start: 1, gyre: 1, palm: 1, disc: 1, echoes: 1, vault: 1, walk: 1, anneal: 1, rise: 1, respawn: 1, recall: 1, low: 2, sov: 3, collapse: 3, quick: 3, siege: 3, kill: 3, multi: 4, death: 5, win: 5, lose: 5 };       // what cuts in on what (not here: 0, which is a blow, or a word to himself; her reflection's blow comes right behind one of her own, and is heard over the word for that)
+const SAY_CH = { atk: 0.45, one: 0.55, two: 0.7, four: 0.55, again: 0.55, gyre: 0.7, palm: 0.7, disc: 0.8, echoes: 0.85, vault: 0.8, walk: 0.75, anneal: 0.85, rise: 0.7, twin: 0.4 };       // how often a line of a kind is said when it could be (not here: always)
+const SAY_PRI = { one: 1, two: 1, four: 1, again: 1, ult: 3, twin: 0.5, start: 1, gyre: 1, palm: 1, disc: 1, echoes: 1, vault: 1, walk: 1, anneal: 1, rise: 1, respawn: 1, recall: 1, low: 2, sov: 3, collapse: 3, quick: 3, siege: 3, kill: 3, multi: 4, death: 5, win: 5, lose: 5 };       // what cuts in on what (not here: 0, which is a blow, or a word to himself; her reflection's blow comes right behind one of her own, and is heard over the word for that)
 const SAY_GAP = 1500, SAY_VOL = 0.75, SAY_ROAM = [8000, 14000];       // ms of quiet after a line before a light one may follow · how loud a voice is · ms of quiet before he says something to himself: his own hero, somebody else's (and up to 6 seconds more)
 const SAY = { by: new Map(), G: null, vox: {}, quote: {}, pend: null, endSaid: false, begun: false, menu: { src: null }, out: null, ctx: null };
 const sayHas = k => !!SAY_LINES[k];
@@ -20084,7 +20340,7 @@ function sayPick(k) {       // he has been chosen: his next line of greeting, al
    Like the voices they belong to the screen and not to the game: they are hung on what the sim already tells the view (a
    named skill effect or another effect of the hero's own: sfxFx) and on what can be read off the hero each frame (a blow
    begun, a kneel, a buff grown longer: sfxWatch). Once a hero's recordings are here, the made sounds they stand in for are
-   left out for that hero's own casts (hush: sfxHush, asked by playWorldSfx).
+   left out for that hero's own casts (hush, or the cast itself: sfxHush, asked by playWorldSfx).
    ============================================================ */
 const SFX_AT = /*AT<*/{odile: {file: 'sfx/odile.mp3', at: {anneal_loop: [0.25,2.46,1.23], anneal_rise: [2.96,1.443], anneal_start: [4.653,0.867], atk_hit_keen: [5.77,0.751], atk_swing0: [6.771,0.431], atk_swing1: [7.452,0.554], glasswalk_cut: [8.256,0.401], glasswalk_in: [8.908,0.538], glasswalk_out: [9.695,0.427], glasswalk_turn: [10.372,0.337], quicksilver_cast: [10.959,1.212], quicksilver_extend: [12.422,0.613], quicksilver_loop: [13.285,3.5,1.75], twin_strike: [17.035,0.895]}}, vance: {file: 'sfx/vance.mp3', at: {atk_hit: [0.25,0.487], atk_shot: [0.987,0.461], blast_cast: [1.698,1], blast_full: [2.948,1.39], canister_land: [4.588,0.58], canister_throw: [5.418,0.313], cinder_boom: [5.982,0.778], cinder_loop: [7.01,5.5,2.75], over_shot: [12.76,0.796], pressure_full: [13.806,0.748], recoil_vent: [14.804,0.888], siege_fire: [15.942,0.67], siege_land: [16.862,0.623], siege_off: [17.736,0.807], siege_on: [18.792,1.2]}}}/*>AT*/;       // hero: { file, at: { name: [where it starts, how long it is (, for a sound that goes round: how long one turn is)], … } }, in seconds
 const SFX_MAP = {
@@ -20102,8 +20358,35 @@ const SFX_MAP = {
     loops: [['cinder_loop', h => G.areas.find(a => a.cz && a.src === h && a.t > 0)]],       // (while a Cinder Zone of his burns: heard from where it is)
     hush: ['cannon', 'whoosh', 'cock', 'hiss', 'mortar'],
   },
+  /* The rest are written one way. cast: a cast of the hero's (h.castI, as in SAY_LINES) and the sound of it, which stands in for
+     every made sound of that cast · shots: a made sound of a shot of his, and the recordings of one · swing: a blow struck by hand ·
+     sk: as above, for what comes later than the cast or somewhere else (a landing, a burst). The recordings: tools/eleven_make.js. */
+  bram: { swing: ['atk0', 'atk1'], cast: { 0: 'rush', 4: 'heave', 1: 'bulwark', 2: 'leap' }, sk: { bram2: 'quake' } },
+  thorn: { swing: ['atk0', 'atk1'], cast: { 0: 'grapple', 1: 'tremor', 2: 'maelstrom' }, sk: { thorn0h: 'hooked' } },
+  kaela: { swing: ['atk0', 'atk1'], cast: { 0: 'cut', 4: 'cut', 10: 'crash', 1: 'lunge', 2: 'rage' }, sk: {} },
+  rook: { swing: ['atk0', 'atk1'], cast: { 1: 'warcry' }, sk: { rook0: 'slam' }, loops: [['whirl_loop', h => !!hasBuff(h, 'whirl')]] },
+  vex: { swing: ['atk0', 'atk1'], cast: { 0: 'dart', 1: 'blink', 2: 'deathmark' }, sk: {} },
+  tavi: { swing: ['atk0', 'atk1'], cast: { 0: 'glint', 4: 'mirage', 1: 'scatter', 5: 'gather', 2: 'stride', 6: 'stride' }, sk: {} },
+  kiri: { shots: { shoot: ['atk0'] }, swing: ['claw0', 'claw1'], swingIf: h => !!h.form, cast: { 0: 'ward', 1: 'flight', 2: 'mask', 7: 'pounce', 8: 'rake', 9: 'mask' }, sk: { kiri0x: 'ward_burst', kiri1h: 'flight_hit' } },
+  lyra: { shots: { shoot: ['atk0', 'atk1'] }, cast: { 0: 'arcbolt', 2: 'starfall' }, sk: { lyra0: 'arcbolt_burst', lyra1: 'frostring' } },
+  zephyr: { shots: { shoot: ['atk0', 'atk1'] }, cast: { 0: 'lance', 1: 'cyclone', 2: 'beam' }, sk: {} },
+  orin: { shots: { shoot: ['atk0', 'atk1'] }, cast: { 0: 'poise', 1: 'barb', 2: 'pod' }, sk: { orin2x: 'thorns' } },
+  mira: { shots: { shoot: ['atk0', 'atk1'] }, cast: { 0: 'triple', 2: 'eagle' }, sk: { mira1: 'trap' } },
+  sera: { shots: { shoot: ['atk0', 'atk1'] }, cast: { 0: 'mend', 1: 'bind', 2: 'sanctuary' }, sk: {} },
+  miel: { shots: { shoot: ['atk0', 'atk1'] }, cast: { 0: 'swarm', 1: 'comb', 2: 'queen' }, sk: {} },
+  hesta: { swing: ['atk0', 'atk1'], cast: { 0: 'onrush', 1: 'call', 2: 'standas' }, sk: {} },
+  sorrel: { shots: { rifle: ['atk0'], shot: ['longshot'] }, cast: { 0: 'fade', 1: 'charge', 2: 'aim' }, sk: {} },
+  halvar: { swing: ['atk0', 'atk1'], cast: { 0: 'gyre', 7: 'disc', 1: 'echoes', 5: 'vault', 2: 'sovereign', 6: 'collapse' }, sk: { hvE2: 'palm' } },
+  senka: { swing: ['atk0', 'atk1'], cast: { 0: 'needles', 1: 'silk', 2: 'lamps' }, sk: {} },
+  zephyrus: { swing: ['atk0', 'atk1'], cast: { 0: 'skydash', 1: 'galeburst', 2: 'ascend' }, sk: { zephyrus2: 'skycrash' } },
+  caelen: { shots: { shoot: ['atk0', 'atk1'] }, cast: { 0: 'spike', 1: 'mirrors' }, sk: { caelen2: 'glassburst' } },
+  sari: { shots: { shoot: ['atk0', 'atk1'] }, cast: { 0: 'gears', 1: 'rift' }, sk: { sari2: 'stasis' } },
+  hana: { swing: ['atk0', 'atk1'], cast: { 0: 'cranes', 4: 'foldstep', 1: 'paperstorm', 2: 'thousand' }, sk: {} },
+  golgoth: { swing: ['atk0', 'atk1'], cast: { 0: 'overgrowth', 1: 'spores', 2: 'sink' }, sk: { golgoth2x: 'onslaught' } },
+  zarek: { shots: { shoot: ['atk0', 'atk1'] }, cast: { 0: 'discharge', 1: 'rods', 2: 'surge' }, sk: { zarek3: 'spire', zarek2x: 'cataclysm' } },
+  nerith: { shots: { shoot: ['atk0', 'atk1'] }, cast: { 0: 'wave', 1: 'blow', 2: 'drown' }, sk: { nerith1x: 'pop', nerith2x: 'toll' } },
 };
-const SFX_V = { atk_swing0: 0.3, atk_swing1: 0.3, atk_hit_keen: 0.42, twin_strike: 0.5, glasswalk_in: 0.6, glasswalk_turn: 0.4, glasswalk_cut: 0.42, glasswalk_out: 0.6, anneal_start: 0.55, anneal_loop: 0.28, quicksilver_cast: 0.6, quicksilver_loop: 0.22, atk_shot: 0.4, atk_hit: 0.32, over_shot: 0.6, pressure_full: 0.4, blast_cast: 0.6, blast_full: 0.7, canister_throw: 0.45, canister_land: 0.55, cinder_loop: 0.3, cinder_boom: 0.65, recoil_vent: 0.6, siege_on: 0.65, siege_off: 0.5, siege_fire: 0.5, siege_land: 0.6, anneal_rise: 0.55, quicksilver_extend: 0.5 };       // how loud each is (not here: 0.5)
+const SFX_V = { atk0: 0.34, atk1: 0.34, claw0: 0.34, claw1: 0.34, whirl_loop: 0.32, pop: 0.35, hooked: 0.45, atk_swing0: 0.3, atk_swing1: 0.3, atk_hit_keen: 0.42, twin_strike: 0.5, glasswalk_in: 0.6, glasswalk_turn: 0.4, glasswalk_cut: 0.42, glasswalk_out: 0.6, anneal_start: 0.55, anneal_loop: 0.28, quicksilver_cast: 0.6, quicksilver_loop: 0.22, atk_shot: 0.4, atk_hit: 0.32, over_shot: 0.6, pressure_full: 0.4, blast_cast: 0.6, blast_full: 0.7, canister_throw: 0.45, canister_land: 0.55, cinder_loop: 0.3, cinder_boom: 0.65, recoil_vent: 0.6, siege_on: 0.65, siege_off: 0.5, siege_fire: 0.5, siege_land: 0.6, anneal_rise: 0.55, quicksilver_extend: 0.5 };       // how loud each is (not here: 0.5)
 const SFX = { by: new Map(), G: null, buf: {}, out: null, ctx: null, frame: 0, hits: [] };
 for (const k in SFX_MAP) if (SFX_MAP[k].hit) SFX.hits.push(k);
 const sfxHas = k => !!(SFX_MAP[k] && SFX_AT[k]), sfxReady = k => !!(SFX.buf[k] && SFX.buf[k].buf);
@@ -20117,7 +20400,8 @@ const sfxMay = () => !UI.mute && AU.ctx && AU.ctx.state === 'running' && !(UI.st
 function sfxNear(x, y) { const d = hyp(x - V.cam.x, y - V.cam.y); return d > 1300 ? 0 : 1 - d / 1500; }       // (as far as the made sounds carry)
 function sfxPlay(k, name, v, late) {
   const A = SFX_AT[k], at = A && A.at[name], X = SFX.buf[k]; if (!at || !X || !X.buf || !sfxMay() || !(v > 0.02)) return;
-  const c = AU.ctx, s = c.createBufferSource(), g = c.createGain(), t = c.currentTime + (late || 0); s.buffer = X.buf; g.gain.value = v * (SFX_V[name] == null ? 0.5 : SFX_V[name]); s.connect(g); g.connect(sfxOut()); s.start(t, Math.max(0, at[0] - 0.02), at[1] + 0.06);
+  const c = AU.ctx, t = c.currentTime + (late || 0), q = X.last || (X.last = {}); if (Math.abs(t - (q[name] == null ? -9 : q[name])) < 0.04) return; q[name] = t;       // (one sound for a thing that happens to several at a stroke)
+  const s = c.createBufferSource(), g = c.createGain(); s.buffer = X.buf; g.gain.value = v * (SFX_V[name] == null ? 0.5 : SFX_V[name]); s.connect(g); g.connect(sfxOut()); s.start(t, Math.max(0, at[0] - 0.02), at[1] + 0.06);
 }
 function sfxRec(h) { let S = SFX.by.get(h.id); if (!S) SFX.by.set(h.id, S = { atk: h.atkAnim || 0, more: -1, loops: {}, shotF: -1 }); return S; }
 function sfxLoopOff(S, n) { if (n == null) { for (const m in S.loops) sfxLoopOff(S, m); return; } const L = S.loops[n]; if (!L) return; S.loops[n] = null; try { const t = AU.ctx.currentTime; L.g.gain.cancelScheduledValues(t); L.g.gain.setTargetAtTime(0, t, 0.08); L.s.stop(t + 0.5); } catch (e) { /* done already */ } }
@@ -20126,7 +20410,8 @@ function sfxFx() {       // the effects the sim has just reported
   if (!sayOn() || !G.fx.length) return; if (SFX.G !== G) sfxReset();
   for (const e of G.fx) {
     if (e.k === 'spark' && SFX.hits.length) { for (const h of G.heroes) { const M = SFX_MAP[h.key], t = h.atkTarget; if (M && M.hit && sfxReady(h.key) && e.c === h.look.glow && t && hyp(t.x - e.x, t.y - e.y) < 90) { sfxPlay(h.key, M.hit, sfxNear(e.x, e.y)); break; } } continue; }       // (a shot of his landing: a spark of his colour on the one he is shooting at)
-    if (e.id == null || (e.k !== 'sk' && e.k !== 'twin')) continue; const h = heroById(e.id), M = h && sfxHas(h.key) && SFX_MAP[h.key]; if (!M || !seen(h) && h !== V.me && !h.away) continue;
+    if (e.id == null || (e.k !== 'sk' && e.k !== 'twin' && e.k !== 'cast')) continue; const h = heroById(e.id), M = h && sfxHas(h.key) && SFX_MAP[h.key]; if (!M || !seen(h) && h !== V.me && !h.away) continue;
+    if (e.k === 'cast') { const n = e.i !== 3 ? M.cast && M.cast[h.castI] : null; if (n && sfxReady(h.key) && SFX_AT[h.key].at[n]) { sfxPlay(h.key, n, sfxNear(e.x, e.y)); const S = sfxRec(h); S.castF = SFX.frame; S.cx = e.x; S.cy = e.y; } continue; }       // (a battle spell, i 3, is not his own)
     let name = e.k === 'sk' ? M.sk[e.n] : M.fx && M.fx[e.k]; if (Array.isArray(name)) name = name[e.over ? 1 : 0]; if (name) sfxPlay(h.key, name, sfxNear(e.x, e.y));
     if (e.k === 'sk' && M.own && M.own.indexOf(e.n) >= 0) sfxRec(h).shotF = SFX.frame;
     if (e.k === 'sk' && M.land && M.land[e.n]) sfxPlay(h.key, M.land[e.n], e.x1 != null ? sfxNear(e.x1, e.y1) : sfxNear(e.x, e.y), e.t);
@@ -20138,7 +20423,7 @@ function sfxWatch() {       // each frame, off the heroes themselves
   for (const h of G.heroes) {
     if (!sfxHas(h.key)) continue; if (!SFX.buf[h.key]) sfxLoad(h.key);
     const M = SFX_MAP[h.key], S = sfxRec(h), can = !h.dead && (h === V.me || seen(h)), v = can ? sfxNear(h.x, h.y) : 0;
-    if (M.swing && h.atkAnim > S.atk + 0.25 && v > 0) { sfxPlay(h.key, M.swing[(Math.random() * M.swing.length) | 0], v); if (M.keen && hasBuff(h, 'keen')) sfxPlay(h.key, M.keen[0], v, M.keen[1]); } S.atk = h.atkAnim || 0;
+    if (M.swing && h.atkAnim > S.atk + 0.25 && v > 0 && (!M.swingIf || M.swingIf(h))) { sfxPlay(h.key, M.swing[(Math.random() * M.swing.length) | 0], v); if (M.keen && hasBuff(h, 'keen')) sfxPlay(h.key, M.keen[0], v, M.keen[1]); } S.atk = h.atkAnim || 0;
     if (M.more) { const b = hasBuff(h, M.more[1]), t = b ? b.t : -1; if (b && S.more > 0 && t > S.more + 0.5 && v > 0) sfxPlay(h.key, M.more[0], v); S.more = t; }
     for (const [n, is] of M.loops || []) {
       const r = is(h), lv = r && r.x != null ? sfxNear(r.x, r.y) : v, on = !!r && lv > 0.02 && sfxMay() && sfxReady(h.key), at = SFX_AT[h.key].at[n];
@@ -20147,8 +20432,17 @@ function sfxWatch() {       // each frame, off the heroes themselves
     }
   }
 }
+function sfxCastSnd(h, n) {       // the made sounds a cast of his may have: the two every cast may, and those of his skills in all their stages
+  if (n === 'skill' || n === 'ult') return true;
+  return h.def.skills.some(s => [s, s.two, s.three, s.alt, s.alt && s.alt.two].some(q => q && q.snd === n));
+}
 function sfxHush(s) {       // is this made sound one that a hero's recordings stand in for? (her own cast: it is where she is, or where she went into the glass)
   if (RP.on || !G || !G.heroes) return false;
+  for (const h of G.heroes) {
+    const M = SFX_MAP[h.key]; if (!M || !sfxReady(h.key)) continue; const S = SFX.by.get(h.id);
+    if (S && S.castF === SFX.frame && s.x === S.cx && s.y === S.cy && sfxCastSnd(h, s.n)) return true;       // (the made sound of the cast whose recording has just been played)
+    if (M.shots && M.shots[s.n] && s.x === h.x && s.y === h.y && sayOn()) { const L = M.shots[s.n].filter(n => SFX_AT[h.key].at[n]); if (L.length) { sfxPlay(h.key, L[(Math.random() * L.length) | 0], sfxNear(s.x, s.y)); return true; } }
+  }
   for (const h of G.heroes) { const M = SFX_MAP[h.key]; if (!M || !M.hush || !sfxReady(h.key) || M.hush.indexOf(s.n) < 0) continue; if ((s.x === h.x && s.y === h.y) || (h.gw && s.x === h.gw.x0 && s.y === h.gw.y0)) { if (M.shot && s.n === M.shot[0] && sfxRec(h).shotF !== SFX.frame && sayOn()) sfxPlay(h.key, M.shot[1], sfxNear(s.x, s.y)); return true; } }       // (his shot, where it is nothing more than a shot: the recording of one)
   return false;
 }
