@@ -12,6 +12,11 @@ const ICONS = {
   canister: `<rect x="7.5" y="7" width="9" height="14" rx="2"/><path d="M10 7V3.8h4V7M7.5 11.5h9"/><path ${F} d="M12 13.4c1.7 1.6 2.3 2.6 2.3 3.7a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2.1 2.3-3.7z"/>`,
   recoilvent: `<path d="M9.5 12H2.500M2.500 12l3.200-3.200M2.500 12l3.200 3.200"/><path ${F} d="M11.5 12l10-6.2v12.4z"/>`,       // thrown back one way, the blast the other
   siegebarrage: `<path d="M3 21h10"/><path stroke-width="4.4" d="M6.4 17.6l5-6.800"/><path d="M8 21l1.500-3.500"/><path stroke-dasharray="0.1 3.4" d="M14.4 6.6c3-2.4 6.2-.7 6.900 3.700"/><path ${F} d="M21.3 13.200l-1.300 2.300 2.300 1.300-2.600.4.3 2.600-1.900-1.900-1.900 1.900.3-2.600-2.600-.4 2.300-1.300-1.300-2.300 2.400 1.100.8-2.500.8 2.500z"/>`,       // a mortar, the shell's way, where it lands
+  nettle: `<path ${F} d="M12 3.500c4.700 0 7.500 3 7.500 6.700H4.500C4.500 6.500 7.300 3.500 12 3.500z"/><path d="M7 12.500c-1.500 2.200 1.300 3.400 0 6M10.400 12.500c-1.500 2.800 1.300 5 0 8M13.700 12.500c1.500 2.800-1.300 5 0 8M17 12.500c1.500 2.200-1.300 3.400 0 6"/>`,       // Nerith: a bell, and the threads under it that sting
+  ebbflow: `<path ${F} d="M2.500 12.500C4.500 6 9 3.500 13 5c3 1.200 3.500 4.500 1.500 6-1.200-2-3.200-1.700-3.700.200-.400 1.300.200 1.300.200 1.300z"/><path d="M21.500 15.500H6M9.500 12.500L6 15.500l3.500 3.500M14.500 20h6"/>`,       // a wave out, and home again
+  driftbubble: `<circle cx="12" cy="10.500" r="7.500"/><path d="M7.500 9.500a4.800 4.800 0 0 1 3.200-3.800"/><circle ${F} cx="12" cy="9.200" r="1.600"/><path ${F} d="M9 15.200c0-2.200 1.200-3.500 3-3.500s3 1.300 3 3.500z"/><circle cx="19.500" cy="19.500" r="1.800"/><circle cx="5.500" cy="20.500" r="1.200"/>`,       // somebody in a bubble
+  drownedhour: `<path ${F} d="M12 2c4.400 0 6.800 2.700 6.800 6H5.200C5.200 4.700 7.600 2 12 2z"/><path d="M8.500 10c-.8 1.600.8 2.600 0 4.200M12 10v4.800M15.500 10c.8 1.600-.8 2.600 0 4.200"/><path d="M2.500 17.500c1.600-1.400 3.200-1.400 4.800 0s3.200 1.400 4.700 0 3.200-1.400 4.800 0 3.200 1.400 4.700 0M5 21.300c1.400-1.200 2.800-1.200 4.200 0s2.800 1.200 4.200 0 2.800-1.200 4.200 0"/>`,       // the great bell over the water
+  gildward: `<path d="M2.500 12c3-4.600 6-6.800 9.500-6.800s6.500 2.200 9.500 6.800c-3 4.600-6 6.800-9.500 6.800S5.500 16.600 2.500 12z"/><path ${F} d="M12 7.800l2.800 4.200-2.800 4.200L9.200 12z"/>`,
   ioniccircuit: `<circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="7.5" r="2.4"/><circle cx="11" cy="19" r="2.4"/><path d="M7.4 6.4l2.3 1.4-1.2 1.6 2.6.8M17 9.4l-1.6 2.2 1.2.9-3.5 4.2M9.2 17.2L7.8 14l1.5-.2-2.6-5.4"/>`,       // Zarek: three charged, the circuit run between them
   arcdischarge: `<path ${F} d="M13.5 2L5 13.2h5.6L8.6 22l9.4-12h-5.7z"/><path d="M19 3.5l2.5 2.5M2.5 18.5l2.5 2.5"/>`,       // a bolt loosed
   gspire: `<path ${F} d="M12 1.5l2.6 5.5L12 12 9.4 7z"/><path d="M12 12v8M9.6 13.5h4.8M9.6 15.7h4.8M9.6 17.9h4.8M7 21.5l5-1.5 5 1.5"/><path d="M5 8.5L3 11.5h2L3.5 14M19 8.5l2 3h-2l1.500 2.500"/>`,       // a spire of glass stood in the ground, lightning off it
@@ -247,11 +252,15 @@ const SND = {
   zbolt: v => { noise(0.05, 0.5 * v, 4200, 2.4); tone(1400, 380, 0.12, 'sawtooth', 0.12 * v); tone(2600, 900, 0.08, 'square', 0.04 * v, 0.01); noise(0.16, 0.18 * v, 1800, 1.4, 0.03); },       // Zarek's Arcing Discharge: a crack, and the snap of it going away
   ztether: v => { tone(110, 112, 0.5, 'sawtooth', 0.09 * v); tone(220, 226, 0.45, 'square', 0.035 * v, 0.02); noise(0.08, 0.3 * v, 900, 1, 0); noise(0.35, 0.12 * v, 3600, 2.5, 0.05); tone(60, 40, 0.15, 'sine', 0.35 * v); },       // the rods driven in, and the hum of the beams between them
   zcata: v => { tone(55, 110, 0.85, 'sawtooth', 0.1 * v); tone(330, 1320, 0.8, 'sine', 0.05 * v); noise(0.8, 0.14 * v, 2600, 2, 0.05); },       // the Cataclysm gathering (its thunderbolt: thunder)
+  tide: v => { noise(0.7, 0.42 * v, 520, 0.8); noise(0.5, 0.2 * v, 1700, 0.9, 0.08); tone(150, 320, 0.45, 'sine', 0.13 * v); },       // Nerith's wave: a rush of water going away
+  bubble: v => { tone(240, 620, 0.22, 'sine', 0.2 * v); tone(420, 1150, 0.16, 'sine', 0.13 * v, 0.1); tone(700, 1500, 0.09, 'sine', 0.08 * v, 0.22); noise(0.12, 0.08 * v, 900, 1.5); },       // her bubble, blown
+  flood: v => { [196, 294, 392, 587].forEach((f, i) => tone(f, f * 0.997, 1.6, 'sine', (0.17 - i * 0.03) * v, i * 0.012)); noise(1.2, 0.3 * v, 340, 0.7, 0.15); noise(0.8, 0.12 * v, 1300, 0.9, 0.3); },       // the bell under the sea, and the water coming up
+  ward: v => { [659, 988, 1319].forEach((f, i) => tone(f, f, 0.5, 'triangle', 0.09 * v, i * 0.08)); noise(0.1, 0.12 * v, 3200, 2); },       // a Gilded Ward opens its eye
   zspire: v => { noise(0.18, 0.3 * v, 1500, 1.2); tone(900, 300, 0.2, 'triangle', 0.1 * v); noise(0.05, 0.3 * v, 4400, 2.4, 0.12); },       // the spire thrown, ringing as it goes
   win: v => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.4, 'triangle', 0.25 * v, i * 0.13)); },
   lose: v => { [392, 349, 311, 262].forEach((f, i) => tone(f, f, 0.5, 'triangle', 0.25 * v, i * 0.2)); },
 };
-const SND_GAP = { zbolt: 0.05, ztether: 0.08, zcata: 0.2, zspire: 0.06, coin: 0.07, plate: 0.1, eclipse: 0.08, hit: 0.05, tick: 0.09, shoot: 0.06, zap: 0.1, skill: 0.05, boom: 0.08, thud: 0.08, whoosh: 0.05, slash: 0.05, slam: 0.06, arrow: 0.05, wind: 0.08, chain: 0.06, dark: 0.05, bolt: 0.05, ice: 0.06, holy: 0.06, buzz: 0.08, gong: 0.12, rifle: 0.05, shot: 0.07, cannon: 0.06, mortar: 0.08, hiss: 0.1, roots: 0.08, spore: 0.08, erupt: 0.1 };
+const SND_GAP = { tide: 0.08, bubble: 0.06, flood: 0.2, ward: 0.1, zbolt: 0.05, ztether: 0.08, zcata: 0.2, zspire: 0.06, coin: 0.07, plate: 0.1, eclipse: 0.08, hit: 0.05, tick: 0.09, shoot: 0.06, zap: 0.1, skill: 0.05, boom: 0.08, thud: 0.08, whoosh: 0.05, slash: 0.05, slam: 0.06, arrow: 0.05, wind: 0.08, chain: 0.06, dark: 0.05, bolt: 0.05, ice: 0.06, holy: 0.06, buzz: 0.08, gong: 0.12, rifle: 0.05, shot: 0.07, cannon: 0.06, mortar: 0.08, hiss: 0.1, roots: 0.08, spore: 0.08, erupt: 0.1 };
 function snd(n, v) {
   if (UI.mute || !AU.ctx || AU.ctx.state !== 'running' || !SND[n]) return;
   const now = AU.ctx.currentTime; if (now - (AU.last[n] || -9) < (SND_GAP[n] || 0.02)) return; AU.last[n] = now;
@@ -290,6 +299,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
+  { hero: 'nerith', tag: 'New hero', title: 'Nerith, the Tidebell', line: 'A witch of the deep with a living bell for a hat: she sends the tide out, and brings it home.', text: 'A Support who never touches the ground. Her attacks and skills leave nettles, and the fourth numbs its victim and mends the friend who needs it most. Ebb and Flow is a wave that strikes on the way out and drags enemies back as it comes home. Drift Bubble shields friends and carries off the first enemy hero it meets. Drowned Hour floods the ground under a great jellyfish of light, then pulls everyone in the water together and stuns them. Also new: Gildbacks, the golden beetles, come up in the two river pits of every five a side match, and each one slain leaves your side a ward that watches the river for two minutes.' },
   { go: 'defense', ic: 'tower', tag: 'New mode', title: 'Wave Defense goes dark', btn: 'Defend', line: 'Fallen heroes, new monsters, a jungle to farm, and an arena gone dark.', text: 'Harder waves, and worse things in them. Heroes that fell come back through the rifts, each with a great skill no living hero has. Crawlers creep out of the grass behind you, Blightpods burst where they die, and the Broodmother leads the eighth wave. The jungle is there to be farmed: its camps pay well, and a Gildback in a river pit is worth gold to all three of you. And the arena has gone dark, with eyes that open among the trees.' },
   { hero: 'zarek', tag: 'New hero', title: 'Zarek, the Fulgurite Conduit', line: 'A storm-mage of brass and lightning-glass: the first hero with four skills.', text: 'A midlane mage who wires the battlefield. His skills charge whoever they strike, and the charged are joined to him and to each other by his Ionic Circuit, which burns them while it holds and gives him back mana. Arcing Discharge is a fast bolt that ricochets off his spires and rods; Grounding Spire blasts and slows, then stands to feed his circuit; Voltage Tether plants two rods with lightning between them that roots whoever crosses it; and Fulgurite Cataclysm brings a thunderbolt down into a diamond of spires, stunning whoever is in his circuit. He is the first hero with four skills: the fourth is on W, and on its own button on a phone.' },
   { hero: 'kaela', tag: 'Buffed', title: 'Kaela, the Crimson Duelist', line: 'Lunging Strike shields her, Bloodrage stuns, and her rage cleaves.', text: 'Kaela hits harder and holds longer. Lunging Strike now raises a shield as she lands. Bloodrage stuns every enemy caught in its eruption, and for as long as she rages, each of her basic attacks cleaves: everyone else in a cone behind her target takes part of the blow.' },
@@ -561,6 +571,14 @@ function dfnHud() {       // the top row, each frame (played or watched): false 
   return true;
 }
 const LANE_CAP = { top: 'the top lane', mid: 'the middle lane', bot: 'the bottom lane' }, LANE_ADJ = { top: 'top', mid: 'middle', bot: 'bottom' };
+function gildEv(e) {       // Gildbacks and their wards in the ordinary game, told as they happen (played or watched): true when the event was one of these
+  if (e.t !== 'gildUp' && e.t !== 'gild' && e.t !== 'wardDown') return false;
+  const me = UI.state === 'watch' ? null : G.player, T0 = me ? me.team : BLUE, exp = e.side === 'exp', at = exp ? 'the EXP lane' : 'the Gold lane', cls = e.team === T0 ? 'a' : 'e', who = me && e.id === me.id ? 'You' : e.by, gold = '#ffd23f';
+  if (e.t === 'gildUp') feedLine(`<span style="color:${gold}">A Gildback is up in the pit by ${at}</span>`, 3600);
+  else if (e.t === 'gild') { const pay = `+${e.gold} gold` + (e.xp ? ` · +${e.xp} EXP` : ''); if (me && e.id === me.id) banner('Gildback slain', `${pay} · a ward keeps watch`, gold); feedLine(`<span class="${cls}">${esc(who)}</span>${icon('sword')}<span style="color:${gold}">Gildback by ${at}</span>${icon('gildward', gold)}`); }
+  else { feedLine(`<span class="${e.team === T0 ? 'e' : 'a'}">${esc(who)}</span>${icon('sword')}<span class="${cls}">Gilded Ward by ${at}</span>`); if (me && e.id === me.id) { banner('Ward broken', 'They no longer see the pit by ' + at, '#46b4ff'); snd('kill'); } }
+  return true;
+}
 function dfnEv(e) {       // an event of a match of Wave Defense, as its banners tell it (played or watched): true when it was one of the mode's own
   if (e.t === 'wave') {
     if (e.boss) { const at = e.at && e.at.length && e.at.length < 3 ? (e.at.length === 1 ? LANE_CAP[e.at[0]] : `the ${e.at.map(l => LANE_ADJ[l]).join(' and ')} lanes`) : '';       // (at: the lanes a great one comes down)
@@ -1182,7 +1200,7 @@ function drainEvents() {
       else if (k) banner(allyKill ? 'Enemy slain' : 'Ally slain', `${k.name} took down ${v === me ? 'you' : v.name}`, col, k, v);
       else if (G.wd && !allyKill) { banner('Ally slain', `${v.name} fell in the ${DFN_LANES[v.pos] ? DFN_LANES[v.pos].name.toLowerCase() : 'fight'}`, col); annSay('slain_ally'); }
       if (k === me || e.assists.includes(me.id)) snd('kill');
-    } else if (dfnEv(e)) { /* told */ }
+    } else if (dfnEv(e) || gildEv(e)) { /* told */ }
     else if (e.t === 'turret') banner(e.team === T0 ? 'Turret lost' : 'Turret destroyed', (e.lane === 'mid' ? 'Mid' : e.lane === 'top' ? 'Top' : 'Bottom') + ' lane' + (e.tier === 3 ? ' · base exposed' : ''), e.team === T0 ? '#ff5d5d' : '#46b4ff');
     else if (e.t === 'rush') banner('The walls weaken', 'Turrets and crystals take more damage from here on', '#f2c14e');
     else if (e.t === 'night') { const h = byId(e.by); snd('dark'); banner(e.team === T0 ? 'The lamps are out' : 'Night falls on them', e.team === T0 ? 'You see only what is near you' : (h && h !== me ? h.name + ': t' : 'T') + 'hey see only what is near them', '#a99bf0'); }
@@ -1892,7 +1910,7 @@ function drainWatch() {
       else if (e.shutdown) banner('Shut down', v.name + "'s streak is over", col, k, v);
       else if (k && (e.streak === 3 || e.streak === 5 || e.streak >= 7)) banner(e.streak >= 7 ? 'Unstoppable' : e.streak === 5 ? 'Rampage' : 'Killing spree', k.name, col, k, v);
       if (UI.w.mode === 'auto' && k && !k.dead && v === UI.w.focus) { UI.w.hold = 1.2; UI.w.pickT = 0; }
-    } else if (dfnEv(e)) { /* told */ }
+    } else if (dfnEv(e) || gildEv(e)) { /* told */ }
     else if (e.t === 'turret') banner(G.wd ? 'Turret lost' : 'Turret destroyed', (G.wd ? '' : TEAM_SAY[1 - e.team] + ' takes it · ') + ln(e.lane) + (e.tier === 3 ? ' · base exposed' : ''), TEAM_HEX[1 - e.team]);
     else if (e.t === 'spawn' && e.kind != null) { const d = TURTLES[e.kind]; banner(d.name + ' has surfaced', 'Upper river · slay it for ' + d.say, d.c); }
     else if (e.t === 'epic' && e.kind != null) { const d = TURTLES[e.kind]; banner(d.name + ' slain', TEAM_SAY[e.team] + ' gains ' + d.say, TEAM_HEX[e.team]); }

@@ -1115,6 +1115,47 @@ function zTetherHit(h, lv, a, e) {
   a.hitIds[e.id] = 1; dmg(h, e, zeDmg(h, lv), 'magic', { skill: true }); if (e.dead) return;
   root(e, ZE_ROOT); skfx(h, 'zarek1h', e.x, e.y, { tid: e.id, dur: e.rootT > 0 ? e.rootT : 0.4, x1: a.x1, y1: a.y1, x2: a.x2, y2: a.y2 });
 }
+/* Nerith (KIT_V 51), the Tidebell: a sea-witch grown together with a great jellyfish, who has no feet and drifts over the ground.
+   Nettle: her basic attacks and every strike of her skills leave a nettle on heroes and monsters (e.nt = { by, n, until }); the
+   NT_MAX-th numbs whoever carries them (u.numbT: it deals NUMB_K less until then, whatever it strikes with: dmg) and lets a drop
+   fall that mends the friend near her who is worst hurt. Ebb and Flow: a wave that runs out and comes back to wherever she is by
+   then, dragging what it meets on the way home. Drift Bubble: slow and wide; a friend it passes over is shielded, the first enemy
+   hero it reaches is carried off inside it, and it bursts. Drowned Hour: a pool that hinders the one side and bears up the other,
+   and when its time is up the water goes down in the middle of it and takes everybody along. */
+const NT_MAX = 4, NT_T = 5, NUMB_T = 2.5, NUMB_K = 0.2, NUMB_SLOW = 0.3, NT_MEND_R = 700,
+  NQ_RANGE = 740, NQ_W = 170, NQ_SPEED = 1150, NQ_BACK = 1000, NQ_K = 0.7, NQ_DRAG = 190,
+  NB_RANGE = 660, NB_W = 140, NB_SPEED = 640, NB_HOLD = 1.1, NB_CARRY = 230, NB_POP = 210, NB_SH_T = 3.5,
+  NR_RANGE = 680, NR_R = 420, NR_T = 3.5, NR_TICK = 0.5, NR_STUN = 1, NR_MS = 1.2;
+const ntDmg = h => 45 + 10 * h.level + 0.25 * h.ap, ntMend = h => 50 + 9 * h.level + 0.25 * h.ap,
+  nqDmg = (h, lv) => L(lv, 150, 40) + 0.5 * h.ap, nqMend = (h, lv) => L(lv, 80, 22) + 0.25 * h.ap,
+  nbDmg = (h, lv) => L(lv, 190, 48) + 0.6 * h.ap, nbShield = (h, lv) => L(lv, 150, 42) + 0.45 * h.ap,
+  nrDmg = (h, lv) => L(lv, 42, 20) + 0.1 * h.ap, nrMend = (h, lv) => L(lv, 26, 12) + 0.06 * h.ap, nrEnd = (h, lv) => L(lv, 200, 110) + 0.5 * h.ap;
+function nettle(h, e) {
+  if (h.dead || e.dead || e.team === h.team || (e.kind !== 'hero' && e.kind !== 'monster' && !e.fk) || e.away === true || e.numbT > G.t) return;
+  const im = immuneOf(e); if (im) { blocked(e, im); return; }
+  const s = e.nt && e.nt.by === h.id && e.nt.until > G.t ? e.nt : null, n = s ? s.n + 1 : 1;
+  if (n < NT_MAX) { e.nt = { by: h.id, n, until: G.t + NT_T }; skfx(h, 'nerithN', e.x, e.y, { tid: e.id, n }); return; }
+  e.nt = null; e.numbT = G.t + NUMB_T; skfx(h, 'nerithX', e.x, e.y, { tid: e.id, dur: NUMB_T }); sfx('zap', e.x, e.y); slow(e, NUMB_SLOW, NUMB_T);
+  let low = null, lf = 1; for (const p of alliesIn(h.team, h.x, h.y, NT_MEND_R)) { const f = p.hp / p.maxHp; if (f < lf) { lf = f; low = p; } }
+  if (low) { heal(h, low, ntMend(h)); skfx(h, 'nerithD', low.x, low.y, { tid: low.id, x0: e.x, y0: e.y }); }
+  dmg(h, e, ntDmg(h), 'magic', { n: 'Nettle', ic: 'nettle', noVamp: true });
+}
+/* Ebb and Flow, coming home: whoever it meets is struck again and dragged along with it, never past her */
+function nEbb(h, lv, x, y) {
+  if (h.dead) return;
+  retProj(h, x, y, { speed: NQ_BACK, w: NQ_W, look: 'ebb', c: '#5fe0ff', ci: 0,
+    hit(e) {
+      dmg(h, e, nqDmg(h, lv) * NQ_K, 'magic', { skill: true }); if (e.dead || e.epic) return;
+      const d = hyp(h.x - e.x, h.y - e.y), k = Math.min(NQ_DRAG, d - 100); if (k > 20) pullTo(e, e.x + (h.x - e.x) / d * k, e.y + (h.y - e.y) / d * k, 0.28);
+    } });
+}
+/* Drift Bubble, with a hero in it: off the ground and carried the way it was going, for as long as he is held; then it bursts */
+function nCatch(h, lv, e, ang) {
+  if (!knockUp(e, NB_HOLD, 95)) { dmg(h, e, nbDmg(h, lv), 'magic', { skill: true }); skfx(h, 'nerith1x', e.x, e.y, { r: NB_POP }); return; }
+  const t = Math.max(0.2, Math.min(NB_HOLD, e.stunT)); pullTo(e, e.x + fcos(ang) * NB_CARRY, e.y + fsin(ang) * NB_CARRY, t);
+  skfx(h, 'nerith1h', e.x, e.y, { tid: e.id, dur: t });
+  delayAoE(h, e.x, e.y, { delay: t, r: NB_POP, follow: e, c: '#b9a4ff', ci: 1, n: 'nerith1x', look: 'bubblepop', hit(u) { dmg(h, u, nbDmg(h, lv), 'magic', { skill: true }); if (!u.dead) slow(u, 0.3, 1); } });
+}
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -2124,6 +2165,48 @@ const HEROES = {
         } },
     ],
   },
+  nerith: {
+    /* the Tidebell (KIT_V 51): a pale, blue-skinned witch of the deep with a great glowing jellyfish bell for a hat, a frilled mantle,
+       a string of pearls and, where legs would be, a skirt of ribbons and tendrils that trail under her as she drifts, a hand's breadth
+       off the ground. A Support who can take the middle lane (NT_*, NQ_*, NB_*, NR_*). */
+    name: 'Nerith', title: 'Tidebell', cls: 'Support', cls2: 'Mage', spell: 'flicker', melee: false, rate: [5, 5, 10, 6], comb: [1, 2, 0],
+    roles: [{ cls: 'Support', pos: 'roam', does: 'Floats beside the carry: bubbles whoever comes for them and drags the runaways back.' }, { cls: 'Mage', pos: 'mid', does: 'Holds the middle lane with her wave, which strikes going out and coming home.' }],
+    look: { body: '#3b2f78', trim: '#8ff0ff', skin: '#a9c6ea', hair: '#5a4fb0', hat: null, weapon: 'tendril', cape: null, glow: '#7fe9ff',
+      bell: '#8f7cff', bell2: '#ff8fd8', rim: '#c9f4ff', frill: '#d9b8ff', ribbon: '#6f5fe0', tent: '#7fe9ff', pearl: '#fff4e2', eye: '#e2fdff', core: '#ffc2ee' },
+    skills: [
+      { name: 'Ebb and Flow', ic: 'ebbflow', c: '#5fe0ff', max: 6, cd: [9, 7], cost: [60, 85], range: NQ_RANGE, cast: 'dir',
+        ind: { t: 'line', w: NQ_W }, ai: { t: 'line', speed: NQ_SPEED, wave: true },
+        desc: lv => `Send out a wave ${NQ_RANGE} long, through everything in its way: ${L(lv, 150, 40)} (+50% Magic) magic damage and a 25% slow for 1s, and each allied hero it passes regains ${L(lv, 80, 22)} (+25% Magic) health. At its end it turns and flows back to wherever she is by then: enemies it meets take ${Math.round(NQ_K * 100)}% of that damage and are dragged up to ${NQ_DRAG} towards her.`,
+        fn(h, lv, tx, ty, ang) {
+          skfx(h, 'nerith0', h.x, h.y, { ang }); const fed = {};
+          lineProj(h, ang, { speed: NQ_SPEED, range: NQ_RANGE, w: NQ_W, pierce: true, look: 'tide', c: '#5fe0ff', ci: 0,
+            hit(e) { dmg(h, e, nqDmg(h, lv), 'magic', { skill: true }); if (!e.dead) slow(e, 0.25, 1); },
+            step(p) { for (const a of G.heroes) if (a !== h && a.team === h.team && !a.dead && !fed[a.id] && hyp(a.x - p.x, a.y - p.y) <= p.w / 2 + a.r) { fed[a.id] = 1; heal(h, a, nqMend(h, lv)); skfx(h, 'nerith0a', a.x, a.y, { tid: a.id }); } },
+            end(p) { nEbb(h, lv, p.x, p.y); } });
+        } },
+      { name: 'Drift Bubble', ic: 'driftbubble', c: '#b9a4ff', max: 6, cd: [14, 11], cost: [75, 100], range: NB_RANGE, cast: 'dir',
+        ind: { t: 'line', w: NB_W }, ai: { t: 'line', speed: NB_SPEED, hero: true },
+        desc: lv => `Blow a great bubble that drifts slowly ahead. Allied heroes it passes over are shielded for ${L(lv, 150, 42)} (+45% Magic) for ${NB_SH_T}s (she has half of that at once). It drifts over minions and monsters for half its damage, and the first enemy hero it reaches is caught inside: lifted off the ground, carried ${NB_CARRY} further along for ${NB_HOLD}s, and then it bursts for ${L(lv, 190, 48)} (+60% Magic) magic damage to everyone within ${NB_POP} and slows them 30% for 1s.`,
+        fn(h, lv, tx, ty, ang) {
+          skfx(h, 'nerith1', h.x, h.y, { ang }); shield(h, nbShield(h, lv) * 0.5, NB_SH_T); const got = {};
+          lineProj(h, ang, { speed: NB_SPEED, range: NB_RANGE, w: NB_W, pierce: true, quiet: true, look: 'bubble', c: '#b9a4ff', ci: 1,
+            hit(e, p) { if (p.got) return; if (e.kind !== 'hero') { dmg(h, e, nbDmg(h, lv) * 0.5, 'magic', { skill: true }); return; } p.got = 1; p.left = 0; p.end = null; nCatch(h, lv, e, ang); },
+            step(p) { for (const a of G.heroes) if (a !== h && a.team === h.team && !a.dead && !got[a.id] && hyp(a.x - p.x, a.y - p.y) <= p.w / 2 + a.r) { got[a.id] = 1; shield(a, nbShield(h, lv), NB_SH_T); skfx(h, 'nerith1a', a.x, a.y, { tid: a.id, dur: NB_SH_T }); } },
+            end(p) { skfx(h, 'nerith1x', p.x, p.y, { r: 90 }); } });
+        } },
+      { name: 'Drowned Hour', ic: 'drownedhour', c: '#ff8fd8', max: 3, cd: [80, 62], cost: [120, 160], range: NR_RANGE, cast: 'point', ult: true,
+        ind: { t: 'circle', r: NR_R }, ai: { t: 'point', r: NR_R, delay: 0.25, ult: true },
+        desc: lv => `Flood the ground where she points, up to ${NR_RANGE} away and ${NR_R} round, for ${NR_T}s. Every ${NR_TICK}s enemies in the water take ${L(lv, 42, 20)} (+10% Magic) magic damage and are slowed 30%, and allied heroes in it regain ${L(lv, 26, 12)} (+6% Magic) health and move ${Math.round((NR_MS - 1) * 100)}% faster. Then the tide goes out: every enemy still in the water takes ${L(lv, 200, 110)} (+50% Magic) magic damage, is pulled into the middle and is stunned for ${NR_STUN}s.`,
+        fn(h, lv, tx, ty) {
+          skfx(h, 'nerith2', tx, ty, { r: NR_R, dur: NR_T, x0: h.x, y0: h.y });
+          zone(h, tx, ty, { dur: NR_T, r: NR_R, tick: NR_TICK, look: 'flood', c: '#ff8fd8', ci: 2,
+            hit(e) { dmg(h, e, nrDmg(h, lv), 'magic', { skill: true }); if (!e.dead) slow(e, 0.3, NR_TICK + 0.2); },
+            each(a) { for (const p of alliesIn(h.team, a.x, a.y, a.r)) { heal(h, p, nrMend(h, lv)); addBuff(p, { k: 'swim', t: NR_TICK + 0.2, msMul: NR_MS }); } } });
+          delayAoE(h, tx, ty, { delay: NR_T, r: NR_R, c: '#ff8fd8', ci: 2, n: 'nerith2x', look: 'floodend',
+            hit(e) { dmg(h, e, nrEnd(h, lv), 'magic', { skill: true }); if (e.dead) return; const d = hyp(e.x - tx, e.y - ty); if (!e.epic && d > 70) pullTo(e, tx + (e.x - tx) / d * 60, ty + (e.y - ty) / d * 60, 0.35); stun(e, NR_STUN); } });
+        } },
+    ],
+  },
 };
 /* Heroes as they were before they were made over. A match of an older kit than `kit` is played by `def` (heroDef), with the passive
    and the sounds it had then: the old skills, the old numbers, and what the bots made of them. */
@@ -2310,6 +2393,10 @@ const PASSIVES = {
     desc: `What his skills hit is charged for ${IC_T}s. Every ${IC_GAP}s each charged enemy within ${IC_R} of him, or of another charged enemy, is linked into his circuit and golden-cyan current arcs to it: 30 (+8 a level, +20% Magic) magic damage a second, ${Math.round(ZW_AMP * 100)}% more near one of his spires. Whenever a link closes he restores ${Math.round(IC_MP * 100)}% of his missing mana (once a second at most).`,
     hit(h, t) { ionOn(h, t); },
     tick(h) { circuitTick(h); } },
+  nerith: { name: 'Nettle', ic: 'nettle', c: '#7fe9ff',
+    desc: `Her basic attacks, and every strike of her skills, leave a nettle on heroes and monsters (${NT_T}s). The ${NT_MAX}th numbs them for ${NUMB_T}s: 45 (+10 per level, +25% Magic) magic damage, slowed ${Math.round(NUMB_SLOW * 100)}%, and they deal ${Math.round(NUMB_K * 100)}% less damage. Each time she numbs somebody, the worst hurt allied hero within ${NT_MEND_R} of her (she counts too) regains 50 (+9 per level, +25% Magic) health.`,
+    basic(h, t, ctx) { ctx.after = tgt => { nettle(h, tgt); }; },
+    hit(h, t) { nettle(h, t); } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -2541,13 +2628,20 @@ const SKINS = {
       crys: '#ffc8b8', core: '#ff9a3a', eye: '#ff7a5a', pants: '#121116', boot: '#3a2a24', bolt: '#ff6a50', bolt2: '#ffc070' },
       sk: ['#ff6a50', '#ffb070', '#ffd0a0', '#ff8a6a'], aura: '#ff5a46' },
   ],
+  nerith: [
+    { name: 'Tidebell' },
+    { name: 'Coral Sovereign', look: { body: '#7a2440', trim: '#ffd98a', skin: '#f2c3b0', hair: '#c23b52', glow: '#ffb36a', bell: '#ff6f61', bell2: '#ffd166', rim: '#fff0c9', frill: '#ffc2b0', ribbon: '#e04f5f', tent: '#ffc27a', pearl: '#fffaf0', eye: '#fff3d0', core: '#ffe9a8' },
+      sk: ['#ffc27a', '#ff9d8a', '#ff6f61'], aura: '#ffb36a' },
+    { name: 'Midnight Angler', look: { body: '#0f1c22', trim: '#8dffb0', skin: '#7f9a9c', hair: '#14252b', glow: '#6dff9e', bell: '#16323a', bell2: '#3fd88a', rim: '#9dffc4', frill: '#2b5a58', ribbon: '#1d4247', tent: '#6dff9e', pearl: '#d8ffe6', eye: '#caffdc', core: '#e8ff8a' },
+      sk: ['#6dff9e', '#9dffc4', '#c8ff5a'], aura: '#6dff9e' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
 function skinColor(key, skin, i) { if (i === 4) i = 3; const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }       // (4: the slot of a fourth skill, the fourth in the list)
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  zarek: ['zbolt', 'ztether', 'zcata', 'zspire'],   lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'], golgoth: ['roots', 'spore', 'erupt'] };
+  zarek: ['zbolt', 'ztether', 'zcata', 'zspire'], nerith: ['tide', 'bubble', 'flood'],   lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'], golgoth: ['roots', 'spore', 'erupt'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k in HEROES_WAS) HEROES_WAS[k].def.passive = HEROES_WAS[k].passive;
 /* a hero as written, made ready: its key, what its class gives it, and each skill's later stages filled out from the skill itself
