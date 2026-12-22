@@ -10304,6 +10304,77 @@ function spikeG(P, g, r, len, c, c2, x, y, z, rx, rz, n) {
   if (g) { const dx = -Math.sin(rz || 0), dy = Math.cos(rz || 0) * Math.cos(rx || 0), dz = Math.cos(rz || 0) * Math.sin(rx || 0), d = len * 0.36; g.cone(r * 0.36, len * 0.3, '#fff', { x: x + dx * d, y: y + dy * d, z: z + dz * d, rx: rx || 0, rz: rz || 0 }, n || 5); }
 }
 
+/* ---------- mouths ----------
+   A mouth is laid to the curve of the face it is on, in thin pieces one over another: lips, the dark of it, teeth, the line between
+   them. E is the ball it lies on: its middle, and how far it reaches each way (the head's own, but for a beard, a hood). */
+const FACE = [0, 0.3, 0, 0.27, 0.2592, 0.27];
+/* one piece: all that lies between two lines across the face, hi(u) and lo(u) giving a height for u from -1 (his right) to 1, x(u) how far across; lift: how far it stands off the skin */
+function facePatch(E, x, hi, lo, lift, n, rows) {
+  const P = [], N = [], at = (u, t) => { const px = x(u), py = lerp(lo(u), hi(u), t), dx = (px - E[0]) / E[3], dy = (py - E[1]) / E[4], dz = Math.sqrt(Math.max(0.02, 1 - dx * dx - dy * dy)), nx = dx / E[3], ny = dy / E[4], nz = dz / E[5], l = Math.hypot(nx, ny, nz); return [px + nx / l * lift, py + ny / l * lift, E[2] + dz * E[5] + nz / l * lift, nx / l, ny / l, nz / l]; };
+  const put = q => { P.push(q[0], q[1], q[2]); N.push(q[3], q[4], q[5]); };
+  for (let i = 0; i < n; i++) for (let j = 0; j < rows; j++) { const a = at(-1 + 2 * i / n, j / rows), b = at(-1 + 2 * (i + 1) / n, j / rows), c = at(-1 + 2 * (i + 1) / n, (j + 1) / rows), d = at(-1 + 2 * i / n, (j + 1) / rows); put(a); put(b); put(c); put(a); put(c); put(d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return g;
+}
+function hexMix(a, b, t) { const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16), m = s => Math.round(lerp((p >> s) & 255, (q >> s) & 255, t)); return '#' + ((1 << 24) | (m(16) << 16) | (m(8) << 8) | m(0)).toString(16).slice(1); }
+/* P: the parts of his head; skin: the colour the mouth is in (its line and its lips are made from it unless they are given).
+   m: { x, y: the middle of it, w: half its width, c: how far its corners are lifted (below 0: drawn down), k: how much higher his left corner is than his right (a smirk),
+     t: how thick the line of a shut mouth is; open: how far an open one gapes, arch: how much of that is above the line of it (0: a grin, flat along the top);
+     lip: the lips' colour, lt: how full they are; line: the colour of the line, or of the dark within; teeth: 'up' a row above, 'grit' both, shut, 'saw' points that meet; tooth: their colour, gold: which of them is gold;
+     fang: their length, at either side; tongue: its colour; under: a shadow under the lower lip; E, lift, G: parts that glow, for the whole of it } */
+function mouthOn(P, skin, m) {
+  const E = m.E || FACE, y0 = m.y == null ? 0.185 : m.y, x0 = m.x || 0, w = m.w, c = m.c || 0, k = m.k || 0, up = m.lift || 0, D = m.G || P, X = u => x0 + w * u, mid = u => y0 + c * u * u + k * u, sw = (u, p) => Math.pow(Math.max(0, 1 - u * u), p || 0.5);
+  const line = m.line || hexMix(shade(skin, -0.68), '#4a1418', 0.45), flat = { sh: 1 }, put = (Q, hi, lo, col, lift, x, n, rows) => Q.add(facePatch(E, x || X, hi, lo, up + lift, n || 10, rows || 1), col, flat);
+  const o = m.open || 0, ar = m.arch || 0, t = m.t || 0.013;
+  const hi = o ? u => mid(u) + o * ar * sw(u) + 0.002 : u => mid(u) + t / 2 * sw(u, 0.35), lo = o ? u => mid(u) - o * (1 - ar) * sw(u, 0.55) - 0.002 : u => mid(u) - t / 2 * sw(u, 0.35);
+  if (m.under) put(P, u => lo(u * 0.6) - 0.014, u => lo(u * 0.6) - 0.014 - 0.009 * sw(u), shade(skin, -0.2), 0.004, u => x0 + w * 0.6 * u, 6);
+  if (m.lip) { const lt = m.lt || 0.012, W = u => x0 + (w + lt * 0.55) * u;       // the lips: the upper dipped at its middle, the lower fuller
+    put(P, u => hi(u) + lt * (0.8 * sw(u, 0.7) - 0.34 * Math.exp(-u * u * 34)), u => lo(u) - lt * 1.2 * sw(u, 0.75), m.lip, 0.004, W, 14, 2);
+    if (!o) put(P, u => lo(u * 0.5) - lt * 0.28, u => lo(u * 0.5) - lt * 0.62, shade(m.lip, 0.3), 0.0062, u => x0 + w * 0.42 * u, 6); }
+  put(D, hi, lo, line, 0.0055, null, 12, o ? 2 : 1);
+  if (!o) return;
+  if (m.tongue) put(P, u => lo(u * 0.62) + o * 0.42 * sw(u), u => lo(u * 0.62) + 0.003, m.tongue, 0.007, u => x0 + w * 0.62 * u, 8);
+  const T = m.G2 || P, tc = m.tooth || '#fbf6ea', TX = u => x0 + w * 0.86 * u, h1 = u => hi(u * 0.86) - 0.0025, l1 = u => lo(u * 0.86) + 0.0025;
+  if (m.teeth === 'up') put(T, h1, u => Math.max(l1(u), h1(u) - Math.max(0.009, o * 0.36)), tc, 0.0075, TX, 10);
+  if (m.teeth === 'grit') { put(T, h1, l1, tc, 0.0075, TX, 10); const cut = shade(line, 0.12);
+    put(P, u => (h1(u) + l1(u)) / 2 + 0.0016, u => (h1(u) + l1(u)) / 2 - 0.0016, cut, 0.009, TX, 8); for (const q of [-0.6, -0.3, 0, 0.3, 0.6]) put(P, u => h1(q), u => l1(q), cut, 0.009, u => x0 + w * 0.86 * q + 0.0014 * u, 1); }
+  if (m.gold != null) put(P, u => h1(m.gold), u => Math.max(l1(m.gold), h1(m.gold) - Math.max(0.009, o * 0.36)), '#ffc23a', 0.0095, u => x0 + w * 0.86 * m.gold + 0.0062 * u, 1);
+  if (m.teeth === 'saw') { const n = m.n || 6, W = 1.72 / n; for (let i = 0; i < n; i++) { const q = -0.86 + W * (i + 0.5), a = u => q + u * W * 0.5; put(T, u => hi(a(u)), u => lerp(hi(q), lo(q), 0.62 * (1 - Math.abs(u))) , tc, 0.0075, u => x0 + w * a(u), 2);
+      if (i) { const r = q - W / 2, e = u => r + u * W * 0.4; put(T, u => lerp(lo(r), hi(r), 0.5 * (1 - Math.abs(u))), u => lo(e(u)), tc, 0.0078, u => x0 + w * e(u), 2); } } }
+  if (m.fang) for (const s of [-1, 1]) { const q = s * (m.fq || 0.5), hw = 0.0075 / w; put(T, u => hi(q + u * hw) + 0.001, u => hi(q) - m.fang * (1 - Math.abs(u)), tc, 0.0095, u => x0 + w * (q + u * hw), 2); }
+}
+/* The mouth each of them has: what suits who he is and what he does in a fight. (Golgoth's is a jaw of its own, Zephyrus's is his beak: both in HERO_BUILD.) lp: lips a little redder than the skin. */
+const lp = (L, t) => hexMix(shade(L.skin, -0.14), '#b8323c', t == null ? 0.42 : t);
+const MOUTH = {
+  bram:   L => ({ y: 0.17, w: 0.062, c: -0.012, t: 0.016, under: 1 }),       // a warden: shut and set, the corners down; he will not be moved
+  thorn:  L => ({ E: [0, 0.12, 0.15, 0.187, 0.204, 0.1394], y: 0.155, w: 0.078, c: 0.004, open: 0.05, arch: 0.4, teeth: 'grit' }),       // teeth bared in his beard, as he hauls on the chain
+  kaela:  L => ({ y: 0.192, w: 0.05, c: 0.012, k: 0.008, open: 0.03, teeth: 'up', lip: hexMix(L.skin, '#b3262c', 0.62), lt: 0.007 }),       // a duellist's grin, up at one side: she likes this
+  rook:   L => ({ E: [0, 0.13, 0.15, 0.2013, 0.1925, 0.1488], y: 0.172, w: 0.072, c: 0.014, open: 0.062, teeth: 'up', tongue: '#c4555a' }),       // a great laugh in a great beard
+  vex:    L => ({ E: [0, 0.25, 0.1, 0.225, 0.16, 0.207], y: 0.196, w: 0.088, c: 0.026, open: 0.034, arch: 0.35, line: '#0b0a10', teeth: 'saw', tooth: L.trim, n: 7, glow: L.trim }),       // nothing of him seen in the hood but two eyes, and a grin all points
+  tavi:   L => ({ y: 0.19, w: 0.05, c: 0.01, k: 0.014, t: 0.013, under: 1 }),       // a smirk, his veil pulled down off it: already gone when you turn round
+  lyra:   L => ({ y: 0.19, w: 0.034, c: 0.004, t: 0.006, lip: '#cf7f95', lt: 0.011 }),       // a queen's, cool and composed
+  zephyr: L => ({ y: 0.192, w: 0.06, c: 0.016, open: 0.034, teeth: 'up' }),       // a broad bold grin, the storm being his
+  orin:   L => ({ y: 0.178, w: 0.05, c: -0.003, k: -0.004, t: 0.013, under: 1 }),       // level and quiet: a woodsman watching
+  mira:   L => ({ y: 0.172, w: 0.046, c: 0.012, k: 0.011, t: 0.008, lip: lp(L), lt: 0.009 }),       // a trapper's sly smile
+  sera:   L => ({ y: 0.182, w: 0.03, open: 0.05, arch: 0.45, lip: lp(L, 0.55), lt: 0.011, tongue: '#d8707a' }),       // singing
+  miel:   L => ({ y: 0.196, w: 0.047, c: 0.014, open: 0.036, teeth: 'up', tongue: '#dd7a80' }),       // a warm open smile
+  hesta:  L => ({ y: 0.185, w: 0.052, c: -0.004, open: 0.066, arch: 0.42, teeth: 'up', tongue: '#c25a5c', lip: lp(L, 0.4), lt: 0.009 }),       // a herald, crying out over the gong
+  sorrel: L => ({ x: 0.014, y: 0.186, w: 0.032, c: -0.003, k: 0.005, t: 0.008, lip: lp(L), lt: 0.008 }),       // pressed shut and pulled to one side, holding her breath for the shot
+  odile:  L => ({ y: 0.186, w: 0.042, c: 0.005, k: 0.011, t: 0.007, lip: '#b0406e', lt: 0.01 }),       // painted, and cold: half a smile
+  senka:  L => ({ E: [0, 0.3, 0, 0.279, 0.279, 0.279], y: 0.19, w: 0.066, c: 0.026, open: 0.017, line: L.eye || L.glow, fang: 0.03, fq: 0.52, tooth: '#f6f0ff', glow: L.eye || L.glow }),       // a thin lit crescent in the dark of his face, two small fangs in it
+  caelen: L => ({ y: 0.184, w: 0.046, c: 0.007, k: 0.006, t: 0.011, under: 1 }),       // thin, a little amused: a scholar who has seen how this ends
+  hana:   L => ({ y: 0.19, w: 0.03, c: -0.002, t: 0.006, lip: L.lip || '#b3262e', lt: 0.014 }),       // small, red, giving nothing away
+  sari:   L => ({ y: 0.19, w: 0.058, c: 0.021, k: 0.004, t: 0.009, lip: lp(L, 0.34), lt: 0.008 }),       // an easy traveller's smile
+  halvar: L => ({ y: 0.18, w: 0.06, c: -0.007, k: 0.011, t: 0.017, under: 1 }),       // jaw set, one corner hitched up: he has been hurt worse, and got up
+  vance:  L => ({ E: [0, 0.3, 0, 0.279, 0.27, 0.279], y: 0.188, w: 0.066, c: 0.01, k: 0.015, open: 0.034, teeth: 'up', gold: 0.42 }),       // a crooked grin, one tooth of it gold
+  zarek:  L => ({ y: 0.178, w: 0.05, c: -0.009, k: 0.007, t: 0.014, under: 1 }),       // hard and shut, a sneer at one side of it
+  nerith: L => ({ y: 0.168, w: 0.042, c: 0.013, t: 0.008, lip: hexMix(shade(L.skin, -0.3), '#a83f9a', 0.35), lt: 0.009 }),       // a small calm smile
+};
+function faceMouth(R, key, L) {
+  if (!MOUTH[key]) return; const m = MOUTH[key](L), Gs = {};
+  if (m.glow) { const G = Gs['head|' + m.glow] = new PB(); if (m.teeth) m.G2 = G; else m.G = G; }
+  mouthOn(R.P('head'), L.skin, m); if (m.glow) glowParts(R, Gs);
+}
+
 const HERO_BUILD = {
   bram(R, L) {
     baseBody(R, { body: L.body, trim: L.trim, skin: L.skin, sleeve: shade(L.body, 0.1), fore: shade(L.body, -0.25), glove: shade(L.body, -0.35), pants: '#3a4654', boot: '#4a5562' });
@@ -10374,7 +10445,7 @@ const HERO_BUILD = {
         .box(0.075, 0.013, 0.016, hairS, { x: k * 0.103, y: 0.378, z: 0.246, rz: k * 0.18 });
       H.sph(0.016, gold, { x: k * 0.268, y: 0.2, z: 0.04 }, 6, 4);       // gold studs in her ears
     }
-    H.tor(0.026, 0.006, '#8a2c2a', { x: 0.01, y: 0.205, z: 0.257, rz: Math.PI + 0.2, rx: -0.25 }, 3, 8, Math.PI * 0.8).sph(0.011, shade(skin, -0.08), { y: 0.245, z: 0.27, sy: 1.2, sz: 0.6 }, 6, 4);
+    H.sph(0.011, shade(skin, -0.08), { y: 0.245, z: 0.27, sy: 1.2, sz: 0.6 }, 6, 4);
     // her hair: crimson, swept to the side across her brow, locks down beside her face, and caught up high behind in a long tail
     hairCap(H, hair, Math.PI * 0.56, -0.36); H.sph(0.262, hair, { y: 0.32, z: -0.08, sy: 1.06, sz: 0.9, c2: hairH }, 12, 8);
     H.sph(0.13, hair, { x: 0.02, y: 0.475, z: 0.165, sx: 1.9, sy: 0.55, sz: 0.62, rz: 0.12, c2: hairH }, 10, 6);       // her fringe, swept to one side,
@@ -10427,7 +10498,7 @@ const HERO_BUILD = {
     else for (const s of ['L', 'R']) R.P('wpn' + s).cyl(0.023, 0.023, 0.14, '#1d1a2b', {}, 6).box(0.14, 0.032, 0.05, L.trim, { y: 0.08 }).box(0.066, 0.38, 0.022, L.blade || '#dcd5ee', { y: 0.28, c2: '#ffffff', sh: 0.9 }).cone(0.047, 0.11, '#f1ecff', { y: 0.525, sz: 0.3, ry: Math.PI / 4 }, 4);
     return { style: 'dual', wl: -HP2 };
   },
-  tavi(R, L) {       // a desert runner: wrapped head and veiled face, sleeveless tunic, a short cloak off one shoulder, a bladed ring in each hand
+  tavi(R, L) {       // a desert runner: wrapped head, his veil pulled down under his chin, sleeveless tunic, a short cloak off one shoulder, a bladed ring in each hand
     const wrap = L.wrap || '#efe4cc', sash = L.sash || '#c2452d', gold = L.trim, cloak = L.cape, b = R.b, steel = L.blade || '#e9f1f4', lea = '#3a2a1c';
     baseBody(R, { body: L.body, trim: sash, skin: L.skin, sleeve: L.skin, fore: wrap, glove: '#2a2320', pants: L.pants || '#3b3229', boot: L.boot || '#2a2320' });
     const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
@@ -10442,16 +10513,16 @@ const HERO_BUILD = {
       R.P('arm' + s).cyl(0.088 * b, 0.088 * b, 0.04, gold, { y: -0.12 }, 8);
       R.P('fore' + s).cyl(0.075 * b, 0.075 * b, 0.035, gold, { y: -0.03 }, 8).cyl(0.07 * b, 0.07 * b, 0.03, lea, { y: -0.21 }, 8);
     }
-    if (L.comet) {       // the star-runner: a deep hood edged with light over the same veil, eyes alight
+    if (L.comet) {       // the star-runner: a deep hood edged with light, the same veil under his chin, eyes alight
       H.dome(0.318, wrap, { y: 0.31, z: -0.02, rx: -0.3, c2: shade(wrap, 0.3), sh: 0.8 }, Math.PI * 0.58).cone(0.2, 0.42, wrap, { y: 0.5, z: -0.27, rx: -1.25, c2: shade(wrap, 0.25) }, 8).tor(0.265, 0.022, gold, { y: 0.4, z: 0.07, rx: 0.42 }, 4, 18, Math.PI).oct(0.05, '#ffffff', { y: 0.585, z: 0.2, sz: 0.5 })
-        .sph(0.283, shade(L.body, -0.3), { y: 0.185, z: 0.014, sy: 0.5, c2: shade(L.body, 0.2), sh: 0.85 }, 12, 8);
+        .tor(0.165, 0.062, shade(L.body, -0.3), { y: 0.055, z: 0.03, rx: HP2 + 0.16, sz: 1.25, c2: shade(L.body, 0.2), sh: 0.8 }, 7, 16);
       for (const k of [-1, 1]) glowPart(R, 'head', new THREE.SphereGeometry(0.036, 8, 6), gold, k * 0.1, 0.315, 0.252, 0.35);
     } else {
-      // the head: a wound turban with a jewel, dark brows, a veil from the nose down
+      // the head: a wound turban with a jewel, dark brows, a veil, pulled down under his chin
       H.dome(0.3, wrap, { y: 0.34, rx: -0.14, c2: shade(wrap, 0.18), sh: 0.8 }, Math.PI * 0.5)
         .tor(0.262, 0.075, wrap, { y: 0.46, rx: HP2 - 0.12, c2: shade(wrap, 0.2), sh: 0.75 }, 6, 14).tor(0.225, 0.07, shade(wrap, -0.1), { y: 0.535, rx: HP2 + 0.16, c2: wrap, sh: 0.75 }, 6, 12).sph(0.15, wrap, { y: 0.6, z: -0.03, sy: 0.6 }, 8, 6)
         .oct(0.052, L.glow || gold, { y: 0.47, z: 0.325, sz: 0.5 }).cone(0.03, 0.12, gold, { y: 0.56, z: 0.31, rx: -0.2 }, 4)
-        .sph(0.283, shade(L.body, -0.25), { y: 0.185, z: 0.014, sy: 0.5, c2: shade(L.body, 0.05), sh: 0.85 }, 12, 8);
+        .tor(0.165, 0.062, shade(L.body, -0.25), { y: 0.055, z: 0.03, rx: HP2 + 0.16, sz: 1.25, c2: shade(L.body, 0.05), sh: 0.8 }, 7, 16);
       for (const k of [-1, 1]) H.box(0.095, 0.026, 0.03, L.hair, { x: k * 0.1, y: 0.372, z: 0.243, rz: -k * 0.22 }).sph(0.05, L.hair, { x: k * 0.255, y: 0.28, z: 0.05, sy: 1.5 }, 6, 5);
       R.nb('wtail', -0.12, 0.44, -0.25, R.B.head);       // the loose end of the turban, down the back
       strip(R, 'wtail', 0.12, 0.5, 0.03, wrap, { c2: shade(wrap, 0.25), sh: 0.7 }); strip(R, 'wtail', 0.1, 0.14, 0.028, shade(wrap, -0.12), { y0: 0.49 });
@@ -10507,7 +10578,8 @@ const HERO_BUILD = {
         H.cone(0.042, 0.22, skin, { x: k * 0.28, y: 0.35, z: -0.03, rz: -k * 1.02, rx: -0.28, sz: 0.4, c2: shade(skin, -0.06) }, 4);
         gp('head', gem).oct(0.024, gem, { x: k * 0.262, y: 0.18, z: 0.02, sy: 1.9 });
       }
-      H.sph(0.028, '#c27a86', { y: 0.175, z: 0.247, sx: 1.35, sy: 0.48, sz: 0.5 }, 8, 4).sph(0.013, skin, { y: 0.245, z: 0.264, sy: 1.3, sz: 0.6 }, 6, 4);
+      mouthOn(H, skin, { y: 0.182, w: 0.038, c: 0.005, k: 0.005, t: 0.006, lip: '#c06a7c', lt: 0.013 });       // (a quiet smile that knows more than you)
+      H.sph(0.013, skin, { y: 0.245, z: 0.264, sy: 1.3, sz: 0.6 }, 6, 4);
       // her hair: silver, parted, falling past her shoulders before and down her back to her thighs
       hairCap(H, hair, Math.PI * 0.53, -0.42);
       H.sph(0.256, hair, { y: 0.28, z: -0.07, sy: 1.1, sz: 0.86, c2: shade(hair, 0.12) }, 12, 8);
@@ -10589,7 +10661,8 @@ const HERO_BUILD = {
         H.cone(0.042, 0.22, skin, { x: k * 0.28, y: 0.35, z: -0.03, rz: -k * 1.02, rx: -0.28, sz: 0.4, c2: shade(skin, -0.1) }, 4);
         gp('head', G1).box(0.007, 0.07, 0.007, G1, { x: k * 0.135, y: 0.24, z: 0.222, rz: k * 0.35 });
       }
-      H.sph(0.028, '#2a1b33', { y: 0.175, z: 0.247, sx: 1.35, sy: 0.48, sz: 0.5 }, 8, 4).sph(0.013, skin, { y: 0.245, z: 0.264, sy: 1.3, sz: 0.6 }, 6, 4);
+      mouthOn(H, skin, { y: 0.182, w: 0.064, c: 0.01, open: 0.05, arch: 0.35, lip: '#1a0f22', lt: 0.009, line: shade(G1, -0.45), G: gp('head', shade(G1, -0.45)), fang: 0.032, fq: 0.5, teeth: 'up' });       // (and in this form a snarl, fanged, lit from within)
+      H.sph(0.013, skin, { y: 0.245, z: 0.264, sy: 1.3, sz: 0.6 }, 6, 4);
       // her hair: black, wild, streaked with violet, flying back
       hairCap(H, hair, Math.PI * 0.5, -0.5); H.sph(0.256, hair, { y: 0.29, z: -0.1, sy: 1.1, sz: 0.84, c2: hairH }, 12, 8).cone(0.06, 0.15, hair, { y: 0.49, z: 0.215, rx: Math.PI - 0.5, sz: 0.4 }, 4);
       for (const k of [-1, 1]) {
@@ -10668,7 +10741,7 @@ const HERO_BUILD = {
       gp('head', L.eye || '#7fe0ff').sph(0.026, L.eye || '#7fe0ff', { x: k * 0.096, y: 0.302, z: 0.252, sy: 1.15, sz: 0.4 }, 8, 5);
       H.oct(0.02, crys, { x: k * 0.268, y: 0.18, z: 0.04, sy: 1.6 });       // drops of ice at her ears
     }
-    H.tor(0.022, 0.006, '#c46a7a', { y: 0.205, z: 0.257, rz: Math.PI, rx: -0.25 }, 3, 8, Math.PI * 0.8).sph(0.01, shade(skin, -0.08), { y: 0.245, z: 0.27, sy: 1.2, sz: 0.6 }, 6, 4);
+    H.sph(0.01, shade(skin, -0.08), { y: 0.245, z: 0.27, sy: 1.2, sz: 0.6 }, 6, 4);
     // her hair: platinum, parted, falling either side of her face and long down her back, one braid over her shoulder
     hairCap(H, hair, Math.PI * 0.56, -0.36); H.sph(0.262, hair, { y: 0.32, z: -0.08, sy: 1.06, sz: 0.9, c2: hairH }, 12, 8);
     for (const k of [-1, 1]) { H.sph(0.12, hair, { x: k * 0.1, y: 0.47, z: 0.15, sx: 1.4, sy: 0.55, sz: 0.62, rz: -k * 0.42, c2: hairH }, 10, 6);
@@ -11037,7 +11110,8 @@ const HERO_BUILD = {
       .sph(0.1, beak, { y: 0.275, z: 0.245, sx: 1.0, sy: 0.86, sz: 0.9, c2: shade(beak, 0.25) }, 8, 6)       // the cere, where the beak leaves his face,
       .cone(0.095, 0.31, beak, { y: 0.245, z: 0.375, rx: HP2 + 0.36, sx: 0.72, c2: shade(beak, 0.22), sh: 0.9 }, 6)       // the upper bill, deep and bent down
       .cone(0.045, 0.13, shade(beak, -0.28), { y: 0.142, z: 0.492, rx: Math.PI - 0.22, sx: 0.75 }, 5)       // to its hook,
-      .cone(0.056, 0.17, shade(beak, -0.22), { y: 0.185, z: 0.32, rx: HP2 + 0.1, sx: 0.78 }, 5);       // and the lower bill under it
+      .cone(0.052, 0.19, shade(beak, -0.22), { y: 0.142, z: 0.31, rx: HP2 + 0.62, sx: 0.9, c2: shade(beak, -0.05) }, 5)       // the lower bill dropped open under it, for the cry he comes in on,
+      .cone(0.05, 0.19, '#5c1a20', { y: 0.182, z: 0.315, rx: HP2 + 0.46, sx: 0.95, sh: 1 }, 6).sph(0.024, '#d0606a', { y: 0.163, z: 0.335, sx: 0.8, sy: 0.4, sz: 2.2, rx: 0.5 }, 6, 4);       // the red of his mouth between them, and his tongue
     for (const k of [-1, 1]) {
       H.sph(0.06, '#1f262c', { x: k * 0.118, y: 0.335, z: 0.218, sx: 1.2, sy: 0.7, sz: 0.5, rz: k * 0.34 }, 8, 6);       // the dark about an eye,
       glowPart(R, 'head', new THREE.SphereGeometry(0.03, 8, 6).scale(1.1, 0.8, 0.5), L.eye || '#ffd76a', k * 0.118, 0.332, 0.244, 0);       // the eye, lit, under the brow,
@@ -11178,7 +11252,7 @@ const HERO_BUILD = {
       for (const k of [-1, 1]) { H.cyl(0.011, 0.011, 0.52, gold, { y: 0.665, z: -0.12, rz: k * 1.12, c2: gold2 }, 5).sph(0.028, lip, { x: -k * 0.235, y: 0.78, z: -0.12 }, 6, 5);
         H.sph(0.058, L.hair, { x: k * 0.238, y: 0.25, z: 0.08, sy: 2.3, sz: 0.7, c2: hi }, 6, 6).sph(0.1, L.hair, { x: k * 0.12, y: 0.535, z: 0.165, sx: 1.3, sy: 0.4, sz: 0.6, rz: -k * 0.5, c2: hi }, 8, 5)
           .box(0.085, 0.016, 0.02, shade(L.hair, -0.2), { x: k * 0.1, y: 0.39, z: 0.25, rz: -k * 0.14 }); }
-      H.box(0.062, 0.02, 0.02, lip, { y: 0.2, z: 0.262 }); }
+    }
     // the mask, worn at the right side of her head on its cord: white, two dark slits for eyes, a red brow over each and a red mouth
     H.sph(0.165, maskC, { x: -0.2, y: 0.47, z: 0.045, sx: 0.42, sy: 1.12, sz: 0.88, c2: '#ffffff', sh: 0.9 }, 10, 8).tor(0.268, 0.009, lip, { y: 0.47, z: -0.01, rx: HP2 + 0.2 }, 4, 16);
     for (const q of [-1, 1]) H.box(0.014, 0.02, 0.058, '#1b1b22', { x: -0.27, y: 0.5, z: 0.045 + q * 0.062, rx: q * 0.25 }).box(0.014, 0.014, 0.05, lip, { x: -0.266, y: 0.545, z: 0.045 + q * 0.062, rx: q * 0.4 });
@@ -11730,7 +11804,7 @@ const HERO_BUILD = {
       H.sph(0.009, '#ffffff', { x: k * 0.104, y: 0.318, z: 0.262, sz: 0.4 }, 5, 4)
         .box(0.09, 0.02, 0.026, shade(hair, 0.08), { x: k * 0.1, y: 0.362, z: 0.247, rz: k * 0.2 });
     }
-    H.box(0.05, 0.01, 0.012, shade(skin, -0.35), { y: 0.195, z: 0.262 }).cone(0.022, 0.07, shade(skin, -0.04), { y: 0.245, z: 0.268, rx: -0.4, sz: 0.7 }, 4);
+    H.cone(0.022, 0.07, shade(skin, -0.04), { y: 0.245, z: 0.268, rx: -0.4, sz: 0.7 }, 4);
     // his hair: black with a sheen of blue, swept up and back from his brow in thick locks and short at the sides; a lock or two fallen forward over his brow; and lightning caught in it
     hairCap(H, hair, Math.PI * 0.55, -0.42); H.sph(0.258, hair, { y: 0.32, z: -0.07, sy: 1.0, sz: 0.94, c2: hairH }, 12, 8);
     H.sph(0.2, hair, { y: 0.5, z: 0.01, sx: 1.12, sy: 0.62, sz: 1.22, rx: -0.35, c2: hairH }, 12, 7);       // (the height of it over his brow)
@@ -11787,7 +11861,6 @@ const HERO_BUILD = {
     for (const k of [-1, 1]) { H.sph(0.064, '#141a35', { x: k * 0.105, y: 0.3, z: 0.222, sx: 1.0, sy: 1.22, sz: 0.5, rz: -k * 0.18, sh: 1 }, 9, 7); gp('head', eye).sph(0.036, eye, { x: k * 0.106, y: 0.305, z: 0.249, sx: 0.95, sy: 1.25, sz: 0.4, rz: -k * 0.18 }, 8, 6);
       gp('head', L.glow).sph(0.011, L.glow, { x: k * 0.135, y: 0.215, z: 0.225 }, 5, 4).sph(0.008, L.glow, { x: k * 0.165, y: 0.235, z: 0.205 }, 5, 4);
       H.box(0.012, 0.05, 0.03, shade(skin, -0.3), { x: k * 0.232, y: 0.16, z: 0.1, rz: k * 0.4 }); }
-    H.box(0.05, 0.011, 0.012, shade(skin, -0.45), { y: 0.165, z: 0.243 });
     // hair: a cap of it, smooth as weed under water, a parted fringe, and a lock before each ear
     hairCap(H, L.hair, Math.PI * 0.52, -0.34); H.sph(0.245, L.hair, { y: 0.2, z: -0.09, sx: 1.08, sy: 1.15, sz: 0.74, c2: shade(L.hair, 0.15) });
     for (const k of [-1, 1]) { spikeOn(H, 0.06, L.hair, [k * 0.21, 0.36, 0.1], [k * 0.27, -0.09, 0.11], { c2: bell, sz: 0.6 }, 6); spikeOn(H, 0.075, L.hair, [k * 0.05, 0.53, 0.17], [k * 0.2, 0.37, 0.235], { c2: shade(L.hair, 0.2), sz: 0.5 }, 5); }
@@ -11956,7 +12029,7 @@ function wglow(R, key, c) {      // a glowing edge on the hero's weapon
 }
 function buildHeroTemplate(key, skin) {
   const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.02, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04, golgoth: 1.3, zarek: 0.96, nerith: 0.9 }[key] || 1;
-  const R = mkRig(bulk); R.look = L; R.fig = FIGURE[key] || null; const info = HERO_BUILD[key](R, L);
+  const R = mkRig(bulk); R.look = L; R.fig = FIGURE[key] || null; const info = HERO_BUILD[key](R, L); faceMouth(R, key, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
   if (info.wl != null) R.B.wpnL.rotation.x = info.wl; if (info.wr != null) R.B.wpnR.rotation.x = info.wr;
