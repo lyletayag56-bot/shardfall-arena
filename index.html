@@ -1257,7 +1257,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const SIM_ID = '6a712b2e';
+const SIM_ID = 'f9236ad3';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -7055,7 +7055,7 @@ function actCan(h, k, a, b, c) {       // would this go through if it were done 
 }
 function netAct(me, k, a, b, c) {
   const N = G.net; if (N.gone || G.over || G.pre > 0 || !me.isPlayer || N.out.length >= 12 || !actCan(me, k, a, b, c) || (NET_HOLD[k] && N.hold[k])) return false;
-  if (NET_HOLD[k]) N.hold[k] = true; N.out.push(k === A_CAST ? [k, a, b, c] : [k, a]); return true;
+  if (NET_HOLD[k]) N.hold[k] = true; N.out.push(k === A_CAST ? [k, a, b, c] : [k, a]); if (k === A_CAST) N.cast = { i: a }; return true;       // (cast: for the view, which has the hero begin the movement at once: netFeel)
 }
 /* the frames of one turn, done to the match: frames[seat], or null for a seat with nothing new (a hero whose player has gone is a bot by then) */
 function netApply(frames) {
@@ -8651,13 +8651,13 @@ function aiSpell(h, t, ctx, ax, ay) {
    arrive late hold a table up.
 
    How late a machine's frames arrive at the others is that machine's own business: D. Every two seconds each machine says, for
-   each other seat, how long it waited for that seat's frames and how many turns of them it had to spare, both as the foremost
+   each other seat, how long it waited for that seat's frames and how long they had been in hand when their turn came (in turns), both as the foremost
    machine would have found them (the second lowest count of the two seconds: one bad moment is not the road). A sender goes by the
    middle one of those reports (of two, the better): frames that are late at most of the table are the sender's road, and it
    schedules further ahead; frames late at one machine only are that machine's road, which is its own affair (below). From each
-   round of reports a sender works out the D at which that middle machine would have had one turn to spare for all but a moment;
+   round of reports a sender works out the D at which that middle machine would have had them some ms before their turn (NC_SAFE) for all but a moment;
    and, if there was a hold-up (it waited for the sender's frames, or at its worst moment came much nearer to waiting than on an
-   ordinary day), the D that would have left it a turn to spare then too. It keeps the last half minute of both. The middle of
+   ordinary day), the D that would have left it as much to spare then too. It keeps the last half minute of both. The middle of
    the first is what the road needs on an ordinary day. The second highest of the second is what its hold-ups ask for: one hold-up
    in half a minute is better sat out than paid for in every press, but one that keeps coming is covered, up to half a turn (of two
    steps) for each player at the table, the more there are to be held up the more it being worth (at a table of five or more, where
@@ -8694,7 +8694,9 @@ function aiSpell(h, t, ctx, ax, ay) {
    last turn, the seat is a bot from the turn after it, on every machine alike.
    ============================================================ */
 const NC_INIT = 2;                                 // the first turns of a match are idle for every seat
-const NC_D0 = 3, NC_DMIN = 2, NC_DMAX = 14;       // turns ahead a player's doings are scheduled: to begin with, at least, at most (15 turns a second)
+const NC_D0 = 3, NC_DMIN = 1, NC_DMAX = 14;       // turns ahead a player's doings are scheduled: to begin with, at least, at most (15 turns a second)
+const NC_SAFE = [20, 13];                                // ms a frame should be in hand before its turn, at the machine it is late for, on all but the worst moment of two seconds: what a machine schedules ahead for beyond the road itself: [in a match of long turns, where a frame that is late is late by more; of quick ones]
+const NC_EDGE = [3, 2];                                 // reports in half a minute of having been kept waiting, by all the others together, that make a machine schedule a turn further ahead than that · and at most so many turns
 const NC_WARM = 4000;                              // ms at the start of a match in which waiting says nothing about the road (every machine is still getting the match on its feet): D is set from the road as measured instead
 const NC_WIN = 96;                                 // the most of its own frames a machine keeps publishing
 const NC_SILENT = 9000;                            // ms without a sign of life from a seat that is being waited for: it has gone
@@ -8765,24 +8767,26 @@ function ncDec(str, max) {
    showed life (ms); here[s]: still at the table; gone[s] and the rest: see ncGone. */
 function ncNew(n, seats, me, now, steps) {       // steps: 1 for a match of quick turns
   const st = steps === 1 ? 1 : NET_STEPS, k = NET_STEPS / st, init = NC_INIT * k;
-  const M = { n, seats, me, steps: st, k, turn: NC_STEP * st * 1000, init, win: NC_WIN * k, hashN: NC_HASH * k, dmax: NC_DMAX * k,       // steps to a turn · k: how many of these turns to a turn of two steps · turn: ms to a turn · and what is counted in turns, in these turns
+  const M = { n, seats, me, steps: st, k, safe: NC_SAFE[k - 1], edge: 0, edges: [], edgeN: 0, edgeW: NC_MEM, turn: NC_STEP * st * 1000, init, win: NC_WIN * k, hashN: NC_HASH * k, dmax: NC_DMAX * k,       // steps to a turn · k: how many of these turns to a turn of two steps · turn: ms to a turn · and what is counted in turns, in these turns
     D: NC_D0 * k, T: 0, stepIn: 0, acc: 0, fr: [], lo: [], have: [], hi: init - 1, ack: [], pT: [], seen: [], here: [], wf: [],
     gone: [], bel: [], dropAt: [], out: false, lost: false, left: false, bad: null, hashes: [], their: [], hh: null,       // out: the match goes on without this machine (lost: because it fell too far behind)
     waitSeat: -1, waitMs: 0, wAcc: [], waited: [], sAcc: [], slack: [], late: [], spare: [], winT: now, lastF: null,
     hb: 0, hbT: now, dirty: true, fresh: true, pubT: 0, turns: 0, stalls: 0, stuck: [], offline: false, offT: 0, cut: false,
-    wn: 1, wnOf: [], rep: [], sA2: [], sN: [],
+    wn: 1, wnOf: [], rep: [], sA2: [], sN: [], at: [],
     clock: now, sent: [], sentHi: init - 1, rA: [], rB: [], rT: now, lat: [], xs: [], xo: [], dx: [], born: now, warm: 0,
     ic: NC_D0 * k, lead: 0, back: 0, nq: [], nCur: -99, nT: now, base: 0, needs: [], holds: [], tops: [], shortN: 0, longN: 0, smin: [], least: [], repT: 0, farT: 0, sureT: now, fd: 0, fdAcc: 0, fdN: 0, fdOf: [], off: [], sure: true };       // ic: the clock this machine's frames go by (a turn, and how far into it) · lead: turns the foremost machine is ahead of this one · back: turns this machine means to play behind the foremost (nq: what each of the last seconds needed, nCur: this second so far) · base: the D the road needs on a calm day · fd: ms from a press to its being done here, as last said (fdOf[s]: as seat s last said of itself)       // xs[s]: turns seat s is reckoned to be ahead of this machine · xo[s]: turns s reckons this machine to be ahead of it (null: it has not said) · dx[s]: how far ahead s really is, by the two together, evened out over half a second       // sent: when each of this machine's frames was first said ([turn, ms]) · rA, rB[s]: the quickest it has been said to have arrived at seat s and the word come back, in the last few seconds and the few before · lat[s]: ms the road to s takes, one way (0: not known)       // wn: which two seconds this machine's report is of · wnOf[s]: the last report read from seat s, rep[s]: and not acted on yet       // offline: this machine knows it has no connection just now (cut: and gave the match up over it)       // fresh: there is a frame of its own that has not been published yet
-  for (let s = 0; s < seats; s++) { M.fr.push([]); M.lo.push(init); M.have.push(init - 1); M.ack.push(init - 1); M.pT.push(0); M.seen.push(now); M.here.push(true); M.wf.push(-1);
+  for (let s = 0; s < seats; s++) { M.fr.push([]); M.at.push(new Float64Array(256)); M.lo.push(init); M.have.push(init - 1); M.ack.push(init - 1); M.pT.push(0); M.seen.push(now); M.here.push(true); M.wf.push(-1);
     M.gone.push(false); M.bel.push({}); M.dropAt.push(-1); M.their.push(null); M.wAcc.push(0); M.waited.push(0); M.sAcc.push(99); M.slack.push(99); M.late.push(0); M.spare.push(99); M.stuck.push(0); M.wnOf.push(0); M.rep.push(false); M.sA2.push(99); M.sN.push(0); M.rA.push(1e9); M.rB.push(1e9); M.lat.push(0); M.xs.push(0); M.xo.push(null); M.dx.push(0); M.fdOf.push(0); M.off.push(0); M.tops.push([]); M.smin.push(99); M.least.push(99); }
   return M;
 }
 function ncGet(M, s, t) { const i = t - M.lo[s]; return i >= 0 && i < M.fr[s].length ? M.fr[s][i] : null; }
 function ncActive(M, s) { return !M.gone[s]; }
+/* the turns ahead that a road of `ms` one way needs: the road, a drawn frame or so at either end, and a little to spare */
+function ncAhead(M, ms) { return Math.max(NC_DMIN, Math.min(M.dmax, Math.ceil((ms + 16 + M.safe) / M.turn))); }
 /* frames of seat s from turn `lo` on, as another machine has them: those that follow on from what is in hand are taken, the rest are known already */
-function ncTake(M, s, lo, arr) {
+function ncTake(M, s, lo, arr, now) {
   let got = 0; if (!arr || !(lo >= M.init)) return 0;
-  for (let i = 0; i < arr.length; i++) { const t = lo + i; if (t <= M.have[s]) continue; if (t !== M.have[s] + 1) break; M.fr[s].push(arr[i]); M.have[s] = t; got++; }
+  for (let i = 0; i < arr.length; i++) { const t = lo + i; if (t <= M.have[s]) continue; if (t !== M.have[s] + 1) break; M.fr[s].push(arr[i]); M.at[s][t & 255] = now; M.have[s] = t; got++; }       // (at: when each came)
   return got;
 }
 /* ---- what another machine published: d is its match object (as ncOut makes them); who knows what is not trusted, only read ---- */
@@ -8798,14 +8802,14 @@ function ncIn(M, s, d, now) {
     ncGone(M, g); M.bel[s][g] = b;
     let r = null; if (Array.isArray(d.rl)) for (const q of d.rl) if (Array.isArray(q) && q[0] === g) { r = q; break; }       // (its last frames of that seat, for whoever has fewer: [seat, from which turn, the frames])
     if (r && int(r[1]) && M.dropAt[g] < 0) {
-      if (ncTake(M, g, r[1], ncDec(r[2], 64 * M.k))) { M.dirty = true; M.stuck[g] = 0; }
+      if (ncTake(M, g, r[1], ncDec(r[2], 64 * M.k), now)) { M.dirty = true; M.stuck[g] = 0; }
       else if (r[1] > M.have[g] + 1 && !M.stuck[g]) M.stuck[g] = now;       // what it offers does not follow on from what this machine has
     }
   }
   if (M.gone[s]) return;       // (a seat that has gone says nothing more that counts: not its frames, not what it has, and above all not its fingerprints, which are of a match of its own from the turn it was dropped)
   if (int(d.lo)) {
     if (d.lo > M.have[s] + 1) { if (!M.out) { M.out = true; M.lost = true; M.dirty = true; M.fresh = true; } return; }       // it has stopped repeating frames this machine never got: there is no catching up from here
-    if (ncTake(M, s, d.lo, ncDec(d.f, M.win + 8))) M.dirty = true;
+    if (ncTake(M, s, d.lo, ncDec(d.f, M.win + 8), now)) M.dirty = true;
   }
   if (Array.isArray(d.a) && int(d.a[M.me]) && d.a[M.me] > M.ack[s] && d.a[M.me] <= M.hi) {
     M.ack[s] = d.a[M.me];
@@ -8815,7 +8819,7 @@ function ncIn(M, s, d, now) {
   if (Array.isArray(d.ld)) M.xo[s] = int(d.ld[M.me]) ? d.ld[M.me] / 10 : null;
   if (int(d.fd) && d.fd >= 0 && d.fd < 100000) M.fdOf[s] = d.fd;
   if (int(d.wn) && d.wn !== M.wnOf[s]) {       // a report of two seconds this machine has not read yet: read once
-    M.wnOf[s] = d.wn; M.rep[s] = true; M.late[s] = Array.isArray(d.w) && d.w[M.me] >= 0 ? +d.w[M.me] || 0 : 0; M.spare[s] = Array.isArray(d.sl) && int(d.sl[M.me]) ? d.sl[M.me] : 99; M.least[s] = Array.isArray(d.sm) && int(d.sm[M.me]) ? d.sm[M.me] : 99;
+    M.wnOf[s] = d.wn; M.rep[s] = true; M.late[s] = Array.isArray(d.w) && d.w[M.me] >= 0 ? +d.w[M.me] || 0 : 0; M.spare[s] = Array.isArray(d.sl) && int(d.sl[M.me]) ? d.sl[M.me] / 10 : 99; M.least[s] = Array.isArray(d.sm) && int(d.sm[M.me]) ? d.sm[M.me] / 10 : 99;
   }
   if (!M.out && Array.isArray(d.hh) && int(d.hh[0]) && int(d.hh[1])) { M.their[s] = d.hh; ncHashCheck(M, s); }
 }
@@ -8836,11 +8840,12 @@ function ncSettle(M) {
 }
 function ncHashCheck(M, s) { const h = M.their[s]; if (!h || M.bad || M.out || M.gone[s]) return; for (const q of M.hashes) if (q[0] === h[0]) { if (q[1] !== h[1]) { M.bad = { turn: h[0], seat: s }; M.dirty = true; } return; } }
 /* ---- what this machine publishes ---- */
+const ncTen = x => Math.round(Math.max(-99, Math.min(99, x)) * 10);       // (tenths of a turn, as a whole number)
 function ncOut(M) {
   let lo = M.hi + 1; for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s] && M.ack[s] + 1 < lo) lo = M.ack[s] + 1;
   if (lo < M.hi + 1 - M.win) lo = M.hi + 1 - M.win; if (lo < M.lo[M.me]) lo = M.lo[M.me];
   if (M.hi > M.sentHi) { M.sentHi = M.hi; M.sent.push([M.hi, M.clock]); if (M.sent.length > 64) M.sent.shift(); }
-  const mine = M.fr[M.me], o = { n: M.n, t: M.T, hb: M.hb, lo, f: ncEnc(mine.slice(lo - M.lo[M.me]), NC_FMAX), a: M.have.slice(), w: M.waited.slice(), sl: M.slack.slice(), sm: M.smin.slice(), wn: M.wn, ld: M.xs.map(x => Math.round(Math.max(-99, Math.min(99, x)) * 10)), wf: M.waitSeat, fd: M.fd };
+  const mine = M.fr[M.me], o = { n: M.n, t: M.T, hb: M.hb, lo, f: ncEnc(mine.slice(lo - M.lo[M.me]), NC_FMAX), a: M.have.slice(), w: M.waited.slice(), sl: M.slack.map(ncTen), sm: M.smin.map(ncTen), wn: M.wn, ld: M.xs.map(x => Math.round(Math.max(-99, Math.min(99, x)) * 10)), wf: M.waitSeat, fd: M.fd };
   if (M.hh) o.hh = M.hh; if (M.left || M.out) o.q = 1;       // (q: this machine is no longer playing this match, whether it chose to go or lost touch)
   let g = null, rl = null, nr = 0;
   for (let s = 0; s < M.seats; s++) if (M.gone[s]) {
@@ -8880,11 +8885,11 @@ function ncMissing(M, t) {
   return -1;
 }
 function ncBegin(M, sure, held) {       // sure: this machine is where it means to be, not on its way back there · held: and has not been for a second or two
-  const t = M.T, frames = [], ld = Math.round(M.lead); let depth = 99;
+  const t = M.T, frames = [], left = (s) => (M.clock - M.at[s][t & 255]) / M.turn; let depth = 99;       // (left: how long seat s's frame for this turn has been in hand, in turns)
   for (let s = 0; s < M.seats; s++) { if (M.dropAt[s] === t) netGone(s); frames.push(M.dropAt[s] >= 0 && t >= M.dropAt[s] ? null : t < M.init ? null : ncGet(M, s, t)); }
-  for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s] && M.have[s] - t < depth) depth = M.have[s] - t;       // turns of frames in hand beyond this one, of the seat that has fewest
+  for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s]) depth = Math.min(depth, left(s));       // of the seat whose frame came last
   if (sure || (held && depth <= 1)) {       // where it means to be, or kept from it for some time by the frames that reach it: either way what it finds says something about the road (on its way back after a hold-up, it does not)
-    for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s]) { const rel = M.have[s] - t - ld; M.sN[s]++; if (rel < M.sAcc[s]) { M.sA2[s] = M.sAcc[s]; M.sAcc[s] = rel; } else if (rel < M.sA2[s]) M.sA2[s] = rel; }       // each seat's, as the foremost machine would find them: what is said of that seat
+    for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s]) { const rel = left(s) - M.lead; M.sN[s]++; if (rel < M.sAcc[s]) { M.sA2[s] = M.sAcc[s]; M.sAcc[s] = rel; } else if (rel < M.sA2[s]) M.sA2[s] = rel; }       // each seat's, as the foremost machine would find them: what is said of that seat
     if (depth < 99 && M.lead - depth > M.nCur) M.nCur = M.lead - depth;       // how far behind the foremost this machine would have to play to have had this turn just in hand (turns to spare are the senders' business, not its own)
   }
   M.fdAcc += M.hi - t; M.fdN++;
@@ -8900,6 +8905,17 @@ function ncEnd(M) {
     else if (M.dropAt[s] < 0) keep = Math.min(keep, M.have[s] - 48 * M.k + 1);
     const cut = keep - M.lo[s]; if (cut > 0) { M.fr[s].splice(0, cut); M.lo[s] += cut; }
   }
+}
+/* The schedule leaves a frame only a few ms in hand (NC_SAFE), which a road that is rough all the time is too much for: short waits,
+   none of them a hold-up by itself, but one after the other. When the others have been kept waiting more than now and then (the one
+   that waited most left out, if there are several: that is its own road), this machine schedules a turn further ahead. After half
+   a minute with hardly any of it, it tries a turn less again; if that brings the waits back, it leaves it alone for twice as long. */
+function ncEdge(M, others) {
+  const n = M.edges.length; if (n > NC_MEM) M.edges.shift(); M.edgeN++;
+  let sum = 0, most = 0; for (let s = 0; s < M.seats; s++) { let c = 0; for (const e of M.edges) c += e[s] || 0; sum += c; if (c > most) most = c; }
+  const c = others > 1 ? (sum - most) * others / (others - 1) : sum;
+  if (c >= NC_EDGE[0] && M.edge < NC_EDGE[1]) { if (M.edgeDn) { M.edgeDn = false; M.edgeW = Math.min(M.edgeW * 2, NC_MEM * 8); } M.edge++; M.edges = []; M.edgeN = 0; }
+  else if (M.edge > 0 && c <= 1 && M.edgeN >= M.edgeW) { M.edge--; M.edgeDn = true; M.edges = []; M.edgeN = 0; }
 }
 /* ---- time passes: dt seconds of it, at `now` ms. The match is stepped as far as it may be; returns the number of steps taken ---- */
 function ncTick(M, dt, now) {
@@ -8921,7 +8937,7 @@ function ncTick(M, dt, now) {
   ncClock(M, dt, here + lead);       // this machine's own frames: by the table's clock, whether or not it can play just now
   if (lead * M.turn > NC_FAR) { if (!M.farT) M.farT = now; else if (now - M.farT > NC_FARFOR) { M.out = true; M.lost = true; M.dirty = true; M.fresh = true; return 0; } } else M.farT = 0;
   const b = (lead - M.back) / M.k, sure = b < 2, bm = (near - M.back) * M.turn;       // turns (of two steps) it is further behind the foremost than it means to be · sure: not by much · bm: and how many ms that is by its own reckoning
-  M.acc = Math.min(M.acc + dt * (sure ? (b >= 0.5 ? 1 + 0.06 * b : 1) : bm >= 2700 ? 3 : bm >= 200 ? 2 : bm >= 50 ? 1 + bm / 200 : 1), 0.35);       // behind: faster than the clock until it is back. A little, when it is close (what it knows of the others is a moment old, and it must not run past them); when it is far, by its own reckoning, which knows at once how far it has come: twice the clock, and three times after a long stop
+  M.acc = Math.min(M.acc + dt * (sure ? (b >= 0.05 ? 1 + 0.06 * b : 1) : bm >= 2700 ? 3 : bm >= 200 ? 2 : bm >= 50 ? 1 + bm / 200 : 1), 0.35);       // behind: faster than the clock until it is back. A little, when it is close (what it knows of the others is a moment old, and it must not run past them); when it is far, by its own reckoning, which knows at once how far it has come: twice the clock, and three times after a long stop
   const most = sure ? 3 : 6; let waiting = -1; M.sure = sure; if (b < 0.5) M.sureT = now;
   while (M.acc >= NC_STEP && n < most && !G.over) {
     if (M.stepIn === 0) { ncSample(M, M.T + NC_DMIN); waiting = ncMissing(M, M.T); if (waiting >= 0) break; ncBegin(M, b < 0.5, now - M.sureT > 1500); }       // (a turn is never begun without a frame of its own for the turns just ahead, whatever the clock made of them)
@@ -8945,7 +8961,7 @@ function ncTick(M, dt, now) {
     M.back = M.nq.length > 1 ? Math.max(0, Math.min(c, Math.max(0, lo) + NC_BACK * M.k)) : 0;       // (the second worst of the seconds kept: one bad second is not the road; and not much more than a calm second needs)
   }
   if (!M.out && now - M.born < NC_WARM) {       // the first seconds: as far ahead as the road, as measured so far, needs (and what the others report of these seconds is not acted on)
-    if (now - M.born > 1200 + 1300 * M.warm) { M.warm++; const ls = []; for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s] && M.lat[s] > 0) ls.push(M.lat[s]); if (ls.length) { ls.sort((p, q) => p - q); const need = Math.min(M.dmax, Math.ceil((ls[(ls.length - 1) >> 1] + 25) / M.turn) + 1); if (need > M.D) M.D = need; } }
+    if (now - M.born > 1200 + 1300 * M.warm) { M.warm++; const ls = []; for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s] && M.lat[s] > 0) ls.push(M.lat[s]); if (ls.length) { ls.sort((p, q) => p - q); const need = ncAhead(M, ls[(ls.length - 1) >> 1]); if (need > M.D) M.D = need; } }
     for (let s = 0; s < M.seats; s++) M.rep[s] = false; M.repT = 0;
   } else if (!M.out) {       // how far ahead to schedule, from what the others have just reported
     let fresh = 0, others = 0;
@@ -8953,18 +8969,18 @@ function ncTick(M, dt, now) {
     if (!others && M.D > NC_DMIN) M.D = NC_DMIN;       // (nobody else is playing any more: nothing to be ahead of)
     if (fresh && !M.repT) M.repT = now;
     if (fresh && (fresh === others || now - M.repT > 2500)) {       // everyone has said how the last two seconds were (or will not be waited for)
-      const dip = Math.ceil(NC_LATE / M.turn), cs = [], ts = [], ws = []; let all = 99;
+      const dip = Math.ceil(NC_LATE / M.turn), want = sp => Math.ceil(M.D - sp + M.safe / M.turn), cs = [], ts = [], ws = [], eg = []; let all = 99;
       for (let s = 0; s < M.seats; s++) {
         if (s === M.me || M.gone[s]) continue; let top = 0;
         if (M.rep[s]) {       // this machine's frames as seat s found them: the D at which it would have had a turn to spare for all but a moment; and, if there was a hold-up (it waited, or at its worst moment came much nearer to waiting than on an ordinary day), the D that would have left it one then too
-          const sp = M.spare[s], lo = M.least[s], late = M.late[s]; if (sp <= 90) cs.push(M.D - sp + 1);
-          if (late > NC_LATE) top = M.D + Math.ceil(late / M.turn); else if (lo <= 90 && M.base > 0 && M.D - lo + 1 >= M.base + dip) top = M.D - lo + 1;
-          ts.push(top); ws.push(late); M.rep[s] = false;
+          const sp = M.spare[s], lo = M.least[s], late = M.late[s]; if (sp <= 90) cs.push(want(sp));
+          if (late > NC_LATE) top = M.D + Math.ceil(late / M.turn); else if (lo <= 90 && M.base > 0 && want(lo) >= M.base + dip) top = want(lo);
+          ts.push(top); ws.push(late); eg[s] = late > 0 ? 1 : 0; M.rep[s] = false;
         }
         const q = M.tops[s]; q.push(top); if (q.length > NC_MEM) q.shift();
         let a = 0, c = 0; for (const v of q) { if (v > a) { c = a; a = v; } else if (v > c) c = v; } if (c < all) all = c;       // (the second worst of that seat's half minute · all: the least of those over the seats, which is what every one of them keeps needing)
       }
-      M.repT = 0; cs.sort((p, q) => p - q); ts.sort((p, q) => p - q); ws.sort((p, q) => p - q);
+      M.edges.push(eg); M.repT = 0; cs.sort((p, q) => p - q); ts.sort((p, q) => p - q); ws.sort((p, q) => p - q);
       const known = cs.length > 0, need = known ? cs[(cs.length - 1) >> 1] : M.D;       // the middle one of them (of two, the better off): what is late at one machine only is that machine's road
       M.needs.push(need); M.holds.push(ts.length ? ts[(ts.length - 1) >> 1] : 0); if (M.needs.length > NC_MEM) { M.needs.shift(); M.holds.shift(); }
       if (known && M.base > 0 && need <= M.base - 2 * M.k && !M.holds[M.holds.length - 1]) {       // the road has grown shorter: three reports running, none with a hold-up, each asking for two turns (of two steps) less than the ordinary of the half minute. That half minute was of another road: it is forgotten, and D comes down to these at once
@@ -8972,11 +8988,12 @@ function ncTick(M, dt, now) {
       } else M.longN = 0;
       const srt = M.needs.slice().sort((p, q) => p - q), hs = M.holds.slice().sort((p, q) => p - q), nn = srt.length, calm = srt[(nn - 1) >> 1];       // calm: what the road needs on an ordinary day (the middle of the half minute)
       const hold = nn >= 4 ? Math.max(hs[nn - (others >= 4 ? 1 : 2)], all < 99 ? all : 0) : 0;       // hold: what its second worst hold-up asked for (one in half a minute is sat out; so is any before there is enough to go by), or at a table of five or more its worst: there, even one from each player would be one every few seconds. And what ALL the others keep needing on their own account
-      let to = Math.max(calm, Math.min(hold, calm + Math.max(M.k, Math.round((others + 1) * M.k * NC_SPIKE))));       // hold-ups that keep coming are covered, up to so much for each player at the table (its late frames hold up them all), and a turn of two steps at the least
+      ncEdge(M, others);
+      let to = M.edge + Math.max(calm, Math.min(hold, calm + Math.max(M.k, Math.round((others + 1) * M.k * NC_SPIKE))));       // hold-ups that keep coming are covered, up to so much for each player at the table (its late frames hold up them all), and a turn of two steps at the least
       if (known && (need > M.D + 1 || (need > M.D && ws[(ws.length - 1) >> 1] > NC_LATE))) {       // too late for the foremost machine on the whole; or nothing to spare, and waited for
         if (++M.shortN >= 2) {       // two reports running, hold-up or none: that is the road, and D follows it without waiting for the half minute (as far as the road is known to be, or by what is short; and report by report while it still is)
           const ls = []; for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s] && M.lat[s] > 0) ls.push(M.lat[s]); ls.sort((p, q) => p - q);
-          const road = ls.length ? Math.ceil((ls[(ls.length - 1) >> 1] + 25) / M.turn) + 1 : 0; to = Math.max(to, Math.min(M.D + 8 * M.k, Math.max(need, M.D + M.k, road)));
+          const road = ls.length ? ncAhead(M, ls[(ls.length - 1) >> 1]) : 0; to = Math.max(to, Math.min(M.D + 8 * M.k, Math.max(need, M.D + M.k, road)));
           M.needs.length = 0; M.holds.length = 0; for (let s = 0; s < M.seats; s++) M.tops[s].length = 0;       // (what the half minute before it held was of another road)
         }
       } else M.shortN = 0;
@@ -16067,6 +16084,33 @@ function heroBush(v, on) {
   });
 }
 const _white = new THREE.Color(1, 1, 1);
+/* A press answered at once. In a networked match what the player presses is done a moment later, on every machine at
+   the same step. This player's own hero does not wait for that to move: it begins the skill's movement, or draws back for the blow,
+   the instant the press is made, and is held at the top of the wind-up until the match does it; from there the movement goes on. It
+   is a picture only. Nothing lands, costs or cools down before the match has it so, and a press that comes to nothing (stunned in
+   that moment) is let go of. v.preC: the skill begun ({ ci: which movement, t }) · v.preA: the blow ({ ang: towards whom, t }). */
+const PRE_HOLD = 0.2, PRE_MAX = 900;       // how far into a skill's movement it is held · ms after which a press that came to nothing is given up
+function swingOn(v, u, t, windup) { v.clipT = 0; v.clipDur = clamp(windup / 0.6, 0.2, 0.8); v.alt ^= 1; v.av = t - (v.avT == null ? -9 : v.avT) > Math.max(ATK_STR, 1.8 / (u.asp || 1)) ? 0 : ((v.av || 0) + 1) % 3; v.avT = t; }
+function netFeelCast(v, u, dt) {
+  const N = G.net, p = N && N.cast, now = performance.now();
+  if (p && p !== v.preP) {
+    v.preP = p; const i = p.i;
+    if (i !== 3 && !u.dead && !(u.castLock > 0) && !u.dash && !u.leap) {
+      const s0 = skDef(u, i), re = recastOf(u, i), s = stageDef(s0, re);
+      if (!s.quiet && !(s.noRoot && u.rootT > 0)) { const k = i === SK_W ? 13 : re ? i + (s.stage === 3 ? 10 : 4) : u.form && u.def.skills[i].alt ? i + 7 : i, ci = k > 3 ? k - 1 : k; v.preA = null; startClip(v, ci); v.preC = { ci, t: now }; }       // (which movement: as castSkill will say)
+    }
+  }
+  const c = v.preC; if (!c) return;
+  if (u.dead || u.stunT > 0 || now - c.t > PRE_MAX) { v.preC = null; if (v.castN === u.castN) v.clip = null; } else if (v.clip) v.clipU = Math.min(v.clipU, PRE_HOLD - dt / v.clipD);
+}
+function netFeelAtk(v, u, t) {
+  const now = performance.now(), M = NET.M, I = G.input, a = v.preA;
+  const want = M && !u.dead && !(u.stunT > 0) && !(u.tauntT > 0) && !I.mx && !I.my && !AH.moving && !u.siege && !u.snipe && !(u.castLock > 0) && !u.dash && !u.leap && !v.preC;
+  if (a) { if (!want || now - a.t > PRE_MAX || !(G.input.atk || now - a.t < 500)) { v.preA = null; v.clipT = 9; v.preAT = now; } return; }
+  if (!want || !(I.atk || I.fresh || (M.lastF && M.lastF.bits & 3)) || u.atkTarget || u.windT > 0 || u.atkCd > 0.02 || G.pre > 0 || now - (v.preAT || 0) < 600) return;       // (one who has a target already is attacking: the match has it in hand)
+  const h = I.tgtHint && canTarget(u, I.tgtHint) ? I.tgtHint : acquire(u, I.atkMode, false); if (!h || hyp(h.x - u.x, h.y - u.y) > reachTo(u, h) + h.r) return;       // (out of reach: he will walk first)
+  v.preA = { ang: fatan2(h.y - u.y, h.x - u.x), t: now }; swingOn(v, u, t, 0.26 / (u.asp || 1));
+}
 /* A Lantern Echo is his shape in smoke: it throws no shadow, and of him it has only the body, without what hangs and swings from it or is alight on it (the braids, the flame in the lantern, the cracks, the Sovereign's fire). Two or three of them stand at once, and each was as much to draw as a hero. */
 function lanLite(v) {
   v.o.traverse(x => { if (x.isMesh) { x.castShadow = false; if (!x.userData.cm) x.visible = false; } else if (x.isSprite) x.visible = false; });
@@ -16582,21 +16626,23 @@ function syncViews(t, dt) {
     if (mine) { px = AH.x; py = AH.y; }
     if (G.net) { if (v.sx == null || cut || Math.abs(px - v.sx) + Math.abs(py - v.sy) > 260) { v.sx = px; v.sy = py; } else { const k = Math.min(1, dt * 28); v.sx += (px - v.sx) * k; v.sy += (py - v.sy) * k; } px = v.sx; py = v.sy; }       // a networked match is stepped thirty times a second whatever the screen does: the figures glide between the steps
     { const zz = (u.z || 0) * S3; v.root.position.set(px * S3, zz, py * S3); if (zz || v.zz) { v.zz = zz; v.blob.position.y = 0.04 - zz; if (v.ring) v.ring.position.y = 0.05 - zz; } }       // its ring and its shadow stay on the ground under it
-    const tf = HP2 - (mine && AH.aim != null ? AH.aim : mine && AH.moving ? AH.face : u.face); v.face = v.face == null || cut ? tf : angLerp(v.face, tf, Math.min(1, dt * 15)); v.o.rotation.y = v.face;       // (the player's own hero in a networked match: turned at once to where a cast of its own that is waiting its turn is aimed, or to where it is walking)
+    const tf = HP2 - (mine && AH.aim != null ? AH.aim : mine && v.preA ? v.preA.ang : mine && AH.moving ? AH.face : u.face); v.face = v.face == null || cut ? tf : angLerp(v.face, tf, Math.min(1, dt * 15)); v.o.rotation.y = v.face;       // (the player's own hero in a networked match: turned at once to where a cast of its own that is waiting its turn is aimed, or to where it is walking)
     { const kn = u.km && u.km.until > G.t ? u.km.n : 0; if (kn || v.kmG) kmSync(v, u, kn, t); }
     { const mk = !!u.mm && u.mm.until > G.t && !u.dead, sp = !!u.gs && u.gs.until > G.t && !u.dead; if (mk || sp || v.mmG) mmSync(v, u, mk, sp, t); }       // Caelen's mark and his spikes
     { const pk = !!u.pm && u.pm.until > G.t && !u.dead; if (pk || v.pmG) hanaMark(v, u, pk, t, dt); }       // Hana's mark on it
     if (u.buffs.length || v.stG) { const live = !u.dead, st = live && !!hasBuff(u, 'stasis'), tf = live && !!hasBuff(u, 'timeflow'), ch = live && !!hasBuff(u, 'chrono'); if (st || tf || ch || v.stG) sariSync(v, u, st, tf, ch, t, dt); }       // Sari's time on it
     { const sn = u.sg && !u.dead ? u.sg.n : 0; if (sn || v.sgG) sgSync(v, u, sn, t); }
-    if (u.atkAnim > v.lastAtk + 0.25 && !cut) { v.clipT = 0; v.clipDur = clamp((u.windup || 0.26) / 0.6, 0.2, 0.8); v.alt ^= 1; v.av = t - (v.avT == null ? -9 : v.avT) > Math.max(ATK_STR, 1.8 / (u.asp || 1)) ? 0 : ((v.av || 0) + 1) % 3; v.avT = t; }       // (v.av: which of the three motions of this hero's string the attack is; the first again when it has not attacked for a while)
-    v.lastAtk = u.atkAnim; v.clipT += dt;
+    if (u.atkAnim > v.lastAtk + 0.25 && !cut) { if (v.preA) v.preA = null; else swingOn(v, u, t, u.windup || 0.26); }       // (begun already, at the press: it goes on from where it was held)
+    else if (mine && !cut) netFeelAtk(v, u, t); else if (v.preA) v.preA = null;       // (v.av: which of the three motions of this hero's string the attack is; the first again when it has not attacked for a while)
+    v.lastAtk = u.atkAnim; v.clipT += dt; if (v.preA) v.clipT = Math.min(v.clipT, v.clipDur * 0.38);
     st.moving = (u.moving || (mine && AH.moving)) && !u.dead; st.speed = Math.max(1.4, u.ms * S3); st.atk = v.clipT < v.clipDur ? v.clipT / v.clipDur : -1;
     v.blob.visible = low && !(hero && u.dead);
     if (hero) {
       if (u.def.forms && v.form !== u.form) applyForm(v, u.form);
-      if (cut) { v.castN = u.castN; v.rcK = 0; v.arrT = 0; if (v.cq) v.cq.on = false; v.lx = u.x; v.ly = u.y; }       // the picture jumped: no cast, no arrival, no cloth is carried across
+      if (cut) { v.castN = u.castN; v.preC = null; v.rcK = 0; v.arrT = 0; if (v.cq) v.cq.on = false; v.lx = u.x; v.ly = u.y; }       // the picture jumped: no cast, no arrival, no cloth is carried across
       heroSize(v, u, dt, cut);
-      if (v.castN !== u.castN) { v.castN = u.castN; if (u.castI !== 3) startClip(v, u.castI > 3 ? u.castI - 1 : u.castI); }       // 4..6 are second casts: clips 3..5
+      if (mine && !cut) netFeelCast(v, u, dt);
+      if (v.castN !== u.castN) { v.castN = u.castN; const ci = u.castI > 3 ? u.castI - 1 : u.castI, held = v.preC && v.preC.ci === ci && v.clip; if (u.castI !== 3) { v.preC = null; if (!held) startClip(v, ci); } }       // 4..6 are second casts: clips 3..5
       if ((u.dash || u.leap) && !u.dead) { v.gT -= dt; if (v.gT <= 0) { v.gT = 0.07; const gc = skinColor(u.key, u.skin, v.clipI || 0); ghost3(v, gc, 0.32, 0.28); trail3(v.lx * S3, v.ly * S3, u.x * S3, u.y * S3, 0.75, 0.45, gc, 0.1 + (u.z || 0) * S3, 0.55); v.lx = u.x; v.ly = u.y; } } else { v.gT = 0; v.lx = u.x; v.ly = u.y; }
       v.kn = (v.kn || 0) + ((u.med ? 1 : 0) - (v.kn || 0)) * Math.min(1, dt * 9); st.kneel = v.kn > 0.003 ? v.kn : 0;
       { const sg = u.siege && !u.dead && !u.leap ? 1 : 0; v.sg = cut ? sg : (v.sg || 0) + (sg - (v.sg || 0)) * Math.min(1, dt * 8); st.siege = v.sg > 0.003 ? v.sg : 0; }       // (Vance at anchor; not in the air on a leap of his own, which he takes the braces with him on)
@@ -20200,6 +20246,7 @@ const LINK_CFG = (() => {
 })();
 const LK_ID = /^p[a-z0-9]{6,20}$/, LK_ROOM = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
 const LK_HBS = 15000, LK_ANS = [300, 2000], LK_MANY = [600, 40];       // a page that only says it is there: its whole object this often · it answers one who asks after the first of these and up to the second more, ms · and the most pages kept account of: [the lobby, a table]
+const LK_TWICE = 12, LK_TWICEN = 3;       // what is said straight across at a table is said a second time this many ms later, where no more than so many others sit there: a word lost on the way (nothing is repeated on these lines) is then not waited for. The copy that comes second is known by its number, and ignored
 const lkHb = R => R.slow ? LK_HBS : R.hb;
 const LK_HB = [3000, 1200], LK_TTL = [10000, 5000];       // a whole object at least this often, and a page gone after this long unheard: [the lobby, a table]
 const LK_PING = 4000, LK_PONG = 4000, LK_DEAD = 9000;       // a relay is asked whether it is there this often; it is given up when the answer takes this long, or when nothing at all has come from it for this long
@@ -20372,7 +20419,8 @@ const lkGood = (L, now) => { if (!lkLive(L, now)) return false; const r = lkRela
 const lkLive = (L, now) => L.open && now - L.rxT <= LK_DQUIET + Math.max(0, now - LK.tickT - 300) && now >= L.doubtT;       // a direct line that is open and has not gone quiet (a page that has itself been held up, its own clockwork overdue, has only not looked yet)
 function lkSay(R, msg, must) {       // by the direct lines where they are open; through the relays too unless everyone else at the table is heard from directly (must: through the relays in any case)
   let all = R.table && R.peers.size > 0 && LK.links.size > 0;
-  if (R.table && LK.links.size > 0) { const now = performance.now(), dm = R.name + '\n' + msg; for (const P of R.peers.values()) { const L = LK.links.get(P.peer); if (!L || !L.open || !lkDirectSend(L, dm) || !lkGood(L, now)) all = false; } }
+  if (R.table && LK.links.size > 0) { const now = performance.now(), dm = R.name + '\n' + msg; for (const P of R.peers.values()) { const L = LK.links.get(P.peer); if (!L || !L.open || !lkDirectSend(L, dm) || !lkGood(L, now)) all = false; }
+    if (msg[0] === 'D' && R.peers.size <= LK_TWICEN) setTimeout(() => { if (!R.left) for (const P of R.peers.values()) { const L = LK.links.get(P.peer); if (L && L.open) lkDirectSend(L, dm); } }, LK_TWICE); }
   if (must || (!all && R.peers.size > 0)) { const topic = msg[0] === 'D' ? R.topicD : R.topic; for (const C of LK.conns) mqPub(C, topic, msg, must); if (must) R.relayT = performance.now(); }
 }
 function lkSayAll(R, msg) { for (const C of LK.conns) mqPub(C, R.topic, msg, true); if (R.table) for (const P of R.peers.values()) { const L = LK.links.get(P.peer); if (L && L.open) lkDirectSend(L, R.name + '\n' + msg); } }
@@ -20574,7 +20622,7 @@ function linkAsk(name) { const R = LK.rooms.get(name); if (R && !R.left) lkAsk(R
    NET.ok: 0 not asked yet, 1 connected, -1 this view cannot connect. chan: the table (null: not at one). P: the pages at the table,
    as read. hs: this page hosts. go: what the host started. M: the match in progress, as the turn exchange holds it (ncNew).
    ============================================================ */
-const NETV = 16;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
+const NETV = 17;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
 const NET_AWAY = 6000;        // ms the page of a seat may be missing from the table during a match before the seat counts as gone (connections are refreshed now and then, and that is no leaving)
 const NET_GO_MS = 15000;      // ms the host keeps saying how a match started
 const NET_BYTES = 3900;       // the most a page may keep in a room is 4 KiB
@@ -20861,13 +20909,13 @@ function netCanStart() {
 const netLines = () => { let n = 0; for (const p of NET.P) if (!p.me && linkInfo(p.peer).open) n++; return n; };       // how many of the others at the table this page has a direct line to that is worth the name
 /* quick turns (see part one): a press is scheduled in thirtieths of a second and lands sooner, for twice the talk. Inside Claude,
    where the room is made for thirty messages a second from each page, every match has them. On the open web they are for a table
-   where everyone seated reaches everyone else by a short direct line, which carries them for next to nothing (through the relays
+   where everyone seated reaches everyone else by a direct line, which carries them for next to nothing (through the relays
    every message is paid for twice over, on what may be a phone's data): the host knows its own lines, and every page says how
    many it has. */
 function netQuick(all) {
   if (!NET.web) return true;
   if (all.length < 2 || NET.P.length !== all.length) return false;       // (with someone at the table who is not seated, the count of lines says too little)
-  for (const p of all) { if (p.me) { if (netLines() < all.length - 1) return false; continue; } const v = linkInfo(p.peer); if (!v.open || !(v.rtt > 0 && v.rtt <= 110) || (p.T.dl | 0) < all.length - 1) return false; }
+  for (const p of all) { if (p.me) { if (netLines() < all.length - 1) return false; continue; } const v = linkInfo(p.peer); if (!v.open || !(v.rtt > 0 && v.rtt <= 400) || (p.T.dl | 0) < all.length - 1) return false; }
   return true;
 }
 function netHostStart(quick) {       // quick: a quick match's table starts itself, ready or not; the sides are evened out and a hero taken twice on a side is dealt anew
@@ -20905,7 +20953,7 @@ function netGo(go) {
   if (!G.player) { NET.note = 'This page could not be seated in the match.'; startDemo(); netSay(); netRender(true); return; }
   const mine = humans.filter(h => h.team === humans[me].team).length, foes = humans.length - mine;
   netMatchLeave(); NET.seats = peers; NET.M = ncNew(n, humans.length, me, performance.now(), go.ts === 1 ? 1 : 2); netMatchRoom(n);       // (ts 1: a match of quick turns, the host having found everyone joined by direct lines)
-  if (NET.web) { const M = NET.M; let ms = 0, all = peers.length > 1; for (const q of peers) if (q !== NET.me) { const v = linkInfo(q); if (!v.direct) all = false; if (v.ms > ms) ms = v.ms; } if (all && ms > 0) M.D = Math.min(NC_D0 * M.k, Math.max(NC_DMIN, Math.ceil((ms / 2 + 25) / M.turn) + 1)); }       // (with a direct line to everyone, how short the road is, is known already: no need to begin a turn further ahead than it takes)
+  if (NET.web) { const M = NET.M; let ms = 0, all = peers.length > 1; for (const q of peers) if (q !== NET.me) { const v = linkInfo(q); if (!v.direct) all = false; if (v.ms > ms) ms = v.ms; } if (all && ms > 0) M.D = Math.min(NC_D0 * M.k, ncAhead(M, ms / 2)); }       // (with a direct line to everyone, how short the road is, is known already: no need to begin a turn further ahead than it takes)
   NET.abs = humans.map(() => 0); NET.prev = new Map(); NET.ready = false; NET.quitN = 0; NET.note = ''; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; NET.via = null; NP.fill(null); NET.waitShown = false; NET.offT = 0; NET.say = { duel, brawl, def, df, n: humans.length, foes, qm: go.qm === 1 };
   UI.mode = 'net'; $('mp').hidden = true; enterPlay(); annSay('welcome', true);
   const head = duel ? '1v1 · Mid lane' : brawl ? 'Brawl' : def ? 'Wave Defense' : go.qm === 1 ? 'Quick match' : foes ? 'Friends against friends' : 'Playing together', many = def ? (humans.length >= 3 ? 'three players, a lane each' : humans.length === 2 ? '2 players · a bot holds the third lane' : '1 player · bots hold the other two lanes') : `${humans.length} ${humans.length === 1 ? 'player' : 'players'} · bots fill the other places`;
@@ -20991,22 +21039,23 @@ function netFrame(dt) {
   if (M.bad) netStop(`The match went out of step between the players at ${fmtTime(M.bad.turn * M.turn / 1000)} and could not go on. That should not happen: if it does again, everyone reloading the page is the first thing to try.`);
   else if (M.out) netStop(M.cut ? 'This device was without a connection for too long, and a bot has taken your hero.' : M.lost ? 'This device fell too far behind the match, and a bot has taken your hero.' : 'The others lost touch with this device for too long, and a bot has taken your hero.');
 }
-/* How long a press takes, said small on the HUD: the ms from this player's doing something to its being done in the match, as the
-   turn exchange has it on this device (the frames of its own that wait their turn). That is the delay a player feels, and it is
-   made of this device's own connection there and back. On the open web the plate also says when that goes through the relay.
-   NET.via: the same, and the slowest road to another player there and back (ms), for the sheet and for whoever looks into it. */
+/* The ping, said small on the HUD: ms to the furthest of the other players and back, by the road in use, as it is measured on it.
+   On the open web the plate also says when that goes through the relay. How long a press takes to be done (fd: the frames of this
+   device's own that wait their turn, which is about half the ping and a turn or two) is another thing, and is said beside it to
+   whoever asks: the plate's title, the pause menu, and the sheet after the match.
+   NET.via: both, for the sheet and for whoever looks into it. */
 function netPing(now) {
   const M = NET.M, el = $('netPing'); NET.pingT = now; let ms = 0, n = 0, direct = NET.web;
   if (M) for (let s = 0; s < M.seats; s++) {
     if (s === M.me || M.gone[s] || !M.here[s]) continue; n++; let v = M.lat[s] > 0 ? M.lat[s] * 2 + 10 : 0;
-    if (NET.web) { const q = linkInfo(NET.seats[s]); if (!q.direct) direct = false; if (!v) v = q.ms; }
+    if (NET.web) { const q = linkInfo(NET.seats[s]); if (!q.direct) direct = false; if (q.direct ? q.ms > 0 : !v) v = q.ms; }
     if (v > ms) ms = v;
   }
   const fd = M ? Math.round((M.fd > 0 ? M.fd : (M.D + M.lead) * M.turn) / 10) * 10 : 0, show = n > 0 && fd > 0;
   if (show) { NET.via = { direct, ms: Math.round(ms), fd }; if (M.fd > 0) { NET.fdSum += M.fd; NET.fdN++; if (!direct) NET.fdRelay++; } }
-  const key = show ? (direct ? 'd' : 'r') + fd : ''; if (key === UI.last.np) return; UI.last.np = key; el.hidden = !show; if (!show) return;
-  el.className = 'plate ' + (fd <= 170 ? 'g' : fd <= 320 ? 'y' : 'r'); el.innerHTML = `<i></i>${fd}<small>ms${NET.web && !direct ? ' · relay' : ''}</small>`;
-  el.setAttribute('aria-label', 'A press is done about ' + fd + ' milliseconds after you make it' + (NET.web ? (direct ? ', by direct lines to the other players' : ', through the relay') : ''));
+  const pg = Math.max(1, Math.round(ms)), key = show ? (direct ? 'd' : 'r') + pg + '/' + fd : ''; if (key === UI.last.np) return; UI.last.np = key; el.hidden = !show; if (!show) return;
+  el.className = 'plate ' + (pg <= 60 ? 'g' : pg <= 140 ? 'y' : 'r'); el.innerHTML = `<i></i>${pg}<small>ms${NET.web && !direct ? ' · relay' : ''}</small>`;
+  const say = 'Ping ' + pg + ' ms' + (NET.web ? (direct ? ', by direct lines to the other players' : ', through the relay') : '') + '. A press is done about ' + fd + ' ms after you make it.'; el.title = say; el.setAttribute('aria-label', say);
 }
 /* what the match that has just ended was like on this device: kept for the sheet, where the next one is set up */
 function netFdKeep() { if (NET.fdN >= 5) NET.last = { fd: Math.round(NET.fdSum / NET.fdN / 10) * 10, direct: NET.web && NET.fdRelay * 4 < NET.fdN }; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; }

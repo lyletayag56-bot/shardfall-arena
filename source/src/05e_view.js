@@ -153,6 +153,33 @@ function heroBush(v, on) {
   });
 }
 const _white = new THREE.Color(1, 1, 1);
+/* A press answered at once. In a networked match what the player presses is done a moment later, on every machine at
+   the same step. This player's own hero does not wait for that to move: it begins the skill's movement, or draws back for the blow,
+   the instant the press is made, and is held at the top of the wind-up until the match does it; from there the movement goes on. It
+   is a picture only. Nothing lands, costs or cools down before the match has it so, and a press that comes to nothing (stunned in
+   that moment) is let go of. v.preC: the skill begun ({ ci: which movement, t }) · v.preA: the blow ({ ang: towards whom, t }). */
+const PRE_HOLD = 0.2, PRE_MAX = 900;       // how far into a skill's movement it is held · ms after which a press that came to nothing is given up
+function swingOn(v, u, t, windup) { v.clipT = 0; v.clipDur = clamp(windup / 0.6, 0.2, 0.8); v.alt ^= 1; v.av = t - (v.avT == null ? -9 : v.avT) > Math.max(ATK_STR, 1.8 / (u.asp || 1)) ? 0 : ((v.av || 0) + 1) % 3; v.avT = t; }
+function netFeelCast(v, u, dt) {
+  const N = G.net, p = N && N.cast, now = performance.now();
+  if (p && p !== v.preP) {
+    v.preP = p; const i = p.i;
+    if (i !== 3 && !u.dead && !(u.castLock > 0) && !u.dash && !u.leap) {
+      const s0 = skDef(u, i), re = recastOf(u, i), s = stageDef(s0, re);
+      if (!s.quiet && !(s.noRoot && u.rootT > 0)) { const k = i === SK_W ? 13 : re ? i + (s.stage === 3 ? 10 : 4) : u.form && u.def.skills[i].alt ? i + 7 : i, ci = k > 3 ? k - 1 : k; v.preA = null; startClip(v, ci); v.preC = { ci, t: now }; }       // (which movement: as castSkill will say)
+    }
+  }
+  const c = v.preC; if (!c) return;
+  if (u.dead || u.stunT > 0 || now - c.t > PRE_MAX) { v.preC = null; if (v.castN === u.castN) v.clip = null; } else if (v.clip) v.clipU = Math.min(v.clipU, PRE_HOLD - dt / v.clipD);
+}
+function netFeelAtk(v, u, t) {
+  const now = performance.now(), M = NET.M, I = G.input, a = v.preA;
+  const want = M && !u.dead && !(u.stunT > 0) && !(u.tauntT > 0) && !I.mx && !I.my && !AH.moving && !u.siege && !u.snipe && !(u.castLock > 0) && !u.dash && !u.leap && !v.preC;
+  if (a) { if (!want || now - a.t > PRE_MAX || !(G.input.atk || now - a.t < 500)) { v.preA = null; v.clipT = 9; v.preAT = now; } return; }
+  if (!want || !(I.atk || I.fresh || (M.lastF && M.lastF.bits & 3)) || u.atkTarget || u.windT > 0 || u.atkCd > 0.02 || G.pre > 0 || now - (v.preAT || 0) < 600) return;       // (one who has a target already is attacking: the match has it in hand)
+  const h = I.tgtHint && canTarget(u, I.tgtHint) ? I.tgtHint : acquire(u, I.atkMode, false); if (!h || hyp(h.x - u.x, h.y - u.y) > reachTo(u, h) + h.r) return;       // (out of reach: he will walk first)
+  v.preA = { ang: fatan2(h.y - u.y, h.x - u.x), t: now }; swingOn(v, u, t, 0.26 / (u.asp || 1));
+}
 /* A Lantern Echo is his shape in smoke: it throws no shadow, and of him it has only the body, without what hangs and swings from it or is alight on it (the braids, the flame in the lantern, the cracks, the Sovereign's fire). Two or three of them stand at once, and each was as much to draw as a hero. */
 function lanLite(v) {
   v.o.traverse(x => { if (x.isMesh) { x.castShadow = false; if (!x.userData.cm) x.visible = false; } else if (x.isSprite) x.visible = false; });
@@ -668,21 +695,23 @@ function syncViews(t, dt) {
     if (mine) { px = AH.x; py = AH.y; }
     if (G.net) { if (v.sx == null || cut || Math.abs(px - v.sx) + Math.abs(py - v.sy) > 260) { v.sx = px; v.sy = py; } else { const k = Math.min(1, dt * 28); v.sx += (px - v.sx) * k; v.sy += (py - v.sy) * k; } px = v.sx; py = v.sy; }       // a networked match is stepped thirty times a second whatever the screen does: the figures glide between the steps
     { const zz = (u.z || 0) * S3; v.root.position.set(px * S3, zz, py * S3); if (zz || v.zz) { v.zz = zz; v.blob.position.y = 0.04 - zz; if (v.ring) v.ring.position.y = 0.05 - zz; } }       // its ring and its shadow stay on the ground under it
-    const tf = HP2 - (mine && AH.aim != null ? AH.aim : mine && AH.moving ? AH.face : u.face); v.face = v.face == null || cut ? tf : angLerp(v.face, tf, Math.min(1, dt * 15)); v.o.rotation.y = v.face;       // (the player's own hero in a networked match: turned at once to where a cast of its own that is waiting its turn is aimed, or to where it is walking)
+    const tf = HP2 - (mine && AH.aim != null ? AH.aim : mine && v.preA ? v.preA.ang : mine && AH.moving ? AH.face : u.face); v.face = v.face == null || cut ? tf : angLerp(v.face, tf, Math.min(1, dt * 15)); v.o.rotation.y = v.face;       // (the player's own hero in a networked match: turned at once to where a cast of its own that is waiting its turn is aimed, or to where it is walking)
     { const kn = u.km && u.km.until > G.t ? u.km.n : 0; if (kn || v.kmG) kmSync(v, u, kn, t); }
     { const mk = !!u.mm && u.mm.until > G.t && !u.dead, sp = !!u.gs && u.gs.until > G.t && !u.dead; if (mk || sp || v.mmG) mmSync(v, u, mk, sp, t); }       // Caelen's mark and his spikes
     { const pk = !!u.pm && u.pm.until > G.t && !u.dead; if (pk || v.pmG) hanaMark(v, u, pk, t, dt); }       // Hana's mark on it
     if (u.buffs.length || v.stG) { const live = !u.dead, st = live && !!hasBuff(u, 'stasis'), tf = live && !!hasBuff(u, 'timeflow'), ch = live && !!hasBuff(u, 'chrono'); if (st || tf || ch || v.stG) sariSync(v, u, st, tf, ch, t, dt); }       // Sari's time on it
     { const sn = u.sg && !u.dead ? u.sg.n : 0; if (sn || v.sgG) sgSync(v, u, sn, t); }
-    if (u.atkAnim > v.lastAtk + 0.25 && !cut) { v.clipT = 0; v.clipDur = clamp((u.windup || 0.26) / 0.6, 0.2, 0.8); v.alt ^= 1; v.av = t - (v.avT == null ? -9 : v.avT) > Math.max(ATK_STR, 1.8 / (u.asp || 1)) ? 0 : ((v.av || 0) + 1) % 3; v.avT = t; }       // (v.av: which of the three motions of this hero's string the attack is; the first again when it has not attacked for a while)
-    v.lastAtk = u.atkAnim; v.clipT += dt;
+    if (u.atkAnim > v.lastAtk + 0.25 && !cut) { if (v.preA) v.preA = null; else swingOn(v, u, t, u.windup || 0.26); }       // (begun already, at the press: it goes on from where it was held)
+    else if (mine && !cut) netFeelAtk(v, u, t); else if (v.preA) v.preA = null;       // (v.av: which of the three motions of this hero's string the attack is; the first again when it has not attacked for a while)
+    v.lastAtk = u.atkAnim; v.clipT += dt; if (v.preA) v.clipT = Math.min(v.clipT, v.clipDur * 0.38);
     st.moving = (u.moving || (mine && AH.moving)) && !u.dead; st.speed = Math.max(1.4, u.ms * S3); st.atk = v.clipT < v.clipDur ? v.clipT / v.clipDur : -1;
     v.blob.visible = low && !(hero && u.dead);
     if (hero) {
       if (u.def.forms && v.form !== u.form) applyForm(v, u.form);
-      if (cut) { v.castN = u.castN; v.rcK = 0; v.arrT = 0; if (v.cq) v.cq.on = false; v.lx = u.x; v.ly = u.y; }       // the picture jumped: no cast, no arrival, no cloth is carried across
+      if (cut) { v.castN = u.castN; v.preC = null; v.rcK = 0; v.arrT = 0; if (v.cq) v.cq.on = false; v.lx = u.x; v.ly = u.y; }       // the picture jumped: no cast, no arrival, no cloth is carried across
       heroSize(v, u, dt, cut);
-      if (v.castN !== u.castN) { v.castN = u.castN; if (u.castI !== 3) startClip(v, u.castI > 3 ? u.castI - 1 : u.castI); }       // 4..6 are second casts: clips 3..5
+      if (mine && !cut) netFeelCast(v, u, dt);
+      if (v.castN !== u.castN) { v.castN = u.castN; const ci = u.castI > 3 ? u.castI - 1 : u.castI, held = v.preC && v.preC.ci === ci && v.clip; if (u.castI !== 3) { v.preC = null; if (!held) startClip(v, ci); } }       // 4..6 are second casts: clips 3..5
       if ((u.dash || u.leap) && !u.dead) { v.gT -= dt; if (v.gT <= 0) { v.gT = 0.07; const gc = skinColor(u.key, u.skin, v.clipI || 0); ghost3(v, gc, 0.32, 0.28); trail3(v.lx * S3, v.ly * S3, u.x * S3, u.y * S3, 0.75, 0.45, gc, 0.1 + (u.z || 0) * S3, 0.55); v.lx = u.x; v.ly = u.y; } } else { v.gT = 0; v.lx = u.x; v.ly = u.y; }
       v.kn = (v.kn || 0) + ((u.med ? 1 : 0) - (v.kn || 0)) * Math.min(1, dt * 9); st.kneel = v.kn > 0.003 ? v.kn : 0;
       { const sg = u.siege && !u.dead && !u.leap ? 1 : 0; v.sg = cut ? sg : (v.sg || 0) + (sg - (v.sg || 0)) * Math.min(1, dt * 8); st.siege = v.sg > 0.003 ? v.sg : 0; }       // (Vance at anchor; not in the air on a leap of his own, which he takes the braces with him on)

@@ -31,7 +31,7 @@
    NET.ok: 0 not asked yet, 1 connected, -1 this view cannot connect. chan: the table (null: not at one). P: the pages at the table,
    as read. hs: this page hosts. go: what the host started. M: the match in progress, as the turn exchange holds it (ncNew).
    ============================================================ */
-const NETV = 16;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
+const NETV = 17;       // (what the pages say to one another, as a number: pages of different numbers do not sit at one table)
 const NET_AWAY = 6000;        // ms the page of a seat may be missing from the table during a match before the seat counts as gone (connections are refreshed now and then, and that is no leaving)
 const NET_GO_MS = 15000;      // ms the host keeps saying how a match started
 const NET_BYTES = 3900;       // the most a page may keep in a room is 4 KiB
@@ -318,13 +318,13 @@ function netCanStart() {
 const netLines = () => { let n = 0; for (const p of NET.P) if (!p.me && linkInfo(p.peer).open) n++; return n; };       // how many of the others at the table this page has a direct line to that is worth the name
 /* quick turns (see part one): a press is scheduled in thirtieths of a second and lands sooner, for twice the talk. Inside Claude,
    where the room is made for thirty messages a second from each page, every match has them. On the open web they are for a table
-   where everyone seated reaches everyone else by a short direct line, which carries them for next to nothing (through the relays
+   where everyone seated reaches everyone else by a direct line, which carries them for next to nothing (through the relays
    every message is paid for twice over, on what may be a phone's data): the host knows its own lines, and every page says how
    many it has. */
 function netQuick(all) {
   if (!NET.web) return true;
   if (all.length < 2 || NET.P.length !== all.length) return false;       // (with someone at the table who is not seated, the count of lines says too little)
-  for (const p of all) { if (p.me) { if (netLines() < all.length - 1) return false; continue; } const v = linkInfo(p.peer); if (!v.open || !(v.rtt > 0 && v.rtt <= 110) || (p.T.dl | 0) < all.length - 1) return false; }
+  for (const p of all) { if (p.me) { if (netLines() < all.length - 1) return false; continue; } const v = linkInfo(p.peer); if (!v.open || !(v.rtt > 0 && v.rtt <= 400) || (p.T.dl | 0) < all.length - 1) return false; }
   return true;
 }
 function netHostStart(quick) {       // quick: a quick match's table starts itself, ready or not; the sides are evened out and a hero taken twice on a side is dealt anew
@@ -362,7 +362,7 @@ function netGo(go) {
   if (!G.player) { NET.note = 'This page could not be seated in the match.'; startDemo(); netSay(); netRender(true); return; }
   const mine = humans.filter(h => h.team === humans[me].team).length, foes = humans.length - mine;
   netMatchLeave(); NET.seats = peers; NET.M = ncNew(n, humans.length, me, performance.now(), go.ts === 1 ? 1 : 2); netMatchRoom(n);       // (ts 1: a match of quick turns, the host having found everyone joined by direct lines)
-  if (NET.web) { const M = NET.M; let ms = 0, all = peers.length > 1; for (const q of peers) if (q !== NET.me) { const v = linkInfo(q); if (!v.direct) all = false; if (v.ms > ms) ms = v.ms; } if (all && ms > 0) M.D = Math.min(NC_D0 * M.k, Math.max(NC_DMIN, Math.ceil((ms / 2 + 25) / M.turn) + 1)); }       // (with a direct line to everyone, how short the road is, is known already: no need to begin a turn further ahead than it takes)
+  if (NET.web) { const M = NET.M; let ms = 0, all = peers.length > 1; for (const q of peers) if (q !== NET.me) { const v = linkInfo(q); if (!v.direct) all = false; if (v.ms > ms) ms = v.ms; } if (all && ms > 0) M.D = Math.min(NC_D0 * M.k, ncAhead(M, ms / 2)); }       // (with a direct line to everyone, how short the road is, is known already: no need to begin a turn further ahead than it takes)
   NET.abs = humans.map(() => 0); NET.prev = new Map(); NET.ready = false; NET.quitN = 0; NET.note = ''; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; NET.via = null; NP.fill(null); NET.waitShown = false; NET.offT = 0; NET.say = { duel, brawl, def, df, n: humans.length, foes, qm: go.qm === 1 };
   UI.mode = 'net'; $('mp').hidden = true; enterPlay(); annSay('welcome', true);
   const head = duel ? '1v1 · Mid lane' : brawl ? 'Brawl' : def ? 'Wave Defense' : go.qm === 1 ? 'Quick match' : foes ? 'Friends against friends' : 'Playing together', many = def ? (humans.length >= 3 ? 'three players, a lane each' : humans.length === 2 ? '2 players · a bot holds the third lane' : '1 player · bots hold the other two lanes') : `${humans.length} ${humans.length === 1 ? 'player' : 'players'} · bots fill the other places`;
@@ -448,22 +448,23 @@ function netFrame(dt) {
   if (M.bad) netStop(`The match went out of step between the players at ${fmtTime(M.bad.turn * M.turn / 1000)} and could not go on. That should not happen: if it does again, everyone reloading the page is the first thing to try.`);
   else if (M.out) netStop(M.cut ? 'This device was without a connection for too long, and a bot has taken your hero.' : M.lost ? 'This device fell too far behind the match, and a bot has taken your hero.' : 'The others lost touch with this device for too long, and a bot has taken your hero.');
 }
-/* How long a press takes, said small on the HUD: the ms from this player's doing something to its being done in the match, as the
-   turn exchange has it on this device (the frames of its own that wait their turn). That is the delay a player feels, and it is
-   made of this device's own connection there and back. On the open web the plate also says when that goes through the relay.
-   NET.via: the same, and the slowest road to another player there and back (ms), for the sheet and for whoever looks into it. */
+/* The ping, said small on the HUD: ms to the furthest of the other players and back, by the road in use, as it is measured on it.
+   On the open web the plate also says when that goes through the relay. How long a press takes to be done (fd: the frames of this
+   device's own that wait their turn, which is about half the ping and a turn or two) is another thing, and is said beside it to
+   whoever asks: the plate's title, the pause menu, and the sheet after the match.
+   NET.via: both, for the sheet and for whoever looks into it. */
 function netPing(now) {
   const M = NET.M, el = $('netPing'); NET.pingT = now; let ms = 0, n = 0, direct = NET.web;
   if (M) for (let s = 0; s < M.seats; s++) {
     if (s === M.me || M.gone[s] || !M.here[s]) continue; n++; let v = M.lat[s] > 0 ? M.lat[s] * 2 + 10 : 0;
-    if (NET.web) { const q = linkInfo(NET.seats[s]); if (!q.direct) direct = false; if (!v) v = q.ms; }
+    if (NET.web) { const q = linkInfo(NET.seats[s]); if (!q.direct) direct = false; if (q.direct ? q.ms > 0 : !v) v = q.ms; }
     if (v > ms) ms = v;
   }
   const fd = M ? Math.round((M.fd > 0 ? M.fd : (M.D + M.lead) * M.turn) / 10) * 10 : 0, show = n > 0 && fd > 0;
   if (show) { NET.via = { direct, ms: Math.round(ms), fd }; if (M.fd > 0) { NET.fdSum += M.fd; NET.fdN++; if (!direct) NET.fdRelay++; } }
-  const key = show ? (direct ? 'd' : 'r') + fd : ''; if (key === UI.last.np) return; UI.last.np = key; el.hidden = !show; if (!show) return;
-  el.className = 'plate ' + (fd <= 170 ? 'g' : fd <= 320 ? 'y' : 'r'); el.innerHTML = `<i></i>${fd}<small>ms${NET.web && !direct ? ' · relay' : ''}</small>`;
-  el.setAttribute('aria-label', 'A press is done about ' + fd + ' milliseconds after you make it' + (NET.web ? (direct ? ', by direct lines to the other players' : ', through the relay') : ''));
+  const pg = Math.max(1, Math.round(ms)), key = show ? (direct ? 'd' : 'r') + pg + '/' + fd : ''; if (key === UI.last.np) return; UI.last.np = key; el.hidden = !show; if (!show) return;
+  el.className = 'plate ' + (pg <= 60 ? 'g' : pg <= 140 ? 'y' : 'r'); el.innerHTML = `<i></i>${pg}<small>ms${NET.web && !direct ? ' · relay' : ''}</small>`;
+  const say = 'Ping ' + pg + ' ms' + (NET.web ? (direct ? ', by direct lines to the other players' : ', through the relay') : '') + '. A press is done about ' + fd + ' ms after you make it.'; el.title = say; el.setAttribute('aria-label', say);
 }
 /* what the match that has just ended was like on this device: kept for the sheet, where the next one is set up */
 function netFdKeep() { if (NET.fdN >= 5) NET.last = { fd: Math.round(NET.fdSum / NET.fdN / 10) * 10, direct: NET.web && NET.fdRelay * 4 < NET.fdN }; NET.fdSum = 0; NET.fdN = 0; NET.fdRelay = 0; }

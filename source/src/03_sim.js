@@ -2463,7 +2463,7 @@ function actCan(h, k, a, b, c) {       // would this go through if it were done 
 }
 function netAct(me, k, a, b, c) {
   const N = G.net; if (N.gone || G.over || G.pre > 0 || !me.isPlayer || N.out.length >= 12 || !actCan(me, k, a, b, c) || (NET_HOLD[k] && N.hold[k])) return false;
-  if (NET_HOLD[k]) N.hold[k] = true; N.out.push(k === A_CAST ? [k, a, b, c] : [k, a]); return true;
+  if (NET_HOLD[k]) N.hold[k] = true; N.out.push(k === A_CAST ? [k, a, b, c] : [k, a]); if (k === A_CAST) N.cast = { i: a }; return true;       // (cast: for the view, which has the hero begin the movement at once: netFeel)
 }
 /* the frames of one turn, done to the match: frames[seat], or null for a seat with nothing new (a hero whose player has gone is a bot by then) */
 function netApply(frames) {
