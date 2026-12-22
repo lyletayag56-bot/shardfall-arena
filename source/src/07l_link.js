@@ -41,6 +41,7 @@ const LINK_CFG = (() => {
 })();
 const LK_ID = /^p[a-z0-9]{6,20}$/, LK_ROOM = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
 const LK_HBS = 15000, LK_ANS = [300, 2000], LK_MANY = [600, 40];       // a page that only says it is there: its whole object this often · it answers one who asks after the first of these and up to the second more, ms · and the most pages kept account of: [the lobby, a table]
+const LK_TWICE = 12, LK_TWICEN = 3;       // what is said straight across at a table is said a second time this many ms later, where no more than so many others sit there: a word lost on the way (nothing is repeated on these lines) is then not waited for. The copy that comes second is known by its number, and ignored
 const lkHb = R => R.slow ? LK_HBS : R.hb;
 const LK_HB = [3000, 1200], LK_TTL = [10000, 5000];       // a whole object at least this often, and a page gone after this long unheard: [the lobby, a table]
 const LK_PING = 4000, LK_PONG = 4000, LK_DEAD = 9000;       // a relay is asked whether it is there this often; it is given up when the answer takes this long, or when nothing at all has come from it for this long
@@ -213,7 +214,8 @@ const lkGood = (L, now) => { if (!lkLive(L, now)) return false; const r = lkRela
 const lkLive = (L, now) => L.open && now - L.rxT <= LK_DQUIET + Math.max(0, now - LK.tickT - 300) && now >= L.doubtT;       // a direct line that is open and has not gone quiet (a page that has itself been held up, its own clockwork overdue, has only not looked yet)
 function lkSay(R, msg, must) {       // by the direct lines where they are open; through the relays too unless everyone else at the table is heard from directly (must: through the relays in any case)
   let all = R.table && R.peers.size > 0 && LK.links.size > 0;
-  if (R.table && LK.links.size > 0) { const now = performance.now(), dm = R.name + '\n' + msg; for (const P of R.peers.values()) { const L = LK.links.get(P.peer); if (!L || !L.open || !lkDirectSend(L, dm) || !lkGood(L, now)) all = false; } }
+  if (R.table && LK.links.size > 0) { const now = performance.now(), dm = R.name + '\n' + msg; for (const P of R.peers.values()) { const L = LK.links.get(P.peer); if (!L || !L.open || !lkDirectSend(L, dm) || !lkGood(L, now)) all = false; }
+    if (msg[0] === 'D' && R.peers.size <= LK_TWICEN) setTimeout(() => { if (!R.left) for (const P of R.peers.values()) { const L = LK.links.get(P.peer); if (L && L.open) lkDirectSend(L, dm); } }, LK_TWICE); }
   if (must || (!all && R.peers.size > 0)) { const topic = msg[0] === 'D' ? R.topicD : R.topic; for (const C of LK.conns) mqPub(C, topic, msg, must); if (must) R.relayT = performance.now(); }
 }
 function lkSayAll(R, msg) { for (const C of LK.conns) mqPub(C, R.topic, msg, true); if (R.table) for (const P of R.peers.values()) { const L = LK.links.get(P.peer); if (L && L.open) lkDirectSend(L, R.name + '\n' + msg); } }

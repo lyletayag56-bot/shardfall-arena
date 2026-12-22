@@ -15,13 +15,13 @@
    arrive late hold a table up.
 
    How late a machine's frames arrive at the others is that machine's own business: D. Every two seconds each machine says, for
-   each other seat, how long it waited for that seat's frames and how many turns of them it had to spare, both as the foremost
+   each other seat, how long it waited for that seat's frames and how long they had been in hand when their turn came (in turns), both as the foremost
    machine would have found them (the second lowest count of the two seconds: one bad moment is not the road). A sender goes by the
    middle one of those reports (of two, the better): frames that are late at most of the table are the sender's road, and it
    schedules further ahead; frames late at one machine only are that machine's road, which is its own affair (below). From each
-   round of reports a sender works out the D at which that middle machine would have had one turn to spare for all but a moment;
+   round of reports a sender works out the D at which that middle machine would have had them some ms before their turn (NC_SAFE) for all but a moment;
    and, if there was a hold-up (it waited for the sender's frames, or at its worst moment came much nearer to waiting than on an
-   ordinary day), the D that would have left it a turn to spare then too. It keeps the last half minute of both. The middle of
+   ordinary day), the D that would have left it as much to spare then too. It keeps the last half minute of both. The middle of
    the first is what the road needs on an ordinary day. The second highest of the second is what its hold-ups ask for: one hold-up
    in half a minute is better sat out than paid for in every press, but one that keeps coming is covered, up to half a turn (of two
    steps) for each player at the table, the more there are to be held up the more it being worth (at a table of five or more, where
@@ -58,7 +58,9 @@
    last turn, the seat is a bot from the turn after it, on every machine alike.
    ============================================================ */
 const NC_INIT = 2;                                 // the first turns of a match are idle for every seat
-const NC_D0 = 3, NC_DMIN = 2, NC_DMAX = 14;       // turns ahead a player's doings are scheduled: to begin with, at least, at most (15 turns a second)
+const NC_D0 = 3, NC_DMIN = 1, NC_DMAX = 14;       // turns ahead a player's doings are scheduled: to begin with, at least, at most (15 turns a second)
+const NC_SAFE = [20, 13];                                // ms a frame should be in hand before its turn, at the machine it is late for, on all but the worst moment of two seconds: what a machine schedules ahead for beyond the road itself: [in a match of long turns, where a frame that is late is late by more; of quick ones]
+const NC_EDGE = [3, 2];                                 // reports in half a minute of having been kept waiting, by all the others together, that make a machine schedule a turn further ahead than that · and at most so many turns
 const NC_WARM = 4000;                              // ms at the start of a match in which waiting says nothing about the road (every machine is still getting the match on its feet): D is set from the road as measured instead
 const NC_WIN = 96;                                 // the most of its own frames a machine keeps publishing
 const NC_SILENT = 9000;                            // ms without a sign of life from a seat that is being waited for: it has gone
@@ -129,24 +131,26 @@ function ncDec(str, max) {
    showed life (ms); here[s]: still at the table; gone[s] and the rest: see ncGone. */
 function ncNew(n, seats, me, now, steps) {       // steps: 1 for a match of quick turns
   const st = steps === 1 ? 1 : NET_STEPS, k = NET_STEPS / st, init = NC_INIT * k;
-  const M = { n, seats, me, steps: st, k, turn: NC_STEP * st * 1000, init, win: NC_WIN * k, hashN: NC_HASH * k, dmax: NC_DMAX * k,       // steps to a turn · k: how many of these turns to a turn of two steps · turn: ms to a turn · and what is counted in turns, in these turns
+  const M = { n, seats, me, steps: st, k, safe: NC_SAFE[k - 1], edge: 0, edges: [], edgeN: 0, edgeW: NC_MEM, turn: NC_STEP * st * 1000, init, win: NC_WIN * k, hashN: NC_HASH * k, dmax: NC_DMAX * k,       // steps to a turn · k: how many of these turns to a turn of two steps · turn: ms to a turn · and what is counted in turns, in these turns
     D: NC_D0 * k, T: 0, stepIn: 0, acc: 0, fr: [], lo: [], have: [], hi: init - 1, ack: [], pT: [], seen: [], here: [], wf: [],
     gone: [], bel: [], dropAt: [], out: false, lost: false, left: false, bad: null, hashes: [], their: [], hh: null,       // out: the match goes on without this machine (lost: because it fell too far behind)
     waitSeat: -1, waitMs: 0, wAcc: [], waited: [], sAcc: [], slack: [], late: [], spare: [], winT: now, lastF: null,
     hb: 0, hbT: now, dirty: true, fresh: true, pubT: 0, turns: 0, stalls: 0, stuck: [], offline: false, offT: 0, cut: false,
-    wn: 1, wnOf: [], rep: [], sA2: [], sN: [],
+    wn: 1, wnOf: [], rep: [], sA2: [], sN: [], at: [],
     clock: now, sent: [], sentHi: init - 1, rA: [], rB: [], rT: now, lat: [], xs: [], xo: [], dx: [], born: now, warm: 0,
     ic: NC_D0 * k, lead: 0, back: 0, nq: [], nCur: -99, nT: now, base: 0, needs: [], holds: [], tops: [], shortN: 0, longN: 0, smin: [], least: [], repT: 0, farT: 0, sureT: now, fd: 0, fdAcc: 0, fdN: 0, fdOf: [], off: [], sure: true };       // ic: the clock this machine's frames go by (a turn, and how far into it) · lead: turns the foremost machine is ahead of this one · back: turns this machine means to play behind the foremost (nq: what each of the last seconds needed, nCur: this second so far) · base: the D the road needs on a calm day · fd: ms from a press to its being done here, as last said (fdOf[s]: as seat s last said of itself)       // xs[s]: turns seat s is reckoned to be ahead of this machine · xo[s]: turns s reckons this machine to be ahead of it (null: it has not said) · dx[s]: how far ahead s really is, by the two together, evened out over half a second       // sent: when each of this machine's frames was first said ([turn, ms]) · rA, rB[s]: the quickest it has been said to have arrived at seat s and the word come back, in the last few seconds and the few before · lat[s]: ms the road to s takes, one way (0: not known)       // wn: which two seconds this machine's report is of · wnOf[s]: the last report read from seat s, rep[s]: and not acted on yet       // offline: this machine knows it has no connection just now (cut: and gave the match up over it)       // fresh: there is a frame of its own that has not been published yet
-  for (let s = 0; s < seats; s++) { M.fr.push([]); M.lo.push(init); M.have.push(init - 1); M.ack.push(init - 1); M.pT.push(0); M.seen.push(now); M.here.push(true); M.wf.push(-1);
+  for (let s = 0; s < seats; s++) { M.fr.push([]); M.at.push(new Float64Array(256)); M.lo.push(init); M.have.push(init - 1); M.ack.push(init - 1); M.pT.push(0); M.seen.push(now); M.here.push(true); M.wf.push(-1);
     M.gone.push(false); M.bel.push({}); M.dropAt.push(-1); M.their.push(null); M.wAcc.push(0); M.waited.push(0); M.sAcc.push(99); M.slack.push(99); M.late.push(0); M.spare.push(99); M.stuck.push(0); M.wnOf.push(0); M.rep.push(false); M.sA2.push(99); M.sN.push(0); M.rA.push(1e9); M.rB.push(1e9); M.lat.push(0); M.xs.push(0); M.xo.push(null); M.dx.push(0); M.fdOf.push(0); M.off.push(0); M.tops.push([]); M.smin.push(99); M.least.push(99); }
   return M;
 }
 function ncGet(M, s, t) { const i = t - M.lo[s]; return i >= 0 && i < M.fr[s].length ? M.fr[s][i] : null; }
 function ncActive(M, s) { return !M.gone[s]; }
+/* the turns ahead that a road of `ms` one way needs: the road, a drawn frame or so at either end, and a little to spare */
+function ncAhead(M, ms) { return Math.max(NC_DMIN, Math.min(M.dmax, Math.ceil((ms + 16 + M.safe) / M.turn))); }
 /* frames of seat s from turn `lo` on, as another machine has them: those that follow on from what is in hand are taken, the rest are known already */
-function ncTake(M, s, lo, arr) {
+function ncTake(M, s, lo, arr, now) {
   let got = 0; if (!arr || !(lo >= M.init)) return 0;
-  for (let i = 0; i < arr.length; i++) { const t = lo + i; if (t <= M.have[s]) continue; if (t !== M.have[s] + 1) break; M.fr[s].push(arr[i]); M.have[s] = t; got++; }
+  for (let i = 0; i < arr.length; i++) { const t = lo + i; if (t <= M.have[s]) continue; if (t !== M.have[s] + 1) break; M.fr[s].push(arr[i]); M.at[s][t & 255] = now; M.have[s] = t; got++; }       // (at: when each came)
   return got;
 }
 /* ---- what another machine published: d is its match object (as ncOut makes them); who knows what is not trusted, only read ---- */
@@ -162,14 +166,14 @@ function ncIn(M, s, d, now) {
     ncGone(M, g); M.bel[s][g] = b;
     let r = null; if (Array.isArray(d.rl)) for (const q of d.rl) if (Array.isArray(q) && q[0] === g) { r = q; break; }       // (its last frames of that seat, for whoever has fewer: [seat, from which turn, the frames])
     if (r && int(r[1]) && M.dropAt[g] < 0) {
-      if (ncTake(M, g, r[1], ncDec(r[2], 64 * M.k))) { M.dirty = true; M.stuck[g] = 0; }
+      if (ncTake(M, g, r[1], ncDec(r[2], 64 * M.k), now)) { M.dirty = true; M.stuck[g] = 0; }
       else if (r[1] > M.have[g] + 1 && !M.stuck[g]) M.stuck[g] = now;       // what it offers does not follow on from what this machine has
     }
   }
   if (M.gone[s]) return;       // (a seat that has gone says nothing more that counts: not its frames, not what it has, and above all not its fingerprints, which are of a match of its own from the turn it was dropped)
   if (int(d.lo)) {
     if (d.lo > M.have[s] + 1) { if (!M.out) { M.out = true; M.lost = true; M.dirty = true; M.fresh = true; } return; }       // it has stopped repeating frames this machine never got: there is no catching up from here
-    if (ncTake(M, s, d.lo, ncDec(d.f, M.win + 8))) M.dirty = true;
+    if (ncTake(M, s, d.lo, ncDec(d.f, M.win + 8), now)) M.dirty = true;
   }
   if (Array.isArray(d.a) && int(d.a[M.me]) && d.a[M.me] > M.ack[s] && d.a[M.me] <= M.hi) {
     M.ack[s] = d.a[M.me];
@@ -179,7 +183,7 @@ function ncIn(M, s, d, now) {
   if (Array.isArray(d.ld)) M.xo[s] = int(d.ld[M.me]) ? d.ld[M.me] / 10 : null;
   if (int(d.fd) && d.fd >= 0 && d.fd < 100000) M.fdOf[s] = d.fd;
   if (int(d.wn) && d.wn !== M.wnOf[s]) {       // a report of two seconds this machine has not read yet: read once
-    M.wnOf[s] = d.wn; M.rep[s] = true; M.late[s] = Array.isArray(d.w) && d.w[M.me] >= 0 ? +d.w[M.me] || 0 : 0; M.spare[s] = Array.isArray(d.sl) && int(d.sl[M.me]) ? d.sl[M.me] : 99; M.least[s] = Array.isArray(d.sm) && int(d.sm[M.me]) ? d.sm[M.me] : 99;
+    M.wnOf[s] = d.wn; M.rep[s] = true; M.late[s] = Array.isArray(d.w) && d.w[M.me] >= 0 ? +d.w[M.me] || 0 : 0; M.spare[s] = Array.isArray(d.sl) && int(d.sl[M.me]) ? d.sl[M.me] / 10 : 99; M.least[s] = Array.isArray(d.sm) && int(d.sm[M.me]) ? d.sm[M.me] / 10 : 99;
   }
   if (!M.out && Array.isArray(d.hh) && int(d.hh[0]) && int(d.hh[1])) { M.their[s] = d.hh; ncHashCheck(M, s); }
 }
@@ -200,11 +204,12 @@ function ncSettle(M) {
 }
 function ncHashCheck(M, s) { const h = M.their[s]; if (!h || M.bad || M.out || M.gone[s]) return; for (const q of M.hashes) if (q[0] === h[0]) { if (q[1] !== h[1]) { M.bad = { turn: h[0], seat: s }; M.dirty = true; } return; } }
 /* ---- what this machine publishes ---- */
+const ncTen = x => Math.round(Math.max(-99, Math.min(99, x)) * 10);       // (tenths of a turn, as a whole number)
 function ncOut(M) {
   let lo = M.hi + 1; for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s] && M.ack[s] + 1 < lo) lo = M.ack[s] + 1;
   if (lo < M.hi + 1 - M.win) lo = M.hi + 1 - M.win; if (lo < M.lo[M.me]) lo = M.lo[M.me];
   if (M.hi > M.sentHi) { M.sentHi = M.hi; M.sent.push([M.hi, M.clock]); if (M.sent.length > 64) M.sent.shift(); }
-  const mine = M.fr[M.me], o = { n: M.n, t: M.T, hb: M.hb, lo, f: ncEnc(mine.slice(lo - M.lo[M.me]), NC_FMAX), a: M.have.slice(), w: M.waited.slice(), sl: M.slack.slice(), sm: M.smin.slice(), wn: M.wn, ld: M.xs.map(x => Math.round(Math.max(-99, Math.min(99, x)) * 10)), wf: M.waitSeat, fd: M.fd };
+  const mine = M.fr[M.me], o = { n: M.n, t: M.T, hb: M.hb, lo, f: ncEnc(mine.slice(lo - M.lo[M.me]), NC_FMAX), a: M.have.slice(), w: M.waited.slice(), sl: M.slack.map(ncTen), sm: M.smin.map(ncTen), wn: M.wn, ld: M.xs.map(x => Math.round(Math.max(-99, Math.min(99, x)) * 10)), wf: M.waitSeat, fd: M.fd };
   if (M.hh) o.hh = M.hh; if (M.left || M.out) o.q = 1;       // (q: this machine is no longer playing this match, whether it chose to go or lost touch)
   let g = null, rl = null, nr = 0;
   for (let s = 0; s < M.seats; s++) if (M.gone[s]) {
@@ -244,11 +249,11 @@ function ncMissing(M, t) {
   return -1;
 }
 function ncBegin(M, sure, held) {       // sure: this machine is where it means to be, not on its way back there · held: and has not been for a second or two
-  const t = M.T, frames = [], ld = Math.round(M.lead); let depth = 99;
+  const t = M.T, frames = [], left = (s) => (M.clock - M.at[s][t & 255]) / M.turn; let depth = 99;       // (left: how long seat s's frame for this turn has been in hand, in turns)
   for (let s = 0; s < M.seats; s++) { if (M.dropAt[s] === t) netGone(s); frames.push(M.dropAt[s] >= 0 && t >= M.dropAt[s] ? null : t < M.init ? null : ncGet(M, s, t)); }
-  for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s] && M.have[s] - t < depth) depth = M.have[s] - t;       // turns of frames in hand beyond this one, of the seat that has fewest
+  for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s]) depth = Math.min(depth, left(s));       // of the seat whose frame came last
   if (sure || (held && depth <= 1)) {       // where it means to be, or kept from it for some time by the frames that reach it: either way what it finds says something about the road (on its way back after a hold-up, it does not)
-    for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s]) { const rel = M.have[s] - t - ld; M.sN[s]++; if (rel < M.sAcc[s]) { M.sA2[s] = M.sAcc[s]; M.sAcc[s] = rel; } else if (rel < M.sA2[s]) M.sA2[s] = rel; }       // each seat's, as the foremost machine would find them: what is said of that seat
+    for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s]) { const rel = left(s) - M.lead; M.sN[s]++; if (rel < M.sAcc[s]) { M.sA2[s] = M.sAcc[s]; M.sAcc[s] = rel; } else if (rel < M.sA2[s]) M.sA2[s] = rel; }       // each seat's, as the foremost machine would find them: what is said of that seat
     if (depth < 99 && M.lead - depth > M.nCur) M.nCur = M.lead - depth;       // how far behind the foremost this machine would have to play to have had this turn just in hand (turns to spare are the senders' business, not its own)
   }
   M.fdAcc += M.hi - t; M.fdN++;
@@ -264,6 +269,17 @@ function ncEnd(M) {
     else if (M.dropAt[s] < 0) keep = Math.min(keep, M.have[s] - 48 * M.k + 1);
     const cut = keep - M.lo[s]; if (cut > 0) { M.fr[s].splice(0, cut); M.lo[s] += cut; }
   }
+}
+/* The schedule leaves a frame only a few ms in hand (NC_SAFE), which a road that is rough all the time is too much for: short waits,
+   none of them a hold-up by itself, but one after the other. When the others have been kept waiting more than now and then (the one
+   that waited most left out, if there are several: that is its own road), this machine schedules a turn further ahead. After half
+   a minute with hardly any of it, it tries a turn less again; if that brings the waits back, it leaves it alone for twice as long. */
+function ncEdge(M, others) {
+  const n = M.edges.length; if (n > NC_MEM) M.edges.shift(); M.edgeN++;
+  let sum = 0, most = 0; for (let s = 0; s < M.seats; s++) { let c = 0; for (const e of M.edges) c += e[s] || 0; sum += c; if (c > most) most = c; }
+  const c = others > 1 ? (sum - most) * others / (others - 1) : sum;
+  if (c >= NC_EDGE[0] && M.edge < NC_EDGE[1]) { if (M.edgeDn) { M.edgeDn = false; M.edgeW = Math.min(M.edgeW * 2, NC_MEM * 8); } M.edge++; M.edges = []; M.edgeN = 0; }
+  else if (M.edge > 0 && c <= 1 && M.edgeN >= M.edgeW) { M.edge--; M.edgeDn = true; M.edges = []; M.edgeN = 0; }
 }
 /* ---- time passes: dt seconds of it, at `now` ms. The match is stepped as far as it may be; returns the number of steps taken ---- */
 function ncTick(M, dt, now) {
@@ -285,7 +301,7 @@ function ncTick(M, dt, now) {
   ncClock(M, dt, here + lead);       // this machine's own frames: by the table's clock, whether or not it can play just now
   if (lead * M.turn > NC_FAR) { if (!M.farT) M.farT = now; else if (now - M.farT > NC_FARFOR) { M.out = true; M.lost = true; M.dirty = true; M.fresh = true; return 0; } } else M.farT = 0;
   const b = (lead - M.back) / M.k, sure = b < 2, bm = (near - M.back) * M.turn;       // turns (of two steps) it is further behind the foremost than it means to be · sure: not by much · bm: and how many ms that is by its own reckoning
-  M.acc = Math.min(M.acc + dt * (sure ? (b >= 0.5 ? 1 + 0.06 * b : 1) : bm >= 2700 ? 3 : bm >= 200 ? 2 : bm >= 50 ? 1 + bm / 200 : 1), 0.35);       // behind: faster than the clock until it is back. A little, when it is close (what it knows of the others is a moment old, and it must not run past them); when it is far, by its own reckoning, which knows at once how far it has come: twice the clock, and three times after a long stop
+  M.acc = Math.min(M.acc + dt * (sure ? (b >= 0.05 ? 1 + 0.06 * b : 1) : bm >= 2700 ? 3 : bm >= 200 ? 2 : bm >= 50 ? 1 + bm / 200 : 1), 0.35);       // behind: faster than the clock until it is back. A little, when it is close (what it knows of the others is a moment old, and it must not run past them); when it is far, by its own reckoning, which knows at once how far it has come: twice the clock, and three times after a long stop
   const most = sure ? 3 : 6; let waiting = -1; M.sure = sure; if (b < 0.5) M.sureT = now;
   while (M.acc >= NC_STEP && n < most && !G.over) {
     if (M.stepIn === 0) { ncSample(M, M.T + NC_DMIN); waiting = ncMissing(M, M.T); if (waiting >= 0) break; ncBegin(M, b < 0.5, now - M.sureT > 1500); }       // (a turn is never begun without a frame of its own for the turns just ahead, whatever the clock made of them)
@@ -309,7 +325,7 @@ function ncTick(M, dt, now) {
     M.back = M.nq.length > 1 ? Math.max(0, Math.min(c, Math.max(0, lo) + NC_BACK * M.k)) : 0;       // (the second worst of the seconds kept: one bad second is not the road; and not much more than a calm second needs)
   }
   if (!M.out && now - M.born < NC_WARM) {       // the first seconds: as far ahead as the road, as measured so far, needs (and what the others report of these seconds is not acted on)
-    if (now - M.born > 1200 + 1300 * M.warm) { M.warm++; const ls = []; for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s] && M.lat[s] > 0) ls.push(M.lat[s]); if (ls.length) { ls.sort((p, q) => p - q); const need = Math.min(M.dmax, Math.ceil((ls[(ls.length - 1) >> 1] + 25) / M.turn) + 1); if (need > M.D) M.D = need; } }
+    if (now - M.born > 1200 + 1300 * M.warm) { M.warm++; const ls = []; for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s] && M.lat[s] > 0) ls.push(M.lat[s]); if (ls.length) { ls.sort((p, q) => p - q); const need = ncAhead(M, ls[(ls.length - 1) >> 1]); if (need > M.D) M.D = need; } }
     for (let s = 0; s < M.seats; s++) M.rep[s] = false; M.repT = 0;
   } else if (!M.out) {       // how far ahead to schedule, from what the others have just reported
     let fresh = 0, others = 0;
@@ -317,18 +333,18 @@ function ncTick(M, dt, now) {
     if (!others && M.D > NC_DMIN) M.D = NC_DMIN;       // (nobody else is playing any more: nothing to be ahead of)
     if (fresh && !M.repT) M.repT = now;
     if (fresh && (fresh === others || now - M.repT > 2500)) {       // everyone has said how the last two seconds were (or will not be waited for)
-      const dip = Math.ceil(NC_LATE / M.turn), cs = [], ts = [], ws = []; let all = 99;
+      const dip = Math.ceil(NC_LATE / M.turn), want = sp => Math.ceil(M.D - sp + M.safe / M.turn), cs = [], ts = [], ws = [], eg = []; let all = 99;
       for (let s = 0; s < M.seats; s++) {
         if (s === M.me || M.gone[s]) continue; let top = 0;
         if (M.rep[s]) {       // this machine's frames as seat s found them: the D at which it would have had a turn to spare for all but a moment; and, if there was a hold-up (it waited, or at its worst moment came much nearer to waiting than on an ordinary day), the D that would have left it one then too
-          const sp = M.spare[s], lo = M.least[s], late = M.late[s]; if (sp <= 90) cs.push(M.D - sp + 1);
-          if (late > NC_LATE) top = M.D + Math.ceil(late / M.turn); else if (lo <= 90 && M.base > 0 && M.D - lo + 1 >= M.base + dip) top = M.D - lo + 1;
-          ts.push(top); ws.push(late); M.rep[s] = false;
+          const sp = M.spare[s], lo = M.least[s], late = M.late[s]; if (sp <= 90) cs.push(want(sp));
+          if (late > NC_LATE) top = M.D + Math.ceil(late / M.turn); else if (lo <= 90 && M.base > 0 && want(lo) >= M.base + dip) top = want(lo);
+          ts.push(top); ws.push(late); eg[s] = late > 0 ? 1 : 0; M.rep[s] = false;
         }
         const q = M.tops[s]; q.push(top); if (q.length > NC_MEM) q.shift();
         let a = 0, c = 0; for (const v of q) { if (v > a) { c = a; a = v; } else if (v > c) c = v; } if (c < all) all = c;       // (the second worst of that seat's half minute · all: the least of those over the seats, which is what every one of them keeps needing)
       }
-      M.repT = 0; cs.sort((p, q) => p - q); ts.sort((p, q) => p - q); ws.sort((p, q) => p - q);
+      M.edges.push(eg); M.repT = 0; cs.sort((p, q) => p - q); ts.sort((p, q) => p - q); ws.sort((p, q) => p - q);
       const known = cs.length > 0, need = known ? cs[(cs.length - 1) >> 1] : M.D;       // the middle one of them (of two, the better off): what is late at one machine only is that machine's road
       M.needs.push(need); M.holds.push(ts.length ? ts[(ts.length - 1) >> 1] : 0); if (M.needs.length > NC_MEM) { M.needs.shift(); M.holds.shift(); }
       if (known && M.base > 0 && need <= M.base - 2 * M.k && !M.holds[M.holds.length - 1]) {       // the road has grown shorter: three reports running, none with a hold-up, each asking for two turns (of two steps) less than the ordinary of the half minute. That half minute was of another road: it is forgotten, and D comes down to these at once
@@ -336,11 +352,12 @@ function ncTick(M, dt, now) {
       } else M.longN = 0;
       const srt = M.needs.slice().sort((p, q) => p - q), hs = M.holds.slice().sort((p, q) => p - q), nn = srt.length, calm = srt[(nn - 1) >> 1];       // calm: what the road needs on an ordinary day (the middle of the half minute)
       const hold = nn >= 4 ? Math.max(hs[nn - (others >= 4 ? 1 : 2)], all < 99 ? all : 0) : 0;       // hold: what its second worst hold-up asked for (one in half a minute is sat out; so is any before there is enough to go by), or at a table of five or more its worst: there, even one from each player would be one every few seconds. And what ALL the others keep needing on their own account
-      let to = Math.max(calm, Math.min(hold, calm + Math.max(M.k, Math.round((others + 1) * M.k * NC_SPIKE))));       // hold-ups that keep coming are covered, up to so much for each player at the table (its late frames hold up them all), and a turn of two steps at the least
+      ncEdge(M, others);
+      let to = M.edge + Math.max(calm, Math.min(hold, calm + Math.max(M.k, Math.round((others + 1) * M.k * NC_SPIKE))));       // hold-ups that keep coming are covered, up to so much for each player at the table (its late frames hold up them all), and a turn of two steps at the least
       if (known && (need > M.D + 1 || (need > M.D && ws[(ws.length - 1) >> 1] > NC_LATE))) {       // too late for the foremost machine on the whole; or nothing to spare, and waited for
         if (++M.shortN >= 2) {       // two reports running, hold-up or none: that is the road, and D follows it without waiting for the half minute (as far as the road is known to be, or by what is short; and report by report while it still is)
           const ls = []; for (let s = 0; s < M.seats; s++) if (s !== M.me && !M.gone[s] && M.lat[s] > 0) ls.push(M.lat[s]); ls.sort((p, q) => p - q);
-          const road = ls.length ? Math.ceil((ls[(ls.length - 1) >> 1] + 25) / M.turn) + 1 : 0; to = Math.max(to, Math.min(M.D + 8 * M.k, Math.max(need, M.D + M.k, road)));
+          const road = ls.length ? ncAhead(M, ls[(ls.length - 1) >> 1]) : 0; to = Math.max(to, Math.min(M.D + 8 * M.k, Math.max(need, M.D + M.k, road)));
           M.needs.length = 0; M.holds.length = 0; for (let s = 0; s < M.seats; s++) M.tops[s].length = 0;       // (what the half minute before it held was of another road)
         }
       } else M.shortN = 0;
