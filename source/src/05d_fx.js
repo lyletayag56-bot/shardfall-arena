@@ -2513,7 +2513,7 @@ function syncAreas(t, dt) {
   for (const a of G.areas) {
     let v = a._v; if (!v || v.dead) { v = a._v = areaView(a); FX.av.push(v); }
     v.tick = tick; const g = v.m, x = a.x * S3, z = a.y * S3, r = (a.r || 100) * S3, c = v.c, near = (a.look === 'scorch' ? nearCam((a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2, 950) : nearCam(a.x, a.y, 400)) && !(a.team !== V.team && fowDark(a.x, a.y));
-    g.position.set(x, 0, z); g.visible = near; if (!near) continue;
+    g.position.set(x, 0, z); g.visible = near; if (!near) continue; if (v.rim && v.rim.geometry === FG.ringTP) v.rim.rotation.y = t * 0.55 + a.x;       // (its edge of light goes slowly round)
     if (a.look === 'cranemark') { const k = Math.min(1, (a.dur - a.t) / 0.2), out = Math.min(1, Math.max(0, a.t) / 0.4), f = k * out * v.dim; v.rim.material.opacity = (0.7 + 0.2 * Math.sin(t * 7)) * f; v.sq.material.opacity = 0.4 * f; v.sq.rotation.y = t * 1.4; v.cr.rotation.y = -t * 2; v.cr.position.y = v.gl.position.y = 0.75 + Math.sin(t * 3) * 0.06; craneFlap(v.cr, Math.sin(t * 11)); v.cr.visible = v.gl.visible = f > 0.3; continue; }
     if (a.look === 'pstorm') {       // (it opens out as she begins and falls in through its last third of a second)
       const rise = Math.min(1, (a.dur - a.t) / 0.2), fade = rise * Math.min(1, Math.max(0, a.t) / 0.3);

@@ -37,12 +37,16 @@ def cut(P, O):
         a = grey(f(n))
         if n == 'wave': out['wave'], out['waveT'] = (tone(q, .50) for q in wave(a))
         elif n[:2] == 's_': out[n] = tone(round_(a), .46)
+        elif n == 'cracks': q = round_(a, .98); d = np.clip(nd.gaussian_filter(q, 7) - q, 0, 1) * 3.2; g = np.linspace(-1, 1, C); r = np.hypot(*np.meshgrid(g, g)); out[n] = np.clip(np.maximum(ss(.62, .95, q), ss(.10, .75, d) * .75), 0, 1) * ss(.99, .72, r)       # (of the ground only where it is broken)
         elif n in ROUND: out[n] = tone(round_(a, .98), .50)
         elif n == 'swipe':
             q = strip(a, 640, 160); s = q.mean(1); q = q if s[:60].sum() > s[-60:].sum() else q[::-1]; u = np.linspace(0, 1, 640); v = np.linspace(0, 1, 160)[:, None]; out[n] = tone(q, .5) * np.minimum(1, np.minimum(ss(0, .10, u), ss(1, .90, u))) * ss(0, .03, v) * ss(1, .80, v)
         elif n == 'dash': q = strip(a, 640, 160); q = q if q[:, 400:].sum() > q[:, :240].sum() else q[:, ::-1]; u = np.linspace(0, 1, 640); v = np.linspace(0, 1, 160)[:, None]; out[n] = tone(q, .5) * ss(0, .16, u) * ss(1, .97, u) * ss(0, .08, v) * ss(1, .92, v)
         elif n == 'flame': m = a > .25; ys, xs = np.nonzero(m); s = max(np.ptp(ys), np.ptp(xs)) / 2 * 1.06; cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2; g = np.linspace(-1, 1, 160); Y, X = np.meshgrid(g, g, indexing='ij'); out[n] = tone(nd.map_coordinates(a, [cy + Y * s, cx + X * s], order=1, mode='constant'), .55)
-        elif n == 'rise': q = size(a, 360, 320); w = ss(0, 1, np.linspace(0, 1, 40)); q[:, :40] = q[:, :40] * w + q[:, 320:] * (1 - w); v = np.linspace(0, 1, 320)[:, None]; out[n] = tone(q[:, :320], .42) * ss(0, .45, v) * ss(1, .985, v)
+        elif n == 'rise':       # one column of it painted: five of them side by side and over one another, so that it goes round
+            xs = np.nonzero((a > .15).any(0))[0]; q = a[:, xs.min():xs.max() + 1]; T = np.zeros((320, 320)); rg = np.random.default_rng(3)
+            for k in range(6): w, h = int(rg.uniform(80, 130)), int(320 * rg.uniform(.7, 1.0)); p = size(q[:, ::(-1 if k % 2 else 1)], w, h); x0 = int(k * 320 / 6 + rg.uniform(-10, 10)); ix = (x0 + np.arange(w)) % 320; T[320 - h:, ix] = np.maximum(T[320 - h:, ix], p * rg.uniform(.75, 1))
+            v = np.linspace(0, 1, 320)[:, None]; out[n] = tone(T, .46) * ss(0, .25, v) * ss(1, .97, v)
         elif n == 'puff':
             m = nd.gaussian_filter((a > .13).astype(float), 2); lab, k = nd.label(m > .5); m = nd.binary_fill_holes(lab == 1 + int(np.argmax(nd.sum(m > .5, lab, range(1, k + 1))))); ys, xs = np.nonzero(m); s = max(np.ptp(ys), np.ptp(xs)) / 2 * 1.05; cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2; g = np.linspace(-1, 1, 160); Y, X = np.meshgrid(g, g, indexing='ij'); at = lambda q: nd.map_coordinates(q, [cy + Y * s, cx + X * s], order=1, mode='constant'); out['puff'] = at(np.where(m, a, .5)); out['puffA'] = at(nd.gaussian_filter(m.astype(float), 2.5))
     x = y = row = 0; at = {}; W = 1920
