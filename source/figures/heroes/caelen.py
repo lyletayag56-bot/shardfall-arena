@@ -2,15 +2,16 @@
 gold leaf on his shoulders, and a left forearm of living crystal."""
 from figure import *
 from wear import *
+import anime
 
 
 def make():
-    f = Figure('caelen', sex='m', muscle=.56, weight=.36, height=.7, ideal=1.0, head=1.12, hand=1.12, shoulders=1.05, waist=.93, legs=1.03, grip=(.05, 1), tall=2.06,
-               t={'*ears/?-ear-shape-pointed': 1.0, '*ears/?-ear-scale-vert-incr': .8, '*ears/?-ear-wing-incr': .25, 'chin/chin-prominent-incr': .35, 'chin/chin-width-decr': .35, 'chin/chin-height-incr': .15, 'head/head-oval': .35, 'head/head-scale-horiz-decr': .15, '*cheek/?-cheek-bones-incr': .6, '*cheek/?-cheek-volume-decr': .5,
-                  'nose/nose-scale-horiz-decr': .5, 'nose/nose-point-width-decr': .5, 'nose/nose-width2-decr': .4, 'nose/nose-hump-decr': .3, '*eyes/?-eye-scale-incr': .55, '*eyes/?-eye-corner2-up': .5, '*eyes/?-eye-height2-decr': .15, 'mouth/mouth-scale-horiz-decr': .15, 'mouth/mouth-lowerlip-volume-incr': .25, 'neck/neck-scale-horiz-decr': .2, 'eyebrows/eyebrows-trans-down': .3})
+    f = Figure('caelen', sex='m', muscle=.46, weight=.30, height=.72, ideal=1.0, head=1.24, hand=1.06, shoulders=1.02, waist=.90, legs=1.06, grip=(.05, 1), tall=2.08,
+               t={'*ears/?-ear-shape-pointed': 1.0, '*ears/?-ear-scale-vert-incr': 1.0, '*ears/?-ear-scale-incr': .5, '*ears/?-ear-rot-backward': .4, 'neck/neck-scale-horiz-decr': .5})
+    anime.head(f, jaw=.92, eye=1.02)
     s = f.skin; P = f.P; J = f.J; ny = J['neck01'][1]; hy = P['hips'][1]
-    f.flesh(OR(np.where(s.wh > .2, 1.0, -1), np.where((s.side < 0) & (s.arm > 1.84), 1.0, -1), np.where((s.up > .86) & (s.wa < .3), 1.0, -1)), brow_t=.17, brow_a=.10, brow_tilt=.18, brow_y=1.30, liner=.62)
-    f.eyes('eye', gaze=np.array([.03, -.02, 1.0]))
+    f.flesh(OR(np.where(s.wh > .2, 1.0, -1), np.where((s.side < 0) & (s.arm > 1.84), 1.0, -1), np.where((s.up > .86) & (s.wa < .3), 1.0, -1)))
+    anime.eyes(f, '#c08a3e', tilt=.14, open_=.92); anime.brows(f, 'hair-0.4', tilt=.55, thick=1.0); anime.mouth(f, .042, smile=.25)
     # ---- under it: navy to the throat, dark breeches, tall boots
     cut(f, torso(f, -.1, .965, .2), .006, 4, 'under', None, 'cloth', fold=.004)
     cut(f, legs(f, -1, 1.6, 0, .06), .007, 5, 'dark-0.05', None, 'cloth', gather=1.2, seed=4)

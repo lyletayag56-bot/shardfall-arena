@@ -135,11 +135,11 @@ function paintMask(size) {
 function paintTint(size) {
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), k = size / W; g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = TINT0; g.fillRect(0, 0, W, W);
   const blob = (x, y, r, col, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(col, a)); q.addColorStop(1, rgba(col, 0)); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
-  const D = 300, n = Math.ceil(W / D); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) for (let q = 0; q < 2; q++) { const v = hash2(i, j, 13 + q); blob((i + hash2(i, j, 1 + q)) * D, (j + hash2(i, j, 5 + q)) * D, 170 + hash2(i, j, 9 + q) * 200, v < 0.4 ? '#7f8f84' : v < 0.7 ? '#e2d6a8' : '#a8c89a', 0.28); }
+  const D = 300, n = Math.ceil(W / D); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) for (let q = 0; q < 2; q++) { const v = hash2(i, j, 13 + q); blob((i + hash2(i, j, 1 + q)) * D, (j + hash2(i, j, 5 + q)) * D, 170 + hash2(i, j, 9 + q) * 200, v < 0.42 ? '#55707a' : v < 0.7 ? '#e8d49a' : '#a4b878', 0.34); }
   // shade at the foot of the walls: the walls are drawn far to one side, and only their shadow falls into the picture
   const m = document.createElement('canvas'); m.width = m.height = size; const q = m.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, size, size); q.setTransform(k, 0, 0, k, 0, 0); q.globalCompositeOperation = 'destination-out'; q.save(); clipBounds(q, 0); q.fillStyle = q.strokeStyle = '#000'; traceWalk(q, 0); q.restore();
-  g.setTransform(1, 0, 0, 1, 0, 0); g.shadowOffsetX = size * 2; for (const [col, bl] of [['rgba(20,26,24,0.62)', 30], ['rgba(16,20,20,0.6)', 9]]) { g.shadowColor = col; g.shadowBlur = bl * size / 2048; g.drawImage(m, -size * 2, 0); } g.shadowColor = 'transparent'; g.shadowOffsetX = 0;
-  q.globalCompositeOperation = 'source-in'; q.fillStyle = '#c2beb4'; q.fillRect(0, 0, W, W); g.drawImage(m, 0, 0); g.setTransform(k, 0, 0, k, 0, 0); m.width = 1;       // (the walls themselves are in the light)
+  g.setTransform(1, 0, 0, 1, 0, 0); g.shadowOffsetX = size * 2; for (const [col, bl] of [['rgba(14,34,46,0.62)', 74], ['rgba(10,24,32,0.66)', 30], ['rgba(8,14,18,0.62)', 9]]) { g.shadowColor = col; g.shadowBlur = bl * size / 2048; g.drawImage(m, -size * 2, 0); } g.shadowColor = 'transparent'; g.shadowOffsetX = 0;
+  q.globalCompositeOperation = 'source-in'; q.fillStyle = '#8fa3a6'; q.fillRect(0, 0, W, W); g.drawImage(m, 0, 0); g.setTransform(k, 0, 0, k, 0, 0); m.width = 1;       // (the walls themselves are in the light)
   // the roads: worn paler down the middle, darker where nobody walks
   for (const c2 of MAP.corridors) if (c2.kind === 'lane') { strokePoly(g, c2.pts, c2.w - 30, 'rgba(120,104,84,0.16)'); strokePoly(g, c2.pts, c2.w - 150, 'rgba(216,206,188,0.2)'); strokePoly(g, c2.pts, c2.w - 240, 'rgba(226,216,198,0.18)'); } else if (c2.kind === 'river') { strokePoly(g, c2.pts, c2.w - 120, 'rgba(110,130,130,0.3)'); strokePoly(g, c2.pts, c2.w - 230, 'rgba(90,112,116,0.35)'); }
   for (const c2 of MAP.circles) {
@@ -203,7 +203,7 @@ function buildTerrain(texSize) {
 /* ---------- river ---------- */
 function waterCol(c) {       // the four colours of the water: its deep, its light, the glint on it and its foam
   const v = (r, g, b) => ({ value: new THREE.Vector3(r, g, b) }), h = x => { const q = new THREE.Color(x); return v(q.r, q.g, q.b); };
-  return c ? { uW0: h(c[0]), uW1: h(c[1]), uW2: h(c[2]), uW3: h(c[3]) } : { uW0: v(0.05, 0.36, 0.46), uW1: v(0.24, 0.64, 0.66), uW2: v(0.42, 0.56, 0.50), uW3: v(0.92, 0.98, 1.0) };
+  return c ? { uW0: h(c[0]), uW1: h(c[1]), uW2: h(c[2]), uW3: h(c[3]) } : { uW0: v(0.02, 0.13, 0.18), uW1: v(0.09, 0.30, 0.32), uW2: v(0.24, 0.40, 0.38), uW3: v(0.70, 0.84, 0.86) };
 }
 /* The river. Its bed is the ground's (pebbles, and the road's stones at a ford); the water lies over it, clear at the banks and deep in
    the middle (vE: 0 at its edge, 1 well out in it), and it is all in how it is lit: its waves are two layers of the same small
@@ -302,19 +302,26 @@ function deadTrees() {       // two bare trees, all limbs, for the woods of Wave
   };
   return { dA: make(1), dB: make(4) };
 }
+/* where a brazier stands along the lanes: [x, y, which side, how far along, the lane's path, half its width, the way it runs] */
+function brazierSpots() {
+  const L = []; for (const lane of LANE_NAMES) { const co = MAP.corridors.find(c => c.pts === MAP.lanes[lane]); if (!co) continue; const path = LANE_PATH[BLUE][lane], hw = co.w / 2; let side = 1;
+    for (let s = 520; s < path.len - 520; s += 610) { const p = pointAlong(path, s), q = pointAlong(path, s + 20), nx = -(q.y - p.y) / 20, ny = (q.x - p.x) / 20; side = -side; const x = p.x + nx * side * (hw + 54), y = p.y + ny * side * (hw + 54); if (sdWalk(x, y) < 38 || MAP.turrets.some(t => hyp(t.x - x, t.y - y) < 340)) continue; L.push({ x, y, side, s, path, hw, nx, ny, p, q }); } }
+  return L;
+}
 function buildForest() {
+  WORLD.braz = brazierSpots();
   const gl = WORLD.gloom, dead = gl ? deadTrees() : null, trees = [], pines = [], ferns = [], rocks = [], E0 = -11, E1 = WM + 11, step = 1.3;
-  const blueG = gl ? ['#47705a', '#4f7860', '#406468', '#5c7455'] : ['#5b9a3c', '#478a44', '#6fa53e', '#3c8258', '#7fae45'], redG = gl ? ['#6a6a54', '#7a6450', '#8a4c42', '#5c5670', '#6e7058', '#94483e'] : ['#93a23a', '#aca03a', '#d08a34', '#c0602f', '#d9ac40', '#7f9a3c'], pineB = gl ? ['#3f5c50', '#46604e'] : ['#3f7a4a', '#35704e', '#4c8248'], pineR = gl ? ['#565c4a', '#5c5648'] : ['#5f8a42', '#7c8c3c', '#4f8048'];
+  const blueG = gl ? ['#47705a', '#4f7860', '#406468', '#5c7455'] : ['#4c7a3e', '#3b6a46', '#5a7a3a', '#2f6450', '#3f7058'], redG = gl ? ['#6a6a54', '#7a6450', '#8a4c42', '#5c5670', '#6e7058', '#94483e'] : ['#6f7a38', '#7f7634', '#8f6432', '#7c4a30', '#8d7638', '#5a7040'], pineB = gl ? ['#3f5c50', '#46604e'] : ['#2c5c50', '#285a58', '#35664c'], pineR = gl ? ['#565c4a', '#5c5648'] : ['#46683c', '#5a683a', '#3c6248'];
   for (let gz = 0; E0 + gz * step < E1; gz++) for (let gx = 0; E0 + gx * step < E1; gx++) {
     const x = E0 + (gx + 0.15 + 0.7 * hash2(gx, gz, 21)) * step, z = E0 + (gz + 0.15 + 0.7 * hash2(gx, gz, 22)) * step, sx = x / S3, sy = z / S3;
     const inside = sx > 0 && sy > 0 && sx < W && sy < W, sd = inside ? sdWalk(sx, sy) : 500;
     if (sd < 58) continue;
-    if (!inside && hash2(gx, gz, 27) < 0.4) continue;
+    if (!inside && hash2(gx, gz, 27) < 0.4) continue; if (inside && WORLD.braz.some(b => Math.abs(b.x - sx) < 190 && Math.abs(b.y - sy) < 190 && hyp(b.x - sx, b.y - sy) < (sy > b.y ? 190 : 135))) continue;       // (none before a fire)
     let dN = 6; for (let d = 0.3; d < 6; d += 0.3) { const yy = sy - d / S3; if (yy > 0 && yy < W && sx > 0 && sx < W && sdWalk(sx, yy) < 0) { dN = d; break; } }
     const out = Math.max(-x, x - WM, z - WM, 0), y = hAt(x, z), cap = Math.min(dN * 1.3 - 0.2 - y, inside || z < 0 ? 9 : 0.5 + out * 0.85), v = hash2(gx, gz, 23), v2 = hash2(gx, gz, 24), v3 = hash2(gx, gz, 25);
     const red = hash2(gx, gz, 26) < smooth(((x - z) / WM + 0.28) / 0.56), fam = red ? redG : blueG, c = fam[Math.floor(v3 * fam.length) % fam.length], b = 0.95 + v2 * 0.3;
-    if (hash2(gx, gz, 28) < 0.5) ferns.push({ t: 'fA', x: x + (v - 0.5) * 1.1, y: hAt(x + (v - 0.5) * 1.1, z + (v3 - 0.5) * 1.1) - 0.02, z: z + (v3 - 0.5) * 1.1, ry: v2 * TAU, s: 0.8 + v * 0.6, c: gl ? '#50604a' : red ? '#7f9a3e' : '#5f9a44', b: 0.95 + v3 * 0.3 });
-    if (v < 0.07) { rocks.push({ t: 's' + (v2 * 2 | 0), x, y: y + 0.02, z, ry: v3 * TAU, s: 0.24 + v3 * 0.34, sy: 0.8 + v2 * 0.4, c: gl ? '#6c6e76' : '#8d8678', b: 0.9 + v3 * 0.3 }); continue; }
+    if (hash2(gx, gz, 28) < 0.5) ferns.push({ t: 'fA', x: x + (v - 0.5) * 1.1, y: hAt(x + (v - 0.5) * 1.1, z + (v3 - 0.5) * 1.1) - 0.02, z: z + (v3 - 0.5) * 1.1, ry: v2 * TAU, s: 0.8 + v * 0.6, c: gl ? '#50604a' : red ? '#66783a' : '#44764a', b: 0.95 + v3 * 0.3 });
+    if (v < 0.07) { rocks.push({ t: 's' + (v2 * 2 | 0), x, y: y + 0.02, z, ry: v3 * TAU, s: 0.24 + v3 * 0.34, sy: 0.8 + v2 * 0.4, c: gl ? '#6c6e76' : '#6f7570', b: 0.9 + v3 * 0.3 }); continue; }
     if (cap < 0.5) { if (v > 0.4) trees.push({ t: 'tC', x, y: y - 0.03, z, ry: v2 * TAU, s: 0.8 + v3 * 0.5, c, b }); continue; }
     const want = inside ? 1.25 + v2 * 1.25 : 3.0 + v2 * 2.4, h = Math.min(cap, want);
     if (h < 1.05) { trees.push({ t: 'tC', x, y: y - 0.03, z, ry: v2 * TAU, s: 1.0 + h * 0.7, c, b }); continue; }
@@ -329,7 +336,7 @@ function buildForest() {
   const D = 64, n = Math.ceil(W / D);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const sx = (i + hash2(i, j, 441)) * D, sy = (j + hash2(i, j, 442)) * D, sd = sdWalk(sx, sy), v = hash2(i, j, 443), v2 = hash2(i, j, 444), v3 = hash2(i, j, 445); if (sd < 24 || sd > 62 || v > 0.72 || sx < 60 || sy < 60 || sx > W - 60 || sy > W - 60) continue;
-    const x = sx * S3, z = sy * S3, s = Math.min(0.17 + v3 * 0.26, (sd - 4) * S3 * 0.95); rocks.push({ t: 's' + (v2 * 2 | 0), x, y: hAt(x, z) - s * 0.12, z, ry: v2 * 40, rx: (v - 0.36) * 0.7, s, sy: 0.9 + v2 * 0.5, c: gl ? '#666871' : '#8f8572', b: 0.9 + v3 * 0.35 });
+    const x = sx * S3, z = sy * S3, s = Math.min(0.17 + v3 * 0.26, (sd - 4) * S3 * 0.95); rocks.push({ t: 's' + (v2 * 2 | 0), x, y: hAt(x, z) - s * 0.12, z, ry: v2 * 40, rx: (v - 0.36) * 0.7, s, sy: 0.9 + v2 * 0.5, c: gl ? '#666871' : '#737468', b: 0.9 + v3 * 0.35 });
   }
   { const lo = PB.k < 1, a = lo ? 10 : 13, b = lo ? 6 : 8; scatter({ s0: stoneGeo(1, a, b, 0.82), s1: stoneGeo(2, a, b, 0.95) }, rockMat(gl ? 0.35 : 0.8), rocks, !lo); }
 }
@@ -337,7 +344,7 @@ function buildForest() {
 /* ---------- hideable tall grass ---------- */
 function buildBushes() {
   GX.mat.grass = bladeMat(0.11);       // the grass never changes: whoever stands in it does (heroBush)
-  const gc = WORLD.gloom ? ['#1c3528', '#22382c', '#8ea07a', '#74886c', '#a89c7c'] : ['#1f5a26', '#2a6a24', '#9ad054', '#7fbf4a', '#d9cf86'];
+  const gc = WORLD.gloom ? ['#1c3528', '#22382c', '#8ea07a', '#74886c', '#a89c7c'] : ['#0f2e2c', '#163a2c', '#4f8a58', '#3d7a5e', '#a8a878'];
   MAP.bushes.forEach((b, bi) => {
     const M = new Mesher(), R = b.r * S3, n = Math.round(120 * R * R), r = (i, k) => hash2(bi * 7 + (i >> 9), i & 511, k);
     for (let i = 0; i < n; i++) {
@@ -353,12 +360,12 @@ function tuft(seed, n, hh, w) { const M = new Mesher(); for (let i = 0; i < n; i
 function flower(seed, pet, mid) { const M = tuft(seed, 6, 0.09, 0.008); for (let q = 0; q < 4; q++) { const a = q * 1.7 + seed, d = 0.05 + 0.03 * q, h = 0.1 + hash2(q, seed, 456) * 0.06, x = Math.cos(a) * d, z = Math.sin(a) * d; M.blade(x, z, 0, h, 0.004, a, 0.01, '#8fae6a', '#b8d08a', 1); for (let i = 0; i < 5; i++) M.blade(x, z, h - 0.008, 0.016, 0.013, i / 5 * TAU, 0.03, pet, pet, 1); const c = lin(mid), o = [0, 1, 2, 3].map(i => M.v(x + Math.cos(i * (Math.PI / 2)) * 0.008, h + 0.014, z + Math.sin(i * (Math.PI / 2)) * 0.008, 0, 1, 0, c.r, c.g, c.b)); M.i.push(o[0], o[1], o[2], o[0], o[2], o[3]); } return M; };
 function buildTufts() {
   const gl = WORLD.gloom;
-  const geos = { a: (PB.k < 1 ? tuft(1, 7, 0.15, 0.017) : tuft(1, 13, 0.14, 0.012)).geo(), w: flower(4, '#ffffff', '#ffd24a').geo() }, L = [[], []], st = [], cols = gl ? ['#5f7050', '#56684e', '#6e6c50'] : ['#7fae3e', '#6c9f3a', '#94b848', '#5f9440'];
+  const geos = { a: (PB.k < 1 ? tuft(1, 7, 0.15, 0.017) : tuft(1, 13, 0.14, 0.012)).geo(), w: flower(4, '#ffffff', '#ffd24a').geo() }, L = [[], []], st = [], cols = gl ? ['#5f7050', '#56684e', '#6e6c50'] : ['#5c7a38', '#4f7036', '#6f8440', '#466a3c'];
   const D = 30, n = Math.floor(W / D);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const v = hash2(i, j, 461), sx = (i + hash2(i, j, 462)) * D, sy = (j + hash2(i, j, 463)) * D; const pv = groundAt(sx, sy, 0), dt = groundAt(sx, sy, 1), sl = groundAt(sx, sy, 2), rv = groundAt(sx, sy, 3); if (sl > 0.3 || pv > 0.55 || rv > 0.3) continue;
     const clump = vnoise(sx / 150, sy / 150, 464), dens = (0.2 + 0.9 * clump) * (1 - dt * 0.86) * (1 - pv); const x = sx * S3, z = sy * S3;
-    if (v > dens) { if (v > 0.985 && pv < 0.4) st.push({ t: 's', x, y: hAt(x, z), z, ry: v * 900, s: 0.03 + hash2(i, j, 465) * 0.05, sy: 0.8, c: gl ? '#6a6c72' : '#a39a86', b: 1 }); continue; }
+    if (v > dens) { if (v > 0.985 && pv < 0.4) st.push({ t: 's', x, y: hAt(x, z), z, ry: v * 900, s: 0.03 + hash2(i, j, 465) * 0.05, sy: 0.8, c: gl ? '#6a6c72' : '#7c7a6c', b: 1 }); continue; }
     const sd = sdWalk(sx, sy); if (sd > 0 && sd < 40) continue; const v2 = hash2(i, j, 466), v3 = hash2(i, j, 467), fl = !gl && v2 > 0.965 && dt < 0.4;
     L[fl ? 0 : (i + j) & 1].push({ t: fl ? 'w' : 'a', x, y: hAt(x, z), z, ry: v3 * TAU, s: fl ? 1.25 : 0.8 + v3 * 0.6 + (sd > 0 ? 0.4 : 0), c: fl ? ['#ffffff', '#ffe27a', '#d8a8ff', '#ffb0b8'][v3 * 4 | 0] : cols[v3 * cols.length | 0], b: fl ? 1 : 0.85 + v2 * 0.4 });
   }
@@ -417,6 +424,24 @@ function lantern(pb, glow, X, Y, Z, on) {       // a lamp of wrought iron on a f
   for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + 0.785; pb.cyl(0.011, 0.011, 0.27, ir, { x: X + Math.cos(a) * 0.125, y: Y + 1.31, z: Z + Math.sin(a) * 0.125, m: 'iron' }, 6); }
   if (on) glow.sph(0.088, '#ffd98a', { x: X, y: Y + 1.3, z: Z, sy: 1.3, c2: '#fff0c4', sh: 0.85 });
 }
+/* A brazier: a block of old stone on two steps, bound with a worn band and a sign cut in each side, a bowl of iron on it with a fire in it.
+   ry: which way it stands; k: how big. Its flame goes to F (fireMesh), its light on the ground to P. */
+function brazier(pb, X, Y, Z, ry, k, F, P) {
+  const st = '#6f736c', st2 = '#858880', dk = '#4c514f', ir = '#2b2c2f', c = Math.cos(ry), s = Math.sin(ry), B = (w, h, d, col, x, y, z, o) => pb.box(w * k, h * k, d * k, col, Object.assign({ x: X + (x * c + z * s) * k, y: Y + y * k, z: Z + (z * c - x * s) * k, ry, m: 'cut' }, o));
+  B(1.06, 0.2, 1.06, dk, 0, 0.05, 0); B(0.86, 0.16, 0.86, st, 0.01, 0.21, -0.01); B(0.62, 0.46, 0.62, st, 0, 0.5, 0, { c2: st2 }); B(0.7, 0.07, 0.7, dk, 0, 0.36, 0); B(0.74, 0.1, 0.74, st2, 0, 0.77, 0); B(0.6, 0.08, 0.6, st, 0, 0.86, 0);
+  for (let i = 0; i < 4; i++) { const a = i * HP2, x = Math.sin(a) * 0.318, z = Math.cos(a) * 0.318; pb.oct(0.085 * k, '#8f7a45', { x: X + (x * c + z * s) * k, y: Y + 0.56 * k, z: Z + (z * c - x * s) * k, ry: ry + a, sz: 0.22, sy: 1.35, m: 'gold' }); const cx = 0.33 * (i & 1 ? 1 : -1), cz = 0.33 * (i & 2 ? 1 : -1); B(0.13, 0.17, 0.13, st2, cx, 0.92, cz); }
+  pb.loft([[0, 0.1 * k, 0.1 * k], [0.05 * k, 0.2 * k, 0.2 * k], [0.13 * k, 0.27 * k, 0.27 * k], [0.16 * k, 0.285 * k, 0.285 * k], [0.15 * k, 0.24 * k, 0.24 * k], [0.09 * k, 0.12 * k, 0.12 * k]], ir, { x: X, y: Y + 0.9 * k, z: Z, m: 'iron' }, 18, 1);
+  const r = q => hash2(X * 9.1 + q, Z * 7.7, 97), R = PB.k < 1 ? 5 : 8; for (let i = 0; i < R; i++) { const a = r(i) * TAU, d = r(i + 9) * 0.14 * k; pb.sph(0.055 * k, i % 3 ? '#1d1613' : '#7a2c10', { x: X + Math.cos(a) * d, y: Y + 1.03 * k, z: Z + Math.sin(a) * d, sx: 1.5, sy: 0.8, ry: a, m: 'wood' }); }
+  F.push([X, Y + 1.0 * k, Z, 0.92 * k, r(3)], [X + 0.07 * k, Y + 1.0 * k, Z + 0.05 * k, 0.62 * k, r(5)], [X - 0.08 * k, Y + 1.0 * k, Z + 0.04 * k, 0.56 * k, r(7)]); P.push([X, Z, 2.9 * k]);
+  const h = halo('#ff9a3c', 2.3 * k, 0.5); h.position.set(X, Y + 1.25 * k, Z); WORLD.group.add(h);
+}
+/* the light of fires on what they stand by: a warm pool on the ground for each */
+function firePools(P) {
+  const pos = [], uv = [], ix = [], N = 9; for (const [x, z, r] of P) { const o = pos.length / 3; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const u = i / (N - 1), v = j / (N - 1), a = x + (u * 2 - 1) * r, b = z + (v * 2 - 1) * r; pos.push(a, hAt(a, b) + 0.045, b); uv.push(u, v); } for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) { const q = o + j * N + i; ix.push(q, q + N, q + 1, q + 1, q + N, q + N + 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
+  const m = new THREE.Mesh(g, GX.mat.pool || (GX.mat.pool = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { uT: TIME },
+    vertexShader: 'varying vec2 vU; void main(){ vU = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float uT; varying vec2 vU; void main(){ float d = length(vU), f = pow(max(0.0, 1.0 - d), 1.7) * (0.92 + 0.08 * sin(uT * 9.0 + vU.x * 3.0) + 0.06 * sin(uT * 14.3)); gl_FragColor = vec4(vec3(3.4, 1.55, 0.42) * f, 1.0); }' }))); m.renderOrder = 1; m.matrixAutoUpdate = false; return m;
+}
 function wreath(pb, glow, X, Y, Z) {       // fir twigs bound in a ring, berries, a red bow
   for (let i = 0; i < 34; i++) { const a = i / 34 * TAU, r = 0.215 + 0.03 * Math.sin(i * 2.4), c = Math.cos(a), s = Math.sin(a), q = i * 1.9; spikeOn(pb, 0.03, i % 3 ? '#2a6b3c' : '#3f8a4c', [X + c * r, Y + s * r, Z], [X + c * r - s * 0.1 + c * 0.05 * Math.sin(q), Y + s * r + c * 0.1 + s * 0.05 * Math.sin(q), Z + 0.05 * Math.cos(q)], { c2: '#5aa860', m: 'fur' }); }
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.6; (i & 1 ? glow : pb).sph(0.028, i & 1 ? '#ffd35a' : '#c8252f', { x: X + Math.cos(a) * 0.225, y: Y + Math.sin(a) * 0.225, z: Z + 0.055 }); }
@@ -424,20 +449,14 @@ function wreath(pb, glow, X, Y, Z) {       // fir twigs bound in a ring, berries
 }
 function buildProps() {
   // lanterns along the lanes, glowing shard clusters around the two river pits
-  const posts = new PB(), glow = new PB(), gem = new PB(), gl = WORLD.gloom; WORLD.firs = []; if (gl) gloomProps(posts, glow);
-  for (const lane of LANE_NAMES) {
-    const co = MAP.corridors.find(c => c.pts === MAP.lanes[lane]); if (!co) continue; const path = LANE_PATH[BLUE][lane], hw = co.w / 2; let side = 1;
-    for (let s = 520; s < path.len - 520; s += 610) {
-      const p = pointAlong(path, s), q = pointAlong(path, s + 20), nx = -(q.y - p.y) / 20, ny = (q.x - p.x) / 20; side = -side;
-      const x = p.x + nx * side * (hw + 54), y = p.y + ny * side * (hw + 54);
-      if (sdWalk(x, y) < 38 || MAP.turrets.some(t => hyp(t.x - x, t.y - y) < 340)) continue;
+  const posts = new PB(), glow = new PB(), gem = new PB(), gl = WORLD.gloom, fires = [], pools = [], blooms = []; WORLD.firs = []; if (gl) gloomProps(posts, glow);
+  for (const { x, y, side, s, path, hw, nx, ny } of WORLD.braz) {
+    {
       const X = x * S3, Z = y * S3, Y = hAt(X, Z);
       if (gl && s > path.len * 0.42) { deadLamp(posts, X, Y, Z, s); continue; }       // Wave Defense: past the river nobody lights them any more
-      lantern(posts, glow, X, Y, Z, true);
-      const h = halo('#ffc866', 1.5, 0.5); h.position.set(X, Y + 1.31, Z); WORLD.group.add(h);
-      if (FESTIVE && !gl) {       // the season: a wreath with a bow on every lantern and a candy cane beside it; between two lanterns, on whichever side has room, a dressed tree with presents under it
-        wreath(posts, glow, X, Y + 0.72, Z + 0.09);
-        xmasCane(posts, (x + nx * side * 16 + (q.x - p.x) * 1.9) * S3, (y + ny * side * 16 + (q.y - p.y) * 1.9) * S3, s * 0.7, 1.1);
+      brazier(posts, X, Y - 0.06, Z, Math.atan2(nx, ny) + (hash2(s, 5, 77) - 0.5) * 0.3, 0.92 + hash2(s, 6, 77) * 0.16, fires, pools);
+      for (let i = 0; i < 11; i++) { const a = hash2(s + i, 7, 78) * TAU, d = 0.62 + hash2(s + i, 8, 78) * 0.42, bx = X + Math.cos(a) * d, bz = Z + Math.sin(a) * d, fl = i < 8; blooms.push({ t: fl ? 'w' : 'a', x: bx, y: hAt(bx, bz) - 0.01, z: bz, ry: a * 3, s: fl ? 1.5 + hash2(s + i, 9, 78) * 0.7 : 1.8, c: gl ? '#5a6478' : fl ? ['#6f86d8', '#8a9ae6', '#5a72c4'][i % 3] : '#3a5a3c', b: 1 }); }       // blue flowers at its foot
+      if (FESTIVE && !gl) {       // the season: between two braziers, on whichever side has room, a dressed tree with presents under it
         const m = pointAlong(path, s + 305);
         for (const sd of [side, -side]) { const tx = m.x + nx * sd * (hw + 70), ty = m.y + ny * sd * (hw + 70); if (sdWalk(tx, ty) >= 52 && !MAP.turrets.some(t => hyp(t.x - tx, t.y - ty) < 300)) { xmasTree(posts, glow, tx * S3, ty * S3, 1.05 + hash2(s, 3, 71) * 0.35, s); break; } }
       }
@@ -454,6 +473,7 @@ for (const [dx, dz, r, sy, rz, rx] of [[0, 0, 0.16, 2.5, 0.12, 0.05], [0.2, 0.08
     for (const pit of MAPS.brawl ? [] : [MAP.turtle, MAP.lord]) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 1.1, x = pit.x + Math.cos(a) * 560, y = pit.y + Math.sin(a) * 560; if (sdWalk(x, y) >= 60) { xmasTree(posts, glow, x * S3, y * S3, 1.8, i + 40); break; } }
   }
   if (WORLD.firs.length) scatter({ a: treeGeo('pine', 11), b: treeGeo('pine', 12) }, leafMat('pine', 0.05), WORLD.firs, true, leafDepth('pine'));
+  if (fires.length) { WORLD.group.add(fireMesh(fires)); WORLD.group.add(firePools(pools)); scatter({ w: flower(4, '#ffffff', '#ffd98a').geo(), a: tuft(1, 11, 0.15, 0.015).geo() }, bladeMat(0.09), blooms, false, null, 1); }
   for (const m of posts.strew(GX.mat.vc, true, 12)) { m.receiveShadow = true; WORLD.group.add(m); } for (const m of gem.strew(GX.mat.gemv, false, 18)) WORLD.group.add(m);
   for (const m of glow.strew(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false, 18)) WORLD.group.add(m);
 }
@@ -476,7 +496,7 @@ function buildWorld(texSize) {
    All of that keeps to the rock, where nothing that fights ever stands: whatever is on the open ground is real. */
 const GLM = { on: false, mats: [], eyes: null, bugs: null };
 const MOOD = {
-  day: { sky: '#dfeaff', ground: '#6c8a5c', hemi: 0.63, sun: '#fff0d2', sunK: 0.98, clear: '#1e4a30', sat: 1.12, con: 0.26, vig: 0.26, cool: [0.95, 0.98, 1.06], warm: [1.04, 1.01, 0.96] },
+  day: { sky: '#c3d8ee', ground: '#4c5a4a', hemi: 0.86, sun: '#ffe8c0', sunK: 1.34, clear: '#0c1c20', sat: 1.10, con: 0.28, vig: 0.36, cool: [0.86, 0.98, 1.12], warm: [1.06, 1.01, 0.90] },
   gloom: { sky: '#cfdaee', ground: '#6a7068', hemi: 0.74, sun: '#e6e8ea', sunK: 1.0, clear: '#18221f', sat: 0.98, con: 0.22, vig: 0.3, cool: [0.94, 0.98, 1.06], warm: [1.02, 1.0, 0.98] },
 };
 function moodSet() {

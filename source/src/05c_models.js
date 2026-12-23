@@ -21,7 +21,7 @@ function mkRig(b) {
   return R;
 }
 function finishRig(R) {
-  for (const k in R.pb) if (!R.pb[k].empty) { const m = R.pb[k].mesh(GX.mat.vc); m.userData.cm = 1; R.B[k].add(m); }
+  for (const k in R.pb) if (!R.pb[k].empty) { const m = R.pb[k].mesh(GX.mat.vc); m.userData.cm = 1; R.B[k].add(m); if (R.H) lineOf(m); }
   return R.root;
 }
 /* What is alight on a hero, gathered by bone and colour (Gs: 'bone|colour' -> its pieces), made into one piece a bone whatever its
@@ -2077,18 +2077,19 @@ function cogGeo(r, n, th, spokes) {
   for (let i = 0; i < spokes; i++) { const a0 = (i + 0.14) / spokes * TAU, a1 = (i + 0.86) / spokes * TAU, h = new THREE.Path(); h.absarc(0, 0, r * 0.76, a0, a1, false); h.absarc(0, 0, r * 0.36, a1 - 0.1, a0 + 0.1, true); h.closePath(); s.holes.push(h); }
   const g = new THREE.ExtrudeGeometry(s, { depth: th * 0.5, bevelEnabled: true, bevelThickness: th * 0.25, bevelSize: r * 0.035, bevelSegments: 2, curveSegments: 5 }); g.translate(0, 0, -th * 0.25); g.deleteAttribute('uv'); return g;
 }
-function buildFigTemplate(key, skin) {
+function buildFigTemplate(key, skin, far) {
   const H = FIG.got[key], L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, R = figRig(H); R.look = L; R.key = key; PB.wear = heroWear(key, L); const info = HERO_KIT[key] ? HERO_KIT[key](R, L) : { style: 'slash' };
   if (L.wglow) wglow(R, key, L.wglow); if (info.wl != null) R.B.wpnL.rotation.x = info.wl; if (info.wr != null) R.B.wpnR.rotation.x = info.wr;
-  finishRig(R); PB.wear = null; figSkin(R);
+  finishRig(R); PB.wear = null; figSkin(R, far);
   R.root.userData.info = { fig: H, style: sk.style || info.style, hover: sk.hover || info.hover || 0, stride: sk.stride != null ? sk.stride : info.stride == null ? 1 : info.stride, size: info.size || 1, ptop: info.ptop || H.rig.top + 0.12 }; return R.root;
 }
-function heroInstance(key, skin) {
-  const H = FIG.got[key]; if (!H) figWant(key); const tk = (H ? 'fig:' : '') + key + (skin | 0);
-  if (!TPL.hero[tk]) { const pk = PB.k; PB.k = Math.max(pk, 0.82); try { TPL.hero[tk] = H ? buildFigTemplate(key, skin | 0) : buildHeroTemplate(key, skin | 0); } finally { PB.k = pk; } }       // (heroes keep more of their roundness on a phone than the rest does)
+function heroInstance(key, skin, far) {       // far: for a match, seen from high up
+  const H = FIG.got[key]; if (!H) figWant(key); const tk = (H ? far ? 'far:' : 'fig:' : '') + key + (skin | 0);
+  if (!TPL.hero[tk]) { const pk = PB.k; PB.k = Math.max(pk, 0.82); try { TPL.hero[tk] = H ? buildFigTemplate(key, skin | 0, far) : buildHeroTemplate(key, skin | 0); } finally { PB.k = pk; } }       // (heroes keep more of their roundness on a phone than the rest does)
   const o = figClone(TPL.hero[tk]), info = TPL.hero[tk].userData.info, mat = H ? figMat(H, heroLook(key, skin)) : charMat(); let mat2 = null;
   if (H) { mat2 = charMat(); mat2.color = mat.color; mat2.emissive = mat.emissive; for (const p of ['opacity', 'transparent']) Object.defineProperty(mat2, p, { get: () => mat[p], set() {} }); mat.addEventListener('dispose', () => mat2.dispose()); }       // (what it carries is of another stuff, but is tinted, lit and faded with it)
-  o.traverse(x => { if (x.isMesh && x.userData.cm) { x.material = H && !x.isSkinnedMesh ? mat2 : mat; x.castShadow = true; } });
+  let line = null, line2 = null; if (H) { line2 = lineMat().clone(); line2.onBeforeCompile = lineMat().onBeforeCompile; line2.customProgramCacheKey = lineMat().customProgramCacheKey; line2.color = mat.color; for (const p of ['opacity', 'transparent']) Object.defineProperty(line2, p, { get: () => mat[p], set() {} }); line = figLine(H, heroLook(key, skin), mat); mat.addEventListener('dispose', () => { line.dispose(); line2.dispose(); }); }
+  o.traverse(x => { if (x.userData.line) { if (x.isSkinnedMesh) x.material = line; else if (H) x.material = line2; } else if (x.isMesh && x.userData.cm) { x.material = H && !x.isSkinnedMesh ? mat2 : mat; x.castShadow = true; } });
   return { o, b: bonesOf(o), mat, mat2, fig: H || null, kind: 'hero', key, skin: skin | 0, style: info.style, hover: info.hover, stride: info.stride, size: info.size || 1, ptop: info.ptop || 2.3, hipY: 0.78, walk: 0, runK: 0, seed: Math.random() * 9, alt: 0, clipT: 9, clipDur: 0.4, lastAtk: 0, deadT: 0, face: null, clip: null, clipU: 0, clipD: 1, clipI: 0 };
 }
 
@@ -2372,7 +2373,7 @@ function buildMonster(type, hexOverride, tk) {
 function crystalMat(hex, ghost) {
   const k = (ghost ? 'cg' : 'c') + hex; return GX.mat[k] || (GX.mat[k] = gemMat({ color: lin(hex), emissive: lin(hex), transparent: !!ghost, opacity: ghost ? 0.3 : 1, depthWrite: !ghost }));
 }
-const STONE = { st: '#a8a69c', st2: '#cac6b8', dk: '#73777c' };       // what the towers and shrines are built of: a pale stone, a paler one for what is cut fine, a dark one underfoot
+const STONE = { st: '#7c7e76', st2: '#96968a', dk: '#4c5154' };       // what the towers and shrines are built of: a pale stone, a paler one for what is cut fine, a dark one underfoot
 const PLATE_Y = [1.44, 1.74, 2.04, 2.34];       // gold plating: four bands up a turret's shaft, the topmost the first to go
 function buildTurret(team) {
   const tc = teamHex(team), { st, st2, dk } = STONE, gd = '#c9962e', iron = '#4b525b', root = new THREE.Group(), pb = new PB(), rAt = y => 0.545 - (y - 0.55) / 2.3 * 0.155;

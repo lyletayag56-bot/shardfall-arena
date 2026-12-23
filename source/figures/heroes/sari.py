@@ -2,14 +2,15 @@
 of straps, a brass gauntlet, wide breeches in tall boots, a tabard, a pouch. (The hourglass and the staff are built in the game.)"""
 from figure import *
 from wear import *
+import anime
 
 
 def make():
-    f = Figure('sari', sex='f', muscle=.62, weight=.38, height=.55, ideal=.95, cup=.34, firm=.9, race=(.35, .25, .4), head=1.13, hand=1.10, shoulders=1.02, waist=.95, legs=1.03, grip=(1, .35), tall=1.94,
-               t=face_f(t={'nose/nose-width2-decr': .1, 'mouth/mouth-upperlip-volume-incr': .55, 'mouth/mouth-lowerlip-volume-incr': .6, 'chin/chin-triangle': .15, 'nose/nose-hump-incr': .1}))
+    f = Figure('sari', sex='f', muscle=.50, weight=.32, height=.55, ideal=.95, cup=.34, firm=.9, head=1.28, hand=1.04, shoulders=.97, waist=.91, legs=1.05, grip=(1, .35), tall=1.94, t={'neck/neck-scale-horiz-decr': .6})
+    anime.head(f, eye=1.06)
     s = f.skin; P = f.P; J = f.J; ny = J['neck01'][1]; hy = P['hips'][1]; V = s.V; x = np.abs(V[:, 0]); g = girth(f)
-    f.flesh(OR(np.where(s.wh > .2, 1.0, -1), (s.arm + .3) * .3, np.where((s.up > .75) & (s.wa < .6), 1.0, -1)), brow_t=.15, brow_y=1.34, brow_a=.10, lips=.55, liner=.6)
-    f.eyes('#6b4526', gaze=np.array([.03, -.01, 1]))
+    f.flesh(OR(np.where(s.wh > .2, 1.0, -1), (s.arm + .3) * .3, np.where((s.up > .75) & (s.wa < .6), 1.0, -1)))
+    anime.eyes(f, '#4fc4b4', tilt=.06, open_=1.05); anime.brows(f, 'hair-0.25', tilt=.1, thick=1.25); anime.mouth(f, .040, smile=.8, side=.4)
     # ---- the tunic: teal, sleeveless, bound at its edges
     cut(f, torso(f, -.05, .95, .14), .010, 6, 'body', 'leather', 'cloth', 'leather', trim=.014, bead=False, fold=.006, ff=15, edge=lambda c, q: c[1] > hy + .1)
     # ---- breeches, wide and gathered into the boots; boots to the knee, folded down and strapped
@@ -51,11 +52,11 @@ def make():
     gem(f, at(.74, -1.4, .062), .020, 'foreR', R @ np.array([-1.0, 0, .15]), 'lens')
     # ---- hair: thick, brown, never combed
     ln = dict(hi=-.1, side=.1, burn=.6, nape=.2); haircap(f, 'hair-0.1', .010, **ln); S = scalp(f); rng = np.random.default_rng(9)
-    R_ = roots(f, 9, 25, seed=6, u0=.02, u1=.95, **ln); jt = rng.normal(0, .55, (len(R_), 3)); key = {tuple(np.round(r, 5)): j for r, j in zip(R_, jt)}
+    R_ = roots(f, 7, 17, seed=6, u0=.02, u1=.95, **ln); jt = rng.normal(0, .55, (len(R_), 3)); key = {tuple(np.round(r, 5)): j for r, j in zip(R_, jt)}
     def wild(p, r, t): o = norm(p - S.c); q = key.get(tuple(np.round(r, 5)), 0); a = S.ang(r); fr = max(0, np.cos(a)); return o * (.75 - 1.5 * t) + np.array([r[0] * 4 * (1 - .5 * t), -.55 - .55 * t, -.6 * (1 - fr) + fr * (.75 - .7 * t)]) + q * (1 - .4 * t)
-    comb(f, R_, wild, .100 + .035 * rng.uniform(0, 1, len(R_)), .0150, 8, lambda t: .012 + .022 * np.sin(np.clip(t * 1.1, 0, 1) * 2.8), .3, flat=.30, seed=12, jit=.10, hug=1)
+    comb(f, R_, wild, .100 + .035 * rng.uniform(0, 1, len(R_)), .0215, 8, lambda t: .012 + .022 * np.sin(np.clip(t * 1.1, 0, 1) * 2.8), .3, flat=.30, seed=12, jit=.10, hug=1)
     # ---- the goggles, up on her brow
-    c = np.array([0, S.line(0, **ln) + .030, S.front - .012]); A = np.linspace(.55, 2 * np.pi - .55, 30); r = lambda a: (S.half + .020) / np.sqrt(np.sin(a) ** 2 + (np.cos(a) * (S.half + .02) / (S.front - S.c[2] + .02)) ** 2); pth = np.stack([np.sin(A) * r(A), c[1] - .028 * (1 - np.cos(A)) * .5, S.c[2] + np.cos(A) * r(A)], 1); p = tube(pth, .013, 8, f.w('head', n=30), cap=False, flat=.35, up=[0, 1, 0], a='leather', wa='leather', paint='leather', stitch=0); f.add(orient(p, S.c))
-    for k in (1, -1): o = norm(np.array([k * .30, .32, .92])); e = c + [k * .040, 0, -.004]; tor(f, e + o * .010, .030, .0095, ['head'], up=o); tor(f, e + o * .024, .028, .006, ['head'], 'trim+0.2', up=o); ball(f, e + o * .012, .026, 'head', 'lens', 'crystal', glow=.55, sz=.7)
+    c = np.array([0, S.line(0, **ln) + .062, S.front + .026]); A = np.linspace(.55, 2 * np.pi - .55, 30); r = lambda a: (S.half + .052) / np.sqrt(np.sin(a) ** 2 + (np.cos(a) * (S.half + .052) / (S.front - S.c[2] + .045)) ** 2); pth = np.stack([np.sin(A) * r(A), c[1] - .028 * (1 - np.cos(A)) * .5, S.c[2] + np.cos(A) * r(A)], 1); p = tube(pth, .013, 8, f.w('head', n=30), cap=False, flat=.35, up=[0, 1, 0], a='leather', wa='leather', paint='leather', stitch=0); f.add(orient(p, S.c))
+    for k in (1, -1): o = norm(np.array([k * .30, .32, .92])); e = c + [k * .050, 0, -.004]; tor(f, e + o * .010, .040, .0115, ['head'], up=o); tor(f, e + o * .024, .038, .007, ['head'], 'trim+0.2', up=o); ball(f, e + o * .012, .036, 'head', 'lens', 'crystal', glow=.55, sz=.7)
     cord(f, [c + [-.012, 0, .012], c + [.012, 0, .012]], .008, 'head', steps=3, taper=lambda t: 1)
     return f

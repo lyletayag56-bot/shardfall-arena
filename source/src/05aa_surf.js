@@ -24,7 +24,7 @@ vec4 cells(vec2 p, vec2 per, float jit, float brick){
   for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { vec2 g = mg + vec2(float(i), float(j)), c = mod(n + g, per), o = .5 + (h2(c + 3.1) - .5) * jit; o.x += brick * (mod(c.y, 2.) - .5); vec2 r = g + o - f, q = r - mr; if (dot(q, q) > 1e-5) bd = min(bd, dot(.5 * (mr + r), normalize(q))); }
   return vec4(bd, h2(mod(n + mg, per) + 11.7), sqrt(md)); }
 `;
-const SURF_END = `void main(){ float e = 1. / uSize; vec2 a = S(vUv), b = S(vUv + vec2(e, 0.)), c = S(vUv + vec2(0., e)); vec2 n = vec2(a.y - b.y, a.y - c.y) / e * SLOPE; gl_FragColor = vec4(clamp(a.x, 0., 1.), clamp(n / (1. + abs(n) * .55) * .5 + .5, 0., 1.), clamp(a.y, 0., 1.)); }`;
+const SURF_END = `void main(){ float e = 1. / uSize; vec2 a = S(vUv), b = S(vUv + vec2(e, 0.)), c = S(vUv + vec2(0., e)); vec2 n = vec2(a.y - b.y, a.y - c.y) / e * SLOPE; gl_FragColor = vec4(clamp(a.x, 0., 1.), clamp(n / (1. + abs(n) * .55) * .5 + .5, 0., 1.), clamp(LAST, 0., 1.)); }`;
 const SURF_SRC = {
   // blades of grass lying over one another, darker down between them
   grass: [0.022, `vec2 S(vec2 uv){
@@ -43,12 +43,13 @@ const SURF_SRC = {
     vec4 q = cells(uv * 9. + n, vec2(9.), 1., 0.); float cr = smoothstep(.03, .0, q.x) * smoothstep(.52, .66, n); H -= cr * .12; L -= cr * .1;
     vec2 w = vec2(g, m) - .5; vec4 c = cells(uv * 17. + w * .5, vec2(17.), .95, 0.); if (c.y > .8) { float r = .1 + .24 * c.z * c.z, d = c.w + w.x * .35 + w.y * .2, k = smoothstep(r, r * .35, d); H = mix(H, H + .1 + .2 * k, k); L = mix(L, .4 + .24 * c.z + (g - .5) * .3, smoothstep(0., .5, k) * .85); L *= 1. - .25 * smoothstep(r * 1.6, r, d) * (1. - smoothstep(0., .4, k)); }
     return vec2(L, H); }`],
-  // a road of old stones, each its own, worn round, some sunk, earth and moss between them
-  pave: [0.05, `vec2 S(vec2 uv){
-    vec2 w = (vec2(fbm(uv, vec2(9.)), fbm(uv + .37, vec2(9.))) - .5) * .5; vec4 c = cells(uv * vec2(9., 12.) + w, vec2(9., 12.), .72, .5);
-    float g = fbm(uv, vec2(30.)), n = fbm(uv + c.yz, vec2(11.)), ed = c.x + (g - .5) * .1, sunk = step(.86, h1(c.yz * 91.)), k = smoothstep(.01, .11, ed) * (1. - sunk * .45), top = .6 + (c.y - .5) * .2 + (n - .5) * .24 + .12 * smoothstep(.04, .3, ed);
-    float chip = smoothstep(.58, .72, fbm(uv + 3.3 * c.zy, vec2(17.))); top -= chip * .1; vec4 q = cells(uv * 5. + w * 2., vec2(5.), 1., 0.); float cr = c.z > .6 ? smoothstep(.02, .004, q.x) : 0.; top -= cr * .2;
-    float H = mix(.14 + .24 * g, top, k), L = mix(.27 + .2 * g, .5 + (c.y - .5) * .26 + (n - .5) * .3 + (g - .5) * .22 - chip * .06 - cr * .2 + .05 * smoothstep(.1, .3, ed), k); return vec2(L, H); }`],
+  // broad old flagstones let into the earth, cracked, their edges worn pale; its last sheet: how surely each of them is there (where there are few, those first to go are gone)
+  pave: [0.03, `float ps; vec2 S(vec2 uv){
+    vec2 w = (vec2(fbm(uv, vec2(5.)), fbm(uv + .37, vec2(5.))) - .5) * .35; vec4 c = cells(uv * vec2(6., 7.) + w, vec2(6., 7.), .95, .5);
+    float g = fbm(uv, vec2(44.)), n = fbm(uv + c.yz, vec2(9.)), ed = c.x + (g - .5) * .035 + (n - .5) * .03, k = smoothstep(.022, .05, ed); vec4 q = cells(uv * vec2(9., 7.) + c.yz * 3. + w, vec2(9., 7.), 1., 0.);
+    float cr = c.z > .45 ? smoothstep(.014, .003, q.x + (g - .5) * .02) : 0., tilt = dot(fract(uv * vec2(6., 7.)) - .5, c.yz - .5) * .5, pit = smoothstep(.66, .8, fbm(uv + .2, vec2(26.))), scr = smoothstep(.62, .8, fbm(uv * mat2(.8, .6, -.6, .8) + c.yz, vec2(8., 40.)));
+    ps = (.10 + .90 * h1(c.yz * 57.3)) * k * (1. - cr * .7); float H = mix(.1 + .14 * g, .6 + tilt + (n - .5) * .14 + (g - .5) * .05 - cr * .22 - pit * .05, k);
+    float L = mix(.16 + .1 * g, .42 + (c.y - .5) * .24 + (n - .5) * .34 + (g - .5) * .14 - cr * .26 - pit * .10 - scr * .07 + .24 * smoothstep(.10, .045, ed) * smoothstep(.02, .05, ed) * (.4 + n), k); return vec2(L, H); }`, 1],
   // cut slabs, laid true, their edges worn
   slab: [0.045, `vec2 S(vec2 uv){
     vec2 p = uv * vec2(4., 6.); float row = floor(p.y); p.x += .5 * mod(row, 2.) + .2 * (h1(vec2(row, 4.)) - .5); vec2 i = vec2(mod(floor(p.x), 4.), row), f = fract(p), r = h2(i + 5.5);
@@ -83,9 +84,9 @@ const SURF_WATER = `float wv(vec2 uv){ return fbm(uv + .03 * vec2(vn(uv * 5., ve
   float ca(vec2 uv){ vec4 c = cells(uv * 7. + .5 * vec2(fbm(uv, vec2(5.)), fbm(uv + .4, vec2(5.))), vec2(7.), 1., 0.); return c.x; }
   void main(){ float e = 1.5 / uSize, a = wv(vUv), b = wv(vUv + vec2(e, 0.)), c = wv(vUv + vec2(0., e)); vec2 n = vec2(a - b, a - c) / e * .16; gl_FragColor = vec4(clamp(n * .5 + .5, 0., 1.), pow(1. - smoothstep(0., .16, ca(vUv)), 2.), a); }`;
 
-function surfBake(src, size, slope) {       // a surface, worked out by the card into a texture that repeats
+function surfBake(src, size, slope, last) {       // a surface, worked out by the card into a texture that repeats
   const r = GX.r, rt = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, generateMipmaps: true, depthBuffer: false, stencilBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: Math.min(2, GX.maxAniso || 1) });       // (seen from above, a surface is never very slanted)
-  const m = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: SURF_LIB + (slope ? '#define SLOPE ' + slope.toFixed(4) + '\n' + src + SURF_END : src), uniforms: { uSize: { value: size } }, depthTest: false, depthWrite: false });
+  const m = new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: SURF_LIB + (slope ? '#define SLOPE ' + slope.toFixed(4) + '\n' + src + SURF_END.replace('void main(){', last ? 'void main(){ S(vUv); float p0 = ps; ' : 'void main(){ ').replace('LAST', last ? 'p0' : 'a.y') : src), uniforms: { uSize: { value: size } }, depthTest: false, depthWrite: false });
   const P = SURF.quad || (SURF.quad = (() => { const s = new THREE.Scene(), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2)); const q = new THREE.Mesh(g, null); q.frustumCulled = false; s.add(q); return { s, q, c: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) }; })());
   P.q.material = m; r.setRenderTarget(rt); r.render(P.s, P.c); r.setRenderTarget(null); m.dispose(); return rt.texture;
 }
@@ -121,7 +122,7 @@ function surfEnv() {
 }
 function surfInit(size) {
   const T = SURF.tex; SURF.size = size;
-  for (const k in SURF_SRC) T[k] = surfBake(SURF_SRC[k][1], k === 'bark' ? size >> 1 : size, SURF_SRC[k][0]);
+  for (const k in SURF_SRC) T[k] = surfBake(SURF_SRC[k][1], k === 'bark' ? size >> 1 : size, SURF_SRC[k][0], SURF_SRC[k][2]);
   T.wear = surfBake(SURF_WEAR, 512); T.water = surfBake(SURF_WATER, 512); for (const k of ['leaf', 'pine', 'fern']) T[k] = leafTex(k);
   try { SURF.env = surfEnv(); } catch (e) { SURF.env = null; }
   SURF.ok = true;
@@ -137,7 +138,7 @@ const SURF_SHOULDER = '{ vec3 hc = gl_FragColor.rgb; float hm = max(hc.r, max(hc
    grass ends in blades and not in a line. The painting itself (map) only tints: shade under the walls, a side's colours, wear.
    q: 0 is the plain one for Low: the same surfaces, looked up once each and lit without their slopes. */
 const GROUND_C = {
-  day: { g0: [0.016, 0.052, 0.010], g1: [0.185, 0.330, 0.060], g2: [0.300, 0.340, 0.085], d0: [0.050, 0.030, 0.016], d1: [0.400, 0.275, 0.150], p0: [0.075, 0.062, 0.044], p1: [0.720, 0.610, 0.470], s0: [0.060, 0.070, 0.080], s1: [0.600, 0.620, 0.640], r0: [0.040, 0.037, 0.034], r1: [0.640, 0.570, 0.480], b0: [0.030, 0.050, 0.050], b1: [0.420, 0.420, 0.340] },
+  day: { g0: [0.008, 0.018, 0.008], g1: [0.098, 0.158, 0.034], g2: [0.168, 0.172, 0.046], d0: [0.022, 0.019, 0.013], d1: [0.205, 0.166, 0.106], p0: [0.018, 0.020, 0.018], p1: [0.215, 0.222, 0.176], s0: [0.018, 0.021, 0.023], s1: [0.215, 0.226, 0.212], r0: [0.012, 0.016, 0.018], r1: [0.255, 0.250, 0.215], b0: [0.014, 0.028, 0.032], b1: [0.180, 0.195, 0.165] },
   gloom: { g0: [0.012, 0.024, 0.016], g1: [0.120, 0.160, 0.085], g2: [0.170, 0.155, 0.090], d0: [0.030, 0.024, 0.024], d1: [0.220, 0.185, 0.155], p0: [0.034, 0.034, 0.036], p1: [0.420, 0.385, 0.350], s0: [0.036, 0.040, 0.050], s1: [0.400, 0.410, 0.440], r0: [0.020, 0.020, 0.024], r1: [0.290, 0.280, 0.285], b0: [0.020, 0.030, 0.030], b1: [0.240, 0.250, 0.230] },
 };
 function groundMat(q, tint, mask, gloom) {
@@ -151,12 +152,13 @@ function groundMat(q, tint, mask, gloom) {
     if (full) fs = fs.replace('#include <map_fragment>', `
       vec3 tint = mapTexelToLinear(texture2D(map, vUv)).rgb * 2.0, Ng = normalize(vWn), alb; vec2 P = vWp.xz, px = dFdx(P), py = dFdy(P); vec3 wx = dFdx(vWp), wy = dFdy(vWp); float Lp = 0.25 * log2(dot(px, px) * dot(py, py) + 1e-20) + ${Math.log2(SURF.size).toFixed(1)}, Lw = 0.25 * log2(dot(wx, wx) * dot(wy, wy) + 1e-20) + ${(Math.log2(SURF.size) + Math.log2(0.34)).toFixed(2)}; float rgh = 0.95, hg;
       vec4 mk = texture2D(uMask, P / ${WM.toFixed(2)}); float lo = texture2D(tD, P * 0.031).w, lo2 = texture2D(tD, P.yx * 0.083 + 0.3).w; vec2 nn;
-      vec4 g = vec4(0.5); float cov = max(max(mk.r * 0.95, mk.b), mk.g); if (cov < 0.93 || Ng.y < 0.985) { float gs = smoothstep(0.44, 0.52, lo2); if (gs < 0.99) g = texture2DLodEXT(tG, P * 0.30, Lp + log2(0.30)); if (gs > 0.01) { mat2 gr = mat2(0.168, 0.126, -0.126, 0.168); g = mix(g, texture2DLodEXT(tG, gr * P, Lp - 2.25), gs); } }
+      vec4 g = vec4(0.5); float cov = max(max(mk.r * 0.95, mk.b), mk.g); if (true) { float gs = smoothstep(0.44, 0.52, lo2); if (gs < 0.99) g = texture2DLodEXT(tG, P * 0.30, Lp + log2(0.30)); if (gs > 0.01) { mat2 gr = mat2(0.168, 0.126, -0.126, 0.168); g = mix(g, texture2DLodEXT(tG, gr * P, Lp - 2.25), gs); } }
       vec3 lush = mix(${col('g1')}, ${col('g2')}, smoothstep(0.34, 0.66, lo * 0.6 + lo2 * 0.4)); alb = mix(${col('g0')}, lush, g.x * g.x * 0.55 + g.x * 0.62) * (0.72 + 0.56 * lo2); nn = dn(g.yz) * 0.62; hg = g.w;
-      float bare = mk.g + (lo2 - 0.5) * 0.5 + (lo - 0.5) * 0.4 - 0.08, wd = smoothstep(0.3, 0.62, bare + (0.45 - g.w) * 0.5);
-      if (wd > 0.01 && mk.r < 0.93 && mk.b < 0.97) { vec4 t = texture2DLodEXT(tD, P * 0.27, Lp + log2(0.27)); vec3 c = mix(${col('d0')}, ${col('d1')}, t.x) * (0.8 + 0.4 * lo); alb = mix(alb, c, wd); nn = mix(nn, dn(t.yz) * 0.9, wd); hg = mix(hg, t.w, wd); }
+      float lb = texture2D(tD, P * 0.019 + 0.6).w; float bare = mk.g * (0.52 + 0.14 * mk.r) + (lo2 - 0.5) * 0.9 + (lo - 0.5) * 1.05 - 0.02, wd = smoothstep(0.3, 0.62, bare + (0.45 - g.w) * 0.5);
+      if (wd > 0.01 && mk.b < 0.97) { vec4 t = texture2DLodEXT(tD, P * 0.27, Lp + log2(0.27)); vec3 c = mix(${col('d0')}, ${col('d1')}, t.x) * (0.8 + 0.4 * lo); alb = mix(alb, c, wd); nn = mix(nn, dn(t.yz) * 0.9, wd); hg = mix(hg, t.w, wd); }
       if (mk.a > 0.01) { vec4 t = texture2DLodEXT(tB, P * 0.31, Lp + log2(0.31)); float w = smoothstep(0.3, 0.6, mk.a + (t.w - hg) * 0.5); alb = mix(alb, mix(${col('b0')}, ${col('b1')}, t.x), w); nn = mix(nn, dn(t.yz), w); hg = mix(hg, t.w, w); rgh = mix(rgh, 0.45, w); alb *= 1.0 - 0.45 * smoothstep(0.02, 0.3, mk.a) * (1.0 - w); }
-      if (mk.r > 0.01) { vec4 t = texture2DLodEXT(tP, P * 0.26, Lp + log2(0.26)); float w = smoothstep(0.34, 0.56, mk.r * (0.9 + 0.5 * smoothstep(0.62, 0.4, lo * 0.5 + lo2 * 0.5)) - 0.12 + (t.w - 0.5) * 0.8 + (lo2 - 0.5) * 0.45); vec3 c = mix(${col('p0')}, ${col('p1')}, t.x) * (0.78 + 0.44 * lo); c = mix(c, c * vec3(0.72, 0.88, 0.48), smoothstep(0.44, 0.2, t.w) * 0.8 * smoothstep(0.44, 0.62, lo2)); c *= mix(vec3(0.92, 0.97, 1.05), vec3(1.05, 1.0, 0.93), lo2); alb = mix(alb, c, w); nn = mix(nn, dn(t.yz) * 1.15, w); rgh = mix(rgh, 0.86 - 0.22 * t.x, w); hg = mix(hg, t.w, w); }
+      float pr = max(mk.r, mk.g * 0.52); if (pr > 0.01) { vec4 t = texture2DLodEXT(tP, P * 0.125, Lp + log2(0.125)); float cv = clamp(pr * (0.07 + 1.10 * smoothstep(0.43, 0.63, lb * 0.65 + lo2 * 0.35)), 0.0, 0.94), w = smoothstep(1.0 - cv, 1.035 - cv, t.w); vec3 c = mix(${col('p0')}, ${col('p1')}, t.x) * (0.82 + 0.36 * lo2);
+        c = mix(c, lush * (0.30 + 0.6 * g.x), 0.62 * smoothstep(0.52, 0.80, lo2 + (0.45 - t.x) * 0.5)); alb = mix(alb * (1.0 - 0.45 * smoothstep(0.90 - cv, 1.0 - cv, t.w) * (1.0 - w)), c, w); nn = mix(nn, dn(t.yz) * 0.95, w); hg = mix(hg, 0.62, w); rgh = mix(rgh, 0.80, w); }
       if (mk.b > 0.01) { vec4 t = texture2DLodEXT(tS, P * 0.21, Lp + log2(0.21)); float w = smoothstep(0.4, 0.6, mk.b + (t.w - 0.5) * 0.5); vec3 c = mix(${col('s0')}, ${col('s1')}, t.x) * (0.82 + 0.36 * lo2); alb = mix(alb, c, w); nn = mix(nn, dn(t.yz) * 1.1, w); rgh = mix(rgh, 0.74 - 0.24 * t.x, w); }
       vec3 Nw = normalize(Ng + vec3(nn.x, 0.0, nn.y)); float st = 1.0 - Ng.y, wr = smoothstep(0.05, 0.16, st + (0.5 - hg) * 0.1 + (lo2 - 0.5) * 0.08);
       if (wr > 0.01) { vec3 aw = pow(abs(Ng), vec3(3.0)); aw.xz += 0.02; float ks = 0.34; aw /= aw.x + aw.y + aw.z; vec4 t1 = vec4(0.5), t2 = t1, t3 = t1; if (aw.x > 0.06) t1 = texture2DLodEXT(tR, vWp.zy * ks, Lw); if (aw.z > 0.06) t2 = texture2DLodEXT(tR, vWp.xy * ks + 0.37, Lw); if (aw.y > 0.06) t3 = texture2DLodEXT(tR, vWp.xz * ks + 0.71, Lw);
@@ -168,8 +170,8 @@ function groundMat(q, tint, mask, gloom) {
     else fs = fs.replace('#include <map_fragment>', `
       vec3 tint = mapTexelToLinear(texture2D(map, vUv)).rgb * 2.0, alb; vec2 P = vWp.xz; vec4 mk = texture2D(uMask, P / ${WM.toFixed(2)}); float lo = texture2D(tD, P * 0.031).w;
       ${GX.r.capabilities.isWebGL2 ? `vec2 px = dFdx(P), py = dFdy(P); float Lp = 0.25 * log2(dot(px, px) * dot(py, py) + 1e-20) + ${Math.log2(SURF.size).toFixed(1)};` : ''}
-      float wd = smoothstep(0.35, 0.6, mk.g + (lo - 0.5) * 0.6); alb = vec3(0.0); if (max(mk.r, mk.b) < 0.93) { if (wd < 0.99) { vec4 g = ${lod('tG', 'P * 0.30', '0.30')}; alb = mix(${col('g0')}, mix(${col('g1')}, ${col('g2')}, smoothstep(0.4, 0.6, lo)), g.x * g.x * 0.55 + g.x * 0.62); } if (max(wd, mk.a) > 0.01) { vec4 d = ${lod('tD', 'P * 0.27', '0.27')}; alb = mix(alb, mix(${col('d0')}, ${col('d1')}, d.x), wd); alb = mix(alb, mix(${col('b0')}, ${col('b1')}, d.x), smoothstep(0.35, 0.6, mk.a)); } }
-      if (mk.r > 0.01) { vec4 t = ${lod('tP', 'P * 0.26', '0.26')}; alb = mix(alb, mix(${col('p0')}, ${col('p1')}, t.x), smoothstep(0.34, 0.56, mk.r + (t.w - 0.5) * 0.7)); } if (mk.b > 0.01) { vec4 s = ${lod('tS', 'P * 0.21', '0.21')}; alb = mix(alb, mix(${col('s0')}, ${col('s1')}, s.x), smoothstep(0.4, 0.6, mk.b)); }
+      float wd = smoothstep(0.35, 0.6, mk.g * 0.8 + (lo - 0.5) * 1.3); alb = vec3(0.0); if (mk.b < 0.97) { if (wd < 0.99) { vec4 g = ${lod('tG', 'P * 0.30', '0.30')}; alb = mix(${col('g0')}, mix(${col('g1')}, ${col('g2')}, smoothstep(0.4, 0.6, lo)), g.x * g.x * 0.55 + g.x * 0.62); } if (max(wd, mk.a) > 0.01) { vec4 d = ${lod('tD', 'P * 0.27', '0.27')}; alb = mix(alb, mix(${col('d0')}, ${col('d1')}, d.x), wd); alb = mix(alb, mix(${col('b0')}, ${col('b1')}, d.x), smoothstep(0.35, 0.6, mk.a)); } }
+      if (mk.r > 0.01) { vec4 t = ${lod('tP', 'P * 0.125', '0.125')}; float cv = clamp(mk.r * (0.07 + 1.10 * smoothstep(0.44, 0.60, texture2D(tD, P * 0.019 + 0.6).w)), 0.0, 0.94); alb = mix(alb, mix(${col('p0')}, ${col('p1')}, t.x), smoothstep(1.0 - cv, 1.04 - cv, t.w)); } if (mk.b > 0.01) { vec4 s = ${lod('tS', 'P * 0.21', '0.21')}; alb = mix(alb, mix(${col('s0')}, ${col('s1')}, s.x), smoothstep(0.4, 0.6, mk.b)); }
       float st = 1.0 - normalize(vWn).y; if (st > 0.05) { vec4 r = ${lod('tR', 'vec2(P.x + P.y, vWp.y * 1.4 + (P.x - P.y) * 0.4) * 0.34', '0.4')}; alb = mix(alb, mix(${col('r0')}, ${col('r1')}, r.x * 1.15), smoothstep(0.05, 0.16, st)); }
       diffuseColor.rgb = alb * tint;`);
     sh.fragmentShader = fs.replace('#include <tonemapping_fragment>', SURF_SHOULDER);
@@ -283,4 +285,18 @@ function stoneGeo(seed, ws, hs, flat) {
   }
   g.deleteAttribute('uv'); g.computeVertexNormals(); { const N = g.attributes.normal, w = ws + 1; for (let j = 0; j <= hs; j++) { const a = j * w, b = a + ws, x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), l = Math.hypot(x, y, z) || 1; N.setXYZ(a, x / l, y / l, z / l); N.setXYZ(b, x / l, y / l, z / l); } }
   const C = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const k = 0.42 + 0.58 * smooth((P.getY(i) + 0.7) / 1.1); C[i * 3] = C[i * 3 + 1] = C[i * 3 + 2] = k; } g.setAttribute('color', new THREE.BufferAttribute(C, 3)); return g;
+}
+
+/* ---------- fire ----------
+   Flames that turn to whoever looks at them, drawn by the card out of the same noise the ground is made of: any number of them in one
+   piece. F: [x, y, z, how high, its own start] of each. */
+function fireMesh(F) {
+  const n = F.length, c = new Float32Array(n * 12), u = new Float32Array(n * 16), ix = []; F.forEach(([x, y, z, h, sd], i) => { [[-1, 0], [1, 0], [1, 1], [-1, 1]].forEach(([a, b], j) => { c.set([x, y, z], (i * 4 + j) * 3); u.set([a, b, h, sd], (i * 4 + j) * 4); }); const o = i * 4; ix.push(o, o + 1, o + 2, o, o + 2, o + 3); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c, 3)); g.setAttribute('aF', new THREE.BufferAttribute(u, 4)); g.setIndex(ix); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4);
+  const m = GX.mat.fire || (GX.mat.fire = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: TIME, tN: { value: SURF.tex.dirt } },
+    vertexShader: 'attribute vec4 aF; varying vec3 vU; void main(){ vU = vec3(aF.xy, aF.w); vec4 v = viewMatrix * modelMatrix * vec4(position, 1.0); vec3 up = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz * vec3(1.0, 1.0, 0.35)); v.xyz += vec3(aF.x * aF.z * 0.46, 0.0, 0.0) + up * aF.y * aF.z * 1.12 + vec3(0.0, 0.0, 0.1); gl_Position = projectionMatrix * v; }',
+    fragmentShader: `uniform float uT; uniform sampler2D tN; varying vec3 vU; void main(){ float y = vU.y, t = uT + vU.z * 7.0; vec2 q = vec2(vU.x * 0.16 + vU.z, y * 0.20 - t * 0.34); float a = texture2D(tN, q).w, b = texture2D(tN, q * 2.3 + vec2(0.3, -t * 0.22)).w, n = a * 0.62 + b * 0.38;
+      float x = vU.x + (n - 0.5) * (0.5 + 1.5 * y), w = 0.62 * pow(max(0.0, 1.0 - y), 0.62) * smoothstep(-0.12, 0.16, y); float d = 1.0 - abs(x) / max(w, 0.001); d = clamp(d + (n - 0.52) * 1.3 * y, 0.0, 1.0); float f = smoothstep(0.0, 0.42, d) * smoothstep(1.0, 0.62, y);
+      vec3 c = mix(vec3(0.75, 0.10, 0.02), vec3(1.0, 0.42, 0.07), smoothstep(0.1, 0.5, d)); c = mix(c, vec3(1.0, 0.86, 0.42), smoothstep(0.42, 0.95, d * (1.1 - 0.5 * y))); gl_FragColor = vec4(c * f * 1.25, 1.0); }` }));
+  const o = new THREE.Mesh(g, m); o.renderOrder = 3; o.matrixAutoUpdate = false; return o;
 }

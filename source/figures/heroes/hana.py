@@ -2,14 +2,15 @@
 bodice laced in gold, a crimson collar and sheets of folded paper at her shoulders, a skirt of paper pleats, tall black boots."""
 from figure import *
 from wear import *
+import anime
 
 
 def make():
-    f = Figure('hana', sex='f', muscle=.52, weight=.36, height=.55, ideal=1.0, cup=.42, firm=.9, race=(0, .75, .25), head=1.13, hand=1.08, shoulders=.98, waist=.92, hips=1.02, legs=1.05, grip=(1, 1), tall=1.94,
-               t=face_f(t={'*eyes/?-eye-corner2-up': .8, '*eyes/?-eye-epicanthus-in': .25, 'chin/chin-triangle': .45}))
+    f = Figure('hana', sex='f', muscle=.42, weight=.30, height=.55, ideal=1.0, cup=.42, firm=.9, head=1.28, hand=1.0, shoulders=.94, waist=.88, hips=1.0, legs=1.08, grip=(1, 1), tall=1.94, t={'neck/neck-scale-horiz-decr': .7})
+    anime.head(f)
     s = f.skin; P = f.P; J = f.J; ny = J['neck01'][1]; hy = P['hips'][1]; V = s.V
-    f.flesh(OR(np.where(s.wh > .2, 1.0, -1), (s.arm - 1.80) * .3, np.where((s.up > .70) & (s.wa < .5), 1.0, -1), AND(s.leg - .22, .80 - s.leg) * .3), brow_t=.11, brow_y=1.32, brow_a=.14, lips=1.0, liner=.72, lipc='lip')
-    f.eyes('#3a2420', gaze=np.array([.03, -.01, 1]))
+    f.flesh(OR(np.where(s.wh > .2, 1.0, -1), (s.arm - 1.80) * .3, np.where((s.up > .70) & (s.wa < .5), 1.0, -1), AND(s.leg - .22, .80 - s.leg) * .3))
+    anime.eyes(f, '#b8323c', tilt=.24, open_=.95, wing=1.25); anime.brows(f, 'hair', tilt=.35, thick=.85); anime.mouth(f, .030, smile=.3, lip='lip')
     # ---- the blouse: ivory, crossed at the throat, sleeves that open wide and are caught at the wrist
     x = np.abs(V[:, 0]); y = s.up
     cut(f, AND(torso(f, .16, .985, 1.02), x - np.maximum(y - .60, 0) * .20 + np.maximum(.03 - V[:, 2], 0) * 3), .008, 5, 'mask-0.12', None, 'cloth', fold=.0055, ff=16)
@@ -58,7 +59,7 @@ def make():
         F = np.array([S.V[S.t.query([k * q, S.line(np.arctan2(q, .09), **ln) - .004, S.c[2] + .1])[1]] for q in (.052, .062, .070)]); comb(f, F, lambda p, r, t: np.array([k * (.9 - 2.1 * t), -.4 - 1.6 * t, .55 - 1.0 * t]), [.15, .19, .22], .0085, 11, lambda t: .010 + .012 * np.sin(t * 3), .5, seed=8 + k, jit=.02)
         F = np.array([S.V[S.t.query([k * q, S.line(np.arctan2(q, .11), **ln), S.front])[1]] for q in (.006, .018, .030, .042)]); comb(f, F, lambda p, r, t: np.array([k * (1.2 - .3 * t), .25 - 1.6 * t, .55 - .7 * t]), [.055, .066, .076, .086], .0095, 9, lambda t: .010 + .010 * np.sin(t * 3), .3, seed=18 + k, jit=.02)
     # ---- the mask, at the right side of her head
-    m0 = np.array([-S.half * .93, S.e[1] + .062, S.c[2] + .035]); O = norm(np.array([-.93, .28, .22])); U = norm(np.array([.26, .95, 0]) - O * (np.array([.26, .95, 0]) @ O)); T = np.cross(U, O); th = np.linspace(-1, 1, 15); G = []
+    m0 = np.array([-S.half * .97, S.e[1] + .10, S.c[2] + .035]); O = norm(np.array([-.93, .28, .22])); U = norm(np.array([.26, .95, 0]) - O * (np.array([.26, .95, 0]) @ O)); T = np.cross(U, O); th = np.linspace(-1, 1, 15); G = []
     for v in th: G.append([m0 + O * (.040 * np.sqrt(max(0, 1 - .80 * v * v - .72 * u * u)) + .006 * np.exp(-((u / .16) ** 2 + ((v - .05) / .3) ** 2))) - U * v * .082 + T * u * .060 * np.sqrt(max(.05, 1 - (.62 * v + .10) ** 2 * 1.3)) for u in np.linspace(-1, 1, 13)])
     def mask(z): u, v = z.v * 2 - 1, z.u * 2 - 1; e = np.hypot((np.abs(u) - .40) / .26, (v + .10 - .25 * (np.abs(u) - .4)) / .075); z.L *= 1 - .95 * PT.sm(1.1, .8, e); z.L *= .82 + .2 * PT.sm(.3, -.5, v); br = PT.line(v, -.42 - .3 * (np.abs(u) - .2), .035) * PT.sm(.12, .2, np.abs(u)) * PT.sm(.62, .5, np.abs(u)); lp = PT.sm(1.0, .8, np.hypot(u / .22, (v - .50) / .07)); tr = PT.sm(1, .8, np.hypot((np.abs(u) - .62) / .12, (v - .22) / .14)); z.G = np.clip(br + lp + tr, 0, 1)
     p = sheet(np.array(G), f.w('head', n=15 * 13), a='mask', b='lip', wa='eye', wb='eye', paint='plain', extra=mask, res=2.4); orient(p, m0 - O * .05); f.add(lining(p, .004, dark=-.3), p); cord(f, [m0 + T * .055 + U * .02, S.c + [-.02, .085, .095], S.c + [.085, .06, .02], S.c + [.02, .03, -.10], m0 - T * .055 + U * .02], .0035, 'head', a='lip', wa='silk', steps=30, n=5)

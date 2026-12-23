@@ -13,7 +13,7 @@ OR = lambda *a: np.maximum.reduce([np.broadcast_to(x, np.broadcast_shapes(*[np.s
 
 
 # ---------- cut from the body ----------
-def cut(f, field, off=.008, k=3, a='body', b=None, wa='cloth', wb=None, paint=None, hem=True, thick=.006, edge=None, keep=.42, **opt):
+def cut(f, field, off=.008, k=3, a='body', b=None, wa='cloth', wb=None, paint=None, hem=True, thick=.006, edge=None, keep=.30, **opt):
     """a garment cut from the body where field > 0; keep: what part of the body's triangles it has"""
     p = f.skin.cut(field, off, k, a=a, b=b, wa=wa, wb=wb, paint=paint or {'gold': 'metal', 'crystal': 'crystal'}.get(wa, wa), **opt)
     p = M.thin(p, keep)
@@ -95,7 +95,7 @@ def girth(f):
     return f._g
 
 
-def skirt(f, y0, y1, a0=-np.pi, a1=np.pi, flare=.10, off=.012, fold=.018, nf=9, rows=14, cols=52, a='body', b=None, wa='cloth', wb=None, paint=None, line=None, seed=1, legw=.62, hang=1.0, cutf=None, wide=None, back=0.0, chain=None, thick=.006, edge=None, **opt):
+def skirt(f, y0, y1, a0=-np.pi, a1=np.pi, flare=.10, off=.012, fold=.018, nf=9, rows=11, cols=44, a='body', b=None, wa='cloth', wb=None, paint=None, line=None, seed=1, legw=.62, hang=1.0, cutf=None, wide=None, back=0.0, chain=None, thick=.006, edge=None, **opt):
     """what hangs from the waist: from height y0 to y1 (a number, or a function of the turn), from turn a0 round to a1 (0 in front, + to the left); flare: how far
     out the hem stands; fold: how deep its folds are; line: the colour of its lining; cutf(turn, depth): cuts its shape (keeps above 0)"""
     g = girth(f); full = (a1 - a0) > 2 * np.pi - .01; A = np.linspace(a0, a1, cols + (1 if full else 0))[:cols if full else None]; t = np.linspace(0, 1, rows); yb = y1(A) if callable(y1) else np.full(len(A), float(y1)); ya = y0(A) if callable(y0) else np.full(len(A), float(y0)); G = np.zeros((rows, len(A), 3)); rng = np.random.default_rng(seed); ph = rng.uniform(0, 6.28, 4); prev = None
@@ -131,7 +131,7 @@ def cloak(f, y0, y1, half=1.9, flare=.16, off=.03, a='cape', line=None, fold=.03
     hem_dist(p, None); q = lining(p, .005, line); lip(p, .007, .004); f.add(q, p); return p
 
 
-def band(f, y, h, off=.014, a='leather', wa='leather', b=None, wb=None, bones=None, tilt=0.0, n=56, prof=None, a0=-np.pi, a1=np.pi, dy=None, paint=None, **opt):
+def band(f, y, h, off=.014, a='leather', wa='leather', b=None, wb=None, bones=None, tilt=0.0, n=40, prof=None, a0=-np.pi, a1=np.pi, dy=None, paint=None, **opt):
     """a belt or a sash round the trunk at height y, h high. dy(turn): how far it dips"""
     g = girth(f); full = a1 - a0 > 6.28; A = np.linspace(a0, a1, n + (1 if full else 0))[:n if full else None]; pr = prof or [(-.5, .0), (-.46, .8), (-.2, 1.0), (.2, 1.0), (.46, .8), (.5, .0)]; G = []
     for u, o in pr: yy = y + u * h + (dy(A) if dy else 0) + tilt * np.sin(A); r = g(yy * 1.0, A) * .5 + g(np.full(len(A), y), A) * .5 + off * (.35 + .65 * o); G.append(np.stack([np.sin(A) * r, yy, np.cos(A) * r], 1))
@@ -140,7 +140,7 @@ def band(f, y, h, off=.014, a='leather', wa='leather', b=None, wb=None, bones=No
     hem_dist(p, None); return f.add(p)
 
 
-def collar(f, h=.12, open_=.5, flare=.05, a='body', b='trim', back=1.0, front=.7, low=.0, point=.0, wa='cloth', wb='gold', line=None, r0=.012, trim=.012, n=40, tilt=0.0, **opt):
+def collar(f, h=.12, open_=.5, flare=.05, a='body', b='trim', back=1.0, front=.7, low=.0, point=.0, wa='cloth', wb='gold', line=None, r0=.012, trim=.012, n=30, tilt=0.0, **opt):
     """a collar standing about the neck, open in front by `open_` to either side; h: its height at the back; point: how much higher where it ends"""
     J = f.J; c = J['neck01']; A = np.linspace(open_, 2 * np.pi - open_, n); S = f.skin; m = (S.up > .82) & (S.wa < .5) & (S.wh < .98); V = S.V[m]; D = np.stack([np.sin(A), np.cos(A)]); G = []
     y0 = c[1] - .022 + low; rows = 7
@@ -172,7 +172,7 @@ def limb(f, bone):
     return f._l[bone]
 
 
-def cuff(f, bone, t0, t1, off=.012, a='leather', b=None, wa='leather', wb=None, flare=(0, 0), half=180, cut0=None, cut1=None, rows=5, n=28, turn=0, belly=.0, paint=None, edge=None, **opt):
+def cuff(f, bone, t0, t1, off=.012, a='leather', b=None, wa='leather', wb=None, flare=(0, 0), half=180, cut0=None, cut1=None, rows=4, n=20, turn=0, belly=.0, paint=None, edge=None, **opt):
     """a band, a cuff, a greave: round a limb from t0 to t1 down it (0 .. 1). flare: how much further its two ends stand off; half: how far round it comes
     (degrees either way of `turn`: 0 outward, 90 in front); cut0, cut1(turn): how its ends are cut"""
     L = limb(f, bone); full = half >= 180; A = (np.linspace(-np.pi, np.pi, n + 1)[:-1] if full else np.radians(np.linspace(-half, half, n))) + np.radians(turn); u = np.linspace(0, 1, rows)[:, None]; T0 = t0 + (cut0(A - np.radians(turn)) if cut0 else 0) * np.ones(len(A)); T1 = t1 + (cut1(A - np.radians(turn)) if cut1 else 0) * np.ones(len(A)); t = T0 * (1 - u) + T1 * u; o = off + flare[0] * (1 - u) ** 2 + flare[1] * u ** 2 + belly * np.sin(np.pi * u); G = L.at(t, np.broadcast_to(A, t.shape), o); W = f.near(G.reshape(-1, 3)) if (t0 < .12 or t1 > .9) and bone[:-1] in ('arm', 'leg') else f.w(bone, n=G.shape[0] * G.shape[1])
@@ -188,14 +188,14 @@ def pauldron(f, side, size=1.0, lames=3, a='metal', b='trim', wa='metal', wb='go
     S = 'L' if side > 0 else 'R'; R = f.body.R['arm' + S]; C = f.P['arm' + S]; X, Y, Z = R[:, 0] * side, R[:, 1], R[:, 2]; s = f.skin; V = s.V[s.used]; V = V[(s.side[s.used] == side) & (s.wa[s.used] > .4)] - C; ln = -(V @ Y); pt = {'gold': 'metal'}.get(wa, wa)
     def reach(t, ph):       # how far the arm goes at a depth t down it, turned ph from outward
         q = V[np.abs(ln - t) < .025]; D = np.cos(ph)[:, None] * X + np.sin(ph)[:, None] * Z; return (q @ D.T).max(0) if len(q) else np.full(len(ph), .05)
-    n = 23; ph = np.radians(np.linspace(-half, half, n)); base = np.max([reach(t, ph) for t in (.0, .03, .06)], 0); base = ndimage.gaussian_filter1d(base, 1.5, mode='nearest'); out = []
+    n = 17; ph = np.radians(np.linspace(-half, half, n)); base = np.max([reach(t, ph) for t in (.0, .03, .06)], 0); base = ndimage.gaussian_filter1d(base, 1.5, mode='nearest'); out = []
     for i in range(lames, 0, -1):       # the lowest first
         t0 = .010 + (i - 1) * step * size; h = step * 1.75 * size; G = []
         for u in np.linspace(0, 1, 6): r = (base + (off + flare * u ** 1.6 + (lames - i) * .004 + .006 * np.sin(u * 3.14)) * size) * (1 - .05 * u); t = t0 + h * u + point * u * np.cos(ph / np.radians(half) * 1.57); G.append(C + np.outer(r * np.cos(ph), X) + np.outer(r * np.sin(ph), Z) - t[:, None] * Y)
         out.append(sheet(np.array(G), f.w(('arm' + S, .92), ('spine', .08), n=6 * n), a=a, b=b, wa=wa, wb=wb, paint=pt, trim=trimw, **opt))
-    A = norm(X * .80 + Y * .75); B = norm(np.cross(Z, A)); m = 26; th = np.arange(m) / m * 2 * np.pi; c = C + Y * (.012 + up) - X * .012; rx, ry, rz = (.098 * size * k + off * .8 for k in cup); G = []; mx = np.radians(98)
-    for u in np.linspace(1, .02, 8): q = mx * u; G.append(c + A * (np.cos(q) * rx * .92) + np.outer(np.sin(q) * np.cos(th) * ry * 1.02 * (1 + .10 * u ** 6), B) + np.outer(np.sin(q) * np.sin(th) * rz * 1.10 * (1 + .10 * u ** 6), Z))
-    out.append(sheet(np.array(G), f.w(('arm' + S, .62), ('spine', .38), n=8 * m), wrap=True, a=a, b=b, wa=wa, wb=wb, paint=pt, trim=trimw * 1.15, **opt))
+    A = norm(X * .80 + Y * .75); B = norm(np.cross(Z, A)); m = 20; th = np.arange(m) / m * 2 * np.pi; c = C + Y * (.012 + up) - X * .012; rx, ry, rz = (.098 * size * k + off * .8 for k in cup); G = []; mx = np.radians(98)
+    for u in np.linspace(1, .02, 7): q = mx * u; G.append(c + A * (np.cos(q) * rx * .92) + np.outer(np.sin(q) * np.cos(th) * ry * 1.02 * (1 + .10 * u ** 6), B) + np.outer(np.sin(q) * np.sin(th) * rz * 1.10 * (1 + .10 * u ** 6), Z))
+    out.append(sheet(np.array(G), f.w(('arm' + S, .62), ('spine', .38), n=7 * m), wrap=True, a=a, b=b, wa=wa, wb=wb, paint=pt, trim=trimw * 1.15, **opt))
     for i, p in enumerate(out):
         orient(p, C - Y * .05 if i < len(out) - 1 else c)
         if i == len(out) - 1: hem_dist(p, lambda k, P: len(P) > 20 and np.linalg.norm(P - P.mean(0), axis=1).mean() > .04)
@@ -204,14 +204,14 @@ def pauldron(f, side, size=1.0, lames=3, a='metal', b='trim', wa='metal', wb='go
     return out
 
 
-def ball(f, at, r, bone, a='trim', wa='gold', n=12, sx=1, sy=1, sz=1, **opt):
+def ball(f, at, r, bone, a='trim', wa='gold', n=8, sx=1, sy=1, sz=1, **opt):
     m = n // 2 + 1; T = np.linspace(0, np.pi, m); A = np.arange(n) / n * 2 * np.pi; G = np.stack([np.stack([np.sin(t) * np.sin(A) * sx, np.full(n, np.cos(t)) * sy, np.sin(t) * np.cos(A) * sz], 1) for t in T]) * r + np.asarray(at); W = f.w(*(bone if isinstance(bone, list) else [bone]), n=m * n)
     p = sheet(G, W, wrap=True, a=a, wa=wa, paint=opt.pop('paint', {'gold': 'metal'}.get(wa, wa)), **opt)
     if (normals(p.V, p.F) * (p.V - np.asarray(at))).sum() < 0: p.flip()
     return f.add(p)
 
 
-def tor(f, at, R, r, bone, a='trim', wa='gold', up=(0, 1, 0), n=26, m=7, sx=1.0, arc=1.0, **opt):
+def tor(f, at, R, r, bone, a='trim', wa='gold', up=(0, 1, 0), n=18, m=5, sx=1.0, arc=1.0, **opt):
     """a ring round `up`"""
     u = norm(np.asarray(up, float)); x = norm(np.cross(u, [0, 0, 1.0] if abs(u[2]) < .9 else [1.0, 0, 0])); z = np.cross(x, u); A = np.arange(n) / n * 2 * np.pi; B = np.arange(m) / m * 2 * np.pi; G = np.array([[np.asarray(at) + (np.cos(a_) * x * sx + np.sin(a_) * z) * (R + r * np.cos(b_)) + u * r * np.sin(b_) for a_ in A] for b_ in B] + [[np.asarray(at) + (np.cos(a_) * x * sx + np.sin(a_) * z) * (R + r) for a_ in A]]); p = sheet(G, f.w(*(bone if isinstance(bone, list) else [bone]), n=(m + 1) * n), wrap=True, a=a, wa=wa, paint=opt.pop('paint', {'gold': 'metal'}.get(wa, wa)), **opt); c = np.array([(np.asarray(at) + (np.cos(a_) * x * sx + np.sin(a_) * z) * R) for _ in range(m + 1) for a_ in A])
     if (normals(p.V, p.F) * (p.V - c)).sum() < 0: p.flip()
@@ -233,9 +233,9 @@ def orient(p, c):
     return p
 
 
-def cord(f, path, r, bone=None, a='trim', wa='gold', n=8, steps=24, flat=1.0, up=None, taper=None, **opt):
+def cord(f, path, r, bone=None, a='trim', wa='gold', n=6, steps=14, flat=1.0, up=None, taper=None, **opt):
     """a cord, a chain, a spike, a horn: a round thing along a curve"""
-    P = curve(path, steps) if len(path) > 2 or steps != 24 else np.linspace(path[0], path[-1], 2 if len(path) == 2 and taper is None else steps); q = np.full(len(P), r) if taper is None else r * np.array([taper(t) for t in np.linspace(0, 1, len(P))]); W = f.near(P) if bone is None else f.w(*(bone if isinstance(bone, list) else [bone]), n=len(P))
+    P = curve(path, steps) if len(path) > 2 or steps != 14 else np.linspace(path[0], path[-1], 2 if len(path) == 2 and taper is None else steps); q = np.full(len(P), r) if taper is None else r * np.array([taper(t) for t in np.linspace(0, 1, len(P))]); W = f.near(P) if bone is None else f.w(*(bone if isinstance(bone, list) else [bone]), n=len(P))
     p = tube(P, q, n, W, flat=flat, up=up, a=a, wa=wa, paint=opt.pop('paint', {'gold': 'metal'}.get(wa, wa)), **opt); ax = P[np.minimum((p.at['u'] * (len(P) - 1)).round().astype(int), len(P) - 1)]
     if (normals(p.V, p.F) * (p.V - ax)).sum() < 0: p.flip()
     return f.add(p)
@@ -338,7 +338,7 @@ def sheetq(f, pts, bone, a='body', b='trim', wa='cloth', wb='gold', t=.006, trim
     lip(p, t, .002); return f.add(p)
 
 
-def strap(f, pts, w=.03, off=.022, a='leather', b=None, wa='leather', wb=None, n=30, closed=False, stitch=1, paint=None, **opt):
+def strap(f, pts, w=.03, off=.022, a='leather', b=None, wa='leather', wb=None, n=22, closed=False, stitch=1, paint=None, **opt):
     """a strap laid on the body through a few points: drawn to it and standing off it by `off`"""
     P = curve(np.asarray(pts, float), n); t = cKDTree(f.skin.V[f.skin.used]); S = f.skin; Vu, Nu = S.sm(8)[S.used], None
     if not hasattr(f, '_n8'): N = np.zeros_like(S.V); N[S.used] = normals(S.sm(8), S.F)[S.used]; f._n8 = N[S.used]
@@ -349,6 +349,6 @@ def strap(f, pts, w=.03, off=.022, a='leather', b=None, wa='leather', wb=None, n
 
 def box(f, c, X, Y, Z, size, a, bone, b=None, wa='leather', wb=None, bev=.18, paint=None, **opt):
     """a small case with rounded edges (a pouch, a book): c its middle, X, Y, Z its sides, size its width, height and depth"""
-    X, Y, Z = (norm(np.asarray(q, float)) for q in (X, Y, Z)); w, h, d = (q / 2 for q in size); n = 24; A = (np.arange(n) + .5) / n * 2 * np.pi; k = lambda v: np.sign(v) * np.abs(v) ** .35; cx, cy = k(np.cos(A)), k(np.sin(A)); G = []
+    X, Y, Z = (norm(np.asarray(q, float)) for q in (X, Y, Z)); w, h, d = (q / 2 for q in size); n = 16; A = (np.arange(n) + .5) / n * 2 * np.pi; k = lambda v: np.sign(v) * np.abs(v) ** .35; cx, cy = k(np.cos(A)), k(np.sin(A)); G = []
     for z, q in ((-1, .55), (-1, .90), (-.72, 1.0), (.72, 1.0), (1, .90), (1.03, .5), (1.05, .01)): G.append(np.asarray(c) + np.outer(cx * w * q, X) + np.outer(cy * h * q, Y) + Z * d * z)
     p = sheet(np.array(G), f.w(*(bone if isinstance(bone, list) else [bone]), n=7 * n), wrap=True, a=a, b=b, wa=wa, wb=wb, paint=paint or {'gold': 'metal'}.get(wa, wa), **opt); return f.add(orient(p, c))

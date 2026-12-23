@@ -269,10 +269,7 @@ function wearInject(rim) {
       .replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getLight[^;]*;/, ''));
   };
 }
-function wearMat(o, rim) {
-  const m = new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 1, metalness: 1 }, o)); if (SURF.env) { m.envMap = SURF.env; m.envMapIntensity = 1.0; }
-  m.onBeforeCompile = wearInject(rim); m.customProgramCacheKey = () => 'wear' + (rim ? 1 : 0); return m;
-}
+function wearMat(o, rim) { const m = new THREE.MeshToonMaterial(Object.assign({ vertexColors: true }, o)); m.onBeforeCompile = celWear(rim); m.customProgramCacheKey = () => 'cel' + (rim ? 1 : 0); return m; }
 function charMat() { return wearMat(null, true); }
 function swayInject(amp, base) {
   return sh => {

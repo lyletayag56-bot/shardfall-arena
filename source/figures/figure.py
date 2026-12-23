@@ -3,14 +3,14 @@ import io, json, struct, sys, zlib, os
 import numpy as np
 from PIL import Image
 import bpy
-import body as B_, mesh as M, paint as PT
+import body as B_, mesh as M, paint as PT, anime
 from mesh import Piece, Skin, tube, sheet, curve, clip, hem_dist, lip, lining, shade, norm, normals, smooth, tris
 from body import Body, BONES, BI, rot, rot_between
 NB = 40
 
 
 class Figure:
-    def __init__(self, key, size=1536, musc=.5, **body):
+    def __init__(self, key, size=1024, musc=.5, **body):
         self.key, self.size, self.musc = key, size, musc; self.body = Body(**body); self.sex = self.body.sex; self.skin = Skin(self.body, NB); self.pieces = []; self.bones = list(BONES); self.extra = []; self.P = self.body.P; self.J = self.body.J
         self._face()
 
@@ -47,14 +47,17 @@ class Figure:
         front = (np.abs(V[:, 0]) < .004 * b.sc / .118 * 1) & (V[:, 1] < c[1]) & (V[:, 1] > f['mouth'][1]) & (self.skin.wh > .5); u = np.nonzero(front)[0]; f['nose'] = V[u[np.argmax(V[u, 2])]] if len(u) else c - [0, .04, -.03]; self.face = f
 
     # ---- the body itself where it shows, its eyes
-    def flesh(self, field=None, a='skin', lipc=None, browc='hair-0.3', **opt):
+    def flesh(self, field=None, a='skin', blush='#ff8f86', **opt):
         """the skin that shows: field > 0 (what clothes hide need not be there). The head is painted as a face"""
-        s = self.skin; hd = s.wh > .5; p = Piece(s.V, s.F, s.W, a, a, 'skin', 'skin', 'skin'); p.N = s.N.copy(); p.at['lip'] = self.lipmask
+        s = self.skin; hd = s.wh > .5; p = Piece(s.V, s.F, s.W, a, a, 'skin', 'skin', 'skin'); p.N = s.N.copy(); p.at['ear'] = self.head.ear
         f = np.ones(len(s.V)) if field is None else np.asarray(field, float)
-        yb = self.face['eye'][1] + self.face['ew'] * .8; H = clip(p, np.where(s.wh > .9, np.minimum(f, 1), -1.0)); rest = clip(p, np.minimum(f, np.where(s.wh > .9, -1.0, 1)))
-        up = clip(H, H.V[:, 1] - yb); lo = clip(H, yb - H.V[:, 1]); 
-        up, lo = M.thin(up, .5), M.thin(lo, opt.pop('keep', .72)); rest = M.thin(rest, .42)
-        for q, c in ((up, browc), (lo, lipc or shade(a, -.25))): q.paint = 'face'; q.b = c; q.wb = 'hair' if c == browc else 'skin'; q.opt = dict(opt); self.add(q)
+        H = clip(p, np.where(s.wh > .9, np.minimum(f, 1), -1.0)); rest = clip(p, np.minimum(f, np.where(s.wh > .9, -1.0, 1)))
+        nf = np.cross(H.V[H.F[:, 1]] - H.V[H.F[:, 0]], H.V[H.F[:, 2]] - H.V[H.F[:, 0]]); er = H.at['ear'][H.F].max(1) > .05; H.F = H.F[er | ((nf * H.N[H.F].mean(1)).sum(1) > 0)]; H.compact()       # (what was inside the mouth and the nose is not wanted)
+        for l in M.border(H.F):       # the holes for eyes and mouth are closed: they are drawn on
+            c = H.V[l].mean(0)
+            if c[2] > self.head.z0 + .10 * self.head.H and self.head.y0 + .04 * self.head.H < c[1] < self.head.y0 + .62 * self.head.H and len(l) > 3: n = len(H.V); H.V = np.concatenate([H.V, [c]]); H.W = np.concatenate([H.W, H.W[l[:1]]]); H.at = {k: np.concatenate([v, [v[l].mean()]]) for k, v in H.at.items()}; H.N = np.concatenate([H.N, [norm(H.N[l].mean(0))]]); H.F = np.concatenate([H.F, np.stack([np.roll(l, -1), l, np.full(len(l), n)], 1)])
+        nf = np.cross(H.V[H.F[:, 1]] - H.V[H.F[:, 0]], H.V[H.F[:, 2]] - H.V[H.F[:, 0]]); bad = ((nf * H.N[H.F].mean(1)).sum(1) < 0) & (H.at['ear'][H.F].max(1) < .05); H.F[bad] = H.F[bad][:, ::-1]
+        H = M.thin(H, opt.pop('keep', .34)); rest = M.thin(rest, .30); H.paint = 'face'; H.b = blush; H.opt = dict(opt); self.add(H)
         if len(rest.F): self.add(rest)
         return rest
 
@@ -79,7 +82,7 @@ class Figure:
             W = d[0] * a + d[1] * b + d[2] * N; w = np.full(len(V), 1.0) if plain else np.maximum(d[2] * (.65 + .5 * W[:, 1]), .02); t = sc.run(O, W.astype(np.float32), query='DISTANCE'); hit += np.where(t < far, w if plain else w * (1 - .75 * np.minimum(t, far) / far), 0); tot += w
         return 1 - hit / tot
 
-    def write(self, path, lod=None, quality=82):
+    def write(self, path, lod=None, quality=64):
         import xatlas
         V, N, F, W, pid, at = [], [], [], [], [], {}; n = 0; keys = set().union(*[p.at for p in self.pieces])
         for i, p in enumerate(self.pieces):
@@ -89,7 +92,7 @@ class Figure:
         # what no eye can see (skin under cloth, cloth under plate) is left out
         c = V[F].mean(1); nf = norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])); vis = self.shadeof(c, nf, F, 64, 1.2, True, V); vv = self.shadeof(V, N, F, 64, 1.2, True); hid = (vis < .015) & (vv[F].max(1) < .03); F, pid = F[~hid], pid[~hid]; vp = np.zeros(len(V), int); vp[F.ravel()] = np.repeat(pid, 3)
         if os.environ.get('SAY'): print('  hidden', hid.sum(), [(i, p.a, p.paint, int((pid == i).sum())) for i, p in enumerate(self.pieces)])
-        big = np.array([p.opt.get('res', 2.0 if p.paint in ('face', 'eye') else .62 if p.paint == 'hair' else .7 if 'inside' in p.opt or p.paint == 'plain' else 1.0) for p in self.pieces])
+        big = np.array([p.opt.get('res', 2.0 if p.paint in ('face', 'eye') else .55 if p.paint == 'hair' else .7 if 'inside' in p.opt or p.paint == 'plain' else 1.0) for p in self.pieces])
         at_ = xatlas.Atlas(); co = xatlas.ChartOptions(); co.max_iterations = 2; po = xatlas.PackOptions(); po.resolution = self.size; po.padding = 3; po.bilinear = True; po.bruteForce = False
         offs = []
         for i, p in enumerate(self.pieces):
@@ -114,16 +117,18 @@ class Figure:
         if len(ci) > 48: print('  ! too many colours:', len(ci))
         # order the triangles so that neighbours come together, and the corners as they are first met
         o = np.argsort(PI, kind='stable'); FF = FF[o]; seen, inv = np.unique(FF.ravel(), return_index=True); order = seen[np.argsort(inv)]; back = np.zeros(len(V2), int); back[order] = np.arange(len(order)); FF = back[FF]; V2, N2, W2, UV, vp2 = V2[order], N2[order], W2[order], UV[order], vp2[order]; fl = at2['fl'][order]
-        lo, hi = V2.min(0), V2.max(0); q = np.round((V2 - lo) / (hi - lo) * 65535).astype(np.uint16); nn = np.round(N2 * 127).astype(np.int8); uv = np.round(np.clip(UV, 0, 1) * 65535).astype(np.uint16); wi = np.argsort(-W2, axis=1)[:, :4]; ww = np.take_along_axis(W2, wi, 1); ww /= ww.sum(1, keepdims=True); wq = np.round(ww * 255).astype(int); wq[:, 0] += 255 - wq.sum(1)
+        import meshoptimizer as mo       # the same corners in far fewer triangles, for when it is seen from the battlefield's height
+        out = np.zeros(len(FF) * 3, np.uint32); n1 = mo.simplify(out, FF.ravel().astype(np.uint32), V2.astype(np.float32), target_index_count=min(int(lod or 6600), len(FF)) * 3, target_error=.02); F1 = out[:n1].astype(int).reshape(-1, 3)
+        lo, hi = V2.min(0), V2.max(0); q = (np.round((V2 - lo) / (hi - lo) * 8191) * 8).astype(np.uint16) >> 3; nn = (np.round(N2 * 31) * 4).astype(np.int8); uv = np.round(np.clip(UV, 0, 1) * 4095).astype(np.uint16); wi = np.argsort(-W2, axis=1)[:, :4]; ww = np.take_along_axis(W2, wi, 1); ww /= ww.sum(1, keepdims=True); wq = np.round(ww * 15).astype(int) * 17; wq[:, 0] += 255 - wq.sum(1)
         dl = lambda a: np.diff(a.astype(np.int64), axis=0, prepend=0)       # differences pack smaller
         pack = lambda a, t: b''.join((dl(a[:, i]) & (0xffff if t == np.uint16 else 0xff)).astype(t).tobytes() if t != np.uint16 else self._split(dl(a[:, i]) & 0xffff) for i in range(a.shape[1]))
-        fi = FF.ravel(); body_ = [pack(q, np.uint16), pack(nn.astype(np.int64) & 0xff, np.uint8), pack(uv, np.uint16), pack(wi, np.uint8), pack(wq, np.uint8), pack(np.stack([sa[vp2], sb[vp2], np.round(np.clip(fl, 0, 1) * 255).astype(int)], 1), np.uint8), self._split((dl(fi) & 0xffff))]
+        fi = FF.ravel(); body_ = [pack(q, np.uint16), pack(nn.astype(np.int64) & 0xff, np.uint8), pack(uv, np.uint16), pack(wi, np.uint8), pack(wq, np.uint8), pack(np.stack([sa[vp2], sb[vp2], np.round(np.clip(fl, 0, 1) * 255).astype(int)], 1), np.uint8), self._split((dl(fi) & 0xffff)), self._split((dl(F1.ravel()) & 0xffff))]
         im = Image.fromarray(np.round(np.concatenate(list(S)) * 255).astype(np.uint8), 'L'); bio = io.BytesIO(); im.save(bio, 'WEBP', quality=quality, method=6); z = zlib.compress(b''.join(body_), 9)[2:-4]
         bind = {}
         for b in self.bones: R = self.body.R.get(b, np.eye(3)); bind[b] = [round(float(x), 5) for x in np.concatenate([R.T.ravel(), self.P[b]])]
-        rig = self.body.rig(); head = dict(v=1, key=self.key, n=len(V2), f=len(FF), lo=[float(x) for x in lo], hi=[float(x) for x in hi], bones=self.bones, bind=[bind[b] for b in self.bones], extra=self.extra, rig={k: (round(v, 5) if np.isscalar(v) else [round(x, 5) for x in v]) for k, v in rig.items()}, slots=[[c, w] for (c, w) in ci], tex=self.size, geo=len(z), img=bio.tell())
+        rig = self.body.rig(); head = dict(v=1, key=self.key, n=len(V2), f=len(FF), f1=len(F1), lo=[float(x) for x in lo], hi=[float(x) for x in hi], bones=self.bones, bind=[bind[b] for b in self.bones], extra=self.extra, rig={k: (round(v, 5) if np.isscalar(v) else [round(x, 5) for x in v]) for k, v in rig.items()}, slots=[[c, w] for (c, w) in ci], tex=self.size, geo=len(z), img=bio.tell())
         h = json.dumps(head, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(b'SFIG' + struct.pack('<I', len(h)) + h + z + bio.getvalue())
-        assert len(V2) < 65535, len(V2); print(f'{self.key}: {len(V2)} corners, {len(FF)} triangles, {len(z) // 1024}K shape + {bio.tell() // 1024}K paint'); self.S = S; return S
+        assert len(V2) < 65535, len(V2); print(f'{self.key}: {len(V2)} corners, {len(FF)} triangles ({len(F1)} far off), {len(z) // 1024}K shape + {bio.tell() // 1024}K paint'); self.S = S; return S
 
     @staticmethod
     def _split(a): a = np.asarray(a).astype(np.uint16); return (a & 255).astype(np.uint8).tobytes() + (a >> 8).astype(np.uint8).tobytes()

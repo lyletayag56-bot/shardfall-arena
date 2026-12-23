@@ -73,7 +73,7 @@ class Body:
     t: {target: amount} more shaping; head, hand, foot: how much bigger than life; tall: how high he stands in the game;
     grip: how far each hand is closed (L, R), 1 a fist; arm: how far the arms stand off the body in the pose the clothes are cut in"""
     def __init__(self, sex='m', age=0.0, muscle=.6, weight=.45, height=.6, ideal=.8, race=(0, 0, 1), cup=.4, firm=.7, t=None, head=1.16, hand=1.14, foot=1.06,
-                 tall=2.02, grip=(.25, 1), arm=38, leg=4, neck=1.0, shoulders=1.0, waist=1.0, hips=1.0, legs=1.0, chest=1.0):
+                 tall=2.02, grip=(.25, 1), arm=38, leg=4, neck=1.0, shoulders=1.0, waist=1.0, hips=1.0, legs=1.0, chest=1.0, slim=None):
         B = base(); V = B.V.copy(); g = 'female' if sex == 'f' else 'male'; self.sex = sex
         def add(name, k):
             if abs(k) < 1e-4: return
@@ -184,6 +184,10 @@ class Body:
         for b, l in gm.items():
             for t_, k in l: self.W[:, BI[t_]] += W[:, idx[b]] * k
         self.W[~B.has, BI['hips']] = 1; self.W /= self.W.sum(1, keepdims=True)
+        ka, kl = slim or ((.88, .92) if sex == 'f' else (.94, .95))       # limbs drawn finer than life
+        for s_ in 'LR':
+            for a_, b_, k_ in (('arm', 'fore', ka), ('fore', 'hand', ka), ('leg', 'shin', kl), ('shin', 'foot', kl)):
+                w = self.W[:, BI[a_ + s_]][:, None]; o = self.P[a_ + s_]; d_ = self.P[b_ + s_] - o; t_ = np.clip((self.V - o) @ d_ / (d_ @ d_), 0, 1)[:, None]; self.V = self.V + w * (k_ - 1) * (self.V - (o + t_ * d_))
         self.R = self._bind(); self.arm_deg = arm
 
     def _under(self, b, r):
