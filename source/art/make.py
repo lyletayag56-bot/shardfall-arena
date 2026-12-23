@@ -50,15 +50,13 @@ if __name__ == '__main__':
         for n in ('rune1', 'rune2'):
             a = rd(n); mg = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) / np.maximum(a.max(2), .08); al = 1 - ss(.09, .22, mg); lab, k = nd.label(al > .5); sz = nd.sum(al > .5, lab, range(1, k + 1)); al = al * nd.binary_dilation(lab == 1 + int(np.argmax(sz)), iterations=2); al = nd.gaussian_filter(al, .7); c = bleed(a, al, .9); ys, xs = np.nonzero(al > .3); cy, cx, h = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2, max(ys.max() - ys.min(), xs.max() - xs.min()) / 2 + 6; r = np.concatenate([c, al[..., None]], 2); p = 200; r = np.pad(r, ((p, p), (p, p), (0, 0)), mode='edge'); r[..., 3] *= np.pad(np.ones(al.shape), p); r = r[int(cy - h + p):int(cy + h + p), int(cx - h + p):int(cx + h + p)]; q.append(np.asarray(Image.fromarray((np.clip(r, 0, 1) * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS), float) / 255)
         out('rune', np.concatenate(q, 1), (1024, 512), 82)
-    if do('blades'):       # one tuft painted, a thick one made of many: the far ones darker, each leaning its own way
-        a = rd('blades1'); al = ss(.035, .16, a.max(2)); c = bleed(a, al, .75); S = 768; T = np.zeros((S, S, 4)); rg = np.random.default_rng(4); from PIL import Image as I
-        src = I.fromarray((np.concatenate([c, al[..., None]], 2) * 255).astype(np.uint8), 'RGBA').crop((160, 40, 600, 716)); L = []
-        for i in range(17): L.append((rg.uniform(-.40, .40), rg.uniform(.62, 1.0), rg.uniform(-16, 16), i / 16))
-        for x, k, r, d in L:
-            k2 = k * (1 - .30 * abs(x)); w, h = int(440 * k2 * .92), int(700 * k2); im = src.resize((w, h), I.LANCZOS); pad = I.new('RGBA', (w * 2, h * 2)); pad.paste(im, (w // 2, 0)); pad = pad.rotate(-r - x * 34, center=(w, h - 6), resample=I.BICUBIC); q = np.asarray(pad, float) / 255; cx, cy = int(S / 2 + x * S * .62), S - 6; X0, Y0 = cx - w, cy - h
-            for yy0, yy1, xx0, xx1 in [(max(0, Y0), min(S, Y0 + 2 * h), max(0, X0), min(S, X0 + 2 * w))]:
-                p = q[yy0 - Y0:yy1 - Y0, xx0 - X0:xx1 - X0]; t = T[yy0:yy1, xx0:xx1]; A_ = p[..., 3:]; v = .62 + .46 * d; col = p[..., :3] * v; o = A_ + t[..., 3:] * (1 - A_); t[..., :3] = np.where(o > 1e-4, (col * A_ + t[..., :3] * t[..., 3:] * (1 - A_)) / np.maximum(o, 1e-4), 0); t[..., 3:] = o
-        g = T[..., :3]; lum = g.mean(2, keepdims=True); tgt = np.array([.86, 1.0, .74]); g = lum * (1 - .75) + g * .75; g = g * np.array([.92, .98, .86]); al = T[..., 3]; r = np.concatenate([bleed(g, al, .5), al[..., None]], 2)[int(S * .13):int(S * .885)]; out('blades', r, 512, 84)       # (its stalks are cut off: they are in the ground)
+    if do('blades'):       # two clumps of broad blades, side by side (blades.py draws what the painter is given): cut out of their plain grey, the thin dark lines round the blades painted out
+        q = []
+        for n in ('blades2', 'blades3'):
+            a = rd(n); bg = np.median(np.concatenate([a[:40].reshape(-1, 3), a[:120, :30].reshape(-1, 3)]), 0); al = nd.gaussian_filter(ss(.060, .150, np.abs(a - bg).max(2)), .6); c = bleed(a, al, .85); c = np.maximum(c, nd.grey_closing(c, (7, 7, 1)) * .92); lit = c[(al > .9) & (c.mean(2) > .30)]; c = c * (np.array([.36, .545, .285]) / np.median(lit, 0)); W = a.shape[1]; e = np.clip(np.minimum(np.arange(W), W - 1 - np.arange(W)) / 30., 0, 1); al = al * (e * e * (3 - 2 * e))[None]
+            y = np.linspace(0, 1, a.shape[0])[:, None, None]; c = np.clip(c * (1.10 - .06 * y), 0, 1); rg = np.random.default_rng(len(q) + 3); foot = np.interp(np.arange(W), np.arange(0, W + 24, 24), rg.uniform(.0, .19, len(np.arange(0, W + 24, 24)))); up = 1 - np.linspace(0, 1, a.shape[0])[:, None]; al = al * ss(-.004, .012, up - foot[None])       # (no blade comes out of the ground where the next one does)
+            r = np.concatenate([c, al[..., None]], 2)[int(W * .14):]; q.append(np.asarray(Image.fromarray((np.clip(r, 0, 1) * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS), float) / 255)
+        out('blades', np.concatenate(q, 1), (1024, 512), 84)
     if do('blossom') and where('blossom1'):
         a = rd('blossom1'); al = ss(.06, .20, a.max(2)); c = bleed(a, al, .8); l = c.mean(2, keepdims=True); c = np.clip((c - .5) * 1.12 + .5, 0, 1) * np.array([.86, .69, .90]); ys, xs = np.nonzero(al > .3); s = slice(ys.min() - 4, ys.max() + 5), slice(xs.min() - 4, xs.max() + 5); out('blossom', np.concatenate([c[s], al[s][..., None]], 2), 512, 82)
     if do('leaf') and where('leaf1'):

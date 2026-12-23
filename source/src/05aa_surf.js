@@ -90,14 +90,18 @@ const SURF_SHOULDER = '{ vec3 hc = gl_FragColor.rgb; float hm = max(hc.r, max(hc
    yards' slabs; the fourth: the river's bed); the rest is grass. One thing runs softly into the other, broken up by the brushwork; where the
    land is steep the rock comes through. The tint (map) lays shade under the walls and the sides' colours over it all. */
 const GROUND_C = {
-  day: { g0: '#748f58', g1: '#5f7d4c', g2: '#486b41', gc: '#4d7a5a', gw: '#84945a', d0: '#99946f', d1: '#7c7a58', d2: '#5d6746', p: '#ffffff', r0: '#ffffff', r1: '#55695a', b0: '#56695a' },
+  day: { g0: '#709257', g1: '#5e844e', g2: '#477045', gc: '#4c7f5b', gw: '#7d9459', d0: '#98956f', d1: '#7b815a', d2: '#5c7049', p: '#d3dbec', r0: '#ffffff', r1: '#55695a', b0: '#56695a' },
   gloom: { g0: '#5a6a58', g1: '#46574c', g2: '#35443f', gc: '#3f5a58', gw: '#66644e', d0: '#77706a', d1: '#5c5652', d2: '#454541', p: '#b9bcc8', r0: '#b4b6c4', r1: '#3c4648', b0: '#3c4a48' },
 };
+/* The air over the land: a breath of green mist that lies on the ground, the stones and the leaves, and on nobody who walks there: nothing of the land is
+   black, and whoever stands before it stands out. hazeOn: the last thing done to a material of the land. */
+let HAZE = null; function hazeSet(gloom) { HAZE = HAZE || { value: new THREE.Vector4() }; if (gloom) HAZE.value.set(0.0045, 0.0065, 0.0085, 0.98); else HAZE.value.set(0.0150, 0.0235, 0.0175, 0.945); return HAZE; }
+function hazeOn(sh) { sh.uniforms.uHaze = HAZE || hazeSet(WORLD.gloom); sh.fragmentShader = 'uniform vec4 uHaze;\n' + sh.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = gl_FragColor.rgb * uHaze.a + uHaze.rgb;\n#include <tonemapping_fragment>'); }
 const groundCol = gloom => { const C = GROUND_C[gloom ? 'gloom' : 'day']; return k => { const n = parseInt(C[k].slice(1), 16); return 'vec3(' + [n >> 16, n >> 8 & 255, n & 255].map(v => (v / 255).toFixed(4)).join(', ') + ')'; }; };
 /* what lies at P: grass in its greens, bare earth, the river's bed (c); gd, dd: the brushwork of the grass and of the earth, br how light the first is */
 const groundMix = col => `float lo = texture2D(tN, P * 0.031).w, lo2 = texture2D(tN, P.yx * 0.083 + 0.3).w, lb = texture2D(tN, P * 0.017 + 0.6).w, n1 = lo * 0.6 + lo2 * 0.4 + br * 0.10;
       vec3 c = mix(${col('g2')}, ${col('g1')}, smoothstep(0.36, 0.50, n1)); c = mix(c, ${col('g0')}, smoothstep(0.48, 0.64, n1)); c = mix(c, ${col('gc')}, smoothstep(0.50, 0.66, lb) * 0.60); c = mix(c, ${col('gw')}, smoothstep(0.52, 0.70, texture2D(tN, P * 0.043 + 0.17).w) * 0.45); c *= gd;
-      float bare = mk.g * (0.58 - 0.10 * mk.r) + (lo2 - 0.5) * 0.80 + (lo - 0.5) * 1.10 - br * 0.35, wd = smoothstep(0.34, 0.68, bare);
+      float bare = mk.g * (0.58 - 0.10 * mk.r) + (lo2 - 0.5) * 0.80 + (lo - 0.5) * 1.10 - br * 0.35, wd = smoothstep(0.42, 0.78, bare);
       { vec3 d = mix(${col('d1')}, ${col('d0')}, smoothstep(0.42, 0.62, lo2 * 0.6 + lo * 0.4)); d = mix(${col('d2')}, d, smoothstep(0.40, 0.80, bare)) * dd; c = mix(c, d, wd * 0.92); }
       if (mk.a > 0.01) c = mix(c, ${col('b0')} * (0.8 + 0.5 * lo2) * gd, smoothstep(0.25, 0.7, mk.a + (lo2 - 0.5) * 0.4));`;
 /* On Low and Medium the mixing is done once, for the whole map (groundBake: its colours, and in the fourth channel where the slabs are), and the ground asks only
@@ -122,8 +126,8 @@ function groundMat(q, tint, mask, gloom) {       // mask: below High, what groun
       ` : `vec3 c = mk.rgb * gd; ${tri ? 'float lo2 = 0.5 + (gd.g - 1.0) * 0.35; ' : ''}{ vec4 t = texture2D(tP, P * 0.132); c = mix(c, t.rgb * ${col('p')}, t.a * mk.a); }
       `) + (tri ? `float wr = smoothstep(0.030, 0.16, sl + (lo2 - 0.5) * 0.06); if (wr > 0.01) { vec3 aw = pow(abs(Ng), vec3(4.0)); aw.xz += 0.02; aw /= aw.x + aw.y + aw.z; vec3 t = texture2D(tR, vWp.zy * 0.30).rgb * aw.x + texture2D(tR, vWp.xy * 0.30 + 0.37).rgb * aw.z + texture2D(tR, P * 0.30).rgb * aw.y;
         t = mix(t * ${col('r1')} * 1.25, t * ${col('r0')}, smoothstep(0.25, 0.85, Ng.y + 0.35 * smoothstep(0.1, 0.9, vWp.y) + Ng.z * 0.25)); t = mix(t, c * 0.92, smoothstep(0.80, 0.93, Ng.y + (lo2 - 0.5) * 0.25)); c = mix(c, t, wr); }`
-      : `c = mix(c, texture2D(tR, P * 0.30).rgb * ${col('r1')} * 1.5, smoothstep(0.05, 0.12, sl));`) + `
-      diffuseColor.rgb = pdec(clamp(c, 0.0, 1.0)) * tint;`).replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.42, 0.50, 0.52); celLo = -0.2; celHi = 0.9; ' + CEL_K);
+      : `if (sl > 0.05) c = mix(c, texture2D(tR, P * 0.30).rgb * ${col('r1')} * 1.5, smoothstep(0.05, 0.12, sl));`) + `
+      diffuseColor.rgb = pdec(clamp(c, 0.0, 1.0)) * tint;`).replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.42, 0.50, 0.52); celLo = -0.2; celHi = 0.9; ' + CEL_K); hazeOn(sh);
   };
   M.customProgramCacheKey = () => 'ground' + q + (gloom ? 'g' : 'd'); return M;
 }
@@ -133,7 +137,7 @@ function plainStone(hex, rough) {
   const k = 'ps' + hex; if (GX.mat[k]) return GX.mat[k]; const M = GX.mat[k] = new THREE.MeshToonMaterial({ color: lin(hex) });
   M.onBeforeCompile = sh => {
     sh.uniforms.tR = { value: SURF.tex.rock }; sh.vertexShader = 'varying vec3 vOp; varying vec3 vOn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOp = position; vOn = normal;');
-    sh.fragmentShader = 'varying vec3 vOp; varying vec3 vOn; uniform sampler2D tR;\n' + PAINT_DEC + ROCK3 + celInto(sh.fragmentShader).replace('#include <color_fragment>', 'diffuseColor.rgb *= pdec(rock3(tR, vOp * 0.9, normalize(vOn))) * 4.2;').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n' + CEL_K);
+    sh.fragmentShader = 'varying vec3 vOp; varying vec3 vOn; uniform sampler2D tR;\n' + PAINT_DEC + ROCK3 + celInto(sh.fragmentShader).replace('#include <color_fragment>', 'diffuseColor.rgb *= pdec(rock3(tR, vOp * 0.9, normalize(vOn))) * 4.2;').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n' + CEL_K); hazeOn(sh);
   };
   M.customProgramCacheKey = () => 'pstone'; return M;
 }
@@ -144,7 +148,7 @@ function runeMat() {
   M.onBeforeCompile = sh => {
     sh.uniforms.tS = { value: T }; sh.uniforms.uRT = TIME; sh.vertexShader = 'varying vec2 vSv; varying vec3 vIc; varying float vPh;\n' + sh.vertexShader.replace('#include <color_vertex>', '').replace('#include <begin_vertex>', '#include <begin_vertex>\n vSv = uv; vIc = vec3(1.0); vPh = 0.0;\n#ifdef USE_INSTANCING_COLOR\n vIc = instanceColor;\n#endif\n#ifdef USE_INSTANCING\n vPh = instanceMatrix[3].x * 0.7 + instanceMatrix[3].z;\n#endif').replace('#include <uv_vertex>', '');
     sh.fragmentShader = 'varying vec2 vSv; varying vec3 vIc; varying float vPh; uniform sampler2D tS; uniform float uRT;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <color_fragment>', 'vec4 pS = texture2D(tS, vSv); if (pS.a < 0.02) discard; vec3 pC = pdec(pS.rgb); float gl = smoothstep(0.10, 0.34, min(pS.g, pS.b) - pS.r), lm = max(pS.g, pS.b); diffuseColor.rgb = mix(pC * vec3(1.42, 1.48, 1.40), vIc * 0.12, gl); diffuseColor.a = pS.a;').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.42, 0.50, 0.52); celLo = -0.2; celHi = 0.9; ' + CEL_K)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += mix(vIc * lm, vec3(1.0), smoothstep(0.86, 1.0, lm) * 0.45) * gl * (0.85 + 0.30 * sin(uRT * 1.4 + vPh));');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += mix(vIc * lm, vec3(1.0), smoothstep(0.86, 1.0, lm) * 0.45) * gl * (0.85 + 0.30 * sin(uRT * 1.4 + vPh));'); hazeOn(sh);
   };
   M.customProgramCacheKey = () => 'rune'; return M;
 }
@@ -156,13 +160,13 @@ function shardMat(tex, col, fog) {
   M.customProgramCacheKey = () => 'shard'; return M;
 }
 function propMat(name, tex, o) {       // o: ghost: seen through; lit: its fourth number says where it is alight (figures/props/keep.py)
-  o = o || {}; const k = 'pr' + name + (o.ghost ? 'g' : ''); if (GX.mat[k]) return GX.mat[k]; const M = GX.mat[k] = new THREE.MeshToonMaterial(o.ghost ? { color: 0xffffff, transparent: true, opacity: 0.38, depthWrite: false } : { color: 0xffffff }), lit = !!o.lit;
+  o = o || {}; const k = 'pr' + name + (o.ghost ? 'g' : ''); if (GX.mat[k]) return GX.mat[k]; const M = GX.mat[k] = new THREE.MeshToonMaterial(o.ghost ? { color: 0xffffff, transparent: true, opacity: 0.38, depthWrite: false } : { color: 0xffffff }), lit = !!o.lit, land = name === 'rocks';
   M.onBeforeCompile = sh => {
     sh.uniforms.tS = { value: tex }; sh.vertexShader = 'varying vec2 vSv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSv = uv;').replace('#include <uv_vertex>', '');
     sh.fragmentShader = 'varying vec2 vSv; uniform sampler2D tS;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <color_fragment>', '#include <color_fragment>\n vec4 pS = texture2D(tS, vSv); vec3 pC = pdec(pS.rgb); diffuseColor.rgb *= pC;').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.60, 0.66, 0.70); celLo = -0.8; celHi = 0.5; ' + CEL_K)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (lit ? ' totalEmissiveRadiance += pC * pC * (1.0 - pS.a) * 0.75;' : '')).replace('#include <tonemapping_fragment>', (lit ? ' gl_FragColor.a = opacity;\n' : '') + '#include <tonemapping_fragment>');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (lit ? ' totalEmissiveRadiance += pC * pC * (1.0 - pS.a) * 0.75;' : '')).replace('#include <tonemapping_fragment>', (lit ? ' gl_FragColor.a = opacity;\n' : '') + '#include <tonemapping_fragment>'); if (land) hazeOn(sh);
   };
-  M.customProgramCacheKey = () => 'prop' + (lit ? 'l' : ''); return M;
+  M.customProgramCacheKey = () => 'prop' + (lit ? 'l' : '') + (land ? 'h' : ''); return M;
 }
 /* Leaves. A crown is a couple of dozen cards with a painted clump on each (its picture k); they are lit as the round crown they make up. The
    trunk is of the same mesh: its corners have a texture place left of -1. The colour of a copy leans the picture's that way (white leaves it),
@@ -176,8 +180,8 @@ function leafMat(k, sway) {
     sh.vertexShader = 'attribute vec2 luv; varying vec2 vLuv; varying vec3 vBk;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n vLuv = luv; vBk = color;');
     sh.fragmentShader = 'uniform sampler2D tL, tN; varying vec2 vLuv; varying vec3 vBk;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <color_fragment>', `
       vec4 tl = texture2D(tL, vLuv); ${LEAF_CUT} bool wood = vLuv.x < -0.9;
-      if (wood) diffuseColor.rgb = vBk * (0.40 + 1.25 * texture2D(tN, vec2(vLuv.x * 0.85, vLuv.y * 0.16 + 0.2)).w); else { if (lA < 0.45) discard; float ao = max(vBk.r, max(vBk.g, vBk.b)); diffuseColor.rgb = pdec(tl.rgb) * vColor / max(ao, 0.05) * mix(vec3(0.26, 0.33, 0.42), vec3(${({ pine: '1.75', blossom: '1.40', leaf: '1.20', blades: '1.12' })[k]}), smoothstep(0.10, 0.95, ao)); }`)
-      .replace(/gl_FrontFacing/g, 'true').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.62, 0.70, 0.78); celLo = -0.7; celHi = 0.7; ' + CEL_K);
+      if (wood) diffuseColor.rgb = vBk * (0.40 + 1.25 * texture2D(tN, vec2(vLuv.x * 0.85, vLuv.y * 0.16 + 0.2)).w); else { if (lA < 0.45) discard; float ao = max(vBk.r, max(vBk.g, vBk.b)); diffuseColor.rgb = diffuse * pdec(tl.rgb) * vColor / max(ao, 0.05) * mix(${k === 'blades' ? 'vec3(0.40, 0.56, 0.44)' : 'vec3(0.26, 0.33, 0.42)'}, vec3(${({ pine: '1.75', blossom: '1.06, 1.20, 1.50', leaf: '1.20', blades: '1.12' })[k]}), smoothstep(0.10, 0.95, ao)); }`)
+      .replace(/gl_FrontFacing/g, 'true').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.62, 0.70, 0.78); celLo = -0.7; celHi = 0.7; ' + CEL_K); hazeOn(sh);
   };
   M.customProgramCacheKey = () => key; return M;
 }
@@ -189,7 +193,7 @@ function leafDepth(k) {       // the shade the leaves throw: with the same holes
 /* Blades of grass: lit from both sides alike (their corners' colours say how light). */
 function bladeMat(sway) {
   const key = 'bl' + sway; if (GX.mat[key]) return GX.mat[key]; const M = GX.mat[key] = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  M.onBeforeCompile = sh => { swayInject(sway, 0.0)(sh); sh.fragmentShader = celInto(sh.fragmentShader).replace(/gl_FrontFacing/g, 'true').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.72, 0.78, 0.82); celBias = 0.3; ' + CEL_K); };
+  M.onBeforeCompile = sh => { swayInject(sway, 0.0)(sh); sh.fragmentShader = celInto(sh.fragmentShader).replace(/gl_FrontFacing/g, 'true').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.72, 0.78, 0.82); celBias = 0.3; ' + CEL_K); hazeOn(sh); };
   M.customProgramCacheKey = () => key; return M;
 }
 

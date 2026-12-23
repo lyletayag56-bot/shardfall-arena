@@ -24,7 +24,7 @@ The painted pictures are kept in `../art/painted/`, so step 3 can be done again 
     python3 ../art/icons.py cut ../art/painted ../../art    # the signs of skills and items
     node ../tools/art/faces.js && python3 ../tools/art/faces.py    # the portraits, taken from the finished figures
 
-A new skill sign: add its line to `../art/icons.py`, `icons.py ask jobs.jsonl`, paint, cut. A new hero: a file in `heroes/`, its colours in `looks.json`
+The tall grass is painted over `../art/blades.py`'s two clumps of blades. A new skill sign: add its line to `../art/icons.py`, `icons.py ask jobs.jsonl`, paint, cut. A new hero: a file in `heroes/`, its colours in `looks.json`
 (the first skin's `look` from `01_data.js`), its name in `FIG_KEYS` (`05c_models.js`).
 
 ## What it needs

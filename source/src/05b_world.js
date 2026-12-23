@@ -153,7 +153,7 @@ function paintTint(size) {
     }
   }
   for (const t of MAP.turrets) { blob(t.x, t.y, 150, '#3c4044', 0.75); g.strokeStyle = rgba(teamHex(t.team), 0.85); g.lineWidth = 9; g.beginPath(); g.arc(t.x, t.y, 104, 0, TAU); g.stroke(); }
-  for (const b of MAP.bushes) blob(b.x, b.y, b.r + 40, '#2c3a26', 0.8);
+  for (const b of MAP.bushes) { blob(b.x, b.y + 30, b.r + 95, '#24402a', 0.92); blob(b.x, b.y + 36, b.r + 40, '#1c3324', 0.7); }       // (deep shade at the foot of the tall grass, more of it before than behind)
   return c;
 }
 
@@ -327,7 +327,7 @@ function buildForest() {
     const out = Math.max(-x, x - WM, z - WM, 0), y = hAt(x, z), cap = Math.min(dN * 1.3 - 0.2 - y, inside || z < 0 ? 9 : 0.5 + out * 0.85), v = hash2(gx, gz, 23), v2 = hash2(gx, gz, 24), v3 = hash2(gx, gz, 25);
     const red = hash2(gx, gz, 26) < smooth(((x - z) / WM + 0.28) / 0.56), fam = red ? redG : blueG, c = fam[Math.floor(v3 * fam.length) % fam.length], b = 0.95 + v2 * 0.3;
     if (hash2(gx, gz, 28) < 0.5) ferns.push({ t: 'fA', x: x + (v - 0.5) * 1.1, y: hAt(x + (v - 0.5) * 1.1, z + (v3 - 0.5) * 1.1) - 0.02, z: z + (v3 - 0.5) * 1.1, ry: v2 * TAU, s: 0.8 + v * 0.6, c: gl ? '#8a9486' : '#ffffff', b: 0.8 + v3 * 0.3 });
-    if (v < 0.06) { rocks.push({ t: 'r3', x, y: y - 0.04, z, ry: (v3 - 0.5) * 1.2, s: 0.5 + v3 * 0.5, c: '#dfeae8', b: gl ? 0.5 : 0.68 }); continue; }
+    if (v < 0.06) { rocks.push({ t: 'r3', x, y: y - 0.04, z, ry: (v3 - 0.5) * 1.2, s: 0.5 + v3 * 0.5, c: '#d3ebf6', b: gl ? 0.5 : 0.68 }); continue; }
     const pink = !gl && hash2(gx, gz, 29) < (red ? 0.20 : 0.07) + 0.25 * smooth(1 - Math.abs(x - (WM - z)) / 14), ry = (v2 - 0.5) * 1.1, to = pink ? blooms : trees;
     if (cap < 0.5) { if (v > 0.4) to.push({ t: 'tC', x, y: y - 0.03, z, ry, s: 0.9 + v3 * 0.5, c: pink ? '#ffffff' : c, b }); continue; }
     const want = inside ? 1.25 + v2 * 1.25 : 3.0 + v2 * 2.4, h = Math.min(cap, want);
@@ -345,19 +345,19 @@ function buildForest() {
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) for (let q = 0; q < 3; q++) {
     const sx = (i + hash2(i, j, 441 + q * 9)) * D, sy = (j + hash2(i, j, 442 + q * 9)) * D, sd = sdWalk(sx, sy), v = hash2(i, j, 443 + q * 9), v2 = hash2(i, j, 444 + q * 9), v3 = hash2(i, j, 445 + q * 9); if (sd < 34 || sd > 92 || sx < 60 || sy < 60 || sx > W - 60 || sy > W - 60) continue;
     if (WORLD.braz.some(b => hyp(b.x - sx, b.y - sy) < 120)) continue; const t = v < 0.05 ? 'u0' : v < 0.10 ? 'u1' : v2 < 0.32 ? 'r0' : v2 < 0.58 ? 'r1' : v2 < 0.82 ? 'r2' : 'r3', wd = { r0: 1.25, r1: 1.0, r2: 1.2, r3: 0.62, u0: 0.95, u1: 1.15 }[t], room = (sd + 8) * S3; let k = Math.min((room - 0.06) / (wd * 0.72), 0.72 + v3 * 0.42); if (k < 0.34) continue; const r = wd * k * 0.80 / S3; if (taken.some(o => hyp(o[0] - sx, o[1] - sy) < (o[2] + r) * 0.60)) continue; taken.push([sx, sy, r]);
-    const x = sx * S3, z = sy * S3, y = Math.min(hAt(x, z), hAt(x, z + 0.4 * k), hAt(x - 0.5 * k, z), hAt(x + 0.5 * k, z)); rocks.push({ t, x, y: y - 0.05, z, ry: (v3 - 0.5) * 0.9, s: k, sx: (i + j) & 1 ? 1 : 0.94, sy: 0.9 + v2 * 0.35, c: gl ? '#c4c8d4' : '#dfeae8', b: gl ? 0.55 : 0.74 + v * 0.16 });
+    const x = sx * S3, z = sy * S3, y = Math.min(hAt(x, z), hAt(x, z + 0.4 * k), hAt(x - 0.5 * k, z), hAt(x + 0.5 * k, z)); rocks.push({ t, x, y: y - 0.05, z, ry: (v3 - 0.5) * 0.9, s: k, sx: (i + j) & 1 ? 1 : 0.94, sy: 0.9 + v2 * 0.35, c: gl ? '#c4c8d4' : '#d3ebf6', b: gl ? 0.55 : 0.74 + v * 0.16 });
   }
   { const G0 = WORLD.group; artProps('rocks').then(P => { if (!P || WORLD.group !== G0) return; const G = {}; for (const t of ['r0', 'r1', 'r2', 'r3', 'u0', 'u1']) G[t] = P.geo[t]; scatter(G, propMat('rocks', P.tex), rocks, true); }); }
 }
 
 /* ---------- hideable tall grass ---------- */
 function buildBushes() {       // rows of painted tufts, one behind another, all with their faces to the player; thick in the middle, lower at the rim
-  GX.mat.grass = leafMat('blades', 0.10); const lo = PB.k < 1, gl = WORLD.gloom;       // the grass never changes: whoever stands in it does (heroBush)
+  GX.mat.grass = leafMat('blades', 0.10); const lo = PB.k < 1, gl = WORLD.gloom; if (gl) GX.mat.grass.color.setRGB(0.34, 0.40, 0.44); else GX.mat.grass.color.setRGB(1, 1, 1);       // the grass never changes: whoever stands in it does (heroBush)
   MAP.bushes.forEach((b, bi) => {
-    const M = new Mesher(), R = b.r * S3 * 1.02, row = lo ? 0.46 : 0.36, st = lo ? 0.62 : 0.50, r = (i, k) => hash2(bi * 7 + i, k, 471), c0 = gl ? [0.62, 0.70, 0.66] : [1, 1, 1]; let i = 0;
+    const M = new Mesher(), R = b.r * S3 * 1.02, row = lo ? 0.52 : 0.42, st = lo ? 0.74 : 0.60, r = (i, k) => hash2(bi * 7 + i, k, 471), c0 = gl ? [0.62, 0.70, 0.66] : [1, 1, 1]; let i = 0;
     for (let z = -R + 0.10; z <= R; z += row) { const half = Math.sqrt(Math.max(0, R * R - z * z)); for (let x = -half + r(i, 1) * st; x <= half; x += st) {
-      i++; const X = x + (r(i, 2) - 0.5) * 0.26, Z = z + (r(i, 3) - 0.5) * row * 0.7, d = Math.hypot(X, Z) / R; if (d > 1.04) continue; const h = (1.30 + r(i, 4) * 0.42) * (1 - 0.26 * d * d * d), w = h * (0.88 + r(i, 5) * 0.26), a = (r(i, 6) - 0.5) * 0.7, c = Math.cos(a), s = Math.sin(a), ln = (r(i, 7) - 0.5) * 0.34, back = 0.40 + r(i, 8) * 0.18, fl = r(i, 9) < 0.5 ? 1 : 0, o = [], v = 0.80 + r(i, 10) * 0.30;       // (leaning back from the player, so that the whole of a blade is seen)
-      for (const [u, t] of [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1]]) { const k = v * (0.40 + 0.66 * t), px = X + c * u * w + ln * t * h, pz = Z - s * u * w - back * t * h; o.push(M.v(px, t * h * 0.86 - 0.05, pz, 0.1 * u, 0.85, 0.5, k * c0[0], k * c0[1], k * c0[2], (fl ? 0.5 - u : 0.5 + u), 1 - t)); }
+      i++; const X = x + (r(i, 2) - 0.5) * 0.26, Z = z + (r(i, 3) - 0.5) * row * 0.7, d = Math.hypot(X, Z) / R; if (d > 1.04) continue; const h = (1.34 + r(i, 4) * 0.42) * (1 - (Z > 0 ? 0.40 : 0.24) * d * d * d), w = h * (0.86 + r(i, 5) * 0.22), a = (r(i, 6) - 0.5) * 0.6, c = Math.cos(a), s = Math.sin(a), ln = (r(i, 7) - 0.5) * 0.34, back = 0.40 + r(i, 8) * 0.18, fl = r(i, 9) < 0.5 ? 1 : 0, two = r(i, 11) < 0.5 ? 0 : 0.5, o = [], v = 0.80 + r(i, 10) * 0.30;       // (leaning back from the player, so that the whole of a blade is seen)
+      for (const [u, t] of [[-0.5, 0], [0.5, 0], [0.5, 1], [-0.5, 1]]) { const k = v * (0.52 + 0.54 * t), px = X + c * u * w + ln * t * h, pz = Z - s * u * w - back * t * h; o.push(M.v(px, t * h * 0.86 - 0.05 - 0.07 * r(i, 12), pz, 0.1 * u, 0.85, 0.5, k * c0[0], k * c0[1], k * c0[2], (fl ? 0.5 - u : 0.5 + u) * 0.498 + 0.001 + two, 1 - t)); }
       M.i.push(o[0], o[1], o[2], o[0], o[2], o[3]);
     } }
     const g = M.geo(), m = new THREE.Mesh(g, GX.mat.grass); m.position.set(b.x * S3, 0, b.y * S3); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); WORLD.group.add(m); WORLD.bushes[bi] = m;
@@ -496,7 +496,7 @@ for (const [dx, dz, r, sy, rz, rx] of [[0, 0, 0.16, 2.5, 0.12, 0.05], [0.2, 0.08
   for (const m of glow.strew(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false, 18)) WORLD.group.add(m);
 }
 function buildWorld(texSize) {
-  keepWant();
+  keepWant(); hazeSet(WORLD.gloom);
   WORLD.tsize = texSize; WORLD.key = MAPS.key; WORLD.half = worldHalf(); WORLD.far = MAPS.remade || MAPS.yards ? worldFar() : null; WORLD.loops = {};       // (which layout it is built for: worldSide)
   WORLD.group = new THREE.Group(); GX.scene.add(WORLD.group);
   buildTerrain(texSize); buildWater(); buildForest(); buildBushes(); buildTufts(); buildRunes(); buildDecor(); buildProps(); if (WORLD.gloom) gloomBuild(); groundQuality(V.q);
