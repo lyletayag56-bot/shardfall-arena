@@ -2,6 +2,7 @@
 how far each of its corners is from its hem and how freely it hangs. Cut from the body (shell), or drawn as a sheet, a tube, a lock."""
 import numpy as np
 from scipy import sparse
+from scipy.sparse import csgraph
 from scipy.spatial import cKDTree
 
 

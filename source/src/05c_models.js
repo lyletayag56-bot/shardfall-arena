@@ -1996,6 +1996,11 @@ const SKIN_PARTS = {
   },
   ruff(R, L) { R.P('spine').tor(0.2, 0.075, '#f4f7fa', { y: 0.5, rx: HP2, c2: '#ffffff' }, 6, 12); for (const k of ['L', 'R']) R.P('fore' + k).tor(0.075 * R.b, 0.035, '#f4f7fa', { y: -0.2, rx: HP2 }, 5, 8); },
 };
+/* a skin's light about a painted weapon (its runes and its edge are lit in the paint already) */
+function figGlow(R, key, c) {
+  const at = { kaela: [['R', 0.5, 0.8], ['R', 1.05, 0.8]], vex: [['L', 0.34, 0.6], ['R', 0.34, 0.6]], tavi: [['L', 0.06, 0.8], ['R', 0.06, 0.8]], rook: [['R', 0.84, 1.1]], bram: [['R', 0.62, 0.7]], thorn: [['R', 0.85, 0.8]], hesta: [['L', -0.18, 0.8, 0.05]], orin: [['R', 0.46, 0.95], ['R', 0.8, 0.5]], sorrel: [['R', 0.04, 0.6, 1.14]], mira: [['L', 0.6, 0.45, -0.15], ['L', -0.6, 0.45, -0.15]], odile: [['R', 0.6, 0.6], ['R', 1.1, 0.5]], senka: [['R', 0.6, 0.5]], zephyrus: [['R', 0.8, 0.7], ['R', -0.8, 0.7]], lyra: [['R', 1.2, 0.8]], sera: [['R', 0.515, 0.8]] }[key];
+  for (const [s, y, k, z] of at || []) { const h = halo(c, k, 0.62); h.position.set(0, y, z || 0); R.B['wpn' + s].add(h); }
+}
 function wglow(R, key, c) {      // a glowing edge on the hero's weapon
   const slab = (bn, y, len, w) => glowPart(R, bn, new THREE.BoxGeometry(w || 0.03, len, 0.036), c, 0, y, 0, 0);
   const aura = (bn, y, k, z) => { const h = halo(c, k, 0.7); h.position.set(0, y, z || 0); R.B[bn].add(h); };
@@ -2028,7 +2033,23 @@ function buildHeroTemplate(key, skin) {
 function bonesOf(o) { const b = {}; o.traverse(x => { if (x.name) b[x.name] = x; }); return b; }
 /* A hero whose body has come in as a file (05ab_fig.js): the bones where that body has them, its skin on them, and on them what HERO_KIT
    builds: arms, and what floats or burns about the hero. */
-const HERO_KIT = {}, FIG_KEYS = new Set(['caelen', 'hana', 'sari']);
+const HERO_KIT = {}, FIG_KEYS = new Set([...THINGS.map(n => 'u_' + n), 'caelen', 'hana', 'sari', 'kaela', 'bram', 'thorn', 'rook', 'vex', 'tavi', 'lyra', 'zephyr', 'orin', 'mira', 'sera', 'miel', 'hesta', 'sorrel', 'halvar', 'odile', 'senka', 'zephyrus', 'vance', 'zarek', 'nerith']);
+/* What has always been built here and still is: pets, bees, orbs, flames, bells. They are taken off the hero as it used to be made (HERO_BUILD, on
+   bones that are thrown away after) and put on the bones of its painted body. keep: a bone, with all that hangs from it, or [bone, how large,
+   where from its parent: x, y, z, how many times larger or smaller the places of what hangs from it]; stub: bones the animation looks for, with nothing on them.
+   What the hero carries comes with its body (its file has a bone wpnR or wpnL); if it does not, the old one does. */
+function kitOld(R, L, keep, stub) {
+  const R0 = mkRig(1); R0.look = L; R0.key = R.key; const info = Object.assign({}, HERO_BUILD[R.key](R0, L)), own = R.H.bones;
+  const adopt = b => { const n = b.name; R.B[n] = b; if (R0.pb[n]) R.pb[n] = R0.pb[n]; for (const c of b.children) if (c.name && R0.B[c.name] === c) adopt(c); };
+  const goods = (n, all) => { const from = R0.B[n], to = R.B[n]; if (R0.pb[n] && all) { if (R.pb[n]) R.pb[n].join(R0.pb[n]); else R.pb[n] = R0.pb[n]; } for (const c of from.children.slice()) if (!(c.name && R0.B[c.name] === c)) to.add(c); };
+  for (const n of ['wpnL', 'wpnR']) { R.B[n].rotation.copy(R0.B[n].rotation); if (!own.includes(n)) goods(n, true); }
+  for (const k of keep || []) { const [n, sc, x, y, z] = Array.isArray(k) ? k : [k], b = R0.B[n]; if (!b) continue; if (R.B[n] && !stub?.includes(n) && /^(hand|head|spine|hips|fore|arm)/.test(n)) { goods(n, true); continue; }
+    const p = R.B[b.parent.name] || R.root; if (x != null) b.position.set(x, y, z); if (sc) b.scale.multiplyScalar(sc); p.add(b); adopt(b); }
+  for (const k of stub || []) { const [n, x, y, z] = Array.isArray(k) ? k : [k], b = R0.B[n]; if (R.B[n] || !b) continue; const p = b.position; R.nb(n, x == null ? p.x : x, y == null ? p.y : y, z == null ? p.z : z, R.B[b.parent.name] || R.B.body).rotation.copy(b.rotation); }
+  R.old = R0; delete info.ptop; return info;
+}
+/* where the head of a painted figure is, from its bone: the top of the skull, its middle, how large it is beside the heads there used to be */
+function skullOf(R) { const r = R.H.rig, top = r.top - r.hip - 0.05 - r.head[0]; return { top, mid: top - 0.108, z: 0.012, k: 0.46 }; }
 /* the shards that go round a weaver of glass (gsh), as many as n: each cut its own way, in the colours of stained glass */
 Object.assign(HERO_KIT, {
   caelen(R, L) {       // his lance, slender, banded in gold, a long point of crystal at its head and a bead of it at its foot; and stained glass turning in the air about him
@@ -2071,6 +2092,63 @@ Object.assign(HERO_KIT, {
     return { style: 'chrono' };
   },
 });
+for (const k of ['kaela', 'bram', 'thorn', 'rook', 'vex', 'tavi', 'orin', 'mira', 'hesta', 'sorrel', 'odile', 'zephyrus']) HERO_KIT[k] = (R, L) => kitOld(R, L);       // (all they have is on them, or in their hands)
+Object.assign(HERO_KIT, {
+  lyra: (R, L) => kitOld(R, L, ['flake', 'pup']),
+  zephyr: (R, L) => kitOld(R, L, ['orb']),
+  sera(R, L) { const i = kitOld(R, L), h = skullOf(R), hc = L.halo || '#ffd76a', q = glowPart(R, 'head', new THREE.TorusGeometry(0.115, 0.0085, 8, 40), hc, 0, h.top + 0.105, -0.015, 0.42); q.rotation.x = HP2 - 0.16; return i; },       // her ring of light
+  miel: (R, L) => kitOld(R, L, ['skep', 'bees', 'bees2']),
+  senka(R, L) {       // the needles he has gathered stand like a fan in the fur at the back of his head
+    const i = kitOld(R, L), h = skullOf(R), c = L.ndl || L.glow; for (let j = 0; j < 5; j++) { const a = (j - 2) * 0.46, m = glowPart(R, 'head', new THREE.CylinderGeometry(0.0035, 0.0095, 0.27, 6), c, Math.sin(a) * 0.19, h.mid + 0.055 + Math.cos(a) * 0.19, -0.155, 0); m.rotation.z = -a; m.rotation.x = -0.25; m.name = 'nd' + j; R.B[m.name] = m; } return i; },
+  halvar: (R, L) => kitOld(R, L, ['lant', 'sov', 'sovB', 'sovAL', 'sovAR', ['sovH', 0.5, 0, 0.0, 0], ['sovL', 0.8], ['sovR', 0.8], 'sovT'], ['hvTop', 'hvF', 'hvB']),
+  vance: (R, L) => kitOld(R, L, ['fill'], ['boil', 'pipe0', 'pipe1', 'ctL', 'ctR']),
+  zarek: (R, L) => kitOld(R, L, ['bkL', 'bkR', 'dartL', 'dartR', 'zring', 'spark', 'sparkL']),
+  nerith(R, L) {       // the bell she wears, seen through, with its light in it; the frilled arms down her back; the ribbons she floats on; the little bell in her hand
+    const h = skullOf(R), i = kitOld(R, L, [['bell', 0.66, 0, h.top - 0.015, -0.03], ['veil', 0.72, 0, h.top - 0.06, -0.17]]), t = R.old.B.hips.children.find(q => q.name === 'tend'); R.B.hips.add(t);
+    R.P('handR').cyl(0.012, 0.012, 0.1, L.trim, { y: -0.05, m: 'gold' }, 10).dome(0.066, L.frill, { y: -0.17, sy: 1.15, c2: L.rim, sh: 0.9, m: 'gem' }, HP2, 20).tor(0.066, 0.0095, L.trim, { y: -0.17, rx: HP2, m: 'gold' }, 7, 26); glowPart(R, 'handR', new THREE.SphereGeometry(0.021, 12, 9), L.glow, 0, -0.182, 0, 0.36); return Object.assign(i, { ptop: 2.45 }); },
+});
+/* what a skin adds to a painted figure (SKIN_PARTS are for the figures there used to be) */
+const FIG_PARTS = {
+  _c: (R, bn, hex, r, seed, x, y, z, sx, sy, sz, rx, rz, h) => { const m = new THREE.Mesh(gemGeo(r, seed), crystalMat(hex)); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.set(rx || 0, 0, rz || 0); R.B[bn].add(m); if (h) { const q = halo(hex, h, 0.55); q.position.set(x, y, z); R.B[bn].add(q); } return m; },
+  pauldrons(R, L) { const c = L.glow || L.acc || L.trim; for (const [s, k] of [['L', 1], ['R', -1]]) for (const [i, x, y, z, l, a] of [[0, 0.035, 0.145, -0.01, 1.9, 0.18], [1, 0.095, 0.12, 0.03, 1.45, 0.62], [2, 0.09, 0.115, -0.05, 1.3, 0.72]]) FIG_PARTS._c(R, 'arm' + s, c, 0.034 + (i ? 0 : 0.008), i + 2, k * x, y, z, 0.8, l, 0.8, i === 2 ? -0.3 : i === 1 ? 0.22 : 0, -k * a, i ? 0 : 0.3); },
+  plume(R, L) { const c = L.acc || L.trim, h = skullOf(R), P = new PB(); for (let i = 0; i < 6; i++) { const q = i / 5; P.root([[0, h.top + 0.05 - q * 0.05, 0.05 - q * 0.17], [0, h.top + 0.17 - q * 0.07, -0.02 - q * 0.22], [0, h.top + 0.24 - q * 0.17, -0.13 - q * 0.26]], 0.036 - 0.003 * i, 0.002, '#ffffff', {}, 7, 9); } const m = new THREE.Mesh(P.geo(), glowMat(c)); R.B.head.add(m); const g = halo(c, 0.6, 0.5); g.position.set(0, h.top + 0.15, -0.08); R.B.head.add(g); },
+  shards(R, L) { const c = L.glow || L.trim, n = 5; R.nb('skorb', 0, 1.12, 0, R.B.body); for (let i = 0; i < n; i++) { const a = i / n * TAU; FIG_PARTS._c(R, 'skorb', c, 0.045 + 0.012 * (i % 2), i + 1, Math.cos(a) * 0.62, i % 2 ? 0.16 : -0.12, Math.sin(a) * 0.62, 0.7, 2.1, 0.7, 0, 0.25 * (i % 2 ? 1 : -1), i % 2 ? 0 : 0.5); } },
+  visor(R, L) { const h = skullOf(R), m = glowPart(R, 'head', new THREE.TorusGeometry(0.108, 0.0075, 8, 26, 2.1), L.trim, 0, h.mid + 0.004, h.z + 0.012, 0); m.rotation.set(-HP2, 0, -1.05 - HP2 + Math.PI); const g = halo(L.trim, 0.34, 0.5); g.position.set(0, h.mid, 0.13); R.B.head.add(g); },
+  spines(R, L) { const c = L.glow || L.trim; for (let i = 0; i < 4; i++) FIG_PARTS._c(R, 'spine', c, 0.044 - i * 0.005, i + 1, 0, 0.45 - i * 0.12, -0.185, 0.75, 1.9 - i * 0.15, 0.75, -1.15 - i * 0.12, 0, i ? 0 : 0.35); },
+  banner(R, L) { const T = R.P('spine'), c = L.cape || L.body, z = -0.2; T.cyl(0.0125, 0.0145, 1.15, '#4a3424', { y: 0.72, z, m: 'wood' }, 10).sph(0.027, L.trim, { y: 1.31, z, m: 'gold' }).cone(0.02, 0.1, L.trim, { y: 1.38, z, m: 'gold' }, 10).tor(0.0175, 0.006, L.trim, { y: 1.22, z, rx: HP2, m: 'gold' }, 6, 14);
+    const G = (x0, x1, y0, y1, dz, nx) => { const g = new THREE.PlaneGeometry(1, 1, nx || 12, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5, x = lerp(x0, x1, u), y = lerp(y0, y1, v); p.setXYZ(i, x, y - 0.02 * x * x * 6, 0.05 * Math.sin(x * 11 + v * 1.4) * Math.min(1, x * 5) + dz); } g.computeVertexNormals(); return g; };
+    for (const k of [1, -1]) { const f = G(0.012, 0.36, 0.72, 1.2, k * 0.003), t = G(0.012, 0.375, 0.7, 0.735, k * 0.006), t2 = G(0.012, 0.375, 1.185, 1.215, k * 0.006), t3 = G(0.345, 0.375, 0.7, 1.215, k * 0.006, 2); for (const [g, hx] of [[f, c], [t, L.trim], [t2, L.trim], [t3, L.trim]]) { if (k < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const q = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = q; } g.computeVertexNormals(); } T.add(g, hx, { z, c2: shade(hx, 0.2), sh: 0.85, m: hx === c ? 'cloth' : 'gold' }); } } },
+  gem(R, L) { FIG_PARTS._c(R, 'spine', L.glow || L.trim, 0.03, 3, 0, R.H.rig.arm[1] - 0.14, 0.185, 0.85, 1.35, 0.6, -0.1, 0, 0.42); },
+  scarf(R, L) { if (R.B.scarf) return; const c = L.acc || L.trim, y = R.H.rig.head[0] - 0.118, zb = R.H.rig.head[1] - 0.01; for (const [r, t, dy, q] of [[0.118, 0.034, -0.012, 0.16], [0.1, 0.03, 0.022, -0.02]]) R.P('spine').tor(r, t, c, { y: y + dy, z: zb + 0.012, rx: HP2 + q, c2: shade(c, 0.16), sh: 0.85, m: 'cloth' }, 9, 26);
+    R.nb('scarf', 0.05, y - 0.01, zb - 0.125, R.B.spine); strip(R, 'scarf', 0.115, 0.56, 0.014, c, { c2: shade(c, 0.22), sh: 0.8 }); strip(R, 'scarf', 0.095, 0.42, 0.012, shade(c, -0.1), { x: -0.07, rz: -0.14, z: -0.012, c2: c, sh: 0.8 }); },
+  halo(R, L) { const c = L.glow || L.trim, h = skullOf(R); glowPart(R, 'head', new THREE.TorusGeometry(0.2, 0.0075, 8, 48), c, 0, h.mid + 0.02, -0.15, 0.75); glowPart(R, 'head', new THREE.TorusGeometry(0.172, 0.0035, 6, 48), c, 0, h.mid + 0.02, -0.15, 0);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, l = i % 2 ? 0.045 : 0.085; glowPart(R, 'head', new THREE.ConeGeometry(0.0095, l, 5), c, Math.cos(a) * (0.212 + l / 2), h.mid + 0.02 + Math.sin(a) * (0.212 + l / 2), -0.15, 0).rotation.z = a - HP2; } },
+  crown(R, L) { const H = R.P('head'), c = L.trim, h = skullOf(R), y = h.top - 0.01, r = 0.092; H.tor(r, 0.0085, c, { y, z: h.z, rx: HP2 - 0.16, m: 'gold' }, 8, 36).tor(r * 0.99, 0.006, shade(c, 0.3), { y: y + 0.02, z: h.z - 0.003, rx: HP2 - 0.16, m: 'gold' }, 6, 36); for (let i = 0; i < 9; i++) { const a = HP2 + (i - 4) * 0.36, l = 0.075 - Math.abs(i - 4) * 0.009, x = Math.cos(a) * r, z = Math.sin(a) * r; H.cone(0.0115, l, c, { x, y: y + 0.012 + l / 2 - z * 0.16, z: z + h.z, sz: 0.55, ry: -a + HP2, m: 'gold' }, 7).sph(0.006, shade(c, 0.4), { x, y: y + 0.014 + l - z * 0.16, z: z + h.z }); }
+    FIG_PARTS._c(R, 'head', L.glow || '#7dffb5', 0.017, 2, 0, y + 0.012 + 0.012, r + h.z + 0.008, 0.8, 1.4, 0.7, 0, 0, 0.16); },
+  horns(R, L) { const H = R.P('head'), c = L.trim, h = skullOf(R); for (const k of [-1, 1]) H.root([[k * 0.075, h.top - 0.045, 0.03], [k * 0.15, h.top + 0.0, 0.03], [k * 0.19, h.top + 0.09, 0.05], [k * 0.165, h.top + 0.18, 0.075]], 0.027, 0.002, shade(c, -0.25), { c2: c, sh: 0.8, m: 'shell' }, 9, 16); },
+  antlers(R, L) { const H = R.P('head'), c = '#8a6a48', h = skullOf(R), t = L.trim; for (const k of [-1, 1]) { H.root([[k * 0.06, h.top - 0.035, 0.02], [k * 0.13, h.top + 0.05, 0.0], [k * 0.21, h.top + 0.14, 0.0], [k * 0.2, h.top + 0.29, 0.03]], 0.0165, 0.003, c, { c2: shade(c, 0.35), sh: 0.8, m: 'wood' }, 8, 18);
+      for (const [a, b] of [[[0.12, 0.04, 0.0], [0.1, 0.15, 0.05]], [[0.175, 0.095, 0.0], [0.28, 0.14, 0.02]], [[0.21, 0.17, 0.0], [0.3, 0.26, 0.02]], [[0.2, 0.2, 0.01], [0.14, 0.29, 0.03]]]) H.root([[k * a[0], h.top + a[1], a[2]], [k * (a[0] + b[0]) / 2 + k * 0.012, h.top + (a[1] + b[1]) / 2 - 0.01, (a[2] + b[2]) / 2], [k * b[0], h.top + b[1], b[2]]], 0.0105, 0.002, c, { c2: shade(c, 0.4), sh: 0.8, m: 'wood' }, 7, 9);
+      for (const [x, y] of [[0.28, 0.14], [0.3, 0.26], [0.2, 0.29]]) glowPart(R, 'head', new THREE.SphereGeometry(0.013, 10, 8), t, k * x, h.top + y, 0.025, 0.14); } },
+  corona(R, L) {       // a black sun at his back
+    const c = L.trim; R.nb('corona', 0, 0.6, -0.34, R.B.spine); R.nb('rays', 0, 0, 0, R.B.corona); R.P('corona').cyl(0.34, 0.34, 0.02, '#050308', { rx: HP2, m: 'plain' }, 48); glowPart(R, 'corona', new THREE.TorusGeometry(0.355, 0.017, 8, 64), c, 0, 0, 0, 0); R.B.rays.add(new THREE.Mesh(new THREE.PlaneGeometry(1.85, 1.85), fxMat(c, 0.85, { map: GX.tex.corona })));
+    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, len = i % 4 === 0 ? 0.32 : i % 2 ? 0.13 : 0.2, m = glowPart(R, 'rays', new THREE.ConeGeometry(0.019, len, 6), i % 2 ? L.acc || c : c, Math.cos(a) * (0.385 + len / 2), Math.sin(a) * (0.385 + len / 2), 0, 0); m.rotation.z = a - HP2; m.scale.z = 0.35; } },
+  wingblades(R, L) {       // four blades that hang in the air behind his shoulders
+    const c = L.trim; R.nb('wings', 0, 1.36, -0.36, R.B.body);
+    for (let i = 0; i < 4; i++) { const k = i < 2 ? -1 : 1, hi = i % 2, n = 'wb' + i, len = hi ? 1.0 : 0.78; R.nb(n, k * (0.3 + hi * 0.12), hi ? 0.2 : -0.08, 0, R.B.wings); R.B[n].userData.k = k; R.B[n].userData.hi = hi;
+      R.P(n).add(bladeGeo([[0, -0.08, 0], [k * 0.02, len * 0.3, 0], [k * 0.01, len * 0.7, 0], [-k * 0.05, len, 0]], 0.115, 0.012, [0, 0, 1], k, 24), '#15101f', { c2: shade(L.body, 0.3), sh: 0.75, m: 'steel' }).oct(0.032, L.belt || c, { y: 0.03, sz: 0.6, m: 'gold' }); const ed = new THREE.Mesh(bladeGeo([[k * 0.055, 0.02, 0], [k * 0.075, len * 0.35, 0], [k * 0.05, len * 0.7, 0], [-k * 0.045, len * 1.0, 0]], 0.022, 0.0135, [0, 0, 1], k, 20), glowMat(c)); R.B[n].add(ed); glowPart(R, n, new THREE.OctahedronGeometry(0.024, 1), L.acc || c, 0, 0.03, 0.022, hi ? 0.42 : 0); } },
+  eclipsed(R, L) { const c = L.trim, ys = R.H.rig.arm[1]; FIG_PARTS.pauldrons(R, Object.assign({}, L, { glow: c })); glowPart(R, 'spine', new THREE.TorusGeometry(0.05, 0.007, 8, 32), c, 0, ys - 0.15, 0.19, 0.4); FIG_PARTS._c(R, 'spine', L.acc || c, 0.022, 2, 0, ys - 0.15, 0.192, 1, 1, 0.7, 0, 0, 0.3); FIG_PARTS.visor(R, { trim: L.acc || c }); },
+  starhalo(R, L) {       // a tilted ring of light behind the head and shoulders, five stars riding round it
+    const c = L.trim, a2 = L.acc || c; R.nb('corona', 0, 0.72, -0.27, R.B.spine); R.nb('rays', 0, 0, 0, R.B.corona); R.B.corona.rotation.x = -0.3; glowPart(R, 'corona', new THREE.TorusGeometry(0.42, 0.0085, 8, 72), c, 0, 0, 0, 0); glowPart(R, 'corona', new THREE.TorusGeometry(0.35, 0.004, 6, 64), a2, 0, 0, 0, 0);
+    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.3, m = glowPart(R, 'rays', new THREE.OctahedronGeometry(0.055, 0), i % 2 ? a2 : '#ffffff', Math.cos(a) * 0.42, Math.sin(a) * 0.42, 0, i % 2 ? 0.28 : 0.45); m.scale.set(0.42, 1.5, 0.3); m.rotation.z = a - HP2; } },
+  cometcape(R, L) { if (!R.B.wtail) SKIN_PARTS.cometcape(R, L); },
+  constellation(R, L) {       // stars pinned across his chest, joined by lines of light
+    const c = L.trim, a2 = L.acc || c, y0 = R.H.rig.arm[1] - 0.46, pts = [[-0.12, 0.43], [-0.04, 0.33], [0.06, 0.385], [0.115, 0.27], [0.0, 0.2]], zf = (x, y) => 0.165 - x * x * 2.2 - Math.max(0, 0.3 - y) * 0.12;
+    pts.forEach((q, i) => glowPart(R, 'spine', new THREE.OctahedronGeometry(i === 2 ? 0.02 : 0.014, 0), i === 2 ? '#ffffff' : c, q[0], q[1] + y0, zf(q[0], q[1]), i === 2 ? 0.3 : 0));
+    for (let i = 0; i < pts.length - 1; i++) { const p = pts[i], q = pts[i + 1], A = new THREE.Vector3(p[0], p[1] + y0, zf(p[0], p[1])), D = new THREE.Vector3(q[0], q[1] + y0, zf(q[0], q[1])).sub(A), m = glowPart(R, 'spine', new THREE.CylinderGeometry(0.0028, 0.0028, D.length(), 5), c, A.x + D.x / 2, A.y + D.y / 2, A.z + D.z / 2, 0); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.normalize()); } },
+  bloomtail(R, L) { FIG_PARTS.blossoms(R, L); }, bloomrobe() {},
+  blossoms(R, L) { const H = R.P('head'), h = skullOf(R), pet = L.sash || L.glow; for (const [x, y, z, s] of [[-0.098, 0.05, 0.03, 1], [-0.105, 0.01, -0.02, 0.8], [-0.085, 0.085, -0.005, 0.7]]) { for (let i = 0; i < 6; i++) { const q = i / 6 * TAU; H.sph(0.0165 * s, pet, { x, y: h.mid + y + Math.cos(q) * 0.021 * s, z: z + Math.sin(q) * 0.021 * s, sx: 0.4, c2: '#ffe3f4', m: 'cloth' }, 8, 6); } H.sph(0.0095 * s, '#ffe9a8', { x: x - 0.006, y: h.mid + y, z }, 7, 5); } },
+  ruff(R, L) { const y = R.H.rig.head[0] - 0.05; for (const [r, t, dy] of [[0.125, 0.05, -0.02], [0.105, 0.04, 0.03]]) R.P('spine').tor(r, t, '#f4f7fa', { y: y + dy, z: R.H.rig.head[1] + 0.01, rx: HP2, c2: '#ffffff', m: 'fur' }, 9, 28); },
+};
 /* a toothed wheel, cut through between its spokes: r to the foot of its teeth, n of them, th thick */
 function cogGeo(r, n, th, spokes) {
   const s = new THREE.Shape(), q = TAU / n; for (let i = 0; i < n; i++) for (const [a, k] of [[-0.5, 1], [-0.27, 1], [-0.17, 1.2], [0.17, 1.2], [0.27, 1]]) { const w = (i + a) * q, R = r * k; if (!i && a === -0.5) s.moveTo(Math.cos(w) * R, Math.sin(w) * R); else s.lineTo(Math.cos(w) * R, Math.sin(w) * R); } s.closePath();
@@ -2079,7 +2157,8 @@ function cogGeo(r, n, th, spokes) {
 }
 function buildFigTemplate(key, skin, far) {
   const H = FIG.got[key], L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, R = figRig(H); R.look = L; R.key = key; PB.wear = heroWear(key, L); const info = HERO_KIT[key] ? HERO_KIT[key](R, L) : { style: 'slash' };
-  if (L.wglow) wglow(R, key, L.wglow); if (info.wl != null) R.B.wpnL.rotation.x = info.wl; if (info.wr != null) R.B.wpnR.rotation.x = info.wr;
+  for (const n of sk.parts || []) if (FIG_PARTS[n]) FIG_PARTS[n](R, L);
+  if (L.wglow) { if (H.bones.includes('wpnR') || H.bones.includes('wpnL')) figGlow(R, key, L.wglow); else wglow(R, key, L.wglow); } if (info.wl != null) R.B.wpnL.rotation.x = info.wl; if (info.wr != null) R.B.wpnR.rotation.x = info.wr;
   finishRig(R); PB.wear = null; figSkin(R, far);
   R.root.userData.info = { fig: H, style: sk.style || info.style, hover: sk.hover || info.hover || 0, stride: sk.stride != null ? sk.stride : info.stride == null ? 1 : info.stride, size: info.size || 1, ptop: info.ptop || H.rig.top + 0.12 }; return R.root;
 }
@@ -2375,6 +2454,29 @@ function crystalMat(hex, ghost) {
 }
 const STONE = { st: '#7c7e76', st2: '#96968a', dk: '#4c5154' };       // what the towers and shrines are built of: a pale stone, a paler one for what is cut fine, a dark one underfoot
 const PLATE_Y = [1.44, 1.74, 2.04, 2.34];       // gold plating: four bands up a turret's shaft, the topmost the first to go
+function platesOn(root, wide) {       // the gold plating a turret wears at first: a band to each of PLATE_Y
+  const pl = bone('plates', 0, 0, 0, root); pl.visible = false;       // shown by animStructure, as many as the turret still wears
+  PLATE_Y.forEach((y, i) => {
+    const r = (wide || 0.56 - (y - 0.55) / 2.3 * 0.16) + 0.05, q = new PB();
+    q.cyl(r - 0.008, r + 0.012, 0.25, '#dc9f28', { c2: '#ffd766', sh: 0.85 }, 20).cyl(r + 0.03, r + 0.03, 0.04, '#ffe9a3', { y: 0.127 }, 20).cyl(r + 0.036, r + 0.036, 0.04, '#c08a22', { y: -0.127 }, 20);
+    for (let j = 0; j < 4; j++) { const a = j / 4 * TAU + 0.3927 + (i % 2) * 0.7854, d = r * 0.924 + 0.022; q.oct(0.07, '#fff3c8', { x: Math.cos(a) * d, z: Math.sin(a) * d, sy: 1.3, ry: -a }); }
+    const m = q.mesh(GX.mat.gold); m.position.y = y; m.name = 'plate' + i; m.receiveShadow = false; pl.add(m);
+  });
+}
+/* A painted tower or shrine (figures/props/keep.py, art/keep0.prop for the allies; the same in the paint of keep1.webp for the foes): standing, fallen, and the crystal
+   over it. KEEP: the two files, once they are here. */
+const KEEP = [null, null];
+function keepWant() {
+  if (KEEP[0]) return; const here = (i, P) => { KEEP[i] = P; if (V.structs) { for (const v of V.structs.values()) V.ug.remove(v.o); V.structs.clear(); } };
+  artProps('keep0').then(P => { if (!P) return; here(0, P); if (typeof scvShards === 'function') scvShards(); const t = artTex('keep1', '#8a9094', { clamp: 1, then: () => here(1, { geo: P.geo, tex: t }) }); });
+}
+function keepOf(team) { const i = teamHex(team) === PAL.blue ? 0 : 1; return KEEP[i] ? { P: KEEP[i], i } : null; }
+function buildKeep(K, big, hex) {
+  const root = new THREE.Group(), M = propMat('keep' + K.i, K.P.tex, { lit: 1 }), Q = propMat('keep' + K.i, K.P.tex, { lit: 1, ghost: 1 }), mk = (n, name, to) => { const m = new THREE.Mesh(K.P.geo[n], M); m.name = name; m.userData.two = 1; m.castShadow = true; to.add(m); return m; }, k = big ? 'c' : 't';
+  const tower = mk(k + '0', 'tower', root); tower.receiveShadow = true; const rub = mk(k + '1', 'rubble', root); rub.visible = false; rub.receiveShadow = true; if (!big) platesOn(root, 0.62);
+  const cr = bone('crystal', 0, big ? 2.75 : 4.05, 0, root); mk(k + '2', 'gem', cr); if (big) { const orbit = bone('orbit', 0, 0, 0, cr); for (let i = 0; i < 3; i++) { const m = mk('c3', '', orbit); m.position.set(Math.cos(i * 2.094) * 1.2, Math.sin(i * 2.4) * 0.3, Math.sin(i * 2.094) * 1.2); } }
+  const h = halo(hex, big ? 4.2 : 2.4, big ? 0.36 : 0.5); h.name = 'halo'; cr.add(h); root.userData.keep = [M, Q]; return root;
+}
 function buildTurret(team) {
   const tc = teamHex(team), { st, st2, dk } = STONE, gd = '#c9962e', iron = '#4b525b', root = new THREE.Group(), pb = new PB(), rAt = y => 0.545 - (y - 0.55) / 2.3 * 0.155;
   pb.course(0.09, 0.95, 0.2, 18, 0.34, dk, 1).cyl(0.8, 0.8, 0.18, '#3b3e42', { y: 0.09, m: 'cut' }).course(0.28, 0.8, 0.2, 16, 0.3, st, 2).cyl(0.7, 0.7, 0.36, '#45484c', { y: 0.19, m: 'cut' });
@@ -2396,13 +2498,7 @@ function buildTurret(team) {
   pb.cyl(0.24, 0.34, 0.14, iron, { y: 3.2 }, 20).tor(0.25, 0.022, gd, { y: 3.27, rx: HP2 }, 5, 20);
   for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + 0.4, s = Math.sin(a), c = Math.cos(a); pb.root([[s * 0.22, 3.2, c * 0.22], [s * 0.4, 3.42, c * 0.4], [s * 0.44, 3.72, c * 0.44], [s * 0.33, 3.98, c * 0.33]], 0.045, 0.008, iron, { m: 'iron' }, 8, 8).tor(0.043, 0.012, gd, { x: s * 0.41, y: 3.46, z: c * 0.41, rx: HP2 }, 5, 12); }
   const tower = pb.mesh(GX.mat.vc); tower.name = 'tower'; tower.receiveShadow = false; root.add(tower);
-  const pl = bone('plates', 0, 0, 0, root); pl.visible = false;       // shown by animStructure, as many as the turret still wears
-  PLATE_Y.forEach((y, i) => {
-    const r = 0.56 - (y - 0.55) / 2.3 * 0.16 + 0.05, q = new PB();
-    q.cyl(r - 0.008, r + 0.012, 0.25, '#dc9f28', { c2: '#ffd766', sh: 0.85 }, 8).cyl(r + 0.03, r + 0.03, 0.04, '#ffe9a3', { y: 0.127 }, 8).cyl(r + 0.036, r + 0.036, 0.04, '#c08a22', { y: -0.127 }, 8);
-    for (let j = 0; j < 4; j++) { const a = j / 4 * TAU + 0.3927 + (i % 2) * 0.7854, d = r * 0.924 + 0.022; q.oct(0.07, '#fff3c8', { x: Math.cos(a) * d, z: Math.sin(a) * d, sy: 1.3, ry: -a }); }
-    const m = q.mesh(GX.mat.gold); m.position.y = y; m.name = 'plate' + i; m.receiveShadow = false; pl.add(m);
-  });
+  platesOn(root);
   const cr = bone('crystal', 0, 4.05, 0, root);
   const gem = new THREE.Mesh(gemGeo(0.34, 3), crystalMat(shade(tc, 0.15))); gem.scale.set(1, 1.7, 1); gem.castShadow = true; gem.name = 'gem'; gem.userData.hex = shade(tc, 0.15); cr.add(gem);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.022, 8, 44), glowMat(shade(tc, 0.3))); ring.rotation.x = HP2; ring.position.y = -0.5; ring.name = 'ring'; cr.add(ring);
@@ -2439,6 +2535,11 @@ function buildCrystal(team) {
   return root;
 }
 
+function lordHat(root) {       // the season: a Santa hat between the painted lord's horns, its tip flopped over to one side
+  const hd = root.getObjectByName('head'); if (!FESTIVE || WORLD.gloom || !hd || !root.getObjectByName('skinned')) return root; const P = new PB();
+  P.tor(0.27, 0.085, '#f7f4ee', { y: 0.2, rx: HP2, sh: 0.9, m: 'fur' }, 10, 28).loft([[0.2, 0.255, 0.255], [0.42, 0.2, 0.2, -0.02], [0.62, 0.13, 0.13, -0.08], [0.74, 0.085, 0.085, -0.17], [0.73, 0.06, 0.06, -0.3], [0.64, 0.03, 0.03, -0.42]], '#c9222a', { c2: '#ef4a4a', sh: 0.8, m: 'cloth' }, 24).sph(0.1, '#f7f4ee', { x: -0.44, y: 0.6, sh: 0.9, m: 'fur' }, 14, 10);
+  const m = P.mesh(GX.mat.vc); m.castShadow = true; hd.add(m); return root;
+}
 /* ---------- instancing from templates ---------- */
 function unitTemplate(key, make) { return TPL.unit[key] || (TPL.unit[key] = make()); }
 /* A Gilded Ward: what a Gildback leaves on the bank of its pit for the side that killed it. Its shell stood on end on its own six legs,
@@ -2463,18 +2564,18 @@ function wardStep(v, u, t) {
 }
 function unitInstance(u) {
   let tpl, v = { kind: u.kind, walk: 0, runK: 0, seed: Math.random() * 9, clipT: 9, clipDur: 0.4, lastAtk: 0, face: null, deadT: 0 };
-  const sw = WORLD.swap ? 's' : '';       // (a team's things are kept in both colours: which one is the allies' depends on who is looking)
+  const sw = WORLD.swap ? 's' : '', got = n => thingOf(n) ? 'p' : '', mate = teamHex(u.team) === PAL.blue, side = mate ? { team: '#2b5c9c', glow: '#62d2ff' } : { team: '#8a2a2e', glow: '#ff9a3c' };       // (a team's things are kept in both colours: which one is the allies' depends on who is looking)
   if (u.kind === 'minion') {
     const md = u.mdl && u.mdl !== 'lord' && u.mdl !== 'melee' && u.mdl !== 'ranged' && u.mdl !== 'siege' ? u.mdl : null;       // Wave Defense: a foe in the shape of one of the creatures of the woods (v.mob: it moves as they do)
-    if (md) { const tk = md === 'turtle' ? 2 : null; tpl = unitTemplate('wd' + md, () => buildMonster(md, null, tk)); v.sub = md; v.mob = 1; v.top = tk != null ? 4.3 : MOB_TOP[md]; }
-    else if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw + (WORLD.gloom ? 'g' : ''), () => buildMonster('lord', teamHex(u.team))); v.sub = 'lord'; v.top = 3.5; }
-    else { tpl = unitTemplate(u.mtype + u.team + sw, () => buildMinion(u.mtype, u.team)); v.sub = u.mtype; v.top = u.mtype === 'siege' ? 1.15 : 1.3; }
-  } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk), () => buildMonster(u.mtype, null, tk)); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : u.mtype === 'turtle' ? 1.6 : u.mtype === 'lord' ? 3.5 : MOB_TOP[u.mtype]; }
-  else if (u.kind === 'turret') { tpl = unitTemplate('t' + u.team + sw, () => buildTurret(u.team)); v.top = 4.75; }
+    if (md) { const tk = md === 'turtle' ? 2 : null; const mn = md === 'turtle' ? 'turtle2' : md === 'crimson' ? 'azure' : md; tpl = unitTemplate('wd' + md + got(mn), () => thingDress(buildMonster(md, null, tk), mn, md === 'crimson' ? 'c' : '', md === 'crimson' ? { glow: '#ff6a4a' } : null)); v.sub = md; v.mob = 1; v.top = tk != null ? 4.3 : MOB_TOP[md]; }
+    else if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw + (WORLD.gloom ? 'g' : '') + got('lord'), () => lordHat(thingDress(buildMonster('lord', teamHex(u.team)), 'lord', mate ? 'a' : 'e', { glow: teamHex(u.team) }))); v.sub = 'lord'; v.top = 3.5; }
+    else { tpl = unitTemplate(u.mtype + u.team + sw + got(u.mtype), () => thingDress(buildMinion(u.mtype, u.team), u.mtype, mate ? 'a' : 'e', side)); v.sub = u.mtype; v.top = u.mtype === 'siege' ? 1.15 : 1.3; }
+  } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; const mn = u.mtype === 'turtle' ? 'turtle' + (tk == null ? 1 : tk) : u.mtype === 'crimson' ? 'azure' : u.mtype; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk) + got(mn), () => { const o = thingDress(buildMonster(u.mtype, null, tk), mn, u.mtype === 'crimson' ? 'c' : '', u.mtype === 'crimson' ? { glow: '#ff6a4a' } : null); return u.mtype === 'lord' ? lordHat(o) : o; }); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : u.mtype === 'turtle' ? 1.6 : u.mtype === 'lord' ? 3.5 : MOB_TOP[u.mtype]; }
+  else if (u.kind === 'turret') { const K = keepOf(u.team); tpl = unitTemplate('t' + u.team + sw + (K ? 'p' : ''), () => K ? buildKeep(K, false, teamHex(u.team)) : buildTurret(u.team)); v.top = 4.75; }
   else if (u.kind === 'ward') { tpl = unitTemplate('w' + u.team + sw, () => buildWard(u.team)); v.top = 1.55; }
-  else { tpl = unitTemplate('c' + u.team + sw, () => buildCrystal(u.team)); v.top = 5.3; }
-  v.o = tpl.clone(true); v.b = bonesOf(v.o);
-  v.o.traverse(x => { if (x.isMesh) x.castShadow = true; });
+  else { const K = keepOf(u.team); tpl = unitTemplate('c' + u.team + sw + (K ? 'p' : ''), () => K ? buildKeep(K, true, teamHex(u.team)) : buildCrystal(u.team)); v.top = 5.3; }
+  v.o = figClone(tpl); v.b = bonesOf(v.o); v.painted = !!tpl.userData.painted; v.keep = tpl.userData.keep || null;
+  v.o.traverse(x => { if (x.isMesh && !x.userData.line) x.castShadow = true; });
   return v;
 }
 
@@ -3402,11 +3503,13 @@ function animHero(v, s, t, dt) {
     const sn = Math.max(A >= 0 || I > 0 ? (v.snip || 0) : 0, s.recall > 0 ? (_rq.snip || 0) : 0), op = 0.2 + sn * 0.5; if (!(A >= 0) && !(I > 0)) v.snip = 0;
     B.shA.rotation.z += (op - B.shA.rotation.z) * Math.min(1, dt * 30); B.shB.rotation.z = -B.shA.rotation.z;
   }
-  if (B.cog0) {       // Sari. The wheels of her staff turn against one another, faster when she casts or strikes (and while she looks her gauntlet over: v.cgI); each panel of her tabard is lifted by whichever knee comes up under it; and the hourglass is gone from her back while it is thrown and its dome stands (v.hgOut: the view says so), and back with a start
+  if (B.tabF || B.tabB) {       // the panels that hang before and behind: each is lifted by whichever knee comes up under it
+    const fw = Math.max(0, -p.lLx, -p.lRx), bw = Math.max(0, p.lLx, p.lRx), kk = Math.min(1, dt * 16), sway = Math.sin(t * 2.2 + v.seed) * 0.025;
+    if (B.tabF) B.tabF.rotation.x += (-0.02 - fw * 0.95 + sway - B.tabF.rotation.x) * kk; if (B.tabB) B.tabB.rotation.x += (0.02 + bw * 0.95 + sway - B.tabB.rotation.x) * kk;
+  }
+  if (B.cog0) {       // Sari. The wheels of her staff turn against one another, faster when she casts or strikes (and while she looks her gauntlet over: v.cgI); and the hourglass is gone from her back while it is thrown and its dome stands (v.hgOut: the view says so), and back with a start
     const busy = C || A >= 0 ? 1 : 0, bq = v.cgB = (v.cgB || 0) + (busy - (v.cgB || 0)) * Math.min(1, dt * 6); v.cgA = (v.cgA == null ? v.seed : v.cgA) + dt * (0.8 + bq * 6.5 + (I > 0 ? (v.cgI || 0) : 0) * 1.5);
     B.cog0.rotation.z = v.cgA; B.cog1.rotation.z = 0.2 - v.cgA * 1.65; B.cog2.rotation.z = 0.1 - v.cgA * 1.93; B.cog3.rotation.z = 0.3 - v.cgA * 2.6;
-    const fw = Math.max(0, -p.lLx, -p.lRx), bw = Math.max(0, p.lLx, p.lRx), kk = Math.min(1, dt * 16), sway = Math.sin(t * 2.2 + v.seed) * 0.025;
-    B.tabF.rotation.x += (-0.05 - fw * 0.95 + sway - B.tabF.rotation.x) * kk; B.tabB.rotation.x += (0.05 + bw * 0.95 + sway - B.tabB.rotation.x) * kk;
     const g = B.glass; if (v.hgOut) { if (g.visible) g.visible = false; v.hgK = 0; } else { if (!g.visible) { g.visible = true; v.hgK = 0.001; } if (v.hgK > 0) { v.hgK = Math.min(1, v.hgK + dt * 5); const q = v.hgK, e = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2); g.scale.setScalar(0.3 + 0.7 * e); if (q >= 1) { v.hgK = 0; g.scale.setScalar(1); } } }
   }
   if (B.boil) {       // Vance. The cannon lies across him: the forearm that holds it turned in at the shoulder, and it a little in that hand (not when it is up on his shoulder for a recall, and less when he is thrown). His left hand is put under its barrels wherever they are, but for when he lobs a canister with it, or is thrown, or has fallen; standing idle it goes to the valve on top and turns it (v.vnI). Each front of his coat is lifted by the knee under it. And the boiler shakes with what it holds (v.vnP, 0..1: the view says)
@@ -3516,7 +3619,7 @@ function animStructure(v, s, t, dt) {
   v.tw.visible = !dead; v.rb.visible = dead; cr.visible = !dead;
   if (s.kind === 'turret') { const n = dead ? 0 : s.plates | 0; if (v.pn !== n || v.pg !== s.ghost) { if (!v.pl) v.pl = v.o.getObjectByName('plates'); v.pl.visible = n > 0; v.pl.children.forEach((m, i) => { m.visible = i < n; m.material = s.ghost ? GX.mat.goldGhost : GX.mat.gold; m.castShadow = !s.ghost; }); v.pn = n; v.pg = s.ghost; } }
   if (dead) return;
-  if (v.ghost !== s.ghost) { v.ghost = s.ghost; v.tw.material = s.ghost ? GX.mat.vcGhost : GX.mat.vc; v.tw.castShadow = !s.ghost; v.gem.material = crystalMat(v.gem.userData.hex, s.ghost); v.halo.visible = !s.ghost; }
+  if (v.ghost !== s.ghost) { v.ghost = s.ghost; const K = v.keep; v.tw.material = K ? K[s.ghost ? 1 : 0] : s.ghost ? GX.mat.vcGhost : GX.mat.vc; v.tw.castShadow = !s.ghost; v.gem.material = K ? K[s.ghost ? 1 : 0] : crystalMat(v.gem.userData.hex, s.ghost); v.halo.visible = !s.ghost; }
   const charge = s.windT > 0 ? 1 : 0; v.ch = (v.ch || 0) + (charge - (v.ch || 0)) * Math.min(1, dt * 12);
   if (s.kind === 'turret') {
     cr.position.y = 4.05 + Math.sin(t * 2 + v.seed) * 0.1; cr.rotation.y = t * (1.1 + v.ch * 5);

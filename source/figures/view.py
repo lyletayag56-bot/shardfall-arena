@@ -50,7 +50,7 @@ def oklab(c):       # linear rgb -> how light, green-red, blue-yellow, as the ey
 
 # the look's colours, as the game finds them (figCol, 05ab_fig.js)
 import re
-ELSE = dict(hair='#2a2320', pants='body-0.35', boot='#2b2622', cape='body-0.2', metal='#aab2bb', eye='#6b4526', glow='trim', acc='trim', under='body-0.4', sash='trim', leather='#5a4030', brow='hair', lip='skin-0.22', lining='body-0.45', beard='hair', dark='#26222b')
+ELSE = dict(hair='#2a2320', pants='body-0.35', boot='#2b2622', cape='body-0.2', metal='#aab2bb', eye='#6b4526', glow='trim', acc='trim', under='body-0.4', sash='trim', leather='#5a4030', brow='hair', lip='skin-0.22', lining='body-0.45', beard='hair', dark='#26222b', wood='#6b4a30', crystal='glow', leaf='#6fae4e', blade='metal', brass='trim', steel='metal')
 
 
 def shade(h, f): c = hexc(h) * 255; c = c * (1 + f) if f < 0 else c + (255 - c) * f; return '#%02x%02x%02x' % tuple(int(v) for v in c)

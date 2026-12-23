@@ -16,11 +16,11 @@ async function artPic(bl, S) {       // the numbers in it as they are, also wher
 }
 async function artGet(f, n) { for (let i = 0; ; i++) { try { const r = await fetch(artUrl(f)); if (!r.ok) throw new Error(f + ': ' + r.status); return await (n || (x => x.blob()))(r); } catch (e) { if (i > 2) throw e; await new Promise(o => setTimeout(o, 700 * (i + 1))); } } }
 function artDone() { ART.wait--; for (const c of ART.cb) c(); }
-function artTex(name, hex, o) {       // hex: the plain spot, #rrggbbaa; o: { clamp, max }
+function artTex(name, hex, o) {       // hex: the plain spot, #rrggbbaa; o: { clamp, mirror, max, then: called when the picture is here }
   if (ART.tex[name]) return ART.tex[name]; o = o || {}; const n = parseInt(hex.slice(1), 16), a = hex.length > 7, q = a ? [n >>> 24, n >> 16 & 255, n >> 8 & 255, n & 255] : [n >> 16, n >> 8 & 255, n & 255, 255];
   const t = ART.tex[name] = new THREE.Texture(); { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'), d = g.createImageData(1, 1); d.data.set(q); g.putImageData(d, 0, 0); t.image = c; }
-  t.flipY = !!o.flip; t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.anisotropy = Math.min(o.an || 4, GX.maxAniso || 1); t.needsUpdate = true;
-  ART.wait++; artGet(name + '.webp').then(b => artPic(b, o.max && PB.k < 1 ? o.max : 0)).then(im => { t.image = im; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; }).catch(e => console.warn('no picture: ' + e)).then(artDone); return t;
+  t.flipY = !!o.flip; t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : o.mirror ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.anisotropy = Math.min(o.an || 4, GX.maxAniso || 1); t.needsUpdate = true;
+  ART.wait++; artGet(name + '.webp').then(b => artPic(b, o.max && PB.k < 1 ? o.max : 0)).then(im => { t.image = im; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; if (o.then) o.then(t); }).catch(e => console.warn('no picture: ' + e)).then(artDone); return t;
 }
 /* A file of props (figures/props.py): shapes that stand still, many to one painted sheet. artProps(name) gives { geo: {name: shape}, tex } once they are here. */
 function artProps(f) {
@@ -123,13 +123,21 @@ function plainStone(hex, rough) {
   M.customProgramCacheKey = () => 'pstone'; return M;
 }
 /* A prop with its own painted sheet (artProps). col of each copy leans its colour that way, white leaves it. */
-function propMat(name, tex, o) {
-  const k = 'pr' + name; if (GX.mat[k]) return GX.mat[k]; o = o || {}; const M = GX.mat[k] = new THREE.MeshToonMaterial({ color: 0xffffff });
+/* The painted crystals (keep.py's c2, c3) in any colour: their light and shade kept, their blue left behind. col: a colour to follow */
+function shardMat(tex, col, fog) {
+  const M = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: fog !== false });
+  M.onBeforeCompile = sh => { sh.uniforms.tS = { value: tex }; sh.uniforms.uCol = { value: col }; sh.vertexShader = 'varying vec2 vSv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSv = uv;').replace('#include <uv_vertex>', '');
+    sh.fragmentShader = 'varying vec2 vSv; uniform sampler2D tS; uniform vec3 uCol;\n' + PAINT_DEC + sh.fragmentShader.replace('#include <color_fragment>', 'vec3 pC = pdec(texture2D(tS, vSv).rgb); float l = dot(pC, vec3(0.30, 0.42, 0.28)); float k = pow(l, 1.7); diffuseColor.rgb = mix(uCol * uCol * 0.30 + uCol * k * 1.9, vec3(1.0), smoothstep(0.55, 0.95, l) * 0.75);'); };
+  M.customProgramCacheKey = () => 'shard'; return M;
+}
+function propMat(name, tex, o) {       // o: ghost: seen through; lit: its fourth number says where it is alight (figures/props/keep.py)
+  o = o || {}; const k = 'pr' + name + (o.ghost ? 'g' : ''); if (GX.mat[k]) return GX.mat[k]; const M = GX.mat[k] = new THREE.MeshToonMaterial(o.ghost ? { color: 0xffffff, transparent: true, opacity: 0.38, depthWrite: false } : { color: 0xffffff }), lit = !!o.lit;
   M.onBeforeCompile = sh => {
     sh.uniforms.tS = { value: tex }; sh.vertexShader = 'varying vec2 vSv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSv = uv;').replace('#include <uv_vertex>', '');
-    sh.fragmentShader = 'varying vec2 vSv; uniform sampler2D tS;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= pdec(texture2D(tS, vSv).rgb);').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.60, 0.66, 0.70); celLo = -0.8; celHi = 0.5; ' + CEL_K);
+    sh.fragmentShader = 'varying vec2 vSv; uniform sampler2D tS;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <color_fragment>', '#include <color_fragment>\n vec4 pS = texture2D(tS, vSv); vec3 pC = pdec(pS.rgb); diffuseColor.rgb *= pC;').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.60, 0.66, 0.70); celLo = -0.8; celHi = 0.5; ' + CEL_K)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (lit ? ' totalEmissiveRadiance += pC * pC * (1.0 - pS.a) * 0.75;' : '')).replace('#include <tonemapping_fragment>', (lit ? ' gl_FragColor.a = opacity;\n' : '') + '#include <tonemapping_fragment>');
   };
-  M.customProgramCacheKey = () => 'prop'; return M;
+  M.customProgramCacheKey = () => 'prop' + (lit ? 'l' : ''); return M;
 }
 /* Leaves. A crown is a couple of dozen cards with a painted clump on each (its picture k); they are lit as the round crown they make up. The
    trunk is of the same mesh: its corners have a texture place left of -1. The colour of a copy leans the picture's that way (white leaves it),

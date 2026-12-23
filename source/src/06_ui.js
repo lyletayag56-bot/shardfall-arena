@@ -749,12 +749,13 @@ function loadShow(head, sub, then) {
   { const st = scvStill(), bg = $('ldBg'); bg.hidden = !st; if (st) { bg.width = st.width; bg.height = st.height; bg.getContext('2d').drawImage(st, 0, 0); } }       // the glade as it stands at this hour, behind it all
   el.classList.toggle('duo', duo); el.classList.remove('out'); LD.fit = -1; LD.sz = ''; loadFit(); el.hidden = false;
   if (!LD.bound) { LD.bound = true; el.addEventListener('click', e => { if (!loading()) return; const c = e.target.closest('.ldc'); if (c) snd('ui'); loadTip(c ? +c.dataset.i : -1); }); }
-  LD.on = true; LD.hold = !NET.M; LD.el = 0; LD.last = performance.now(); LD.n = 0; LD.out = 0; LD.then = then || null; LD.todo = [...el.querySelectorAll('.ldp')]; LD.tip = -1; loadTip(-1); loadClock();
+  LD.on = true; LD.hold = !NET.M; LD.el = 0; LD.last = performance.now(); LD.n = 0; LD.out = 0; LD.then = then || null; LD.todo = [...el.querySelectorAll('.ldp')]; LD.tip = -1; loadTip(-1); loadClock(); LD.need = figNeed(); LD.nn = LD.need.length; for (const k2 of LD.need) figWant(k2);
 }
 function loadFit() {       // how the two sides are laid in this frame: either side of the mark, or one over the other where ten cards side by side would be too narrow (.ldrows: a small phone; a window taller than it is wide, .ldtall, and its cards are tall again)
   const el = $('load'), up = LAND.h > LAND.w, st = !el.classList.contains('duo') && (up || LAND.w < 620), id = (st ? 1 : 0) + (st && up ? 2 : 0);
   if (id !== LD.fit) { LD.fit = id; el.classList.toggle('ldrows', st); el.classList.toggle('ldtall', st && up); }
 }
+function loadAgain(key) { if (!LD.on || LD.out) return; for (const p of document.querySelectorAll('#load .ldp')) { const h = LD.list[+p.parentNode.dataset.i]; if (h && h.key === key && !LD.todo.includes(p)) { const c = p.querySelector('canvas'); if (c) c.remove(); LD.todo.push(p); } } }       // (the painted figure of someone on a card has come in: the card is drawn again)
 function loadClock() { const s = Math.max(0, Math.ceil(LD.hold ? LOAD_MIN - LD.el : (G.pre > 0 ? G.pre : 0) * NET_DU / DT_Q)); setTxt('ldTm', '0:' + (s < 10 ? '0' : '') + s); }       // the seconds left, as the sheet says them
 function loadArt(p) {       // the hero of one card, drawn for its place (heroPoster): the tall cards, and the two of a 1v1. A small square card keeps the picture it came with.
   // A tall card has its hero close, from the head down to the waist: the waist (LOAD_WAIST below the top of the picture, in the model's own measure) where the plate with its name begins, but never so close that the head is cut by the sides (LOAD_HEAD across at the least)
@@ -779,7 +780,7 @@ function loadTick(dt) {       // once a frame while a match is on the screen
   if (LD.todo.length) loadArt(LD.todo.shift());
   else if (LD.n % 15 === 0) { const el = $('load'); loadFit(); const p = el.querySelector('.ldp'), sz = p ? p.clientWidth + 'x' + p.clientHeight : ''; if (LD.sz && sz !== LD.sz) { loadTip(-1); for (const c of el.querySelectorAll('.ldp canvas')) c.remove(); LD.todo = [...el.querySelectorAll('.ldp')]; } LD.sz = sz; }       // (the window has changed: laid again, drawn again)
   const real = clamp((now - LD.last) / 1000, 0, 1); LD.last = now; LD.n++; let k;       // (by the clock on the wall, not by the frames: a device that draws slowly is not kept waiting longer for it)
-  if (LD.hold) { if (LD.tip < 0) LD.el += real; k = Math.min(LD.el / LOAD_MIN, LD.n / LOAD_FR); }
+  if (LD.hold) { if (LD.tip < 0) LD.el += real; k = Math.min(LD.el / LOAD_MIN, LD.n / LOAD_FR); const left = LD.need.filter(q => !FIG.got[q] && FIG.want[q]).length; if (left && LD.el < LOAD_LONG * 2) k = Math.min(k, 0.25 + 0.7 * (1 - left / LD.nn)); }       // (nor is it left before the figures of those in the match are here, unless they are very long in coming)
   else { LD.el += real; k = LD.el > NET_PRE * NET_DU / DT_Q + LOAD_LONG ? 1 : 1 - (G.pre > 0 ? G.pre : 0) / NET_PRE; const w = $('netWait'); setTxt('ldSt', w.hidden ? 'Loading the battlefield…' : w.textContent); $('ldSt').classList.toggle('warn', !w.hidden); }
   k = clamp(k, 0, 1); if (k >= 1 || Math.abs(k - LD.k) > 0.004) { LD.k = k; $('load').style.setProperty('--k', k.toFixed(3)); $('ldBar').style.transform = `scaleX(${k.toFixed(3)})`; }
   loadClock(); $('ldTm').classList.toggle('wait', LD.hold && LD.tip >= 0);
@@ -933,13 +934,19 @@ function buildTeams() {       // the portraits beside the score: whoever is on t
   UI.tps = Array.from(document.querySelectorAll('.tp')).map(el => ({ el, h: G.heroes.find(h => h.id === +el.dataset.id), hp: -1, tx: null }));
   UI.tls = G.wd ? Array.from(document.querySelectorAll('#tmE .tl')).map(el => ({ el, i: +el.dataset.l, n: -1, w: -1 })) : null; $('app').classList.toggle('dfn', !!G.wd); delete UI.last.wvId; $('wcE').firstChild.textContent = G.wd ? 'Waves' : 'Red';       // (Wave Defense: the three lanes)
 }
+/* One word under each skill button for the sort of thing it does, read out of what is said of it; no two the same if it can be helped. */
+const TAG_OF = [[/shield/i, 'Shield'], [/stun|root|thr(ow|own)[a-z]* .{0,40}(air|back)|knock|drag|pull|taunt|freez|frozen|petrif|silenc|tether|held fast|pinned/i, 'CC'], [/heal|mend|restor/i, 'Heal'], [/dash|leap|blink|step in|charge|rush|lunge|vault|slip/i, 'Dash'], [/unseen|vanish|invisib/i, 'Stealth'], [/around|all enemies|every enemy|area|circle|ring|wave|storm|ground|rain/i, 'AOE'], [/slow/i, 'Slow'], [/faster|speed|more damage/i, 'Buff']];
+function skillTags(h) {
+  const out = {}, had = new Set(); for (const i of slotsOf(h)) { const s = skDef(h, i); let d = ''; try { d = s.desc(1); } catch (e) { d = ''; } const all = TAG_OF.filter(([r]) => r.test(s.name + '. ' + d)).map(q => q[1]); if (!all.includes('AOE') && s.ind && s.ind.t === 'circle') all.push('AOE'); out[i] = all.find(q => !had.has(q)) || (had.has('Burst') ? all[0] : 'Burst') || 'Burst'; had.add(out[i]); } return out;
+}
 /* The three skill buttons, for the form the hero is in now. A two-form hero's buttons are redrawn each time she changes. */
 function skillButtons() {
   const me = G.player, look = me.look, f4 = four(me);
   $('bS4').hidden = !f4; if (!f4) $('u4').hidden = true; $('pad').classList.toggle('sk4', f4);       // (a fourth skill's button, on W, is there only for a hero with one: the others make room for it)
+  const tags = skillTags(me);
   for (const i of slotsOf(me)) {
     const s = skDef(me, i), c = me.def.forms && look.heron ? (i === 2 ? (me.form ? look.heron : look.tiger) : me.form ? look.tiger : look.heron) || s.c : skinColor(me.key, me.skin, i), b = $('bS' + i);
-    b.innerHTML = icon(s.ic) + `<span class="cd"></span><span class="cdn"></span><span class="pips">${'<i></i>'.repeat(s.max)}</span>` + `<span class="key">${SK_KEYS[i]}</span>`; b.style.setProperty('--c', c); b.setAttribute('aria-label', s.name);
+    b.innerHTML = icon(s.ic) + `<span class="cd"></span><span class="cdn"></span><span class="pips">${'<i></i>'.repeat(s.max)}</span>` + `<span class="key">${SK_KEYS[i]}</span><span class="lb">${tags[i]}</span>`; b.style.setProperty('--c', c); b.setAttribute('aria-label', s.name);
     b.classList.remove('armed', 'st3', 'nd', 'full', 'nond', 'cg', 'cg0'); delete b.dataset.n; delete UI.last.nd; delete UI.last['cg' + i]; if (s.two) b.insertAdjacentHTML('beforeend', icon(s.two.ic).replace('<svg', '<svg class="alt"'));       // what the button shows while its second cast waits
     if (s.three) b.insertAdjacentHTML('beforeend', icon(s.three.ic).replace('<svg', '<svg class="alt alt3"'));       // and its third
     if (s.chain) b.insertAdjacentHTML('beforeend', `<span class="chn">${'<i></i>'.repeat(s.chain)}</span>`);       // a chain: one pip a press
@@ -960,11 +967,11 @@ function buildHud() {
   $('stImg').src = portrait(me.key, me.skin);
   const btn = (id, ic, c, key, extra) => { $(id).innerHTML = icon(ic) + (extra || '') + (key ? `<span class="key">${key}</span>` : ''); $(id).style.setProperty('--c', c); };
   skillButtons(); UI.last.form = me.form; $('stMp').classList.toggle('focus', !!d.energy); $('stMp').title = d.energy ? 'Focus' : 'Mana';       // (a hero with Focus for mana: the bar is amber)
-  const sp = SPELLS[me.spell]; btn('bSp', sp.ic, sp.c, 'F', '<span class="cd"></span><span class="cdn"></span>'); $('bSp').setAttribute('aria-label', sp.name);
-  btn('bHl', MEND.ic, MEND.c, 'G', '<span class="cd"></span><span class="cdn"></span>'); $('bHl').setAttribute('aria-label', MEND.name + ': ' + MEND.desc);
+  const sp = SPELLS[me.spell]; btn('bSp', sp.ic, sp.c, 'F', '<span class="cd"></span><span class="cdn"></span><span class="lb">' + sp.name + '</span>'); $('bSp').setAttribute('aria-label', sp.name);
+  btn('bHl', MEND.ic, '#ffffff', 'G', '<span class="cd"></span><span class="cdn"></span><span class="lb">Regen</span>'); $('bHl').setAttribute('aria-label', MEND.name + ': ' + MEND.desc);
   $('bIt').hidden = true; $('bIt').classList.remove('live', 'idle'); UI.last.itk = null;
   const ps = d.passive && d.passive.stacks; $('bAtk').classList.remove('charged');
-  btn('bRc', 'home', '#9fd8ff', 'B'); $('bRc').hidden = !!G.brawl; $('kda').title = G.wd ? 'Foes you have slain' : 'Kills / Deaths / Assists';       // (no going home in a brawl)
+  btn('bRc', 'home', '#ffffff', 'B', '<span class="lb">Recall</span>'); $('bRc').hidden = !!G.brawl; $('kda').title = G.wd ? 'Foes you have slain' : 'Kills / Deaths / Assists';       // (no going home in a brawl)
   btn('bAtk', 'sword', '#fff', 'Space', ps ? `<span class="pips stk">${'<i></i>'.repeat(ps)}</span>` : ''); delete UI.last.mood; btn('bMin', 'pawn', '#e8f0ee', 'C'); btn('bTur', 'tower', '#e8f0ee', 'V');
   $('btnPause').innerHTML = icon('pause'); $('btnPrac').innerHTML = icon('target') + '<span>Practice</span>'; $('coin').innerHTML = icon('coin', '#f2c14e');
   document.querySelectorAll('.x').forEach(b => b.innerHTML = icon('x'));
@@ -1602,7 +1609,7 @@ function bindInput() {
     },
     move(p) {
       if (p.id !== J.id) return; const R = joy.offsetWidth * 0.38 || 50; let dx = p.x - J.cx, dy = p.y - J.cy; const d = hyp(dx, dy);
-      if (d > R) { dx = dx / d * R; dy = dy / d * R; } knob.style.transform = `translate(${dx}px,${dy}px)`;
+      if (d > R) { dx = dx / d * R; dy = dy / d * R; } knob.style.transform = `translate(${dx}px,${dy}px)`; joy.style.setProperty('--a', (Math.atan2(dx, -dy) * 57.2958).toFixed(1) + 'deg');
       if (d < R * 0.18) { J.x = J.y = 0; } else { J.x = dx / R; J.y = dy / R; }
     },
     up(p) { if (p.id !== J.id) return; J.id = null; J.x = J.y = 0; knob.style.transform = ''; joy.classList.add('idle'); joy.style.left = ''; joy.style.top = ''; },
@@ -2216,5 +2223,5 @@ function boot() {
   tiltBind(); setTimeout(netBoot, 1200);       // (and the room taken up, to say that this page is here and to hear how many are)
 }
 prefs(false); layoutApp();      // turn the frame before anything is drawn, so the loading screen is already the right way round
-const bootSoon = () => requestAnimationFrame(() => setTimeout(boot, 30));
+const bootSoon = () => requestAnimationFrame(() => setTimeout(() => facesGet().then(boot), 30));       // (the heroes' faces first: they are on the page from its first moment)
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(bootSoon); else bootSoon();

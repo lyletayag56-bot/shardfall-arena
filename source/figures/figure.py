@@ -57,7 +57,11 @@ class Figure:
             c = H.V[l].mean(0)
             if c[2] > self.head.z0 + .10 * self.head.H and self.head.y0 + .04 * self.head.H < c[1] < self.head.y0 + .62 * self.head.H and len(l) > 3: n = len(H.V); H.V = np.concatenate([H.V, [c]]); H.W = np.concatenate([H.W, H.W[l[:1]]]); H.at = {k: np.concatenate([v, [v[l].mean()]]) for k, v in H.at.items()}; H.N = np.concatenate([H.N, [norm(H.N[l].mean(0))]]); H.F = np.concatenate([H.F, np.stack([np.roll(l, -1), l, np.full(len(l), n)], 1)])
         nf = np.cross(H.V[H.F[:, 1]] - H.V[H.F[:, 0]], H.V[H.F[:, 2]] - H.V[H.F[:, 0]]); bad = ((nf * H.N[H.F].mean(1)).sum(1) < 0) & (H.at['ear'][H.F].max(1) < .05); H.F[bad] = H.F[bad][:, ::-1]
-        H = M.thin(H, opt.pop('keep', .34)); rest = M.thin(rest, .30); H.paint = 'face'; H.b = blush; H.opt = dict(opt); self.add(H)
+        H = M.thin(H, opt.pop('keep', .34)); rest = M.thin(rest, .30); H.paint = 'face'; H.b = blush; H.opt = dict(opt)
+        # the front of the face is laid flat in one piece, so that no seam of the sheet runs down it: as far round from straight before it as nothing folds over
+        e = self.face['eye']; c = np.array([0, e[1] - .012, e[2] - .085]); d = H.V - c; l = np.linalg.norm(d, axis=1); ph = np.arccos(np.clip(d[:, 2] / l, -1, 1)); k = ph / np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-9); H.at['fu'], H.at['fv'] = d[:, 0] * k * .1, d[:, 1] * k * .1; u = np.stack([H.at['fu'], H.at['fv']], 1)[H.F]; turn = (u[:, 1, 0] - u[:, 0, 0]) * (u[:, 2, 1] - u[:, 0, 1]) - (u[:, 1, 1] - u[:, 0, 1]) * (u[:, 2, 0] - u[:, 0, 0]); fr = (ph[H.F].max(1) < np.radians(74)) & (turn > 1e-9) & (H.at['ear'][H.F].max(1) < .05)
+        if fr.sum() > 60: A = H.copy(); A.F = H.F[fr]; A.N = H.nrm().copy(); H.N = A.N.copy(); H.F = H.F[~fr]; A.compact(); H.compact(); A.opt = dict(opt, flat=1); self.add(A)
+        self.add(H)
         if len(rest.F): self.add(rest)
         return rest
 
@@ -94,12 +98,12 @@ class Figure:
         c = V[F].mean(1); nf = norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])); vis = self.shadeof(c, nf, F, 64, 1.2, True, V); vv = self.shadeof(V, N, F, 64, 1.2, True); hid = (vis < .015) & (vv[F].max(1) < .03); F, pid = F[~hid], pid[~hid]; vp = np.zeros(len(V), int); vp[F.ravel()] = np.repeat(pid, 3)
         if os.environ.get('SAY'): print('  hidden', hid.sum(), [(i, p.a, p.paint, int((pid == i).sum())) for i, p in enumerate(self.pieces)])
         big = np.array([p.opt.get('res', 2.7 if p.paint in ('face', 'eye') else .55 if p.paint == 'hair' else .7 if 'inside' in p.opt or p.paint == 'plain' else 1.0) for p in self.pieces])
-        at_ = xatlas.Atlas(); co = xatlas.ChartOptions(); co.max_iterations = 2; po = xatlas.PackOptions(); po.resolution = self.size; po.padding = 5; po.bilinear = True; po.bruteForce = False
+        at_ = xatlas.Atlas(); co = xatlas.ChartOptions(); co.max_iterations = 2; co.use_input_mesh_uvs = True; po = xatlas.PackOptions(); po.resolution = self.size; po.padding = 5; po.bilinear = True; po.bruteForce = False
         offs = []
         for i, p in enumerate(self.pieces):
             fi = F[pid == i]
             if not len(fi): offs.append(None); continue
-            u, inv = np.unique(fi, return_inverse=True); at_.add_mesh((V[u] * big[i]).astype(np.float32), inv.reshape(-1, 3).astype(np.uint32), N[u].astype(np.float32)); offs.append(u)
+            u, inv = np.unique(fi, return_inverse=True); at_.add_mesh((V[u] * big[i]).astype(np.float32), inv.reshape(-1, 3).astype(np.uint32), N[u].astype(np.float32), *([np.stack([at['fu'][u], at['fv'][u]], 1).astype(np.float32) * big[i]] if p.opt.get('flat') else [])); offs.append(u)
         at_.generate(co, po); VM, FF, UV, PI = [], [], [], []; n = 0
         k_ = 0
         for i in range(len(self.pieces)):
@@ -117,12 +121,12 @@ class Figure:
         sa = np.array([slot(p.a, p.wa) for p in self.pieces]); sb = np.array([slot(p.b, p.wb) for p in self.pieces]); vp2 = np.zeros(len(V2), int); vp2[FF.ravel()] = np.repeat(PI, 3)
         if len(ci) > 48: print('  ! too many colours:', len(ci))
         # order the triangles so that neighbours come together, and the corners as they are first met
-        o = np.argsort(PI, kind='stable'); FF = FF[o]; seen, inv = np.unique(FF.ravel(), return_index=True); order = seen[np.argsort(inv)]; back = np.zeros(len(V2), int); back[order] = np.arange(len(order)); FF = back[FF]; V2, N2, W2, UV, vp2 = V2[order], N2[order], W2[order], UV[order], vp2[order]; fl = at2['fl'][order]
+        o = np.argsort(PI, kind='stable'); FF = FF[o]; seen, inv = np.unique(FF.ravel(), return_index=True); order = seen[np.argsort(inv)]; back = np.zeros(len(V2), int); back[order] = np.arange(len(order)); FF = back[FF]; V2, N2, W2, UV, vp2 = V2[order], N2[order], W2[order], UV[order], vp2[order]; fl = at2['fl'][order]; vc = np.stack([at2[k] for k in ('vr', 'vg', 'vb')], 1)[order] if 'vr' in at2 else None
         import meshoptimizer as mo       # the same corners in far fewer triangles, for when it is seen from the battlefield's height
-        PI = PI[o]; G = dict(V=V2, N=N2, F=FF, UV=UV, PI=PI); gd = np.array([bool(p.opt.get('guide')) for p in self.pieces])
-        if gd.any(): q = ~gd[PI]; FF, PI = FF[q], PI[q]; u, inv = np.unique(FF, return_inverse=True); FF = inv.reshape(-1, 3); V2, N2, W2, UV, vp2, fl = V2[u], N2[u], W2[u], UV[u], vp2[u], fl[u]
+        PI = PI[o]; G = dict(V=V2, N=N2, F=FF, UV=UV, PI=PI, VC=vc); gd = np.array([bool(p.opt.get('guide')) for p in self.pieces])
+        if gd.any(): q = ~gd[PI]; FF, PI = FF[q], PI[q]; u, inv = np.unique(FF, return_inverse=True); FF = inv.reshape(-1, 3); V2, N2, W2, UV, vp2, fl = V2[u], N2[u], W2[u], UV[u], vp2[u], fl[u]; vc = None if vc is None else vc[u]
         out = np.zeros(len(FF) * 3, np.uint32); n1 = mo.simplify(out, FF.ravel().astype(np.uint32), V2.astype(np.float32), target_index_count=min(int(lod or 6600), len(FF)) * 3, target_error=.02); F1 = out[:n1].astype(int).reshape(-1, 3)
-        self.D = dict(V=V2, N=N2, W=W2, F=FF, UV=UV, PI=PI, G=G, vp=vp2, fl=fl, F1=F1, sa=sa, sb=sb, slots=list(ci), S=S, paints=[p.paint for p in self.pieces]); return self.D
+        self.D = dict(V=V2, N=N2, W=W2, F=FF, UV=UV, PI=PI, G=G, vp=vp2, fl=fl, F1=F1, sa=sa, sb=sb, slots=list(ci), S=S, paints=[p.paint for p in self.pieces], arm=np.array([bool(p.opt.get('arm')) for p in self.pieces]), own=np.array([bool(p.opt.get('own')) for p in self.pieces]), eyes=(self.face['eye'], self.face['eyeR'], self.face['ew']), VC=vc); return self.D
 
     def write(self, path, lod=None, quality=82):
         D = getattr(self, 'D', None) or self.unfold(lod); V2, N2, W2, FF, UV, vp2, fl, F1, sa, sb, ci, S = (D[k] for k in ('V', 'N', 'W', 'F', 'UV', 'vp', 'fl', 'F1', 'sa', 'sb', 'slots', 'S'))

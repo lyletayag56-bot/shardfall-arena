@@ -21,7 +21,6 @@ def make():
     boots(f, 1.12, 'boot', .013, trim=.008, b='trim', wb='cloth', toe=.8, heel=.025); [cuff(f, 'shin' + S, -.02, .14, .024, 'boot+0.16', 'trim', 'leather', 'cloth', flare=(.012, 0), trim=.007) for S in 'LR']
     # ---- fur: the ruff in three rolls, and on his head
     fluff(f, ruff(f, 200, .085, .215, .010, -.095, 1.45), .090, .046, FU, FU + '-0.10', 3); ln = dict(hi=-.15, side=.2, nape=-.6); haircap(f, FU + '-0.06', .014, **ln); S = scalp(f); R = roots(f, 7, 20, seed=5, u0=.0, u1=.96, **ln); comb(f, R, lambda p, r, t: norm(r - S.c) * (1.1 - .5 * t) + np.array([0, .45 - 1.0 * t, -.30]), .085, .038, 7, lambda t: .012 + .028 * t, .1, a=FU, seed=6, jit=.16, flat=.5)
-    for i in range(5): a = (i - 2) * .42; q = np.array([0, S.e[1] + .05, S.back - .035]); d = np.array([np.sin(a), np.cos(a), -.25]); cord(f, [q, q + d * .20], .0065, 'head', 'needle', 'metal', 5, 4, taper=lambda t: 1 - .75 * t)
     # ---- the feelers
     for S_, k in (('L', 1), ('R', -1)):
         h = hinge(f, 'an' + S_, 'head', [k * .055, S.top - P['head'][1] - .020, S.front - P['head'][2] - .055], (-.35, 0, -k * .5)); cord(f, [h.put([0, 0, 0]), h.put([0, .17, .01]), h.put([k * .010, .36, -.02])], .009, 'an' + S_, 'wing2-0.35', 'bone', 6, 9, taper=lambda t: 1 - .7 * t, paint='bone')

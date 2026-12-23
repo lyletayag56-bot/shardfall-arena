@@ -164,7 +164,7 @@ function fxClear() {
   FX.add.live = 0; FX.alpha.live = 0; FX.shake = 0;
 }
 /* materials and geometries are disposed with their effect unless marked shared (own = 0) */
-function fxDrop(m) { FX.group.remove(m); m.traverse(x => { if (x.material && x.userData.own !== 0) x.material.dispose(); if (x.userData.ownGeo) x.geometry.dispose(); }); }
+function fxDrop(m) { FX.group.remove(m); m.traverse(x => { if (x.material && x.userData.own !== 0) x.material.dispose(); if (x.userData.ownGeo) x.geometry.dispose(); if (x.isSkinnedMesh && x.skeleton) x.skeleton.dispose(); }); }
 function shared(m) { m.userData.own = 0; return m; }
 function fxAdd(m, dur, upd) { FX.group.add(m); const e = { m, t: 0, dur, upd }; FX.list.push(e); upd(0, e); return e; }
 function later(t, fn) { FX.q.push({ t, fn }); }
@@ -309,9 +309,9 @@ function spikes3(x, z, r, n, hex, h, dur, o) {
 }
 function ghost3(v, hex, dur, op, px, pz, hidden, mirror) {      // afterimage of a hero in its current pose (hidden: of one who is not being drawn just now; mirror: as a glass before it would show it)
   if (!v || !v.o || (!v.root.visible && !hidden) || FX.list.length > 140) return;
-  const g = v.o.clone(true), mat = fxMat(hex, op || 0.5, { side: THREE.FrontSide }), kill = [];
+  const g = figClone(v.o), mat = fxMat(hex, op || 0.5, { side: THREE.FrontSide }), kill = []; mat.skinning = true;
   const bare = !!(v.b && v.b.lant);       // (of Halvar, the body alone: what is alight on him, the stars in his cloth and the Sovereign's fire are not part of the shape, and with them an afterimage was twice as much to draw)
-  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.iceShell || (x.isMesh && (x.material.map || (bare && !x.userData.cm)))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = false; x.userData.own = 0; x.userData.ownGeo = 0; } });       // glows and textured planes are not part of the silhouette
+  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.line || x.userData.iceShell || (x.isMesh && (x.material.map || (bare && !x.userData.cm)))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = false; x.userData.own = 0; x.userData.ownGeo = 0; } });       // glows and textured planes are not part of the silhouette
   for (const s of kill) s.parent.remove(s);
   g.position.copy(v.root.position); if (px != null) { g.position.x = px; g.position.z = pz; } if (mirror) { g.rotation.y += Math.PI; g.scale.x *= -1; }
   const e = fxAdd(g, dur, k => { mat.opacity = (op || 0.5) * (1 - k); }); e.mat = mat;
@@ -472,12 +472,12 @@ function claws3(x, y, z, ang, len, hex, dur) {       // three parallel strokes
   const rot = Math.atan2(Math.sin(ang), Math.cos(ang)) * 0 + 0.6;
   for (let i = -1; i <= 1; i++) { const ox = -Math.sin(ang) * i * 0.3, oz = Math.cos(ang) * i * 0.3; cut3(x + ox, y + i * 0.18, z + oz, len * (1 - Math.abs(i) * 0.15), rot, hex, dur); cut3(x + ox, y + i * 0.18, z + oz, len * 0.7, rot, '#ffffff', dur * 0.75, len * 0.03); }
 }
-function stoneCopy() { const a = plainStone('#9da1a9', 0.95), m = a.clone(); m.onBeforeCompile = a.onBeforeCompile; m.customProgramCacheKey = a.customProgramCacheKey; return m; }
+function stoneCopy() { const a = plainStone('#9da1a9', 0.95), m = a.clone(); m.onBeforeCompile = a.onBeforeCompile; m.customProgramCacheKey = a.customProgramCacheKey; m.skinning = true; return m; }
 function stoneFx(tid, dur) {       // Petrify: whoever is held stands as a statue of himself, grey and still, in the pose he was caught in; when the hold is over the stone cracks off him
   const v = V.views.get(tid); if (!v || !v.o || !v.u || FX.list.length > 160) return;
-  const o = v.o, u = v.u, g = o.clone(true), H = new THREE.Group(), kill = [], R = u.r * S3 * 0.8 + 0.25;
+  const o = v.o, u = v.u, g = figClone(o), H = new THREE.Group(), kill = [], R = u.r * S3 * 0.8 + 0.25;
   const mat = stoneCopy();
-  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.iceShell || (x.isMesh && (x.material.map || x.material.blending === THREE.AdditiveBlending))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = true; x.renderOrder = 0; x.userData.own = 0; x.userData.ownGeo = 0; } });       // (glows and textured planes are no part of a statue)
+  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.line || x.userData.iceShell || (x.isMesh && (x.material.map || x.material.blending === THREE.AdditiveBlending))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = true; x.renderOrder = 0; x.userData.own = 0; x.userData.ownGeo = 0; } });       // (glows and textured planes are no part of a statue)
   for (const k of kill) k.parent.remove(k);
   o.updateWorldMatrix(true, false); o.matrixWorld.decompose(g.position, g.quaternion, g.scale); g.visible = true; const y0 = g.position.y; H.add(g);
   for (let i = 0; i < 6; i++) { const m = shared(new THREE.Mesh(FG.stone, mat)), a = i / 6 * TAU + 0.4, q = 0.13 + (i % 3) * 0.05; m.position.set(Math.cos(a) * R * 0.85, q * 0.5, Math.sin(a) * R * 0.85); m.scale.set(q * 1.3, q, q * 1.1); m.rotation.set(i * 1.3, i * 0.7, i * 2.1); m.castShadow = true; m.userData.rub = 1; H.add(m); }       // rubble at his feet
@@ -551,10 +551,10 @@ function iceCoat(tid, c, dur) {
   const u = v.u, x0 = u.x * S3, z0 = u.y * S3;
   if (v.iceC) { flash3(x0, 1.0, z0, 1.6, 0.18, c); shards3(x0, 1.0, z0, 5, lite(c, 0.5), 2.4, 0.4); return; }
   v.iceC = 1;
-  const coat = new THREE.MeshStandardMaterial({ color: lin(lite(c, 0.6)), emissive: lin(shade(c, -0.5)), transparent: true, opacity: 0, roughness: 0.1, metalness: 0.2, envMapIntensity: 1.6, depthWrite: false });
+  const coat = new THREE.MeshStandardMaterial({ color: lin(lite(c, 0.6)), emissive: lin(shade(c, -0.5)), transparent: true, opacity: 0, roughness: 0.1, metalness: 0.2, envMapIntensity: 1.6, depthWrite: false }); coat.skinning = true;
   coat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += objectNormal * 0.04;'); };
   const parts = [], shells = []; if (v.kind === 'hero') v.o.traverse(x => { if (x.isMesh && x.userData.cm) parts.push(x); });
-  for (const m of parts) { const q = new THREE.Mesh(m.geometry, coat); q.renderOrder = 3; q.userData.iceShell = 1; m.add(q); shells.push(q); }
+  for (const m of parts) { const q = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, coat) : new THREE.Mesh(m.geometry, coat); q.renderOrder = 3; q.userData.iceShell = 1; m.add(q); if (m.isSkinnedMesh) { q.frustumCulled = false; q.bind(m.skeleton, m.bindMatrix); } shells.push(q); }
   const tint = v.kind === 'hero' && v.mat && v.mat.color, c0 = tint ? v.mat.color.clone() : null; ICE_TINT.copy(lin('#a9dcff'));
   const g = new THREE.Group(), cr = crystalFx(lite(c, 0.15)), gl = fxMat('#ffffff', 0.7), fl = new THREE.Mesh(FG.plane, fxMat(lite(c, 0.25), 0.7, { map: GX.tex.frost })), P = [], R = u.r * S3 * 0.55 + 0.2, N = 8;
   fl.position.y = 0.06; fl.scale.set(R * 3.6, 1, R * 3.6); g.add(fl);

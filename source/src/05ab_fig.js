@@ -46,8 +46,8 @@ const FIG_LAB = `vec3 dec(vec3 c) { return c * (c * (c * 0.305306011 + 0.6821711
 vec3 toLab(vec3 c) { vec3 q = pow(max(vec3(dot(c, vec3(0.4122214708, 0.5363325363, 0.0514459929)), dot(c, vec3(0.2119034982, 0.6806995451, 0.1073969566)), dot(c, vec3(0.0883024619, 0.2817188376, 0.6299787005))), 0.0), vec3(0.33333333)); return vec3(dot(q, vec3(0.2104542553, 0.7936177850, -0.0040720468)), dot(q, vec3(1.9779984951, -2.4285922050, 0.4505937099)), dot(q, vec3(0.0259040371, 0.7827717662, -0.8086757660))); }
 vec3 ofLab(vec3 c) { vec3 q = vec3(c.x + 0.3963377774 * c.y + 0.2158037573 * c.z, c.x - 0.1055613458 * c.y - 0.0638541728 * c.z, c.x - 0.0894841775 * c.y - 1.2914855480 * c.z); q = q * q * q; return vec3(dot(q, vec3(4.0767416621, -3.3077115913, 0.2309699292)), dot(q, vec3(-1.2684380046, 2.6097574011, -0.3413193965)), dot(q, vec3(-0.0041960863, -0.7034186147, 1.7076147010))); }`;
 const _lab = h => { const c = lin(h), l = Math.cbrt(c.r * 0.4122214708 + c.g * 0.5363325363 + c.b * 0.0514459929), m = Math.cbrt(c.r * 0.2119034982 + c.g * 0.6806995451 + c.b * 0.1073969566), s = Math.cbrt(c.r * 0.0883024619 + c.g * 0.2817188376 + c.b * 0.6299787005); return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s]; };
-function figSheet(H, key, skin) {
-  skin = skin | 0; if (H.sheets[skin]) return H.sheets[skin].texture; const S = H.S, L0 = heroLook(key, 0), L1 = heroLook(key, skin), P = new Float32Array(FIG_MAXS * 4 * 2);
+function figSheet(H, key, skin, A0, A1) {       // (A0, A1: for what is no hero: the look it was painted in, and the one it is to have)
+  skin = A0 ? skin : skin | 0; if (H.sheets[skin]) return H.sheets[skin].texture; const S = H.S, L0 = A0 || heroLook(key, 0), L1 = A1 || heroLook(key, skin), P = new Float32Array(FIG_MAXS * 4 * 2);
   H.slots.forEach(([n, w], i) => { const p = H.pal[i] ? _lab(H.pal[i]) : [0.5, 0, 0], a = _lab(figCol(L0, n)), b = _lab(figCol(L1, n)), k = b[0] / Math.max(a[0], 0.04), same = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.004; P.set([p[0], p[1], p[2], FIG_WEAR[w] || 0], i * 4); P.set([same ? p[0] : clamp(p[0] * k, 0.02, 1), same ? p[1] : p[1] + b[1] - a[1], same ? p[2] : p[2] + b[2] - a[2], same ? 1 : 0.62], (FIG_MAXS + i) * 4); });
   const pt = new THREE.DataTexture(P, FIG_MAXS, 2, THREE.RGBAFormat, THREE.FloatType); pt.minFilter = pt.magFilter = THREE.NearestFilter; pt.needsUpdate = true;
   const rt = new THREE.WebGLRenderTarget(S, S, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false }); rt.texture.anisotropy = Math.min(4, GX.maxAniso || 1);
@@ -56,19 +56,20 @@ function figSheet(H, key, skin) {
       void main(){ vec3 c = texture2D(tC, vUv).rgb; vec4 q = texture2D(tI, vUv); float i = floor(q.r * 255.0 / 5.0 + 0.5), gl = q.g, x = (i + 0.5) / ${FIG_MAXS}.0; vec4 a = texture2D(tP, vec2(x, 0.25)), b = texture2D(tP, vec2(x, 0.75));
         if (b.w < 0.99) { vec3 l = toLab(dec(c)); float t = l.x / max(a.x, 0.05); vec3 o; o.x = b.x * t; o.x = min(o.x, 1.0 - (1.0 - b.x) * exp(-max(0.0, t - 1.0) * b.x / max(1.0 - b.x, 0.03))); o.yz = b.yz * clamp(t, 0.0, 1.25) * (1.0 - 0.7 * smoothstep(0.86, 1.0, o.x)) + (l.yz - a.yz * t) * b.w; c = enc(clamp(ofLab(o), 0.0, 1.0)); }
         float gs = a.w > 1.5 && a.w < 2.5 ? 0.80 : a.w > 3.5 && a.w < 4.5 ? 0.9 : a.w > 4.5 && a.w < 5.5 ? 0.22 : a.w > 2.5 && a.w < 3.5 ? 0.30 : 0.0; gl_FragColor = vec4(c, 0.5 + 0.5 * gl - 0.5 * gs * (1.0 - gl)); }` });
-  const sc = new THREE.Scene(), cam = new THREE.Camera(), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; sc.add(q); const r = GX.r, o = r.getRenderTarget(), sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setRenderTarget(rt); r.render(sc, cam); r.setRenderTarget(o); r.shadowMap.autoUpdate = sh; q.geometry.dispose(); m.dispose(); pt.dispose(); H.sheets[skin] = rt; return rt.texture;
+  const sc = new THREE.Scene(), cam = new THREE.Camera(), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; sc.add(q); const r = GX.r, o = r.getRenderTarget(), sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setRenderTarget(rt); r.render(sc, cam); r.setRenderTarget(o); r.shadowMap.autoUpdate = sh; q.geometry.dispose(); m.dispose(); pt.dispose(); H.tc.dispose(); H.ti.dispose(); H.sheets[skin] = rt; return rt.texture;
 }
-/* asks for a hero's file; what is waiting for it (FIG.cb: called with the key) is told when it is here */
+function figTell(key, ok) { for (const f of FIG.cb) { try { f(key, ok); } catch (e) { console.error(e); } } }
+/* asks for a hero's file; what is waiting for it (FIG.cb: called with the key, and whether it came) is told when it is here */
 function figWant(key) {
   if (!FIG.on || !FIG_KEYS.has(key)) return null; if (FIG.got[key]) return Promise.resolve(FIG.got[key]); if (FIG.want[key]) return FIG.want[key];
   return FIG.want[key] = (async () => {
     const r = await fetch(figUrl(key) + (typeof FIG_V === 'string' ? '?' + FIG_V : '')); if (!r.ok) throw new Error('no figure: ' + key); const a = await r.arrayBuffer(), u = new Uint8Array(a), hl = new DataView(a).getUint32(4, true), H = JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + hl))), z = u.subarray(8 + hl, 8 + hl + H.geo);
     const o = 8 + hl + H.geo, S = H.S = Math.min(H.tex, FIG.max || 1024), rs = S < H.tex ? S : 0, [b, tc, ti] = await Promise.all([figBytes(z), figPic(u.subarray(o, o + H.img), 'image/webp', rs, false), figPic(u.subarray(o + H.img, o + H.img + H.plan), 'image/png', rs, true)]); H.g = figRead(H, b); H.tc = tc; H.ti = ti; H.sheets = {}; H.inv = H.bind.map(q => new THREE.Matrix4().set(q[0], q[1], q[2], -(q[0] * q[9] + q[1] * q[10] + q[2] * q[11]), q[3], q[4], q[5], -(q[3] * q[9] + q[4] * q[10] + q[5] * q[11]), q[6], q[7], q[8], -(q[6] * q[9] + q[7] * q[10] + q[8] * q[11]), 0, 0, 0, 1));
-    H.legK = (H.rig.th + H.rig.sh) / 0.78; FIG.got[key] = H; for (const f of FIG.cb) { try { f(key); } catch (e) { console.error(e); } } return H;
-  })().catch(e => { delete FIG.want[key]; if (!FIG.told) { FIG.told = 1; console.warn(String(e)); } return null; });
+    H.legK = H.rig.th ? (H.rig.th + H.rig.sh) / 0.78 : 1; FIG.got[key] = H; figTell(key, true); return H;
+  })().catch(e => { delete FIG.want[key]; figTell(key, false); if (!FIG.told) { FIG.told = 1; console.warn(String(e)); } return null; });
 }
 /* the colour a slot is in: a name out of the look (with what stands in for it when the look has none), lighter or darker by what is after it */
-const FIG_ELSE = { hair: '#2a2320', pants: 'body-0.35', boot: '#2b2622', cape: 'body-0.2', metal: '#aab2bb', eye: '#6b4526', glow: 'trim', acc: 'trim', under: 'body-0.4', sash: 'trim', leather: '#5a4030', brow: 'hair', lip: 'skin-0.22', lining: 'body-0.45', beard: 'hair', dark: '#26222b' };
+const FIG_ELSE = { hair: '#2a2320', pants: 'body-0.35', boot: '#2b2622', cape: 'body-0.2', metal: '#aab2bb', eye: '#6b4526', glow: 'trim', acc: 'trim', under: 'body-0.4', sash: 'trim', leather: '#5a4030', brow: 'hair', lip: 'skin-0.22', lining: 'body-0.45', beard: 'hair', dark: '#26222b', wood: '#6b4a30', crystal: 'glow', leaf: '#6fae4e', blade: 'metal', brass: 'trim', steel: 'metal' };
 function figCol(L, s) { let n = 0; for (;;) { const m = /^(.*?)([+-]\d*\.?\d+)?$/.exec(s), b = m[1], k = m[2] ? +m[2] : 0, c = b[0] === '#' ? b : typeof L[b] === 'string' ? L[b] : null; if (c) return k ? shade(c, k) : c; const e = FIG_ELSE[b]; if (!e || ++n > 4) return '#888888'; s = k ? (e[0] === '#' || !/[+-]/.test(e.slice(1)) ? e + m[2] : e) : e; } }
 /* The light on painted things. What is painted has its own light and shade in it, so the lamp only leans on it: warm where it falls, a cool
    dusk where it does not, one running softly into the other; metal and glass glint as they turn; a paler edge toward the sky, and a line of
@@ -82,10 +83,10 @@ const CEL = `vec3 celTone = vec3(0.50, 0.55, 0.66); float celBias = 0.0, celLo =
 vec3 getGradientIrradiance(vec3 normal, vec3 lightDirection) { float l = dot(normal, lightDirection) + celBias; return mix(celTone, vec3(1.0), smoothstep(celLo, celHi, l)); }
 `;
 function celInto(fs) { return fs.replace(/#include <gradientmap_pars_fragment>/, CEL); }
-function figMat(H, L, key, skin) {
+function figMat(H, L, key, skin, L0) {
   const pal = [], wr = []; for (let i = 0; i < FIG_MAXS; i++) { const s = H.slots[i]; if (!s) { pal.push(new THREE.Vector3()); wr.push(0); continue; } const c = lin(figCol(L, s[0])); pal.push(new THREE.Vector3(c.r, c.g, c.b)); wr.push(FIG_WEAR[s[1]] || 0); }
   const m = new THREE.MeshToonMaterial({ skinning: true });
-  m.userData.U = { uPal: { value: pal }, uWr: { value: wr }, tPaint: { value: figSheet(H, key, skin) }, uFT: TIME, uBlow: { value: new THREE.Vector4(0, 0, 0, 0) } };
+  m.userData.U = { uPal: { value: pal }, uWr: { value: wr }, tPaint: { value: L0 ? figSheet(H, key, skin, L0, L) : figSheet(H, key, skin) }, uFT: TIME, uBlow: { value: new THREE.Vector4(0, 0, 0, 0) } };
   m.onBeforeCompile = figInject; m.customProgramCacheKey = () => 'fig'; return m;
 }
 const FIG_VS = `attribute vec4 slot; uniform vec3 uPal[${FIG_MAXS}]; uniform float uWr[${FIG_MAXS}]; uniform float uFT; uniform vec4 uBlow; varying vec3 vCa; varying vec2 vWr; varying vec2 vFuv;\n`, FIG_SWAY = `vFuv = uv; int ia = int(slot.x + 0.5); vCa = uPal[ia]; vWr = vec2(uWr[ia], 0.0);
@@ -112,6 +113,18 @@ function figLine(H, L, mat) {
       vec3 oE = normalize(normalMatrix * oN); float oD = -mvPosition.z; mvPosition.xyz += oE * uLw * clamp(oD * 0.00115, 0.0020, 0.016) * (vWr.x == 6.0 ? 0.0 : 1.0); mvPosition.z -= 0.004; gl_Position = projectionMatrix * mvPosition;`);
     sh.fragmentShader = 'varying vec3 vCa; varying vec2 vWr;\n' + sh.fragmentShader.replace('#include <color_fragment>', 'if (vWr.x == 6.0) discard; diffuseColor.rgb *= vCa * vec3(0.05, 0.04, 0.05) + vec3(0.004, 0.004, 0.006);'); };
   m.customProgramCacheKey = () => 'figline'; m.color = mat.color; for (const p of ['opacity', 'transparent']) Object.defineProperty(m, p, { get: () => mat[p], set() {} }); return m;
+}
+/* The soldiers of the lanes and the beasts of the woods (figures/things.py): their bones are built and moved as they have always been
+   (buildMinion, buildMonster), and in place of the shapes that hung on them there is one painted skin. THING_LOOK: what they were painted in. */
+const THING_LOOK = { team: '#8a2a2e', glow: '#ff9a3c', steel: '#98a2b3', gold: '#c9a050', dark: '#2a2630', leather: '#5a4030', wood: '#6b4a30', bone: '#d9cfb4', main: '#8a8a8a' };
+const THING_GLOW = { sprite: '#ffd76a', skitter: '#7dffb0', azure: '#4f9dff', warden: '#e9c46a', turtle0: '#bfeaff', turtle1: '#ffc45a', turtle2: '#ff8ac0', turtle3: '#ffe08a', lord: '#c070ff', burster: '#c8ff4a', crawler: '#ff4a3c', brood: '#ff5a3c', hoard: '#ffe08a', wraith: '#8fe8ff', shaman: '#7dffa0', ward: '#7fd0ff' };
+const THINGS = ['melee', 'ranged', 'siege', ...Object.keys(THING_GLOW)];
+function thingOf(n) { const H = FIG.got['u_' + n]; if (!H) figWant('u_' + n); return H || null; }
+function thingDress(root, n, vid, L1) {       // n: whose file; vid, L1: which of its colourings, and what it has there
+  const H = thingOf(n); if (!H) return root; const L0 = Object.assign({}, THING_LOOK, THING_GLOW[n] ? { glow: THING_GLOW[n] } : null), L = Object.assign({}, L0, L1), mk = 'th' + n + (vid || ''), M = GX.mat[mk] || (GX.mat[mk] = figMat(H, L, n, vid || 0, L0)), Q = GX.mat[mk + 'l'] || (GX.mat[mk + 'l'] = figLine(H, L, M)), old = []; M.userData.keep = 1;
+  root.traverse(x => { if (x.isMesh && x.material.blending !== THREE.AdditiveBlending) old.push(x); }); for (const x of old) x.parent.remove(x);
+  const B = {}; root.traverse(x => { if (x.name && !x.isMesh) B[x.name] = x; }); const sk = new THREE.Skeleton(H.bones.map(b => B[b] || root), H.inv);
+  root.userData.painted = 1; for (const [mat, line] of [[M, 0], [Q, 1]]) { const m = new THREE.SkinnedMesh(H.gl, mat); m.name = line ? 'outline' : 'skinned'; m.frustumCulled = false; m.castShadow = m.receiveShadow = !line; if (line) m.userData.line = 1; root.add(m); m.bind(sk, new THREE.Matrix4()); } return root;
 }
 /* the bones, where this hero has them (mkRig's names) */
 function figRig(H) {

@@ -2,7 +2,7 @@
 from kit import *
 
 SAY = 'an agile young desert blade dancer: big wrapped white turban with a golden jewel and a feather, dark brown skin, confident handsome semi-realistic face with amber eyes, thick teal scarf, open teal vest with golden embroidery over a bare muscular chest, wide red sash with gold fringe, dark baggy trousers, white bandages wrapped round forearms and shins, golden armbands, one golden shoulder plate, a sand-coloured half cloak on the left shoulder, pointed leather boots'
-BACK = 'an agile young desert blade dancer: big wrapped white turban, thick teal scarf with a long hanging end, a sand-coloured half cloak with golden border, teal vest with golden embroidery, wide red sash with long ends, dark baggy trousers, white bandages round forearms and shins, pointed leather boots'
+BACK = 'an agile young desert blade dancer: big wrapped white turban, thick teal scarf round the neck, one long plain sand-coloured cloak with a golden border that covers his whole back from the shoulders down to the knees in one piece with soft hanging folds, white bandages round forearms and shins, golden plate on the right shoulder, brown leather boots'
 
 
 def make():
