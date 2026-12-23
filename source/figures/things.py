@@ -1,7 +1,7 @@
 """Everything that moves and is no hero: the little soldiers of the lanes and the beasts of the woods. A Thing has bones of its own (those the game
 moves, 05c_models.js) and is unfolded, painted and packed as a hero is (figure.py, art.py). The soldiers are shaped here; the beasts come as the game
 built them (Beast: the shapes are kept, the paint is new)."""
-import json, types
+import json, os, types
 import numpy as np
 from figure import Figure
 from kit import *
@@ -135,7 +135,7 @@ def say(who, side, thing='creature'):
 
 
 # ---------- the beasts ----------
-SHAPES = '/tmp/claude-0/s/930986192499/scratchpad/w/beasts/'       # (tools: dump.js writes them out of the game)
+SHAPES = os.environ.get('SHAPES', os.path.dirname(os.path.abspath(__file__)) + '/../work/beasts/')       # (tools/beasts.js writes them out of the game)
 BEASTS = dict(
     sprite=('a cute round forest spirit monster: body covered in soft green moss and layered leaves, big curious yellow eyes, two pointed leaf ears, a glowing golden flower bud on a stalk on its head, pale green belly, small root feet', '#ffd76a'),
     skitter=('a river crab monster: turquoise armoured shell with barnacles, algae and ridges, glowing green gem on top, strong orange claws, eyes on stalks, segmented teal legs', '#7dffb0'),

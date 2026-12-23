@@ -314,6 +314,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
+  { hero: 'kaela', tag: 'New look', title: 'The arena, repainted', line: 'Every hero, skin, soldier, beast and tower made anew, on a painted map.', text: 'Everything you see has been made over. All twenty-six heroes have new bodies, faces, armor and weapons, in every one of their skins. The map is painted: soft grass and sunken slabs, mossy boulders, blossom, and carved stones that glow. Soldiers, beasts, turrets and crystals are new too, and every skill and item has a picture of its own. And a skill you drag now always goes the way you drag it, never off to an enemy; a tap still aims for you.' },
   { hero: 'nerith', tag: 'New hero', title: 'Nerith, the Tidebell', line: 'A witch of the deep with a living bell for a hat: she sends the tide out, and brings it home.', text: 'A Support who never touches the ground. Her attacks and skills leave nettles, and the fourth numbs its victim and mends the friend who needs it most. Ebb and Flow is a wave that strikes on the way out and drags enemies back as it comes home. Drift Bubble shields friends and carries off the first enemy hero it meets. Drowned Hour floods the ground under a great jellyfish of light, then pulls everyone in the water together and stuns them. Also new: Gildbacks, the golden beetles, come up in the two river pits of every five a side match, and each one slain leaves your side a ward that watches the river for two minutes.' },
   { go: 'defense', ic: 'tower', tag: 'New mode', title: 'Wave Defense goes dark', btn: 'Defend', line: 'Fallen heroes, new monsters, a jungle to farm, and an arena gone dark.', text: 'Harder waves, and worse things in them. Heroes that fell come back through the rifts, each with a great skill no living hero has. Crawlers creep out of the grass behind you, Blightpods burst where they die, and the Broodmother leads the eighth wave. The jungle is there to be farmed: its camps pay well, and a Gildback in a river pit is worth gold to all three of you. And the arena has gone dark, with eyes that open among the trees.' },
   { hero: 'zarek', tag: 'New hero', title: 'Zarek, the Fulgurite Conduit', line: 'A storm-mage of brass and lightning-glass: the first hero with four skills.', text: 'A midlane mage who wires the battlefield. His skills charge whoever they strike, and the charged are joined to him and to each other by his Ionic Circuit, which burns them while it holds and gives him back mana. Arcing Discharge is a fast bolt that ricochets off his spires and rods; Grounding Spire blasts and slows, then stands to feed his circuit; Voltage Tether plants two rods with lightning between them that roots whoever crosses it; and Fulgurite Cataclysm brings a thunderbolt down into a diamond of spires, stunning whoever is in his circuit. He is the first hero with four skills: the fourth is on W, and on its own button on a phone.' },
@@ -331,7 +332,7 @@ const NEWS = [
 /* Only the big things are told on the sheet: a new hero, a new way of playing, a new skin (NEWS_TAGS). Anything else in NEWS (a voice,
    music, a change to a hero or a spell) stays written here but is not shown. A new mode is { go, tag: 'New mode' }; a new skin is
    { hero, skin, tag: 'New skin' }. */
-const NEWS_TAGS = ['New hero', 'New mode', 'New skin'];
+const NEWS_TAGS = ['New look', 'New hero', 'New mode', 'New skin'];
 const newsMajor = () => NEWS.filter(n => NEWS_TAGS.includes(n.tag));
 function newsShow() {
   const shown = newsMajor(), f = shown[0], rest = shown.slice(1), tt = f.title.split(', '), to = n => n.hero ? `data-h="${n.hero}"` : `data-go="${n.go}"`;
@@ -342,8 +343,8 @@ function newsShow() {
 function newsOpen(auto) {       // auto: put up by the page itself, as it opens (so nothing is waiting to have the keyboard back when it shuts)
   const el = $('news'), sh = el.querySelector('.nws'), art = $('nwArt'), f = newsMajor()[0]; newsShow(); UI.newsAuto = !!auto;
   el.querySelector('.x').innerHTML = icon('x'); sh.classList.remove('noart'); el.hidden = false;       // (up before its picture is made: that is drawn to the size of its place)
-  const cv = f.hero ? heroPoster(f.hero, f.skin || 0, art.clientWidth, art.clientHeight) : null;
-  art.textContent = ''; if (cv) { art.appendChild(cv); art.style.setProperty('--nwbg', cv.dataset.bg); } else sh.classList.add('noart');
+  const draw = () => { const cv = f.hero ? heroPoster(f.hero, f.skin || 0, art.clientWidth, art.clientHeight) : null; art.textContent = ''; if (cv) { art.appendChild(cv); art.style.setProperty('--nwbg', cv.dataset.bg); } else sh.classList.add('noart'); };
+  if (f.hero) figWant(f.hero); if (f.hero && figWaits(f.hero)) { art.textContent = ''; figWant(f.hero).then(() => { if (!el.hidden) draw(); }); } else draw();
   el.querySelector('.nwmain').scrollTop = 0; sh.focus({ preventScroll: true });
 }
 function newsClose(on) { const el = $('news'); if (el.hidden) return; el.hidden = true; if (!on && !UI.newsAuto) $('btnNews').focus({ preventScroll: true }); }       // on: something else is opening in its place
@@ -774,8 +775,9 @@ function loadAgain(key) { if (!LD.on || LD.out) return; for (const p of document
 function loadClock() { const s = Math.max(0, Math.ceil(LD.hold ? LOAD_MIN - LD.el : (G.pre > 0 ? G.pre : 0) * NET_DU / DT_Q)); setTxt('ldTm', '0:' + (s < 10 ? '0' : '') + s); }       // the seconds left, as the sheet says them
 function loadArt(p) {       // the hero of one card, drawn for its place (heroPoster): the tall cards, and the two of a 1v1. A small square card keeps the picture it came with.
   // A tall card has its hero close, from the head down to the waist: the waist (LOAD_WAIST below the top of the picture, in the model's own measure) where the plate with its name begins, but never so close that the head is cut by the sides (LOAD_HEAD across at the least)
-  const c = p.parentNode, h = LD.list[+c.dataset.i], w = p.clientWidth - 4, hh = p.clientHeight - 4, duo = $('load').classList.contains('duo'); if (!h || !(duo || hh > w * 1.5)) return;
-  const pl = p.querySelector('.ldn'), fr = pl ? clamp(pl.offsetTop / p.clientHeight, 0.5, 0.9) : 0.7, a = w / hh, src = heroPoster(h.key, h.skin, w, hh, duo ? 0 : +(Math.max(LOAD_WAIST / fr, LOAD_HEAD / a) * a).toFixed(2), !!h.fk); if (!src) return;
+  const c = p.parentNode, h = LD.list[+c.dataset.i]; if (h && figWaits(h.key)) return;       // (its figure is still coming: the card keeps the portrait until it is here, loadAgain)
+  const w = p.clientWidth - 4, hh = p.clientHeight - 4, duo = $('load').classList.contains('duo'); if (!h || !(duo || hh > w * 1.5)) return;
+  const pl = p.querySelector('.ldn'), fr = pl ? clamp(pl.offsetTop / p.clientHeight, 0.5, 0.9) : 0.7, a = w / hh, near = FIG.got[h.key] && !FIG.got[h.key].rig.thing ? 0.74 : 1, src = heroPoster(h.key, h.skin, w, hh, duo ? 0 : +(Math.max(LOAD_WAIST / fr, LOAD_HEAD / a) * a * near).toFixed(2), !!h.fk); if (!src) return;
   const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0); p.insertBefore(cv, p.firstChild.nextSibling);       // (a copy: the picture kept is one canvas, and two cards may be of the same hero)
 }
 function loadTip(i) {       // the battle spell of the hero on card i, told beside its card (the same card again, or -1: put away)
@@ -950,8 +952,11 @@ function buildTeams() {       // the portraits beside the score: whoever is on t
   UI.tls = G.wd ? Array.from(document.querySelectorAll('#tmE .tl')).map(el => ({ el, i: +el.dataset.l, n: -1, w: -1 })) : null; $('app').classList.toggle('dfn', !!G.wd); delete UI.last.wvId; $('wcE').firstChild.textContent = G.wd ? 'Waves' : 'Red';       // (Wave Defense: the three lanes)
 }
 /* One word under each skill button for the sort of thing it does, read out of what is said of it; no two the same if it can be helped. */
-const TAG_OF = [[/shield/i, 'Shield'], [/stun|root|thr(ow|own)[a-z]* .{0,40}(air|back)|knock|drag|pull|taunt|freez|frozen|petrif|silenc|tether|held fast|pinned/i, 'CC'], [/heal|mend|restor/i, 'Heal'], [/dash|leap|blink|step in|charge|rush|lunge|vault|slip/i, 'Dash'], [/unseen|vanish|invisib/i, 'Stealth'], [/around|all enemies|every enemy|area|circle|ring|wave|storm|ground|rain/i, 'AOE'], [/slow/i, 'Slow'], [/faster|speed|more damage/i, 'Buff']];
+const TAG_OF = [[/shield/i, 'Shield'], [/stun|root|thr(ow|own)[a-z]* .{0,40}(air|back)|knock|drag|pull|taunt|freez|frozen|petrif|silenc|tether|held fast|pinned/i, 'CC'], [/\bheal(s|ed|ing)?\b|\bmends?\b|\bmending\b|restores/i, 'Heal'], [/\bdash|\bleap|\bblink|reappear|step in|\bcharge forward|\brush|\blunge|\bvault|run forward|step into/i, 'Dash'], [/unseen|vanish|invisib/i, 'Stealth'], [/around|all enemies|every enemy|area|circle|ring|wave|storm|ground|rain/i, 'AOE'], [/slow/i, 'Slow'], [/faster|speed|more damage/i, 'Buff']];
+/* (what is said of a skill can mislead: these are told outright, by the skill's place in the list; a second row for the other form) */
+const TAG_SET = { rook: ['Slow', 'Shield', 'AOE'], vex: ['Slow', 'Blink', 'Burst'], kiri: ['CC', 'CC', 'Morph', 'Dash', 'AOE', 'Morph'], orin: ['Shield', 'Slow', 'CC'], thorn: ['CC', 'Slow', 'AOE'], sorrel: ['Stealth', 'CC', 'Burst'], halvar: ['CC', 'Dash', 'Morph', 'Burst', 'Dash', 'Burst'], odile: ['Blink', 'Heal', 'Buff'], senka: ['Burst', 'Dash', 'Blind'], sari: ['Slow', 'Heal', 'AOE'], golgoth: ['CC', 'Heal', 'AOE'], nerith: ['Heal', 'CC', 'AOE'] };
 function skillTags(h) {
+  { const T = TAG_SET[h.key]; if (T) { const o = {}; for (const i of slotsOf(h)) o[i] = T[(h.form && T.length > 3 ? 3 : 0) + i] || ''; return o; } }
   const out = {}, had = new Set(); for (const i of slotsOf(h)) { const s = skDef(h, i); let d = ''; try { d = s.desc(1); } catch (e) { d = ''; } const all = TAG_OF.filter(([r]) => r.test(s.name + '. ' + d)).map(q => q[1]); if (!all.includes('AOE') && s.ind && s.ind.t === 'circle') all.push('AOE'); out[i] = all.find(q => !had.has(q)) || (had.has('Burst') ? all[0] : 'Burst') || 'Burst'; had.add(out[i]); } return out;
 }
 /* The three skill buttons, for the form the hero is in now. A two-form hero's buttons are redrawn each time she changes. */
@@ -980,9 +985,9 @@ function doMood() { const me = G.player, ps = me && me.def.passive; if (UI.pause
 function buildHud() {
   const me = G.player, d = me.def;
   $('stImg').src = portrait(me.key, me.skin);
-  const btn = (id, ic, c, key, extra) => { $(id).innerHTML = icon(ic) + (extra || '') + (key ? `<span class="key">${key}</span>` : ''); $(id).style.setProperty('--c', c); };
+  const btn = (id, ic, c, key, extra) => { $(id).innerHTML = (typeof ic === 'string' ? icon(ic) : sign(ic)) + (extra || '') + (key ? `<span class="key">${key}</span>` : ''); $(id).style.setProperty('--c', c); };
   skillButtons(); UI.last.form = me.form; $('stMp').classList.toggle('focus', !!d.energy); $('stMp').title = d.energy ? 'Focus' : 'Mana';       // (a hero with Focus for mana: the bar is amber)
-  const sp = SPELLS[me.spell]; btn('bSp', sp.ic, sp.c, 'F', '<span class="cd"></span><span class="cdn"></span><span class="lb">' + sp.name + '</span>'); $('bSp').setAttribute('aria-label', sp.name);
+  const sp = SPELLS[me.spell]; btn('bSp', sp, sp.c, 'F', '<span class="cd"></span><span class="cdn"></span><span class="lb">' + sp.name + '</span>'); $('bSp').setAttribute('aria-label', sp.name);
   btn('bHl', MEND.ic, '#ffffff', 'G', '<span class="cd"></span><span class="cdn"></span><span class="lb">Regen</span>'); $('bHl').setAttribute('aria-label', MEND.name + ': ' + MEND.desc);
   $('bIt').hidden = true; $('bIt').classList.remove('live', 'idle'); UI.last.itk = null;
   const ps = d.passive && d.passive.stacks; $('bAtk').classList.remove('charged');

@@ -262,9 +262,13 @@ function swayInject(amp, base) {
       transformed.x += swv * ${amp.toFixed(3)} * swh; transformed.z += swv * ${(amp * 0.6).toFixed(3)} * swh;`);
   };
 }
+const glowHeart = sh => {       // a thing alight has a white heart and its colour toward its edge: a ball of light is a ball and no disc
+  sh.vertexShader = 'varying vec3 vGn; varying vec3 vGp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGn = normalMatrix * normal; vGp = (modelViewMatrix * vec4(position, 1.0)).xyz;');
+  sh.fragmentShader = 'varying vec3 vGn; varying vec3 vGp;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float gl = dot(vGn, vGn), gq = gl > 0.0001 ? abs(dot(vGn, normalize(vGp))) / sqrt(gl) : 0.6; diffuseColor.rgb = mix(diffuseColor.rgb * 0.62, min(diffuseColor.rgb * 1.1 + 0.50, vec3(1.0)), smoothstep(0.30, 1.0, gq)); }');
+};
 function glowMat(hex) {
   const k = 'g' + hex; let m = GX.mat[k];
-  if (!m) m = GX.mat[k] = new THREE.MeshBasicMaterial({ color: lin(hex), toneMapped: false, opacity: 0 });       // (opacity 0 on a thing that is not see-through changes nothing of how it is drawn: it marks it as alight, for the glow: POST)
+  if (!m) { m = GX.mat[k] = new THREE.MeshBasicMaterial({ color: lin(hex), toneMapped: false, opacity: 0 }); m.onBeforeCompile = glowHeart; m.customProgramCacheKey = () => 'glowheart'; }       // (opacity 0 on a thing that is not see-through changes nothing of how it is drawn: it marks it as alight, for the glow: POST)
   return m;
 }
 function fxMat(hex, opacity, o) {      // additive, one per effect so opacity can animate

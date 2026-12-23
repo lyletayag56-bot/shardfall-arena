@@ -1115,7 +1115,7 @@ function figHere(key, ok) {
   if (ok) { for (const [id, v] of V.views) if ((v.kind === 'hero') && v.key === key && !v.fig) viewDrop(id, v); for (const k in POSTER) if (k.startsWith(key)) delete POSTER[k]; }
   if (SCV.on && SCV.key === key && SCV.v && !SCV.v.fig) { const m = SCV.mode, t = SCV.mt; scvSet(key, SCV.skin); if (typeof m !== 'number') { SCV.mode = m; SCV.mt = t; } }
   if (ok && SHOW.v && SHOW.key === key && !SHOW.v.fig) { const s = SHOW.skin; SHOW.key = null; showcaseSet(key, s); }
-  if (ok && typeof loadAgain === 'function') loadAgain(key);
+  if (typeof loadAgain === 'function') loadAgain(key);
 }
 function viewDrop(id, v) { V.ug.remove(v.root); boneFree(v.o); if (v.mat) v.mat.dispose(); if (v.ring) v.ring.material.dispose(); if (v.nr) v.nr.g.dispose(); if (v.wg) { wingsDrop(v.wg); v.wg = null; } V.views.delete(id); }
 /* The files a match wants before it is seen: its heroes, the soldiers of the lanes, the beasts in its woods. */

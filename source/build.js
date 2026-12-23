@@ -6,7 +6,11 @@ const files = ['01_data.js', '02_map.js', '03_sim.js', '04_ai.js', '04n_net.js',
 let fp = 0x811c9dc5; for (const f of files.slice(0, 4)) { const t = src(f); for (let i = 0; i < t.length; i++) { fp ^= t.charCodeAt(i); fp = Math.imul(fp, 0x01000193); } }
 const SITE = process.env.SITE_URL || (fs.existsSync(path.join(__dirname, 'site.url')) ? fs.readFileSync(path.join(__dirname, 'site.url'), 'utf8').trim() : '');       // where the page lives on the open web (said to those Claude's own room does not take)
 const TURN = process.env.TURN_URL || (fs.existsSync(path.join(__dirname, 'turn.url')) ? fs.readFileSync(path.join(__dirname, 'turn.url'), 'utf8').trim() : '');       // an address that answers with TURN servers for direct lines, if the page has been given one
-const js = "const SIM_ID = '" + (fp >>> 0).toString(16).padStart(8, '0') + "';\nconst SITE_URL = " + JSON.stringify(SITE) + ";\nconst TURN_URL = " + JSON.stringify(TURN) + ";\n" + files.map(src).join('\n');
+// what the page fetches beside itself, the figures (models/) and the pictures (art/): the fingerprint of each folder goes in as FIG_V and ART_V and is asked
+// for with every file of it, so that nobody is shown one version's shapes in another version's paint out of a browser's store
+const mark = d => { let h = 0x811c9dc5; if (!fs.existsSync(d)) return ''; for (const f of fs.readdirSync(d).sort()) { const b = fs.readFileSync(path.join(d, f)); h ^= b.length; for (let i = 0; i < b.length; i += 5) { h ^= b[i]; h = Math.imul(h, 0x01000193); } } return (h >>> 0).toString(36); };
+const FIG_V = mark(process.env.FIG_DIR || path.join(__dirname, '..', 'models')), ART_V = mark(process.env.ART_DIR || path.join(__dirname, '..', 'art'));
+const js = "const FIG_V = '" + FIG_V + "', ART_V = '" + ART_V + "';\nconst SIM_ID = '" + (fp >>> 0).toString(16).padStart(8, '0') + "';\nconst SITE_URL = " + JSON.stringify(SITE) + ";\nconst TURN_URL = " + JSON.stringify(TURN) + ";\n" + files.map(src).join('\n');
 if (js.includes('</script')) throw new Error('script terminator in source');
 const three = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>';
 const out = src('page.html') + '\n' + three + '\n<script>\n' + js + '\n</script>\n';
