@@ -177,15 +177,16 @@ function icon(name, color) { return `<svg viewBox="0 0 24 24" fill="none" stroke
 /* The painted signs (art/icons.webp, made by art/icons.py): one to a skill, a battle spell, an item, a lane. sign(q) is the picture of q, one of those
    as the kits and lists have it; or the drawn sign (icon) while there is no sheet, and for what has none. An empty svg, so that whatever is said of a
    button's sign on the page holds for both. */
-const PICS = { at: null, c: 12, r: 1, of: new Map(), by: {} };
+const PICS = { at: null, c: 12, r: 1, of: new Map(), nm: new Map() };       // of: whose each picture is; nm: the same by name, for what is only told by name (the account of a death, a recording of an older kit)
 function picsGet() {
-  const walk = (q, id) => { if (!q || PICS.of.has(q)) return; PICS.of.set(q, id); if (q.name) PICS.by[id.split('.')[0] + ':' + q.name] = PICS.by[id.split('.')[0] + ':' + q.name] || id; walk(q.two, id + '.2'); walk(q.three, id + '.3'); walk(q.alt, id + '.a'); };
-  for (const k in HEROES) { const d = HEROES[k], p = d.passive; if (p) { PICS.of.set(p, k + '.p'); (p.moods || []).forEach((m, i) => PICS.of.set(m, k + '.m' + i)); } d.skills.forEach((q, i) => walk(q, k + '.' + i)); }
-  for (const k in SPELLS) PICS.of.set(SPELLS[k], 'spell.' + k); for (const k in ITEMS) PICS.of.set(ITEMS[k], 'item.' + k); for (const k in LANES) PICS.of.set(LANES[k], 'lane.' + k);
+  const put = (q, id) => { PICS.of.set(q, id); if (q.name && !PICS.nm.has(q.name)) PICS.nm.set(q.name, id); };
+  const walk = (q, id) => { if (!q || PICS.of.has(q)) return; put(q, id); walk(q.two, id + '.2'); walk(q.three, id + '.3'); walk(q.alt, id + '.a'); };
+  for (const k in HEROES) { const d = HEROES[k], p = d.passive; if (p) { put(p, k + '.p'); (p.moods || []).forEach((m, i) => PICS.of.set(m, k + '.m' + i)); } d.skills.forEach((q, i) => walk(q, k + '.' + i)); }
+  for (const k in SPELLS) put(SPELLS[k], 'spell.' + k); for (const k in ITEMS) put(ITEMS[k], 'item.' + k); for (const k in LANES) PICS.of.set(LANES[k], 'lane.' + k);
   return Promise.race([Promise.all([fetch(artUrl('icons.json')).then(r => { if (!r.ok) throw r.status; return r.json(); }), new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = artUrl('icons.webp'); PICS.im = i; })]).then(([j]) => { const S = document.documentElement.style; S.setProperty('--pics', `url("${PICS.im.src}")`); S.setProperty('--picw', j.c * 100 + '%'); PICS.c = j.c; PICS.r = j.r; PICS.at = j.at; }).catch(() => {}), new Promise(ok => setTimeout(ok, 5000))]);
 }
 function sign(q, color, cls) {
-  let n = null; if (PICS.at && q) { const id = PICS.of.get(q); if (id) for (const k of [id, id.replace('.a.2', '.2'), id.replace(/\.2$/, '')]) if (n == null && PICS.at[k] != null) n = PICS.at[k]; }
+  let n = null; if (PICS.at && q) { const id = PICS.of.get(q) || PICS.nm.get(q.n || q.name); if (id) for (const k of [id, id.replace('.a.2', '.2'), id.replace(/\.2$/, '')]) if (n == null && PICS.at[k] != null) n = PICS.at[k]; }
   if (n == null) { const g = icon(q.ic, color); return cls ? g.replace('<svg', `<svg class="${cls}"`) : g; }
   return `<svg class="pic${cls ? ' ' + cls : ''}" aria-hidden="true" style="background-position:${(n % PICS.c) / (PICS.c - 1) * 100}% ${PICS.r > 1 ? (n / PICS.c | 0) / (PICS.r - 1) * 100 : 0}%"></svg>`;
 }
