@@ -244,12 +244,13 @@ function buildWater() {
 }
 
 /* ---------- instanced forest ---------- */
+function geoShare(g) { const o = new THREE.BufferGeometry(); o.setIndex(g.index); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); for (const q of g.groups) o.addGroup(q.start, q.count, q.materialIndex); return o; }       // the same corners under bounds of its own: sent to the card once, not once for every part of the map as it comes into view
 function scatter(geos, mat, items, shadow, depth, lv) {       // depth: the material its shade is drawn with, where that is not plain; lv: from which level of quality on it is drawn (groundQuality)
   const CH = 9, E0 = -12, span = WM + 24, B = {};
   for (const it of items) { const k = it.t + ':' + clamp(Math.floor((it.x - E0) / span * CH), 0, CH - 1) + ':' + clamp(Math.floor((it.z - E0) / span * CH), 0, CH - 1); (B[k] || (B[k] = [])).push(it); }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
   for (const k in B) {
-    const arr = B[k], geo = geos[arr[0].t].clone(), im = new THREE.InstancedMesh(geo, mat, arr.length);
+    const arr = B[k], geo = geoShare(geos[arr[0].t]), im = new THREE.InstancedMesh(geo, mat, arr.length);
     let cx = 0, cz = 0; for (const it of arr) { cx += it.x; cz += it.z; } cx /= arr.length; cz /= arr.length; let rad = 0;
     arr.forEach((it, i) => {
       e.set(it.rx || 0, it.ry || 0, it.rz || 0); q.setFromEuler(e); m4.compose(p.set(it.x, it.y, it.z), q, s.set(it.s * (it.sx || 1), it.s * (it.sy || 1), it.s * (it.sx || 1)));
