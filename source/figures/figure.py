@@ -82,7 +82,8 @@ class Figure:
             W = d[0] * a + d[1] * b + d[2] * N; w = np.full(len(V), 1.0) if plain else np.maximum(d[2] * (.65 + .5 * W[:, 1]), .02); t = sc.run(O, W.astype(np.float32), query='DISTANCE'); hit += np.where(t < far, w if plain else w * (1 - .75 * np.minimum(t, far) / far), 0); tot += w
         return 1 - hit / tot
 
-    def write(self, path, lod=None, quality=64):
+    def unfold(self, lod=None):
+        """its pieces as one skin, what cannot be seen left out, laid flat in one sheet; kept in self.D"""
         import xatlas
         V, N, F, W, pid, at = [], [], [], [], [], {}; n = 0; keys = set().union(*[p.at for p in self.pieces])
         for i, p in enumerate(self.pieces):
@@ -119,16 +120,26 @@ class Figure:
         o = np.argsort(PI, kind='stable'); FF = FF[o]; seen, inv = np.unique(FF.ravel(), return_index=True); order = seen[np.argsort(inv)]; back = np.zeros(len(V2), int); back[order] = np.arange(len(order)); FF = back[FF]; V2, N2, W2, UV, vp2 = V2[order], N2[order], W2[order], UV[order], vp2[order]; fl = at2['fl'][order]
         import meshoptimizer as mo       # the same corners in far fewer triangles, for when it is seen from the battlefield's height
         out = np.zeros(len(FF) * 3, np.uint32); n1 = mo.simplify(out, FF.ravel().astype(np.uint32), V2.astype(np.float32), target_index_count=min(int(lod or 6600), len(FF)) * 3, target_error=.02); F1 = out[:n1].astype(int).reshape(-1, 3)
+        self.D = dict(V=V2, N=N2, W=W2, F=FF, UV=UV, PI=PI[o], vp=vp2, fl=fl, F1=F1, sa=sa, sb=sb, slots=list(ci), S=S); return self.D
+
+    def write(self, path, lod=None, quality=82):
+        D = getattr(self, 'D', None) or self.unfold(lod); V2, N2, W2, FF, UV, vp2, fl, F1, sa, sb, ci, S = (D[k] for k in ('V', 'N', 'W', 'F', 'UV', 'vp', 'fl', 'F1', 'sa', 'sb', 'slots', 'S'))
         lo, hi = V2.min(0), V2.max(0); q = (np.round((V2 - lo) / (hi - lo) * 8191) * 8).astype(np.uint16) >> 3; nn = (np.round(N2 * 31) * 4).astype(np.int8); uv = np.round(np.clip(UV, 0, 1) * 4095).astype(np.uint16); wi = np.argsort(-W2, axis=1)[:, :4]; ww = np.take_along_axis(W2, wi, 1); ww /= ww.sum(1, keepdims=True); wq = np.round(ww * 15).astype(int) * 17; wq[:, 0] += 255 - wq.sum(1)
         dl = lambda a: np.diff(a.astype(np.int64), axis=0, prepend=0)       # differences pack smaller
         pack = lambda a, t: b''.join((dl(a[:, i]) & (0xffff if t == np.uint16 else 0xff)).astype(t).tobytes() if t != np.uint16 else self._split(dl(a[:, i]) & 0xffff) for i in range(a.shape[1]))
         fi = FF.ravel(); body_ = [pack(q, np.uint16), pack(nn.astype(np.int64) & 0xff, np.uint8), pack(uv, np.uint16), pack(wi, np.uint8), pack(wq, np.uint8), pack(np.stack([sa[vp2], sb[vp2], np.round(np.clip(fl, 0, 1) * 255).astype(int)], 1), np.uint8), self._split((dl(fi) & 0xffff)), self._split((dl(F1.ravel()) & 0xffff))]
-        im = Image.fromarray(np.round(np.concatenate(list(S)) * 255).astype(np.uint8), 'L'); bio = io.BytesIO(); im.save(bio, 'WEBP', quality=quality, method=6); z = zlib.compress(b''.join(body_), 9)[2:-4]
+        # the paint as it is seen, and the plan of it: which of its colours each spot is in (five to a step), and where it is alight
+        import art as A; from view import srgb
+        T = D.get('T')
+        if T is None: raise RuntimeError(self.key + ' has not been painted (art.project)')
+        yy, xx, *_ = A.spots(D); slot = D['slot']; sz = self.size; pl = np.zeros((sz, sz, 3), np.uint8); mk = np.zeros((sz, sz), bool); mk[yy, xx] = True; pl[yy, xx, 0] = slot * 5; pl[yy, xx, 1] = np.round(np.clip(S[3][yy, xx], 0, 1) * 15).astype(int) * 17
+        from scipy import ndimage as nd; ix = nd.distance_transform_edt(~mk, return_distances=False, return_indices=True); pl = pl[ix[0], ix[1]]; hexs = lambda c: '#%02x%02x%02x' % tuple(int(round(v * 255)) for v in srgb(c))
+        bio = io.BytesIO(); Image.fromarray((srgb(T) * 255 + .5).astype(np.uint8)).save(bio, 'WEBP', quality=quality, method=6); bp = io.BytesIO(); Image.fromarray(pl).save(bp, 'PNG', optimize=True); z = zlib.compress(b''.join(body_), 9)[2:-4]
         bind = {}
         for b in self.bones: R = self.body.R.get(b, np.eye(3)); bind[b] = [round(float(x), 5) for x in np.concatenate([R.T.ravel(), self.P[b]])]
-        rig = self.body.rig(); head = dict(v=1, key=self.key, n=len(V2), f=len(FF), f1=len(F1), lo=[float(x) for x in lo], hi=[float(x) for x in hi], bones=self.bones, bind=[bind[b] for b in self.bones], extra=self.extra, rig={k: (round(v, 5) if np.isscalar(v) else [round(x, 5) for x in v]) for k, v in rig.items()}, slots=[[c, w] for (c, w) in ci], tex=self.size, geo=len(z), img=bio.tell())
-        h = json.dumps(head, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(b'SFIG' + struct.pack('<I', len(h)) + h + z + bio.getvalue())
-        assert len(V2) < 65535, len(V2); print(f'{self.key}: {len(V2)} corners, {len(FF)} triangles ({len(F1)} far off), {len(z) // 1024}K shape + {bio.tell() // 1024}K paint'); self.S = S; return S
+        rig = self.body.rig(); head = dict(v=2, key=self.key, n=len(V2), f=len(FF), f1=len(F1), lo=[float(x) for x in lo], hi=[float(x) for x in hi], bones=self.bones, bind=[bind[b] for b in self.bones], extra=self.extra, rig={k: (round(v, 5) if np.isscalar(v) else [round(x, 5) for x in v]) for k, v in rig.items()}, slots=[[c, w] for (c, w) in ci], tex=self.size, geo=len(z), img=bio.tell(), plan=bp.tell(), pal={str(k): hexs(v) for k, v in D['pal'].items()})
+        h = json.dumps(head, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(b'SFIG' + struct.pack('<I', len(h)) + h + z + bio.getvalue() + bp.getvalue())
+        assert len(V2) < 65535, len(V2); print(f'{self.key}: {len(V2)} corners, {len(FF)} triangles ({len(F1)} far off), {len(z) // 1024}K shape + {bio.tell() // 1024}K paint + {bp.tell() // 1024}K plan'); self.S = S; return S
 
     @staticmethod
     def _split(a): a = np.asarray(a).astype(np.uint16); return (a & 255).astype(np.uint8).tobytes() + (a >> 8).astype(np.uint8).tobytes()

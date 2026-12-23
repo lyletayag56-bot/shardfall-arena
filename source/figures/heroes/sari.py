@@ -4,6 +4,9 @@ from figure import *
 from wear import *
 import anime
 
+BACK = 'turquoise desert tunic and wrapped scarf with soft folds, crossed brown leather harness, belts and pouches, a big brass clockwork gauntlet on the right arm, a banner of turquoise cloth with golden pattern, brown breeches, strapped leather boots, dark brown dreadlocks'
+SAY = 'turquoise desert tunic and wrapped scarf with soft folds, brown leather harness and belts with brass buckles, a big brass clockwork gauntlet on the right arm, a banner of turquoise cloth with golden pattern before the legs, brown breeches, strapped leather boots, dark brown dreadlocks, brass goggles with glowing aqua lenses on the brow, semi-realistic tanned face with green eyes'
+
 
 def make():
     f = Figure('sari', sex='f', muscle=.50, weight=.32, height=.55, ideal=.95, cup=.34, firm=.9, head=1.28, hand=1.04, shoulders=.97, waist=.91, legs=1.05, grip=(1, .35), tall=1.94, t={'neck/neck-scale-horiz-decr': .6})

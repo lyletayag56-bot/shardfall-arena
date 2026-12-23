@@ -4,6 +4,9 @@ from figure import *
 from wear import *
 import anime
 
+BACK = 'one unbroken emerald green coat falling from the belt to the heels in long soft folds, its hem embroidered in gold, a navy and gold belt, a mantle and layered shoulder plates of engraved polished gold, detailed silver hair over a high green collar; the left forearm and hand are pale blue crystal, the right hand is bare skin'
+SAY = 'deep soft folds in the emerald green coat with gold embroidered edges, layered shoulder plates and mantle of engraved polished gold with bright edges and dark recesses, navy tunic, tall black leather boots, detailed silver swept-back hair, handsome semi-realistic elf face with amber eyes, his left forearm and hand entirely of glowing pale blue crystal'
+
 
 def make():
     f = Figure('caelen', sex='m', muscle=.46, weight=.30, height=.72, ideal=1.0, head=1.24, hand=1.06, shoulders=1.02, waist=.90, legs=1.06, grip=(.05, 1), tall=2.08,

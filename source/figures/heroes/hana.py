@@ -4,6 +4,9 @@ from figure import *
 from wear import *
 import anime
 
+BACK = 'white silk blouse with puffed sleeves, crimson and gold folded-paper shoulder pieces, black lacquered corset with a big black and gold bow, pleated crimson skirt with golden hems and deep shadows between the pleats, black thigh boots with red ribbons, glossy black hair in a high bun with red tassel pins'
+SAY = 'white silk blouse with puffed sleeves, crimson and gold folded-paper shoulder pieces, black lacquered corset with gold patterns and red cords, pleated crimson skirt with gold hems and deep shadows between the pleats, black thigh boots with red ribbons, glossy black hair in a high bun with red tassel pins, beautiful semi-realistic face with red eyes and red lips, a white fox mask at the side of her head'
+
 
 def make():
     f = Figure('hana', sex='f', muscle=.42, weight=.30, height=.55, ideal=1.0, cup=.42, firm=.9, head=1.28, hand=1.0, shoulders=.94, waist=.88, hips=1.0, legs=1.08, grip=(1, 1), tall=1.94, t={'neck/neck-scale-horiz-decr': .7})

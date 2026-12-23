@@ -244,29 +244,7 @@ function flutedBall(ws, hs, k, d, tw, ph) {
 function bone(name, x, y, z, parent) { const g = new THREE.Group(); g.name = name; g.position.set(x || 0, y || 0, z || 0); if (parent) parent.add(g); return g; }
 
 /* ---------- materials ---------- */
-function rimInject(sh) {
-  sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>',
-    'float rimK = 1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);\n\tgl_FragColor.rgb += vec3(0.5, 0.58, 0.7) * pow(rimK, 3.0) * 0.3;\n\t' + SURF_SHOULDER + '#include <tonemapping_fragment>');
-}
-/* The material of everything PB builds: each corner says what it is made of (WEAR), the grain of it is looked up on whichever side of
-   the thing one is looking at, and what is polished has the sky in it (SURF.env: in its shine only, not as light on everything).
-   rim: with an edge of light, as heroes have. */
-function wearInject(rim) {
-  return sh => {
-    if (rim) rimInject(sh); else sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>', SURF_SHOULDER + '#include <tonemapping_fragment>');
-    sh.uniforms.tWear = { value: SURF.tex.wear || null }; const gl2 = GX.r.capabilities.isWebGL2;
-    sh.vertexShader = 'attribute vec4 sf; varying vec4 vSf; varying vec3 vOp; varying vec3 vOn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSf = sf.x < 0.01 ? vec4(0.7, 0.0, 0.0, 0.0) : sf; vOp = position; vOn = normal;');
-    sh.uniforms.tRock = { value: SURF.tex.rock || null }; sh.fragmentShader = SURF_DN + 'uniform highp mat3 normalMatrix; uniform sampler2D tRock; uniform sampler2D tWear; varying vec4 vSf; varying vec3 vOp; varying vec3 vOn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      vec3 wn = abs(vOn), wdx = dFdx(vOp), wdy = dFdy(vOp); vec2 wuv, wx, wy; if (wn.y > max(wn.x, wn.z)) { wuv = vOp.xz; wx = wdx.xz; wy = wdy.xz; } else if (wn.x > wn.z) { wuv = vOp.zy; wx = wdx.zy; wy = wdy.zy; } else { wuv = vOp.xy; wx = wdx.xy; wy = wdy.xy; }
-      vec4 wsel = step(abs(vec4(0.0, 1.0, 2.0, 3.0) - floor(vSf.z * 5.0 + 0.5)), vec4(0.5)); float wsc = dot(wsel, vec4(2.6, 1.9, 1.5, 1.2));
-      float wd = dot(${gl2 ? 'texture2DGradEXT(tWear, wuv * wsc, wx * wsc, wy * wsc)' : 'texture2D(tWear, wuv * wsc)'}, wsel) - 0.5; diffuseColor.rgb *= 1.0 + wd * vSf.w * 1.25;
-      vec3 wNo = vOn; if (vSf.z > 0.7) { vec4 rt = ${gl2 ? 'texture2DGradEXT(tRock, wuv * 0.8 + 0.31, wx * 0.8, wy * 0.8)' : 'texture2D(tRock, wuv * 0.8 + 0.31)'}; vec2 rd = dn(rt.yz) * vSf.w; diffuseColor.rgb *= mix(1.0, 0.34 + 1.35 * rt.x, vSf.w); wNo += wn.y > max(wn.x, wn.z) ? vec3(rd.x, 0.0, rd.y) : wn.x > wn.z ? vec3(0.0, rd.y, rd.x) : vec3(rd, 0.0); wd = 0.0; }`)
-      .replace('#include <normal_fragment_maps>', 'if (vSf.z > 0.7) normal = normalize(normalMatrix * wNo);')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(vSf.x - wd * vSf.w * 0.35, 0.05, 1.0);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSf.y;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float wSk = step(abs(vSf.z * 5.0 - 1.0), 0.5) * step(abs(vSf.w - 0.1), 0.02) * step(0.4, vSf.x); totalEmissiveRadiance += diffuseColor.rgb * vec3(0.20, 0.085, 0.055) * wSk;')       // (skin: the light that has gone into it comes back warm, most seen where it is in shade)
-      .replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getLight[^;]*;/, ''));
-  };
-}
+/* The material of everything PB builds: each corner says what it is made of (WEAR). rim: with an edge of light, as heroes have. */
 function wearMat(o, rim) { const m = new THREE.MeshToonMaterial(Object.assign({ vertexColors: true }, o)); m.onBeforeCompile = celWear(rim); m.customProgramCacheKey = () => 'cel' + (rim ? 1 : 0); return m; }
 function charMat() { return wearMat(null, true); }
 function swayInject(amp, base) {

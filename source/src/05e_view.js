@@ -1290,7 +1290,7 @@ function scvBuild() {
     const P = g.attributes.position, C = new Float32Array(P.count * 3), c = new THREE.Color(), near = new THREE.Color(0.62, 0.68, 0.7), mid = new THREE.Color(0.42, 0.52, 0.56), far = new THREE.Color(0.16, 0.24, 0.3);
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), n = 0.5 + 0.5 * Math.sin(x * 1.7 + z * 0.9) * Math.cos(z * 1.3 - x * 0.4); P.setY(i, scvGround(x, z)); c.copy(near).lerp(mid, n * 0.7).lerp(far, smooth((r - 4) / 22)); C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, gladeMat()); m.receiveShadow = true; sc.add(m); }
+    const m = new THREE.Mesh(g, plainStone('#7f9a6a')); m.receiveShadow = true; sc.add(m); }
   B.shardM = gemMat({ vertexColors: true, emissive: new THREE.Color(1, 1, 1) });       // (its colour is the hero's: scvTint)
   { const D = new PB(), S = new PB(), gd = '#c39a45';       // the dais: two steps of hewn blocks, a ring of paving with gold let into it, a floor of one stone; and studs of crystal round it
     D.course(0.075, 2.0, 0.17, 28, 0.42, '#666e77', 1).cyl(1.7, 1.7, 0.14, '#3a4047', { y: 0.075, m: 'cut' }, 40).course(0.205, 1.78, 0.13, 24, 0.44, '#8b929a', 2).course(0.28, 1.69, 0.055, 22, 0.42, '#a3a69f', 3).cyl(1.3, 1.3, 0.2, '#4d545c', { y: 0.165, m: 'cut' }, 40)
@@ -1306,7 +1306,7 @@ function scvBuild() {
     });
     sc.add(new THREE.Mesh(S.geo(), B.shardM));
     [[0.9, 12.6, 1.4], [2.0, 13.4, 1.9], [2.9, 11.8, 1.2], [3.9, 13.8, 2.1], [4.8, 12.2, 1.5], [5.8, 13.6, 2.3], [0.5, 4.9, 0.7], [2.2, 5.6, 0.9], [3.3, 4.7, 0.6], [5.0, 5.4, 0.8]].forEach(([a, r, s], j) => { for (let i = 0; i < 4; i++) { const q = i * 2.1 + j, d = i ? 0.42 * s : 0, x = Math.cos(a) * r + Math.cos(q) * d, z = Math.sin(a) * r + Math.sin(q) * d, k = (i ? 0.16 + hash2(j, i, 84) * 0.14 : 0.42) * s; rk.push({ t: 's' + (i & 1), x, y: scvGround(x, z) + k * 0.2, z, ry: q * 2, rx: (hash2(j, i, 86) - 0.5) * 0.5, s: k, sy: 0.85, c: '#8d8678', b: 0.8 }); } });       // rocks, out past where the camera goes, and a few low ones nearer
-    strewIn(sc, { s0: stoneGeo(1, 15, 10, 0.85), s1: stoneGeo(2, 13, 9, 0.95) }, rockMat(0.7), rk, true); }
+    strewIn(sc, { s0: stoneGeo(1, 15, 10, 0.85), s1: stoneGeo(2, 13, 9, 0.95) }, plainStone('#a9aca2'), rk, true); }
   { const T = [], P = [], F = [], leaf = ['#4a9a62', '#5aa35a', '#3f8a63', '#6aa04f', '#4f8f66'], pine = ['#3f7f5c', '#35705a', '#4a8656'];       // a ring of trees, off in the dusk, with ferns at their feet and about the stones
     for (let i = 0; i < 88; i++) {
       const a = (i + hash2(i, 3, 83) * 0.8) / 88 * TAU, r = 15 + hash2(i, 4, 83) * 16, x = Math.cos(a) * r, z = Math.sin(a) * r, y = scvGround(x, z) - 0.1, s = 2.7 + hash2(i, 5, 83) * 2.6, b = 0.62 - (r - 15) * 0.012; if (scvVista(x, z)) continue;
@@ -1314,7 +1314,7 @@ function scvBuild() {
       if (hash2(i, 7, 83) < 0.5) { const q = r - 2 - hash2(i, 8, 83) * 2, fx = Math.cos(a + 0.05) * q, fz = Math.sin(a + 0.05) * q; if (!scvVista(fx, fz)) T.push({ t: 'c', x: fx, y: scvGround(fx, fz) - 0.05, z: fz, ry: i, s: 1.3 + hash2(i, 9, 83), c: leaf[(i + 2) % 5], b: 0.6 }); }
     }
     for (let i = 0; i < 26; i++) { const near = i < 11, a = hash2(i, 1, 87) * TAU, r = near ? 2.7 + hash2(i, 2, 87) * 1.6 : 8.5 + hash2(i, 2, 87) * 5, x = Math.cos(a) * r, z = Math.sin(a) * r; F.push({ t: 'f', x, y: scvGround(x, z) - 0.02, z, ry: i * 2, s: near ? 0.5 + hash2(i, 3, 87) * 0.35 : 1.1 + hash2(i, 3, 87) * 0.6, c: '#5f9a58', b: 0.8 }); }
-    strewIn(sc, { a: treeGeo('broad', 1), b: treeGeo('broad', 2), c: treeGeo('shrub', 3) }, leafMat('leaf', 0.03), T); strewIn(sc, { p: treeGeo('pine', 5) }, leafMat('pine', 0.02), P); strewIn(sc, { f: fernGeo(1) }, leafMat('fern', 0.05), F, true, leafDepth('fern')); }
+    strewIn(sc, { a: treeGeo('broad', 1), b: treeGeo('broad', 2), c: treeGeo('shrub', 3) }, leafMat('leaf', 0.03), T); strewIn(sc, { p: treeGeo('pine', 5) }, leafMat('pine', 0.02), P); }
   { const G = [], cg = ['#6d9f4a', '#5c9048', '#7da850'];       // grass in clumps, with flowers in it: about the foot of the dais, and out past where the camera goes (low where it does)
     for (let i = 0; i < 620; i++) {
       const cl = Math.floor(i / 6), out = cl % 3 === 2, a = hash2(cl, 1, 85) * TAU, r = out ? 9 + hash2(cl, 2, 85) * 11 : 2.1 + Math.pow(hash2(cl, 2, 85), 1.5) * 4.2, sp = 0.5 + 0.5 * hash2(cl, 3, 85), aa = hash2(i, 4, 85) * TAU, dd = Math.sqrt(hash2(i, 5, 85)) * (out ? 0.9 : 0.5) * sp, x = Math.cos(a) * r + Math.cos(aa) * dd, z = Math.sin(a) * r + Math.sin(aa) * dd, v = hash2(i, 7, 85);
