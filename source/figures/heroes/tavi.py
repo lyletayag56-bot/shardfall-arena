@@ -10,11 +10,10 @@ def make():
     show(f, arms=(-.5, 1.4), chest=.0, belly=True); anime.eyes(f, '#c9862c', tilt=.10, open_=.92); anime.brows(f, 'hair', tilt=.3, thick=1.3); anime.mouth(f, .042, smile=.8, side=.3)
     cut(f, AND(torso(f, .05, .93, .10), np.where(V[:, 2] > 0, x - .070 - .03 * np.sin(s.up * 3), 1.0)), .012, 7, 'body', 'trim', 'cloth', 'gold', trim=.016, motif=('leaf', .024, .036, 2.4), fold=.004)
     cut(f, legs(f, -1, 1.16, 0, .04), lambda k: .014 + .066 * bump(.66, .42, k.leg) * (k.wl > .3) + .012 * (k.leg > .1), 16, 'pants', None, 'cloth', fold=.012, ff=11, gather=1.6, keep=.5)
-    # ---- the scarf wound thick about his neck, its end down his back
+    # ---- the scarf wound thick about his neck
     nz = J['neck01'][2]
     for i, (y, R, r) in enumerate([(-.050, .122, .042), (-.012, .104, .038), (.024, .090, .032)]):
         A = np.linspace(0, 2 * np.pi, 34) + np.pi; pth = np.stack([np.sin(A) * R * 1.06, ny + y + .012 * np.sin(A * 2 + i) - .035 * np.cos(A) * (1 - i * .3), nz + .008 + np.cos(A) * R * .98], 1); rr = r * (1 + .13 * np.sin(A * 3 + i * 2)); p = tube(pth, rr, 12, f.w(('spine', .85), ('head', .15), n=34), cap=False, flat=.86, a='body+0.08', wa='cloth', paint='cloth', fold=.007, ff=20, stretch=.6, seed=i + 2); f.add(p if (normals(p.V, p.F) * (p.V - pth[(p.at['u'] * 33).round().astype(int)])).sum() > 0 else p.flip())
-    f.chain('tails', [-.06, ny - .02, nz - .13], .62, 'spine'); u = np.linspace(0, 1, 12); G = np.array([[[-.06 + (v - .5) * (.14 + .05 * t) + .02 * np.sin(t * 5), ny - .02 - .62 * t, nz - .140 - .012 * np.sin(v * 9 + t * 3) - .03 * t] for v in np.linspace(0, 1, 9)] for t in u]); p = sheet(G, chainw(f, 'tails', G.reshape(-1, 3)), a='body+0.08', b='trim', wa='cloth', wb='gold', paint='cloth', trim=.012, motif=('wave', .016, .03, 2.0)); orient(p, [0, ny - .3, 0]); hem_dist(p, None); p.at['fl'] = np.repeat(u, 9) * .7; f.add(lining(p)); lip(p, .006, .002); f.add(p)
     # ---- arms: gold above, bandage below; plate on the right shoulder, half a cloak on the left
     pauldron(f, -1, 1.12, 2, 'trim', 'trim+0.3', 'gold', 'gold', .016, trimw=.010, point=.03)
     for sd in (1, -1):

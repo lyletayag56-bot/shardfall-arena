@@ -47,10 +47,10 @@ function worldFar() {
 }
 function worldDrop() {       // the world as it stands built is taken down (its meshes' buffers and its textures are freed; the materials it shares with others are left)
   const g = WORLD.group; if (!g) return; GX.scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
-  if (WORLD.gtex) WORLD.gtex.dispose(); if (WORLD.mtex) WORLD.mtex.dispose(); for (const t of WORLD.dtex || []) t.dispose();
+  if (WORLD.gtex) WORLD.gtex.dispose(); if (WORLD.mtex) WORLD.mtex.dispose(); if (WORLD.macro) WORLD.macro.dispose(); WORLD.macro = null; for (const t of WORLD.dtex || []) t.dispose();
   GLM.on = false; for (const m of GLM.mats) m.dispose(); GLM.mats = [];
   if (WORLD.gmat) WORLD.gmat.dispose();
-  WORLD.group = WORLD.sideG = WORLD.gtex = WORLD.mtex = WORLD.dtex = WORLD.far = WORLD.gmat = WORLD.mask = null; WORLD.ground = []; WORLD.deco = []; WORLD.bushes = []; WORLD.loops = {};
+  WORLD.group = WORLD.sideG = WORLD.gtex = WORLD.mtex = WORLD.dtex = WORLD.far = WORLD.gmat = WORLD.mask = WORLD.gmask = null; WORLD.ground = []; WORLD.deco = []; WORLD.bushes = []; WORLD.loops = {};
 }
 /* signed distance to the walkable area in sim units: <0 walkable, >0 inside a wall */
 function sdWalk(x, y) {
@@ -158,13 +158,24 @@ function paintTint(size) {
 }
 
 /* ---------- terrain mesh ---------- */
-function groundTex() {       // (the mask as the card has it, and as the scattering of small things asks for it: groundAt)
-  const t = new THREE.DataTexture(WORLD.mask, WORLD.msize, WORLD.msize, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+/* Which stones of the paving are there. Each asks once, at its own middle (slabs.webp says where that is, and has a number of its own for each), how
+   much paving the mask has there; so a stone lies there whole, or not at all. The answer goes into the blue of the mask as the card has it. */
+function slabsLay() {
+  const S = SURF.slabs, M = WORLD.mask, D = WORLD.gmask; if (!M || !D) return; D.set(M); if (!S) { for (let i = 2; i < D.length; i += 4) D[i] = 0; return; }
+  const n = WORLD.msize, N = S.n, K = 0.132, had = new Map(), at = (x, z, c) => { const i = clamp(x / WM * n | 0, 0, n - 1), j = clamp(z / WM * n | 0, 0, n - 1); return M[(j * n + i) * 4 + c] / 255; };
+  for (let j = 0; j < n; j++) { const v = (j + 0.5) / n * WM * K, fv = v - Math.floor(v), sj = (fv * N | 0) * N; for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n * WM * K, o = (sj + ((u - Math.floor(u)) * N | 0)) * 4, qx = u + (S.d[o] - 127.5) / 255, qz = v + (S.d[o + 1] - 127.5) / 255, k = Math.round(qx * 40) * 8192 + Math.round(qz * 40); let w = had.get(k);
+    if (w === undefined) { const x = qx / K, z = qz / K, b = at(x, z, 2), pr = Math.max(at(x, z, 0), b * 1.25), q = pr * (0.50 + 0.30 * b) + (vnoise(x / 7.5, z / 7.5, 71) - 0.5) * 0.62 + (S.d[o + 2] / 255 - 0.5) * 0.34; w = q > 0.375 ? 255 : 0; had.set(k, w); }
+    D[(j * n + i) * 4 + 2] = w; } }
+  if (WORLD.mtex) { WORLD.mtex.needsUpdate = true; if (WORLD.macro) groundBake(WORLD.mtex, WORLD.gloom, WORLD.macro); }
+}
+function groundTex() {       // (the mask as the card has it; as it was painted it is what the scattering of small things asks: groundAt)
+  WORLD.gmask = new Uint8Array(WORLD.mask.length); slabsLay(); const t = new THREE.DataTexture(WORLD.gmask, WORLD.msize, WORLD.msize, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 function groundAt(x, y, ch) { const n = WORLD.msize, i = clamp(x / W * n | 0, 0, n - 1), j = clamp(y / W * n | 0, 0, n - 1); return WORLD.mask[(j * n + i) * 4 + ch] / 255; }
 function groundQuality(q) {       // the ground's material is made for each level of quality; the small growth on it is drawn on Medium, all of it on High
   const lv = q > 0 ? 1 : 0; if (!WORLD.group) return;
-  if (WORLD.glv !== lv || !WORLD.gmat) { if (WORLD.gmat) WORLD.gmat.dispose(); WORLD.gmat = groundMat(lv, WORLD.gtex, WORLD.mtex, WORLD.gloom); WORLD.glv = lv; for (const m of WORLD.ground) m.material = WORLD.gmat; }
+  if (WORLD.glv !== lv || !WORLD.gmat) { if (WORLD.gmat) WORLD.gmat.dispose(); if (lv) { if (WORLD.macro) WORLD.macro.dispose(); WORLD.macro = null; } else WORLD.macro = groundBake(WORLD.mtex, WORLD.gloom, WORLD.macro); WORLD.gmat = groundMat(lv, WORLD.gtex, lv ? WORLD.mtex : WORLD.macro.texture, WORLD.gloom); WORLD.glv = lv; for (const m of WORLD.ground) m.material = WORLD.gmat; }
   for (const m of WORLD.deco) m.visible = q >= m.userData.lv;
 }
 function buildTerrain(texSize) {
@@ -370,6 +381,15 @@ function buildTufts() {
   scatter(geos, bladeMat(0.09), L[0], false, null, 1); scatter(geos, bladeMat(0.09), L[1], false, null, 2); scatter({ s: stoneGeo(7, 8, 6) }, plainStone('#a9aca2'), st, false, null, PB.k < 1 ? 2 : 1);
 }
 
+/* Carved stones in the ground: a round one under each of the great camps and pits and where a side's heroes stand up again, broken slabs along the lanes.
+   Their light is the colour of what is won there. */
+function buildRunes() {
+  const quad = u => { const g = new THREE.PlaneGeometry(1, 1).rotateX(-HP2), U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, u + U.getX(i) * 0.5, 1 - U.getY(i)); return g; }, L = [], gl = WORLD.gloom, put = (t, x, y, s, c, ry) => { const X = x * S3, Z = y * S3; L.push({ t, x: X, y: hAt(X, Z) + 0.012, z: Z, s, ry: ry == null ? hash2(x | 0, y | 0, 611) * TAU : ry, c, b: gl ? 0.6 : 1 }); }, TL = '#3fe0d8';
+  for (const c of MAP.camps) if (c.type === 'azure') put('a', c.x, c.y, 4.0, '#46a8ff'); else if (c.type === 'crimson') put('a', c.x, c.y, 4.0, '#ff6b3a'); else if (c.type === 'warden') put('a', c.x, c.y, 3.1, '#ffc84a'); else if (c.type === 'small') put('b', c.x, c.y + 20, 2.1, TL);
+  if (MAP.camps.length > 6) { put('a', MAP.turtle.x, MAP.turtle.y, 6.4, TL); put('a', MAP.lord.x, MAP.lord.y, 6.4, '#a86bff'); }
+  for (const lane of LANE_NAMES) { const co = MAP.corridors.find(c => c.pts === MAP.lanes[lane]); if (!co) continue; const P = LANE_PATH[BLUE][lane]; let k = 0; for (let s = 620; s < P.len - 620; s += 560, k++) { const p = pointAlong(P, s), q = pointAlong(P, s + 20), nx = -(q.y - p.y) / 20, ny = (q.x - p.x) / 20, side = k & 1 ? 1 : -1, d = co.w * (0.20 + 0.10 * hash2(s, k, 612)), x = p.x + nx * side * d, y = p.y + ny * side * d; if (groundAt(x, y, 3) > 0.12 || sdWalk(x, y) > -70 || MAP.turrets.some(t => hyp(t.x - x, t.y - y) < 190) || MAP.bushes.some(b => hyp(b.x - x, b.y - y) < b.r + 70)) continue; put('b', x, y, 1.7 + hash2(s, k, 613) * 0.7, TL); } }
+  scatter({ a: quad(0), b: quad(0.5) }, runeMat(), L, false); for (const o of WORLD.group.children) if (o.material === GX.mat.rune) o.renderOrder = -2;
+}
 /* ---------- base decor: fountains and obelisks ---------- */
 function buildDecor() {
   const gd = '#c9962e', ob = new PB().box(0.62, 0.16, 0.62, '#73777c', { y: 0.08, m: 'cut' }).box(0.5, 0.14, 0.5, '#a8a69c', { y: 0.22, m: 'cut' }).loft([[0.28, 0.2, 0.2, 0, 9], [0.5, 0.185, 0.185, 0, 9], [1.6, 0.125, 0.125, 0, 9], [1.72, 0.12, 0.12, 0, 9]], '#a8a69c', { c2: '#cac6b8', sh: 0.75, m: 'cut' }, 24, 1)
@@ -479,7 +499,7 @@ function buildWorld(texSize) {
   keepWant();
   WORLD.tsize = texSize; WORLD.key = MAPS.key; WORLD.half = worldHalf(); WORLD.far = MAPS.remade || MAPS.yards ? worldFar() : null; WORLD.loops = {};       // (which layout it is built for: worldSide)
   WORLD.group = new THREE.Group(); GX.scene.add(WORLD.group);
-  buildTerrain(texSize); buildWater(); buildForest(); buildBushes(); buildTufts(); buildDecor(); buildProps(); if (WORLD.gloom) gloomBuild(); groundQuality(V.q);
+  buildTerrain(texSize); buildWater(); buildForest(); buildBushes(); buildTufts(); buildRunes(); buildDecor(); buildProps(); if (WORLD.gloom) gloomBuild(); groundQuality(V.q);
 }
 
 /* ---------- the arena gone dark: Wave Defense's own look ----------

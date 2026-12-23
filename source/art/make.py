@@ -44,6 +44,11 @@ if __name__ == '__main__':
         Image.fromarray((np.clip(q, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{O}/slabs.webp', lossless=True, method=6); print('slabs', q.shape, len(np.unique(L)), 'stones', os.path.getsize(f'{O}/slabs.webp') // 1024, 'K')
     if do('plate'):      # a turret's gold plating: scales with a sun on each between two rails; the plain ground behind them turned to dark bronze
         a = rd('plate1'); w = ss(.62, .86, a.min(2)); w = nd.gaussian_filter(nd.grey_dilation(w, 3), .8); h = np.linspace(0, 1, a.shape[0])[:, None, None]; b = np.array([.27, .16, .06]) * (1.15 - .75 * h); c = a * (1 - w[..., None]) + b * w[..., None]; out('plate', c[:, 6:766], (512, 170), 84)
+    if do('rune'):       # two carved stones, side by side, cut out of their plain magenta: a round one of many slabs, and one slab
+        q = []
+        for n in ('rune1', 'rune2'):
+            a = rd(n); mg = (np.minimum(a[..., 0], a[..., 2]) - a[..., 1]) / np.maximum(a.max(2), .08); al = 1 - ss(.09, .22, mg); lab, k = nd.label(al > .5); sz = nd.sum(al > .5, lab, range(1, k + 1)); al = al * nd.binary_dilation(lab == 1 + int(np.argmax(sz)), iterations=2); al = nd.gaussian_filter(al, .7); c = bleed(a, al, .9); ys, xs = np.nonzero(al > .3); cy, cx, h = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2, max(ys.max() - ys.min(), xs.max() - xs.min()) / 2 + 6; r = np.concatenate([c, al[..., None]], 2); p = 200; r = np.pad(r, ((p, p), (p, p), (0, 0)), mode='edge'); r[..., 3] *= np.pad(np.ones(al.shape), p); r = r[int(cy - h + p):int(cy + h + p), int(cx - h + p):int(cx + h + p)]; q.append(np.asarray(Image.fromarray((np.clip(r, 0, 1) * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS), float) / 255)
+        out('rune', np.concatenate(q, 1), (1024, 512), 82)
     if do('blades'):       # one tuft painted, a thick one made of many: the far ones darker, each leaning its own way
         a = rd('blades1'); al = ss(.035, .16, a.max(2)); c = bleed(a, al, .75); S = 768; T = np.zeros((S, S, 4)); rg = np.random.default_rng(4); from PIL import Image as I
         src = I.fromarray((np.concatenate([c, al[..., None]], 2) * 255).astype(np.uint8), 'RGBA').crop((160, 40, 600, 716)); L = []

@@ -452,7 +452,7 @@ function scaseFrame() {       // each frame the glade is up: which move is lit, 
   if (UI.mview !== 'heroes') { const a = lrect($('app')), s = lrect($('show')); SCV.reg = { x0: s.left - a.left, x1: s.right - a.left, y0: s.top - a.top, y1: s.bottom - a.top }; return; }
   if (UI.scM !== SCV.mode) scaseMoves();
   const a = lrect($('app')), s = lrect($('mscene')), b = lrect($('scBar')), h = lrect($('dhead'));
-  SCV.reg = { x0: s.left - a.left, x1: s.right - a.left, y0: Math.max(s.top, (h.top + h.bottom) / 2) - a.top, y1: b.top - a.top };
+  SCV.reg = { x0: s.left - a.left, x1: s.right - a.left, y0: (s.right - s.left < 520 ? Math.max(s.top, (h.top + h.bottom) / 2) : s.top) - a.top, y1: b.top - a.top };       // (where there is room beside the name, the hero reaches up past it)
   const nw = s.right - s.left < 480; if (UI.scNarrow !== nw) { UI.scNarrow = nw; $('scBar').classList.toggle('narrow', nw); }       // (the looks and the moves made to fit a narrow glade)
 }
 function scaseKey(e) {       // Escape goes back to the lobby; the arrows go round the hero and up and down, + and - come in and go out, Home puts the camera back (not while a word is typed in the search)

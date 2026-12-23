@@ -20,7 +20,7 @@ function artTex(name, hex, o) {       // hex: the plain spot, #rrggbbaa; o: { cl
   if (ART.tex[name]) return ART.tex[name]; o = o || {}; const n = parseInt(hex.slice(1), 16), a = hex.length > 7, q = a ? [n >>> 24, n >> 16 & 255, n >> 8 & 255, n & 255] : [n >> 16, n >> 8 & 255, n & 255, 255];
   const t = ART.tex[name] = new THREE.Texture(); { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'), d = g.createImageData(1, 1); d.data.set(q); g.putImageData(d, 0, 0); t.image = c; }
   t.flipY = !!o.flip; t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : o.mirror ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.anisotropy = Math.min(o.an || 4, GX.maxAniso || 1); t.needsUpdate = true;
-  ART.wait++; artGet(name + '.webp').then(b => artPic(b, o.max && PB.k < 1 ? o.max : 0)).then(im => { t.image = im; if (o.near) t.minFilter = t.magFilter = THREE.NearestFilter; else { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; } t.needsUpdate = true; if (o.then) o.then(t); }).catch(e => console.warn('no picture: ' + e)).then(artDone); return t;
+  ART.wait++; artGet(name + '.webp').then(b => artPic(b, o.max && PB.k < 1 ? o.max : 0)).then(im => { t.image = im; if (o.near) t.minFilter = t.magFilter = THREE.NearestFilter; else { t.generateMipmaps = true; t.minFilter = t.lowF ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter; } t.needsUpdate = true; if (o.then) o.then(t); }).catch(e => console.warn('no picture: ' + e)).then(artDone); return t;
 }
 /* A file of props (figures/props.py): shapes that stand still, many to one painted sheet. artProps(name) gives { geo: {name: shape}, tex } once they are here. */
 function artProps(f) {
@@ -75,7 +75,7 @@ function surfBake(src, size, slope, last) {       // a surface, worked out by th
 }
 function surfInit(size) {
   const T = SURF.tex; SURF.size = size; for (const k in SURF_SRC) T[k] = surfBake(SURF_SRC[k][1], 512, SURF_SRC[k][0]); T.water = surfBake(SURF_WATER, 512);
-  T.grass = artTex('grass', '#808080', { an: 2 }); T.earth = artTex('dirt', '#808080', { an: 2 }); T.pave = artTex('pave', '#87959000', { an: 2 }); T.rock = artTex('rock', '#7a8278', { an: 2 }); T.slabs = artTex('slabs', '#808080', { near: 1 });
+  T.grass = artTex('grass', '#808080', { an: 2 }); T.earth = artTex('dirt', '#808080', { an: 2 }); T.pave = artTex('pave', '#87959000', { an: 2 }); T.rock = artTex('rock', '#7a8278', { an: 2 }); artGet('slabs.webp').then(b => artPic(b, 0)).then(im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); SURF.slabs = { n: im.width, d: g.getImageData(0, 0, im.width, im.height).data }; if (typeof slabsLay === 'function') slabsLay(); }).catch(e => console.warn('no picture: ' + e));
   for (const [k, c] of [['leaf', '#5e7c4f00'], ['pine', '#3c566800'], ['blossom', '#c58ece00'], ['blades', '#4a6f4500']]) T[k] = artTex(k, c, { clamp: true });
   SURF.ok = true;
 }
@@ -93,22 +93,35 @@ const GROUND_C = {
   day: { g0: '#748f58', g1: '#5f7d4c', g2: '#486b41', gc: '#4d7a5a', gw: '#84945a', d0: '#99946f', d1: '#7c7a58', d2: '#5d6746', p: '#ffffff', r0: '#ffffff', r1: '#55695a', b0: '#56695a' },
   gloom: { g0: '#5a6a58', g1: '#46574c', g2: '#35443f', gc: '#3f5a58', gw: '#66644e', d0: '#77706a', d1: '#5c5652', d2: '#454541', p: '#b9bcc8', r0: '#b4b6c4', r1: '#3c4648', b0: '#3c4a48' },
 };
-function groundMat(q, tint, mask, gloom) {
-  const T = SURF.tex, C = GROUND_C[gloom ? 'gloom' : 'day'], full = q > 0, M = new THREE.MeshToonMaterial({ map: tint }), col = k => { const n = parseInt(C[k].slice(1), 16); return 'vec3(' + [n >> 16, n >> 8 & 255, n & 255].map(v => (v / 255).toFixed(4)).join(', ') + ')'; };
-  M.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uMask: { value: mask }, tG: { value: T.grass }, tD: { value: T.earth }, tP: { value: T.pave }, tR: { value: T.rock }, tN: { value: T.dirt }, tC: { value: T.slabs } });
-    sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(position, 1.0)).xyz; vWn = normal;');
-    sh.fragmentShader = 'varying vec3 vWp; varying vec3 vWn; uniform sampler2D uMask, tG, tD, tP, tR, tN, tC;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <map_fragment>', `
-      vec3 tint = mapTexelToLinear(texture2D(map, vUv)).rgb * 2.0, Ng = normalize(vWn); vec2 P = vWp.xz; vec4 mk = texture2D(uMask, P / ${WM.toFixed(2)});
-      float lo = texture2D(tN, P * 0.031).w, lo2 = texture2D(tN, P.yx * 0.083 + 0.3).w, lb = texture2D(tN, P * 0.017 + 0.6).w; vec3 gd = texture2D(tG, P * 0.17).rgb * 2.0; float br = gd.g - 1.0, n1 = lo * 0.6 + lo2 * 0.4 + br * 0.10;
+const groundCol = gloom => { const C = GROUND_C[gloom ? 'gloom' : 'day']; return k => { const n = parseInt(C[k].slice(1), 16); return 'vec3(' + [n >> 16, n >> 8 & 255, n & 255].map(v => (v / 255).toFixed(4)).join(', ') + ')'; }; };
+/* what lies at P: grass in its greens, bare earth, the river's bed (c); gd, dd: the brushwork of the grass and of the earth, br how light the first is */
+const groundMix = col => `float lo = texture2D(tN, P * 0.031).w, lo2 = texture2D(tN, P.yx * 0.083 + 0.3).w, lb = texture2D(tN, P * 0.017 + 0.6).w, n1 = lo * 0.6 + lo2 * 0.4 + br * 0.10;
       vec3 c = mix(${col('g2')}, ${col('g1')}, smoothstep(0.36, 0.50, n1)); c = mix(c, ${col('g0')}, smoothstep(0.48, 0.64, n1)); c = mix(c, ${col('gc')}, smoothstep(0.50, 0.66, lb) * 0.60); c = mix(c, ${col('gw')}, smoothstep(0.52, 0.70, texture2D(tN, P * 0.043 + 0.17).w) * 0.45); c *= gd;
       float bare = mk.g * (0.58 - 0.10 * mk.r) + (lo2 - 0.5) * 0.80 + (lo - 0.5) * 1.10 - br * 0.35, wd = smoothstep(0.34, 0.68, bare);
-      { vec3 dd = texture2D(tD, P * 0.15).rgb * 2.0, d = mix(${col('d1')}, ${col('d0')}, smoothstep(0.42, 0.62, lo2 * 0.6 + lo * 0.4)); d = mix(${col('d2')}, d, smoothstep(0.40, 0.80, bare)) * dd; c = mix(c, d, wd * 0.92); }
-      if (mk.a > 0.01) c = mix(c, ${col('b0')} * (0.8 + 0.5 * lo2) * gd, smoothstep(0.25, 0.7, mk.a + (lo2 - 0.5) * 0.4));
-      { vec2 up = P * 0.132; vec4 t = texture2D(tP, up); vec3 id = texture2D(tC, up).rgb; vec2 Q = (up + (id.rg * 255.0 - 127.5) / 255.0) / 0.132; vec4 mq = texture2D(uMask, Q / ${WM.toFixed(2)}); float pr = max(mq.r, mq.b * 1.25), w = t.a * smoothstep(0.375, 0.435, pr * (0.50 + 0.30 * mq.b) + (texture2D(tN, Q * 0.017 + 0.6, -9.0).w - 0.5) * 1.1 + (id.b - 0.5) * 0.34);       // (each stone asks at its own middle whether it is there: so none is cut through)
+      { vec3 d = mix(${col('d1')}, ${col('d0')}, smoothstep(0.42, 0.62, lo2 * 0.6 + lo * 0.4)); d = mix(${col('d2')}, d, smoothstep(0.40, 0.80, bare)) * dd; c = mix(c, d, wd * 0.92); }
+      if (mk.a > 0.01) c = mix(c, ${col('b0')} * (0.8 + 0.5 * lo2) * gd, smoothstep(0.25, 0.7, mk.a + (lo2 - 0.5) * 0.4));`;
+/* On Low the mixing is done once, for the whole map (groundBake: its colours, and in the fourth channel where the slabs are), and the ground asks only
+   for that, the brush's strokes, the slabs and the rock. */
+function groundBake(mask, gloom, rt) {
+  const r = GX.r, col = groundCol(gloom), S = WORLD.msize; rt = rt || new THREE.WebGLRenderTarget(S, S, { minFilter: THREE.LinearMipmapNearestFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false });
+  const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { uMask: { value: mask }, tN: { value: SURF.tex.dirt } }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `uniform sampler2D uMask, tN; varying vec2 vUv; void main() { vec2 P = vUv * ${WM.toFixed(2)}; vec4 mk = texture2D(uMask, vUv); vec3 gd = vec3(1.0), dd = vec3(1.0); float br = 0.0; ${groundMix(col)} gl_FragColor = vec4(clamp(c, 0.0, 1.0), smoothstep(0.35, 0.65, mk.b)); }` });
+  SURF.quad.q.material = m; const o = r.getRenderTarget(), sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setRenderTarget(rt); r.render(SURF.quad.s, SURF.quad.c); r.setRenderTarget(o); r.shadowMap.autoUpdate = sh; m.dispose(); return rt;
+}
+function groundMat(q, tint, mask, gloom) {       // mask: on Low, what groundBake made of it
+  const T = SURF.tex, full = q > 0, M = new THREE.MeshToonMaterial({ map: tint }), col = groundCol(gloom);
+  for (const t of [T.grass, T.pave, T.rock]) { const mf = full ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter, an = full ? Math.min(2, GX.maxAniso || 1) : 1; t.lowF = !full; if (t.generateMipmaps && (t.minFilter !== mf || t.anisotropy !== an)) { t.minFilter = mf; t.anisotropy = an; t.needsUpdate = true; } else t.anisotropy = an; }
+  M.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uMask: { value: mask }, tG: { value: T.grass }, tD: { value: T.earth }, tP: { value: T.pave }, tR: { value: T.rock }, tN: { value: T.dirt } });
+    sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(position, 1.0)).xyz; vWn = normal;');
+    sh.fragmentShader = 'varying vec3 vWp; varying vec3 vWn; uniform sampler2D uMask, tG, tP, tR' + (full ? ', tD, tN' : '') + ';\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <map_fragment>', `
+      vec3 tint = mapTexelToLinear(texture2D(map, vUv)).rgb * 2.0, Ng = normalize(vWn); vec2 P = vWp.xz; vec4 mk = texture2D(uMask, P / ${WM.toFixed(2)}); vec3 gd = texture2D(tG, P * 0.17).rgb * 2.0; float sl = 1.0 - Ng.y;
+      ` + (full ? `vec3 dd = texture2D(tD, P * 0.15).rgb * 2.0; float br = gd.g - 1.0; ${groundMix(col)}
+      { vec4 t = texture2D(tP, P * 0.132); float w = t.a * smoothstep(0.35, 0.65, mk.b);       // (which stones are there was settled beforehand: slabsLay)
         c = mix(c, t.rgb * ${col('p')} * (0.88 + 0.24 * lo2), w); }
-      ${full ? `float sl = 1.0 - Ng.y, wr = smoothstep(0.030, 0.16, sl + (lo2 - 0.5) * 0.06); if (wr > 0.01) { vec3 aw = pow(abs(Ng), vec3(4.0)); aw.xz += 0.02; aw /= aw.x + aw.y + aw.z; vec3 t = texture2D(tR, vWp.zy * 0.30).rgb * aw.x + texture2D(tR, vWp.xy * 0.30 + 0.37).rgb * aw.z + texture2D(tR, P * 0.30).rgb * aw.y;
-        t = mix(t * ${col('r1')} * 1.25, t * ${col('r0')}, smoothstep(0.25, 0.85, Ng.y + 0.35 * smoothstep(0.1, 0.9, vWp.y) + Ng.z * 0.25)); t = mix(t, c * 0.92, smoothstep(0.80, 0.93, Ng.y + (lo2 - 0.5) * 0.25)); c = mix(c, t, wr); }` : `float sl = 1.0 - Ng.y; c = mix(c, texture2D(tR, P * 0.30).rgb * ${col('r1')} * 1.5, smoothstep(0.05, 0.12, sl));`}
+      float wr = smoothstep(0.030, 0.16, sl + (lo2 - 0.5) * 0.06); if (wr > 0.01) { vec3 aw = pow(abs(Ng), vec3(4.0)); aw.xz += 0.02; aw /= aw.x + aw.y + aw.z; vec3 t = texture2D(tR, vWp.zy * 0.30).rgb * aw.x + texture2D(tR, vWp.xy * 0.30 + 0.37).rgb * aw.z + texture2D(tR, P * 0.30).rgb * aw.y;
+        t = mix(t * ${col('r1')} * 1.25, t * ${col('r0')}, smoothstep(0.25, 0.85, Ng.y + 0.35 * smoothstep(0.1, 0.9, vWp.y) + Ng.z * 0.25)); t = mix(t, c * 0.92, smoothstep(0.80, 0.93, Ng.y + (lo2 - 0.5) * 0.25)); c = mix(c, t, wr); }`
+      : `vec3 c = mk.rgb * gd; { vec4 t = texture2D(tP, P * 0.132); c = mix(c, t.rgb * ${col('p')}, t.a * mk.a); } c = mix(c, texture2D(tR, P * 0.30).rgb * ${col('r1')} * 1.5, smoothstep(0.05, 0.12, sl));`) + `
       diffuseColor.rgb = pdec(clamp(c, 0.0, 1.0)) * tint;`).replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.42, 0.50, 0.52); celLo = -0.2; celHi = 0.9; ' + CEL_K);
   };
   M.customProgramCacheKey = () => 'ground' + (full ? 1 : 0) + (gloom ? 'g' : 'd'); return M;
@@ -124,11 +137,21 @@ function plainStone(hex, rough) {
   M.customProgramCacheKey = () => 'pstone'; return M;
 }
 /* A prop with its own painted sheet (artProps). col of each copy leans its colour that way, white leaves it. */
+/* Carved stones sunk in the ground (rune.webp: a round one, and a broken slab), the runes in them alight in the colour of each copy. */
+function runeMat() {
+  if (GX.mat.rune) return GX.mat.rune; const T = artTex('rune', '#80808000', { clamp: 1, an: 4 }), M = GX.mat.rune = new THREE.MeshToonMaterial({ color: 0xffffff, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  M.onBeforeCompile = sh => {
+    sh.uniforms.tS = { value: T }; sh.uniforms.uRT = TIME; sh.vertexShader = 'varying vec2 vSv; varying vec3 vIc; varying float vPh;\n' + sh.vertexShader.replace('#include <color_vertex>', '').replace('#include <begin_vertex>', '#include <begin_vertex>\n vSv = uv; vIc = vec3(1.0); vPh = 0.0;\n#ifdef USE_INSTANCING_COLOR\n vIc = instanceColor;\n#endif\n#ifdef USE_INSTANCING\n vPh = instanceMatrix[3].x * 0.7 + instanceMatrix[3].z;\n#endif').replace('#include <uv_vertex>', '');
+    sh.fragmentShader = 'varying vec2 vSv; varying vec3 vIc; varying float vPh; uniform sampler2D tS; uniform float uRT;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <color_fragment>', 'vec4 pS = texture2D(tS, vSv); if (pS.a < 0.02) discard; vec3 pC = pdec(pS.rgb); float gl = smoothstep(0.10, 0.34, min(pS.g, pS.b) - pS.r), lm = max(pS.g, pS.b); diffuseColor.rgb = mix(pC * vec3(1.42, 1.48, 1.40), vIc * 0.12, gl); diffuseColor.a = pS.a;').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.42, 0.50, 0.52); celLo = -0.2; celHi = 0.9; ' + CEL_K)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += mix(vIc * lm, vec3(1.0), smoothstep(0.86, 1.0, lm) * 0.45) * gl * (0.85 + 0.30 * sin(uRT * 1.4 + vPh));');
+  };
+  M.customProgramCacheKey = () => 'rune'; return M;
+}
 /* The painted crystals (keep.py's c2, c3) in any colour: their light and shade kept, their blue left behind. col: a colour to follow */
 function shardMat(tex, col, fog) {
   const M = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: fog !== false });
   M.onBeforeCompile = sh => { sh.uniforms.tS = { value: tex }; sh.uniforms.uCol = { value: col }; sh.vertexShader = 'varying vec2 vSv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSv = uv;').replace('#include <uv_vertex>', '');
-    sh.fragmentShader = 'varying vec2 vSv; uniform sampler2D tS; uniform vec3 uCol;\n' + PAINT_DEC + sh.fragmentShader.replace('#include <color_fragment>', 'vec3 pC = pdec(texture2D(tS, vSv).rgb); float l = dot(pC, vec3(0.30, 0.42, 0.28)); float k = pow(l, 1.7); diffuseColor.rgb = mix(uCol * uCol * 0.30 + uCol * k * 1.9, vec3(1.0), smoothstep(0.55, 0.95, l) * 0.75);'); };
+    sh.fragmentShader = 'varying vec2 vSv; uniform sampler2D tS; uniform vec3 uCol;\n' + PAINT_DEC + sh.fragmentShader.replace('#include <color_fragment>', 'vec3 pC = pdec(texture2D(tS, vSv).rgb); float l = dot(pC, vec3(0.30, 0.42, 0.28)); vec3 dp = uCol * uCol * 0.16 + vec3(0.010, 0.012, 0.055); diffuseColor.rgb = mix(mix(dp, uCol * 1.15, smoothstep(0.02, 0.52, l)), vec3(1.0), smoothstep(0.45, 0.92, l) * 0.80);       // (deep in the stone the dark of the night, then its colour, and white where the light is caught)'); };
   M.customProgramCacheKey = () => 'shard'; return M;
 }
 function propMat(name, tex, o) {       // o: ghost: seen through; lit: its fourth number says where it is alight (figures/props/keep.py)

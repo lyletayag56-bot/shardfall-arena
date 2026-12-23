@@ -1314,7 +1314,7 @@ function scvBuild() {
     B.sky = new THREE.Mesh(new THREE.SphereGeometry(72, 40, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U, vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `uniform sampler2D tS; uniform float uOn; uniform vec3 uHor, uZen, uLow, uGl; varying vec3 vD;\n${PAINT_DEC}
       void main() { vec3 d = normalize(vD); float e = d.y, h = exp(-max(e, 0.0) * 6.5); vec3 c = mix(uHor, uZen, smoothstep(0.0, 0.55, e)); if (uOn > 0.0) { vec2 q = vec2(atan(d.x, d.z) * 0.47746 + 0.18, clamp(e * 1.18 + 0.03, 0.004, 0.996)); c = mix(c, pdec(texture2D(tS, q).rgb) * 1.12, uOn); }
-        c = mix(c, uHor, h * 0.62) + uGl * h * 0.022; if (e < 0.0) c = mix(c, uLow, smoothstep(0.0, -0.10, e)); gl_FragColor = vec4(c, 1.0); \n#include <encodings_fragment>\n }` })); B.sky.renderOrder = -2; B.sky.frustumCulled = false; sc.add(B.sky);
+        c = mix(c, uHor * 0.62, h * 0.70) + uGl * h * 0.018; if (e < 0.0) c = mix(c, uLow, smoothstep(0.0, -0.10, e)); gl_FragColor = vec4(c, 1.0); \n#include <encodings_fragment>\n }` })); B.sky.renderOrder = -2; B.sky.frustumCulled = false; sc.add(B.sky);
     U.tS.value = artTex('sky', '#0a1136', { mirror: 1, flip: 1, then: () => { U.uOn.value = 1; } }); }
   { const n = 300, p = new Float32Array(n * 3), g = new THREE.BufferGeometry();       // stars
     for (let i = 0; i < n; i++) { const a = hash2(i, 1, 71) * TAU, e = 0.16 + Math.pow(hash2(i, 2, 71), 0.8) * 1.3; p[i * 3] = Math.cos(a) * Math.cos(e) * 66; p[i * 3 + 1] = Math.sin(e) * 66; p[i * 3 + 2] = Math.sin(a) * Math.cos(e) * 66; }
@@ -1324,10 +1324,11 @@ function scvBuild() {
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ fog: false, uniforms: U, vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', extensions: { derivatives: true },
       fragmentShader: `uniform vec3 uHor, uGl; uniform float uT; varying vec3 vW;
       float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + 1.0), f.x), f.y); }
-      void main() { vec2 x = vW.xz, p = vec2(x.x * 0.921 - x.y * 0.389, x.x * 0.389 + x.y * 0.921), s = vec2(2.35, 1.72), q = p / s + 0.5; vec2 id = floor(q), f = fract(q); vec2 e = (0.5 - abs(f - 0.5)) * s; float d = min(e.x, e.y), aa = fwidth(d) + 0.002, r = length(x), lit = exp(-r * r / 26.0);
+      void main() { vec2 x = vW.xz, p = vec2(x.x * 0.921 - x.y * 0.389, x.x * 0.389 + x.y * 0.921), s = vec2(3.15, 2.30), q = p / s + 0.5; vec2 id = floor(q), f = fract(q); vec2 e = (0.5 - abs(f - 0.5)) * s; float d = min(e.x, e.y), aa = fwidth(d) + 0.002, r = length(x), lit = exp(-r * r / 26.0);
         float v = h2(id + 7.0), br = vn(p * 1.3) * 0.6 + vn(p * vec2(5.0, 1.6) + 9.0) * 0.4; vec3 c = mix(vec3(0.0065, 0.026, 0.064), vec3(0.016, 0.205, 0.265), lit) * (0.74 + 0.36 * v + 0.30 * (br - 0.5)); c += vec3(0.02, 0.36, 0.42) * exp(-r * r / 5.0) * 0.42;
-        float run = 0.72 + 0.28 * sin(uT * 0.9 - r * 0.8), seam = 1.0 - smoothstep(0.011, 0.011 + aa * 1.3, d), glow = exp(-d * 11.0); vec3 sc = mix(vec3(0.07, 0.78, 0.86), uGl, 0.07); float far = exp(-r / 8.5); c += sc * (seam * (0.12 + 1.05 * far) + glow * 0.22 * far) * run; c += vec3(0.10, 0.42, 0.5) * (1.0 - smoothstep(0.045, 0.045 + aa, abs(d - 0.10))) * 0.05 * far;
-        vec3 V = normalize(cameraPosition - vW); float fr = pow(1.0 - clamp(V.y, 0.0, 1.0), 5.0); c = mix(c, uHor * 0.9, fr * 0.34); c = mix(c, uHor, smoothstep(13.0, 46.0, r)); gl_FragColor = vec4(c, 1.0); \n#include <encodings_fragment>\n }` })); m.renderOrder = -1; sc.add(m);
+        float run = 0.72 + 0.28 * sin(uT * 0.9 - r * 0.8), seam = 1.0 - smoothstep(0.011, 0.011 + aa * 1.3, d), glow = exp(-d * 11.0); vec3 sc = mix(vec3(0.07, 0.78, 0.86), uGl, 0.07); float far = exp(-r / 6.5) * smoothstep(26.0, 8.0, r); c += sc * (seam * (0.015 + 1.25 * far) + glow * 0.22 * far) * run; c += vec3(0.10, 0.42, 0.5) * (1.0 - smoothstep(0.045, 0.045 + aa, abs(d - 0.10))) * 0.05 * far;
+        vec3 V = normalize(cameraPosition - vW); float fr = pow(1.0 - clamp(V.y, 0.0, 1.0), 5.0); c = mix(c, uHor * 0.55, fr * 0.30); c = mix(c, uHor * 0.62, smoothstep(9.0, 40.0, r));       // (toward its edge the floor goes into the dark of the night)
+        gl_FragColor = vec4(c, 1.0); \n#include <encodings_fragment>\n }` })); m.renderOrder = -1; sc.add(m);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(9, 40).rotateX(-HP2), new THREE.ShadowMaterial({ color: 0x010814, opacity: 0.55, transparent: true, depthWrite: false })); sh.position.y = 0.012; sh.receiveShadow = true; sh.renderOrder = 1; sc.add(sh);       // (where the hero's shadow falls)
     const seal = B.seal = new THREE.Mesh(new THREE.CircleGeometry(2.55, 64).rotateX(-HP2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false })); seal.position.y = 0.006; sc.add(seal); { const t = artTex('seal', '#0a3040ff', { clamp: 1, flip: 1, an: 8, then: () => { seal.material.opacity = 1; } }); t.encoding = THREE.sRGBEncoding; seal.material.map = t; }
     for (const [r0, w, op] of [[2.62, 0.022, 0.9], [2.78, 0.008, 0.6]]) { const q = new THREE.Mesh(new THREE.RingGeometry(r0, r0 + w, 120).rotateX(-HP2), new THREE.MeshBasicMaterial({ transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false })); q.position.y = 0.008; sc.add(q); (B.rings || (B.rings = [])).push(q); } }
@@ -1341,16 +1342,6 @@ function scvBuild() {
   { const n = 96, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));       // motes that drift up, in the colours of the look
     B.motes = []; for (let i = 0; i < n; i++) B.motes.push({ a: Math.random() * TAU, r: 1.4 + Math.random() * 6, y: Math.random() * 4.4, u: 0.18 + Math.random() * 0.3, w: (Math.random() - .5) * 0.25, c: new THREE.Color() });
     B.mo = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.16, map: GX.tex.glow, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); B.mo.frustumCulled = false; sc.add(B.mo); }
-  { B.ridge = [];       // two ridges of mountains past the edge of the floor, dark against the low light of the sky (scvTint)
-    for (let j = 0; j < 2; j++) {
-      const n = 132, r = j ? 67 : 58, P = [], I = [];
-      for (let i = 0; i <= n; i++) {
-        const a = i / n * TAU, h = (j ? 3.6 : 1.6) + (j ? 4.2 : 2.4) * (0.5 + 0.5 * Math.sin(a * (j ? 5 : 7) + j * 2.1)) * (0.55 + 0.45 * Math.sin(a * (j ? 13 : 17) + 1.3 + j)) + (hash2(i % n, j, 91) - 0.5) * (j ? 3.4 : 2.2);
-        P.push(Math.cos(a) * r, -5, Math.sin(a) * r, Math.cos(a) * r, Math.max(1, h), Math.sin(a) * r); if (i < n) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
-      }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false, toneMapped: false })); m.renderOrder = -1; m.frustumCulled = false; sc.add(m); B.ridge.push(m);
-    } }
   { const S = new PB(), g = B.big = new THREE.Group(), W = '#ffffff', sp = (w, h, y, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op, fog: false, toneMapped: false })); s.scale.set(w, h, 1); s.position.y = y; g.add(s); B.halos.push(s); };       // the great shard, afloat over the far end of the valley: the light about it, the light going up from it and the mist under it are of the hero's colour, as the small ones' is
     const u = 0.4; [[1.95, '#b4c2d8', 0, 0, 0, 3.1, 0.1, -0.06], [1.0, '#a9b8d0', -2.4, -1.5, 0.6, 2.7, -0.24, 0], [0.78, '#b4c2d8', 2.1, 1.3, -0.5, 2.5, 0.3, 0], [0.42, '#c0cde0', 1.5, -4.1, 0.9, 2.2, -0.4, 0], [0.32, '#c0cde0', -1.4, 4.3, -0.4, 2.2, 0.35, 0], [0.25, '#c0cde0', -3.4, 2.2, 0.2, 2, 0.6, 0], [0.21, '#c0cde0', 3.3, -2.3, -0.2, 2, -0.5, 0]].forEach(([r, c, x, y, z, sy, rz, rx], i) => S.gem(r * u, c, { x: x * u, y: y * u, z: z * u, sy, rz, rx, c2: W, sh: 0.75 }, i * 2 + 3));
     B.bigM = gemMat({ vertexColors: true, emissive: new THREE.Color(1, 1, 1), fog: false }); { const m = new THREE.Mesh(S.geo(), B.bigM); m.scale.setScalar(1 / u); g.add(m); }
@@ -1414,10 +1405,10 @@ function scvShards() {
   B.scene.add(G); B.shardG.visible = false; const old = B.big.children[0], N = shardMat(P.tex, B.shC, false), H = new THREE.Group(); H.add(q(P.geo.c2, 0, 0, 0, 4.6, 0.06, 0.1, 0.4, N));
   [[-2.9, -2.0, 0.6, 5.6, -0.24], [2.6, 1.5, -0.5, 4.8, 0.3], [1.9, -4.8, 0.9, 3.0, -0.4], [-1.8, 5.2, -0.4, 2.6, 0.35], [-3.9, 2.6, 0.2, 2.1, 0.6], [3.9, -2.7, -0.2, 1.8, -0.5]].forEach(([x, y, z, s, rz], i) => H.add(q(P.geo.c3, x, y, z, s * 1.6, 0, rz, i, N))); B.big.remove(old); B.big.children.unshift(H); H.parent = B.big;
 }
-function scvSky() {       // the sky, the fog, the mountains and the light, as the look has them
+function scvSky() {       // the sky, the fog and the light, as the look has them
   const B = SCV, N = SCV_NIGHT, U = B.skyU, to = (u, c) => u.value.copy(c).convertSRGBToLinear(), hor = new THREE.Color(N[0]).lerp(new THREE.Color(B.glow), N[3]);
   to(U.uHor, hor); to(U.uZen, new THREE.Color(N[1])); to(U.uLow, new THREE.Color(N[2])); to(U.uGl, new THREE.Color(B.glow));
-  B.scene.fog.color.copy(hor).multiplyScalar(0.8).convertSRGBToLinear(); B.ridge[0].material.color.copy(hor).multiplyScalar(0.42).convertSRGBToLinear(); B.ridge[1].material.color.copy(hor).multiplyScalar(0.66).convertSRGBToLinear();
+  B.scene.fog.color.copy(hor).multiplyScalar(0.8).convertSRGBToLinear();
   B.stars.material.opacity = N[4]; B.hemi.intensity = N[5]; B.hemi.color.copy(lin(N[6])); B.kl.color.copy(lin(N[7])); B.kl.intensity = N[8]; for (const r of B.rings) r.material.color.copy(new THREE.Color('#4fe6ee').lerp(new THREE.Color(B.glow), 0.35).convertSRGBToLinear());
   const z = B.moon.userData.az, e = 0.44; B.sun.visible = false; B.moon.position.set(Math.cos(z) * Math.cos(e) * 64, Math.sin(e) * 64, Math.sin(z) * Math.cos(e) * 64);
 }
@@ -1550,7 +1541,7 @@ function scvRender(dt) {
   const R0 = B.reg && B.reg.x1 - B.reg.x0 > 40 && B.reg.y1 - B.reg.y0 > 40 ? B.reg : { x0: 0, x1: V.vw, y0: 0, y1: V.vh }, R = B.rs || (B.rs = { x0: 0, x1: 1, y0: 0, y1: 1 }), kr = B.cut ? 1 : 1 - Math.exp(-dt * 7); B.cut = false;
   R.x0 += (R0.x0 - R.x0) * kr; R.x1 += (R0.x1 - R.x1) * kr; R.y0 += (R0.y0 - R.y0) * kr; R.y1 += (R0.y1 - R.y1) * kr;       // (followed a little behind, so that going from the lobby to the Heroes view and back the hero is not thrown from one place to another)
   const tv = 2 * Math.tan(15 * Math.PI / 180), Hh = B.top - SCV_TOP;       // (the part of the screen the hero is to stand in: see scaseFrame)
-  B.hd = clamp(Math.max(Hh / (0.84 * clamp((R.y1 - R.y0) / V.vh, 0.25, 1) * tv), 0.62 * Hh / (0.92 * clamp((R.x1 - R.x0) / V.vw, 0.15, 1) * tv * V.vw / V.vh)), 4.2, 12.5);       // how far off the whole hero fills most of that part, high and wide
+  B.hd = clamp(Math.max(Hh / (0.95 * clamp((R.y1 - R.y0) / V.vh, 0.25, 1) * tv), 0.62 * Hh / (0.92 * clamp((R.x1 - R.x0) / V.vw, 0.15, 1) * tv * V.vw / V.vh)), 4.2, 12.5);       // how far off the whole hero fills most of that part, high and wide
   if (B.fresh) { B.home = true; B.fresh = false; }       // (the camera goes there when a hero comes, not for another look)
   if (B.home) B.gd = B.hd;       // and keeps to it as the hero is measured, until it is taken in or out
   if (B.lob) { B.gy = SCV_LOB[0] + Math.round((B.yaw - SCV_LOB[0]) / TAU) * TAU + Math.sin(B.t * 0.23) * 0.045; B.gp = SCV_LOB[1] + Math.sin(B.t * 0.17 + 1) * 0.008; B.gd = B.hd; }       // the lobby's camera: where it waits, never quite still

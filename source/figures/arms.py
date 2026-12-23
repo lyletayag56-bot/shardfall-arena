@@ -208,8 +208,38 @@ def vance(f):
     W.ring((0, .215, .26), .042, .009, br, 'gold', (0, 1, 0), 20); W.cord([[0, .12, .26], [0, .215, .26]], .009, st, 'metal', 7, 3); [W.cord([[-np.sin(a) * .042, .215, .26 - np.cos(a) * .042], [np.sin(a) * .042, .215, .26 + np.cos(a) * .042]], .006, br, 'gold', 6, 3) for a in (0, 1.57)]
 
 
-ARMS = {k: v for k, v in list(globals().items()) if callable(v) and getattr(v, '__module__', '') == __name__ and k in ('bram', 'thorn', 'kaela', 'rook', 'vex', 'tavi', 'lyra', 'orin', 'mira', 'sera', 'miel', 'hesta', 'sorrel', 'odile', 'senka', 'zephyrus', 'vance')}
+def caelen(f):
+    W = Grip(f, 'R', -1.35, .62); W.turned([(-.50, .010)] + [(y, .0125) for y in np.linspace(-.47, .98, 26)] + [(1.02, .016)], 'dark', 'wood'); W.wrap(-.13, .15, .0165, 'boot', 10)
+    for y in (-.34, .24, .54, .82): W.turned([(y - .034, .0125), (y - .022, .021), (y, .0245), (y + .022, .021), (y + .034, .0125)], 'trim', 'gold')
+    W.turned([(-.52, .012), (-.50, .024), (-.47, .021), (-.45, .0125)], 'trim', 'gold'); W.turned([(-.70, .001), (-.62, .021), (-.55, .025), (-.51, .012)], 'crystal', 'crystal', n=6, glow=.4)
+    W.turned([(.96, .0135), (.99, .026), (1.02, .040), (1.05, .046), (1.08, .034), (1.11, .044), (1.15, .024)], 'trim', 'gold'); W.gem((0, 1.05, .044), .017, 'crystal')
+    for k in (1, -1):
+        W.blade([[k * .025, 1.04, 0], [k * .110, 1.05, 0], [k * .165, 1.14, 0], [k * .135, 1.30, 0]], lambda t: ip(t, 0, .018, .4, .030, 1, .001), lambda t: ip(t, 0, .018, .4, .022, 1, .001), lambda t: .014 * (1 - .8 * t), 'trim', 'trim+0.35', 'gold', 'gold', n=16, trim=.008)
+        W.blade([[k * .022, 1.12, 0], [k * .062, 1.24, 0], [k * .078, 1.42, 0]], lambda t: ip(t, 0, .010, .35, .024, 1, .001), lambda t: ip(t, 0, .010, .35, .024, 1, .001), lambda t: ip(t, 0, .010, .35, .016, 1, .001), 'crystal', '#ffffff', 'crystal', 'crystal', n=10, trim=.004, glow=.5)
+    W.blade([[0, 1.10, 0], [0, 1.38, 0], [0, 1.76, 0]], lambda t: ip(t, 0, .022, .28, .066, 1, .001), lambda t: ip(t, 0, .022, .28, .066, 1, .001), lambda t: ip(t, 0, .020, .28, .036, 1, .001), 'crystal', '#ffffff', 'crystal', 'crystal', n=18, trim=.007, glow=.55)
+
+
+def hana(f):
+    W = Grip(f, 'R', -1.35, .55); W.turned([(-.165, .012), (-.16, .019), (.10, .017)], 'robe', 'leather'); W.wrap(-.15, .085, .0185, 'robe', 9); W.ring((0, -.200, 0), .032, .0085, 'trim', 'gold', (0, 0, 1), 20)
+    W.blade([[-.145, .085, 0], [-.05, .125, 0], [.05, .125, 0], [.155, .175, 0]], lambda t: .024 * np.sin(np.pi * (t * .9 + .05)) ** .6, lambda t: .024 * np.sin(np.pi * (t * .9 + .05)) ** .6, lambda t: .022 * np.sin(np.pi * (t * .9 + .05)) ** .5, 'trim', 'trim+0.35', 'gold', 'gold', n=16, trim=.006); W.gem((0, .125, .022), .018, 'lip')
+    W.blade([[-.03, .12, 0], [-.052, .42, 0], [-.03, .80, 0], [.075, 1.26, 0]], lambda t: ip(t, 0, .030, .10, .070, .55, .085, .85, .060, 1, .001), lambda t: ip(t, 0, .024, .12, .085, .5, .100, .82, .070, 1, .001), lambda t: ip(t, 0, .014, .5, .012, 1, .003), 'blade', 'trim', 'metal', 'gold', n=30, trim=.016, motif=('wave', .030, .034, 2.2))
+    W.blade([[.03, .14, .016], [.090, .30, .020], [.105, .52, .016], [.05, .74, .012]], lambda t: ip(t, 0, .012, .5, .030, 1, .001), lambda t: ip(t, 0, .012, .5, .030, 1, .001), lambda t: .006, 'trim', 'trim+0.35', 'gold', 'gold', n=18, trim=.006)
+
+
+def sari(f):
+    W = Grip(f, 'L', -1.35, .62); W.turned([(-.55, .012)] + [(y, .0162) for y in np.linspace(-.53, .90, 26)], 'wood', 'wood'); W.wrap(-.11, .11, .0185, 'leather', 8); W.turned([(-.74, .001), (-.63, .020), (-.585, .030), (-.555, .020), (-.52, .024), (-.50, .0165)], 'trim', 'gold')
+    for y in (-.32, .17, .42, .68): W.turned([(y - .030, .0155), (y - .022, .024), (y - .010, .021), (y + .010, .021), (y + .022, .024), (y + .030, .0155)], 'trim', 'gold')
+    W.turned([(.86, .0155), (.90, .028), (.94, .040), (.965, .026), (.99, .034), (1.02, .020)], 'trim', 'gold'); W.ring((0, 1.17, -.024), .188, .013, 'trim', 'gold', (0, 0, 1), 44); W.ring((0, 1.17, -.024), .166, .006, 'trim+0.3', 'gold', (0, 0, 1), 40)
+    for i in range(12): a = i / 12 * 2 * np.pi; W.ball((np.sin(a) * .188, 1.17 + np.cos(a) * .188, -.012), .013 if i % 3 else .020, 'trim+0.3', 'gold', 8)
+    for k in (1, -1): W.cord([[k * .015, .98, -.02], [k * .085, .965, -.022], [k * .150, 1.03, -.022]], .011, 'trim-0.25', 'gold', 8, 10)
+    W.blade([[0, 1.36, -.022], [0, 1.41, -.022], [0, 1.50, -.022]], lambda t: ip(t, 0, .010, .35, .026, 1, .001), lambda t: ip(t, 0, .010, .35, .026, 1, .001), lambda t: ip(t, 0, .008, .35, .012, 1, .001), 'trim', 'trim+0.35', 'gold', 'gold', n=10, trim=.006)
+
+
+ARMS = {k: v for k, v in list(globals().items()) if callable(v) and getattr(v, '__module__', '') == __name__ and k in ('bram', 'thorn', 'kaela', 'rook', 'vex', 'tavi', 'lyra', 'orin', 'mira', 'sera', 'miel', 'hesta', 'sorrel', 'odile', 'senka', 'zephyrus', 'vance', 'caelen', 'hana', 'sari')}
 SAYA = dict(
+    caelen='a slender ornate crystal lance: dark polished shaft with golden rings, a dark wrapped grip, an ornate golden winged socket holding a long faceted glowing pale blue crystal spearhead with small side crystals, and a small crystal at the foot',
+    hana='a giant folding war fan blade: one broad crimson lacquered leaf shaped blade with golden edges and delicate golden wave ornaments, a small golden leaf folded at its foot, golden guard with a red gem, black wrapped grip with a golden ring pommel',
+    sari='a brass clockwork staff: long dark wooden shaft with engraved brass rings, a brown leather grip, a pointed brass foot and an ornate round brass clock frame with studs at the top',
     bram='a heavy knightly flanged war mace of polished steel and gold with a leather grip, and a royal blue steel tower shield with a thick golden border, golden sunburst boss and a glowing gem',
     thorn='a brutal butcher hook: a giant barbed dark iron hook with sharp bright edge and spikes, hanging on heavy iron chain links from a leather wrapped handle',
     kaela='an epic fiery greatsword: broad black steel blade with bright sharp edges and a glowing orange molten lava crack running along its middle, ornate golden winged crossguard with a glowing orange gem, black leather grip, golden pommel',
