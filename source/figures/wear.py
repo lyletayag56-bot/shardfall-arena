@@ -15,7 +15,7 @@ OR = lambda *a: np.maximum.reduce([np.broadcast_to(x, np.broadcast_shapes(*[np.s
 # ---------- cut from the body ----------
 def cut(f, field, off=.008, k=3, a='body', b=None, wa='cloth', wb=None, paint=None, hem=True, thick=.006, edge=None, keep=.30, **opt):
     """a garment cut from the body where field > 0; keep: what part of the body's triangles it has"""
-    p = f.skin.cut(field, off, k, a=a, b=b, wa=wa, wb=wb, paint=paint or {'gold': 'metal', 'crystal': 'crystal'}.get(wa, wa), **opt)
+    p = f.skin.cut(field, off, k, opt.pop('post', {'metal': 12, 'gold': 12, 'leather': 5, 'cloth': 2, 'silk': 3}.get(wa, 0)), a=a, b=b, wa=wa, wb=wb, paint=paint or {'gold': 'metal', 'crystal': 'crystal'}.get(wa, wa), **opt)
     p = M.thin(p, keep)
     if hem: hem_dist(p, edge); lip(p, thick)
     return f.add(p)

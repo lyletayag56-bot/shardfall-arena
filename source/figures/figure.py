@@ -93,8 +93,8 @@ class Figure:
         # what no eye can see (skin under cloth, cloth under plate) is left out
         c = V[F].mean(1); nf = norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])); vis = self.shadeof(c, nf, F, 64, 1.2, True, V); vv = self.shadeof(V, N, F, 64, 1.2, True); hid = (vis < .015) & (vv[F].max(1) < .03); F, pid = F[~hid], pid[~hid]; vp = np.zeros(len(V), int); vp[F.ravel()] = np.repeat(pid, 3)
         if os.environ.get('SAY'): print('  hidden', hid.sum(), [(i, p.a, p.paint, int((pid == i).sum())) for i, p in enumerate(self.pieces)])
-        big = np.array([p.opt.get('res', 2.0 if p.paint in ('face', 'eye') else .55 if p.paint == 'hair' else .7 if 'inside' in p.opt or p.paint == 'plain' else 1.0) for p in self.pieces])
-        at_ = xatlas.Atlas(); co = xatlas.ChartOptions(); co.max_iterations = 2; po = xatlas.PackOptions(); po.resolution = self.size; po.padding = 3; po.bilinear = True; po.bruteForce = False
+        big = np.array([p.opt.get('res', 2.7 if p.paint in ('face', 'eye') else .55 if p.paint == 'hair' else .7 if 'inside' in p.opt or p.paint == 'plain' else 1.0) for p in self.pieces])
+        at_ = xatlas.Atlas(); co = xatlas.ChartOptions(); co.max_iterations = 2; po = xatlas.PackOptions(); po.resolution = self.size; po.padding = 5; po.bilinear = True; po.bruteForce = False
         offs = []
         for i, p in enumerate(self.pieces):
             fi = F[pid == i]
@@ -119,8 +119,10 @@ class Figure:
         # order the triangles so that neighbours come together, and the corners as they are first met
         o = np.argsort(PI, kind='stable'); FF = FF[o]; seen, inv = np.unique(FF.ravel(), return_index=True); order = seen[np.argsort(inv)]; back = np.zeros(len(V2), int); back[order] = np.arange(len(order)); FF = back[FF]; V2, N2, W2, UV, vp2 = V2[order], N2[order], W2[order], UV[order], vp2[order]; fl = at2['fl'][order]
         import meshoptimizer as mo       # the same corners in far fewer triangles, for when it is seen from the battlefield's height
+        PI = PI[o]; G = dict(V=V2, N=N2, F=FF, UV=UV, PI=PI); gd = np.array([bool(p.opt.get('guide')) for p in self.pieces])
+        if gd.any(): q = ~gd[PI]; FF, PI = FF[q], PI[q]; u, inv = np.unique(FF, return_inverse=True); FF = inv.reshape(-1, 3); V2, N2, W2, UV, vp2, fl = V2[u], N2[u], W2[u], UV[u], vp2[u], fl[u]
         out = np.zeros(len(FF) * 3, np.uint32); n1 = mo.simplify(out, FF.ravel().astype(np.uint32), V2.astype(np.float32), target_index_count=min(int(lod or 6600), len(FF)) * 3, target_error=.02); F1 = out[:n1].astype(int).reshape(-1, 3)
-        self.D = dict(V=V2, N=N2, W=W2, F=FF, UV=UV, PI=PI[o], vp=vp2, fl=fl, F1=F1, sa=sa, sb=sb, slots=list(ci), S=S); return self.D
+        self.D = dict(V=V2, N=N2, W=W2, F=FF, UV=UV, PI=PI, G=G, vp=vp2, fl=fl, F1=F1, sa=sa, sb=sb, slots=list(ci), S=S, paints=[p.paint for p in self.pieces]); return self.D
 
     def write(self, path, lod=None, quality=82):
         D = getattr(self, 'D', None) or self.unfold(lod); V2, N2, W2, FF, UV, vp2, fl, F1, sa, sb, ci, S = (D[k] for k in ('V', 'N', 'W', 'F', 'UV', 'vp', 'fl', 'F1', 'sa', 'sb', 'slots', 'S'))

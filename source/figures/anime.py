@@ -48,7 +48,8 @@ class Head:
 
 def patch(f, h, field, x0, x1, y0, y1, nx, ny, off, a, b=None, wa='eye', wb='eye', paint='plain', side=1, **opt):
     """a drawing laid on the face: what of a rectangle of it (in heads) field(x, y) is above 0 on"""
-    X, Y_ = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(y1, y0, ny)); P, N = h.on(X * side, Y_, off); p = sheet(P, f.w('head', n=nx * ny), a=a, b=b, wa=wa, wb=wb, paint=paint, res=opt.pop('res', 3.0), **opt); p.N = N.reshape(-1, 3); p.at['dx'] = X.ravel(); p.at['dy'] = Y_.ravel(); 
+    X, Y_ = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(y1, y0, ny)); P, N = h.on(X * side, Y_, off); p = sheet(P, f.w('head', n=nx * ny), a=a, b=b, wa=wa, wb=wb, paint=paint, res=opt.pop('res', 3.0) * .4, guide=not opt.get('glow'), **opt); p.N = N.reshape(-1, 3);       # (guide: it shows the painter where to paint, and is not there when that is done)
+    p.at['dx'] = X.ravel(); p.at['dy'] = Y_.ravel(); 
     if (normals(p.V, p.F) * p.N).sum() < 0: p.flip()
     q = clip(p, field(p.at['dx'], p.at['dy'])); return f.add(M.thin(q, opt.get('keep', .22)))
 

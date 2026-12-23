@@ -158,6 +158,11 @@ class Skin:
     """the body as something to cut from"""
     def __init__(self, body, nb):
         self.b = body; Q = body.B.groups['body']; self.F = tris(Q); used = np.unique(self.F); self.used = used
+        try:       # (the chest is one smooth form under whatever is worn)
+            i, d = body.B.target('breast/nipple-point-incr'); m = np.zeros(len(body.V), bool); m[i] = True
+            for _ in range(5): m[np.unique(self.F[m[self.F].any(1)])] = True
+            m &= np.isin(np.arange(len(m)), used); body.V[used] = smooth(body.V, self.F, 160, .5, ~m)[used]
+        except FileNotFoundError: pass
         W = np.zeros((len(body.V), nb), np.float32); W[:, :body.W.shape[1]] = body.W; self.W = W; self.V = body.V; self.N = np.zeros_like(self.V); self.N[used] = normals(self.V, self.F)[used]; self._s = {}
         self._fields()
 
@@ -178,10 +183,11 @@ class Skin:
             V = self.V.copy(); u = self.used; inv = np.zeros(len(V), int); inv[u] = np.arange(len(u)); V[u] = smooth(V[u], inv[self.F], k); self._s[k] = V
         return self._s[k]
 
-    def cut(self, field, off=.008, k=3, **kw):
+    def cut(self, field, off=.008, k=3, post=0, **kw):
         """a garment: what of the body the field is above 0 on, smoothed k times over and standing off it"""
         V = self.sm(k).copy(); N = np.zeros_like(V); N[self.used] = normals(V, self.F)[self.used]; o = off(self) if callable(off) else off
         d = np.einsum('ij,ij->i', V - self.V, N); V += N * np.maximum(o - d, 0)[:, None] if np.isscalar(o) or np.ndim(o) else 0
+        if post: u = self.used; inv = np.zeros(len(V), int); inv[u] = np.arange(len(u)); V[u] = smooth(V[u], inv[self.F], post)       # (plate is even, whatever is under it)
         p = Piece(V, self.F, self.W, **kw); p.N = None; p.at['arm'] = self.arm.copy(); p.at['leg'] = self.leg.copy(); p.at['up'] = self.up.copy(); p.at['ang'] = self.ang.copy()
         q = clip(p, field); return q
 

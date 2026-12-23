@@ -73,7 +73,7 @@ def glove(f, sd, a='boot', lo=1.80, off=.006, wa='leather', keep=.45, **o): retu
 
 def cape(f, a='cape', b='trim', y0=None, y1=.30, half=1.75, line=None, flare=.20, off=.040, fold=.032, nf=7, seed=2, trim=.018, hem=None, **o):
     """a cloak from the shoulders to y1 (hem(turn): how much of it is wanting there)"""
-    ny = f.J['neck01'][1]; y0 = ny - .035 if y0 is None else y0; return cloak(f, y0, (lambda A: y1 + hem(A)) if hem else y1, half, flare, off, a, line, fold, nf, seed, b=b, wb='gold' if b else None, trim=trim if b else None, **o)
+    ny = f.J['neck01'][1]; y0 = ny - .035 if y0 is None else y0; ('cape' in f.bones) or f.chain('cape', [0, y0, f.P['armL'][2] - .10], y0 - y1, 'spine'); return cloak(f, y0, (lambda A: y1 + hem(A)) if hem else y1, half, flare, off, a, line, fold, nf, seed, b=b, wb=o.pop('wb', 'gold') if b else None, trim=trim if b else None, **o)
 
 
 def helm(f, a='body', b='trim', off=.024, face='t', nasal=True, crest=0, brim=True, k=14, **o):
@@ -122,13 +122,13 @@ def hood(f, a='cape', b='trim', off=.050, open_=62, peak=.035, back=.05, line=No
     for i, v in enumerate(np.linspace(0, 1, 13)):
         row = []
         for th in TH:
-            q0 = np.radians(open_ + 6 * np.cos(th) * 0 + 16 * (np.cos(th) < -.2) * (-np.cos(th) - .2)); q = q0 + (np.pi * .985 - q0) * v; d = ax * np.cos(q) + (np.array([1.0, 0, 0]) * np.sin(th) + up * np.cos(th)) * np.sin(q); r = 1 / np.sqrt((d[0] / rx) ** 2 + (d[1] / (ry if d[1] > 0 else ry * 1.25)) ** 2 + (d[2] / (rf if d[2] > 0 else rz)) ** 2); p = c + d * r
+            q0 = np.radians(open_ + 6 * np.cos(th) * 0 + 16 * (np.cos(th) < -.2) * (-np.cos(th) - .2)); q = q0 + (np.pi * .998 - q0) * v; d = ax * np.cos(q) + (np.array([1.0, 0, 0]) * np.sin(th) + up * np.cos(th)) * np.sin(q); r = 1 / np.sqrt((d[0] / rx) ** 2 + (d[1] / (ry if d[1] > 0 else ry * 1.25)) ** 2 + (d[2] / (rf if d[2] > 0 else rz)) ** 2); p = c + d * r
             if v < .5: p = p + np.array([0, .25, 1.0]) * peak * max(0, np.cos(th)) ** 1.5 * (1 - v / .5) ** 1.4
             if d[2] < 0: p = p + np.array([0, -.4, -1.0]) * back * max(0, -d[2]) ** 2 * (1 if d[1] < .6 else .5)
             row.append(p)
         G.append(row)
-    p = sheet(np.array(G), f.w(('head', .86), ('spine', .14), n=13 * n), wrap=True, a=a, b=b, wa='cloth', wb='gold' if b else None, paint='cloth', trim=trim if b else None, fold=.004, ff=14, **o); orient(p, c); hem_dist(p, None); f.add(lining(p, .006, line)); lip(p, .008, .003); f.add(p)
-    s = f.skin; return cut(f, AND(torso(f, .80, 1.02, .30), np.where(s.wh > .6, -1, 1)), lambda z: .034 + .012 * np.cos(z.ang * 7), 16, a, b, 'cloth', 'gold' if b else None, trim=.010 if b else None, fold=.006)
+    wb = o.pop('wb', 'gold'); p = sheet(np.array(G), f.w(('head', .86), ('spine', .14), n=13 * n), wrap=True, a=a, b=b, wa='cloth', wb=wb if b else None, paint='cloth', trim=trim if b else None, fold=.004, ff=14, **o); orient(p, c); hem_dist(p, lambda c_, P_: len(P_) > 6 and c_[2] > c[2]); f.add(lining(p, .006, line)); lip(p, .008, .003); f.add(p)
+    s = f.skin; return cut(f, AND(torso(f, .80, 1.02, .30), np.where(s.wh > .6, -1, 1)), lambda z: .034 + .012 * np.cos(z.ang * 7), 16, a, b, 'cloth', wb if b else None, trim=.010 if b else None, fold=.006)
 
 
 def swept(f, a='hair', to=.8, l=.11, n=9, w=.024, seed=3, fall=1.0, lift=.02, **ln):
@@ -149,3 +149,36 @@ def mane(f, a='hair', l=.20, rows=6, n=22, w=.026, seed=7, out=.0, fwd=.25, wave
 def spikes(f, a='hair', l=.13, rows=5, n=14, w=.030, seed=5, back=.4, up=.9, jit=.16, **ln):
     """short hair that stands"""
     S = scalp(f); R = roots(f, rows, n, seed=seed, u0=.04, u1=.95, **ln); hh = np.clip((R[:, 1] - S.e[1]) / (S.top - S.e[1]), 0, 1); return comb(f, R, lambda p, r, t: norm(r - S.c) * (1.0 - .3 * t) + np.array([0, up * (.6 - .5 * t), -back * (.5 + t)]), l * (.55 + .6 * hh), w, 7, lambda t: .010 + .05 * t, 0, a=a, seed=seed + 1, jit=jit, hug=1, flat=.34)
+
+
+def euler(x, y, z):       # as three.js turns things: x, then y, then z, each about the thing's own axes
+    c, s = np.cos, np.sin; return np.array([[1, 0, 0], [0, c(x), -s(x)], [0, s(x), c(x)]]) @ np.array([[c(y), 0, s(y)], [0, 1, 0], [-s(y), 0, c(y)]]) @ np.array([[c(z), -s(z), 0], [s(z), c(z), 0], [0, 0, 1]])
+
+
+def hinge(f, name, parent, at, turn=(0, 0, 0)):
+    """a bone of the hero's own that the game turns (a wing's, a feeler's): at: where, from its parent; turn: how it lies as it is painted. What
+    hangs on it is built as it stands unturned, about its own foot, and laid in by .put"""
+    Rp = f.body.R.get(parent, np.eye(3)); f.bones.append(name); f.extra.append((name, parent, [float(v) for v in at])); f.P[name] = f.P[parent] + Rp @ np.asarray(at, float); f.body.R[name] = Rp @ euler(*turn)
+
+    class H:
+        P, R = f.P[name], f.body.R[name]
+        def put(self, v): return self.P + np.asarray(v, float) @ self.R.T
+    return H()
+
+
+def feather(f, h, path, w, a, bone, up=(0, 0, 1), seed=0, tip=.12, b=None):
+    P = curve([h.put(p) for p in path], 9); p = lock(f, P, w, .14, a, b, up=h.R @ np.asarray(up, float), W=f.w(bone, n=9), seed=seed, prof=lambda t: np.interp(t, [0, .12, .65, .9, 1], [.35, .8, 1.0, .72, tip])); p.wa = 'cloth'; return f.add(p)
+
+
+def fluff(f, pts, l, w, a='fur', a2=None, seed=1, bone=None, down=.5, flat=.55, curl=.014):
+    """a ruff of tufts: pts: (where, which way out)"""
+    rg = np.random.default_rng(seed); L = []
+    for i, (at, o) in enumerate(pts): at = np.asarray(at, float); o = norm(np.asarray(o, float) + np.array([0, -down, 0])); k = l * rg.uniform(.75, 1.25); L.append(lock(f, np.array([at + o * k * t + np.array([0, curl * np.sin(t * 3), 0]) for t in np.linspace(0, 1, 5)]), w, flat, a if (i % 3 or not a2) else a2, None, up=[0, 1, 0], W=f.near(np.tile(at, (5, 1))) if bone is None else f.w(*(bone if isinstance(bone, list) else [bone]), n=5), seed=i))
+    for c in {q.a for q in L}: A = [q for q in L if q.a == c]; p = A[0].join(*A[1:]); p.wa = 'fur'; p.paint = 'fur'; f.add(p)
+
+
+def ruff(f, n, r0, r1, y0, y1, wide=1.35, front=1.0, a0=-np.pi, a1=np.pi, seed=2):
+    """places round the neck and shoulders for a ruff to stand on"""
+    rg = np.random.default_rng(seed); ny, nz = f.J['neck01'][1], f.J['neck01'][2]; out = []
+    for i in range(n): a = rg.uniform(a0, a1); q = rg.uniform(0, 1); w = 1 + (wide - 1) * abs(np.sin(a)); r = r0 + (r1 - r0) * q; out.append(([np.sin(a) * r * w, ny + y0 + (y1 - y0) * q - .045 * max(0, np.cos(a)) * q, nz + np.cos(a) * r * front], [np.sin(a), .3 - .8 * q, np.cos(a)]))
+    return out

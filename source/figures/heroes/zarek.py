@@ -1,0 +1,35 @@
+"""Zarek, the Fulgurite Conduit: a navy long coat wound with copper, a teal vest, a harness of glass tubes with lightning in them, dark hair shot with blue."""
+from kit import *
+
+SAY = 'a young lightning engineer mage: messy black hair with glowing electric blue streaks, intense handsome semi-realistic face with glowing cyan eyes, long navy blue coat with copper trim and glowing lightning patterns, teal waistcoat with brass buttons, brown leather harness with glowing cyan glass tubes, brass and copper coil shoulder plates with spikes, a glowing blue crystal core on the chest, brass mechanical gauntlets, dark trousers, tall brown leather boots with brass plates'
+BACK = 'a young lightning engineer mage: messy black hair with glowing electric blue streaks, long navy blue coat with copper trim and glowing cyan lightning patterns split in the middle, brass and copper coil shoulder plates, leather harness with a brass capacitor and glowing cyan glass tubes on the back, tall brown leather boots'
+
+
+def make():
+    f = person('zarek', 'm', 'lean', 2.06, (.2, 1)); anime.head(f); s, P, J, ny, hy, x, g = marks(f); V = s.V; CU, HI, LE = 'trim', 'trim+0.35', 'leather'
+    show(f, chest=.88); anime.eyes(f, 'eye', tilt=.14, open_=.92); anime.brows(f, 'hair', tilt=.45, thick=1.3); anime.mouth(f, .040, smile=.2, side=.3)
+    cut(f, torso(f, -.05, .96, .1), .008, 7, '#e8edf2', None, 'cloth'); cut(f, legs(f, -1, 1.2, 0, .06), .008, 7, 'pants', None, 'cloth', fold=.004); cut(f, AND(torso(f, .02, .86, .0), np.where(V[:, 2] > 0, .90 - s.up - np.maximum(.06 - x, 0) * 3, 1)), .013, 9, 'vest', CU, 'silk', 'gold', trim=.009, motif=('leaf', .016, .030, 2.2))
+    for i in range(4): ball(f, [0, ny - .20 - i * .060, g(ny - .20 - i * .06, 0) + .014], .011, 'spine', HI, 'gold', 8, sz=.6)
+    def bolt(z): q = PT.fbm(z.P, 9, 7, 2); u = np.abs(((z.P[:, 0] * 5 + q * 2.4 + z.P[:, 1] * .7) % 1) - .5); m = PT.sm(.035, .010, u) * PT.sm(.55, .62, PT.vnoise(z.P * 3.1, 5)) * (z.hd > .03); z.G = np.maximum(z.G * 1.0, 0); z.B = np.maximum(z.B, m * .0); z.L *= 1 + 1.2 * m
+    cut(f, coatbody(f, -.03, .95, 1.86, (.70, .12)), .018, 8, 'body', CU, 'cloth', 'gold', trim=.016, fold=.005, gather=1.2, motif=('key', .024, .030, 1.6), extra=bolt); collar(f, .115, .60, .042, 'body-0.1', CU, back=1.0, front=.6, point=.03, line='vest-0.3', trim=.012)
+    cf = lambda A, d: np.where(np.abs(A) < 2.0, np.abs(A) - (.34 + .50 * d), np.maximum(np.abs(np.abs(A) - np.pi) - .03 - .18 * np.maximum(d - .3, 0), .3 - d)); f.chain('tails', [0, hy + .04, -.09], .84, 'hips')
+    skirt(f, hy + .06, lambda A: .24 + .04 * np.cos(A) + .06 * np.abs(np.sin(A * 1.5)), flare=.18, off=.026, fold=.020, nf=8, rows=14, cols=66, a='body', b=CU, wa='cloth', wb='gold', line='vest-0.4', cutf=cf, trim=.018, motif=('key', .030, .036, 1.6), back=.12, legw=.50, seed=6, extra=bolt)
+    # ---- coils on his shoulders
+    for sd in (1, -1):
+        S = 'L' if sd > 0 else 'R'; R = f.body.R['arm' + S]; C = P['arm' + S]; pauldron(f, sd, 1.16 if sd > 0 else 1.0, 2, 'brass', CU, 'metal', 'gold', .018, trimw=.010, point=.02)
+        for i in range(4): tor(f, C + R @ np.array([sd * (.045 + .035 * i), .100 + .012 * i, 0]), .040 - .006 * i, .0095, [('arm' + S, .7), ('spine', .3)], CU if i % 2 else HI, 'gold', up=R @ np.array([sd * .9, .35, 0]), n=16)
+        c = C + R @ np.array([sd * .175, .150, 0]); cord(f, [c - R @ np.array([sd * .04, .015, 0]), c + R @ np.array([sd * .09, .05, 0])], .015, [('arm' + S, .7), ('spine', .3)], 'crys', 'crystal', 7, 6, taper=lambda t: 1 - .9 * t, paint='crystal', glow=.8)
+        cut(f, sleeves(f, 1.52, 3.2, sd), .008, 3, 'brass2+0.1', None, 'metal', keep=.5); [cuff(f, 'fore' + S, a, b, o, 'brass', HI, 'metal', 'gold', flare=(fl, 0), trim=.007, belly=.003) for a, b, o, fl in ((.60, .92, .014, .006), (.36, .68, .019, .008), (.10, .44, .024, .020))]; [cuff(f, 'fore' + S, t, t + .035, .030, 'vial', None, 'glow', rows=3, paint='glow', glow=.8) for t in (.40, .64)]
+    # ---- the harness, the core, tubes
+    for k in (1, -1): strap(f, [[k * .135, ny - .05, .04], [k * .115, ny - .16, .13], [k * .095, ny - .30, .145], [k * .100, hy + .09, .12]], .036, .030, LE, CU, 'leather', 'gold', trim=.004); strap(f, [[k * .135, ny - .05, -.04], [k * .10, ny - .20, -.14], [k * .09, hy + .12, -.12]], .036, .030, LE, CU, 'leather', 'gold', trim=.004)
+    strap(f, [[.15, ny - .21, .05], [.06, ny - .205, .155], [-.06, ny - .205, .155], [-.15, ny - .21, .05]], .034, .030, LE, CU, 'leather', 'gold', trim=.004); C = np.array([0, ny - .205, .185]); tor(f, C, .044, .012, ['spine'], 'brass', 'gold', up=(0, .1, 1)); tor(f, C, .031, .006, ['spine'], HI, 'gold', up=(0, .1, 1)); ball(f, C, .030, 'spine', 'gem', 'crystal', 12, sz=.6, paint='crystal', glow=.9)
+    for k in (1, -1):
+        for i in range(2): c = np.array([k * (.098 + .003 * i), ny - .265 - i * .085, .165 - .005 * i]); cord(f, [c - [0, .030, 0], c + [0, .030, 0]], .0135, 'spine', 'vial', 'crystal', 9, 4, taper=lambda t: 1, paint='crystal', glow=.85); [cord(f, [c + [0, q, 0], c + [0, q + .012, 0]], .0165, 'spine', 'brass', 'gold', 9, 3, taper=lambda t: 1) for q in (-.040, .028)]
+    band(f, hy + .080, .062, .034, LE + '-0.15', 'leather', CU, 'gold', trim=.007); band(f, hy + .025, .038, .042, LE + '-0.25', 'leather', CU, 'gold', tilt=.030, trim=.004); ball(f, [0, hy + .080, g(hy + .08, 0) + .036], .034, 'hips', 'brass', 'gold', 12, sz=.4)
+    for i in range(4): a = -.75 - i * .20; r = g(hy, a) + .062; c = np.array([np.sin(a) * r, hy - .022, np.cos(a) * r]); cord(f, [c - [0, .032, 0], c + [0, .024, 0]], .0135, 'hips', 'vial', 'crystal', 9, 4, taper=lambda t: 1, paint='crystal', glow=.75); cord(f, [c + [0, .022, 0], c + [0, .040, 0]], .010, 'hips', 'brass', 'gold', 8, 3, taper=lambda t: 1)
+    B = np.array([0, ny - .22, -.185]); box(f, B, [1, 0, 0], [0, 1, 0], [0, 0, -1], (.19, .24, .070), LE, 'spine', b='brass', wb='gold'); [cord(f, [B + [q, -.10, -.045], B + [q, .13, -.045]], .020, 'spine', 'vial', 'crystal', 9, 5, taper=lambda t: 1, paint='crystal', glow=.8) for q in (-.055, 0, .055)]; [tor(f, B + [q, y, -.045], .022, .006, ['spine'], 'brass', 'gold') for q in (-.055, 0, .055) for y in (-.10, .13)]
+    boots(f, .96, 'boot', .016, trim=.010, b='brass', wb='gold', toe=.4, heel=.022)
+    for sd in (1, -1): S = 'L' if sd > 0 else 'R'; cop(f, sd, 'brass', HI, .95); [cuff(f, 'shin' + S, t, t + .045, .026, 'brass', None, 'gold', rows=3) for t in (.34, .62)]; cuff(f, 'shin' + S, .44, .58, .022, 'brass2', CU, 'metal', 'gold', half=70, turn=90, trim=.006)
+    # ---- hair, streaked with light
+    ln = dict(hi=0, side=.1); haircap(f, 'hair', .010, **ln); S = scalp(f); spikes(f, 'hair', .15, 6, 17, .034, 5, .75, .55, .18, **ln); swept(f, 'hair', -.55, .125, 11, .026, 4, lift=.026, **ln); swept(f, 'glow', -.45, .13, 3, .020, 9, lift=.036, hi=.05); R = roots(f, 3, 7, seed=21, u0=.25, u1=.8, **ln); comb(f, R, lambda p, r, t: norm(r - S.c) * (1 - .3 * t) + np.array([0, .5 - .4 * t, -.8]), .16, .020, 7, lambda t: .016 + .055 * t, 0, a='glow', seed=9, jit=.14, flat=.34)
+    return f

@@ -14,11 +14,12 @@ def raster(uv, F, size, tid, bar):
         x0 = max(int(min(a[0], b[0], c[0]) - 1.0), 0); x1 = min(int(max(a[0], b[0], c[0]) + 1.5), size - 1); y0 = max(int(min(a[1], b[1], c[1]) - 1.0), 0); y1 = min(int(max(a[1], b[1], c[1]) + 1.5), size - 1)
         d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
         if abs(d) < 1e-12: continue
+        h0, h1, h2 = abs(d) / max(np.hypot(b[0] - c[0], b[1] - c[1]), 1e-6), abs(d) / max(np.hypot(a[0] - c[0], a[1] - c[1]), 1e-6), abs(d) / max(np.hypot(a[0] - b[0], a[1] - b[1]), 1e-6)
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
-                px, py = x + .5, y + .5; w0 = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / d; w1 = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / d; w2 = 1 - w0 - w1; m = min(w0, w1, w2)
-                if m >= -1e-4 or (tid[y, x] < 0 and m > -.12):
-                    tid[y, x] = t; bar[y, x, 0] = min(max(w0, 0.), 1.); bar[y, x, 1] = min(max(w1, 0.), 1.); bar[y, x, 2] = min(max(w2, 0.), 1.)
+                px, py = x + .5, y + .5; w0 = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / d; w1 = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / d; w2 = 1 - w0 - w1
+                if min(w0, w1, w2) >= -1e-4 or (tid[y, x] < 0 and min(w0 * h0, w1 * h1, w2 * h2) > -.62):       # (and what is not quite half a spot outside, where nothing else is)
+                    w0, w1, w2 = max(w0, 0.), max(w1, 0.), max(w2, 0.); w = w0 + w1 + w2; tid[y, x] = t; bar[y, x, 0] = w0 / w; bar[y, x, 1] = w1 / w; bar[y, x, 2] = w2 / w
 
 
 @njit(cache=True)
