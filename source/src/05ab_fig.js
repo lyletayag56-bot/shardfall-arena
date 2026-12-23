@@ -111,9 +111,9 @@ function figClone(o) {
 }
 
 /* The same drawing for what is built here (PB): flat colours, the kinds of light told from what a corner is made of (sf), brush marks in stone and wood. */
-function celWear(rim) {
+function celWear(rim, as) {       // as: for what has no such corners: what all of it is made of
   return sh => {
-    sh.uniforms.tRock = { value: SURF.tex.rock || null }; sh.vertexShader = 'attribute vec4 sf; varying vec4 vSf; varying vec3 vOp; varying vec3 vOn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSf = sf.x < 0.01 ? vec4(0.7, 0.0, 0.0, 0.0) : sf; vOp = position; vOn = normal;');
+    sh.uniforms.tRock = { value: SURF.tex.rock || null }; sh.vertexShader = (as ? '' : 'attribute vec4 sf; ') + 'varying vec4 vSf; varying vec3 vOp; varying vec3 vOn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSf = ' + (as || 'sf.x < 0.01 ? vec4(0.7, 0.0, 0.0, 0.0) : sf') + '; vOp = position; vOn = normal;');
     sh.fragmentShader = 'uniform sampler2D tRock; varying vec4 vSf; varying vec3 vOp; varying vec3 vOn;\n' + celInto(sh.fragmentShader)
       .replace('#include <lights_toon_fragment>', `#include <lights_toon_fragment>
         vec3 fV = normalize(vViewPosition), fU = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); float gR = dot(normal, fU), gF = dot(normal, fV); ${CEL_K}
@@ -127,7 +127,11 @@ function celWear(rim) {
 function lineMat() {
   if (GX.mat.line) return GX.mat.line; const m = GX.mat.line = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide });
   m.onBeforeCompile = sh => { sh.uniforms.uLw = FIG_LINE.w; sh.vertexShader = 'attribute vec3 aOut; uniform float uLw;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
-      vec3 oE = normalize(normalMatrix * aOut); mvPosition.xyz += oE * uLw * clamp(-mvPosition.z * 0.00115, 0.0020, 0.018); gl_Position = projectionMatrix * mvPosition;`);
+      vec3 oL = aOut;
+      #ifdef USE_INSTANCING
+        oL = mat3(instanceMatrix) * oL;
+      #endif
+      vec3 oE = normalize(normalMatrix * oL); mvPosition.xyz += oE * uLw * clamp(-mvPosition.z * 0.00115, 0.0020, 0.018); gl_Position = projectionMatrix * mvPosition;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = diffuseColor.rgb * vec3(0.20, 0.14, 0.17) + vec3(0.010, 0.007, 0.012);'); }; m.customProgramCacheKey = () => 'line'; return m;
 }
 function outAttr(g) {       // which way the line goes at each corner: one way for all the corners at a place

@@ -137,52 +137,38 @@ const SURF_SHOULDER = '{ vec3 hc = gl_FragColor.rgb; float hm = max(hc.r, max(hc
    the one below by how high its own surface stands there, so earth fills the joints of the paving before it covers the stones, and
    grass ends in blades and not in a line. The painting itself (map) only tints: shade under the walls, a side's colours, wear.
    q: 0 is the plain one for Low: the same surfaces, looked up once each and lit without their slopes. */
+/* The land is painted, as the backgrounds of a drawn film are: each thing in three flat tones with brushed edges between them, a few strokes for
+   grass, a line where one thing meets another; no relief, no grain. (hex, as they are to be seen in the light) */
 const GROUND_C = {
-  day: { g0: [0.008, 0.018, 0.008], g1: [0.098, 0.158, 0.034], g2: [0.168, 0.172, 0.046], d0: [0.022, 0.019, 0.013], d1: [0.205, 0.166, 0.106], p0: [0.018, 0.020, 0.018], p1: [0.215, 0.222, 0.176], s0: [0.018, 0.021, 0.023], s1: [0.215, 0.226, 0.212], r0: [0.012, 0.016, 0.018], r1: [0.255, 0.250, 0.215], b0: [0.014, 0.028, 0.032], b1: [0.180, 0.195, 0.165] },
-  gloom: { g0: [0.012, 0.024, 0.016], g1: [0.120, 0.160, 0.085], g2: [0.170, 0.155, 0.090], d0: [0.030, 0.024, 0.024], d1: [0.220, 0.185, 0.155], p0: [0.034, 0.034, 0.036], p1: [0.420, 0.385, 0.350], s0: [0.036, 0.040, 0.050], s1: [0.400, 0.410, 0.440], r0: [0.020, 0.020, 0.024], r1: [0.290, 0.280, 0.285], b0: [0.020, 0.030, 0.030], b1: [0.240, 0.250, 0.230] },
+  day: { gL: '#84a957', gM: '#638c4a', gD: '#497246', gS: '#9dbd6a', dL: '#bda988', dM: '#a59072', dD: '#89755a', pL: '#b7baa4', pM: '#999f90', pD: '#7a8279', pE: '#d3d6bf', ln: '#3f463f', sL: '#a9b1ad', sM: '#8e9896', sD: '#737e80', rL: '#c0bbaa', rM: '#97978f', rD: '#6a737c', bL: '#8fa08c', bD: '#5f7773' },
+  gloom: { gL: '#6e7c55', gM: '#566649', gD: '#40503f', gS: '#84906a', dL: '#8f7f72', dM: '#75675f', dD: '#5b504e', pL: '#8d8d8c', pM: '#737577', pD: '#5a5d63', pE: '#a5a5a0', ln: '#26272d', sL: '#85898f', sM: '#6c7178', sD: '#545a63', rL: '#86848a', rM: '#66666e', rD: '#494c57', bL: '#6a7672', bD: '#424f52' },
 };
+/* tint: the painting laid over it (soft shade at the foot of walls, the rings of the bases), half grey where it changes nothing; mask: what lies where */
 function groundMat(q, tint, mask, gloom) {
-  const T = SURF.tex, C = GROUND_C[gloom ? 'gloom' : 'day'], full = q > 0 && GX.r.capabilities.isWebGL2, M = full ? new THREE.MeshStandardMaterial({ map: tint, roughness: 0.92, metalness: 0 }) : new THREE.MeshLambertMaterial({ map: tint });
-  const col = k => 'vec3(' + C[k].map(v => v.toFixed(3)).join(', ') + ')';
-  const lod = (t, uv, k) => GX.r.capabilities.isWebGL2 ? `texture2DLodEXT(${t}, ${uv}, Lp + log2(${k}))` : `texture2D(${t}, ${uv})`;       // (the level of detail is worked out once for the whole pixel, so what does not show need not be read)
+  const T = SURF.tex, C = GROUND_C[gloom ? 'gloom' : 'day'], full = q > 0, W2 = GX.r.capabilities.isWebGL2, M = new THREE.MeshToonMaterial({ map: tint });
+  const col = k => { const c = lin(C[k]); return 'vec3(' + [c.r, c.g, c.b].map(v => v.toFixed(4)).join(', ') + ')'; }, lod = (t, uv, k) => W2 ? `texture2DLodEXT(${t}, ${uv}, Lp + ${Math.log2(k).toFixed(3)})` : `texture2D(${t}, ${uv})`;
   M.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uMask: { value: mask }, tG: { value: T.grass }, tD: { value: T.dirt }, tP: { value: T.pave }, tS: { value: T.slab }, tR: { value: T.rock }, tB: { value: T.pebble } });
+    Object.assign(sh.uniforms, { uMask: { value: mask }, tG: { value: T.grass }, tD: { value: T.dirt }, tP: { value: T.pave }, tS: { value: T.slab }, tR: { value: T.rock } });
     sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(position, 1.0)).xyz; vWn = normal;');
-    let fs = 'varying vec3 vWp; varying vec3 vWn; uniform sampler2D uMask, tG, tD, tP, tS, tR, tB;\n' + SURF_DN + sh.fragmentShader;
-    if (full) fs = fs.replace('#include <map_fragment>', `
-      vec3 tint = mapTexelToLinear(texture2D(map, vUv)).rgb * 2.0, Ng = normalize(vWn), alb; vec2 P = vWp.xz, px = dFdx(P), py = dFdy(P); vec3 wx = dFdx(vWp), wy = dFdy(vWp); float Lp = 0.25 * log2(dot(px, px) * dot(py, py) + 1e-20) + ${Math.log2(SURF.size).toFixed(1)}, Lw = 0.25 * log2(dot(wx, wx) * dot(wy, wy) + 1e-20) + ${(Math.log2(SURF.size) + Math.log2(0.34)).toFixed(2)}; float rgh = 0.95, hg;
-      vec4 mk = texture2D(uMask, P / ${WM.toFixed(2)}); float lo = texture2D(tD, P * 0.031).w, lo2 = texture2D(tD, P.yx * 0.083 + 0.3).w; vec2 nn;
-      vec4 g = vec4(0.5); float cov = max(max(mk.r * 0.95, mk.b), mk.g); if (true) { float gs = smoothstep(0.44, 0.52, lo2); if (gs < 0.99) g = texture2DLodEXT(tG, P * 0.30, Lp + log2(0.30)); if (gs > 0.01) { mat2 gr = mat2(0.168, 0.126, -0.126, 0.168); g = mix(g, texture2DLodEXT(tG, gr * P, Lp - 2.25), gs); } }
-      vec3 lush = mix(${col('g1')}, ${col('g2')}, smoothstep(0.34, 0.66, lo * 0.6 + lo2 * 0.4)); alb = mix(${col('g0')}, lush, g.x * g.x * 0.55 + g.x * 0.62) * (0.72 + 0.56 * lo2); nn = dn(g.yz) * 0.62; hg = g.w;
-      float lb = texture2D(tD, P * 0.019 + 0.6).w; float bare = mk.g * (0.52 + 0.14 * mk.r) + (lo2 - 0.5) * 0.9 + (lo - 0.5) * 1.05 - 0.02, wd = smoothstep(0.3, 0.62, bare + (0.45 - g.w) * 0.5);
-      if (wd > 0.01 && mk.b < 0.97) { vec4 t = texture2DLodEXT(tD, P * 0.27, Lp + log2(0.27)); vec3 c = mix(${col('d0')}, ${col('d1')}, t.x) * (0.8 + 0.4 * lo); alb = mix(alb, c, wd); nn = mix(nn, dn(t.yz) * 0.9, wd); hg = mix(hg, t.w, wd); }
-      if (mk.a > 0.01) { vec4 t = texture2DLodEXT(tB, P * 0.31, Lp + log2(0.31)); float w = smoothstep(0.3, 0.6, mk.a + (t.w - hg) * 0.5); alb = mix(alb, mix(${col('b0')}, ${col('b1')}, t.x), w); nn = mix(nn, dn(t.yz), w); hg = mix(hg, t.w, w); rgh = mix(rgh, 0.45, w); alb *= 1.0 - 0.45 * smoothstep(0.02, 0.3, mk.a) * (1.0 - w); }
-      float pr = max(mk.r, mk.g * 0.52); if (pr > 0.01) { vec4 t = texture2DLodEXT(tP, P * 0.125, Lp + log2(0.125)); float cv = clamp(pr * (0.07 + 1.10 * smoothstep(0.43, 0.63, lb * 0.65 + lo2 * 0.35)), 0.0, 0.94), w = smoothstep(1.0 - cv, 1.035 - cv, t.w); vec3 c = mix(${col('p0')}, ${col('p1')}, t.x) * (0.82 + 0.36 * lo2);
-        c = mix(c, lush * (0.30 + 0.6 * g.x), 0.62 * smoothstep(0.52, 0.80, lo2 + (0.45 - t.x) * 0.5)); alb = mix(alb * (1.0 - 0.45 * smoothstep(0.90 - cv, 1.0 - cv, t.w) * (1.0 - w)), c, w); nn = mix(nn, dn(t.yz) * 0.95, w); hg = mix(hg, 0.62, w); rgh = mix(rgh, 0.80, w); }
-      if (mk.b > 0.01) { vec4 t = texture2DLodEXT(tS, P * 0.21, Lp + log2(0.21)); float w = smoothstep(0.4, 0.6, mk.b + (t.w - 0.5) * 0.5); vec3 c = mix(${col('s0')}, ${col('s1')}, t.x) * (0.82 + 0.36 * lo2); alb = mix(alb, c, w); nn = mix(nn, dn(t.yz) * 1.1, w); rgh = mix(rgh, 0.74 - 0.24 * t.x, w); }
-      vec3 Nw = normalize(Ng + vec3(nn.x, 0.0, nn.y)); float st = 1.0 - Ng.y, wr = smoothstep(0.05, 0.16, st + (0.5 - hg) * 0.1 + (lo2 - 0.5) * 0.08);
-      if (wr > 0.01) { vec3 aw = pow(abs(Ng), vec3(3.0)); aw.xz += 0.02; float ks = 0.34; aw /= aw.x + aw.y + aw.z; vec4 t1 = vec4(0.5), t2 = t1, t3 = t1; if (aw.x > 0.06) t1 = texture2DLodEXT(tR, vWp.zy * ks, Lw); if (aw.z > 0.06) t2 = texture2DLodEXT(tR, vWp.xy * ks + 0.37, Lw); if (aw.y > 0.06) t3 = texture2DLodEXT(tR, vWp.xz * ks + 0.71, Lw);
-        vec4 t = t1 * aw.x + t2 * aw.z + t3 * aw.y; vec2 n1 = dn(t1.yz) * aw.x, n2 = dn(t2.yz) * aw.z, n3 = dn(t3.yz) * aw.y; vec3 Nr = normalize(Ng + (vec3(n2.x, n1.y + n2.y, n1.x) + vec3(n3.x, 0.0, n3.y)) * 1.25), c = mix(${col('r0')}, ${col('r1')}, t.x * 1.15) * (0.75 + 0.5 * lo);
-        float ms = smoothstep(0.62, 0.95, Nr.y + (lo2 - 0.5) * 0.5 + (t.w - 0.5) * 0.3); c = mix(c, lush * (0.35 + 0.5 * t.x), ms * 0.75); float e = smoothstep(0.25, 0.75, wr + (t.w - 0.5) * 0.6); alb = mix(alb, c, e); Nw = normalize(mix(Nw, Nr, e)); rgh = mix(rgh, 0.88, e); }
-      diffuseColor.rgb = alb * tint;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rgh;')
-      .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz);');
-    else fs = fs.replace('#include <map_fragment>', `
-      vec3 tint = mapTexelToLinear(texture2D(map, vUv)).rgb * 2.0, alb; vec2 P = vWp.xz; vec4 mk = texture2D(uMask, P / ${WM.toFixed(2)}); float lo = texture2D(tD, P * 0.031).w;
-      ${GX.r.capabilities.isWebGL2 ? `vec2 px = dFdx(P), py = dFdy(P); float Lp = 0.25 * log2(dot(px, px) * dot(py, py) + 1e-20) + ${Math.log2(SURF.size).toFixed(1)};` : ''}
-      float wd = smoothstep(0.35, 0.6, mk.g * 0.8 + (lo - 0.5) * 1.3); alb = vec3(0.0); if (mk.b < 0.97) { if (wd < 0.99) { vec4 g = ${lod('tG', 'P * 0.30', '0.30')}; alb = mix(${col('g0')}, mix(${col('g1')}, ${col('g2')}, smoothstep(0.4, 0.6, lo)), g.x * g.x * 0.55 + g.x * 0.62); } if (max(wd, mk.a) > 0.01) { vec4 d = ${lod('tD', 'P * 0.27', '0.27')}; alb = mix(alb, mix(${col('d0')}, ${col('d1')}, d.x), wd); alb = mix(alb, mix(${col('b0')}, ${col('b1')}, d.x), smoothstep(0.35, 0.6, mk.a)); } }
-      if (mk.r > 0.01) { vec4 t = ${lod('tP', 'P * 0.125', '0.125')}; float cv = clamp(mk.r * (0.07 + 1.10 * smoothstep(0.44, 0.60, texture2D(tD, P * 0.019 + 0.6).w)), 0.0, 0.94); alb = mix(alb, mix(${col('p0')}, ${col('p1')}, t.x), smoothstep(1.0 - cv, 1.04 - cv, t.w)); } if (mk.b > 0.01) { vec4 s = ${lod('tS', 'P * 0.21', '0.21')}; alb = mix(alb, mix(${col('s0')}, ${col('s1')}, s.x), smoothstep(0.4, 0.6, mk.b)); }
-      float st = 1.0 - normalize(vWn).y; if (st > 0.05) { vec4 r = ${lod('tR', 'vec2(P.x + P.y, vWp.y * 1.4 + (P.x - P.y) * 0.4) * 0.34', '0.4')}; alb = mix(alb, mix(${col('r0')}, ${col('r1')}, r.x * 1.15), smoothstep(0.05, 0.16, st)); }
-      diffuseColor.rgb = alb * tint;`);
-    sh.fragmentShader = fs.replace('#include <tonemapping_fragment>', SURF_SHOULDER);
+    sh.fragmentShader = 'varying vec3 vWp; varying vec3 vWn; uniform sampler2D uMask, tG, tD, tP, tS, tR;\nvec3 tone3(vec3 a, vec3 b, vec3 c, float v, float lo, float hi, float w) { return mix(a, mix(b, c, smoothstep(hi - w, hi + w, v)), smoothstep(lo - w, lo + w, v)); }\n' + celInto(sh.fragmentShader).replace('#include <map_fragment>', `
+      vec3 tint = mapTexelToLinear(texture2D(map, vUv)).rgb * 2.0, Ng = normalize(vWn), alb; vec2 P = vWp.xz; ${W2 ? `vec2 px = dFdx(P), py = dFdy(P); float Lp = 0.25 * log2(dot(px, px) * dot(py, py) + 1e-20) + ${Math.log2(SURF.size).toFixed(1)};` : ''}
+      vec4 mk = texture2D(uMask, P / ${WM.toFixed(2)}); float lo = texture2D(tD, P * 0.031).w, lo2 = texture2D(tD, P.yx * 0.083 + 0.3).w, lb = texture2D(tD, P * 0.019 + 0.6).w; vec4 g = ${lod('tG', 'P * 0.21', 0.21)}; float br = (g.x - 0.45) * 0.30, n1 = lo * 0.5 + lo2 * 0.5 + br * 0.6;
+      alb = tone3(${col('gD')}, ${col('gM')}, ${col('gL')}, n1, 0.455, 0.555, 0.007); float st = smoothstep(0.735, 0.765, g.x); alb = mix(alb, n1 > 0.505 ? ${col('gS')} : ${col('gL')}, st * 0.75 * smoothstep(0.40, 0.46, lo2)); alb = mix(alb, ${col('gD')}, 0.55 * smoothstep(0.235, 0.215, g.x));
+      float bare = mk.g * (0.52 + 0.14 * mk.r) + (lo2 - 0.5) * 0.9 + (lo - 0.5) * 1.05 + br * 0.55 - 0.02, wd = smoothstep(0.445, 0.460, bare);
+      { vec4 d = ${lod('tD', 'P * 0.20', 0.2)}; float n2 = lo2 * 0.55 + lo * 0.25 + d.x * 0.32; vec3 c = tone3(${col('dD')}, ${col('dM')}, ${col('dL')}, n2, 0.500, 0.575, 0.006); alb = mix(alb, ${col('gD')} * 0.80, smoothstep(0.415, 0.430, bare) * (1.0 - wd)); alb = mix(alb, c, wd); }
+      if (mk.a > 0.01) { float w = smoothstep(0.46, 0.50, mk.a + (lo2 - 0.5) * 0.4); alb = mix(alb, mix(${col('bD')}, ${col('bL')}, smoothstep(0.50, 0.52, lo2 + br)), w); }
+      float pr = max(mk.r, mk.g * 0.52); if (pr > 0.01) { vec4 t = ${lod('tP', 'P * 0.125', 0.125)}; float cv = clamp(pr * (0.07 + 1.10 * smoothstep(0.43, 0.63, lb * 0.65 + lo2 * 0.35)), 0.0, 0.94), w = smoothstep(1.0 - cv, 1.03 - cv, t.w), ol = smoothstep(0.90 - cv, 0.95 - cv, t.w) * step(0.10, cv);
+        vec3 c = tone3(${col('pD')}, ${col('pM')}, ${col('pL')}, t.x, 0.375, 0.485, 0.012); c = mix(c, ${col('pE')}, smoothstep(0.635, 0.665, t.x)); c = mix(c, mix(${col('gM')}, ${col('gD')}, 0.4), smoothstep(0.60, 0.62, lo2 + (0.45 - t.x) * 0.4)); alb = mix(alb, alb * 0.62, ol * (1.0 - w)); alb = mix(alb, c, w); alb = mix(alb, ${col('ln')}, w * smoothstep(0.215, 0.185, t.x)); }
+      if (mk.b > 0.01) { vec4 t = ${lod('tS', 'P * 0.21', 0.21)}; float w = smoothstep(0.48, 0.52, mk.b + (lo2 - 0.5) * 0.25); vec3 c = tone3(${col('sD')}, ${col('sM')}, ${col('sL')}, t.x, 0.455, 0.560, 0.010); c = mix(c, ${col('ln')}, 0.8 * smoothstep(0.330, 0.290, t.x)); alb = mix(alb, c, w); }
+      ${full ? `float sl = 1.0 - Ng.y, wr = smoothstep(0.050, 0.062, sl + (lo2 - 0.5) * 0.03 + br * 0.04); if (wr > 0.01) { vec3 aw = pow(abs(Ng), vec3(3.0)); aw.xz += 0.02; aw /= aw.x + aw.y + aw.z; vec2 uv = aw.x > aw.z ? (aw.x > aw.y ? vWp.zy : P) : (aw.z > aw.y ? vWp.xy : P); vec4 t = texture2D(tR, uv * 0.20);
+        vec3 c = tone3(${col('rD')}, ${col('rM')}, ${col('rL')}, t.x + (Ng.y - 0.62) * 0.30, 0.42, 0.54, 0.012); c = mix(c, ${col('ln')} * 1.25, 0.75 * smoothstep(0.250, 0.215, t.w)); c = mix(c, ${col('gM')}, smoothstep(0.905, 0.915, Ng.y + (lo2 - 0.5) * 0.16 + (t.x - 0.4) * 0.12)); alb = mix(alb, c, wr); }` : `float sl = 1.0 - Ng.y; alb = mix(alb, ${col('rM')}, smoothstep(0.07, 0.10, sl));`}
+      diffuseColor.rgb = alb * tint;`).replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.62, 0.62, 0.80); celEdge = 0.05; ' + CEL_K);
   };
   M.customProgramCacheKey = () => 'ground' + (full ? 1 : 0) + (gloom ? 'g' : 'd'); return M;
 }
-/* Stone that stands by itself: boulders, and whatever is built of rough stone. The rock's own surface is laid on it from three sides in
-   the world's measure, and moss on what looks up (moss: how much). Its colour comes from the corners and from each stone of a scatter. */
 /* the ground of the lobby's glade: grass, giving way to old paving about the dais (its corners' colours: how light it is there) */
 function gladeMat() {
-  const T = SURF.tex, C = GROUND_C.day, col = k => 'vec3(' + C[k].map(v => v.toFixed(3)).join(', ') + ')', M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
+  const T = SURF.tex, C = { g0: '#2c4a30', g1: '#5f8a4a', g2: '#84a957', d0: '#5a4a38', d1: '#a59072', s0: '#3a4044', p1: '#b7baa4' }, col = k => { const c = lin(C[k]); return 'vec3(' + [c.r, c.g, c.b].map(v => v.toFixed(3)).join(', ') + ')'; }, M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
   M.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { tG: { value: T.grass }, tD: { value: T.dirt }, tP: { value: T.pave } });
     sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = position; vWn = normal;');
@@ -207,20 +193,18 @@ function plainStone(hex, rough) {
   M.customProgramCacheKey = () => 'pstone'; return M;
 }
 function rockMat(moss) {
-  const k = 'rock' + moss; if (GX.mat[k]) return GX.mat[k]; const M = GX.mat[k] = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
+  const k = 'rock' + moss; if (GX.mat[k]) return GX.mat[k]; const M = GX.mat[k] = new THREE.MeshToonMaterial({ vertexColors: true });
   M.onBeforeCompile = sh => {
-    sh.uniforms.tR = { value: SURF.tex.rock };
-    sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.uniforms.tR = { value: SURF.tex.rock }; sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
         vWp = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz; vWn = mat3(modelMatrix) * mat3(instanceMatrix) * normal;
       #else
         vWp = (modelMatrix * vec4(position, 1.0)).xyz; vWn = mat3(modelMatrix) * normal;
       #endif`);
-    sh.fragmentShader = 'varying vec3 vWp; varying vec3 vWn; uniform sampler2D tR;\n' + SURF_DN + sh.fragmentShader.replace('#include <color_fragment>', `
-      vec3 Ng = normalize(vWn), aw = pow(abs(Ng), vec3(4.0)); aw /= aw.x + aw.y + aw.z; vec4 t1 = texture2D(tR, vWp.zy * 0.42), t2 = texture2D(tR, vWp.xy * 0.42 + 0.37), t3 = texture2D(tR, vWp.xz * 0.42 + 0.71), t = t1 * aw.x + t2 * aw.z + t3 * aw.y;
-      vec2 n1 = dn(t1.yz) * aw.x, n2 = dn(t2.yz) * aw.z, n3 = dn(t3.yz) * aw.y; vec3 Nr = normalize(Ng + vec3(n2.x + n3.x, n1.y + n2.y, n1.x + n3.y) * 0.95);
-      vec3 rc = vColor * (0.12 + 1.45 * t.x); rc = mix(rc, vec3(0.085, 0.14, 0.035) * (0.4 + 1.3 * t.x), smoothstep(0.55, 0.95, Nr.y + (t.w - 0.5) * 0.7) * ${moss.toFixed(2)}); diffuseColor.rgb *= rc;`)
-      .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(Nr, 0.0)).xyz);').replace('#include <tonemapping_fragment>', SURF_SHOULDER);
+    sh.fragmentShader = 'varying vec3 vWp; varying vec3 vWn; uniform sampler2D tR;\n' + celInto(sh.fragmentShader).replace('#include <color_fragment>', `
+      vec3 Ng = normalize(vWn), aw = abs(Ng); vec2 uv = aw.y > max(aw.x, aw.z) ? vWp.xz : aw.x > aw.z ? vWp.zy : vWp.xy; vec4 t = texture2D(tR, uv * 0.24); float v = t.x + (Ng.y - 0.4) * 0.16; vec3 rc = vColor * (v > 0.56 ? 1.18 : v > 0.40 ? 0.96 : 0.76); rc *= 1.0 - 0.55 * smoothstep(0.24, 0.20, t.w);
+      rc = mix(rc, vec3(0.105, 0.185, 0.052) * (v > 0.5 ? 1.35 : 1.0), smoothstep(0.60, 0.63, Ng.y + (t.x - 0.45) * 0.55) * ${moss > 0.2 ? '1.0' : '0.0'}); diffuseColor.rgb *= rc;`)
+      .replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.50, 0.52, 0.72); ' + CEL_K);
   };
   M.customProgramCacheKey = () => k; return M;
 }
@@ -229,14 +213,14 @@ function rockMat(moss) {
    the wind moves them. Whatever is drawn is solid (its fourth channel full: what is not is taken for alight, POST). */
 const LEAF_CUT = `float lA = tl.a * (1.0 + max(0.0, 0.5 * log2(max(dot(dFdx(vLuv * 256.0), dFdx(vLuv * 256.0)), dot(dFdy(vLuv * 256.0), dFdy(vLuv * 256.0))))) * 0.3);`;
 function leafMat(k, sway) {
-  const key = 'lf' + k; if (GX.mat[key]) return GX.mat[key]; const M = GX.mat[key] = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const key = 'lf' + k; if (GX.mat[key]) return GX.mat[key]; const M = GX.mat[key] = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
   M.onBeforeCompile = sh => {
-    swayInject(sway, 0.25)(sh); sh.uniforms.tL = { value: SURF.tex[k] }; sh.uniforms.tK = { value: SURF.tex.bark };
+    swayInject(sway, 0.25)(sh); sh.uniforms.tL = { value: SURF.tex[k] };
     sh.vertexShader = 'attribute vec2 luv; varying vec2 vLuv; varying vec3 vBk;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n vLuv = luv; vBk = color;');
-    sh.fragmentShader = 'uniform sampler2D tL, tK; varying vec2 vLuv; varying vec3 vBk;\n' + sh.fragmentShader.replace('#include <color_fragment>', `
-      vec4 tl = texture2D(tL, vLuv), tk = texture2D(tK, vLuv); ${LEAF_CUT}
-      if (vLuv.x < -0.9) diffuseColor.rgb = vBk * (0.2 + 1.5 * tk.x); else { if (lA < 0.42) discard; diffuseColor.rgb = vColor * (tl.rgb / max(tl.a, 0.05)) * 1.5; }`)
-      .replace(/gl_FrontFacing/g, 'true').replace('#include <tonemapping_fragment>', SURF_SHOULDER);
+    sh.fragmentShader = 'uniform sampler2D tL; varying vec2 vLuv; varying vec3 vBk;\n' + celInto(sh.fragmentShader).replace('#include <color_fragment>', `
+      vec4 tl = texture2D(tL, vLuv); ${LEAF_CUT} bool wood = vLuv.x < -0.9;
+      if (wood) diffuseColor.rgb = vBk; else { if (lA < 0.42) discard; float ao = max(vBk.r, vBk.g), lt = tl.g / max(tl.a, 0.05); vec3 bc = vColor / max(ao, 0.05); float v = ao * 0.80 + lt * 0.30; diffuseColor.rgb = bc * (v > 0.92 ? 1.55 : v > 0.70 ? 1.12 : v > 0.50 ? 0.80 : 0.55); }`)
+      .replace(/gl_FrontFacing/g, 'true').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.56, 0.62, 0.78); celBias = 0.10; celEdge = 0.05; ' + CEL_K);
   };
   M.customProgramCacheKey = () => key; return M;
 }
@@ -248,8 +232,8 @@ function leafDepth(k) {       // the shade the leaves throw: with the same holes
 /* Blades of grass: lit from both sides alike, a little of the sun coming through them toward their tips (their corners' colours say
    how light). near: leans away from whoever walks through (uFoot: where the player's hero stands). */
 function bladeMat(sway) {
-  const key = 'bl' + sway; if (GX.mat[key]) return GX.mat[key]; const M = GX.mat[key] = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  M.onBeforeCompile = sh => { swayInject(sway, 0.0)(sh); sh.fragmentShader = sh.fragmentShader.replace(/gl_FrontFacing/g, 'true').replace('#include <tonemapping_fragment>', SURF_SHOULDER); };
+  const key = 'bl' + sway; if (GX.mat[key]) return GX.mat[key]; const M = GX.mat[key] = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  M.onBeforeCompile = sh => { swayInject(sway, 0.0)(sh); sh.fragmentShader = celInto(sh.fragmentShader).replace(/gl_FrontFacing/g, 'true').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.80, 0.84, 0.92); celBias = 0.3; ' + CEL_K); };
   M.customProgramCacheKey = () => key; return M;
 }
 

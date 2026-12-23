@@ -183,14 +183,12 @@ function gemGeo(r, seed) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
 }
 /* What a crystal is made of: clear, coloured through, each face with its own light in it as a cut stone has, the sky in what is smooth. */
-function gemMat(o) {
-  const M = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.12, metalness: 0 }, o)); if (SURF.env) { M.envMap = SURF.env; M.envMapIntensity = 0.9; }
+function gemMat(o) {       // (drawn: every face in one of four flat tones of its colour, white where it catches the light)
+  const M = new THREE.MeshToonMaterial(o);
   M.onBeforeCompile = sh => {
-    sh.vertexShader = 'varying vec3 vGp; varying vec3 vGn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGp = position; vGn = normal;');
-    sh.fragmentShader = 'varying vec3 vGp; varying vec3 vGn;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `
-      vec3 gv = normalize(vViewPosition); float gf = 1.0 - abs(dot(gv, normal)), gk = 0.5 + 0.5 * sin(dot(vGn, vec3(3.7, 5.9, 2.3)) * 3.1 + dot(gv, normal) * 4.0), gs = pow(gk, 6.0) * 0.55; vec3 gr = refract(-gv, normal, 0.66); float gi = 0.5 + 0.5 * sin(dot(gr, vec3(9.0, 7.0, 5.0)) + vGp.y * 7.0 + sin(vGp.x * 9.0 + gr.x * 6.0) * 1.3); gk = clamp(gk * 0.72 + gi * gi * 0.45 - 0.06, 0.0, 1.0); gs += pow(gi, 9.0) * 0.4;
-      ${o.vertexColors ? 'totalEmissiveRadiance = vColor * emissive;' : ''} vec3 ge = totalEmissiveRadiance, gd = ge * ge / (0.12 + max(ge.r, max(ge.g, ge.b))); totalEmissiveRadiance = mix(gd * 0.3, ge, gk * (1.0 - 0.6 * gf)) + (ge * 0.6 + 0.16) * (gs + 0.4 * pow(gf, 4.0)); diffuseColor.rgb = gd * 0.35;`)
-      .replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getLight[^;]*;/, '')).replace('#include <tonemapping_fragment>', SURF_SHOULDER + '#include <tonemapping_fragment>');
+    sh.vertexShader = 'varying vec3 vGn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGn = normal;');
+    sh.fragmentShader = 'varying vec3 vGn;\n' + sh.fragmentShader.replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;', `vec3 gb = ${o.vertexColors ? 'vColor * emissive' : 'emissive'}, gu = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); float gq = dot(normal, normalize(gu * 0.8 + vec3(-0.45, 0.0, 0.5))) + 0.28 * sin(dot(vGn, vec3(3.7, 5.9, 2.3)) * 3.1);
+      vec3 outgoingLight = gb * (gq > 0.55 ? 1.25 : gq > 0.10 ? 0.95 : gq > -0.35 ? 0.66 : 0.44) + (gq > 0.55 ? 0.20 : 0.03) + (gq > 0.93 ? 0.40 : 0.0);`);
   };
   M.customProgramCacheKey = () => 'gem' + (o.vertexColors ? 1 : 0); return M;
 }
@@ -477,11 +475,11 @@ function gfxInit(cv) {
   sc.add(sun); sc.add(sun.target);
   GX.cam = new THREE.PerspectiveCamera(32, 1, 0.5, 140);
   GX.mat.vcGhost = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false });
-  { const o = { vertexColors: true, roughness: 0.4, metalness: 0.15, emissive: lin('#8a5c12'), emissiveIntensity: 0.6 };       // turret plating: gold that glows a little of itself
-    GX.mat.gold = new THREE.MeshStandardMaterial(o); GX.mat.goldGhost = new THREE.MeshStandardMaterial(Object.assign({ transparent: true, opacity: 0.3, depthWrite: false }, o)); }
+  { const o = { vertexColors: true, emissive: lin('#8a5c12'), emissiveIntensity: 0.6 }, mk = q => { const m = new THREE.MeshToonMaterial(Object.assign({}, o, q)); m.onBeforeCompile = celWear(false, 'vec4(0.3, 0.9, 0.0, 0.0)'); m.customProgramCacheKey = () => 'celgold'; return m; };       // turret plating: gold that glows a little of itself
+    GX.mat.gold = mk(); GX.mat.goldGhost = mk({ transparent: true, opacity: 0.3, depthWrite: false }); }
   try { postInit(); } catch (e) { POST.ok = false; }
   const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches; PB.k = coarse ? 0.64 : 1; surfInit(coarse ? 512 : 1024);
-  GX.mat.vc = wearMat(); GX.mat.vcFlat = wearMat(); GX.mat.gemv = gemMat({ vertexColors: true, emissive: new THREE.Color(1, 1, 1) }); if (SURF.env) { GX.mat.gold.envMap = GX.mat.goldGhost.envMap = SURF.env; GX.mat.gold.envMapIntensity = 0.7; }
+  GX.mat.vc = wearMat(); GX.mat.vcFlat = wearMat(); GX.mat.gemv = gemMat({ vertexColors: true, emissive: new THREE.Color(1, 1, 1) }); 
   return true;
 }
 /* ---------- the picture, after it is drawn (Version 68) ----------

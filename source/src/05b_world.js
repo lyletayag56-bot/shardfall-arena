@@ -135,11 +135,11 @@ function paintMask(size) {
 function paintTint(size) {
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), k = size / W; g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = TINT0; g.fillRect(0, 0, W, W);
   const blob = (x, y, r, col, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(col, a)); q.addColorStop(1, rgba(col, 0)); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
-  const D = 300, n = Math.ceil(W / D); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) for (let q = 0; q < 2; q++) { const v = hash2(i, j, 13 + q); blob((i + hash2(i, j, 1 + q)) * D, (j + hash2(i, j, 5 + q)) * D, 170 + hash2(i, j, 9 + q) * 200, v < 0.42 ? '#55707a' : v < 0.7 ? '#e8d49a' : '#a4b878', 0.34); }
+  const D = 300, n = Math.ceil(W / D); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) for (let q = 0; q < 2; q++) { const v = hash2(i, j, 13 + q); blob((i + hash2(i, j, 1 + q)) * D, (j + hash2(i, j, 5 + q)) * D, 170 + hash2(i, j, 9 + q) * 200, v < 0.42 ? '#7d94a4' : v < 0.7 ? '#e6d9ae' : '#a9c08c', 0.22); }
   // shade at the foot of the walls: the walls are drawn far to one side, and only their shadow falls into the picture
   const m = document.createElement('canvas'); m.width = m.height = size; const q = m.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, size, size); q.setTransform(k, 0, 0, k, 0, 0); q.globalCompositeOperation = 'destination-out'; q.save(); clipBounds(q, 0); q.fillStyle = q.strokeStyle = '#000'; traceWalk(q, 0); q.restore();
-  g.setTransform(1, 0, 0, 1, 0, 0); g.shadowOffsetX = size * 2; for (const [col, bl] of [['rgba(14,34,46,0.62)', 74], ['rgba(10,24,32,0.66)', 30], ['rgba(8,14,18,0.62)', 9]]) { g.shadowColor = col; g.shadowBlur = bl * size / 2048; g.drawImage(m, -size * 2, 0); } g.shadowColor = 'transparent'; g.shadowOffsetX = 0;
-  q.globalCompositeOperation = 'source-in'; q.fillStyle = '#8fa3a6'; q.fillRect(0, 0, W, W); g.drawImage(m, 0, 0); g.setTransform(k, 0, 0, k, 0, 0); m.width = 1;       // (the walls themselves are in the light)
+  g.setTransform(1, 0, 0, 1, 0, 0); g.shadowOffsetX = size * 2; for (const [col, bl] of [['rgba(52,74,104,0.55)', 60], ['rgba(40,58,86,0.45)', 16]]) { g.shadowColor = col; g.shadowBlur = bl * size / 2048; g.drawImage(m, -size * 2, 0); } g.shadowColor = 'transparent'; g.shadowOffsetX = 0;
+  q.globalCompositeOperation = 'source-in'; q.fillStyle = '#b9bfc4'; q.fillRect(0, 0, W, W); g.drawImage(m, 0, 0); g.setTransform(k, 0, 0, k, 0, 0); m.width = 1;       // (the walls themselves are in the light)
   // the roads: worn paler down the middle, darker where nobody walks
   for (const c2 of MAP.corridors) if (c2.kind === 'lane') { strokePoly(g, c2.pts, c2.w - 30, 'rgba(120,104,84,0.16)'); strokePoly(g, c2.pts, c2.w - 150, 'rgba(216,206,188,0.2)'); strokePoly(g, c2.pts, c2.w - 240, 'rgba(226,216,198,0.18)'); } else if (c2.kind === 'river') { strokePoly(g, c2.pts, c2.w - 120, 'rgba(110,130,130,0.3)'); strokePoly(g, c2.pts, c2.w - 230, 'rgba(90,112,116,0.35)'); }
   for (const c2 of MAP.circles) {
@@ -203,7 +203,7 @@ function buildTerrain(texSize) {
 /* ---------- river ---------- */
 function waterCol(c) {       // the four colours of the water: its deep, its light, the glint on it and its foam
   const v = (r, g, b) => ({ value: new THREE.Vector3(r, g, b) }), h = x => { const q = new THREE.Color(x); return v(q.r, q.g, q.b); };
-  return c ? { uW0: h(c[0]), uW1: h(c[1]), uW2: h(c[2]), uW3: h(c[3]) } : { uW0: v(0.02, 0.13, 0.18), uW1: v(0.09, 0.30, 0.32), uW2: v(0.24, 0.40, 0.38), uW3: v(0.70, 0.84, 0.86) };
+  return c ? { uW0: h(c[0]), uW1: h(c[1]), uW2: h(c[2]), uW3: h(c[3]) } : { uW0: v(0.16, 0.45, 0.60), uW1: v(0.24, 0.60, 0.70), uW2: v(0.46, 0.78, 0.78), uW3: v(0.95, 1.0, 1.0) };
 }
 /* The river. Its bed is the ground's (pebbles, and the road's stones at a ford); the water lies over it, clear at the banks and deep in
    the middle (vE: 0 at its edge, 1 well out in it), and it is all in how it is lit: its waves are two layers of the same small
@@ -223,17 +223,12 @@ function buildWater() {
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: Object.assign({ uTime: TIME, tW: { value: SURF.tex.water } }, waterCol(WORLD.gloom ? ['#0c2328', '#1f4a4c', '#5f7f74', '#8fae9e'] : null)),
     vertexShader: 'attribute float aEdge; varying float vE; varying vec3 vW; void main(){ vE = aEdge; vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
-    fragmentShader: `uniform float uTime; uniform vec3 uW0, uW1, uW2, uW3; uniform sampler2D tW; varying float vE; varying vec3 vW;
+    fragmentShader: `uniform float uTime; uniform vec3 uW0, uW1, uW2, uW3; uniform sampler2D tW; varying float vE; varying vec3 vW;       // (three flat depths of colour, light in lines on it, and foam along the shore in clean white)
       void main(){
-        vec2 p = vW.xz, fl = vec2(0.055, 0.055) * uTime;
-        vec4 a = texture2D(tW, p * 0.16 + fl), b = texture2D(tW, vec2(p.y, -p.x) * 0.31 + vec2(fl.x, -fl.y) * 1.3), c = texture2D(tW, p * 0.047 - fl * 0.35);
-        vec2 n = (a.xy + b.xy + c.xy * 1.4 - 1.7) * 0.62; vec3 N = normalize(vec3(n.x, 1.0, n.y)), Vd = normalize(cameraPosition - vW), S = normalize(vec3(-6.5, 14.0, 7.5));
-        float e = vE + (c.w - 0.5) * 0.12, deep = smoothstep(0.05, 1.1, e), fr = 0.03 + 0.97 * pow(1.0 - max(0.0, dot(N, Vd)), 4.0), sp = pow(max(0.0, dot(reflect(-S, N), Vd)), 90.0);
-        float net = texture2D(tW, p * 0.23 + n * 0.09 + fl * 0.8).z * texture2D(tW, p * 0.19 - n * 0.09 - fl * 0.6 + 0.4).z;
-        vec3 col = mix(uW1, uW0, deep); vec3 sky = mix(vec3(0.62, 0.78, 0.88), vec3(0.34, 0.56, 0.80), N.y * 0.5 + n.x * 0.4); col += uW2 * (net * 1.5 * (1.0 - 0.6 * deep) + (a.w + b.w - 1.0) * 0.16); col = mix(col, sky * (uW3.r * 0.5 + 0.5), clamp(fr * 1.5 + (n.x - n.y) * 0.16, 0.0, 0.62));
-        float lap = 0.5 + 0.5 * sin(uTime * 0.9 + p.x * 0.7 + p.y * 0.5), foam = smoothstep(0.34 + 0.1 * lap, 0.0, e) * smoothstep(0.34, 0.75, a.z * 0.5 + b.z * 0.4 + c.w * 0.42 + 0.16 * (1.0 - e * 3.0)); foam += smoothstep(0.045, 0.0, abs(e - 0.09 - 0.06 * lap)) * 0.5 * smoothstep(0.35, 0.6, b.w);
-        float al = smoothstep(0.0, 0.16, vE) * mix(0.34, 0.80, deep); col = mix(col, uW3, clamp(foam, 0.0, 1.0) * 0.85); al = max(al, clamp(foam, 0.0, 1.0) * 0.72 * smoothstep(0.0, 0.04, vE)); col += uW3 * sp * 0.9;
-        gl_FragColor = vec4(col, clamp(al + sp * 0.5, 0.0, 1.0));
+        vec2 p = vW.xz, fl = vec2(0.055, 0.055) * uTime; vec4 a = texture2D(tW, p * 0.14 + fl), c = texture2D(tW, p * 0.047 - fl * 0.35); float wv = (a.w - 0.5) * 0.22 + (c.w - 0.5) * 0.30, e = vE + wv * 0.5, d = vE + wv;
+        vec3 col = mix(uW2, mix(uW1, uW0, smoothstep(0.80, 0.83, d)), smoothstep(0.30, 0.33, d)); float net = texture2D(tW, p * 0.13 + (a.xy - 0.5) * 0.10 + fl * 0.6).z; col = mix(col, mix(uW2, uW3, 0.35), smoothstep(0.34, 0.40, net) * 0.55 * smoothstep(0.10, 0.4, d)); col = mix(col, uW3, smoothstep(0.80, 0.84, net * (0.75 + 0.5 * c.w)) * 0.9);
+        float lap = 0.5 + 0.5 * sin(uTime * 0.9 + p.x * 0.7 + p.y * 0.5), f1 = smoothstep(0.10 + 0.05 * lap, 0.085 + 0.05 * lap, e), f2 = smoothstep(0.018, 0.010, abs(e - 0.21 - 0.09 * lap)) * step(0.46, a.w); float foam = max(f1, f2 * 0.85); col = mix(col, uW3, foam);
+        float al = mix(0.62, 0.90, smoothstep(0.30, 0.33, d)); gl_FragColor = vec4(col, max(al, foam) * smoothstep(0.0, 0.02, vE));
       }`,
   });
   const m = new THREE.Mesh(g, mat); m.renderOrder = 1; m.matrixAutoUpdate = false; WORLD.group.add(m); WORLD.water = m;
@@ -254,6 +249,7 @@ function scatter(geos, mat, items, shadow, depth, lv) {       // depth: the mate
     });
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, 1.5, cz), rad + 2.4);
     im.castShadow = !!shadow; if (depth) im.customDepthMaterial = depth; if (lv) { im.userData.lv = lv; WORLD.deco.push(im); } im.receiveShadow = true; im.matrixAutoUpdate = false; im.frustumCulled = true; WORLD.group.add(im);
+    if (shadow && mat.userData && /^rock/.test(mat.customProgramCacheKey())) { outAttr(geo); const ln = new THREE.InstancedMesh(geo, lineMat(), arr.length); ln.instanceMatrix = im.instanceMatrix; ln.instanceColor = im.instanceColor; ln.matrixAutoUpdate = false; ln.userData.lv = 2; WORLD.deco.push(ln); WORLD.group.add(ln); }
   }
 }
 /* Trees. A crown is built of clumps, each a handful of cards that face outward from its middle, darker within and beneath; the trunk and
@@ -311,7 +307,7 @@ function brazierSpots() {
 function buildForest() {
   WORLD.braz = brazierSpots();
   const gl = WORLD.gloom, dead = gl ? deadTrees() : null, trees = [], pines = [], ferns = [], rocks = [], E0 = -11, E1 = WM + 11, step = 1.3;
-  const blueG = gl ? ['#47705a', '#4f7860', '#406468', '#5c7455'] : ['#4c7a3e', '#3b6a46', '#5a7a3a', '#2f6450', '#3f7058'], redG = gl ? ['#6a6a54', '#7a6450', '#8a4c42', '#5c5670', '#6e7058', '#94483e'] : ['#6f7a38', '#7f7634', '#8f6432', '#7c4a30', '#8d7638', '#5a7040'], pineB = gl ? ['#3f5c50', '#46604e'] : ['#2c5c50', '#285a58', '#35664c'], pineR = gl ? ['#565c4a', '#5c5648'] : ['#46683c', '#5a683a', '#3c6248'];
+  const blueG = gl ? ['#47705a', '#4f7860', '#406468', '#5c7455'] : ['#6f9f45', '#4f8f52', '#83a844', '#3f8264', '#5a9560'], redG = gl ? ['#6a6a54', '#7a6450', '#8a4c42', '#5c5670', '#6e7058', '#94483e'] : ['#93a048', '#ab9c44', '#c08840', '#b0663c', '#c4a04a', '#7f9450'], pineB = gl ? ['#3f5c50', '#46604e'] : ['#3f7a62', '#37766c', '#4b875c'], pineR = gl ? ['#565c4a', '#5c5648'] : ['#648848', '#7a8a48', '#52805a'];
   for (let gz = 0; E0 + gz * step < E1; gz++) for (let gx = 0; E0 + gx * step < E1; gx++) {
     const x = E0 + (gx + 0.15 + 0.7 * hash2(gx, gz, 21)) * step, z = E0 + (gz + 0.15 + 0.7 * hash2(gx, gz, 22)) * step, sx = x / S3, sy = z / S3;
     const inside = sx > 0 && sy > 0 && sx < W && sy < W, sd = inside ? sdWalk(sx, sy) : 500;
@@ -320,8 +316,8 @@ function buildForest() {
     let dN = 6; for (let d = 0.3; d < 6; d += 0.3) { const yy = sy - d / S3; if (yy > 0 && yy < W && sx > 0 && sx < W && sdWalk(sx, yy) < 0) { dN = d; break; } }
     const out = Math.max(-x, x - WM, z - WM, 0), y = hAt(x, z), cap = Math.min(dN * 1.3 - 0.2 - y, inside || z < 0 ? 9 : 0.5 + out * 0.85), v = hash2(gx, gz, 23), v2 = hash2(gx, gz, 24), v3 = hash2(gx, gz, 25);
     const red = hash2(gx, gz, 26) < smooth(((x - z) / WM + 0.28) / 0.56), fam = red ? redG : blueG, c = fam[Math.floor(v3 * fam.length) % fam.length], b = 0.95 + v2 * 0.3;
-    if (hash2(gx, gz, 28) < 0.5) ferns.push({ t: 'fA', x: x + (v - 0.5) * 1.1, y: hAt(x + (v - 0.5) * 1.1, z + (v3 - 0.5) * 1.1) - 0.02, z: z + (v3 - 0.5) * 1.1, ry: v2 * TAU, s: 0.8 + v * 0.6, c: gl ? '#50604a' : red ? '#66783a' : '#44764a', b: 0.95 + v3 * 0.3 });
-    if (v < 0.07) { rocks.push({ t: 's' + (v2 * 2 | 0), x, y: y + 0.02, z, ry: v3 * TAU, s: 0.24 + v3 * 0.34, sy: 0.8 + v2 * 0.4, c: gl ? '#6c6e76' : '#6f7570', b: 0.9 + v3 * 0.3 }); continue; }
+    if (hash2(gx, gz, 28) < 0.5) ferns.push({ t: 'fA', x: x + (v - 0.5) * 1.1, y: hAt(x + (v - 0.5) * 1.1, z + (v3 - 0.5) * 1.1) - 0.02, z: z + (v3 - 0.5) * 1.1, ry: v2 * TAU, s: 0.8 + v * 0.6, c: gl ? '#50604a' : red ? '#8aa04c' : '#62a45a', b: 0.95 + v3 * 0.3 });
+    if (v < 0.07) { rocks.push({ t: 's' + (v2 * 2 | 0), x, y: y + 0.02, z, ry: v3 * TAU, s: 0.24 + v3 * 0.34, sy: 0.8 + v2 * 0.4, c: gl ? '#6c6e76' : '#a3a698', b: 0.9 + v3 * 0.3 }); continue; }
     if (cap < 0.5) { if (v > 0.4) trees.push({ t: 'tC', x, y: y - 0.03, z, ry: v2 * TAU, s: 0.8 + v3 * 0.5, c, b }); continue; }
     const want = inside ? 1.25 + v2 * 1.25 : 3.0 + v2 * 2.4, h = Math.min(cap, want);
     if (h < 1.05) { trees.push({ t: 'tC', x, y: y - 0.03, z, ry: v2 * TAU, s: 1.0 + h * 0.7, c, b }); continue; }
@@ -336,7 +332,7 @@ function buildForest() {
   const D = 64, n = Math.ceil(W / D);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const sx = (i + hash2(i, j, 441)) * D, sy = (j + hash2(i, j, 442)) * D, sd = sdWalk(sx, sy), v = hash2(i, j, 443), v2 = hash2(i, j, 444), v3 = hash2(i, j, 445); if (sd < 24 || sd > 62 || v > 0.72 || sx < 60 || sy < 60 || sx > W - 60 || sy > W - 60) continue;
-    const x = sx * S3, z = sy * S3, s = Math.min(0.17 + v3 * 0.26, (sd - 4) * S3 * 0.95); rocks.push({ t: 's' + (v2 * 2 | 0), x, y: hAt(x, z) - s * 0.12, z, ry: v2 * 40, rx: (v - 0.36) * 0.7, s, sy: 0.9 + v2 * 0.5, c: gl ? '#666871' : '#737468', b: 0.9 + v3 * 0.35 });
+    const x = sx * S3, z = sy * S3, s = Math.min(0.17 + v3 * 0.26, (sd - 4) * S3 * 0.95); rocks.push({ t: 's' + (v2 * 2 | 0), x, y: hAt(x, z) - s * 0.12, z, ry: v2 * 40, rx: (v - 0.36) * 0.7, s, sy: 0.9 + v2 * 0.5, c: gl ? '#666871' : '#a6a494', b: 0.9 + v3 * 0.35 });
   }
   { const lo = PB.k < 1, a = lo ? 10 : 13, b = lo ? 6 : 8; scatter({ s0: stoneGeo(1, a, b, 0.82), s1: stoneGeo(2, a, b, 0.95) }, rockMat(gl ? 0.35 : 0.8), rocks, !lo); }
 }
@@ -344,7 +340,7 @@ function buildForest() {
 /* ---------- hideable tall grass ---------- */
 function buildBushes() {
   GX.mat.grass = bladeMat(0.11);       // the grass never changes: whoever stands in it does (heroBush)
-  const gc = WORLD.gloom ? ['#1c3528', '#22382c', '#8ea07a', '#74886c', '#a89c7c'] : ['#0f2e2c', '#163a2c', '#4f8a58', '#3d7a5e', '#a8a878'];
+  const gc = WORLD.gloom ? ['#1c3528', '#22382c', '#8ea07a', '#74886c', '#a89c7c'] : ['#2f6a4a', '#3a7444', '#a2cf68', '#7cbc66', '#dcd694'];
   MAP.bushes.forEach((b, bi) => {
     const M = new Mesher(), R = b.r * S3, n = Math.round(120 * R * R), r = (i, k) => hash2(bi * 7 + (i >> 9), i & 511, k);
     for (let i = 0; i < n; i++) {
@@ -360,12 +356,12 @@ function tuft(seed, n, hh, w) { const M = new Mesher(); for (let i = 0; i < n; i
 function flower(seed, pet, mid) { const M = tuft(seed, 6, 0.09, 0.008); for (let q = 0; q < 4; q++) { const a = q * 1.7 + seed, d = 0.05 + 0.03 * q, h = 0.1 + hash2(q, seed, 456) * 0.06, x = Math.cos(a) * d, z = Math.sin(a) * d; M.blade(x, z, 0, h, 0.004, a, 0.01, '#8fae6a', '#b8d08a', 1); for (let i = 0; i < 5; i++) M.blade(x, z, h - 0.008, 0.016, 0.013, i / 5 * TAU, 0.03, pet, pet, 1); const c = lin(mid), o = [0, 1, 2, 3].map(i => M.v(x + Math.cos(i * (Math.PI / 2)) * 0.008, h + 0.014, z + Math.sin(i * (Math.PI / 2)) * 0.008, 0, 1, 0, c.r, c.g, c.b)); M.i.push(o[0], o[1], o[2], o[0], o[2], o[3]); } return M; };
 function buildTufts() {
   const gl = WORLD.gloom;
-  const geos = { a: (PB.k < 1 ? tuft(1, 7, 0.15, 0.017) : tuft(1, 13, 0.14, 0.012)).geo(), w: flower(4, '#ffffff', '#ffd24a').geo() }, L = [[], []], st = [], cols = gl ? ['#5f7050', '#56684e', '#6e6c50'] : ['#5c7a38', '#4f7036', '#6f8440', '#466a3c'];
+  const geos = { a: (PB.k < 1 ? tuft(1, 7, 0.15, 0.017) : tuft(1, 13, 0.14, 0.012)).geo(), w: flower(4, '#ffffff', '#ffd24a').geo() }, L = [[], []], st = [], cols = gl ? ['#5f7050', '#56684e', '#6e6c50'] : ['#8fc055', '#79ab4b', '#a3c862', '#6a9c4a'];
   const D = 30, n = Math.floor(W / D);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const v = hash2(i, j, 461), sx = (i + hash2(i, j, 462)) * D, sy = (j + hash2(i, j, 463)) * D; const pv = groundAt(sx, sy, 0), dt = groundAt(sx, sy, 1), sl = groundAt(sx, sy, 2), rv = groundAt(sx, sy, 3); if (sl > 0.3 || pv > 0.55 || rv > 0.3) continue;
     const clump = vnoise(sx / 150, sy / 150, 464), dens = (0.2 + 0.9 * clump) * (1 - dt * 0.86) * (1 - pv); const x = sx * S3, z = sy * S3;
-    if (v > dens) { if (v > 0.985 && pv < 0.4) st.push({ t: 's', x, y: hAt(x, z), z, ry: v * 900, s: 0.03 + hash2(i, j, 465) * 0.05, sy: 0.8, c: gl ? '#6a6c72' : '#7c7a6c', b: 1 }); continue; }
+    if (v > dens) { if (v > 0.985 && pv < 0.4) st.push({ t: 's', x, y: hAt(x, z), z, ry: v * 900, s: 0.03 + hash2(i, j, 465) * 0.05, sy: 0.8, c: gl ? '#6a6c72' : '#b2ae9c', b: 1 }); continue; }
     const sd = sdWalk(sx, sy); if (sd > 0 && sd < 40) continue; const v2 = hash2(i, j, 466), v3 = hash2(i, j, 467), fl = !gl && v2 > 0.965 && dt < 0.4;
     L[fl ? 0 : (i + j) & 1].push({ t: fl ? 'w' : 'a', x, y: hAt(x, z), z, ry: v3 * TAU, s: fl ? 1.25 : 0.8 + v3 * 0.6 + (sd > 0 ? 0.4 : 0), c: fl ? ['#ffffff', '#ffe27a', '#d8a8ff', '#ffb0b8'][v3 * 4 | 0] : cols[v3 * cols.length | 0], b: fl ? 1 : 0.85 + v2 * 0.4 });
   }
@@ -382,7 +378,7 @@ function buildDecor() {
     for (let i = 0; i < 14; i++) {
       const a = i / 14 * TAU, x = base.x + Math.cos(a) * 668, y = base.y + Math.sin(a) * 668;
       if (x < 0 || y < 0 || x > W || y > W || sdWalk(x, y) < 50) continue;
-      const m = new THREE.Mesh(ob, GX.mat.vc); m.position.set(x * S3, hAt(x * S3, y * S3) - 0.05, y * S3); m.rotation.y = a; m.castShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); SG.add(m);
+      const m = lineOf(new THREE.Mesh(ob, GX.mat.vc)); m.position.set(x * S3, hAt(x * S3, y * S3) - 0.05, y * S3); m.rotation.y = a; m.castShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); SG.add(m);
       const cr = new THREE.Mesh(gemGeo(0.2, i % 5 + 1), crystalMat(shade(hex, 0.2))); cr.position.set(m.position.x, m.position.y + 2.25, m.position.z); cr.scale.y = 1.7; cr.matrixAutoUpdate = false; cr.updateMatrix(); SG.add(cr);
       const h = halo(hex, 1.5, 0.55); h.position.copy(cr.position); SG.add(h);
     }
@@ -474,7 +470,7 @@ for (const [dx, dz, r, sy, rz, rx] of [[0, 0, 0.16, 2.5, 0.12, 0.05], [0.2, 0.08
   }
   if (WORLD.firs.length) scatter({ a: treeGeo('pine', 11), b: treeGeo('pine', 12) }, leafMat('pine', 0.05), WORLD.firs, true, leafDepth('pine'));
   if (fires.length) { WORLD.group.add(fireMesh(fires)); WORLD.group.add(firePools(pools)); scatter({ w: flower(4, '#ffffff', '#ffd98a').geo(), a: tuft(1, 11, 0.15, 0.015).geo() }, bladeMat(0.09), blooms, false, null, 1); }
-  for (const m of posts.strew(GX.mat.vc, true, 12)) { m.receiveShadow = true; WORLD.group.add(m); } for (const m of gem.strew(GX.mat.gemv, false, 18)) WORLD.group.add(m);
+  for (const m of posts.strew(GX.mat.vc, true, 12)) { m.receiveShadow = true; WORLD.group.add(m); lineOf(m).children[0].matrixAutoUpdate = false; } for (const m of gem.strew(GX.mat.gemv, false, 18)) WORLD.group.add(m);
   for (const m of glow.strew(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false, 18)) WORLD.group.add(m);
 }
 function buildWorld(texSize) {
@@ -496,8 +492,8 @@ function buildWorld(texSize) {
    All of that keeps to the rock, where nothing that fights ever stands: whatever is on the open ground is real. */
 const GLM = { on: false, mats: [], eyes: null, bugs: null };
 const MOOD = {
-  day: { sky: '#c3d8ee', ground: '#4c5a4a', hemi: 0.86, sun: '#ffe8c0', sunK: 1.34, clear: '#0c1c20', sat: 1.10, con: 0.28, vig: 0.36, cool: [0.86, 0.98, 1.12], warm: [1.06, 1.01, 0.90] },
-  gloom: { sky: '#cfdaee', ground: '#6a7068', hemi: 0.74, sun: '#e6e8ea', sunK: 1.0, clear: '#18221f', sat: 0.98, con: 0.22, vig: 0.3, cool: [0.94, 0.98, 1.06], warm: [1.02, 1.0, 0.98] },
+  day: { sky: '#c9d6ff', ground: '#8a94b0', hemi: 1.12, sun: '#fff0d2', sunK: 1.06, clear: '#1d3a3c', sat: 1.12, con: 0.10, vig: 0.24, cool: [0.95, 0.99, 1.07], warm: [1.03, 1.01, 0.96] },
+  gloom: { sky: '#cfdaee', ground: '#6a7068', hemi: 0.74, sun: '#e6e8ea', sunK: 1.0, clear: '#18221f', sat: 0.98, con: 0.12, vig: 0.34, cool: [0.92, 0.97, 1.08], warm: [1.02, 1.0, 0.98] },
 };
 function moodSet() {
   const k = WORLD.gloom ? 'gloom' : 'day', M = MOOD[k]; if (GLM.mood === k) return; GLM.mood = k;
