@@ -12871,7 +12871,7 @@ function cogGeo(r, n, th, spokes) {
 /* Golgoth is no man: his shape and his bones are as they always were (HERO_BUILD), and only what covers them is painted (figures/things.py) */
 function buildThingHero(key, skin, far) {
   const H = FIG.got[key], root = buildHeroTemplate(key, skin), old = []; root.traverse(x => { if (x.isMesh && x.material.blending !== THREE.AdditiveBlending) old.push(x); }); for (const x of old) x.parent.remove(x);
-  const R = { H, B: bonesOf(root), root }; for (const n of H.bones) if (!R.B[n]) R.B[n] = root; figSkin(R, far); root.userData.info = Object.assign({}, root.userData.info, { fig: H }); return root;
+  const R = { H, B: bonesOf(root), root }; for (const n of H.bones) if (!R.B[n]) R.B[n] = root; figSkin(R, far); root.userData.info = Object.assign({}, root.userData.info); return root;
 }
 function buildFigTemplate(key, skin, far) {
   if (FIG.got[key].rig.thing) return buildThingHero(key, skin, far);
@@ -12879,7 +12879,7 @@ function buildFigTemplate(key, skin, far) {
   for (const n of sk.parts || []) if (FIG_PARTS[n]) FIG_PARTS[n](R, L);
   if (L.wglow) { if (H.bones.includes('wpnR') || H.bones.includes('wpnL')) figGlow(R, key, L.wglow); else wglow(R, key, L.wglow); } if (info.wl != null) R.B.wpnL.rotation.x = info.wl; if (info.wr != null) R.B.wpnR.rotation.x = info.wr;
   finishRig(R); PB.wear = null; if (H.two) { for (const [n, p, at] of H.two.extra) if (!R.B[n]) R.nb(n, at[0], at[1], at[2], R.B[p]); figSkin(R, far, null, 'k0'); figSkin(R, far, H.two, 'k1'); } else figSkin(R, far); if (R.pup) figSkin(R, far, R.pup, 'pup');
-  R.root.userData.info = { fig: H, style: sk.style || info.style, hover: sk.hover || info.hover || 0, stride: sk.stride != null ? sk.stride : info.stride == null ? 1 : info.stride, size: info.size || 1, ptop: info.ptop || H.rig.top + 0.12 }; return R.root;
+  R.root.userData.info = { style: sk.style || info.style, hover: sk.hover || info.hover || 0, stride: sk.stride != null ? sk.stride : info.stride == null ? 1 : info.stride, size: info.size || 1, ptop: info.ptop || H.rig.top + 0.12 }; return R.root;
 }
 function heroInstance(key, skin, far) {       // far: for a match, seen from high up
   const H = FIG.got[key]; if (!H) figWant(key); if (far) far = V.q === 0 ? 2 : 1; const tk = (H ? far ? far > 1 ? 'low:' : 'far:' : 'fig:' : '') + key + (skin | 0);
@@ -14521,7 +14521,7 @@ function wingsPose(W, open, t, o) {
   W.arm.opacity = e1 * dim * 0.9; W.core.opacity = e1 * dim * (0.5 + 0.15 * Math.sin(t * 7.1)) + beat * 0.3 * dim; W.glow.opacity = e1 * dim * (0.3 + 0.06 * Math.sin(t * 4.3)) + beat * 0.2 * dim;
 }
 function fxClear() {
-  for (const e of FX.list) { fxDrop(e.m); if (e.mat) e.mat.dispose(); if (e.mat2) e.mat2.dispose(); } FX.list.length = 0; FX.texts.length = 0; FX.q.length = 0;
+  for (const e of FX.list) { if (e.back) { e.back(); continue; } fxDrop(e.m); if (e.mat) e.mat.dispose(); if (e.mat2) e.mat2.dispose(); } FX.list.length = 0; FX.texts.length = 0; FX.q.length = 0;
   for (const v of FX.pv) projDrop(v); FX.pv.length = 0; for (const v of FX.av) { v.dead = true; fxDrop(v.m); } FX.av.length = 0;
   FX.add.live = 0; FX.alpha.live = 0; FX.shake = 0;
 }
@@ -14535,7 +14535,7 @@ function fxUpdate(dt) {
   for (let i = FX.q.length - 1; i >= 0; i--) { const q = FX.q[i]; q.t -= dt; if (q.t <= 0) { FX.q.splice(i, 1); q.fn(); } }
   for (let i = FX.list.length - 1; i >= 0; i--) {
     const e = FX.list[i]; e.t += dt; const k = e.t / e.dur;
-    if (k >= 1) { fxDrop(e.m); if (e.mat) e.mat.dispose(); if (e.mat2) e.mat2.dispose(); FX.list[i] = FX.list[FX.list.length - 1]; FX.list.pop(); } else e.upd(k, e);
+    if (k >= 1) { if (e.back) e.back(); else fxDrop(e.m); if (e.mat) e.mat.dispose(); if (e.mat2) e.mat2.dispose(); FX.list[i] = FX.list[FX.list.length - 1]; FX.list.pop(); } else e.upd(k, e);
   }
   FX.add.update(dt); FX.alpha.update(dt);
 }
@@ -14680,15 +14680,37 @@ function spikes3(x, z, r, n, hex, h, dur, o) {
   const e = fxAdd(g, dur, k => { const up = k < 0.1 ? easeOut(k / 0.1) : k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1; for (const m of g.children) m.scale.set(m.userData.w, Math.max(0.001, m.userData.h * up), m.userData.w); });
   e.mat = mat;
 }
-function ghost3(v, hex, dur, op, px, pz, hidden, mirror) {      // afterimage of a hero in its current pose (hidden: of one who is not being drawn just now; mirror: as a glass before it would show it)
-  if (!v || !v.o || (!v.root.visible && !hidden) || FX.list.length > 140) return;
-  const g = figClone(v.o), mat = fxMat(hex, op || 0.5, { side: THREE.FrontSide }), kill = []; mat.skinning = true;
-  const bare = !!(v.b && v.b.lant);       // (of Halvar, the body alone: what is alight on him, the stars in his cloth and the Sovereign's fire are not part of the shape, and with them an afterimage was twice as much to draw)
-  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.line || x.userData.iceShell || (x.isMesh && (x.material.map || (bare && !x.userData.cm)))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = false; x.userData.own = 0; x.userData.ownGeo = 0; } });       // glows and textured planes are not part of the silhouette
-  for (const s of kill) s.parent.remove(s);
-  g.position.copy(v.root.position); if (px != null) { g.position.x = px; g.position.z = pz; } if (mirror) { g.rotation.y += Math.PI; g.scale.x *= -1; }
-  const e = fxAdd(g, dur, k => { mat.opacity = (op || 0.5) * (1 - k); }); e.mat = mat;
+/* An afterimage: a hero as he stands at this moment, in one colour, fading. Nothing of him is copied: the shape is his own, and only where his bones are is
+   written down, into one of a few shells kept for it (GHOST), which come back when it has faded. A dash leaves one every few hundredths of a second, so
+   it must cost next to nothing; and there are never more of them at once than the level of quality allows, nor more than four of one hero.
+   (hidden: of one who is not being drawn just now; mirror: as a glass before it would show it) */
+const GHOST = { free: [], skin: new Map(), rig: [], live: 0 }, _gm = [];
+const ghostMax = () => V.q === 0 ? 6 : V.q === 1 ? 10 : 16;
+function ghostSkin(src) {       // a shell for a shape on bones: a skeleton of as many, which is told where they are and never asks (nor is what it is bound by worked out anew: updateMatrixWorld)
+  const n = src.skeleton.bones.length, F = GHOST.skin.get(n); let m = F && F.pop();
+  if (!m) { const k = new THREE.Skeleton(src.skeleton.bones.slice(), src.skeleton.boneInverses); k.update = () => {}; m = new THREE.SkinnedMesh(src.geometry, null); m.skeleton = k; m.updateMatrixWorld = THREE.Object3D.prototype.updateMatrixWorld; m.matrixAutoUpdate = false; m.frustumCulled = false; m.userData.gn = n; }
+  const K = m.skeleton; src.skeleton.update(); K.boneMatrices.set(src.skeleton.boneMatrices.subarray(0, n * 16)); if (K.boneTexture) K.boneTexture.needsUpdate = true;
+  m.geometry = src.geometry; m.bindMatrix.copy(src.bindMatrix); m.bindMatrixInverse.copy(src.matrixWorld).invert(); return m;
 }
+function ghostBack(E) {
+  for (const m of E.sk) { E.g.remove(m); let F = GHOST.skin.get(m.userData.gn); if (!F) GHOST.skin.set(m.userData.gn, F = []); F.push(m); } for (const m of E.rg) { E.g.remove(m); GHOST.rig.push(m); }
+  E.sk.length = E.rg.length = 0; if (E.v) E.v.ghosts--; E.v = null; FX.group.remove(E.g); GHOST.free.push(E); GHOST.live--;
+}
+function ghost3(v, hex, dur, op, px, pz, hidden, mirror) {
+  if (!v || !v.o || (!v.root.visible && !hidden) || FX.list.length > 140 || GHOST.live >= ghostMax() || (v.ghosts | 0) >= 4) return;
+  const bare = !!(v.b && v.b.lant), L = _gm; L.length = 0;       // (of Halvar, the body alone: what is alight on him is not part of the shape)
+  (function walk(x) { if (!x.visible || x.isSprite || x.userData.dz || x.userData.iceShell) return; if (x.isMesh && !x.userData.line && !x.material.map && !x.material.isShaderMaterial && !(bare && !x.userData.cm)) L.push(x); for (const c of x.children) walk(c); })(v.o);       // (glows and textured planes are not part of the silhouette)
+  v.o.updateWorldMatrix(true, true); let E = GHOST.free.pop();
+  if (!E) { const mk = sk => { const m = fxMat(hex, 1, { side: THREE.FrontSide }); m.skinning = sk; return m; }; E = { g: new THREE.Group(), ms: mk(true), mr: mk(false), sk: [], rg: [], v: null }; E.g.matrixAutoUpdate = false; }
+  // from where he is to where the image is to be
+  const D = _gD || (_gD = new THREE.Matrix4()), P = v.root.position;
+  if (mirror) { const W = _gW || (_gW = new THREE.Matrix4()); _P3.set(px == null ? P.x : px, P.y, px == null ? P.z : pz); _E3.set(v.o.rotation.x, v.o.rotation.y + Math.PI, v.o.rotation.z); _Q4.setFromEuler(_E3); _S3v.copy(v.o.scale); _S3v.x *= -1; D.compose(_P3, _Q4, _S3v).multiply(W.copy(v.o.matrixWorld).invert()); }
+  else D.makeTranslation(px == null ? 0 : px - P.x, 0, px == null ? 0 : pz - P.z);
+  for (const x of L) { let m; if (x.isSkinnedMesh) { m = ghostSkin(x); m.material = E.ms; E.sk.push(m); } else { m = GHOST.rig.pop(); if (!m) { m = new THREE.Mesh(x.geometry, null); m.matrixAutoUpdate = false; m.frustumCulled = false; } m.geometry = x.geometry; m.material = E.mr; E.rg.push(m); } m.matrix.multiplyMatrices(D, x.matrixWorld); m.renderOrder = x.renderOrder; m.matrixWorldNeedsUpdate = true; E.g.add(m); }
+  E.ms.color.copy(lin(hex)); E.mr.color.copy(E.ms.color); E.v = v; v.ghosts = (v.ghosts | 0) + 1; GHOST.live++;
+  const o0 = op || 0.5, e = fxAdd(E.g, dur, k => { E.ms.opacity = E.mr.opacity = o0 * (1 - k); }); e.back = () => ghostBack(E);
+}
+let _gD = null, _gW = null;
 /* The path of a blade through the air, drawn as it is swung. For `swing` seconds the blade of v (what its right hand holds, from y0
    to y1 along it) is followed a frame at a time, and the strip between the places it has been fades out behind it over `fade`.
    A quick cut crosses most of a half circle in three or four frames: the places between two frames are filled in, the blade's
@@ -18013,7 +18035,7 @@ function warmFx(v, x, z, c) {       // one of each stuff effects are made of
   { const g = new THREE.Group(), geo = FG.plane; for (const side of [THREE.FrontSide, THREE.DoubleSide, THREE.BackSide]) for (const map of [null, GX.tex.swirl]) for (const o of [{}, { blending: THREE.NormalBlending }, { vertexColors: true }]) { const m = fxMat(c, 0.5, Object.assign({ side }, map ? { map } : null, o)); g.add(new THREE.Mesh(o.vertexColors ? FG.oct : geo, m)); } g.position.set(x, 0, z); fxAdd(g, 0.4, () => {}); }
   for (const f of T) try { f(); } catch (e) { console.warn('warm', e); } FX.group.traverse(o => { if (!o.isPoints) o.frustumCulled = false; });
 }
-function warmNow() { const me = G; Promise.all(figNeed().map(figWant)).then(() => { if (G !== me || LD.on) return; warmPlan(); const Q = WARM.q; WARM.q = [() => { for (const f of Q) f(); }]; WARM.t = 0; }); }       // where there is no sheet to do it behind (practice): all of it in the first moment
+function warmNow() { const me = G; WARM.q = [() => { if (!FX.list.length) { const v = V.me && V.views.get(V.me.id); warmFx(v && v.fig ? v : null, -300, -300, '#ffd76a'); WARM.drop.push(fxClear); } }]; WARM.t = 0; Promise.all(figNeed().map(figWant)).then(() => { if (G !== me || LD.on) return; warmPlan(); const Q = WARM.q; WARM.q = [() => { for (const f of Q) f(); }]; WARM.t = 0; }); }       // where there is no sheet to do it behind (practice): the effects in the first moment, the figures when they are here
 function warmStep(now) {       // before a frame is drawn: under the sheet as many as fit in a few milliseconds, in the match itself one now and then
   if (!WARM.q.length || (!LD.on && now - WARM.t < 450)) return; const t0 = performance.now(); WARM.t = now;
   do { try { WARM.q.shift()(); } catch (e) { console.warn('warm', e); } } while (LD.on && WARM.q.length && performance.now() - t0 < 14);
@@ -18755,8 +18777,8 @@ const UI = { state: 'menu', mview: 'play', hfil: 'All', hfind: '', paused: false
 const PAN_MIN = 0.5, PAN_MAX = 6, PAN_STEP = 0.25;
 function prefs(save) {
   try {
-    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, music: UI.music === false ? false : undefined, mvol: UI.mvol == null ? undefined : +UI.mvol.toFixed(2), zoom: V.zoomK, cz: CINE.zk !== 1 ? +CINE.zk.toFixed(3) : undefined, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined, turned: UI.turned || undefined, gfx: UI.gfx == null ? undefined : UI.gfx, aq: UI.aq || undefined, glow: POST.glow === 1 ? undefined : POST.glow }));
-    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; if (p.music === false) UI.music = false; if (p.mvol >= 0 && p.mvol <= 1) UI.mvol = +p.mvol; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.cz >= CINE_Z[0] && p.cz <= CINE_Z[1]) CINE.zk = CINE.z = +p.cz; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.turned) UI.turned = true; if (p.gfx === 0 || p.gfx === 1 || p.gfx === 2) UI.gfx = p.gfx; if (Array.isArray(p.aq) && Date.now() - p.aq[2] < 7 * 864e5 && [0, 1, 2].includes(p.aq[0]) && p.aq[1] >= 0.6 && p.aq[1] <= 1) UI.aq = p.aq; if (p.glow === 0 || p.glow === 2) POST.glow = p.glow; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
+    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, music: UI.music === false ? false : undefined, mvol: UI.mvol == null ? undefined : +UI.mvol.toFixed(2), zoom: V.zoomK, cz: CINE.zk !== 1 ? +CINE.zk.toFixed(3) : undefined, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined, turned: UI.turned || undefined, gfx: UI.gfx == null ? undefined : UI.gfx, aq2: UI.aq || undefined, glow: POST.glow === 1 ? undefined : POST.glow }));
+    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; if (p.music === false) UI.music = false; if (p.mvol >= 0 && p.mvol <= 1) UI.mvol = +p.mvol; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.cz >= CINE_Z[0] && p.cz <= CINE_Z[1]) CINE.zk = CINE.z = +p.cz; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.turned) UI.turned = true; if (p.gfx === 0 || p.gfx === 1 || p.gfx === 2) UI.gfx = p.gfx; if (Array.isArray(p.aq2) && Date.now() - p.aq2[2] < 7 * 864e5 && [0, 1, 2].includes(p.aq2[0]) && p.aq2[1] >= 0.6 && p.aq2[1] <= 1) UI.aq = p.aq2; if (p.glow === 0 || p.glow === 2) POST.glow = p.glow; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
       if (p.roles && typeof p.roles === 'object') for (const k of HERO_KEYS) { const n = p.roles[k] | 0, rs = HEROES[k].roles; if (rs && n > 0 && n < rs.length) UI.roles[k] = n; }
       if (p.lanes && typeof p.lanes === 'object') for (const k of HERO_KEYS) if (POS_KEYS.includes(p.lanes[k])) UI.lanes[k] = p.lanes[k]; }
   } catch (e) { /* storage unavailable: defaults are fine */ }

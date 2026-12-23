@@ -159,7 +159,7 @@ function wingsPose(W, open, t, o) {
   W.arm.opacity = e1 * dim * 0.9; W.core.opacity = e1 * dim * (0.5 + 0.15 * Math.sin(t * 7.1)) + beat * 0.3 * dim; W.glow.opacity = e1 * dim * (0.3 + 0.06 * Math.sin(t * 4.3)) + beat * 0.2 * dim;
 }
 function fxClear() {
-  for (const e of FX.list) { fxDrop(e.m); if (e.mat) e.mat.dispose(); if (e.mat2) e.mat2.dispose(); } FX.list.length = 0; FX.texts.length = 0; FX.q.length = 0;
+  for (const e of FX.list) { if (e.back) { e.back(); continue; } fxDrop(e.m); if (e.mat) e.mat.dispose(); if (e.mat2) e.mat2.dispose(); } FX.list.length = 0; FX.texts.length = 0; FX.q.length = 0;
   for (const v of FX.pv) projDrop(v); FX.pv.length = 0; for (const v of FX.av) { v.dead = true; fxDrop(v.m); } FX.av.length = 0;
   FX.add.live = 0; FX.alpha.live = 0; FX.shake = 0;
 }
@@ -173,7 +173,7 @@ function fxUpdate(dt) {
   for (let i = FX.q.length - 1; i >= 0; i--) { const q = FX.q[i]; q.t -= dt; if (q.t <= 0) { FX.q.splice(i, 1); q.fn(); } }
   for (let i = FX.list.length - 1; i >= 0; i--) {
     const e = FX.list[i]; e.t += dt; const k = e.t / e.dur;
-    if (k >= 1) { fxDrop(e.m); if (e.mat) e.mat.dispose(); if (e.mat2) e.mat2.dispose(); FX.list[i] = FX.list[FX.list.length - 1]; FX.list.pop(); } else e.upd(k, e);
+    if (k >= 1) { if (e.back) e.back(); else fxDrop(e.m); if (e.mat) e.mat.dispose(); if (e.mat2) e.mat2.dispose(); FX.list[i] = FX.list[FX.list.length - 1]; FX.list.pop(); } else e.upd(k, e);
   }
   FX.add.update(dt); FX.alpha.update(dt);
 }
@@ -318,15 +318,37 @@ function spikes3(x, z, r, n, hex, h, dur, o) {
   const e = fxAdd(g, dur, k => { const up = k < 0.1 ? easeOut(k / 0.1) : k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1; for (const m of g.children) m.scale.set(m.userData.w, Math.max(0.001, m.userData.h * up), m.userData.w); });
   e.mat = mat;
 }
-function ghost3(v, hex, dur, op, px, pz, hidden, mirror) {      // afterimage of a hero in its current pose (hidden: of one who is not being drawn just now; mirror: as a glass before it would show it)
-  if (!v || !v.o || (!v.root.visible && !hidden) || FX.list.length > 140) return;
-  const g = figClone(v.o), mat = fxMat(hex, op || 0.5, { side: THREE.FrontSide }), kill = []; mat.skinning = true;
-  const bare = !!(v.b && v.b.lant);       // (of Halvar, the body alone: what is alight on him, the stars in his cloth and the Sovereign's fire are not part of the shape, and with them an afterimage was twice as much to draw)
-  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.line || x.userData.iceShell || (x.isMesh && (x.material.map || (bare && !x.userData.cm)))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = false; x.userData.own = 0; x.userData.ownGeo = 0; } });       // glows and textured planes are not part of the silhouette
-  for (const s of kill) s.parent.remove(s);
-  g.position.copy(v.root.position); if (px != null) { g.position.x = px; g.position.z = pz; } if (mirror) { g.rotation.y += Math.PI; g.scale.x *= -1; }
-  const e = fxAdd(g, dur, k => { mat.opacity = (op || 0.5) * (1 - k); }); e.mat = mat;
+/* An afterimage: a hero as he stands at this moment, in one colour, fading. Nothing of him is copied: the shape is his own, and only where his bones are is
+   written down, into one of a few shells kept for it (GHOST), which come back when it has faded. A dash leaves one every few hundredths of a second, so
+   it must cost next to nothing; and there are never more of them at once than the level of quality allows, nor more than four of one hero.
+   (hidden: of one who is not being drawn just now; mirror: as a glass before it would show it) */
+const GHOST = { free: [], skin: new Map(), rig: [], live: 0 }, _gm = [];
+const ghostMax = () => V.q === 0 ? 6 : V.q === 1 ? 10 : 16;
+function ghostSkin(src) {       // a shell for a shape on bones: a skeleton of as many, which is told where they are and never asks (nor is what it is bound by worked out anew: updateMatrixWorld)
+  const n = src.skeleton.bones.length, F = GHOST.skin.get(n); let m = F && F.pop();
+  if (!m) { const k = new THREE.Skeleton(src.skeleton.bones.slice(), src.skeleton.boneInverses); k.update = () => {}; m = new THREE.SkinnedMesh(src.geometry, null); m.skeleton = k; m.updateMatrixWorld = THREE.Object3D.prototype.updateMatrixWorld; m.matrixAutoUpdate = false; m.frustumCulled = false; m.userData.gn = n; }
+  const K = m.skeleton; src.skeleton.update(); K.boneMatrices.set(src.skeleton.boneMatrices.subarray(0, n * 16)); if (K.boneTexture) K.boneTexture.needsUpdate = true;
+  m.geometry = src.geometry; m.bindMatrix.copy(src.bindMatrix); m.bindMatrixInverse.copy(src.matrixWorld).invert(); return m;
 }
+function ghostBack(E) {
+  for (const m of E.sk) { E.g.remove(m); let F = GHOST.skin.get(m.userData.gn); if (!F) GHOST.skin.set(m.userData.gn, F = []); F.push(m); } for (const m of E.rg) { E.g.remove(m); GHOST.rig.push(m); }
+  E.sk.length = E.rg.length = 0; if (E.v) E.v.ghosts--; E.v = null; FX.group.remove(E.g); GHOST.free.push(E); GHOST.live--;
+}
+function ghost3(v, hex, dur, op, px, pz, hidden, mirror) {
+  if (!v || !v.o || (!v.root.visible && !hidden) || FX.list.length > 140 || GHOST.live >= ghostMax() || (v.ghosts | 0) >= 4) return;
+  const bare = !!(v.b && v.b.lant), L = _gm; L.length = 0;       // (of Halvar, the body alone: what is alight on him is not part of the shape)
+  (function walk(x) { if (!x.visible || x.isSprite || x.userData.dz || x.userData.iceShell) return; if (x.isMesh && !x.userData.line && !x.material.map && !x.material.isShaderMaterial && !(bare && !x.userData.cm)) L.push(x); for (const c of x.children) walk(c); })(v.o);       // (glows and textured planes are not part of the silhouette)
+  v.o.updateWorldMatrix(true, true); let E = GHOST.free.pop();
+  if (!E) { const mk = sk => { const m = fxMat(hex, 1, { side: THREE.FrontSide }); m.skinning = sk; return m; }; E = { g: new THREE.Group(), ms: mk(true), mr: mk(false), sk: [], rg: [], v: null }; E.g.matrixAutoUpdate = false; }
+  // from where he is to where the image is to be
+  const D = _gD || (_gD = new THREE.Matrix4()), P = v.root.position;
+  if (mirror) { const W = _gW || (_gW = new THREE.Matrix4()); _P3.set(px == null ? P.x : px, P.y, px == null ? P.z : pz); _E3.set(v.o.rotation.x, v.o.rotation.y + Math.PI, v.o.rotation.z); _Q4.setFromEuler(_E3); _S3v.copy(v.o.scale); _S3v.x *= -1; D.compose(_P3, _Q4, _S3v).multiply(W.copy(v.o.matrixWorld).invert()); }
+  else D.makeTranslation(px == null ? 0 : px - P.x, 0, px == null ? 0 : pz - P.z);
+  for (const x of L) { let m; if (x.isSkinnedMesh) { m = ghostSkin(x); m.material = E.ms; E.sk.push(m); } else { m = GHOST.rig.pop(); if (!m) { m = new THREE.Mesh(x.geometry, null); m.matrixAutoUpdate = false; m.frustumCulled = false; } m.geometry = x.geometry; m.material = E.mr; E.rg.push(m); } m.matrix.multiplyMatrices(D, x.matrixWorld); m.renderOrder = x.renderOrder; m.matrixWorldNeedsUpdate = true; E.g.add(m); }
+  E.ms.color.copy(lin(hex)); E.mr.color.copy(E.ms.color); E.v = v; v.ghosts = (v.ghosts | 0) + 1; GHOST.live++;
+  const o0 = op || 0.5, e = fxAdd(E.g, dur, k => { E.ms.opacity = E.mr.opacity = o0 * (1 - k); }); e.back = () => ghostBack(E);
+}
+let _gD = null, _gW = null;
 /* The path of a blade through the air, drawn as it is swung. For `swing` seconds the blade of v (what its right hand holds, from y0
    to y1 along it) is followed a frame at a time, and the strip between the places it has been fades out behind it over `fade`.
    A quick cut crosses most of a half circle in three or four frames: the places between two frames are filled in, the blade's
