@@ -1270,7 +1270,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const FIG_V = '1s6ff8p', ART_V = '1nh5d2i';
+const FIG_V = '1tghq2c', ART_V = '1nh5d2i';
 const SIM_ID = 'f9236ad3';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
@@ -9675,7 +9675,7 @@ const groundMix = col => `float lo = texture2D(tN, P * 0.031).w, lo2 = texture2D
       float bare = mk.g * (0.58 - 0.10 * mk.r) + (lo2 - 0.5) * 0.80 + (lo - 0.5) * 1.10 - br * 0.35, wd = smoothstep(0.34, 0.68, bare);
       { vec3 d = mix(${col('d1')}, ${col('d0')}, smoothstep(0.42, 0.62, lo2 * 0.6 + lo * 0.4)); d = mix(${col('d2')}, d, smoothstep(0.40, 0.80, bare)) * dd; c = mix(c, d, wd * 0.92); }
       if (mk.a > 0.01) c = mix(c, ${col('b0')} * (0.8 + 0.5 * lo2) * gd, smoothstep(0.25, 0.7, mk.a + (lo2 - 0.5) * 0.4));`;
-/* On Low the mixing is done once, for the whole map (groundBake: its colours, and in the fourth channel where the slabs are), and the ground asks only
+/* On Low and Medium the mixing is done once, for the whole map (groundBake: its colours, and in the fourth channel where the slabs are), and the ground asks only
    for that, the brush's strokes, the slabs and the rock. */
 function groundBake(mask, gloom, rt) {
   const r = GX.r, col = groundCol(gloom), S = WORLD.msize; rt = rt || new THREE.WebGLRenderTarget(S, S, { minFilter: THREE.LinearMipmapNearestFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false });
@@ -9683,9 +9683,9 @@ function groundBake(mask, gloom, rt) {
     fragmentShader: `uniform sampler2D uMask, tN; varying vec2 vUv; void main() { vec2 P = vUv * ${WM.toFixed(2)}; vec4 mk = texture2D(uMask, vUv); vec3 gd = vec3(1.0), dd = vec3(1.0); float br = 0.0; ${groundMix(col)} gl_FragColor = vec4(clamp(c, 0.0, 1.0), smoothstep(0.35, 0.65, mk.b)); }` });
   SURF.quad.q.material = m; const o = r.getRenderTarget(), sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setRenderTarget(rt); r.render(SURF.quad.s, SURF.quad.c); r.setRenderTarget(o); r.shadowMap.autoUpdate = sh; m.dispose(); return rt;
 }
-function groundMat(q, tint, mask, gloom) {       // mask: on Low, what groundBake made of it
-  const T = SURF.tex, full = q > 0, M = new THREE.MeshToonMaterial({ map: tint }), col = groundCol(gloom);
-  for (const t of [T.grass, T.pave, T.rock]) { const mf = full ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter, an = full ? Math.min(2, GX.maxAniso || 1) : 1; t.lowF = !full; if (t.generateMipmaps && (t.minFilter !== mf || t.anisotropy !== an)) { t.minFilter = mf; t.anisotropy = an; t.needsUpdate = true; } else t.anisotropy = an; }
+function groundMat(q, tint, mask, gloom) {       // mask: below High, what groundBake made of it. Low has its rock laid from above, the others from three sides
+  const T = SURF.tex, full = q > 1, tri = q > 0, M = new THREE.MeshToonMaterial({ map: tint }), col = groundCol(gloom);
+  for (const t of [T.grass, T.pave, T.rock]) { const mf = tri ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter, an = tri ? Math.min(2, GX.maxAniso || 1) : 1; t.lowF = !tri; if (t.generateMipmaps && (t.minFilter !== mf || t.anisotropy !== an)) { t.minFilter = mf; t.anisotropy = an; t.needsUpdate = true; } else t.anisotropy = an; }
   M.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { uMask: { value: mask }, tG: { value: T.grass }, tD: { value: T.earth }, tP: { value: T.pave }, tR: { value: T.rock }, tN: { value: T.dirt } });
     sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(position, 1.0)).xyz; vWn = normal;');
@@ -9694,12 +9694,13 @@ function groundMat(q, tint, mask, gloom) {       // mask: on Low, what groundBak
       ` + (full ? `vec3 dd = texture2D(tD, P * 0.15).rgb * 2.0; float br = gd.g - 1.0; ${groundMix(col)}
       { vec4 t = texture2D(tP, P * 0.132); float w = t.a * smoothstep(0.35, 0.65, mk.b);       // (which stones are there was settled beforehand: slabsLay)
         c = mix(c, t.rgb * ${col('p')} * (0.88 + 0.24 * lo2), w); }
-      float wr = smoothstep(0.030, 0.16, sl + (lo2 - 0.5) * 0.06); if (wr > 0.01) { vec3 aw = pow(abs(Ng), vec3(4.0)); aw.xz += 0.02; aw /= aw.x + aw.y + aw.z; vec3 t = texture2D(tR, vWp.zy * 0.30).rgb * aw.x + texture2D(tR, vWp.xy * 0.30 + 0.37).rgb * aw.z + texture2D(tR, P * 0.30).rgb * aw.y;
+      ` : `vec3 c = mk.rgb * gd; ${tri ? 'float lo2 = 0.5 + (gd.g - 1.0) * 0.35; ' : ''}{ vec4 t = texture2D(tP, P * 0.132); c = mix(c, t.rgb * ${col('p')}, t.a * mk.a); }
+      `) + (tri ? `float wr = smoothstep(0.030, 0.16, sl + (lo2 - 0.5) * 0.06); if (wr > 0.01) { vec3 aw = pow(abs(Ng), vec3(4.0)); aw.xz += 0.02; aw /= aw.x + aw.y + aw.z; vec3 t = texture2D(tR, vWp.zy * 0.30).rgb * aw.x + texture2D(tR, vWp.xy * 0.30 + 0.37).rgb * aw.z + texture2D(tR, P * 0.30).rgb * aw.y;
         t = mix(t * ${col('r1')} * 1.25, t * ${col('r0')}, smoothstep(0.25, 0.85, Ng.y + 0.35 * smoothstep(0.1, 0.9, vWp.y) + Ng.z * 0.25)); t = mix(t, c * 0.92, smoothstep(0.80, 0.93, Ng.y + (lo2 - 0.5) * 0.25)); c = mix(c, t, wr); }`
-      : `vec3 c = mk.rgb * gd; { vec4 t = texture2D(tP, P * 0.132); c = mix(c, t.rgb * ${col('p')}, t.a * mk.a); } c = mix(c, texture2D(tR, P * 0.30).rgb * ${col('r1')} * 1.5, smoothstep(0.05, 0.12, sl));`) + `
+      : `c = mix(c, texture2D(tR, P * 0.30).rgb * ${col('r1')} * 1.5, smoothstep(0.05, 0.12, sl));`) + `
       diffuseColor.rgb = pdec(clamp(c, 0.0, 1.0)) * tint;`).replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.42, 0.50, 0.52); celLo = -0.2; celHi = 0.9; ' + CEL_K);
   };
-  M.customProgramCacheKey = () => 'ground' + (full ? 1 : 0) + (gloom ? 'g' : 'd'); return M;
+  M.customProgramCacheKey = () => 'ground' + q + (gloom ? 'g' : 'd'); return M;
 }
 /* Rock painted all over with the wall's stone, for what has no picture of its own (rubble, statues, spikes): col: its colour, half grey as it is painted. */
 const ROCK3 = 'vec3 rock3(sampler2D t, vec3 p, vec3 n) { vec3 a = pow(abs(n), vec3(4.0)); a /= a.x + a.y + a.z; return texture2D(t, p.zy).rgb * a.x + texture2D(t, p.xy + 0.37).rgb * a.z + texture2D(t, p.xz + 0.71).rgb * a.y; }\n';
@@ -9814,6 +9815,24 @@ function fireMesh(F) {
       vec3 c = mix(vec3(0.75, 0.10, 0.02), vec3(1.0, 0.42, 0.07), smoothstep(0.1, 0.5, d)); c = mix(c, vec3(1.0, 0.86, 0.42), smoothstep(0.42, 0.95, d * (1.1 - 0.5 * y))); gl_FragColor = vec4(c * f * 1.25, 1.0); }` }));
   const o = new THREE.Mesh(g, m); o.renderOrder = 3; o.matrixAutoUpdate = false; return o;
 }
+/* Tongues of flame with a course of their own (the wings Halvar spreads): each a ribbon along a bent line, always broad side on to whoever looks,
+   its edge eaten away by the same noise as it runs toward the tip, deep in colour there and all but white at its heart.
+   L: of each { p: the points of its line, w: half its width at each, c: its colour at each, u: how far along the flame its two ends are }. */
+function flameMesh(L) {
+  const P = [], T = [], F = [], C = [], ix = [], col = new THREE.Color(); let nv = 0;
+  L.forEach(({ p, w, c, u }, k) => { const n = p.length, [u0, u1] = u || [0, 1], sd = ((k * 0.61803) % 1) * 5;
+    p.forEach((a, i) => { const q = p[Math.min(n - 1, i + 1)], r = p[Math.max(0, i - 1)]; col.set(c[i]);
+      for (const e of [-1, 1]) { P.push(a[0], a[1], a[2]); T.push(q[0] - r[0], q[1] - r[1], q[2] - r[2]); F.push(e, u0 + (u1 - u0) * i / (n - 1), w[i], sd); C.push(col.r, col.g, col.b); }
+      if (i) { const o = nv + i * 2; ix.push(o - 2, o - 1, o, o - 1, o + 1, o); } }); nv += n * 2; });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aT', new THREE.Float32BufferAttribute(T, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(F, 4)); g.setAttribute('aC', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(ix); g.computeBoundingSphere(); g.boundingSphere.radius += 0.3;
+  const m = GX.mat.flame || (GX.mat.flame = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, premultipliedAlpha: true, uniforms: { uT: TIME, tN: { value: SURF.tex.dirt } },
+    vertexShader: `attribute vec3 aT, aC; attribute vec4 aF; varying vec4 vF; varying vec4 vC; void main(){ vF = aF; vec4 v = modelViewMatrix * vec4(position, 1.0); vec3 tv = (modelViewMatrix * vec4(aT, 0.0)).xyz, s = cross(tv, v.xyz); float l = length(s); vC = vec4(aC, smoothstep(0.12, 0.55, l / max(1e-6, length(tv) * length(v.xyz))));       // (seen end on, it goes)
+      v.xyz += (l > 1e-6 ? s / l : vec3(1.0, 0.0, 0.0)) * aF.x * aF.z * length(modelViewMatrix[0].xyz); gl_Position = projectionMatrix * v; }`,
+    fragmentShader: `uniform float uT; uniform sampler2D tN; varying vec4 vF; varying vec4 vC; void main(){ float u = vF.y, t = uT * 0.9 + vF.w * 7.0; vec2 q = vec2(vF.x * 0.075 + vF.w, u * 0.20 - t * 0.26); float a = texture2D(tN, q).w, b = texture2D(tN, q * 2.3 + vec2(0.3, -t * 0.17)).w, n = a * 0.62 + b * 0.38;
+      float x = vF.x + (n - 0.5) * (0.5 + 1.3 * u), d = clamp(1.0 - abs(x) + (n - 0.54) * 1.5 * u, 0.0, 1.0), f = smoothstep(0.05, 0.22, d) * smoothstep(1.0, 0.80, u + (n - 0.5) * 0.7) * smoothstep(-0.01, 0.10, u) * vC.a;
+      vec3 k = vC.rgb, c = mix(k * k * k * 0.85, k * k, smoothstep(0.08, 0.30, d)); c = mix(c, k, smoothstep(0.34, 0.60, d)); c = mix(c, mix(k, vec3(1.0, 0.93, 0.66), 0.62), smoothstep(0.70, 0.98, d * (1.14 - 0.55 * u))); gl_FragColor = vec4(c * f, f * 0.80); }` }));
+  const o = new THREE.Mesh(g, m); o.renderOrder = 3; return o;
+}
 
 /* ---------- figures: the heroes' bodies ----------
    A hero's body, its clothes and its hair are made ahead of time (figures/*.py) and come as one file each, models/<key>.fig: a skin of
@@ -9882,13 +9901,13 @@ function figSheet(H, key, skin, A0, A1) {       // (A0, A1: for what is no hero:
 }
 function figTell(key, ok) { for (const f of FIG.cb) { try { f(key, ok); } catch (e) { console.error(e); } } }
 /* asks for a hero's file; what is waiting for it (FIG.cb: called with the key, and whether it came) is told when it is here */
-const FIG_TWO = { kiri: 'kiri1' };       // (a hero of two forms: the second is a file of its own, asked for with the first and there before the hero is said to be)
+const FIG_TWO = { kiri: 'kiri1' }, FIG_PET = { lyra: 'u_pup' };       // (a hero of two forms: the second is a file of its own, asked for with the first and there before the hero is said to be; and so is an animal that goes with one)
 function figWant(key) {
   if (!FIG.on || !FIG_KEYS.has(key)) return null; if (FIG.got[key]) return Promise.resolve(FIG.got[key]); if (FIG.want[key]) return FIG.want[key];
   return FIG.want[key] = (async () => {
     const r = await fetch(figUrl(key) + (typeof FIG_V === 'string' ? '?' + FIG_V : '')); if (!r.ok) throw new Error('no figure: ' + key); const a = await r.arrayBuffer(), u = new Uint8Array(a), hl = new DataView(a).getUint32(4, true), H = JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + hl))), z = u.subarray(8 + hl, 8 + hl + H.geo);
     const o = 8 + hl + H.geo, S = H.S = Math.min(H.tex, FIG.max || 1024), rs = S < H.tex ? S : 0, [b, tc, ti] = await Promise.all([figBytes(z), figPic(u.subarray(o, o + H.img), 'image/webp', rs, false), figPic(u.subarray(o + H.img, o + H.img + H.plan), 'image/png', rs, true)]); H.g = figRead(H, b); H.tc = tc; H.ti = ti; H.sheets = {}; H.inv = H.bind.map(q => new THREE.Matrix4().set(q[0], q[1], q[2], -(q[0] * q[9] + q[1] * q[10] + q[2] * q[11]), q[3], q[4], q[5], -(q[3] * q[9] + q[4] * q[10] + q[5] * q[11]), q[6], q[7], q[8], -(q[6] * q[9] + q[7] * q[10] + q[8] * q[11]), 0, 0, 0, 1));
-    if (H.rig.top == null) H.rig.top = H.hi[1]; H.legK = H.rig.th ? (H.rig.th + H.rig.sh) / 0.78 : 1; FIG.got[key] = H; if (FIG_TWO[key]) { delete FIG.got[key]; H.two = await figWant(FIG_TWO[key]); if (!H.two) throw new Error('no second form: ' + key); FIG.got[key] = H; } figTell(key, true); return H;
+    if (H.rig.top == null) H.rig.top = H.hi[1]; H.legK = H.rig.th ? (H.rig.th + H.rig.sh) / 0.78 : 1; FIG.got[key] = H; if (FIG_TWO[key]) { delete FIG.got[key]; H.two = await figWant(FIG_TWO[key]); if (!H.two) throw new Error('no second form: ' + key); FIG.got[key] = H; } if (FIG_PET[key]) { delete FIG.got[key]; await figWant(FIG_PET[key]); FIG.got[key] = H; } figTell(key, true); return H;
   })().catch(e => { delete FIG.want[key]; figTell(key, false); if (!FIG.told) { FIG.told = 1; console.warn(String(e)); } return null; });
 }
 const figWaits = key => FIG.on && FIG_KEYS.has(key) && !FIG.got[key] && !!FIG.want[key];       // it is on its way: whoever draws a picture of the hero had better wait for it
@@ -9924,6 +9943,12 @@ function figInject(sh) {
       vec3 fV = normalize(vViewPosition), fU = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); float gR = dot(normal, fU), gF = max(dot(normal, fV), 0.0); celTone = vec3(0.56, 0.58, 0.74); celBias = 0.10; ${CEL_K}`)
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += pc * pGl * 0.9;')
     .replace('#include <tonemapping_fragment>', `vec3 gH = normalize(fV + normalize(fU * 0.9 + vec3(-0.45, 0.0, 0.35))); float gS = pow(max(dot(normal, gH), 0.0), 26.0); gl_FragColor.rgb += gS * pGs * (pc * 1.1 + 0.10); float rk = pow(1.0 - gF, 3.0); gl_FragColor.rgb += rk * smoothstep(-0.3, 0.6, gR) * (pc * 0.55 + vec3(0.02, 0.028, 0.04)) * (1.0 - pGl);\n` + '#include <tonemapping_fragment>');
+}
+/* the same figure turned to stone: every fold and line of it as it was painted, and no colour (Petrify) */
+function figStone(m0) {
+  const m = new THREE.MeshToonMaterial({ skinning: true }); m.userData.U = m0.userData.U; m.customProgramCacheKey = () => 'figstone';
+  m.onBeforeCompile = function (sh) { figInject.call(this, sh); sh.fragmentShader = sh.fragmentShader.replace('vec3 pc = pdec(pt.rgb);', 'float pq = dot(pt.rgb, vec3(0.32, 0.52, 0.16)); vec3 pc = pdec((0.26 + 0.62 * smoothstep(0.02, 0.92, pq)) * vec3(0.95, 0.99, 1.06));').replace('float pGl = max(0.0, pt.a * 2.0 - 1.0), pGs = max(0.0, 1.0 - pt.a * 2.0);', 'float pGl = 0.0, pGs = 0.0;'); };
+  return m;
 }
 /* the line round a figure: its own skin again, turned inside out and a little larger, in ink that has a breath of the colour it goes round */
 const FIG_LINE = { w: { value: 1.0 } };
@@ -10174,8 +10199,8 @@ function groundTex() {       // (the mask as the card has it; as it was painted 
 }
 function groundAt(x, y, ch) { const n = WORLD.msize, i = clamp(x / W * n | 0, 0, n - 1), j = clamp(y / W * n | 0, 0, n - 1); return WORLD.mask[(j * n + i) * 4 + ch] / 255; }
 function groundQuality(q) {       // the ground's material is made for each level of quality; the small growth on it is drawn on Medium, all of it on High
-  const lv = q > 0 ? 1 : 0; if (!WORLD.group) return;
-  if (WORLD.glv !== lv || !WORLD.gmat) { if (WORLD.gmat) WORLD.gmat.dispose(); if (lv) { if (WORLD.macro) WORLD.macro.dispose(); WORLD.macro = null; } else WORLD.macro = groundBake(WORLD.mtex, WORLD.gloom, WORLD.macro); WORLD.gmat = groundMat(lv, WORLD.gtex, lv ? WORLD.mtex : WORLD.macro.texture, WORLD.gloom); WORLD.glv = lv; for (const m of WORLD.ground) m.material = WORLD.gmat; }
+  const lv = q; if (!WORLD.group) return;
+  if (WORLD.glv !== lv || !WORLD.gmat) { if (WORLD.gmat) WORLD.gmat.dispose(); if (lv > 1) { if (WORLD.macro) WORLD.macro.dispose(); WORLD.macro = null; } else WORLD.macro = groundBake(WORLD.mtex, WORLD.gloom, WORLD.macro); WORLD.gmat = groundMat(lv, WORLD.gtex, lv > 1 ? WORLD.mtex : WORLD.macro.texture, WORLD.gloom); WORLD.glv = lv; for (const m of WORLD.ground) m.material = WORLD.gmat; }
   for (const m of WORLD.deco) m.visible = q >= m.userData.lv;
 }
 function buildTerrain(texSize) {
@@ -12114,70 +12139,50 @@ const HERO_BUILD = {
       for (const [x, y, k] of [[-0.08, -0.08, 0], [0.07, -0.15, 1], [-0.02, -0.21, 0]]) { F2.oct(k ? 0.022 : 0.015, pale, { x: x * b, y, z: 0.016 }); B2.oct(k ? 0.022 : 0.015, pale, { x: -x * b, y: y - 0.05, z: -0.016 }); }
     }
     // ---- the Sovereign (Version 70: made over) ----
-    // While it is out he is another figure: the tunic gone from him (hvTop), the lantern's light run through his skin in cracks over his chest, his back and
-    // his arms (sovB, sovAL, sovAR: on him, and still); his hair stood up from his head and burning toward its ends, his eyes alight (sovH); each fist in a
+    // While it is out he is another figure: fire getting out beside the lantern (sovB), his hair burning and his eyes alight (sovH); each fist in a
     // gauntlet of flame, its tongues swept back along the forearm like claws (sovL, sovR); two wings of flame out behind his shoulders (sov), and three tails of
     // it from the small of his back (sovT). The flames are graded, deep at the root and the tip and full between, so that he is not one flat brightness
-    for (const [n, p, x, y, z] of [['sov', 'spine', 0, 0, 0], ['sovB', 'spine', 0, 0, 0], ['sovAL', 'armL', 0, 0, 0], ['sovAR', 'armR', 0, 0, 0], ['sovH', 'head', 0, 0, 0], ['sovL', 'handL', 0, 0, 0], ['sovR', 'handR', 0, 0, 0], ['sovT', 'spine', 0, 0.27, -0.15 * b]]) R.nb(n, x, y, z, R.B[p]).visible = false;
-    { const GF = bn => GP(bn, ''),       // (GF: what is alight on a bone in colours of its own, part by part: glowParts)
+    for (const [n, p, x, y, z] of [['sov', 'spine', 0, 0, 0], ['sovB', 'spine', 0, 0, 0], ['sovH', 'head', 0, 0, 0], ['sovL', 'handL', 0, 0, 0], ['sovR', 'handR', 0, 0, 0], ['sovT', 'spine', 0, 0.27, -0.15 * b]]) R.nb(n, x, y, z, R.B[p]).visible = false;
+    { const Fl = {}, GF = bn => Fl[bn] || (Fl[bn] = []),       // (GF: the tongues of flame on a bone: flameMesh)
         dp = (hex, p, m) => { const c = new THREE.Color(hex); return '#' + c.setRGB(Math.min(1, Math.pow(c.r, p) * m), Math.min(1, Math.pow(c.g, p) * m), Math.min(1, Math.pow(c.b, p) * m)).getHexString(); },       // (a colour made deeper: fuller, and less bright)
         ramp = stops => { const cs = stops.map(x => new THREE.Color(x)); return u => { const x = clamp(u, 0, 1) * (cs.length - 1), i = Math.min(cs.length - 2, Math.floor(x)); return '#' + cs[i].clone().lerp(cs[i + 1], Math.round((x - i) * 4) / 4).getHexString(); }; },
-        f1 = dp(glow, 1.55, 0.95), f0 = dp(glow, 2.7, 0.78), pale = shade(glow, 0.45), gY = shade(glow, 0.2), hairD = shade(hair, -0.25),
-        rWing = ramp([f0, f1, glow, glow, f1, f0, f0]), rIn = ramp([glow, gY, glow]), rHair = ramp([hairD, hairD, hairD, f0, f1]), rLick = ramp([f1, glow, f1, f0]), rClaw = ramp([gY, glow, f1, f0]), rCore = ramp([shade(core, -0.3), core, shade(core, 0.3)]);
-      // a tongue of flame: from `rt`, in the upright plane turned `az` about him, setting out at `th` above the level and bending by `curl` toward its end, wavering by `wav` on the way; `len` long, `w` across at its fullest, `fl` thick for its width
-      const lick = (P, rt, az, th, len, curl, w, rp, N, fl, wav) => { const ux = Math.cos(az), uz = -Math.sin(az), RW = u => w * 1.9 * Math.pow(u + 0.06, 0.45) * Math.pow(Math.max(0, 1 - u), 0.9); let p0 = rt;
-          for (let j = 0; j < N; j++) { const u0 = j / N, u1 = (j + 1) / N, a = th + curl * Math.pow((j + 0.5) / N, 1.5) + (wav || 0) * Math.sin((j + 0.5) / N * 5.4 + rt[1] * 9), d = len / N, p1 = [p0[0] + Math.cos(a) * ux * d, p0[1] + Math.sin(a) * d, p0[2] + Math.cos(a) * uz * d], upw = p1[1] >= p0[1];
-            cylOn(P, RW(u0), j === N - 1 ? 0.003 : RW(u1), rp(upw ? u0 : u1), p0, p1, { sz: fl || 0.34, c2: rp(upw ? u1 : u0), sh: 1 }, 5); p0 = p1; } };
-      // a crack of light in him: through the points given, each put on his skin by `on`
-      const crack = (P, on, pts, r) => { for (let i = 0; i < pts.length - 1; i++) cylOn(P, (r || 0.008) * 1.3, (r || 0.008) * 1.05, '#fff', on(pts[i]), on(pts[i + 1]), null, 4); };
+        f1 = dp(glow, 1.55, 0.95), f0 = dp(glow, 2.7, 0.78), pale = shade(glow, 0.45), gY = shade(glow, 0.2),
+        rWing = ramp([f0, f1, glow, glow, f1, f0, f0]), rIn = ramp([glow, gY, glow]), rHair = ramp([f0, f1, glow, f1]), rLick = ramp([f1, glow, f1, f0]), rClaw = ramp([gY, glow, f1, f0]), rCore = ramp([shade(core, -0.3), core, shade(core, 0.3)]);
+      // a tongue of flame: from `rt`, in the upright plane turned `az` about him, setting out at `th` above the level and bending by `curl` toward its end, wavering by `wav` on the way; `len` long, `w` across at its fullest
+      const lick = (P, rt, az, th, len, curl, w, rp, N, wav) => { const ux = Math.cos(az), uz = -Math.sin(az), p = [rt], ws = [], c = []; N *= 2;
+          for (let j = 0; j <= N; j++) { const u = j / N; ws.push(w * 2.7 * Math.pow(u + 0.06, 0.42) * Math.pow(Math.max(0, 1 - u) + 0.04, 0.62)); c.push(rp(u)); if (j < N) { const a = th + curl * Math.pow((j + 0.5) / N, 1.5) + (wav || 0) * Math.sin((j + 0.5) / N * 5.4 + rt[1] * 9), d = len / N, q = p[j]; p.push([q[0] + Math.cos(a) * ux * d, q[1] + Math.sin(a) * d, q[2] + Math.cos(a) * uz * d]); } }
+          P.push({ p, w: ws, c }); };
       // the wings: six tongues behind each shoulder, fanned from above his head round to his hip, the longest level with his chest and their ends curled up; a paler heart in the longer ones
       { const W = GF('sov'), zr = -0.2 * b;
         for (const k of [-1, 1]) { const az = k > 0 ? 0.3 : Math.PI - 0.3, m = k > 0 ? 1 : 0.93, dv = k > 0 ? 0 : 0.07;
           [[1.3, 0.6, -0.5, 0.07, 0.07, 0.5], [0.94, 0.9, 0.5, 0.088, 0.11, 0.45], [0.56, 1.02, 0.65, 0.096, 0.13, 0.39], [0.16, 0.88, 0.8, 0.088, 0.14, 0.32], [-0.3, 0.7, 0.95, 0.078, 0.13, 0.25]].forEach(([th, len, curl, w, x, y], i) => {
             const rt = [k * x * b, y, zr - (i % 2) * 0.014];
-            lick(W, rt, az, th + dv, len * m, curl, w, rWing, 5, 0.36, 0.26);
-            if (i > 0 && i < 4) lick(W, rt, az, th + dv + 0.06, len * m * 0.6, curl * 0.4, w * 0.5, rIn, 3, 1.15, 0.2);       // (thicker for its width than the tongue it is in, so that it shows on both faces of it)
-            lick(W, [rt[0] + k * Math.cos(th + dv) * len * 0.33, y + Math.sin(th + dv) * len * 0.33, rt[2] - 0.01], az, th + dv + (i % 2 ? -0.75 : 0.7), len * 0.3, i % 2 ? -0.6 : 0.7, w * 0.5, rLick, 3, 0.4); });       // (and a lesser one off its side, above and below by turns)
+            lick(W, rt, az, th + dv, len * m, curl, w, rWing, 5, 0.26);
+            if (i > 0 && i < 4) lick(W, [rt[0], rt[1], rt[2] + 0.02], az, th + dv + 0.06, len * m * 0.62, curl * 0.4, w * 0.62, rIn, 3, 0.2);
+            lick(W, [rt[0] + k * Math.cos(th + dv) * len * 0.33, y + Math.sin(th + dv) * len * 0.33, rt[2] - 0.01], az, th + dv + (i % 2 ? -0.75 : 0.7), len * 0.36, i % 2 ? -0.6 : 0.7, w * 0.6, rLick, 3); });       // (and a lesser one off its side, above and below by turns)
           lick(W, [k * 0.21 * b, 0.5, -0.06], az, 1.2, 0.24, -0.5, 0.05, rLick, 3); lick(W, [k * 0.13 * b, 0.52, -0.1 * b], az, 1.45, 0.2, 0.4, 0.045, rLick, 3); }       // and flames standing on his shoulders
       }       // (no halo behind him now: the wings are light enough, and it was one more thing to draw)
-      // the cracks in his body, from the lantern outward: over his chest to either shoulder, under his chest to his sides, down to the sash; and over his back from his spine. And beside the lantern, the spirit's own colour getting out
-      { const C = GP('sovB', glow), rT = y => (0.168 + 0.055 * clamp((y - 0.01) / 0.47, 0, 1)) * b,
-          on = ([al, y]) => { const sx = Math.sin(al), cz = Math.cos(al), x0 = sx * rT(y), pe = cz > 0 ? Math.exp(-(Math.pow((Math.abs(x0) - 0.092 * b) / (0.075 * b), 2) + Math.pow((y - 0.375) / 0.065, 2))) : 0, r = rT(y) + 0.011 + 0.02 * b * pe; return [sx * r, y, cz * r * 0.74]; };
-        for (const k of [-1, 1]) { const q = k > 0 ? 0 : 0.015, m = pts => pts.map(([al, y]) => [k * al, y + q]);
-          crack(C, on, m([[0.5, 0.41], [0.72, 0.445], [0.95, 0.425], [1.2, 0.455], [1.45, 0.44]])); crack(C, on, m([[0.72, 0.445], [0.83, 0.375], [0.74, 0.335]]), 0.0065); crack(C, on, m([[0.95, 0.425], [1.02, 0.36]]), 0.006);
-          crack(C, on, m([[0.56, 0.3], [0.8, 0.275], [1.05, 0.3], [1.32, 0.262]])); crack(C, on, m([[0.8, 0.275], [0.87, 0.228], [0.76, 0.198]]), 0.0065); crack(C, on, m([[0.3, 0.205], [0.42, 0.232], [0.36, 0.262]]), 0.006);
-          crack(C, on, m([[0.2, 0.47], [0.42, 0.488], [0.6, 0.47]]), 0.0065);
-          crack(C, on, m([[Math.PI - 0.08, 0.37], [Math.PI - 0.42, 0.4], [Math.PI - 0.72, 0.36], [Math.PI - 1.0, 0.4], [Math.PI - 1.3, 0.37]])); crack(C, on, m([[Math.PI - 0.42, 0.4], [Math.PI - 0.5, 0.31], [Math.PI - 0.38, 0.25]]), 0.0065); crack(C, on, m([[Math.PI - 0.72, 0.36], [Math.PI - 0.85, 0.28], [Math.PI - 1.1, 0.25]]), 0.0065); }
-        crack(C, on, [[Math.PI, 0.46], [Math.PI - 0.08, 0.37], [Math.PI + 0.06, 0.3], [Math.PI - 0.05, 0.215]], 0.0095);
-        for (const [al, y] of [[0.72, 0.445], [-0.72, 0.46], [0.8, 0.275], [-0.8, 0.29], [Math.PI - 0.08, 0.37], [Math.PI - 0.42, 0.4], [Math.PI + 0.42, 0.415]]) { const p = on([al, y]); GP('sovB', pale).oct(0.015, '#fff', { x: p[0], y: p[1], z: p[2], sz: 0.5 }); }       // (and brighter where they meet)
-        const V = GF('sovB'); lick(V, [0.085, 0.33, zf + 0.03], -0.15, 0.55, 0.2, 1.2, 0.034, rCore, 3, 0.5); lick(V, [0.08, 0.37, zf + 0.026], -0.1, 1.0, 0.15, 0.9, 0.026, rCore, 3, 0.5); lick(V, [0.09, 0.285, zf + 0.03], -0.2, -0.25, 0.13, 1.1, 0.024, rCore, 3, 0.5); }
-      // and down each arm from the shoulder to the elbow
-      for (const [n, k] of [['sovAL', 1], ['sovAR', -1]]) { const C = GP(n, glow), dl = 0.107 * b,
-          on = ([be, y]) => { const r = Math.max(y > -dl ? Math.sqrt(dl * dl - y * y) + 0.009 : 0, 0.1 * b + 0.02 * b * Math.max(0, Math.sin(be)) * Math.exp(-Math.pow((y + 0.115) / 0.08, 2))); return [k * Math.cos(be) * r, y, Math.sin(be) * r]; };
-        crack(C, on, [[0.25, 0.07], [-0.1, 0.0], [0.3, -0.075], [0.0, -0.145], [0.36, -0.2], [0.1, -0.255]]); crack(C, on, [[0.3, -0.075], [0.8, -0.1], [1.15, -0.165]], 0.0065); crack(C, on, [[-0.1, 0.0], [-0.6, -0.03], [-0.8, -0.1], [-0.55, -0.16]], 0.0065); crack(C, on, [[0.0, -0.145], [-0.4, -0.2]], 0.006);
-        crack(C, on, [[2.6, 0.04], [2.9, -0.04], [2.5, -0.12], [2.8, -0.2]], 0.007);
-        for (const q of [[0.3, -0.075], [-0.1, 0.0]]) { const p = on(q); GP(n, pale).oct(0.014, '#fff', { x: p[0], y: p[1], z: p[2], sx: 0.5 }); } }
+      // and beside the lantern, the spirit's own colour getting out
+      { const V = GF('sovB'); lick(V, [0.085, 0.33, zf + 0.03], -0.15, 0.55, 0.2, 1.2, 0.034, rCore, 3); lick(V, [0.08, 0.37, zf + 0.026], -0.1, 1.0, 0.15, 0.9, 0.026, rCore, 3); lick(V, [0.09, 0.285, zf + 0.03], -0.2, -0.25, 0.13, 1.1, 0.024, rCore, 3); }
       // his hair, stood up from his head and streaming to one side, dark where it leaves him and alight toward its ends, with flames among it; and his eyes
       { const Hh = GF('sovH');
         for (const [x, y, z, az, th, len, curl, w] of [[0.0, 0.54, 0.06, 0.5, 1.3, 0.46, -0.95, 0.07], [-0.1, 0.52, 0.0, 0.8, 1.5, 0.56, -1.1, 0.075], [0.1, 0.52, -0.05, 0.3, 1.05, 0.44, -0.75, 0.066], [-0.18, 0.46, -0.05, 0.9, 1.75, 0.42, -1.0, 0.062], [0.0, 0.5, -0.14, 1.2, 1.2, 0.5, -0.8, 0.07], [0.16, 0.44, -0.12, 0.7, 0.8, 0.4, -0.4, 0.06], [-0.05, 0.55, 0.11, 0.1, 1.4, 0.34, -0.9, 0.056], [-0.2, 0.42, 0.08, 0.4, 1.9, 0.34, -0.9, 0.052]])
-          lick(Hh, [x, y, z], az, th, len, curl, w, rHair, 4, 0.6, 0.22);
-        for (const [x, y, z, az, th, len, curl, w] of [[0.06, 0.6, -0.06, 0.6, 1.2, 0.5, -0.9, 0.04], [-0.1, 0.6, -0.1, 1.0, 1.4, 0.44, -0.8, 0.036], [0.16, 0.52, 0.0, 0.2, 0.9, 0.4, 0.5, 0.034]]) lick(Hh, [x, y, z], az, th, len, curl, w, rLick, 4, 0.5, 0.3);
-        for (const k of [-1, 1]) GP('sovH', pale).sph(0.034, '#fff', { x: k * 0.1, y: 0.305, z: 0.25, sy: 0.95, sz: 0.5 }, 6, 5); }       // (alight within the dark of them, not in place of it)
+          lick(Hh, [x, y, z], az, th, len, curl, w, rHair, 4, 0.22);
+        for (const [x, y, z, az, th, len, curl, w] of [[0.06, 0.6, -0.06, 0.6, 1.2, 0.5, -0.9, 0.04], [-0.1, 0.6, -0.1, 1.0, 1.4, 0.44, -0.8, 0.036], [0.16, 0.52, 0.0, 0.2, 0.9, 0.4, 0.5, 0.034]]) lick(Hh, [x, y, z], az, th, len, curl, w, rLick, 4, 0.3);
+        for (const k of [-1, 1]) { const e = halo(glow, 0.12, 0.6); e.position.set(k * 0.066, 0.322, 0.2); R.B.sovH.add(e); } }
       // his fists: each in a gauntlet of flame: the fist alight, five tongues from about it swept back along the outside of the forearm, their ends hooked out like claws, and shorter ones between them
       for (const [n, k] of [['sovL', 1], ['sovR', -1]]) { const Gq = GF(n), a0 = k > 0 ? 0 : Math.PI;
-        Gq.sph(0.095 * b, f0, { y: -0.02, sy: 1.04, c2: glow, sh: 1 }, 7, 5);       // (the fist itself gone into the flame)
-        [-2.0, -1.0, 0, 1.0, 2.0].forEach((da, i) => { const a = a0 + da; lick(Gq, [Math.cos(a) * 0.07, -0.03, Math.sin(a) * 0.07], -a, 1.42, 0.34 - Math.abs(da) * 0.035 + (i % 2) * 0.05, -0.85, 0.05, rClaw, 4, 0.5, 0.15); });
-        for (const da of [-0.5, 0.5, 3.14]) { const a = a0 + da; lick(Gq, [Math.cos(a) * 0.06, 0.0, Math.sin(a) * 0.06], -a, 1.5, 0.2, -0.3, 0.036, rLick, 3, 0.6); } }
+        [-2.0, -1.0, 0, 1.0, 2.0].forEach((da, i) => { const a = a0 + da; lick(Gq, [Math.cos(a) * 0.07, -0.03, Math.sin(a) * 0.07], -a, 1.42, 0.44 - Math.abs(da) * 0.045 + (i % 2) * 0.06, -0.85, 0.062, rClaw, 4, 0.15); });
+        for (const da of [-0.5, 0.5, 3.14]) { const a = a0 + da; lick(Gq, [Math.cos(a) * 0.06, 0.0, Math.sin(a) * 0.06], -a, 1.5, 0.28, -0.3, 0.05, rLick, 3); } R.B[n].add(halo(glow, 0.62, 0.6)); }
       // the tails: three of them from the small of his back, each a string of flames that grow less (sovT turns their chain to stream out behind him rather than hang)
       { R.B.sovT.rotation.x = 1.38; R.nb('wtail', 0, 0, 0, R.B.sovT); const seg = chainOf(R, 'wtail', 0.96), rTail = ramp([f1, glow, glow, f1, f0]);
         const NS = 2, NT = CLOTH_N * NS, TW = q => 0.4 * Math.pow(q + 0.04, 0.45) * Math.pow(Math.max(0, 1 - q), 0.85);       // (how thick a tail is, so far along it: slight where it leaves him, fullest a third of the way out, and down to a point)
         for (const k of [-1, 0, 1]) { const rz0 = k * 0.56, sn = Math.sin(rz0), cs = Math.cos(rz0), len = k ? 0.86 : 1.02, fat = k ? 0.8 : 1, ph = k * 1.9 + 0.6;
           const pt = j => { const q = j / NT, s = q * len, w = Math.sin(q * 5.2 + ph) * 0.09 * q; return [k * 0.05 + sn * s + cs * w, -cs * s + sn * w, -0.22 * q * q]; };       // (its middle line: out from the small of his back, swaying to one side and the other, and lifting toward its end)
-          for (let j = 0; j < NT; j++) { const i = Math.floor(j / NS), bn = i ? 'wtail' + i : 'wtail', p0 = pt(j), p1 = pt(j + 1), dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2], ln = Math.hypot(dx, dy, dz), rz = Math.atan2(dx, -dy), rx = Math.asin(clamp(-dz / (ln * Math.max(0.5, Math.cos(rz))), -0.9, 0.9)),
-              x = (p0[0] + p1[0]) / 2, y = (p0[1] + p1[1]) / 2 + i * seg, z = (p0[2] + p1[2]) / 2, w0 = TW(j / NT) * fat, w1 = j === NT - 1 ? 0.004 : TW((j + 1) / NT) * fat, side = (j + k + 1) % 2 ? 1 : -1;
-            GF(bn).cyl(w0, w1, ln * 1.05, rTail((j + 1) / NT), { x, y, z, rz, rx, sz: 0.6, c2: rTail(j / NT), sh: 1 }, 8);       // the body of it, two lengths to a hinge, each as thick where it begins as the last was where it ended
-            if (j > 0 && j < NT - 1) GP(bn, core).cyl(w0 * 0.2, w1 * 0.2, ln * 1.05, '#fff', { x, y, z: z - (w0 + w1) * 0.26, rz, rx }, 5);       // the heart of the flame, along the top of it
-            if (j > 0 && j < NT - 1) GF(bn).cone(w0 * 0.5, ln * 1.5, f0, { x: x + side * Math.cos(rz) * w0 * 0.6, y: y + side * Math.sin(rz) * w0 * 0.6, z, rx: Math.PI, rz: -(rz + side * 0.42), sz: 0.6, c2: f1, sh: 1 }, 5); } } } }       // and a lick of flame off its edge, to one side and the other by turns
+          for (let i = 0; i < CLOTH_N; i++) { const bn = i ? 'wtail' + i : 'wtail', M = 4, p = [], w = [], c = []; for (let m = 0; m <= M; m++) { const j = (i + m / M) * NS, q = pt(j); p.push([q[0], q[1] + i * seg, q[2]]); w.push(TW(Math.min(1, j / NT)) * fat * 1.5 + 0.02); c.push(rTail(j / NT)); }
+            GF(bn).push({ p, w, c, u: [i / CLOTH_N, (i + 1) / CLOTH_N] });       // the body of it, a length to a hinge, each as broad where it begins as the last was where it ended
+            const side = (i + k + 1) % 2 ? 1 : -1, q = pt((i + 0.4) * NS), rt = [q[0], q[1] + i * seg, q[2]]; if (i < CLOTH_N - 1) lick(GF(bn), rt, side > 0 ? 0 : Math.PI, -1.0 + rz0 * side, 0.34, 0.5, 0.06, rLick, 3); } } }       // and a lick of flame off its edge, to one side and the other by turns
+      for (const bn in Fl) R.B[bn].add(flameMesh(Fl[bn])); }
     glowParts(R, Gs);
     return { style: 'brawl' };
   },
@@ -12799,7 +12804,7 @@ Object.assign(HERO_KIT, {
   miel: (R, L) => kitOld(R, L, ['skep', 'bees', 'bees2']),
   senka(R, L) {       // the needles he has gathered stand like a fan in the fur at the back of his head
     const i = kitOld(R, L), h = skullOf(R), c = L.ndl || L.glow; for (let j = 0; j < 5; j++) { const a = (j - 2) * 0.46, m = glowPart(R, 'head', new THREE.CylinderGeometry(0.0035, 0.0095, 0.27, 6), c, Math.sin(a) * 0.19, h.mid + 0.055 + Math.cos(a) * 0.19, -0.155, 0); m.rotation.z = -a; m.rotation.x = -0.25; m.name = 'nd' + j; R.B[m.name] = m; } return i; },
-  halvar: (R, L) => kitOld(R, L, ['lant', 'sov', 'sovB', 'sovAL', 'sovAR', ['sovH', 0.5, 0, 0.0, 0], ['sovL', 0.8], ['sovR', 0.8], 'sovT'], ['hvTop', 'hvF', 'hvB']),
+  halvar: (R, L) => kitOld(R, L, ['lant', 'sov', 'sovB', ['sovH', 0.5, 0, -0.29, 0], ['sovL', 0.8], ['sovR', 0.8], 'sovT'], ['hvTop', 'hvF', 'hvB']),
   vance: (R, L) => kitOld(R, L, ['fill'], ['boil', 'pipe0', 'pipe1', 'ctL', 'ctR']),
   zarek: (R, L) => kitOld(R, L, ['bkL', 'bkR', 'dartL', 'dartR', 'zring', 'spark', 'sparkL']),
   nerith(R, L) {       // the bell she wears, seen through, with its light in it; the frilled arms down her back; the ribbons she floats on; the little bell in her hand
@@ -13074,6 +13079,7 @@ function wdHoardParts(nb, pb, B, body, glows) {
   const E = new PB(); for (const k of [-1, 1]) E.sph(0.04, '#ffffff', { x: k * 0.13, y: 0.08, z: 0.14 }, 6, 5); glows.push(['head', E.geo(), '#ffd76a', 0, 0, 0, 1, 0], ['hips', new THREE.OctahedronGeometry(0.16, 0), '#ffe28a', 0, 0.56, -0.05, 1.7, 1.9]);
 }
 const WD_PARTS = { crawler: (nb, pb, B, b, g) => wdCrawlerParts(nb, pb, B, b, g, false), brood: (nb, pb, B, b, g) => wdCrawlerParts(nb, pb, B, b, g, true), burster: wdBursterParts, wraith: wdWraithParts, shaman: wdShamanParts, hoard: wdHoardParts };
+const CRIMSON = { glow: '#ff5a3a', main: '#80625a' };       // (the red golem is the blue one of another stone, with fire in its runes)
 const MOB_TOP = { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95, crawler: 0.8, brood: 1.0, burster: 1.1, wraith: 1.75, shaman: 1.75, hoard: 1.35 };       // where the bar of each stands over it
 
 /* ---------- jungle monsters ---------- */
@@ -13252,7 +13258,7 @@ function buildCrystal(team) {
 function lordHat(root) {       // the season: a Santa hat between the painted lord's horns, its tip flopped over to one side
   const hd = root.getObjectByName('head'); if (!FESTIVE || WORLD.gloom || !hd || !root.getObjectByName('skinned')) return root; const P = new PB();
   P.tor(0.27, 0.085, '#f7f4ee', { y: 0.2, rx: HP2, sh: 0.9, m: 'fur' }, 10, 28).loft([[0.2, 0.255, 0.255], [0.42, 0.2, 0.2, -0.02], [0.62, 0.13, 0.13, -0.08], [0.74, 0.085, 0.085, -0.17], [0.73, 0.06, 0.06, -0.3], [0.64, 0.03, 0.03, -0.42]], '#c9222a', { c2: '#ef4a4a', sh: 0.8, m: 'cloth' }, 24).sph(0.1, '#f7f4ee', { x: -0.44, y: 0.6, sh: 0.9, m: 'fur' }, 14, 10);
-  const m = P.mesh(GX.mat.vc); m.castShadow = true; hd.add(m); return root;
+  const m = P.mesh(GX.mat.vc); m.castShadow = true; m.scale.setScalar(0.74); m.position.set(0.03, 0.10, -0.15); m.rotation.x = -0.42; hd.add(m); return root;       // (set back on the crown: from above, too, the face is to be seen under it)
 }
 /* ---------- instancing from templates ---------- */
 function unitTemplate(key, make) { return TPL.unit[key] || (TPL.unit[key] = make()); }
@@ -13281,10 +13287,10 @@ function unitInstance(u) {
   const sw = (WORLD.swap ? 's' : '') + (V.q === 0 ? 'l' : ''), got = n => thingOf(n) ? 'p' : '', mate = teamHex(u.team) === PAL.blue, side = mate ? { team: '#2b5c9c', glow: '#62d2ff' } : { team: '#8a2a2e', glow: '#ff9a3c' };       // (a team's things are kept in both colours: which one is the allies' depends on who is looking)
   if (u.kind === 'minion') {
     const md = u.mdl && u.mdl !== 'lord' && u.mdl !== 'melee' && u.mdl !== 'ranged' && u.mdl !== 'siege' ? u.mdl : null;       // Wave Defense: a foe in the shape of one of the creatures of the woods (v.mob: it moves as they do)
-    if (md) { const tk = md === 'turtle' ? 2 : null; const mn = md === 'turtle' ? 'turtle2' : md === 'crimson' ? 'azure' : md; tpl = unitTemplate('wd' + md + got(mn), () => thingDress(buildMonster(md, null, tk), mn, md === 'crimson' ? 'c' : '', md === 'crimson' ? { glow: '#ff6a4a' } : null)); v.sub = md; v.mob = 1; v.top = tk != null ? 4.3 : MOB_TOP[md]; }
+    if (md) { const tk = md === 'turtle' ? 2 : null; const mn = md === 'turtle' ? 'turtle2' : md === 'crimson' ? 'azure' : md; tpl = unitTemplate('wd' + md + got(mn), () => thingDress(buildMonster(md, null, tk), mn, md === 'crimson' ? 'c' : '', md === 'crimson' ? CRIMSON : null)); v.sub = md; v.mob = 1; v.top = tk != null ? 4.3 : MOB_TOP[md]; }
     else if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw + (WORLD.gloom ? 'g' : '') + got('lord'), () => lordHat(thingDress(buildMonster('lord', teamHex(u.team)), 'lord', mate ? 'a' : 'e', { glow: teamHex(u.team) }))); v.sub = 'lord'; v.top = 3.5; }
     else { tpl = unitTemplate(u.mtype + u.team + sw + got(u.mtype), () => thingDress(buildMinion(u.mtype, u.team), u.mtype, mate ? 'a' : 'e', side)); v.sub = u.mtype; v.top = u.mtype === 'siege' ? 1.15 : 1.3; }
-  } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; const mn = u.mtype === 'turtle' ? 'turtle' + (tk == null ? 1 : tk) : u.mtype === 'crimson' ? 'azure' : u.mtype; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk) + got(mn), () => { const o = thingDress(buildMonster(u.mtype, null, tk), mn, u.mtype === 'crimson' ? 'c' : '', u.mtype === 'crimson' ? { glow: '#ff6a4a' } : null); return u.mtype === 'lord' ? lordHat(o) : o; }); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : u.mtype === 'turtle' ? 1.6 : u.mtype === 'lord' ? 3.5 : MOB_TOP[u.mtype]; }
+  } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; const mn = u.mtype === 'turtle' ? 'turtle' + (tk == null ? 1 : tk) : u.mtype === 'crimson' ? 'azure' : u.mtype; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk) + got(mn), () => { const o = thingDress(buildMonster(u.mtype, null, tk), mn, u.mtype === 'crimson' ? 'c' : '', u.mtype === 'crimson' ? CRIMSON : null); return u.mtype === 'lord' ? lordHat(o) : o; }); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : u.mtype === 'turtle' ? 1.6 : u.mtype === 'lord' ? 3.5 : MOB_TOP[u.mtype]; }
   else if (u.kind === 'turret') { const K = keepOf(u.team); tpl = unitTemplate('t' + u.team + sw + (K ? 'p' : ''), () => K ? buildKeep(K, false, teamHex(u.team)) : buildTurret(u.team)); v.top = 4.75; }
   else if (u.kind === 'ward') { tpl = unitTemplate('w' + u.team + sw + got('ward'), () => thingDress(buildWard(u.team), 'ward', mate ? 'a' : 'e', { glow: teamHex(u.team) })); v.top = 1.55; }
   else { const K = keepOf(u.team); tpl = unitTemplate('c' + u.team + sw + (K ? 'p' : ''), () => K ? buildKeep(K, true, teamHex(u.team)) : buildCrystal(u.team)); v.top = 5.3; }
@@ -13507,7 +13513,7 @@ function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i 
 /* a two-form hero's view follows the unit's form: which of Kiri's two looks is shown (formOn), how she stands and strikes */
 function applyForm(v, f) {
   const B = v.b; v.form = f;
-  if (B.sov) { for (const n of ['sov', 'sovB', 'sovAL', 'sovAR', 'sovH', 'sovL', 'sovR', 'sovT']) B[n].visible = !!f; B.hvTop.visible = !f; v.sovK = f ? 0.001 : 0; return; }       // Halvar: the Sovereign let out, or gone back into the lantern (how it stands: animHero)
+  if (B.sov) { for (const n of ['sov', 'sovB', 'sovH', 'sovL', 'sovR', 'sovT']) B[n].visible = !!f; B.hvTop.visible = !f; v.sovK = f ? 0.001 : 0; return; }       // Halvar: the Sovereign let out, or gone back into the lantern (how it stands: animHero)
   if (v.style0 === undefined) v.style0 = v.style; v.style = f ? 'claw' : v.style0;
   if (v.key === 'kiri') { for (const n in B) { if (n.endsWith('_k0')) B[n].visible = !f; else if (n.endsWith('_k1')) B[n].visible = !!f; }
     B.legL.rotation.z = f ? 0.34 : 0; B.legR.rotation.z = f ? -0.34 : 0; B.shinL.rotation.z = f ? -0.3 : 0; B.shinR.rotation.z = f ? 0.3 : 0; }       // (the Assassin stands wide)
@@ -14834,8 +14840,8 @@ function stoneCopy() { const a = plainStone('#9da1a9', 0.95), m = a.clone(); m.o
 function stoneFx(tid, dur) {       // Petrify: whoever is held stands as a statue of himself, grey and still, in the pose he was caught in; when the hold is over the stone cracks off him
   const v = V.views.get(tid); if (!v || !v.o || !v.u || FX.list.length > 160) return;
   const o = v.o, u = v.u, g = figClone(o), H = new THREE.Group(), kill = [], R = u.r * S3 * 0.8 + 0.25;
-  const mat = stoneCopy();
-  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.line || x.userData.iceShell || (x.isMesh && (x.material.map || x.material.blending === THREE.AdditiveBlending))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = true; x.renderOrder = 0; x.userData.own = 0; x.userData.ownGeo = 0; } });       // (glows and textured planes are no part of a statue)
+  const mat = stoneCopy(), fm = new Map(), stoneOf = m => { if (!m.userData.U) return mat; let q = fm.get(m); if (!q) { q = figStone(m); q.emissive = mat.emissive; fm.set(m, q); } return q; };       // (a painted figure keeps its folds and its face)
+  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.iceShell || (x.isMesh && (x.material.map || x.material.blending === THREE.AdditiveBlending))) kill.push(x); else if (x.userData.line) { x.castShadow = false; } else if (x.isMesh) { x.material = stoneOf(x.material); x.castShadow = true; x.renderOrder = 0; x.userData.own = 0; x.userData.ownGeo = 0; } });       // (glows and textured planes are no part of a statue)
   for (const k of kill) k.parent.remove(k);
   o.updateWorldMatrix(true, false); o.matrixWorld.decompose(g.position, g.quaternion, g.scale); g.visible = true; const y0 = g.position.y; H.add(g);
   for (let i = 0; i < 6; i++) { const m = shared(new THREE.Mesh(FG.stone, mat)), a = i / 6 * TAU + 0.4, q = 0.13 + (i % 3) * 0.05; m.position.set(Math.cos(a) * R * 0.85, q * 0.5, Math.sin(a) * R * 0.85); m.scale.set(q * 1.3, q, q * 1.1); m.rotation.set(i * 1.3, i * 0.7, i * 2.1); m.castShadow = true; m.userData.rub = 1; H.add(m); }       // rubble at his feet
@@ -14851,7 +14857,7 @@ function stoneFx(tid, dur) {       // Petrify: whoever is held stands as a statu
     for (const m of H.children) if (m.userData.rub) { m.position.x += lx - (m.userData.x || lx); m.position.z += lz - (m.userData.z || lz); m.userData.x = lx; m.userData.z = lz; }
     mat.emissive.setScalar(t < 0.28 ? 0.5 * (1 - t / 0.28) : left < 0.2 ? 0.12 * (1 - left / 0.2) : 0);       // caught: a pale flash that sets grey; about to break: a faint glow in the cracks
   });
-  e.mat = mat; later(dur, brk);
+  e.mat = mat; for (const q of fm.values()) e.mat2 = q; later(dur, brk);
 }
 function latchFx(tid, c, dur) {       // a ward clinging to its catch: shards of its light circling closer and faster until it bursts
   const g = new THREE.Group(), ring = new THREE.Mesh(FG.ringThin, fxMat(c, 0.9)), bits = []; ring.position.y = 0.08; g.add(ring);
@@ -16929,7 +16935,7 @@ function syncAreas(t, dt) {
    ============================================================ */
 const V = { cv: null, ov: null, og: null, odpr: 1, vw: 800, vh: 600, z: 0.7, cam: { x: W / 2, y: W / 2 }, dist: 17, t: 0, tick: 0, G: null,
   aim: null, team: -1, me: null, peek: null, showRange: false, mm: null, mmBg: null, views: new Map(), structs: new Map(), ug: null,
-  q: 2, auto: true, ftAcc: 0, ftN: 0, lastNow: 0, slow: 0, zoomK: 1, replay: false, cut: false, slayer: 0 };       // replay: the view is being shown a recording; cut: the picture has just jumped, nothing should animate across it
+  q: 2, auto: true, prk: 1, ftAcc: 0, ftN: 0, lastNow: 0, slow: 0, zoomK: 1, replay: false, cut: false, slayer: 0 };       // replay: the view is being shown a recording; cut: the picture has just jumped, nothing should animate across it
 const PORT = {}, PORT_CV = {}, AIM = {}, MK = {}, SHOW = { key: null, v: null, t: 0, el: null };
 const COL = { ally: '#46b4ff', enemy: '#ff5d5d', self: '#5fe08a', gold: '#f2c14e' };
 const tcol = (team, viewer) => viewer < 0 ? (team === BLUE ? COL.ally : team === NEUTRAL ? '#e8b55a' : COL.enemy) : team === viewer ? COL.ally : team === NEUTRAL ? '#e8b55a' : COL.enemy;
@@ -16948,7 +16954,7 @@ function viewInit(cv) {
 }
 function applyQuality() {
   const q = V.q, dp = window.devicePixelRatio || 1;
-  const pr = Math.max(0.7, Math.min(dp, q === 2 ? 2 : q === 1 ? 1.5 : 1, Math.sqrt((q === 2 ? 3.7e6 : q === 1 ? 2.2e6 : 1.3e6) / (V.vw * V.vh))));
+  const pr = Math.max(0.7, Math.min(dp, q === 2 ? 2 : q === 1 ? 1.5 : 1, Math.sqrt((q === 2 ? 3.7e6 : q === 1 ? 2.2e6 : 1.3e6) / (V.vw * V.vh)))) * (q === 0 && V.auto ? V.prk : 1);
   GX.r.setPixelRatio(pr); GX.r.setSize(V.vw, V.vh, false);
   groundQuality(q); const sun = GX.sun, sh = q > 0, ms = q === 2 ? 2048 : 1024;
   if (sun.castShadow !== sh) sun.castShadow = sh;
@@ -17985,7 +17991,7 @@ function renderFrame(dt) {
   drawOverlay(dt);
   // adaptive quality: step down if frames stay slow
   const now = performance.now(), ft = now - V.lastNow; V.lastNow = now;
-  if (V.auto && ft < 400 && dt > 0) { V.ftAcc += ft; if (++V.ftN >= 90) { const avg = V.ftAcc / V.ftN; V.ftAcc = V.ftN = 0; if (avg > 36 && V.q > 0) { if (++V.slow >= 2) { V.slow = 0; setQuality(V.q - 1); } } else V.slow = 0; } }
+  if (V.auto && ft < 400 && dt > 0) { V.ftAcc += ft; if (++V.ftN >= 90) { const avg = V.ftAcc / V.ftN; V.ftAcc = V.ftN = 0; if (avg > 31 && (V.q > 0 || V.prk > 0.75)) { if (++V.slow >= 2 || avg > 50) { V.slow = 0; if (V.q > 0) setQuality(V.q - 1); else { V.prk -= 0.14; applyQuality(); } } } else V.slow = 0; } }       // (slower than some thirty pictures a second: a step down; and on Low, twice, a slightly coarser picture)
 }
 
 /* ---------- minimap ---------- */
@@ -18044,9 +18050,10 @@ function figHere(key, ok) {
 }
 function viewDrop(id, v) { V.ug.remove(v.root); boneFree(v.o); if (v.mat) v.mat.dispose(); if (v.ring) v.ring.material.dispose(); if (v.nr) v.nr.g.dispose(); if (v.wg) { wingsDrop(v.wg); v.wg = null; } V.views.delete(id); }
 /* The files a match wants before it is seen: its heroes, the soldiers of the lanes, the beasts in its woods. */
-function figNeed() {
-  const S = new Set(G.heroes.map(h => h.key)); if (S.has('lyra')) S.add('u_pup'); for (const n of ['melee', 'ranged', 'siege']) S.add('u_' + n); const beast = t => { if (t === 'crimson') t = 'azure'; if (THING_GLOW[t]) S.add('u_' + t); }; for (const c of G.camps || []) beast(c.type);
-  if (G.wd) for (const t of ['burster', 'crawler', 'brood', 'hoard', 'wraith', 'shaman', 'sprite', 'azure', 'warden', 'lord', 'turtle2']) beast(t); else if (!G.brawl) for (const t of ['lord', 'turtle0', 'turtle1', 'turtle2', 'turtle3']) beast(t);
+function figNeed(late) {       // late: the great ones of the pits, who are not there when a match begins: asked for once it is running
+  const S = new Set(G.heroes.map(h => h.key)); if (S.has('lyra')) S.add('u_pup'); for (const n of ['melee', 'ranged', 'siege']) S.add('u_' + n); const beast = t => { t = { crimson: 'azure', small: 'sprite' }[t] || t; if (THING_GLOW[t]) S.add('u_' + t); }; for (const c of G.camps || []) beast(c.type);
+  if (G.wd) for (const t of ['burster', 'crawler', 'brood', 'hoard', 'wraith', 'shaman', 'sprite', 'azure', 'warden', 'lord', 'turtle2']) beast(t); 
+  const pit = new Set(['u_lord', 'u_turtle0', 'u_turtle1', 'u_turtle2', 'u_turtle3']); if (late) { S.clear(); if (!G.wd && !G.brawl) for (const k of pit) S.add(k); } else if (!G.wd) for (const k of pit) S.delete(k);
   return [...S].filter(k => FIG_KEYS.has(k) && FIG.on && !FIG.got[k]);
 }
 /* ---------- portraits ----------
@@ -18393,7 +18400,7 @@ function scvOff() {
 }
 function scvPlay(m) { const B = SCV, v = B.v; if (!v) return; if (typeof m === 'number') v.clipT = 9; else B.loop = m; B.mode = m; B.mt = 0; B.n = -1; if (m === 'idle') v.idle = IDLE_AT; }
 function scvPose(v, dt) {       // the move asked for, as the pedestal plays it (see showcaseRender): a chain of three, a kneel, a turn on the spot, wings
-  const B = SCV, h = HEROES[v.key], t = (B.t += dt), q = (B.mt += dt), m = B.mode; let kneel = 0, wing = -1, siege = 0;
+  const B = SCV, h = HEROES[v.key], t = (B.t += dt), q = (B.mt += dt), m = B.mode; let kneel = 0, wing = -1, siege = 0, form = 0;
   _st.moving = m === 'run'; _st.speed = 2.5; _st.cast = 0; _st.dash = _st.leap = _st.spin = _st.stun = _st.recall = _st.busy = false; _st.air = 0; _st.dead = 0;
   if (m === 'atk') { const n = Math.floor(q / 0.8); if (n !== B.n) { B.n = n; v.clipT = 0; v.clipDur = 0.62; v.alt ^= 1; v.av = n % 3; } }
   else if (typeof m === 'number') {
@@ -18402,9 +18409,10 @@ function scvPose(v, dt) {       // the move asked for, as the pedestal plays it 
     if (m === 1 && h.kneel && q < 1.6) kneel = 1;
     if (m === 2 && h.cannon && q < 2.0) siege = 1;
     _st.spin = m === 2 && !v.clip && q < 0.9 && HERO_CLIPS[v.key][2] === null;
-    if (m === 2 && h.wings) wing = q;
-    if (q > (m === 2 && h.wings ? 2.7 : m === 2 && h.cannon ? 2.5 : m === 1 && h.kneel ? 2.1 : 1.3) && !v.clip) { B.mode = B.loop; B.mt = 0; B.n = -1; }
+    if (m === 2 && h.wings) wing = q; if (m === 2 && h.forms && q > 0.3 && q < 3.6) form = 1;       // (one of two forms shows the other)
+    if (q > (m === 2 && h.forms ? 3.9 : m === 2 && h.wings ? 2.7 : m === 2 && h.cannon ? 2.5 : m === 1 && h.kneel ? 2.1 : 1.3) && !v.clip) { B.mode = B.loop; B.mt = 0; B.n = -1; }
   }
+  if (h.forms && (v.form | 0) !== form) applyForm(v, form);
   v.clipT += dt; _st.atk = v.clipT < v.clipDur ? v.clipT / v.clipDur : -1;
   B.kn += (kneel - B.kn) * Math.min(1, dt * 9); _st.kneel = B.kn > 0.003 ? B.kn : 0;
   B.sg = (B.sg || 0) + (siege - (B.sg || 0)) * Math.min(1, dt * 8); _st.siege = B.sg > 0.003 ? B.sg : 0;
@@ -18679,15 +18687,16 @@ function icon(name, color) { return `<svg viewBox="0 0 24 24" fill="none" stroke
 /* The painted signs (art/icons.webp, made by art/icons.py): one to a skill, a battle spell, an item, a lane. sign(q) is the picture of q, one of those
    as the kits and lists have it; or the drawn sign (icon) while there is no sheet, and for what has none. An empty svg, so that whatever is said of a
    button's sign on the page holds for both. */
-const PICS = { at: null, c: 12, r: 1, of: new Map(), by: {} };
+const PICS = { at: null, c: 12, r: 1, of: new Map(), nm: new Map() };       // of: whose each picture is; nm: the same by name, for what is only told by name (the account of a death, a recording of an older kit)
 function picsGet() {
-  const walk = (q, id) => { if (!q || PICS.of.has(q)) return; PICS.of.set(q, id); if (q.name) PICS.by[id.split('.')[0] + ':' + q.name] = PICS.by[id.split('.')[0] + ':' + q.name] || id; walk(q.two, id + '.2'); walk(q.three, id + '.3'); walk(q.alt, id + '.a'); };
-  for (const k in HEROES) { const d = HEROES[k], p = d.passive; if (p) { PICS.of.set(p, k + '.p'); (p.moods || []).forEach((m, i) => PICS.of.set(m, k + '.m' + i)); } d.skills.forEach((q, i) => walk(q, k + '.' + i)); }
-  for (const k in SPELLS) PICS.of.set(SPELLS[k], 'spell.' + k); for (const k in ITEMS) PICS.of.set(ITEMS[k], 'item.' + k); for (const k in LANES) PICS.of.set(LANES[k], 'lane.' + k);
+  const put = (q, id) => { PICS.of.set(q, id); if (q.name && !PICS.nm.has(q.name)) PICS.nm.set(q.name, id); };
+  const walk = (q, id) => { if (!q || PICS.of.has(q)) return; put(q, id); walk(q.two, id + '.2'); walk(q.three, id + '.3'); walk(q.alt, id + '.a'); };
+  for (const k in HEROES) { const d = HEROES[k], p = d.passive; if (p) { put(p, k + '.p'); (p.moods || []).forEach((m, i) => PICS.of.set(m, k + '.m' + i)); } d.skills.forEach((q, i) => walk(q, k + '.' + i)); }
+  for (const k in SPELLS) put(SPELLS[k], 'spell.' + k); for (const k in ITEMS) put(ITEMS[k], 'item.' + k); for (const k in LANES) PICS.of.set(LANES[k], 'lane.' + k);
   return Promise.race([Promise.all([fetch(artUrl('icons.json')).then(r => { if (!r.ok) throw r.status; return r.json(); }), new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = artUrl('icons.webp'); PICS.im = i; })]).then(([j]) => { const S = document.documentElement.style; S.setProperty('--pics', `url("${PICS.im.src}")`); S.setProperty('--picw', j.c * 100 + '%'); PICS.c = j.c; PICS.r = j.r; PICS.at = j.at; }).catch(() => {}), new Promise(ok => setTimeout(ok, 5000))]);
 }
 function sign(q, color, cls) {
-  let n = null; if (PICS.at && q) { const id = PICS.of.get(q); if (id) for (const k of [id, id.replace('.a.2', '.2'), id.replace(/\.2$/, '')]) if (n == null && PICS.at[k] != null) n = PICS.at[k]; }
+  let n = null; if (PICS.at && q) { const id = PICS.of.get(q) || PICS.nm.get(q.n || q.name); if (id) for (const k of [id, id.replace('.a.2', '.2'), id.replace(/\.2$/, '')]) if (n == null && PICS.at[k] != null) n = PICS.at[k]; }
   if (n == null) { const g = icon(q.ic, color); return cls ? g.replace('<svg', `<svg class="${cls}"`) : g; }
   return `<svg class="pic${cls ? ' ' + cls : ''}" aria-hidden="true" style="background-position:${(n % PICS.c) / (PICS.c - 1) * 100}% ${PICS.r > 1 ? (n / PICS.c | 0) / (PICS.r - 1) * 100 : 0}%"></svg>`;
 }
@@ -19267,7 +19276,7 @@ function loadShow(head, sub, then) {
   { const st = scvStill(), bg = $('ldBg'); bg.hidden = !st; if (st) { bg.width = st.width; bg.height = st.height; bg.getContext('2d').drawImage(st, 0, 0); } }       // the glade as it stands at this hour, behind it all
   el.classList.toggle('duo', duo); el.classList.remove('out'); LD.fit = -1; LD.sz = ''; loadFit(); el.hidden = false;
   if (!LD.bound) { LD.bound = true; el.addEventListener('click', e => { if (!loading()) return; const c = e.target.closest('.ldc'); if (c) snd('ui'); loadTip(c ? +c.dataset.i : -1); }); }
-  LD.on = true; LD.hold = !NET.M; LD.el = 0; LD.last = performance.now(); LD.n = 0; LD.out = 0; LD.then = then || null; LD.todo = [...el.querySelectorAll('.ldp')]; LD.tip = -1; loadTip(-1); loadClock(); LD.need = figNeed(); LD.nn = LD.need.length; for (const k2 of LD.need) figWant(k2);
+  LD.on = true; LD.hold = !NET.M; LD.el = 0; LD.last = performance.now(); LD.n = 0; LD.out = 0; LD.then = then || null; LD.todo = [...el.querySelectorAll('.ldp')]; LD.tip = -1; loadTip(-1); loadClock(); LD.need = figNeed(); LD.nn = LD.need.length; if (typeof plateMats === 'function' && SURF.tex) plateMats(); for (const k2 of LD.need) figWant(k2);
 }
 function loadFit() {       // how the two sides are laid in this frame: either side of the mark, or one over the other where ten cards side by side would be too narrow (.ldrows: a small phone; a window taller than it is wide, .ldtall, and its cards are tall again)
   const el = $('load'), up = LAND.h > LAND.w, st = !el.classList.contains('duo') && (up || LAND.w < 620), id = (st ? 1 : 0) + (st && up ? 2 : 0);
@@ -19305,7 +19314,7 @@ function loadTick(dt) {       // once a frame while a match is on the screen
   loadClock(); $('ldTm').classList.toggle('wait', LD.hold && LD.tip >= 0);
   if (k >= 1) { const f = LD.then; LD.then = null; LD.hold = false; LD.out = now + LOAD_FADE * 1000; loadTip(-1); $('load').classList.add('out'); setTxt('ldSt', 'Ready'); $('ldSt').classList.remove('warn'); if (f) f(); }
 }
-function loadOff() { LD.on = LD.hold = false; LD.out = 0; LD.then = null; LD.todo = []; LD.tip = -1; const el = $('load'); el.hidden = true; el.classList.remove('out'); $('ldInfo').hidden = true; }
+function loadOff() { LD.on = LD.hold = false; LD.out = 0; LD.then = null; LD.todo = []; if (typeof G !== 'undefined' && G) for (const k of figNeed(true)) figWant(k); LD.tip = -1; const el = $('load'); el.hidden = true; el.classList.remove('out'); $('ldInfo').hidden = true; }
 function enterPlay() {       // the screen side of starting any kind of match
   netAway(); watchOff(); loadOff();
   const me = G.player; V.team = me.team; V.me = me; V.aim = null; V.cam.x = me.x; V.cam.y = me.y; V.peek = null; if (GX.ok) worldSide(me.team === RED);       // a player on the red team sees their own side in the allies' colour

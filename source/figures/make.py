@@ -44,7 +44,7 @@ def keep(_, lay):
 
 
 def rocks(_, lay):
-    m = sheet('rocks'); s = m.make(); vs = s.layout(3, 384)
+    m = sheet('rocks'); s = m.make(); vs = s.layout(3, 336)
     if lay: s.project(vs, painted('rocks')); return s.write(f'{OUT}/art/rocks.prop')
     G = s.guide(vs, extra=getattr(m, 'moss', None)); shot(G, 'rocks'); jobs('rocks', [dict(out='o/rocks.png', w=G.shape[1], h=G.shape[0], seed=getattr(m, 'SEED', 7), refs=['g/rocks.png'], prompt=m.PROMPT)])
 
