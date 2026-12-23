@@ -447,13 +447,17 @@ function glowBlend(r) {
   { const S = THREE.ShaderLib.sprite; if (!S.fragmentShader.includes('premultiplied_alpha_fragment')) S.fragmentShader = S.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n #include <premultiplied_alpha_fragment>'); }       // (sprites have no such step of their own)
   const P = THREE.Material.prototype, sv = P.setValues; P.setValues = function (v) { sv.call(this, v); if (v && v.blending === THREE.AdditiveBlending && !this.isShaderMaterial) this.premultipliedAlpha = true; };
 }
+/* Shaders are kept. The library throws one away when the last thing drawn with it is gone, which for an effect is as soon as it has faded: the next cast
+   had it built again, and the picture stood still while it was. Each is counted once more than it is used, so that it is never let go. (There are some
+   dozens of them, and no more come however long is played.) checkShaderErrors is off for the same reason: asking makes the processor wait for the card. */
+function keepPrograms(r) { const L = r.info.programs; if (!L || L.kept) return; L.kept = 1; for (const p of L) p.usedTimes++; L.push = function (p) { p.usedTimes++; return Array.prototype.push.call(this, p); }; }
 function gfxInit(cv) {
   if (typeof THREE === 'undefined') return false;
   let r;
   try { r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false }); } catch (e) { return false; }
   if (!r.getContext()) return false;
   _M4 = new THREE.Matrix4(); _Q4 = new THREE.Quaternion(); _E3 = new THREE.Euler(); _P3 = new THREE.Vector3(); _S3v = new THREE.Vector3();
-  GX.r = r; GX.ok = true; glowBlend(r);
+  GX.r = r; GX.ok = true; glowBlend(r); r.debug.checkShaderErrors = false; keepPrograms(r); cv.addEventListener('webglcontextrestored', () => keepPrograms(r));
   r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.NoToneMapping;
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
   r.setClearColor(new THREE.Color('#1e4a30'), 1);

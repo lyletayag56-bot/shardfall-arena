@@ -199,8 +199,8 @@ const UI = { state: 'menu', mview: 'play', hfil: 'All', hfind: '', paused: false
 const PAN_MIN = 0.5, PAN_MAX = 6, PAN_STEP = 0.25;
 function prefs(save) {
   try {
-    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, music: UI.music === false ? false : undefined, mvol: UI.mvol == null ? undefined : +UI.mvol.toFixed(2), zoom: V.zoomK, cz: CINE.zk !== 1 ? +CINE.zk.toFixed(3) : undefined, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined, turned: UI.turned || undefined, gfx: UI.gfx == null ? undefined : UI.gfx, glow: POST.glow === 1 ? undefined : POST.glow }));
-    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; if (p.music === false) UI.music = false; if (p.mvol >= 0 && p.mvol <= 1) UI.mvol = +p.mvol; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.cz >= CINE_Z[0] && p.cz <= CINE_Z[1]) CINE.zk = CINE.z = +p.cz; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.turned) UI.turned = true; if (p.gfx === 0 || p.gfx === 1 || p.gfx === 2) UI.gfx = p.gfx; if (p.glow === 0 || p.glow === 2) POST.glow = p.glow; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
+    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, music: UI.music === false ? false : undefined, mvol: UI.mvol == null ? undefined : +UI.mvol.toFixed(2), zoom: V.zoomK, cz: CINE.zk !== 1 ? +CINE.zk.toFixed(3) : undefined, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined, turned: UI.turned || undefined, gfx: UI.gfx == null ? undefined : UI.gfx, aq: UI.aq || undefined, glow: POST.glow === 1 ? undefined : POST.glow }));
+    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; if (p.music === false) UI.music = false; if (p.mvol >= 0 && p.mvol <= 1) UI.mvol = +p.mvol; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.cz >= CINE_Z[0] && p.cz <= CINE_Z[1]) CINE.zk = CINE.z = +p.cz; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.turned) UI.turned = true; if (p.gfx === 0 || p.gfx === 1 || p.gfx === 2) UI.gfx = p.gfx; if (Array.isArray(p.aq) && Date.now() - p.aq[2] < 7 * 864e5 && [0, 1, 2].includes(p.aq[0]) && p.aq[1] >= 0.6 && p.aq[1] <= 1) UI.aq = p.aq; if (p.glow === 0 || p.glow === 2) POST.glow = p.glow; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
       if (p.roles && typeof p.roles === 'object') for (const k of HERO_KEYS) { const n = p.roles[k] | 0, rs = HEROES[k].roles; if (rs && n > 0 && n < rs.length) UI.roles[k] = n; }
       if (p.lanes && typeof p.lanes === 'object') for (const k of HERO_KEYS) if (POS_KEYS.includes(p.lanes[k])) UI.lanes[k] = p.lanes[k]; }
   } catch (e) { /* storage unavailable: defaults are fine */ }
@@ -766,7 +766,7 @@ function loadShow(head, sub, then) {
   { const st = scvStill(), bg = $('ldBg'); bg.hidden = !st; if (st) { bg.width = st.width; bg.height = st.height; bg.getContext('2d').drawImage(st, 0, 0); } }       // the glade as it stands at this hour, behind it all
   el.classList.toggle('duo', duo); el.classList.remove('out'); LD.fit = -1; LD.sz = ''; loadFit(); el.hidden = false;
   if (!LD.bound) { LD.bound = true; el.addEventListener('click', e => { if (!loading()) return; const c = e.target.closest('.ldc'); if (c) snd('ui'); loadTip(c ? +c.dataset.i : -1); }); }
-  LD.on = true; LD.hold = !NET.M; LD.el = 0; LD.last = performance.now(); LD.n = 0; LD.out = 0; LD.then = then || null; LD.todo = [...el.querySelectorAll('.ldp')]; LD.tip = -1; loadTip(-1); loadClock(); LD.need = figNeed(); LD.nn = LD.need.length; if (typeof plateMats === 'function' && SURF.tex) plateMats(); for (const k2 of LD.need) figWant(k2);
+  LD.on = true; LD.hold = !NET.M; LD.el = 0; LD.last = performance.now(); LD.n = 0; LD.out = 0; LD.then = then || null; LD.todo = [...el.querySelectorAll('.ldp')]; LD.tip = -1; loadTip(-1); loadClock(); LD.need = figNeed(); LD.nn = LD.need.length; LD.warm = false; WARM.q.length = 0; if (typeof plateMats === 'function' && SURF.tex) plateMats(); for (const k2 of LD.need) figWant(k2);
 }
 function loadFit() {       // how the two sides are laid in this frame: either side of the mark, or one over the other where ten cards side by side would be too narrow (.ldrows: a small phone; a window taller than it is wide, .ldtall, and its cards are tall again)
   const el = $('load'), up = LAND.h > LAND.w, st = !el.classList.contains('duo') && (up || LAND.w < 620), id = (st ? 1 : 0) + (st && up ? 2 : 0);
@@ -801,6 +801,8 @@ function loadTick(dt) {       // once a frame while a match is on the screen
   if (LD.hold) { if (LD.tip < 0) LD.el += real; k = Math.min(LD.el / LOAD_MIN, LD.n / LOAD_FR); const left = LD.need.filter(q => !FIG.got[q] && FIG.want[q]).length; if (left && LD.el < LOAD_LONG * 2) k = Math.min(k, 0.25 + 0.7 * (1 - left / LD.nn)); }       // (nor is it left before the figures of those in the match are here, unless they are very long in coming)
   else { LD.el += real; k = LD.el > NET_PRE * NET_DU / DT_Q + LOAD_LONG ? 1 : 1 - (G.pre > 0 ? G.pre : 0) / NET_PRE; const w = $('netWait'); setTxt('ldSt', w.hidden ? 'Loading the battlefield…' : w.textContent); $('ldSt').classList.toggle('warn', !w.hidden); }
   k = clamp(k, 0, 1); if (k >= 1 || Math.abs(k - LD.k) > 0.004) { LD.k = k; $('load').style.setProperty('--k', k.toFixed(3)); $('ldBar').style.transform = `scaleX(${k.toFixed(3)})`; }
+  if (!LD.warm && LD.n > 3 && (LD.el > LOAD_LONG * 2 || !LD.need.some(q => !FIG.got[q] && FIG.want[q]))) { LD.warm = true; warmPlan(); }
+  if (LD.hold && LD.el < LOAD_LONG * 3 && (!LD.warm || WARM.q.length || WARM.drop.length)) k = Math.min(k, 0.95);       // (nor before all that may be met has been drawn once: warmPlan)
   loadClock(); $('ldTm').classList.toggle('wait', LD.hold && LD.tip >= 0);
   if (k >= 1) { const f = LD.then; LD.then = null; LD.hold = false; LD.out = now + LOAD_FADE * 1000; loadTip(-1); $('load').classList.add('out'); setTxt('ldSt', 'Ready'); $('ldSt').classList.remove('warn'); if (f) f(); }
 }
@@ -844,7 +846,7 @@ function startPractice() {
   newGame({ seed: (Math.random() * 1e9) | 0, fx: true, diff: UI.diff, practice: true, player: { hero: UI.hero, spell: UI.spell, skin: UI.skins[UI.hero] | 0, role: roleIx(UI.hero) } });
   const me = G.player; pracLevel(me, P.level, true); me.gold = P.gold; G.practice.free = P.free; if (P.waves) pracWaves(true);
   const s = PRAC_SPOTS.mid(); pracGo(me, s[0], s[1]); me.face = -Math.PI / 4; pracDummies();
-  enterPlay();
+  enterPlay(); warmNow();
   banner('Practice', me.name + ' · level ' + me.level, '#f2c14e');
   hint(HAS_TOUCH ? 'Three dummies ahead: they cannot die. Tap Practice at the top to set level and gold, switch hero, or turn cooldowns off.' : 'Three dummies ahead: they cannot die. Press T (or the Practice button at the top) to set level and gold, switch hero, or turn cooldowns off.', 12);
   snd('horn');
@@ -2237,7 +2239,7 @@ function boot() {
   let ok = false; try { ok = viewInit($('cv')); } catch (e) { ok = false; if (window.console) console.error(e); }
   $('loading').hidden = true;
   if (!ok) { $('nogl').hidden = false; return; }
-  if (UI.gfx != null) setQuality(UI.gfx, true);
+  if (UI.gfx != null) setQuality(UI.gfx, true); else if (UI.aq) { V.prk = UI.aq[1]; setQuality(Math.min(V.q, UI.aq[0])); }       // (found by itself within the last week)
   viewResize($('cv')); buildMenu(); bindInput(); bindPractice(); bindPlayback(); bindWd(); bindNet(); repsOpen(); startDemo(); $('menu').hidden = false; if (!netHash()) newsOpen(true);       // what is new, over the lobby
   UI.lastT = performance.now(); requestAnimationFrame(frame);
   setTimeout(netFromLink, 200);       // (opened by a table's invite link: straight to that table)

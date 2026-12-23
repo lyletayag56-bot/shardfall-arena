@@ -1045,6 +1045,43 @@ function replayFrame(dt) {       // draws one frame of the recording; false once
   return true;
 }
 
+/* ---------- made ready beforehand ----------
+   What is drawn for the first time has first to be sent to the card, and its shader built: a moment in which the picture stands still, and it used to come
+   in the middle of a fight, when a leap or a flicker brought four new creatures into view at once. So while the sheet a match begins under is up,
+   everything that may be met is drawn once behind it (warmPlan, called by loadTick when the figures are here): the heroes, their afterimages and statues,
+   the soldiers, the beasts, and one of each kind of effect. The great ones of the pits come later: each is drawn once, under the ground, when its file is in. */
+const WARM = { q: [], g: null, drop: [], n: 0, t: 0 };
+function warmAdd(o, end) { if (!WARM.g) { WARM.g = new THREE.Group(); GX.scene.add(WARM.g); } o.position.set(V.cam.x * S3, -40, V.cam.y * S3); o.traverse(x => { x.frustumCulled = false; x.visible = true; });       // (under the ground: drawn, and not seen; what of it is hidden at first, a second form, is drawn too)
+  WARM.g.add(o); WARM.drop.push(() => { WARM.g.remove(o); boneFree(o); if (end) end(); }); }
+function warmUnit(u) { return () => warmAdd(unitInstance(Object.assign({ r: 30 }, u)).o); }
+function warmPlan() {
+  const Q = WARM.q = [], had = new Set(), one = (k, f) => { if (!had.has(k)) { had.add(k); Q.push(f); } };
+  for (const h of G.heroes) one('h' + h.key + h.skin, () => {
+    const v = heroInstance(h.key, h.skin, true); warmAdd(v.o, () => v.mat.dispose()); if (had.has('stone') || !v.fig) return; had.add('stone');
+    const g = figClone(v.o), a = figStone(v.mat), b = stoneCopy(); g.traverse(x => { if (x.isMesh && !x.userData.line && x.material.blending !== THREE.AdditiveBlending) x.material = x.material.userData.U ? a : b; }); warmAdd(g, () => { a.dispose(); b.dispose(); }); });
+  for (const team of [BLUE, RED]) for (const t of ['melee', 'ranged', 'siege']) one(t + team, warmUnit({ kind: 'minion', mtype: t, team }));
+  if (G.wd) for (const k in WD_FOES) { const d = WD_FOES[k]; if (d.mdl) one('w' + d.mdl, warmUnit({ kind: 'minion', mtype: d.as, mdl: d.mdl, team: RED })); }
+  else for (const c of G.camps || []) one('m' + c.type, warmUnit({ kind: 'monster', mtype: c.type === 'small' ? 'sprite' : c.type, team: NEUTRAL }));
+  if (!G.wd && !G.brawl) for (const team of [BLUE, RED]) one('ward' + team, warmUnit({ kind: 'ward', team, hp: 3, life: 60 }));
+  Q.push(() => { const m = V.me || G.heroes[0], v = m && V.views.get(m.id), own = !FX.list.length; if (own) { warmFx(v, -300, -300, '#ffd76a'); WARM.drop.push(fxClear); } });
+  WARM.n = Q.length;
+}
+function warmFx(v, x, z, c) {       // one of each stuff effects are made of
+  const T = [() => flash3(x, 1, z, 1, 0.3, c), () => ring3(x, z, 0.2, 1, 0.3, c, 0.8, true), () => vring3(x, 1, z, 0, 0.2, 1, 0.3, c), () => decal3(GX.tex.swirl, x, z, 1, 0.3, c, 0.8), () => decal3(GX.tex.crack, x, z, 1, 0.3, '#1f160e', 0.7, { nb: 1 }), () => streak3(x, z, x + 2, z, 0.5, 0.3, c, 0.5, 0.7), () => trail3(x, z, x + 2, z, 0.5, 0.3, c, 0.3, 0.5), () => cut3(x, 1, z, 2, 0, c, 0.3, 0.3), () => slash3(x, z, 0, 0.6, 1, 0.3, c, 1), () => pillar3(x, z, 0.3, 2, 0.3, c, 0.5), () => bolt3(x, 1, z, x + 1, 1, z, c, 0.05, 0.3, 0.3), () => beam3(x, 1, z, x + 1, 1, z, 0.1, 0.3, c, 0.7), () => dome3(x, z, 1, 0.3, c, 0.4),
+    () => shards3(x, 1, z, 3, c, 1, 0.4), () => spikes3(x, z, 0.6, 3, '#6b5a44', 0.6, 0.6), () => spikes3(x, z, 0.6, 3, '#6b5a44', 0.6, 0.6, { wood: 1 }), () => spikes3(x, z, 0.6, 3, '#7dffb0', 0.6, 0.6, { glow: true }), () => frostBurst(x, z, 1, '#8fe6ff'), () => iceFall(x, z, '#8fe6ff'), () => sparks(x, 1, z, 3, c, 1, 0.1, 0.4), () => smoke(x, 0.4, z, 3, '#a0a0a0', 0.4, 0.5, 0.3), () => debris(x, 0.4, z, 3, '#8d9099', 1, 0.1, 0.4),
+    () => ghost3(v, c, 0.4, 0.5, x, z, true)];
+  { const g = new THREE.Group(), geo = FG.plane; for (const side of [THREE.FrontSide, THREE.DoubleSide, THREE.BackSide]) for (const map of [null, GX.tex.swirl]) for (const o of [{}, { blending: THREE.NormalBlending }, { vertexColors: true }]) { const m = fxMat(c, 0.5, Object.assign({ side }, map ? { map } : null, o)); g.add(new THREE.Mesh(o.vertexColors ? FG.oct : geo, m)); } g.position.set(x, 0, z); fxAdd(g, 0.4, () => {}); }
+  for (const f of T) try { f(); } catch (e) { console.warn('warm', e); } FX.group.traverse(o => { if (!o.isPoints) o.frustumCulled = false; });
+}
+function warmNow() { const me = G; Promise.all(figNeed().map(figWant)).then(() => { if (G !== me || LD.on) return; warmPlan(); const Q = WARM.q; WARM.q = [() => { for (const f of Q) f(); }]; WARM.t = 0; }); }       // where there is no sheet to do it behind (practice): all of it in the first moment
+function warmStep(now) {       // before a frame is drawn: under the sheet as many as fit in a few milliseconds, in the match itself one now and then
+  if (!WARM.q.length || (!LD.on && now - WARM.t < 450)) return; const t0 = performance.now(); WARM.t = now;
+  do { try { WARM.q.shift()(); } catch (e) { console.warn('warm', e); } } while (LD.on && WARM.q.length && performance.now() - t0 < 14);
+}
+function warmDone() { if (WARM.drop.length) { for (const f of WARM.drop) f(); WARM.drop.length = 0; } }
+function warmLate(key) {       // one of the great beasts has come in, and is not to be met yet
+  if (LD.on || !G || UI.state === 'menu' || G.wd || G.brawl) return; const n = key.slice(2), tk = /^turtle(\d)$/.exec(n); if (n === 'lord') WARM.q.push(warmUnit({ kind: 'monster', mtype: 'lord', team: NEUTRAL })); else if (tk) WARM.q.push(warmUnit({ kind: 'monster', mtype: 'turtle', tk: +tk[1], team: NEUTRAL }));
+}
 /* ---------- frame ---------- */
 function renderFrame(dt) {
   if (!GX.ok) return;
@@ -1054,13 +1091,13 @@ function renderFrame(dt) {
   V.nightK = (V.nightK || 0) + ((V.dark ? 1 : 0) - (V.nightK || 0)) * Math.min(1, dt * 8);       // the lamps of the side this screen belongs to are out (seen, nightVeil)
   if (SCV.on) { if (UI.state === 'menu' && UI.mview !== 'help') { scvRender(dt); return; } heroesClose(); }       // the lobby and the Heroes view have the glade on the whole screen (the battlefield behind the menu waits), and it closes by itself if a match begins
   fowTick();
-  camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); wdSync(t); gloomSync(t, dt); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt);
+  camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); wdSync(t); gloomSync(t, dt); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt); warmStep(performance.now());
   if (UI.state === 'menu') showcaseRender(dt);
   if (!(POST.ok && V.q > 0 && postRender(GX.scene, GX.cam, V.q > 1 ? 2 : 4))) GX.r.render(GX.scene, GX.cam);       // (Medium and High: by way of the picture that is given its glow and its colours; Low, or where that cannot be done: straight to the screen)
-  drawOverlay(dt);
+  warmDone(); drawOverlay(dt);
   // adaptive quality: step down if frames stay slow
   const now = performance.now(), ft = now - V.lastNow; V.lastNow = now;
-  if (V.auto && ft < 400 && dt > 0) { V.ftAcc += ft; if (++V.ftN >= 90) { const avg = V.ftAcc / V.ftN; V.ftAcc = V.ftN = 0; if (avg > 31 && (V.q > 0 || V.prk > 0.75)) { if (++V.slow >= 2 || avg > 50) { V.slow = 0; if (V.q > 0) setQuality(V.q - 1); else { V.prk -= 0.14; applyQuality(); } } } else V.slow = 0; } }       // (slower than some thirty pictures a second: a step down; and on Low, twice, a slightly coarser picture)
+  if (V.auto && ft < 400 && dt > 0 && !LD.on) { V.ftAcc += Math.min(ft, 90); if (++V.ftN >= 90) { const avg = V.ftAcc / V.ftN; V.ftAcc = V.ftN = 0; if (avg > 31 && (V.q > 0 || V.prk > 0.75)) { if (++V.slow >= 2 || avg > 50) { V.slow = 0; if (V.q > 0) setQuality(V.q - 1); else { V.prk -= 0.14; applyQuality(); } UI.aq = [V.q, +V.prk.toFixed(2), Date.now()]; prefs(true); } } else V.slow = 0; } }       // (slower than some thirty pictures a second: a step down; and on Low, twice, a slightly coarser picture. A single long frame counts for little, and the level found is where the next match begins: UI.aq)
 }
 
 /* ---------- minimap ---------- */
@@ -1111,7 +1148,7 @@ function boneFree(o) { o.traverse(x => { if (x.isSkinnedMesh && x.skeleton) x.sk
 /* A painted figure has come in (05ab_fig.js; ok: it is here, or it will not come): whoever stands somewhere in the shape they had without
    it is made anew: in the match, in the hall, on the pedestal, and on the cards of the sheet a match begins under. */
 function figHere(key, ok) {
-  if (key.startsWith('u_')) { if (!ok) return; const n = key.slice(2); for (const [id, v] of V.views) if ((v.kind === 'minion' || v.kind === 'monster') && !v.painted && (v.sub === n || n === 'azure' && v.sub === 'crimson' || n.startsWith('turtle') && v.sub === 'turtle')) viewDrop(id, v); return; }
+  if (key.startsWith('u_')) { if (!ok) return; warmLate(key); const n = key.slice(2); for (const [id, v] of V.views) if ((v.kind === 'minion' || v.kind === 'monster') && !v.painted && (v.sub === n || n === 'azure' && v.sub === 'crimson' || n.startsWith('turtle') && v.sub === 'turtle')) viewDrop(id, v); return; }
   if (ok) { for (const [id, v] of V.views) if ((v.kind === 'hero') && v.key === key && !v.fig) viewDrop(id, v); for (const k in POSTER) if (k.startsWith(key)) delete POSTER[k]; }
   if (SCV.on && SCV.key === key && SCV.v && !SCV.v.fig) { const m = SCV.mode, t = SCV.mt; scvSet(key, SCV.skin); if (typeof m !== 'number') { SCV.mode = m; SCV.mt = t; } }
   if (ok && SHOW.v && SHOW.key === key && !SHOW.v.fig) { const s = SHOW.skin; SHOW.key = null; showcaseSet(key, s); }
