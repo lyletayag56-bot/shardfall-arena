@@ -1465,10 +1465,10 @@ function autoTarget(i) {
   if (best) { const lead = s.ai && s.ai.speed ? bd / s.ai.speed : 0.12; return { x: best.x + best.vx * lead, y: best.y + best.vy * lead }; }
   const d = s.cast === 'point' ? rng * 0.7 : rng, fa = AH.on ? AH.face : me.face; return { x: myX(me) + Math.cos(fa) * d, y: myY(me) + Math.sin(fa) * d };
 }
-function doCast(i, x, y) {
-  if (UI.paused || UI.ended) return; const me = G.player;
-  if (act(A_CAST, i, x, y)) { $('tip').hidden = true; UI.q = null; netPressed(i); if (i === 0 && me.gw && recastOf(me, 0)) snd('ui'); }       // (a press in the glass is her choice of where to step out: a click for it)
-  else if (!me.dead && (me.dash || me.leap || me.gw || me.castLock > 0) && skillReady(i)) UI.q = { i, x, y, until: G.t + (me.gw ? 1 : 0.45) };       // busy for a moment (or in the glass): it goes off as soon as he can
+function doCast(i, x, y, dir) {       // dir: the drag it was aimed by, if it was (dragDir)
+  if (UI.paused || UI.ended) return; const me = G.player, s0 = skillOf(i), ang = Math.atan2(y - myY(me), x - myX(me));
+  if (act(A_CAST, i, x, y)) { castTurn(s0, ang); $('tip').hidden = true; UI.q = null; netPressed(i); if (i === 0 && me.gw && recastOf(me, 0)) snd('ui'); }       // (a press in the glass is her choice of where to step out: a click for it)
+  else if (!me.dead && (me.dash || me.leap || me.gw || me.castLock > 0) && skillReady(i)) UI.q = { i, x, y, dir, until: G.t + (me.gw ? 1 : 0.45) };       // busy for a moment (or in the glass): it goes off as soon as he can
   else { snd('deny'); if (i !== 3 && !me.dead && skillReady(i)) { const s = skillOf(i); if (s.needs && !s.needs(me, x, y) && $('hint').hidden) hint(s.needsHint || 'No enemy in reach', 1.2); } }
 }
 /* A press that comes a moment early is kept and cast the instant it can be, so a combo never drops an input: the second cast of a
@@ -1480,13 +1480,47 @@ function runQueue() {
   const q = UI.q; if (!q) return; const me = G.player;
   if (G.t > q.until || me.dead || UI.ended) { UI.q = null; return; }
   if (!skillReady(q.i)) return;
-  let x = q.x, y = q.y;
-  if (x == null) { const s = skillOf(q.i); if (s.cast === 'self') { x = me.x; y = me.y; } else if (q.mouse) { const w = s2w(UI.mouse.x, UI.mouse.y); x = w.x; y = w.y; } else { const t = autoTarget(q.i); x = t.x; y = t.y; } }
-  if (act(A_CAST, q.i, x, y)) { UI.q = null; $('tip').hidden = true; netPressed(q.i); }
+  let x = q.x, y = q.y; const s0 = skillOf(q.i);
+  if (q.dir) { const t = dragAim(s0, q.dir); if (!t) { UI.q = null; dragNone(); return; } x = t.x; y = t.y; }       // (dragged: the way it was dragged, from where the hero stands now, not at the spot that lay that way when the finger was lifted)
+  else if (x == null) { const s = skillOf(q.i); if (s.cast === 'self') { x = me.x; y = me.y; } else if (q.mouse) { const w = s2w(UI.mouse.x, UI.mouse.y); x = w.x; y = w.y; } else { const t = autoTarget(q.i); x = t.x; y = t.y; } }
+  const ang = Math.atan2(y - myY(me), x - myX(me));
+  if (act(A_CAST, q.i, x, y)) { castTurn(s0, ang); UI.q = null; $('tip').hidden = true; netPressed(q.i); }
 }
-function aimFromDrag(p) {
-  const me = G.player, s = p.s, rng = reachOf(s, me) || 300; const q = camDir(p.ux, p.uy, true); let wx = q.x, wy = q.y; const l = hyp(wx, wy) || 1; wx /= l; wy /= l;
-  const k = s.cast === 'point' ? Math.max(0.12, p.k) : 1; return { x: myX(me) + wx * rng * k, y: myY(me) + wy * rng * k };
+function castTurn(s, ang) { if (s && s.cast !== 'self' && s.cast !== 'map' && !s.quiet) V.turn = { ang, t: performance.now(), go: null }; }       // (the view keeps the hero turned the way of the cast for its movement: 05e_view)
+/* A skill that is dragged goes the way it is dragged, always: never at an enemy who stands some other way.
+   dragDir: the drag as a direction on the ground (x, y: one long) and how far out it was taken (k: 0 to 1, for what lands on a
+   spot). It is kept as that until the cast goes off, and only then made into a place (dragAim), so that a hero who is in the
+   middle of a dash when the finger lifts still casts the way it was pointed.
+   A few skills are not aimed at the ground but take hold of somebody: whoever is nearest the spot (Death Mark, Execute, Four
+   Rounds), or failing that nearest the hero (Glasswalk), or anyone marked (Thousand Fold). Dragged, they take whoever stands the
+   way of the drag (dragPick: within SEEK_A of it, or close beside the line of it), and with nobody that way they are not cast and
+   nothing is spent. (Tapped, every skill still finds its own target: autoTarget.) */
+const SEEK_A = 0.62, SEEK_W = 130, AIM_EARLY = 0.9;       // AIM_EARLY: so many seconds before a skill is ready its button can already be pressed and dragged; let go in that time, it goes off as soon as it can
+function dragDir(p) { const q = camDir(p.ux, p.uy, true), x = q.x, y = q.y, l = hyp(x, y) || 1; return { x: x / l, y: y / l, k: p.k }; }
+function seekKind(s) { const t = s.ai && s.ai.t; return s.cast !== 'point' ? null : t === 'fold' ? 'fold' : t === 'target' && s.ai.any ? 'any' : s.heroTarget ? 'hero' : s === SPELLS.retribution ? 'creep' : null; }
+function dragPick(s, D) {
+  const me = G.player, kind = seekKind(s), rng = reachOf(s, me) || 300, px = myX(me), py = myY(me); let best = null, bs = 1e9;
+  for (const u of kind === 'hero' || kind === 'fold' ? G.heroes : G.units) {
+    if (u.team === me.team || u.kind === 'turret' || u.kind === 'crystal' || u.kind === 'ward' || (kind === 'creep' && u.kind !== 'monster' && u.kind !== 'minion') || !canTarget(me, u) || (kind === 'fold' && !pmOn(me, u))) continue;
+    const dx = u.x - px, dy = u.y - py, d = hyp(dx, dy), along = dx * D.x + dy * D.y, off = Math.abs(dx * D.y - dy * D.x); if (d > rng + 70 || along <= 0) continue;
+    const a = Math.atan2(off, along); if (a > SEEK_A && off > SEEK_W) continue;
+    const sc = a * 420 + Math.abs(d - rng * D.k) * 0.3 - (kind === 'any' && u.kind === 'hero' ? 140 : 0); if (sc < bs) { bs = sc; best = u; }
+  }
+  return best;
+}
+function dragAim(s, D) {       // where a cast of s dragged so is to be aimed, from where the hero stands now; nothing when it needs somebody and nobody is that way
+  const me = G.player; if (seekKind(s)) { const u = dragPick(s, D); return u ? { x: u.x, y: u.y, u } : null; }
+  const d = (reachOf(s, me) || 300) * (s.cast === 'point' ? Math.max(0.12, D.k) : 1); return { x: myX(me) + D.x * d, y: myY(me) + D.y * d };
+}
+function dragNone() { snd('deny'); hint('No enemy that way', 1.2); }
+function dragCast(i, D) {
+  const me = G.player; if (!me || me.dead || UI.paused || UI.ended) return;
+  if (!skillReady(i)) { UI.q = { i, dir: D, until: G.t + AIM_EARLY + 0.15 }; return; }       // let go a moment early: it goes that way as soon as it can
+  const t = dragAim(skillOf(i), D); if (!t) { dragNone(); return; } doCast(i, t.x, t.y, D);
+}
+function aimSoon(i) {       // near enough to ready to be aimed already
+  const me = G.player; if (!me || me.dead || G.over) return false; if (i === 3) return me.spellCd <= AIM_EARLY;
+  return soon(i) || (me.sk[i] > 0 && me.cds[i] <= AIM_EARLY && !chainHold(me, i) && me.mp >= skillCost(skDef(me, i), me.sk[i]));
 }
 function showTip(i) {
   const me = G.player, s = skillOf(i), sp = i === 3, lv = sp ? 1 : Math.max(1, me.sk[i]);
@@ -1584,24 +1618,25 @@ function bindInput() {
   // skills: tap to cast at the nearest target, or drag to aim and let go; let go on the plate that says so, and nothing is cast
   ['bS0', 'bS1', 'bS2', 'bSp', 'bS4'].forEach((id, i) => {
     const b = $(id);
+    const track = (k, p) => {       // where the finger is: called as it moves, and once more as it lifts (a flick can be over before it was ever seen to move)
+      const dx = p.x - k.x0, dy = p.y - k.y0, d = hyp(dx, dy), self = k.s.cast === 'self';
+      if (!k.drag && d > 10 && !self) { k.drag = true; $('cancel').hidden = false; }
+      if (self && !k.shown && d > 12) { k.shown = true; $('cancel').hidden = false; }       // (not aimed: nothing is dragged, but the finger has moved, so the place to call it off is shown)
+      if (k.drag && d > 4) { const R = Math.max(46, b.offsetWidth); k.ux = dx / d; k.uy = dy / d; k.k = Math.min(1, d / R); }       // (brought back onto the button, it keeps the way it had)
+      if (k.drag || k.shown) { const c = lrect($('cancel')); k.cancel = p.x >= c.left - 10 && p.x <= c.right + 10 && p.y >= c.top - 10 && p.y <= c.bottom + 10; $('cancel').classList.toggle('hot', k.cancel); }
+    };
     press(b, {
       down(p) {
         setTouch(p); if (UI.sk || UI.paused || UI.ended) return false;
-        if (!skillReady(i)) { if (!queueCast(i, false)) snd('deny'); return false; }
+        if (!skillReady(i) && (skillOf(i).cast === 'self' || skillOf(i).cast === 'map' || !aimSoon(i))) { if (!queueCast(i, false)) snd('deny'); return false; }
         if (skillOf(i).cast === 'map') { if (UI.tp) tpClose(); else tpOpen(); return false; }       // (Teleport: not aimed from the button; the map opens)
         UI.sk = { id: p.id, i, s: skillOf(i), x0: p.x, y0: p.y, drag: false, ux: 0, uy: 0, k: 0, cancel: false, t0: performance.now(), shown: false }; b.classList.add('on');
       },
-      move(p) {
-        const k = UI.sk; if (!k || k.id !== p.id) return; const dx = p.x - k.x0, dy = p.y - k.y0, d = hyp(dx, dy), self = k.s.cast === 'self';
-        if (!k.drag && d > 12 && !self) { k.drag = true; $('cancel').hidden = false; }
-        if (self && !k.shown && d > 12) { k.shown = true; $('cancel').hidden = false; }       // (not aimed: nothing is dragged, but the finger has moved, so the place to call it off is shown)
-        if (k.drag) { const R = Math.max(46, b.offsetWidth); k.ux = dx / (d || 1); k.uy = dy / (d || 1); k.k = Math.min(1, d / R); }
-        if (k.drag || k.shown) { const c = lrect($('cancel')); k.cancel = p.x >= c.left - 10 && p.x <= c.right + 10 && p.y >= c.top - 10 && p.y <= c.bottom + 10; $('cancel').classList.toggle('hot', k.cancel); }
-      },
+      move(p) { const k = UI.sk; if (k && k.id === p.id) track(k, p); },
       up(p, cancelled) {
-        const k = UI.sk; if (!k || k.id !== p.id) return; UI.sk = null; b.classList.remove('on'); $('cancel').hidden = true; $('cancel').classList.remove('hot'); V.aim = null;
+        const k = UI.sk; if (!k || k.id !== p.id) return; if (!cancelled) track(k, p); UI.sk = null; b.classList.remove('on'); $('cancel').hidden = true; $('cancel').classList.remove('hot'); V.aim = null;
         if (cancelled || !G.player || G.player.dead || k.cancel) return;       // (let go on the plate: called off, whether it was aimed or not)
-        if (k.drag) { const t = aimFromDrag(k); doCast(i, t.x, t.y); } else { const t = autoTarget(i); doCast(i, t.x, t.y); }
+        if (k.drag) dragCast(i, dragDir(k)); else if (skillReady(i)) { const t = autoTarget(i); doCast(i, t.x, t.y); } else if (!queueCast(i, false)) UI.q = { i, until: G.t + AIM_EARLY + 0.15 };
       },
     });
     b.addEventListener('mouseenter', () => { if (!UI.touch && UI.state === 'play') showTip(i); }); b.addEventListener('mouseleave', () => { $('tip').hidden = true; });
@@ -1727,7 +1762,7 @@ function readInput() {
   }
   const l = hyp(x, y); if (l > 0.01) { I.mx = x / l; I.my = y / l; } else { I.mx = I.my = 0; }
   if (UI.aimKey >= 0) { if (me.dead || !skillReady(UI.aimKey)) { UI.aimKey = -1; V.aim = null; } else { const w = s2w(UI.mouse.x, UI.mouse.y), s = skillOf(UI.aimKey); let ax = w.x, ay = w.y; if (s.cast === 'point' && s.range) { const d = hyp(ax - me.x, ay - me.y); if (d > s.range) { ax = me.x + (ax - me.x) / d * s.range; ay = me.y + (ay - me.y) / d * s.range; } } if (s.cast === 'self') { ax = myX(me); ay = myY(me); } V.aim = { s, x: ax, y: ay, cancel: false }; } }
-  else if (UI.sk) { const p = UI.sk; if (p.drag) { const t = aimFromDrag(p); V.aim = { s: p.s, x: t.x, y: t.y, cancel: p.cancel }; } else if (p.s.cast === 'self') { V.aim = { s: p.s, x: myX(me), y: myY(me), cancel: p.cancel }; if (!p.shown && performance.now() - p.t0 > CANCEL_HOLD) { p.shown = true; $('cancel').hidden = false; } } else V.aim = null; }       // (held a moment, a skill that is not aimed shows where it can be called off)
+  else if (UI.sk) { const p = UI.sk; if (p.drag) { p.s = skillOf(p.i); const D = dragDir(p), t = dragAim(p.s, D), d = (reachOf(p.s, me) || 300) * Math.max(0.12, D.k); V.aim = t ? { s: p.s, x: t.x, y: t.y, cancel: p.cancel } : { s: p.s, x: myX(me) + D.x * d, y: myY(me) + D.y * d, cancel: true }; } else if (p.s.cast === 'self') { V.aim = { s: p.s, x: myX(me), y: myY(me), cancel: p.cancel }; if (!p.shown && performance.now() - p.t0 > CANCEL_HOLD) { p.shown = true; $('cancel').hidden = false; } } else V.aim = null; }       // (held a moment, a skill that is not aimed shows where it can be called off)
   else V.aim = me.siege && G.kit >= 38 && (I.mx || I.my) && !me.dead ? { s: SG_AIM_S, x: me.x + I.mx * 200, y: me.y + I.my * 200, cancel: false } : null;       // Vance at anchor, the stick held: the wedge his guns are pointed into
 }
 const SG_AIM_S = { range: 1, reach: h => h.range, ind: { t: 'cone', a: SG_AIM } };

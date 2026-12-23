@@ -158,6 +158,7 @@ const _white = new THREE.Color(1, 1, 1);
    the instant the press is made, and is held at the top of the wind-up until the match does it; from there the movement goes on. It
    is a picture only. Nothing lands, costs or cools down before the match has it so, and a press that comes to nothing (stunned in
    that moment) is let go of. v.preC: the skill begun ({ ci: which movement, t }) · v.preA: the blow ({ ang: towards whom, t }). */
+const TURN_HOLD = 0.4, TURN_RUN = 0.22;       // for how long a hero stays turned to where it has just cast: standing, and on the run
 const PRE_HOLD = 0.2, PRE_MAX = 900;       // how far into a skill's movement it is held · ms after which a press that came to nothing is given up
 function swingOn(v, u, t, windup) { v.clipT = 0; v.clipDur = clamp(windup / 0.6, 0.2, 0.8); v.alt ^= 1; v.av = t - (v.avT == null ? -9 : v.avT) > Math.max(ATK_STR, 1.8 / (u.asp || 1)) ? 0 : ((v.av || 0) + 1) % 3; v.avT = t; }
 function netFeelCast(v, u, dt) {
@@ -695,7 +696,8 @@ function syncViews(t, dt) {
     if (mine) { px = AH.x; py = AH.y; }
     if (G.net) { if (v.sx == null || cut || Math.abs(px - v.sx) + Math.abs(py - v.sy) > 260) { v.sx = px; v.sy = py; } else { const k = Math.min(1, dt * 28); v.sx += (px - v.sx) * k; v.sy += (py - v.sy) * k; } px = v.sx; py = v.sy; }       // a networked match is stepped thirty times a second whatever the screen does: the figures glide between the steps
     { const zz = (u.z || 0) * S3; v.root.position.set(px * S3, zz, py * S3); if (zz || v.zz) { v.zz = zz; v.blob.position.y = 0.04 - zz; if (v.ring) v.ring.position.y = 0.05 - zz; } }       // its ring and its shadow stay on the ground under it
-    const tf = HP2 - (mine && AH.aim != null ? AH.aim : mine && v.preA ? v.preA.ang : mine && AH.moving ? AH.face : u.face); v.face = v.face == null || cut ? tf : angLerp(v.face, tf, Math.min(1, dt * 15)); v.o.rotation.y = v.face;       // (the player's own hero in a networked match: turned at once to where a cast of its own that is waiting its turn is aimed, or to where it is walking)
+    if (V.turn && u === V.me && !V.replay) { const T = V.turn; if (T.go == null && v.castN !== u.castN) T.go = t; if (u.dead || cut || (T.go == null ? performance.now() - T.t > 1200 : t - T.go > (u.moving ? TURN_RUN : TURN_HOLD))) V.turn = null; }       // the way of a cast of its own is kept for the length of its movement: without this a hero with an enemy in reach is turned to him again before the cast has been seen
+    const tf = HP2 - (V.turn && V.turn.go != null && u === V.me && !u.dash ? V.turn.ang : mine && AH.aim != null ? AH.aim : mine && v.preA ? v.preA.ang : mine && AH.moving ? AH.face : u.face); v.face = v.face == null || cut ? tf : angLerp(v.face, tf, Math.min(1, dt * 15)); v.o.rotation.y = v.face;       // (the player's own hero in a networked match: turned at once to where a cast of its own that is waiting its turn is aimed, or to where it is walking)
     { const kn = u.km && u.km.until > G.t ? u.km.n : 0; if (kn || v.kmG) kmSync(v, u, kn, t); }
     { const mk = !!u.mm && u.mm.until > G.t && !u.dead, sp = !!u.gs && u.gs.until > G.t && !u.dead; if (mk || sp || v.mmG) mmSync(v, u, mk, sp, t); }       // Caelen's mark and his spikes
     { const pk = !!u.pm && u.pm.until > G.t && !u.dead; if (pk || v.pmG) hanaMark(v, u, pk, t, dt); }       // Hana's mark on it
