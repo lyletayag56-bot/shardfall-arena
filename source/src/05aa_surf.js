@@ -240,3 +240,21 @@ function fireMesh(F) {
       vec3 c = mix(vec3(0.75, 0.10, 0.02), vec3(1.0, 0.42, 0.07), smoothstep(0.1, 0.5, d)); c = mix(c, vec3(1.0, 0.86, 0.42), smoothstep(0.42, 0.95, d * (1.1 - 0.5 * y))); gl_FragColor = vec4(c * f * 1.25, 1.0); }` }));
   const o = new THREE.Mesh(g, m); o.renderOrder = 3; o.matrixAutoUpdate = false; return o;
 }
+/* Tongues of flame with a course of their own (the wings Halvar spreads): each a ribbon along a bent line, always broad side on to whoever looks,
+   its edge eaten away by the same noise as it runs toward the tip, deep in colour there and all but white at its heart.
+   L: of each { p: the points of its line, w: half its width at each, c: its colour at each, u: how far along the flame its two ends are }. */
+function flameMesh(L) {
+  const P = [], T = [], F = [], C = [], ix = [], col = new THREE.Color(); let nv = 0;
+  L.forEach(({ p, w, c, u }, k) => { const n = p.length, [u0, u1] = u || [0, 1], sd = ((k * 0.61803) % 1) * 5;
+    p.forEach((a, i) => { const q = p[Math.min(n - 1, i + 1)], r = p[Math.max(0, i - 1)]; col.set(c[i]);
+      for (const e of [-1, 1]) { P.push(a[0], a[1], a[2]); T.push(q[0] - r[0], q[1] - r[1], q[2] - r[2]); F.push(e, u0 + (u1 - u0) * i / (n - 1), w[i], sd); C.push(col.r, col.g, col.b); }
+      if (i) { const o = nv + i * 2; ix.push(o - 2, o - 1, o, o - 1, o + 1, o); } }); nv += n * 2; });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aT', new THREE.Float32BufferAttribute(T, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(F, 4)); g.setAttribute('aC', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(ix); g.computeBoundingSphere(); g.boundingSphere.radius += 0.3;
+  const m = GX.mat.flame || (GX.mat.flame = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, premultipliedAlpha: true, uniforms: { uT: TIME, tN: { value: SURF.tex.dirt } },
+    vertexShader: `attribute vec3 aT, aC; attribute vec4 aF; varying vec4 vF; varying vec4 vC; void main(){ vF = aF; vec4 v = modelViewMatrix * vec4(position, 1.0); vec3 tv = (modelViewMatrix * vec4(aT, 0.0)).xyz, s = cross(tv, v.xyz); float l = length(s); vC = vec4(aC, smoothstep(0.12, 0.55, l / max(1e-6, length(tv) * length(v.xyz))));       // (seen end on, it goes)
+      v.xyz += (l > 1e-6 ? s / l : vec3(1.0, 0.0, 0.0)) * aF.x * aF.z * length(modelViewMatrix[0].xyz); gl_Position = projectionMatrix * v; }`,
+    fragmentShader: `uniform float uT; uniform sampler2D tN; varying vec4 vF; varying vec4 vC; void main(){ float u = vF.y, t = uT * 0.9 + vF.w * 7.0; vec2 q = vec2(vF.x * 0.075 + vF.w, u * 0.20 - t * 0.26); float a = texture2D(tN, q).w, b = texture2D(tN, q * 2.3 + vec2(0.3, -t * 0.17)).w, n = a * 0.62 + b * 0.38;
+      float x = vF.x + (n - 0.5) * (0.5 + 1.3 * u), d = clamp(1.0 - abs(x) + (n - 0.54) * 1.5 * u, 0.0, 1.0), f = smoothstep(0.05, 0.22, d) * smoothstep(1.0, 0.80, u + (n - 0.5) * 0.7) * smoothstep(-0.01, 0.10, u) * vC.a;
+      vec3 k = vC.rgb, c = mix(k * k * k * 0.85, k * k, smoothstep(0.08, 0.30, d)); c = mix(c, k, smoothstep(0.34, 0.60, d)); c = mix(c, mix(k, vec3(1.0, 0.93, 0.66), 0.62), smoothstep(0.70, 0.98, d * (1.14 - 0.55 * u))); gl_FragColor = vec4(c * f, f * 0.80); }` }));
+  const o = new THREE.Mesh(g, m); o.renderOrder = 3; return o;
+}

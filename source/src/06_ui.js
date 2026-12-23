@@ -766,7 +766,7 @@ function loadShow(head, sub, then) {
   { const st = scvStill(), bg = $('ldBg'); bg.hidden = !st; if (st) { bg.width = st.width; bg.height = st.height; bg.getContext('2d').drawImage(st, 0, 0); } }       // the glade as it stands at this hour, behind it all
   el.classList.toggle('duo', duo); el.classList.remove('out'); LD.fit = -1; LD.sz = ''; loadFit(); el.hidden = false;
   if (!LD.bound) { LD.bound = true; el.addEventListener('click', e => { if (!loading()) return; const c = e.target.closest('.ldc'); if (c) snd('ui'); loadTip(c ? +c.dataset.i : -1); }); }
-  LD.on = true; LD.hold = !NET.M; LD.el = 0; LD.last = performance.now(); LD.n = 0; LD.out = 0; LD.then = then || null; LD.todo = [...el.querySelectorAll('.ldp')]; LD.tip = -1; loadTip(-1); loadClock(); LD.need = figNeed(); LD.nn = LD.need.length; for (const k2 of LD.need) figWant(k2);
+  LD.on = true; LD.hold = !NET.M; LD.el = 0; LD.last = performance.now(); LD.n = 0; LD.out = 0; LD.then = then || null; LD.todo = [...el.querySelectorAll('.ldp')]; LD.tip = -1; loadTip(-1); loadClock(); LD.need = figNeed(); LD.nn = LD.need.length; if (typeof plateMats === 'function' && SURF.tex) plateMats(); for (const k2 of LD.need) figWant(k2);
 }
 function loadFit() {       // how the two sides are laid in this frame: either side of the mark, or one over the other where ten cards side by side would be too narrow (.ldrows: a small phone; a window taller than it is wide, .ldtall, and its cards are tall again)
   const el = $('load'), up = LAND.h > LAND.w, st = !el.classList.contains('duo') && (up || LAND.w < 620), id = (st ? 1 : 0) + (st && up ? 2 : 0);
@@ -804,7 +804,7 @@ function loadTick(dt) {       // once a frame while a match is on the screen
   loadClock(); $('ldTm').classList.toggle('wait', LD.hold && LD.tip >= 0);
   if (k >= 1) { const f = LD.then; LD.then = null; LD.hold = false; LD.out = now + LOAD_FADE * 1000; loadTip(-1); $('load').classList.add('out'); setTxt('ldSt', 'Ready'); $('ldSt').classList.remove('warn'); if (f) f(); }
 }
-function loadOff() { LD.on = LD.hold = false; LD.out = 0; LD.then = null; LD.todo = []; LD.tip = -1; const el = $('load'); el.hidden = true; el.classList.remove('out'); $('ldInfo').hidden = true; }
+function loadOff() { LD.on = LD.hold = false; LD.out = 0; LD.then = null; LD.todo = []; if (typeof G !== 'undefined' && G) for (const k of figNeed(true)) figWant(k); LD.tip = -1; const el = $('load'); el.hidden = true; el.classList.remove('out'); $('ldInfo').hidden = true; }
 function enterPlay() {       // the screen side of starting any kind of match
   netAway(); watchOff(); loadOff();
   const me = G.player; V.team = me.team; V.me = me; V.aim = null; V.cam.x = me.x; V.cam.y = me.y; V.peek = null; if (GX.ok) worldSide(me.team === RED);       // a player on the red team sees their own side in the allies' colour

@@ -190,7 +190,10 @@ def dyed(name, n=14):
     f.look = looks[0]; f.looks = looks; return f
 
 
+BIG = {'lord', 'turtle0', 'turtle1', 'turtle2', 'turtle3'}       # (as big as a house: a sheet twice as wide)
+
+
 def get(k, S=None):
     n = k[2:] if k.startswith('u_') else k
     if n in ('golgoth', 'pup'): f = dyed(n); f.key = 'golgoth' if n == 'golgoth' else 'u_pup'; f.size = 1024 if n == 'golgoth' else 512; f.views = ((14, 18), (194, 34)) if n == 'golgoth' else ((28, 14), (208, 34)); f.cell = (640, 640) if n == 'golgoth' else (512, 512); return f
-    return beast(n, json.load(open(SHAPES + n + '.json')))
+    f = beast(n, json.load(open(SHAPES + n + '.json'))); f.size = 1024 if n in BIG else 512; f.dye = n == 'azure'; return f

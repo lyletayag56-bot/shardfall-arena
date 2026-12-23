@@ -487,8 +487,8 @@ function stoneCopy() { const a = plainStone('#9da1a9', 0.95), m = a.clone(); m.o
 function stoneFx(tid, dur) {       // Petrify: whoever is held stands as a statue of himself, grey and still, in the pose he was caught in; when the hold is over the stone cracks off him
   const v = V.views.get(tid); if (!v || !v.o || !v.u || FX.list.length > 160) return;
   const o = v.o, u = v.u, g = figClone(o), H = new THREE.Group(), kill = [], R = u.r * S3 * 0.8 + 0.25;
-  const mat = stoneCopy();
-  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.line || x.userData.iceShell || (x.isMesh && (x.material.map || x.material.blending === THREE.AdditiveBlending))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = true; x.renderOrder = 0; x.userData.own = 0; x.userData.ownGeo = 0; } });       // (glows and textured planes are no part of a statue)
+  const mat = stoneCopy(), fm = new Map(), stoneOf = m => { if (!m.userData.U) return mat; let q = fm.get(m); if (!q) { q = figStone(m); q.emissive = mat.emissive; fm.set(m, q); } return q; };       // (a painted figure keeps its folds and its face)
+  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.iceShell || (x.isMesh && (x.material.map || x.material.blending === THREE.AdditiveBlending))) kill.push(x); else if (x.userData.line) { x.castShadow = false; } else if (x.isMesh) { x.material = stoneOf(x.material); x.castShadow = true; x.renderOrder = 0; x.userData.own = 0; x.userData.ownGeo = 0; } });       // (glows and textured planes are no part of a statue)
   for (const k of kill) k.parent.remove(k);
   o.updateWorldMatrix(true, false); o.matrixWorld.decompose(g.position, g.quaternion, g.scale); g.visible = true; const y0 = g.position.y; H.add(g);
   for (let i = 0; i < 6; i++) { const m = shared(new THREE.Mesh(FG.stone, mat)), a = i / 6 * TAU + 0.4, q = 0.13 + (i % 3) * 0.05; m.position.set(Math.cos(a) * R * 0.85, q * 0.5, Math.sin(a) * R * 0.85); m.scale.set(q * 1.3, q, q * 1.1); m.rotation.set(i * 1.3, i * 0.7, i * 2.1); m.castShadow = true; m.userData.rub = 1; H.add(m); }       // rubble at his feet
@@ -504,7 +504,7 @@ function stoneFx(tid, dur) {       // Petrify: whoever is held stands as a statu
     for (const m of H.children) if (m.userData.rub) { m.position.x += lx - (m.userData.x || lx); m.position.z += lz - (m.userData.z || lz); m.userData.x = lx; m.userData.z = lz; }
     mat.emissive.setScalar(t < 0.28 ? 0.5 * (1 - t / 0.28) : left < 0.2 ? 0.12 * (1 - left / 0.2) : 0);       // caught: a pale flash that sets grey; about to break: a faint glow in the cracks
   });
-  e.mat = mat; later(dur, brk);
+  e.mat = mat; for (const q of fm.values()) e.mat2 = q; later(dur, brk);
 }
 function latchFx(tid, c, dur) {       // a ward clinging to its catch: shards of its light circling closer and faster until it bursts
   const g = new THREE.Group(), ring = new THREE.Mesh(FG.ringThin, fxMat(c, 0.9)), bits = []; ring.position.y = 0.08; g.add(ring);

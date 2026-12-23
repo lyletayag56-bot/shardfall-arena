@@ -1423,70 +1423,50 @@ const HERO_BUILD = {
       for (const [x, y, k] of [[-0.08, -0.08, 0], [0.07, -0.15, 1], [-0.02, -0.21, 0]]) { F2.oct(k ? 0.022 : 0.015, pale, { x: x * b, y, z: 0.016 }); B2.oct(k ? 0.022 : 0.015, pale, { x: -x * b, y: y - 0.05, z: -0.016 }); }
     }
     // ---- the Sovereign (Version 70: made over) ----
-    // While it is out he is another figure: the tunic gone from him (hvTop), the lantern's light run through his skin in cracks over his chest, his back and
-    // his arms (sovB, sovAL, sovAR: on him, and still); his hair stood up from his head and burning toward its ends, his eyes alight (sovH); each fist in a
+    // While it is out he is another figure: fire getting out beside the lantern (sovB), his hair burning and his eyes alight (sovH); each fist in a
     // gauntlet of flame, its tongues swept back along the forearm like claws (sovL, sovR); two wings of flame out behind his shoulders (sov), and three tails of
     // it from the small of his back (sovT). The flames are graded, deep at the root and the tip and full between, so that he is not one flat brightness
-    for (const [n, p, x, y, z] of [['sov', 'spine', 0, 0, 0], ['sovB', 'spine', 0, 0, 0], ['sovAL', 'armL', 0, 0, 0], ['sovAR', 'armR', 0, 0, 0], ['sovH', 'head', 0, 0, 0], ['sovL', 'handL', 0, 0, 0], ['sovR', 'handR', 0, 0, 0], ['sovT', 'spine', 0, 0.27, -0.15 * b]]) R.nb(n, x, y, z, R.B[p]).visible = false;
-    { const GF = bn => GP(bn, ''),       // (GF: what is alight on a bone in colours of its own, part by part: glowParts)
+    for (const [n, p, x, y, z] of [['sov', 'spine', 0, 0, 0], ['sovB', 'spine', 0, 0, 0], ['sovH', 'head', 0, 0, 0], ['sovL', 'handL', 0, 0, 0], ['sovR', 'handR', 0, 0, 0], ['sovT', 'spine', 0, 0.27, -0.15 * b]]) R.nb(n, x, y, z, R.B[p]).visible = false;
+    { const Fl = {}, GF = bn => Fl[bn] || (Fl[bn] = []),       // (GF: the tongues of flame on a bone: flameMesh)
         dp = (hex, p, m) => { const c = new THREE.Color(hex); return '#' + c.setRGB(Math.min(1, Math.pow(c.r, p) * m), Math.min(1, Math.pow(c.g, p) * m), Math.min(1, Math.pow(c.b, p) * m)).getHexString(); },       // (a colour made deeper: fuller, and less bright)
         ramp = stops => { const cs = stops.map(x => new THREE.Color(x)); return u => { const x = clamp(u, 0, 1) * (cs.length - 1), i = Math.min(cs.length - 2, Math.floor(x)); return '#' + cs[i].clone().lerp(cs[i + 1], Math.round((x - i) * 4) / 4).getHexString(); }; },
-        f1 = dp(glow, 1.55, 0.95), f0 = dp(glow, 2.7, 0.78), pale = shade(glow, 0.45), gY = shade(glow, 0.2), hairD = shade(hair, -0.25),
-        rWing = ramp([f0, f1, glow, glow, f1, f0, f0]), rIn = ramp([glow, gY, glow]), rHair = ramp([hairD, hairD, hairD, f0, f1]), rLick = ramp([f1, glow, f1, f0]), rClaw = ramp([gY, glow, f1, f0]), rCore = ramp([shade(core, -0.3), core, shade(core, 0.3)]);
-      // a tongue of flame: from `rt`, in the upright plane turned `az` about him, setting out at `th` above the level and bending by `curl` toward its end, wavering by `wav` on the way; `len` long, `w` across at its fullest, `fl` thick for its width
-      const lick = (P, rt, az, th, len, curl, w, rp, N, fl, wav) => { const ux = Math.cos(az), uz = -Math.sin(az), RW = u => w * 1.9 * Math.pow(u + 0.06, 0.45) * Math.pow(Math.max(0, 1 - u), 0.9); let p0 = rt;
-          for (let j = 0; j < N; j++) { const u0 = j / N, u1 = (j + 1) / N, a = th + curl * Math.pow((j + 0.5) / N, 1.5) + (wav || 0) * Math.sin((j + 0.5) / N * 5.4 + rt[1] * 9), d = len / N, p1 = [p0[0] + Math.cos(a) * ux * d, p0[1] + Math.sin(a) * d, p0[2] + Math.cos(a) * uz * d], upw = p1[1] >= p0[1];
-            cylOn(P, RW(u0), j === N - 1 ? 0.003 : RW(u1), rp(upw ? u0 : u1), p0, p1, { sz: fl || 0.34, c2: rp(upw ? u1 : u0), sh: 1 }, 5); p0 = p1; } };
-      // a crack of light in him: through the points given, each put on his skin by `on`
-      const crack = (P, on, pts, r) => { for (let i = 0; i < pts.length - 1; i++) cylOn(P, (r || 0.008) * 1.3, (r || 0.008) * 1.05, '#fff', on(pts[i]), on(pts[i + 1]), null, 4); };
+        f1 = dp(glow, 1.55, 0.95), f0 = dp(glow, 2.7, 0.78), pale = shade(glow, 0.45), gY = shade(glow, 0.2),
+        rWing = ramp([f0, f1, glow, glow, f1, f0, f0]), rIn = ramp([glow, gY, glow]), rHair = ramp([f0, f1, glow, f1]), rLick = ramp([f1, glow, f1, f0]), rClaw = ramp([gY, glow, f1, f0]), rCore = ramp([shade(core, -0.3), core, shade(core, 0.3)]);
+      // a tongue of flame: from `rt`, in the upright plane turned `az` about him, setting out at `th` above the level and bending by `curl` toward its end, wavering by `wav` on the way; `len` long, `w` across at its fullest
+      const lick = (P, rt, az, th, len, curl, w, rp, N, wav) => { const ux = Math.cos(az), uz = -Math.sin(az), p = [rt], ws = [], c = []; N *= 2;
+          for (let j = 0; j <= N; j++) { const u = j / N; ws.push(w * 2.7 * Math.pow(u + 0.06, 0.42) * Math.pow(Math.max(0, 1 - u) + 0.04, 0.62)); c.push(rp(u)); if (j < N) { const a = th + curl * Math.pow((j + 0.5) / N, 1.5) + (wav || 0) * Math.sin((j + 0.5) / N * 5.4 + rt[1] * 9), d = len / N, q = p[j]; p.push([q[0] + Math.cos(a) * ux * d, q[1] + Math.sin(a) * d, q[2] + Math.cos(a) * uz * d]); } }
+          P.push({ p, w: ws, c }); };
       // the wings: six tongues behind each shoulder, fanned from above his head round to his hip, the longest level with his chest and their ends curled up; a paler heart in the longer ones
       { const W = GF('sov'), zr = -0.2 * b;
         for (const k of [-1, 1]) { const az = k > 0 ? 0.3 : Math.PI - 0.3, m = k > 0 ? 1 : 0.93, dv = k > 0 ? 0 : 0.07;
           [[1.3, 0.6, -0.5, 0.07, 0.07, 0.5], [0.94, 0.9, 0.5, 0.088, 0.11, 0.45], [0.56, 1.02, 0.65, 0.096, 0.13, 0.39], [0.16, 0.88, 0.8, 0.088, 0.14, 0.32], [-0.3, 0.7, 0.95, 0.078, 0.13, 0.25]].forEach(([th, len, curl, w, x, y], i) => {
             const rt = [k * x * b, y, zr - (i % 2) * 0.014];
-            lick(W, rt, az, th + dv, len * m, curl, w, rWing, 5, 0.36, 0.26);
-            if (i > 0 && i < 4) lick(W, rt, az, th + dv + 0.06, len * m * 0.6, curl * 0.4, w * 0.5, rIn, 3, 1.15, 0.2);       // (thicker for its width than the tongue it is in, so that it shows on both faces of it)
-            lick(W, [rt[0] + k * Math.cos(th + dv) * len * 0.33, y + Math.sin(th + dv) * len * 0.33, rt[2] - 0.01], az, th + dv + (i % 2 ? -0.75 : 0.7), len * 0.3, i % 2 ? -0.6 : 0.7, w * 0.5, rLick, 3, 0.4); });       // (and a lesser one off its side, above and below by turns)
+            lick(W, rt, az, th + dv, len * m, curl, w, rWing, 5, 0.26);
+            if (i > 0 && i < 4) lick(W, [rt[0], rt[1], rt[2] + 0.02], az, th + dv + 0.06, len * m * 0.62, curl * 0.4, w * 0.62, rIn, 3, 0.2);
+            lick(W, [rt[0] + k * Math.cos(th + dv) * len * 0.33, y + Math.sin(th + dv) * len * 0.33, rt[2] - 0.01], az, th + dv + (i % 2 ? -0.75 : 0.7), len * 0.36, i % 2 ? -0.6 : 0.7, w * 0.6, rLick, 3); });       // (and a lesser one off its side, above and below by turns)
           lick(W, [k * 0.21 * b, 0.5, -0.06], az, 1.2, 0.24, -0.5, 0.05, rLick, 3); lick(W, [k * 0.13 * b, 0.52, -0.1 * b], az, 1.45, 0.2, 0.4, 0.045, rLick, 3); }       // and flames standing on his shoulders
       }       // (no halo behind him now: the wings are light enough, and it was one more thing to draw)
-      // the cracks in his body, from the lantern outward: over his chest to either shoulder, under his chest to his sides, down to the sash; and over his back from his spine. And beside the lantern, the spirit's own colour getting out
-      { const C = GP('sovB', glow), rT = y => (0.168 + 0.055 * clamp((y - 0.01) / 0.47, 0, 1)) * b,
-          on = ([al, y]) => { const sx = Math.sin(al), cz = Math.cos(al), x0 = sx * rT(y), pe = cz > 0 ? Math.exp(-(Math.pow((Math.abs(x0) - 0.092 * b) / (0.075 * b), 2) + Math.pow((y - 0.375) / 0.065, 2))) : 0, r = rT(y) + 0.011 + 0.02 * b * pe; return [sx * r, y, cz * r * 0.74]; };
-        for (const k of [-1, 1]) { const q = k > 0 ? 0 : 0.015, m = pts => pts.map(([al, y]) => [k * al, y + q]);
-          crack(C, on, m([[0.5, 0.41], [0.72, 0.445], [0.95, 0.425], [1.2, 0.455], [1.45, 0.44]])); crack(C, on, m([[0.72, 0.445], [0.83, 0.375], [0.74, 0.335]]), 0.0065); crack(C, on, m([[0.95, 0.425], [1.02, 0.36]]), 0.006);
-          crack(C, on, m([[0.56, 0.3], [0.8, 0.275], [1.05, 0.3], [1.32, 0.262]])); crack(C, on, m([[0.8, 0.275], [0.87, 0.228], [0.76, 0.198]]), 0.0065); crack(C, on, m([[0.3, 0.205], [0.42, 0.232], [0.36, 0.262]]), 0.006);
-          crack(C, on, m([[0.2, 0.47], [0.42, 0.488], [0.6, 0.47]]), 0.0065);
-          crack(C, on, m([[Math.PI - 0.08, 0.37], [Math.PI - 0.42, 0.4], [Math.PI - 0.72, 0.36], [Math.PI - 1.0, 0.4], [Math.PI - 1.3, 0.37]])); crack(C, on, m([[Math.PI - 0.42, 0.4], [Math.PI - 0.5, 0.31], [Math.PI - 0.38, 0.25]]), 0.0065); crack(C, on, m([[Math.PI - 0.72, 0.36], [Math.PI - 0.85, 0.28], [Math.PI - 1.1, 0.25]]), 0.0065); }
-        crack(C, on, [[Math.PI, 0.46], [Math.PI - 0.08, 0.37], [Math.PI + 0.06, 0.3], [Math.PI - 0.05, 0.215]], 0.0095);
-        for (const [al, y] of [[0.72, 0.445], [-0.72, 0.46], [0.8, 0.275], [-0.8, 0.29], [Math.PI - 0.08, 0.37], [Math.PI - 0.42, 0.4], [Math.PI + 0.42, 0.415]]) { const p = on([al, y]); GP('sovB', pale).oct(0.015, '#fff', { x: p[0], y: p[1], z: p[2], sz: 0.5 }); }       // (and brighter where they meet)
-        const V = GF('sovB'); lick(V, [0.085, 0.33, zf + 0.03], -0.15, 0.55, 0.2, 1.2, 0.034, rCore, 3, 0.5); lick(V, [0.08, 0.37, zf + 0.026], -0.1, 1.0, 0.15, 0.9, 0.026, rCore, 3, 0.5); lick(V, [0.09, 0.285, zf + 0.03], -0.2, -0.25, 0.13, 1.1, 0.024, rCore, 3, 0.5); }
-      // and down each arm from the shoulder to the elbow
-      for (const [n, k] of [['sovAL', 1], ['sovAR', -1]]) { const C = GP(n, glow), dl = 0.107 * b,
-          on = ([be, y]) => { const r = Math.max(y > -dl ? Math.sqrt(dl * dl - y * y) + 0.009 : 0, 0.1 * b + 0.02 * b * Math.max(0, Math.sin(be)) * Math.exp(-Math.pow((y + 0.115) / 0.08, 2))); return [k * Math.cos(be) * r, y, Math.sin(be) * r]; };
-        crack(C, on, [[0.25, 0.07], [-0.1, 0.0], [0.3, -0.075], [0.0, -0.145], [0.36, -0.2], [0.1, -0.255]]); crack(C, on, [[0.3, -0.075], [0.8, -0.1], [1.15, -0.165]], 0.0065); crack(C, on, [[-0.1, 0.0], [-0.6, -0.03], [-0.8, -0.1], [-0.55, -0.16]], 0.0065); crack(C, on, [[0.0, -0.145], [-0.4, -0.2]], 0.006);
-        crack(C, on, [[2.6, 0.04], [2.9, -0.04], [2.5, -0.12], [2.8, -0.2]], 0.007);
-        for (const q of [[0.3, -0.075], [-0.1, 0.0]]) { const p = on(q); GP(n, pale).oct(0.014, '#fff', { x: p[0], y: p[1], z: p[2], sx: 0.5 }); } }
+      // and beside the lantern, the spirit's own colour getting out
+      { const V = GF('sovB'); lick(V, [0.085, 0.33, zf + 0.03], -0.15, 0.55, 0.2, 1.2, 0.034, rCore, 3); lick(V, [0.08, 0.37, zf + 0.026], -0.1, 1.0, 0.15, 0.9, 0.026, rCore, 3); lick(V, [0.09, 0.285, zf + 0.03], -0.2, -0.25, 0.13, 1.1, 0.024, rCore, 3); }
       // his hair, stood up from his head and streaming to one side, dark where it leaves him and alight toward its ends, with flames among it; and his eyes
       { const Hh = GF('sovH');
         for (const [x, y, z, az, th, len, curl, w] of [[0.0, 0.54, 0.06, 0.5, 1.3, 0.46, -0.95, 0.07], [-0.1, 0.52, 0.0, 0.8, 1.5, 0.56, -1.1, 0.075], [0.1, 0.52, -0.05, 0.3, 1.05, 0.44, -0.75, 0.066], [-0.18, 0.46, -0.05, 0.9, 1.75, 0.42, -1.0, 0.062], [0.0, 0.5, -0.14, 1.2, 1.2, 0.5, -0.8, 0.07], [0.16, 0.44, -0.12, 0.7, 0.8, 0.4, -0.4, 0.06], [-0.05, 0.55, 0.11, 0.1, 1.4, 0.34, -0.9, 0.056], [-0.2, 0.42, 0.08, 0.4, 1.9, 0.34, -0.9, 0.052]])
-          lick(Hh, [x, y, z], az, th, len, curl, w, rHair, 4, 0.6, 0.22);
-        for (const [x, y, z, az, th, len, curl, w] of [[0.06, 0.6, -0.06, 0.6, 1.2, 0.5, -0.9, 0.04], [-0.1, 0.6, -0.1, 1.0, 1.4, 0.44, -0.8, 0.036], [0.16, 0.52, 0.0, 0.2, 0.9, 0.4, 0.5, 0.034]]) lick(Hh, [x, y, z], az, th, len, curl, w, rLick, 4, 0.5, 0.3);
-        for (const k of [-1, 1]) GP('sovH', pale).sph(0.034, '#fff', { x: k * 0.1, y: 0.305, z: 0.25, sy: 0.95, sz: 0.5 }, 6, 5); }       // (alight within the dark of them, not in place of it)
+          lick(Hh, [x, y, z], az, th, len, curl, w, rHair, 4, 0.22);
+        for (const [x, y, z, az, th, len, curl, w] of [[0.06, 0.6, -0.06, 0.6, 1.2, 0.5, -0.9, 0.04], [-0.1, 0.6, -0.1, 1.0, 1.4, 0.44, -0.8, 0.036], [0.16, 0.52, 0.0, 0.2, 0.9, 0.4, 0.5, 0.034]]) lick(Hh, [x, y, z], az, th, len, curl, w, rLick, 4, 0.3);
+        for (const k of [-1, 1]) { const e = halo(glow, 0.12, 0.6); e.position.set(k * 0.066, 0.322, 0.2); R.B.sovH.add(e); } }
       // his fists: each in a gauntlet of flame: the fist alight, five tongues from about it swept back along the outside of the forearm, their ends hooked out like claws, and shorter ones between them
       for (const [n, k] of [['sovL', 1], ['sovR', -1]]) { const Gq = GF(n), a0 = k > 0 ? 0 : Math.PI;
-        Gq.sph(0.095 * b, f0, { y: -0.02, sy: 1.04, c2: glow, sh: 1 }, 7, 5);       // (the fist itself gone into the flame)
-        [-2.0, -1.0, 0, 1.0, 2.0].forEach((da, i) => { const a = a0 + da; lick(Gq, [Math.cos(a) * 0.07, -0.03, Math.sin(a) * 0.07], -a, 1.42, 0.34 - Math.abs(da) * 0.035 + (i % 2) * 0.05, -0.85, 0.05, rClaw, 4, 0.5, 0.15); });
-        for (const da of [-0.5, 0.5, 3.14]) { const a = a0 + da; lick(Gq, [Math.cos(a) * 0.06, 0.0, Math.sin(a) * 0.06], -a, 1.5, 0.2, -0.3, 0.036, rLick, 3, 0.6); } }
+        [-2.0, -1.0, 0, 1.0, 2.0].forEach((da, i) => { const a = a0 + da; lick(Gq, [Math.cos(a) * 0.07, -0.03, Math.sin(a) * 0.07], -a, 1.42, 0.44 - Math.abs(da) * 0.045 + (i % 2) * 0.06, -0.85, 0.062, rClaw, 4, 0.15); });
+        for (const da of [-0.5, 0.5, 3.14]) { const a = a0 + da; lick(Gq, [Math.cos(a) * 0.06, 0.0, Math.sin(a) * 0.06], -a, 1.5, 0.28, -0.3, 0.05, rLick, 3); } R.B[n].add(halo(glow, 0.62, 0.6)); }
       // the tails: three of them from the small of his back, each a string of flames that grow less (sovT turns their chain to stream out behind him rather than hang)
       { R.B.sovT.rotation.x = 1.38; R.nb('wtail', 0, 0, 0, R.B.sovT); const seg = chainOf(R, 'wtail', 0.96), rTail = ramp([f1, glow, glow, f1, f0]);
         const NS = 2, NT = CLOTH_N * NS, TW = q => 0.4 * Math.pow(q + 0.04, 0.45) * Math.pow(Math.max(0, 1 - q), 0.85);       // (how thick a tail is, so far along it: slight where it leaves him, fullest a third of the way out, and down to a point)
         for (const k of [-1, 0, 1]) { const rz0 = k * 0.56, sn = Math.sin(rz0), cs = Math.cos(rz0), len = k ? 0.86 : 1.02, fat = k ? 0.8 : 1, ph = k * 1.9 + 0.6;
           const pt = j => { const q = j / NT, s = q * len, w = Math.sin(q * 5.2 + ph) * 0.09 * q; return [k * 0.05 + sn * s + cs * w, -cs * s + sn * w, -0.22 * q * q]; };       // (its middle line: out from the small of his back, swaying to one side and the other, and lifting toward its end)
-          for (let j = 0; j < NT; j++) { const i = Math.floor(j / NS), bn = i ? 'wtail' + i : 'wtail', p0 = pt(j), p1 = pt(j + 1), dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2], ln = Math.hypot(dx, dy, dz), rz = Math.atan2(dx, -dy), rx = Math.asin(clamp(-dz / (ln * Math.max(0.5, Math.cos(rz))), -0.9, 0.9)),
-              x = (p0[0] + p1[0]) / 2, y = (p0[1] + p1[1]) / 2 + i * seg, z = (p0[2] + p1[2]) / 2, w0 = TW(j / NT) * fat, w1 = j === NT - 1 ? 0.004 : TW((j + 1) / NT) * fat, side = (j + k + 1) % 2 ? 1 : -1;
-            GF(bn).cyl(w0, w1, ln * 1.05, rTail((j + 1) / NT), { x, y, z, rz, rx, sz: 0.6, c2: rTail(j / NT), sh: 1 }, 8);       // the body of it, two lengths to a hinge, each as thick where it begins as the last was where it ended
-            if (j > 0 && j < NT - 1) GP(bn, core).cyl(w0 * 0.2, w1 * 0.2, ln * 1.05, '#fff', { x, y, z: z - (w0 + w1) * 0.26, rz, rx }, 5);       // the heart of the flame, along the top of it
-            if (j > 0 && j < NT - 1) GF(bn).cone(w0 * 0.5, ln * 1.5, f0, { x: x + side * Math.cos(rz) * w0 * 0.6, y: y + side * Math.sin(rz) * w0 * 0.6, z, rx: Math.PI, rz: -(rz + side * 0.42), sz: 0.6, c2: f1, sh: 1 }, 5); } } } }       // and a lick of flame off its edge, to one side and the other by turns
+          for (let i = 0; i < CLOTH_N; i++) { const bn = i ? 'wtail' + i : 'wtail', M = 4, p = [], w = [], c = []; for (let m = 0; m <= M; m++) { const j = (i + m / M) * NS, q = pt(j); p.push([q[0], q[1] + i * seg, q[2]]); w.push(TW(Math.min(1, j / NT)) * fat * 1.5 + 0.02); c.push(rTail(j / NT)); }
+            GF(bn).push({ p, w, c, u: [i / CLOTH_N, (i + 1) / CLOTH_N] });       // the body of it, a length to a hinge, each as broad where it begins as the last was where it ended
+            const side = (i + k + 1) % 2 ? 1 : -1, q = pt((i + 0.4) * NS), rt = [q[0], q[1] + i * seg, q[2]]; if (i < CLOTH_N - 1) lick(GF(bn), rt, side > 0 ? 0 : Math.PI, -1.0 + rz0 * side, 0.34, 0.5, 0.06, rLick, 3); } } }       // and a lick of flame off its edge, to one side and the other by turns
+      for (const bn in Fl) R.B[bn].add(flameMesh(Fl[bn])); }
     glowParts(R, Gs);
     return { style: 'brawl' };
   },
@@ -2108,7 +2088,7 @@ Object.assign(HERO_KIT, {
   miel: (R, L) => kitOld(R, L, ['skep', 'bees', 'bees2']),
   senka(R, L) {       // the needles he has gathered stand like a fan in the fur at the back of his head
     const i = kitOld(R, L), h = skullOf(R), c = L.ndl || L.glow; for (let j = 0; j < 5; j++) { const a = (j - 2) * 0.46, m = glowPart(R, 'head', new THREE.CylinderGeometry(0.0035, 0.0095, 0.27, 6), c, Math.sin(a) * 0.19, h.mid + 0.055 + Math.cos(a) * 0.19, -0.155, 0); m.rotation.z = -a; m.rotation.x = -0.25; m.name = 'nd' + j; R.B[m.name] = m; } return i; },
-  halvar: (R, L) => kitOld(R, L, ['lant', 'sov', 'sovB', 'sovAL', 'sovAR', ['sovH', 0.5, 0, 0.0, 0], ['sovL', 0.8], ['sovR', 0.8], 'sovT'], ['hvTop', 'hvF', 'hvB']),
+  halvar: (R, L) => kitOld(R, L, ['lant', 'sov', 'sovB', ['sovH', 0.5, 0, -0.29, 0], ['sovL', 0.8], ['sovR', 0.8], 'sovT'], ['hvTop', 'hvF', 'hvB']),
   vance: (R, L) => kitOld(R, L, ['fill'], ['boil', 'pipe0', 'pipe1', 'ctL', 'ctR']),
   zarek: (R, L) => kitOld(R, L, ['bkL', 'bkR', 'dartL', 'dartR', 'zring', 'spark', 'sparkL']),
   nerith(R, L) {       // the bell she wears, seen through, with its light in it; the frilled arms down her back; the ribbons she floats on; the little bell in her hand
@@ -2383,6 +2363,7 @@ function wdHoardParts(nb, pb, B, body, glows) {
   const E = new PB(); for (const k of [-1, 1]) E.sph(0.04, '#ffffff', { x: k * 0.13, y: 0.08, z: 0.14 }, 6, 5); glows.push(['head', E.geo(), '#ffd76a', 0, 0, 0, 1, 0], ['hips', new THREE.OctahedronGeometry(0.16, 0), '#ffe28a', 0, 0.56, -0.05, 1.7, 1.9]);
 }
 const WD_PARTS = { crawler: (nb, pb, B, b, g) => wdCrawlerParts(nb, pb, B, b, g, false), brood: (nb, pb, B, b, g) => wdCrawlerParts(nb, pb, B, b, g, true), burster: wdBursterParts, wraith: wdWraithParts, shaman: wdShamanParts, hoard: wdHoardParts };
+const CRIMSON = { glow: '#ff5a3a', main: '#80625a' };       // (the red golem is the blue one of another stone, with fire in its runes)
 const MOB_TOP = { sprite: 0.85, azure: 1.95, crimson: 1.95, warden: 1.8, skitter: 0.95, crawler: 0.8, brood: 1.0, burster: 1.1, wraith: 1.75, shaman: 1.75, hoard: 1.35 };       // where the bar of each stands over it
 
 /* ---------- jungle monsters ---------- */
@@ -2561,7 +2542,7 @@ function buildCrystal(team) {
 function lordHat(root) {       // the season: a Santa hat between the painted lord's horns, its tip flopped over to one side
   const hd = root.getObjectByName('head'); if (!FESTIVE || WORLD.gloom || !hd || !root.getObjectByName('skinned')) return root; const P = new PB();
   P.tor(0.27, 0.085, '#f7f4ee', { y: 0.2, rx: HP2, sh: 0.9, m: 'fur' }, 10, 28).loft([[0.2, 0.255, 0.255], [0.42, 0.2, 0.2, -0.02], [0.62, 0.13, 0.13, -0.08], [0.74, 0.085, 0.085, -0.17], [0.73, 0.06, 0.06, -0.3], [0.64, 0.03, 0.03, -0.42]], '#c9222a', { c2: '#ef4a4a', sh: 0.8, m: 'cloth' }, 24).sph(0.1, '#f7f4ee', { x: -0.44, y: 0.6, sh: 0.9, m: 'fur' }, 14, 10);
-  const m = P.mesh(GX.mat.vc); m.castShadow = true; hd.add(m); return root;
+  const m = P.mesh(GX.mat.vc); m.castShadow = true; m.scale.setScalar(0.74); m.position.set(0.03, 0.10, -0.15); m.rotation.x = -0.42; hd.add(m); return root;       // (set back on the crown: from above, too, the face is to be seen under it)
 }
 /* ---------- instancing from templates ---------- */
 function unitTemplate(key, make) { return TPL.unit[key] || (TPL.unit[key] = make()); }
@@ -2590,10 +2571,10 @@ function unitInstance(u) {
   const sw = (WORLD.swap ? 's' : '') + (V.q === 0 ? 'l' : ''), got = n => thingOf(n) ? 'p' : '', mate = teamHex(u.team) === PAL.blue, side = mate ? { team: '#2b5c9c', glow: '#62d2ff' } : { team: '#8a2a2e', glow: '#ff9a3c' };       // (a team's things are kept in both colours: which one is the allies' depends on who is looking)
   if (u.kind === 'minion') {
     const md = u.mdl && u.mdl !== 'lord' && u.mdl !== 'melee' && u.mdl !== 'ranged' && u.mdl !== 'siege' ? u.mdl : null;       // Wave Defense: a foe in the shape of one of the creatures of the woods (v.mob: it moves as they do)
-    if (md) { const tk = md === 'turtle' ? 2 : null; const mn = md === 'turtle' ? 'turtle2' : md === 'crimson' ? 'azure' : md; tpl = unitTemplate('wd' + md + got(mn), () => thingDress(buildMonster(md, null, tk), mn, md === 'crimson' ? 'c' : '', md === 'crimson' ? { glow: '#ff6a4a' } : null)); v.sub = md; v.mob = 1; v.top = tk != null ? 4.3 : MOB_TOP[md]; }
+    if (md) { const tk = md === 'turtle' ? 2 : null; const mn = md === 'turtle' ? 'turtle2' : md === 'crimson' ? 'azure' : md; tpl = unitTemplate('wd' + md + got(mn), () => thingDress(buildMonster(md, null, tk), mn, md === 'crimson' ? 'c' : '', md === 'crimson' ? CRIMSON : null)); v.sub = md; v.mob = 1; v.top = tk != null ? 4.3 : MOB_TOP[md]; }
     else if (u.mtype === 'lord') { tpl = unitTemplate('lord' + u.team + sw + (WORLD.gloom ? 'g' : '') + got('lord'), () => lordHat(thingDress(buildMonster('lord', teamHex(u.team)), 'lord', mate ? 'a' : 'e', { glow: teamHex(u.team) }))); v.sub = 'lord'; v.top = 3.5; }
     else { tpl = unitTemplate(u.mtype + u.team + sw + got(u.mtype), () => thingDress(buildMinion(u.mtype, u.team), u.mtype, mate ? 'a' : 'e', side)); v.sub = u.mtype; v.top = u.mtype === 'siege' ? 1.15 : 1.3; }
-  } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; const mn = u.mtype === 'turtle' ? 'turtle' + (tk == null ? 1 : tk) : u.mtype === 'crimson' ? 'azure' : u.mtype; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk) + got(mn), () => { const o = thingDress(buildMonster(u.mtype, null, tk), mn, u.mtype === 'crimson' ? 'c' : '', u.mtype === 'crimson' ? { glow: '#ff6a4a' } : null); return u.mtype === 'lord' ? lordHat(o) : o; }); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : u.mtype === 'turtle' ? 1.6 : u.mtype === 'lord' ? 3.5 : MOB_TOP[u.mtype]; }
+  } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; const mn = u.mtype === 'turtle' ? 'turtle' + (tk == null ? 1 : tk) : u.mtype === 'crimson' ? 'azure' : u.mtype; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk) + got(mn), () => { const o = thingDress(buildMonster(u.mtype, null, tk), mn, u.mtype === 'crimson' ? 'c' : '', u.mtype === 'crimson' ? CRIMSON : null); return u.mtype === 'lord' ? lordHat(o) : o; }); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : u.mtype === 'turtle' ? 1.6 : u.mtype === 'lord' ? 3.5 : MOB_TOP[u.mtype]; }
   else if (u.kind === 'turret') { const K = keepOf(u.team); tpl = unitTemplate('t' + u.team + sw + (K ? 'p' : ''), () => K ? buildKeep(K, false, teamHex(u.team)) : buildTurret(u.team)); v.top = 4.75; }
   else if (u.kind === 'ward') { tpl = unitTemplate('w' + u.team + sw + got('ward'), () => thingDress(buildWard(u.team), 'ward', mate ? 'a' : 'e', { glow: teamHex(u.team) })); v.top = 1.55; }
   else { const K = keepOf(u.team); tpl = unitTemplate('c' + u.team + sw + (K ? 'p' : ''), () => K ? buildKeep(K, true, teamHex(u.team)) : buildCrystal(u.team)); v.top = 5.3; }
@@ -2816,7 +2797,7 @@ function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i 
 /* a two-form hero's view follows the unit's form: which of Kiri's two looks is shown (formOn), how she stands and strikes */
 function applyForm(v, f) {
   const B = v.b; v.form = f;
-  if (B.sov) { for (const n of ['sov', 'sovB', 'sovAL', 'sovAR', 'sovH', 'sovL', 'sovR', 'sovT']) B[n].visible = !!f; B.hvTop.visible = !f; v.sovK = f ? 0.001 : 0; return; }       // Halvar: the Sovereign let out, or gone back into the lantern (how it stands: animHero)
+  if (B.sov) { for (const n of ['sov', 'sovB', 'sovH', 'sovL', 'sovR', 'sovT']) B[n].visible = !!f; B.hvTop.visible = !f; v.sovK = f ? 0.001 : 0; return; }       // Halvar: the Sovereign let out, or gone back into the lantern (how it stands: animHero)
   if (v.style0 === undefined) v.style0 = v.style; v.style = f ? 'claw' : v.style0;
   if (v.key === 'kiri') { for (const n in B) { if (n.endsWith('_k0')) B[n].visible = !f; else if (n.endsWith('_k1')) B[n].visible = !!f; }
     B.legL.rotation.z = f ? 0.34 : 0; B.legR.rotation.z = f ? -0.34 : 0; B.shinL.rotation.z = f ? -0.3 : 0; B.shinR.rotation.z = f ? 0.3 : 0; }       // (the Assassin stands wide)

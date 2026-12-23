@@ -113,6 +113,9 @@ def project(D, look, pics, say=None):
     out = np.clip(out, 0, 1.5); sz = D['S'].shape[1]; T = np.zeros((sz, sz, 3)); mk = np.zeros((sz, sz), bool); T[yy, xx] = out; mk[yy, xx] = True; ix = ndimage.distance_transform_edt(~mk, return_distances=False, return_indices=True); T = T[ix[0], ix[1]]
     # where the brush went over an edge (a fringe on a brow, a rim on a plate), a spot belongs to the thing whose colour it has
     if D.get('VC') is None: slot = strayed(D, out, slot, G, got & (ws > .25), P, (yy, xx), sz)
+    elif D.get('dye'):       # (a beast the game shows in another colour as well: the runes painted on it burn in the colour of its crystals)
+        L = oklab(np.clip(out, 0, 1)); lit = [s for s in np.unique(slot) if D['slots'][s][1] == 'glow']; rest = np.isin(slot, lit, invert=True); mid = np.median(L[rest & got], 0)
+        for s in lit: c = np.median(L[(slot == s) & got], 0)[1:]; u = c / max(np.linalg.norm(c), 1e-6); al = (L[:, 1:] - mid[1:]) @ u; ac = np.abs((L[:, 1:] - mid[1:]) @ np.array([-u[1], u[0]])); slot = np.where(rest & (al > .045) & (al > ac) & (L[:, 0] > mid[0] - .02), s, slot)
     # what colour each of its colours came out as, for painting it over in another's
     pal = {}
     for s in np.unique(slot): a = (slot == s) & (np.abs(G - .5) > .4); a = a if a.sum() > 30 else slot == s; pal[int(s)] = np.median(out[a], 0)

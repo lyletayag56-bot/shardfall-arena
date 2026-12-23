@@ -65,13 +65,13 @@ function figSheet(H, key, skin, A0, A1) {       // (A0, A1: for what is no hero:
 }
 function figTell(key, ok) { for (const f of FIG.cb) { try { f(key, ok); } catch (e) { console.error(e); } } }
 /* asks for a hero's file; what is waiting for it (FIG.cb: called with the key, and whether it came) is told when it is here */
-const FIG_TWO = { kiri: 'kiri1' };       // (a hero of two forms: the second is a file of its own, asked for with the first and there before the hero is said to be)
+const FIG_TWO = { kiri: 'kiri1' }, FIG_PET = { lyra: 'u_pup' };       // (a hero of two forms: the second is a file of its own, asked for with the first and there before the hero is said to be; and so is an animal that goes with one)
 function figWant(key) {
   if (!FIG.on || !FIG_KEYS.has(key)) return null; if (FIG.got[key]) return Promise.resolve(FIG.got[key]); if (FIG.want[key]) return FIG.want[key];
   return FIG.want[key] = (async () => {
     const r = await fetch(figUrl(key) + (typeof FIG_V === 'string' ? '?' + FIG_V : '')); if (!r.ok) throw new Error('no figure: ' + key); const a = await r.arrayBuffer(), u = new Uint8Array(a), hl = new DataView(a).getUint32(4, true), H = JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + hl))), z = u.subarray(8 + hl, 8 + hl + H.geo);
     const o = 8 + hl + H.geo, S = H.S = Math.min(H.tex, FIG.max || 1024), rs = S < H.tex ? S : 0, [b, tc, ti] = await Promise.all([figBytes(z), figPic(u.subarray(o, o + H.img), 'image/webp', rs, false), figPic(u.subarray(o + H.img, o + H.img + H.plan), 'image/png', rs, true)]); H.g = figRead(H, b); H.tc = tc; H.ti = ti; H.sheets = {}; H.inv = H.bind.map(q => new THREE.Matrix4().set(q[0], q[1], q[2], -(q[0] * q[9] + q[1] * q[10] + q[2] * q[11]), q[3], q[4], q[5], -(q[3] * q[9] + q[4] * q[10] + q[5] * q[11]), q[6], q[7], q[8], -(q[6] * q[9] + q[7] * q[10] + q[8] * q[11]), 0, 0, 0, 1));
-    if (H.rig.top == null) H.rig.top = H.hi[1]; H.legK = H.rig.th ? (H.rig.th + H.rig.sh) / 0.78 : 1; FIG.got[key] = H; if (FIG_TWO[key]) { delete FIG.got[key]; H.two = await figWant(FIG_TWO[key]); if (!H.two) throw new Error('no second form: ' + key); FIG.got[key] = H; } figTell(key, true); return H;
+    if (H.rig.top == null) H.rig.top = H.hi[1]; H.legK = H.rig.th ? (H.rig.th + H.rig.sh) / 0.78 : 1; FIG.got[key] = H; if (FIG_TWO[key]) { delete FIG.got[key]; H.two = await figWant(FIG_TWO[key]); if (!H.two) throw new Error('no second form: ' + key); FIG.got[key] = H; } if (FIG_PET[key]) { delete FIG.got[key]; await figWant(FIG_PET[key]); FIG.got[key] = H; } figTell(key, true); return H;
   })().catch(e => { delete FIG.want[key]; figTell(key, false); if (!FIG.told) { FIG.told = 1; console.warn(String(e)); } return null; });
 }
 const figWaits = key => FIG.on && FIG_KEYS.has(key) && !FIG.got[key] && !!FIG.want[key];       // it is on its way: whoever draws a picture of the hero had better wait for it
@@ -107,6 +107,12 @@ function figInject(sh) {
       vec3 fV = normalize(vViewPosition), fU = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); float gR = dot(normal, fU), gF = max(dot(normal, fV), 0.0); celTone = vec3(0.56, 0.58, 0.74); celBias = 0.10; ${CEL_K}`)
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += pc * pGl * 0.9;')
     .replace('#include <tonemapping_fragment>', `vec3 gH = normalize(fV + normalize(fU * 0.9 + vec3(-0.45, 0.0, 0.35))); float gS = pow(max(dot(normal, gH), 0.0), 26.0); gl_FragColor.rgb += gS * pGs * (pc * 1.1 + 0.10); float rk = pow(1.0 - gF, 3.0); gl_FragColor.rgb += rk * smoothstep(-0.3, 0.6, gR) * (pc * 0.55 + vec3(0.02, 0.028, 0.04)) * (1.0 - pGl);\n` + '#include <tonemapping_fragment>');
+}
+/* the same figure turned to stone: every fold and line of it as it was painted, and no colour (Petrify) */
+function figStone(m0) {
+  const m = new THREE.MeshToonMaterial({ skinning: true }); m.userData.U = m0.userData.U; m.customProgramCacheKey = () => 'figstone';
+  m.onBeforeCompile = function (sh) { figInject.call(this, sh); sh.fragmentShader = sh.fragmentShader.replace('vec3 pc = pdec(pt.rgb);', 'float pq = dot(pt.rgb, vec3(0.32, 0.52, 0.16)); vec3 pc = pdec((0.26 + 0.62 * smoothstep(0.02, 0.92, pq)) * vec3(0.95, 0.99, 1.06));').replace('float pGl = max(0.0, pt.a * 2.0 - 1.0), pGs = max(0.0, 1.0 - pt.a * 2.0);', 'float pGl = 0.0, pGs = 0.0;'); };
+  return m;
 }
 /* the line round a figure: its own skin again, turned inside out and a little larger, in ink that has a breath of the colour it goes round */
 const FIG_LINE = { w: { value: 1.0 } };

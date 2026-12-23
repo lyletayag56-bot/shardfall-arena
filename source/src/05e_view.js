@@ -1119,9 +1119,10 @@ function figHere(key, ok) {
 }
 function viewDrop(id, v) { V.ug.remove(v.root); boneFree(v.o); if (v.mat) v.mat.dispose(); if (v.ring) v.ring.material.dispose(); if (v.nr) v.nr.g.dispose(); if (v.wg) { wingsDrop(v.wg); v.wg = null; } V.views.delete(id); }
 /* The files a match wants before it is seen: its heroes, the soldiers of the lanes, the beasts in its woods. */
-function figNeed() {
-  const S = new Set(G.heroes.map(h => h.key)); if (S.has('lyra')) S.add('u_pup'); for (const n of ['melee', 'ranged', 'siege']) S.add('u_' + n); const beast = t => { if (t === 'crimson') t = 'azure'; if (THING_GLOW[t]) S.add('u_' + t); }; for (const c of G.camps || []) beast(c.type);
-  if (G.wd) for (const t of ['burster', 'crawler', 'brood', 'hoard', 'wraith', 'shaman', 'sprite', 'azure', 'warden', 'lord', 'turtle2']) beast(t); else if (!G.brawl) for (const t of ['lord', 'turtle0', 'turtle1', 'turtle2', 'turtle3']) beast(t);
+function figNeed(late) {       // late: the great ones of the pits, who are not there when a match begins: asked for once it is running
+  const S = new Set(G.heroes.map(h => h.key)); if (S.has('lyra')) S.add('u_pup'); for (const n of ['melee', 'ranged', 'siege']) S.add('u_' + n); const beast = t => { t = { crimson: 'azure', small: 'sprite' }[t] || t; if (THING_GLOW[t]) S.add('u_' + t); }; for (const c of G.camps || []) beast(c.type);
+  if (G.wd) for (const t of ['burster', 'crawler', 'brood', 'hoard', 'wraith', 'shaman', 'sprite', 'azure', 'warden', 'lord', 'turtle2']) beast(t); 
+  const pit = new Set(['u_lord', 'u_turtle0', 'u_turtle1', 'u_turtle2', 'u_turtle3']); if (late) { S.clear(); if (!G.wd && !G.brawl) for (const k of pit) S.add(k); } else if (!G.wd) for (const k of pit) S.delete(k);
   return [...S].filter(k => FIG_KEYS.has(k) && FIG.on && !FIG.got[k]);
 }
 /* ---------- portraits ----------
@@ -1468,7 +1469,7 @@ function scvOff() {
 }
 function scvPlay(m) { const B = SCV, v = B.v; if (!v) return; if (typeof m === 'number') v.clipT = 9; else B.loop = m; B.mode = m; B.mt = 0; B.n = -1; if (m === 'idle') v.idle = IDLE_AT; }
 function scvPose(v, dt) {       // the move asked for, as the pedestal plays it (see showcaseRender): a chain of three, a kneel, a turn on the spot, wings
-  const B = SCV, h = HEROES[v.key], t = (B.t += dt), q = (B.mt += dt), m = B.mode; let kneel = 0, wing = -1, siege = 0;
+  const B = SCV, h = HEROES[v.key], t = (B.t += dt), q = (B.mt += dt), m = B.mode; let kneel = 0, wing = -1, siege = 0, form = 0;
   _st.moving = m === 'run'; _st.speed = 2.5; _st.cast = 0; _st.dash = _st.leap = _st.spin = _st.stun = _st.recall = _st.busy = false; _st.air = 0; _st.dead = 0;
   if (m === 'atk') { const n = Math.floor(q / 0.8); if (n !== B.n) { B.n = n; v.clipT = 0; v.clipDur = 0.62; v.alt ^= 1; v.av = n % 3; } }
   else if (typeof m === 'number') {
@@ -1477,9 +1478,10 @@ function scvPose(v, dt) {       // the move asked for, as the pedestal plays it 
     if (m === 1 && h.kneel && q < 1.6) kneel = 1;
     if (m === 2 && h.cannon && q < 2.0) siege = 1;
     _st.spin = m === 2 && !v.clip && q < 0.9 && HERO_CLIPS[v.key][2] === null;
-    if (m === 2 && h.wings) wing = q;
-    if (q > (m === 2 && h.wings ? 2.7 : m === 2 && h.cannon ? 2.5 : m === 1 && h.kneel ? 2.1 : 1.3) && !v.clip) { B.mode = B.loop; B.mt = 0; B.n = -1; }
+    if (m === 2 && h.wings) wing = q; if (m === 2 && h.forms && q > 0.3 && q < 3.6) form = 1;       // (one of two forms shows the other)
+    if (q > (m === 2 && h.forms ? 3.9 : m === 2 && h.wings ? 2.7 : m === 2 && h.cannon ? 2.5 : m === 1 && h.kneel ? 2.1 : 1.3) && !v.clip) { B.mode = B.loop; B.mt = 0; B.n = -1; }
   }
+  if (h.forms && (v.form | 0) !== form) applyForm(v, form);
   v.clipT += dt; _st.atk = v.clipT < v.clipDur ? v.clipT / v.clipDur : -1;
   B.kn += (kneel - B.kn) * Math.min(1, dt * 9); _st.kneel = B.kn > 0.003 ? B.kn : 0;
   B.sg = (B.sg || 0) + (siege - (B.sg || 0)) * Math.min(1, dt * 8); _st.siege = B.sg > 0.003 ? B.sg : 0;
