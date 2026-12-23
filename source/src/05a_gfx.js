@@ -1,16 +1,17 @@
 /* ============================================================
-   3D graphics core (three.js): renderer, lights, baked low-poly
-   geometry, shared materials, procedural textures
+   3D graphics core (three.js): renderer, lights, the builder of
+   shapes, shared materials, procedural textures
    ============================================================ */
 const S3 = 0.01, WM = W * S3, TILT = 0.8;      // metres per sim unit · world size in metres · sin(camera pitch)
 const TIME = { value: 0 };
 const GX = { ok: false, r: null, scene: null, cam: null, sun: null, hemi: null, tex: {}, mat: {}, shadows: true, maxAniso: 1 };
 
 function hash2(a, b, k) { let h = (a * 374761393 + b * 668265263 + k * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+const SHADE_OF = new Map();       // which colour a shade was made from: what a thing is made of goes with its colour, and with every shade of it (wearOf)
 function shade(hex, f) {       // f<0 darker, f>0 lighter
   const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
   if (f < 0) { r *= 1 + f; g *= 1 + f; b *= 1 + f; } else { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
-  return '#' + ((1 << 24) | (r << 16) | (g << 8) | (b | 0)).toString(16).slice(1);
+  const q = '#' + ((1 << 24) | (r << 16) | (g << 8) | (b | 0)).toString(16).slice(1); if (q !== hex && !SHADE_OF.has(q)) SHADE_OF.set(q, hex); return q;
 }
 function rgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
 function vnoise(x, y, k) {
@@ -26,50 +27,168 @@ function angLerp(a, b, t) { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; el
 const _linC = new Map();
 function lin(c) { let v = _linC.get(c); if (!v) { v = new THREE.Color(c); v.convertSRGBToLinear(); _linC.set(c, v); } return v; }
 
+/* ---------- what a thing is made of ----------
+   Every corner of what PB builds carries, beside its colour, what it is there: how rough, how much of a metal, which grain it has
+   (0: woven, 1: leather and skin, 2: metal, 3: wood, bone, hair: SURF_WEAR in 05aa_surf; 4: hewn stone: the rock of the walls) and how plainly that shows. It is said
+   by name (o.m on a part, or PB.wear for all the parts of one colour while a thing is being built), and where nobody said, it is told
+   from the colour: a grey that is neither dark nor white is steel, a full warm yellow is gold, the rest is cloth. */
+const WEAR = { plain: [0.72, 0, 0, 0.12], cloth: [0.88, 0, 0, 0.6], silk: [0.46, 0, 0, 0.25], skin: [0.56, 0, 1, 0.1], leather: [0.58, 0, 1, 0.62], hide: [0.7, 0, 1, 0.8], steel: [0.36, 0.86, 2, 0.6], iron: [0.52, 0.8, 2, 0.8], gold: [0.3, 0.9, 2, 0.45], wood: [0.74, 0, 3, 0.85], stone: [0.9, 0, 4, 0.85], cut: [0.84, 0, 4, 0.4], bone: [0.5, 0, 3, 0.3], hair: [0.46, 0, 3, 0.6], fur: [0.95, 0, 3, 0.7], gem: [0.08, 0.1, 1, 0], shell: [0.24, 0.1, 1, 0.35], eye: [0.12, 0, 0, 0], paper: [0.92, 0, 3, 0.15] };
+const _wearC = new Map();
+function wearGuess(hex) {
+  let v = _wearC.get(hex); if (v) return v; const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), d = mx - Math.min(r, g, b), s = mx ? d / mx : 0; let h = 0; if (d) h = (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60;
+  v = h >= 33 && h <= 53 && s > 0.45 && s < 0.92 && mx > 0.6 ? 'gold' : s < 0.24 && mx > 0.36 && mx < 0.9 && (s < 0.07 || h > 180 && h < 245) ? 'steel' : mx < 0.2 ? 'leather' : 'cloth'; _wearC.set(hex, v); return v;
+}
+function wearArms(hex) { const w = wearGuess(hex); if (w !== 'cloth') return w; const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx > 190 && mx - mn < 60 ? 'steel' : r > g && g > b && mx < 170 ? 'wood' : 'leather'; }
+function wearOf(hex) { const W0 = PB.wear; if (W0) for (let h = hex, i = 0; h && i < 6; i++, h = SHADE_OF.get(h)) if (W0[h]) return W0[h]; return PB.base || wearGuess(hex); }
+
+/* ---------- shapes: rounded, with the edges taken off ----------
+   Nothing made is sharp to the last hair: every box and every end of a cylinder has its edges taken off a little (lit across, they
+   round the whole thing), and what is round has as many sides as its size asks for (sidesOf; PB.k: fewer on a phone). */
+const sidesOf = (r, n, a, b) => Math.max(Math.round(n) || 0, Math.round((a + b * Math.sqrt(Math.max(0, r))) * PB.k));
+function boxGeo(w, h, d) {
+  const x = w / 2, y = h / 2, z = d / 2, b = Math.min(Math.min(w, h, d) * 0.24, 0.035), P = [], N = [], I = [], id = {}, put = (sx, sy, sz, a) => { const k = sx + ',' + sy + ',' + sz + a; if (id[k] != null) return id[k]; P.push(sx * (a === 0 ? x : x - b), sy * (a === 1 ? y : y - b), sz * (a === 2 ? z : z - b)); N.push(a === 0 ? sx : 0, a === 1 ? sy : 0, a === 2 ? sz : 0); return id[k] = P.length / 3 - 1; };
+  const tri = (a, b2, c) => { const q = i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], A = q(a), B = q(b2), C = q(c), nx = (B[1] - A[1]) * (C[2] - A[2]) - (B[2] - A[2]) * (C[1] - A[1]), ny = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]), nz = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]); if (nx * (A[0] + B[0] + C[0]) + ny * (A[1] + B[1] + C[1]) + nz * (A[2] + B[2] + C[2]) >= 0) I.push(a, b2, c); else I.push(a, c, b2); }, quad = (a, b2, c, e) => { tri(a, b2, c); tri(a, c, e); };
+  for (const s of [-1, 1]) { quad(put(s, -1, -1, 0), put(s, 1, -1, 0), put(s, 1, 1, 0), put(s, -1, 1, 0)); quad(put(-1, s, -1, 1), put(1, s, -1, 1), put(1, s, 1, 1), put(-1, s, 1, 1)); quad(put(-1, -1, s, 2), put(1, -1, s, 2), put(1, 1, s, 2), put(-1, 1, s, 2)); }
+  for (const s of [-1, 1]) for (const t of [-1, 1]) { quad(put(s, t, -1, 0), put(s, t, 1, 0), put(s, t, 1, 1), put(s, t, -1, 1)); quad(put(s, -1, t, 0), put(s, 1, t, 0), put(s, 1, t, 2), put(s, -1, t, 2)); quad(put(-1, s, t, 1), put(1, s, t, 1), put(1, s, t, 2), put(-1, s, t, 2)); for (const u of [-1, 1]) tri(put(s, t, u, 0), put(s, t, u, 1), put(s, t, u, 2)); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
+}
+function cylGeo(rt, rb, h, n) {       // closed at both ends, its rims taken off
+  const P = [], N = [], I = [], y = h / 2, bt = Math.min(rt * 0.3, h * 0.2, 0.022), bb = Math.min(rb * 0.3, h * 0.2, 0.022), sl = (rb - rt) / h, l = Math.hypot(1, sl), sx = 1 / l, sy = sl / l, rows = [];
+  if (rt > 0.012) rows.push([rt - bt, y, 0, 1]); rows.push([rt > 0.012 ? rt : rt, rt > 0.012 ? y - bt : y, sx, sy], [rb, rb > 0.012 ? -y + bb : -y, sx, sy]); if (rb > 0.012) rows.push([rb - bb, -y, 0, -1]);
+  const w = n + 1; for (const [r, yy, nr, ny] of rows) for (let i = 0; i <= n; i++) { const a = i / n * TAU, s = Math.sin(a), c = Math.cos(a); P.push(s * r, yy, c * r); N.push(s * nr, ny, c * nr); }
+  for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < n; i++) { const a = j * w + i, b = a + w; I.push(a, b, a + 1, b, b + 1, a + 1); }
+  const cap = (j, yy, ny) => { const c = P.length / 3; P.push(0, yy, 0); N.push(0, ny, 0); for (let i = 0; i < n; i++) if (ny > 0) I.push(c, j * w + i, j * w + i + 1); else I.push(c, j * w + i + 1, j * w + i); };
+  if (rt > 0.012) cap(0, y, 1); if (rb > 0.012) cap(rows.length - 1, -y, -1);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
+}
+
 /* ---------- geometry baking: many primitives -> one vertex-coloured mesh ---------- */
 let _M4, _Q4, _E3, _P3, _S3v;
 class PB {
-  constructor() { this.p = []; this.n = []; this.c = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.s = []; this.i = []; }       // corners (place, facing, colour, what it is made of) and the triangles between them
   add(g, c, o) {
     o = o || {};
-    if (g.index) { const t = g.toNonIndexed(); g.dispose(); g = t; }
+    if (o.flat && g.index) { const t = g.toNonIndexed(); g.dispose(); g = t; }
     const s = o.s || 1;
     _E3.set(o.rx || 0, o.ry || 0, o.rz || 0); _Q4.setFromEuler(_E3);
     _M4.compose(_P3.set(o.x || 0, o.y || 0, o.z || 0), _Q4, _S3v.set((o.sx || 1) * s, (o.sy || 1) * s, (o.sz || 1) * s));
     g.applyMatrix4(_M4);
     if (o.flat) g.computeVertexNormals();
-    const P = g.attributes.position.array, N = g.attributes.normal.array;
+    const P = g.attributes.position.array, N = g.attributes.normal.array, base = this.p.length / 3, m = WEAR[o.m || (this.arms ? wearArms(c) : wearOf(c))] || WEAR.plain, s0 = m[0] * 255, s1 = m[1] * 255, s2 = m[2] * 51, s3 = m[3] * 255;
     let y0 = 1e9, y1 = -1e9; for (let i = 1; i < P.length; i += 3) { if (P[i] < y0) y0 = P[i]; if (P[i] > y1) y1 = P[i]; }
-    const a = lin(c), b = o.c2 ? lin(o.c2) : a, sh = o.sh == null ? 0.8 : o.sh, dy = (y1 - y0) || 1, cf = o.cf, GV = g.attributes.gv ? g.attributes.gv.array : null;
+    const a = lin(c), b = o.c2 ? lin(o.c2) : a, sh = o.sh == null ? 0.8 : o.sh, dy = (y1 - y0) || 1, cf = o.cf, GV = g.attributes.gv ? g.attributes.gv.array : null, GS = g.attributes.gs ? g.attributes.gs.array : null;
     for (let i = 0; i < P.length; i += 3) {
-      const t = (P[i + 1] - y0) / dy, k = sh + (1 - sh) * t;
-      this.p.push(P[i], P[i + 1], P[i + 2]); this.n.push(N[i], N[i + 1], N[i + 2]);
+      const t = (P[i + 1] - y0) / dy, k = (sh + (1 - sh) * t) * (GS ? GS[i / 3] : 1);
+      this.p.push(P[i], P[i + 1], P[i + 2]); this.n.push(N[i], N[i + 1], N[i + 2]); this.s.push(s0, s1, s2, s3);
       if (cf) { const q = cf(P[i], P[i + 1], P[i + 2], N[i], N[i + 1], N[i + 2], GV ? GV[i / 3] : 0); this.c.push(q.r * k, q.g * k, q.b * k); continue; }       // (o.cf: the colour of each corner from where it is, which way it faces and how deep in a groove it lies (rootGeo, flutedBall), linear: moss on what looks up, say)
       this.c.push((a.r + (b.r - a.r) * t) * k, (a.g + (b.g - a.g) * t) * k, (a.b + (b.b - a.b) * t) * k);
     }
+    if (g.index) { const I = g.index.array; for (let i = 0; i < I.length; i++) this.i.push(base + I[i]); } else for (let i = 0; i < P.length / 3; i++) this.i.push(base + i);
     g.dispose(); return this;
   }
-  root(pts, r0, r1, c, o, n, seg) { return this.add(rootGeo(pts, r0, r1, n, seg, o), c, o); }       // a root, a branch, a finger, a fang: rootGeo
+  join(q, c) {       // another's parts taken in, in one colour if one is given
+    const b = this.p.length / 3; for (let i = 0; i < q.p.length; i++) { this.p.push(q.p[i]); this.n.push(q.n[i]); this.c.push(c ? (i % 3 === 0 ? c.r : i % 3 === 1 ? c.g : c.b) : q.c[i]); } for (const v of q.s) this.s.push(v); for (const v of q.i) this.i.push(b + v); return this;
+  }
+  root(pts, r0, r1, c, o, n, seg) { return this.add(rootGeo(pts, r0, r1, sidesOf(r0, n || 6, 6, 12), seg, o), c, o); }       // a root, a branch, a finger, a fang: rootGeo
   fball(c, o, fl, ws, hs) { return this.add(flutedBall(ws || 12, hs || 9, fl[0], fl[1], fl[2], fl[3] || 0), c, o); }       // a ball with grooves down it: flutedBall (fl: [how many, how deep, how far round they turn, where they start])
-  box(w, h, d, c, o) { return this.add(new THREE.BoxGeometry(w, h, d), c, o); }
-  cyl(rt, rb, h, c, o, n) { return this.add(new THREE.CylinderGeometry(rt, rb, h, n || 8, 1), c, o); }
-  tube(rt, rb, h, c, o, n) { return this.add(new THREE.CylinderGeometry(rt, rb, h, n || 8, 1, true), c, o); }
-  sph(r, c, o, ws, hs) { return this.add(new THREE.SphereGeometry(r, ws || 10, hs || 8), c, o); }
-  dome(r, c, o, th, ws, hs) { return this.add(new THREE.SphereGeometry(r, ws || 12, hs || 6, 0, TAU, 0, th || Math.PI / 2), c, o); }
-  cone(r, h, c, o, n) { return this.add(new THREE.ConeGeometry(r, h, n || 7, 1), c, o); }
-  ico(r, c, o, det) { return this.add(new THREE.IcosahedronGeometry(r, det || 0), c, Object.assign({ flat: true }, o)); }
-  oct(r, c, o) { return this.add(new THREE.OctahedronGeometry(r, 0), c, Object.assign({ flat: true }, o)); }
-  dod(r, c, o) { return this.add(new THREE.DodecahedronGeometry(r, 0), c, Object.assign({ flat: true }, o)); }
-  tor(R, t, c, o, rs, ts, arc) { return this.add(new THREE.TorusGeometry(R, t, rs || 5, ts || 12, arc || TAU), c, o); }
+  box(w, h, d, c, o) {
+    if (this.arms && h > w * 2.4 && d < w * 0.6 && w > 0.03 && WEAR[(o && o.m) || wearArms(c)][1] > 0.5) return this.add(new THREE.CylinderGeometry(0.5, 0.5, h, 4, 1).scale(w, 1, d * 1.35), c, Object.assign({ flat: true }, o));       // (a blade: thick down its middle, thin at its edges)
+    return this.add(boxGeo(w, h, d), c, o);
+  }
+  cyl(rt, rb, h, c, o, n) { if (rt > 0.12 && rb > rt * 1.25 && h > 0.18 && n > 8 && !(o && o.flat) && WEAR[(o && o.m) || wearOf(c)][1] < 0.5) return this.add(skirtGeo(rt, rb, h), c, o); return this.add(n && n <= 4 || o && o.flat ? new THREE.CylinderGeometry(rt, rb, h, n || 8, 1) : cylGeo(rt, rb, h, sidesOf(Math.max(rt, rb), n > 8 ? n * PB.k : 0, 6, 21)), c, o); }
+  tube(rt, rb, h, c, o, n) { return this.add(new THREE.CylinderGeometry(rt, rb, h, sidesOf(Math.max(rt, rb), n || 0, 6, 21), 1, true), c, o); }
+  loft(rings, c, o, n, sub) { let m = 0; for (const q of rings) m = Math.max(m, q[1], q[2]); return this.add(loftGeo(rings, sidesOf(m, PB.k < 1 ? 0 : n || 0, 7, 24), sub || (PB.k < 1 ? 1 : 2)), c, o); }       // a limb, a body, a boot: loftGeo
+  sph(r, c, o, ws, hs) { if (r > 0.07 && !(o && o.m) && wearOf(c) === 'hair') return this.add(hairGeo(r, Math.PI, (r * 991 + this.p.length) % 17), c, o); const k = Math.max(Math.abs((o && o.sx) || 1), Math.abs((o && o.sy) || 1), Math.abs((o && o.sz) || 1)) * r * ((o && o.s) || 1), a = k < 0.032 ? 7 : sidesOf(k, 0, 7, 25); return this.add(new THREE.SphereGeometry(r, a, Math.max(5, Math.round(a * 0.62))), c, o); }
+  dome(r, c, o, th, ws, hs) { const a = sidesOf(r, ws > 14 ? ws : 0, 8, 26); return this.add(new THREE.SphereGeometry(r, a, Math.max(hs || 0, Math.round(a * 0.36)), 0, TAU, 0, th || Math.PI / 2), c, o); }
+  cone(r, h, c, o, n) { const f = n && n <= 4 || o && o.flat; return this.add(new THREE.ConeGeometry(r, h, f ? n || 7 : sidesOf(r, n > 9 ? n : 0, 6, 19), f ? 1 : 2), c, o); }
+  ico(r, c, o, det) { return this.add(o && o.flat ? new THREE.IcosahedronGeometry(r, det || 0) : lumpGeo(r, 0.06, 5), c, o); }
+  /* a ring of n hewn blocks, h high, standing d deep in from r out, no two quite of a size or a colour (a wall that is built, not turned) */
+  course(y, r, h, n, d, c, seed, o) {
+    const w = 2 * r * Math.tan(Math.PI / n) * 0.985; for (let i = 0; i < n; i++) { const a = (i + (seed & 1) * 0.5) / n * TAU, q = hash2(i, seed, 611), e = hash2(i, seed, 612), rr = r - d / 2 + (q - 0.5) * 0.018; this.add(boxGeo(w * (0.965 + 0.02 * e), h * 0.965, d), shade(c, (e - 0.55) * 0.24), Object.assign({ x: Math.sin(a) * rr, y, z: Math.cos(a) * rr, ry: a + (q - 0.5) * 0.025, sh: 0.92, m: 'cut' }, o)); } return this;
+  }
+  rock(r, c, o, seed) { const a = sidesOf(r, 0, 9, 15); return this.add(stoneGeo(seed || 1, a, Math.round(a * 0.62), 1).scale(r, r, r), c, Object.assign({ m: 'stone' }, o)); }       // a boulder, and what is made of boulders
+  gem(r, c, o, seed) { return this.add(gemGeo(r, seed || 1), c, Object.assign({ m: 'gem', sh: 0.7 }, o)); }
+  oct(r, c, o) { return this.add(new THREE.OctahedronGeometry(r, 0), c, Object.assign({ flat: true, m: 'gem' }, o)); }       // a cut stone: this alone keeps its faces
+  dod(r, c, o) { const st = (o && o.m || wearOf(c)) === 'stone'; return this.add(st ? stoneGeo((r * 97 + this.p.length) % 13 | 0, sidesOf(r, 0, 9, 14), Math.round(sidesOf(r, 0, 9, 14) * 0.6), 1).scale(r, r, r) : lumpGeo(r, 0.09, (r * 97 + this.p.length) % 13 | 0), c, o); }
+  tor(R, t, c, o, rs, ts, arc) { return this.add(new THREE.TorusGeometry(R, t, t < 0.016 ? 5 : t < 0.05 ? (PB.k < 1 ? 5 : 6) : Math.round(Math.max(rs || 0, 9) * PB.k), Math.max(Math.round((ts || 0) * PB.k), Math.round(sidesOf(R, 0, 9, 25) * Math.min(1, 0.35 + (arc || TAU) / TAU * 0.65))), arc || TAU), c, o); }
   get empty() { return this.p.length === 0; }
   geo() {
-    const g = new THREE.BufferGeometry();
+    const g = new THREE.BufferGeometry(), nv = this.p.length / 3;
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    if (this.s.length === nv * 4) g.setAttribute('sf', new THREE.BufferAttribute(new Uint8Array(this.s), 4, true));
+    g.setIndex(nv > 65535 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1));
     g.computeBoundingSphere(); return g;
   }
   mesh(mat, shadow) { const m = new THREE.Mesh(this.geo(), mat); m.castShadow = shadow !== false; return m; }
+  /* the same, cut up by where on the map it stands into squares of so many metres: what is not in the picture is not drawn */
+  strew(mat, shadow, cell) {
+    const B = new Map(), I = this.i, P = this.p, st = this.s.length === P.length / 3 * 4, out = [];
+    for (let t = 0; t < I.length; t += 3) {
+      const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, k = Math.floor((P[a] + P[b] + P[c]) / 3 / cell) * 1000 + Math.floor((P[a + 2] + P[b + 2] + P[c + 2]) / 3 / cell); let q = B.get(k); if (!q) B.set(k, q = { pb: new PB(), m: new Map() });
+      for (let j = 0; j < 3; j++) { const v = I[t + j]; let w = q.m.get(v); if (w === undefined) { const o = q.pb; w = o.p.length / 3; q.m.set(v, w); for (let e = 0; e < 3; e++) { o.p.push(P[v * 3 + e]); o.n.push(this.n[v * 3 + e]); o.c.push(this.c[v * 3 + e]); } if (st) for (let e = 0; e < 4; e++) o.s.push(this.s[v * 4 + e]); } q.pb.i.push(w); }
+    }
+    for (const q of B.values()) { const m = q.pb.mesh(mat, shadow); m.matrixAutoUpdate = false; out.push(m); } return out;
+  }
+}
+/* A round thing drawn out along y through rings: [y, half across, half deep, how far forward its middle is, how square (2: an
+   ellipse), how far to the side]. A smooth curve goes through them, sub steps from one to the next; both ends are closed. */
+function loftGeo(R, n, sub) {
+  const Q = [], cr = (a, b, c, d, t) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))), at = (i, j) => { const q = R[Math.max(0, Math.min(R.length - 1, i))]; return q[j] == null ? (j === 4 ? 2 : 0) : q[j]; };
+  for (let i = 0; i < R.length - 1; i++) for (let k = 0; k < sub; k++) { const t = k / sub, q = []; for (let j = 0; j < 6; j++) q.push(cr(at(i - 1, j), at(i, j), at(i + 1, j), at(i + 2, j), t)); Q.push(q); } Q.push([0, 1, 2, 3, 4, 5].map(j => at(R.length - 1, j)));
+  const P = [], I = [], m = Q.length; for (const [y, rx, rz, cz, sq, cx] of Q) for (let i = 0; i < n; i++) { const a = i / n * TAU, s = Math.sin(a), c = Math.cos(a), e = 2 / sq, x = Math.sign(s) * Math.pow(Math.abs(s), e), z = Math.sign(c) * Math.pow(Math.abs(c), e); P.push(cx + x * Math.max(0.001, rx), y, cz + z * Math.max(0.001, rz)); }
+  const up = Q[m - 1][0] > Q[0][0]; for (let j = 0; j < m - 1; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n, c = a + n, d = b + n; if (up) I.push(a, b, c, b, d, c); else I.push(a, c, b, b, c, d); }
+  for (const [j, w] of [[0, !up], [m - 1, up]]) { const c = P.length / 3, q = Q[j]; P.push(q[5], q[0], q[3]); for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n; if (w) I.push(c, a, b); else I.push(c, b, a); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+/* Hair: a ball (or the cap of one, down to th from its crown) combed from the crown down: locks side by side, each a little proud of
+   the hollow between it and the next, and darker in the hollow. */
+function hairGeo(r, th, seed) {
+  const n = Math.max(22, Math.round((r > 0.2 ? 60 : 36) * PB.k)), m = Math.max(7, Math.round((r > 0.2 ? 15 : 11) * PB.k * Math.min(1, 0.35 + th / Math.PI * 0.8))), P = [], S = [], I = [], full = th > 3.1;
+  const lk = (a, f) => { const w = a + 0.22 * Math.sin(f * 2.3 + seed), x = Math.sin(w * 7 + seed) * 0.5 + Math.sin(w * 13 + seed * 2.1 + f) * 0.32 + Math.sin(w * 19 - seed) * 0.18; return x; };
+  for (let j = 0; j <= m; j++) { const f = j / m * th, sf = Math.sin(f), cf = Math.cos(f), k = Math.min(1, f * 1.6) * (full ? Math.min(1, (Math.PI - f) * 1.6) : 1); for (let i = 0; i < n; i++) { const a = i / n * TAU, q = lk(a, f) * k, rim = !full && j === m, R = r * (1 + 0.034 * q) * (rim ? 0.93 : 1), g = full ? f : f + (j / m) * (j / m) * 0.16 * (Math.abs(((a * 10 / TAU + 0.35 * Math.sin(a * 3 + seed)) % 1 + 1) % 1 - 0.5) * 2 - 0.6), sg = full ? sf : Math.sin(g), cg = full ? cf : Math.cos(g); P.push(Math.sin(a) * sg * R, cg * R, Math.cos(a) * sg * R); S.push((0.92 + 0.26 * q) * (rim ? 0.6 : 1)); } }
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n, c = a + n, d = b + n; if (j) I.push(a, c, b); if (!full || j < m - 1) I.push(b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('gs', new THREE.Float32BufferAttribute(S, 1)); g.setIndex(I); g.computeVertexNormals(); const N = g.attributes.normal; for (let i = 0; i < n; i++) N.setXYZ(i, 0, 1, 0); return g;
+}
+/* A skirt or a robe: it falls in folds, deeper toward its hem, and never beyond the round of rt to rb (what is trimmed round it still fits). */
+function skirtGeo(rt, rb, h) {
+  const n = Math.max(36, Math.round(64 * PB.k)), m = 6, P = [], S = [], I = []; for (let j = 0; j <= m; j++) { const t = j / m, R = rt + (rb - rt) * (t * 0.86 + 0.14 * t * t); for (let i = 0; i < n; i++) { const a = i / n * TAU, w = Math.sin(a * 11 + 0.6 * Math.sin(a * 3)) * 0.6 + Math.sin(a * 5 + 1.7) * 0.4, k = t * (0.4 + 0.6 * t), q = 1 - 0.075 * k * (1 - w); P.push(Math.sin(a) * R * q, h / 2 - h * t, Math.cos(a) * R * q); S.push(1 - 0.2 * k * (1 - w)); } }
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n, c = a + n, d = b + n; I.push(a, c, b, b, c, d); }
+  const c = P.length / 3; P.push(0, -h / 2 + 0.02, 0); S.push(0.35); const o = P.length / 3; for (let i = 0; i < n; i++) { const q = (m * n + i) * 3; P.push(P[q], P[q + 1], P[q + 2]); S.push(0.45); } for (let i = 0; i < n; i++) I.push(c, o + (i + 1) % n, o + i);       // (its underside, in shade)
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('gs', new THREE.Float32BufferAttribute(S, 1)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
+/* A length of cloth w wide and h long, hanging, in upright folds that are the same all the way down (so that one length joins the next). */
+function clothGeo(w, h, d) {
+  const n = Math.max(3, Math.round(Math.min(18, 3 + w * 28) * PB.k)), am = Math.min(0.016, w * 0.05), P = [], N = [], S = [], I = [], f = x => am * Math.sin(x / w * 5.2 * Math.max(1, w * 4.4) + 0.8) - 0.05 * w * (4 * x * x / (w * w)) * (w > 0.25 ? -1 : 0), ds = (x, e) => (f(x + e) - f(x - e)) / (2 * e);
+  for (const s of [1, -1]) for (let i = 0; i <= n; i++) { const x = (i / n - 0.5) * w, z = f(x) + s * d / 2, dz = ds(x, 0.004), l = Math.hypot(dz, 1), sd = 0.9 + 0.22 * f(x) / (am || 1) * s * 0.5; for (const y of [h / 2, -h / 2]) { P.push(x, y, z); N.push(-dz / l * s, 0, s / l); S.push(sd); } }
+  const o = (n + 1) * 2; for (let i = 0; i < n; i++) { const a = i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2, o + a, o + a + 2, o + a + 1, o + a + 1, o + a + 2, o + a + 3, a, a + 2, o + a, a + 2, o + a + 2, o + a, a + 1, o + a + 1, a + 3, a + 3, o + a + 1, o + a + 3); }
+  for (const [i, s] of [[0, 1], [n * 2, -1]]) { const T = [i, o + i, i + 1, o + i, o + i + 1, i + 1]; if (s < 0) T.reverse(); I.push(...T); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('gs', new THREE.Float32BufferAttribute(S, 1)); g.setIndex(I); return g;
+}
+PB.k = 1; PB.wear = null; PB.base = null;       // wear: colour -> what it is, for what is being built; base: what everything unnamed is
+/* A crystal as it grows: six-sided, no side like the next, drawn to a point at either end, the upper one the longer. r: how far it
+   reaches across, and up and down. Every face is flat. */
+function gemGeo(r, seed) {
+  const P = [], R = k => hash2(k, seed || 1, 631), rg = [[-0.42, 0.74], [0.3, 0.94], [0.56, 0.66]].map(([y, w], j) => { const q = []; for (let i = 0; i < 6; i++) { const a = (i + (R(i) - 0.5) * 0.5) / 6 * TAU, k = w * (0.84 + 0.3 * R(i + 10)); q.push([Math.sin(a) * k, y + (R(i + 20 + j * 7) - 0.5) * 0.2, Math.cos(a) * k]); } return q; }), t = [(R(40) - 0.5) * 0.16, 1, (R(41) - 0.5) * 0.16], b = [0, -1, 0], f = (...v) => { for (const q of v) P.push(q[0] * r, q[1] * r, q[2] * r); };
+  for (let i = 0; i < 6; i++) { const n = (i + 1) % 6; f(b, rg[0][n], rg[0][i]); for (let j = 0; j < 2; j++) f(rg[j][i], rg[j][n], rg[j + 1][n], rg[j][i], rg[j + 1][n], rg[j + 1][i]); f(rg[2][i], rg[2][n], t); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g;
+}
+/* What a crystal is made of: clear, coloured through, each face with its own light in it as a cut stone has, the sky in what is smooth. */
+function gemMat(o) {
+  const M = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.12, metalness: 0 }, o)); if (SURF.env) { M.envMap = SURF.env; M.envMapIntensity = 0.9; }
+  M.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying vec3 vGp; varying vec3 vGn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vGp = position; vGn = normal;');
+    sh.fragmentShader = 'varying vec3 vGp; varying vec3 vGn;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `
+      vec3 gv = normalize(vViewPosition); float gf = 1.0 - abs(dot(gv, normal)), gk = 0.5 + 0.5 * sin(dot(vGn, vec3(3.7, 5.9, 2.3)) * 3.1 + dot(gv, normal) * 4.0), gs = pow(gk, 6.0) * 0.55; vec3 gr = refract(-gv, normal, 0.66); float gi = 0.5 + 0.5 * sin(dot(gr, vec3(9.0, 7.0, 5.0)) + vGp.y * 7.0 + sin(vGp.x * 9.0 + gr.x * 6.0) * 1.3); gk = clamp(gk * 0.72 + gi * gi * 0.45 - 0.06, 0.0, 1.0); gs += pow(gi, 9.0) * 0.4;
+      ${o.vertexColors ? 'totalEmissiveRadiance = vColor * emissive;' : ''} vec3 ge = totalEmissiveRadiance, gd = ge * ge / (0.12 + max(ge.r, max(ge.g, ge.b))); totalEmissiveRadiance = mix(gd * 0.3, ge, gk * (1.0 - 0.6 * gf)) + (ge * 0.6 + 0.16) * (gs + 0.4 * pow(gf, 4.0)); diffuseColor.rgb = gd * 0.35;`)
+      .replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getLight[^;]*;/, '')).replace('#include <tonemapping_fragment>', SURF_SHOULDER + '#include <tonemapping_fragment>');
+  };
+  M.customProgramCacheKey = () => 'gem' + (o.vertexColors ? 1 : 0); return M;
+}
+function lumpGeo(r, k, seed) {       // a ball that is not quite one
+  const a = sidesOf(r, 0, 8, 22), g = new THREE.SphereGeometry(r, a, Math.max(6, Math.round(a * 0.64))), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i) / r, y = P.getY(i) / r, z = P.getZ(i) / r, q = 1 + k * (Math.sin(x * 3.1 + seed) * Math.cos(y * 2.7 + seed * 1.7) + Math.sin(z * 3.7 - y * 1.9 + seed * 0.7)); P.setXYZ(i, x * r * q, y * r * q, z * r * q); }
+  g.computeVertexNormals(); return g;
 }
 /* A leaf of metal: flat, a point at either end, widest a third of the way up, a ridge down the middle. It runs along +Y from the origin,
    `len` long, `wid` across (X) and `th` thick at the ridge (Z). Flat-shaded, ready for PB.add or a mesh of its own. */
@@ -121,12 +240,31 @@ function bone(name, x, y, z, parent) { const g = new THREE.Group(); g.name = nam
 /* ---------- materials ---------- */
 function rimInject(sh) {
   sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>',
-    'float rimK = 1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);\n\tgl_FragColor.rgb += vec3(0.5, 0.58, 0.7) * pow(rimK, 3.0) * 0.45;\n\t#include <tonemapping_fragment>');
+    'float rimK = 1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);\n\tgl_FragColor.rgb += vec3(0.5, 0.58, 0.7) * pow(rimK, 3.0) * 0.3;\n\t' + SURF_SHOULDER + '#include <tonemapping_fragment>');
 }
-function charMat() {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.68, metalness: 0.06 });
-  m.onBeforeCompile = rimInject; return m;
+/* The material of everything PB builds: each corner says what it is made of (WEAR), the grain of it is looked up on whichever side of
+   the thing one is looking at, and what is polished has the sky in it (SURF.env: in its shine only, not as light on everything).
+   rim: with an edge of light, as heroes have. */
+function wearInject(rim) {
+  return sh => {
+    if (rim) rimInject(sh); else sh.fragmentShader = sh.fragmentShader.replace('#include <tonemapping_fragment>', SURF_SHOULDER + '#include <tonemapping_fragment>');
+    sh.uniforms.tWear = { value: SURF.tex.wear || null }; const gl2 = GX.r.capabilities.isWebGL2;
+    sh.vertexShader = 'attribute vec4 sf; varying vec4 vSf; varying vec3 vOp; varying vec3 vOn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSf = sf.x < 0.01 ? vec4(0.7, 0.0, 0.0, 0.0) : sf; vOp = position; vOn = normal;');
+    sh.uniforms.tRock = { value: SURF.tex.rock || null }; sh.fragmentShader = SURF_DN + 'uniform highp mat3 normalMatrix; uniform sampler2D tRock; uniform sampler2D tWear; varying vec4 vSf; varying vec3 vOp; varying vec3 vOn;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 wn = abs(vOn), wdx = dFdx(vOp), wdy = dFdy(vOp); vec2 wuv, wx, wy; if (wn.y > max(wn.x, wn.z)) { wuv = vOp.xz; wx = wdx.xz; wy = wdy.xz; } else if (wn.x > wn.z) { wuv = vOp.zy; wx = wdx.zy; wy = wdy.zy; } else { wuv = vOp.xy; wx = wdx.xy; wy = wdy.xy; }
+      vec4 wsel = step(abs(vec4(0.0, 1.0, 2.0, 3.0) - floor(vSf.z * 5.0 + 0.5)), vec4(0.5)); float wsc = dot(wsel, vec4(2.6, 1.9, 1.5, 1.2));
+      float wd = dot(${gl2 ? 'texture2DGradEXT(tWear, wuv * wsc, wx * wsc, wy * wsc)' : 'texture2D(tWear, wuv * wsc)'}, wsel) - 0.5; diffuseColor.rgb *= 1.0 + wd * vSf.w * 1.25;
+      vec3 wNo = vOn; if (vSf.z > 0.7) { vec4 rt = ${gl2 ? 'texture2DGradEXT(tRock, wuv * 0.8 + 0.31, wx * 0.8, wy * 0.8)' : 'texture2D(tRock, wuv * 0.8 + 0.31)'}; vec2 rd = dn(rt.yz) * vSf.w; diffuseColor.rgb *= mix(1.0, 0.34 + 1.35 * rt.x, vSf.w); wNo += wn.y > max(wn.x, wn.z) ? vec3(rd.x, 0.0, rd.y) : wn.x > wn.z ? vec3(0.0, rd.y, rd.x) : vec3(rd, 0.0); wd = 0.0; }`)
+      .replace('#include <normal_fragment_maps>', 'if (vSf.z > 0.7) normal = normalize(normalMatrix * wNo);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(vSf.x - wd * vSf.w * 0.35, 0.05, 1.0);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSf.y;')
+      .replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getLight[^;]*;/, ''));
+  };
 }
+function wearMat(o, rim) {
+  const m = new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 1, metalness: 1 }, o)); if (SURF.env) { m.envMap = SURF.env; m.envMapIntensity = 1.0; }
+  m.onBeforeCompile = wearInject(rim); m.customProgramCacheKey = () => 'wear' + (rim ? 1 : 0); return m;
+}
+function charMat() { return wearMat(null, true); }
 function swayInject(amp, base) {
   return sh => {
     sh.uniforms.uTime = TIME;
@@ -332,12 +470,12 @@ function gfxInit(cv) {
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035;
   sc.add(sun); sc.add(sun.target);
   GX.cam = new THREE.PerspectiveCamera(32, 1, 0.5, 140);
-  GX.mat.vc = new THREE.MeshLambertMaterial({ vertexColors: true });
-  GX.mat.vcFlat = new THREE.MeshLambertMaterial({ vertexColors: true });
   GX.mat.vcGhost = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false });
   { const o = { vertexColors: true, roughness: 0.4, metalness: 0.15, emissive: lin('#8a5c12'), emissiveIntensity: 0.6 };       // turret plating: gold that glows a little of itself
     GX.mat.gold = new THREE.MeshStandardMaterial(o); GX.mat.goldGhost = new THREE.MeshStandardMaterial(Object.assign({ transparent: true, opacity: 0.3, depthWrite: false }, o)); }
   try { postInit(); } catch (e) { POST.ok = false; }
+  const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches; PB.k = coarse ? 0.64 : 1; surfInit(coarse ? 512 : 1024);
+  GX.mat.vc = wearMat(); GX.mat.vcFlat = wearMat(); GX.mat.gemv = gemMat({ vertexColors: true, emissive: new THREE.Color(1, 1, 1) }); if (SURF.env) { GX.mat.gold.envMap = GX.mat.goldGhost.envMap = SURF.env; GX.mat.gold.envMapIntensity = 0.7; }
   return true;
 }
 /* ---------- the picture, after it is drawn (Version 68) ----------

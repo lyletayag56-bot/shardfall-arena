@@ -15,8 +15,8 @@ const _st = { moving: false, speed: 2, atk: -1, cast: 0, dash: false, leap: fals
 function viewInit(cv) {
   if (!gfxInit(cv)) return false;
   _v3 = new THREE.Vector3(); V.cv = cv; V.ov = document.getElementById('ov'); V.og = V.ov.getContext('2d');
+  const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches; if (coarse) WORLD.N = 320;
   fxInit(); V.ug = new THREE.Group(); GX.scene.add(V.ug);
-  const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
   V.q = coarse ? 1 : 2;
   buildWorld(coarse ? 1024 : 2048); markersInit(); makePortraits(); showcaseInit();
   return true;
@@ -25,7 +25,7 @@ function applyQuality() {
   const q = V.q, dp = window.devicePixelRatio || 1;
   const pr = Math.max(0.7, Math.min(dp, q === 2 ? 2 : q === 1 ? 1.5 : 1, Math.sqrt((q === 2 ? 3.7e6 : q === 1 ? 2.2e6 : 1.3e6) / (V.vw * V.vh))));
   GX.r.setPixelRatio(pr); GX.r.setSize(V.vw, V.vh, false);
-  const sun = GX.sun, sh = q > 0, ms = q === 2 ? 2048 : 1024;
+  groundQuality(q); const sun = GX.sun, sh = q > 0, ms = q === 2 ? 2048 : 1024;
   if (sun.castShadow !== sh) sun.castShadow = sh;
   if (sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   GX.cam.aspect = V.vw / V.vh; GX.cam.updateProjectionMatrix();
@@ -1111,6 +1111,7 @@ function drawMinimap() {
 function makePortraits() {
   const r = GX.r, sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(27, 1, 0.1, 20), sz = 176;
   sc.add(new THREE.HemisphereLight(lin('#f2f6ff'), lin('#8a8f9a'), 0.85)); const dl = new THREE.DirectionalLight(lin('#fff2dc'), 0.75); dl.position.set(-2.5, 4, 5); sc.add(dl);
+  let keep = null;       // (the first one's material is let go last: were none alive, its shader would be made anew for every picture)
   r.setPixelRatio(1); r.setSize(sz, sz, false);
   for (const k of HERO_KEYS) for (let sk = 0; sk < SKINS[k].length; sk++) {
     const v = heroInstance(k, sk), body = heroLook(k, sk).body;
@@ -1122,7 +1123,7 @@ function makePortraits() {
     const cv = document.createElement('canvas'); cv.width = cv.height = sz; const g = cv.getContext('2d'); g.drawImage(r.domElement, 0, 0, sz, sz);
     const vg = g.createRadialGradient(sz / 2, sz * 0.45, sz * 0.3, sz / 2, sz / 2, sz * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.42)'); g.fillStyle = vg; g.fillRect(0, 0, sz, sz);
     PORT[k + sk] = cv.toDataURL('image/png'); PORT_CV[k + sk] = cv;
-    sc.remove(v.o); sc.remove(bg); v.mat.dispose();
+    sc.remove(v.o); sc.remove(bg); if (keep) v.mat.dispose(); else keep = v.mat;
   }
   // the portraits are baked: release the GPU copies of every skin's model; whichever a match needs is uploaded again on first use
   for (const k in TPL.hero) TPL.hero[k].traverse(x => { if (x.geometry) x.geometry.dispose(); });
@@ -1160,7 +1161,7 @@ function heroPoster(key, skin, w, h, slim, fallen) {       // slim: for a tall n
 function showcaseInit() {
   const sc = SHOW.scene = new THREE.Scene(); SHOW.cam = new THREE.PerspectiveCamera(30, 0.8, 0.1, 30);
   sc.add(new THREE.HemisphereLight(lin('#eef4ff'), lin('#7f8794'), 0.8)); const dl = new THREE.DirectionalLight(lin('#fff0d6'), 0.85); dl.position.set(-3, 5, 4); sc.add(dl);
-  const ped = new PB().cyl(1.06, 1.14, 0.12, '#3b4650', { y: -0.24, c2: '#56616c' }, 28).cyl(0.84, 0.94, 0.18, '#59636e', { y: -0.09, c2: '#8a949f' }, 28).cyl(0.72, 0.74, 0.04, '#f2c14e', { y: 0.012 }, 28).cyl(0.63, 0.63, 0.04, '#6a7581', { y: 0.02, c2: '#7d8894' }, 28).mesh(GX.mat.vc, false); sc.add(ped);
+  const ped = new PB().course(-0.24, 1.12, 0.12, 20, 0.36, '#5b646d', 1).cyl(0.95, 0.95, 0.1, '#3b434b', { y: -0.24, m: 'cut' }, 40).course(-0.095, 0.95, 0.17, 18, 0.34, '#8f979f', 2).cyl(0.74, 0.74, 0.05, '#c9a04a', { y: 0.004 }, 48).cyl(0.68, 0.68, 0.05, '#7d858d', { y: 0.013, c2: '#969c9f', m: 'cut' }, 48).mesh(GX.mat.vc, false); sc.add(ped);
   SHOW.glow = halo('#ffffff', 4.5, 0.5); SHOW.glow.position.set(0, 1.15, -1.6); sc.add(SHOW.glow);       // (a light behind the hero that is spent before the picture's edge: the picture is laid on a pool of its own ground, and must not show where it ends)
   SHOW.root = new THREE.Group(); sc.add(SHOW.root); sc.background = new THREE.Color('#0d1a20');
 }
@@ -1200,13 +1201,13 @@ function showcaseRender(dt) {
 const BRV = { g: null, runes: [], shards: [], walls: [] };
 function brawlBuild() {
   const B = BRV, g = B.g = new THREE.Group(); GX.scene.add(g);
-  const ringG = new THREE.RingGeometry(0.7, 0.86, 44); ringG.rotateX(-HP2); const dotG = new THREE.CircleGeometry(0.34, 6); dotG.rotateX(-HP2); const gemG = new THREE.OctahedronGeometry(0.2);
+  const ringG = new THREE.RingGeometry(0.7, 0.86, 44); ringG.rotateX(-HP2); const dotG = new THREE.CircleGeometry(0.34, 6); dotG.rotateX(-HP2); const gemG = gemGeo(0.22, 3);
   for (let i = 0; i < 2; i++) {
     const o = new THREE.Group(), ring = new THREE.Mesh(ringG, new THREE.MeshBasicMaterial({ color: lin('#7dffb0'), transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false })), mid = new THREE.Mesh(dotG, new THREE.MeshBasicMaterial({ color: lin('#7dffb0'), transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
     const gem = new THREE.Mesh(gemG, new THREE.MeshBasicMaterial({ color: lin('#c9ffe0'), toneMapped: false })), h = halo('#7dffb0', 1.7, 0.6); gem.scale.set(1, 1.7, 1); h.position.y = 0.78; ring.renderOrder = mid.renderOrder = 2;
     o.add(ring, mid, gem, h); g.add(o); B.runes.push({ o, ring, mid, gem, h });
   }
-  const shardG = new THREE.OctahedronGeometry(0.15), shardM = new THREE.MeshBasicMaterial({ color: lin('#ffc0d8'), toneMapped: false });
+  const shardG = gemGeo(0.16, 5), shardM = new THREE.MeshBasicMaterial({ color: lin('#ffc0d8'), toneMapped: false });
   for (let i = 0; i < 10; i++) { const o = new THREE.Group(), m = new THREE.Mesh(shardG, shardM), h = halo('#ff9fc0', 1.1, 0.55); m.scale.set(1, 1.5, 1); o.add(m, h); o.visible = false; g.add(o); B.shards.push(o); }
   const R = BRAWL.wall * S3, wallG = new THREE.CylinderGeometry(R, R, 0.55, 72, 1, true); wallG.translate(0, 0.3, 0); const lineG = new THREE.RingGeometry(R - 0.05, R + 0.05, 96); lineG.rotateX(-HP2); lineG.translate(0, 0.04, 0);
   for (let T = 0; T < 2; T++) {
@@ -1232,7 +1233,7 @@ function brawlSync(t) {
 const WDV = { g: null, rifts: [] };
 function wdBuild() {
   const D = WDV, g = D.g = new THREE.Group(); GX.scene.add(g);
-  const poolG = new THREE.CircleGeometry(1.5, 40); poolG.rotateX(-HP2); const ringG = new THREE.RingGeometry(1.5, 1.72, 56); ringG.rotateX(-HP2); const runeG = new THREE.RingGeometry(0.78, 0.9, 5); runeG.rotateX(-HP2); const shardG = new THREE.OctahedronGeometry(0.2);
+  const poolG = new THREE.CircleGeometry(1.5, 40); poolG.rotateX(-HP2); const ringG = new THREE.RingGeometry(1.5, 1.72, 56); ringG.rotateX(-HP2); const runeG = new THREE.RingGeometry(0.78, 0.9, 5); runeG.rotateX(-HP2); const shardG = gemGeo(0.22, 3);
   for (let i = 0; i < 3; i++) {
     const o = new THREE.Group(), bm = c => new THREE.MeshBasicMaterial({ color: lin(c), transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false });
     const pool = new THREE.Mesh(poolG, bm('#14051f')), ring = new THREE.Mesh(ringG, bm('#c070ff')), rune = new THREE.Mesh(runeG, bm('#ff7ad0')), h = halo('#b060ff', 4.6, 0.5), shards = []; h.material = h.material.clone();       // (a halo's material is shared: each rift dims its own)
@@ -1286,42 +1287,43 @@ function scvBuild() {
     g.setAttribute('position', new THREE.BufferAttribute(p, 3));
     sc.add(B.stars = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.8, sizeAttenuation: false, color: lin('#e4ecff'), transparent: true, opacity: 0.7, fog: false, depthWrite: false }))); }
   { const g = new THREE.RingGeometry(0.01, 48, 80, 22); g.rotateX(-HP2);       // the ground: grass that darkens and rises into low hills as it goes off
-    const P = g.attributes.position, C = new Float32Array(P.count * 3), c = new THREE.Color(), near = lin('#3f6a46'), mid = lin('#2c5039'), far = lin('#1c3330');
+    const P = g.attributes.position, C = new Float32Array(P.count * 3), c = new THREE.Color(), near = new THREE.Color(0.62, 0.68, 0.7), mid = new THREE.Color(0.42, 0.52, 0.56), far = new THREE.Color(0.16, 0.24, 0.3);
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), r = Math.hypot(x, z), n = 0.5 + 0.5 * Math.sin(x * 1.7 + z * 0.9) * Math.cos(z * 1.3 - x * 0.4); P.setY(i, scvGround(x, z)); c.copy(near).lerp(mid, n * 0.7).lerp(far, smooth((r - 4) / 22)); C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); m.receiveShadow = true; sc.add(m); }
-  { const D = new PB().cyl(1.88, 2.0, 0.16, '#3a434c', { y: 0.08, c2: '#535d67', sh: 0.85 }, 48).cyl(1.68, 1.76, 0.1, '#56616c', { y: 0.21, c2: '#77828c', sh: 0.85 }, 48)       // the dais
-      .cyl(1.2, 1.2, 0.02, '#c9a45a', { y: 0.266 }, 48).cyl(1.1, 1.1, 0.026, '#5d6873', { y: 0.27, c2: '#6b7682' }, 48);
-    for (let i = 0; i < 22; i++) { const a = (i + 0.5) / 22 * TAU; D.box(0.43, 0.05, 0.24, i % 2 ? '#65707b' : '#5b6671', { x: Math.cos(a) * 1.45, y: 0.283, z: Math.sin(a) * 1.45, ry: -a - HP2, sh: 0.9 }); }
-    const m = D.mesh(GX.mat.vc); m.receiveShadow = true; sc.add(m); }
-  { const S = new PB(); B.halos = [];       // shards: small ones by the dais, and taller ones out past where the camera goes, of the hero's light
+    const m = new THREE.Mesh(g, gladeMat()); m.receiveShadow = true; sc.add(m); }
+  B.shardM = gemMat({ vertexColors: true, emissive: new THREE.Color(1, 1, 1) });       // (its colour is the hero's: scvTint)
+  { const D = new PB(), S = new PB(), gd = '#c39a45';       // the dais: two steps of hewn blocks, a ring of paving with gold let into it, a floor of one stone; and studs of crystal round it
+    D.course(0.075, 2.0, 0.17, 28, 0.42, '#666e77', 1).cyl(1.7, 1.7, 0.14, '#3a4047', { y: 0.075, m: 'cut' }, 40).course(0.205, 1.78, 0.13, 24, 0.44, '#8b929a', 2).course(0.28, 1.69, 0.055, 22, 0.42, '#a3a69f', 3).cyl(1.3, 1.3, 0.2, '#4d545c', { y: 0.165, m: 'cut' }, 40)
+      .cyl(1.262, 1.262, 0.03, gd, { y: 0.263 }, 60).cyl(1.19, 1.19, 0.03, '#59616a', { y: 0.265, m: 'cut' }, 60).tor(1.1, 0.012, gd, { y: 0.278, rx: HP2 }, 6, 72).cyl(1.08, 1.08, 0.03, '#8f9499', { y: 0.268, c2: '#a7aaa6', m: 'cut' }, 60).tor(1.735, 0.014, gd, { y: 0.262, rx: HP2 }, 6, 90);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.2, x = Math.cos(a), z = Math.sin(a); D.tor(0.062, 0.014, gd, { x: x * 1.985, y: 0.085, z: z * 1.985, ry: -a + HP2 }, 6, 20); S.gem(0.055, '#c9d4e4', { x: x * 1.985, y: 0.085, z: z * 1.985, ry: -a + HP2, sz: 0.6 }, i + 1); }
+    const m = D.mesh(GX.mat.vc); m.receiveShadow = true; sc.add(m); sc.add(new THREE.Mesh(S.geo(), B.shardM)); }
+  { const S = new PB(), rk = []; B.halos = [];       // shards: small ones by the dais, and taller ones out past where the camera goes, of the hero's light, each clump out of a broken stone
     [[0.75, 2.75, 0.6], [2.75, 2.9, 0.5], [4.45, 2.7, 0.55], [5.65, 2.85, 0.45], [0.2, 9.6, 1.25], [1.6, 11.8, 1.5], [2.6, 9.4, 1.1], [3.5, 12.2, 1.6], [4.5, 9.8, 1.3], [5.5, 11.5, 1.45]].forEach(([a, r, sz], j) => {
       const x = Math.cos(a) * r, z = Math.sin(a) * r, y = scvGround(x, z) - 0.04;
-      for (let i = 0; i < 4; i++) { const k = sz * (0.6 + hash2(j, i, 77) * 0.5), ox = (hash2(j, i, 78) - .5) * 0.55 * sz, oz = (hash2(j, i, 79) - .5) * 0.55 * sz; S.oct(0.17 * k, '#8d9bb0', { x: x + ox, y: y + 0.34 * k, z: z + oz, sy: 2.5, rz: (hash2(j, i, 80) - .5) * 0.7, rx: (hash2(j, i, 81) - .5) * 0.5, c2: '#ffffff', sh: 0.7 }); }
-      const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.45, toneMapped: false })); h.position.set(x, y + 0.45 * sz, z); h.scale.set(1.9 * sz, 1.9 * sz, 1); sc.add(h); B.halos.push(h);
+      for (let i = 0; i < 6; i++) { const k = sz * (i ? 0.45 + hash2(j, i, 77) * 0.45 : 1.15), q = i * 1.26 + hash2(j, i, 78), d = i ? (0.16 + hash2(j, i, 79) * 0.14) * sz : 0; S.gem(0.17 * k, i % 2 ? '#aebbd0' : '#c9d4e4', { x: x + Math.cos(q) * d, y: y + 0.3 * k, z: z + Math.sin(q) * d, sy: 2.5, rz: -Math.cos(q) * (i ? 0.42 : 0.06), rx: Math.sin(q) * (i ? 0.42 : 0.06), c2: '#ffffff', sh: 0.7 }, (i + j) % 9 + 1); }
+      for (let i = 0; i < 4; i++) { const q = i * 1.7 + j; rk.push({ t: 's' + (i & 1), x: x + Math.cos(q) * 0.26 * sz, y: y + 0.03 * sz, z: z + Math.sin(q) * 0.26 * sz, ry: q * 3, s: (0.12 + hash2(j, i, 82) * 0.1) * sz, c: '#7f7a70' }); }
+      const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.4, toneMapped: false })); h.position.set(x, y + 0.45 * sz, z); h.scale.set(1.9 * sz, 1.9 * sz, 1); sc.add(h); B.halos.push(h);
     });
-    B.shardM = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); sc.add(new THREE.Mesh(S.geo(), B.shardM)); }
-  { const R = new PB();       // rocks, out past where the camera goes
-    [[0.9, 12.6, 1.4], [2.0, 13.4, 1.9], [2.9, 11.8, 1.2], [3.9, 13.8, 2.1], [4.8, 12.2, 1.5], [5.8, 13.6, 2.3]].forEach(([a, r, s], j) => { const x = Math.cos(a) * r, z = Math.sin(a) * r, y = scvGround(x, z); R.dod(0.42 * s, '#7d776b', { x, y: y + 0.12 * s, z, sy: 0.72, ry: j, sh: 0.62 }).dod(0.24 * s, '#948d7f', { x: x + 0.38 * s, y: y + 0.06 * s, z: z + 0.16 * s, sy: 0.7, sh: 0.62 }); });
-    const m = R.mesh(GX.mat.vcFlat); m.receiveShadow = true; sc.add(m); }
-  { const T = new PB(), leaf = ['#2f6e4c', '#3a7f55', '#2a6150', '#477f4f', '#335f46'], bark = '#6e5640';       // a ring of trees, off in the dusk
-    for (let i = 0; i < 80; i++) {
-      const a = (i + hash2(i, 3, 83) * 0.8) / 80 * TAU, r = 15 + hash2(i, 4, 83) * 16, x = Math.cos(a) * r, z = Math.sin(a) * r, y = scvGround(x, z) - 0.1, s = 1.9 + hash2(i, 5, 83) * 1.9, c = leaf[i % leaf.length], c2 = shade(c, 0.18);
-      if (scvVista(x, z)) continue;
-      if (hash2(i, 6, 83) < 0.45) T.cyl(0.04 * s, 0.07 * s, 0.4 * s, bark, { x, y: y + 0.2 * s, z }, 6).cone(0.42 * s, 0.62 * s, c, { x, y: y + 0.56 * s, z, sh: 0.55, flat: true }, 7).cone(0.32 * s, 0.54 * s, c2, { x, y: y + 0.88 * s, z, sh: 0.6, flat: true }, 7).cone(0.2 * s, 0.46 * s, c2, { x, y: y + 1.16 * s, z, sh: 0.62, flat: true }, 6);
-      else T.cyl(0.05 * s, 0.08 * s, 0.6 * s, bark, { x, y: y + 0.3 * s, z }, 6).ico(0.4 * s, c, { x, y: y + 0.86 * s, z, sh: 0.55 }).ico(0.28 * s, c2, { x: x + 0.22 * s, y: y + 0.72 * s, z: z + 0.1 * s, sh: 0.55 }).ico(0.26 * s, c, { x: x - 0.2 * s, y: y + 0.75 * s, z: z - 0.08 * s, sh: 0.55 }).ico(0.22 * s, c2, { x, y: y + 1.14 * s, z, sh: 0.6 });
+    sc.add(new THREE.Mesh(S.geo(), B.shardM));
+    [[0.9, 12.6, 1.4], [2.0, 13.4, 1.9], [2.9, 11.8, 1.2], [3.9, 13.8, 2.1], [4.8, 12.2, 1.5], [5.8, 13.6, 2.3], [0.5, 4.9, 0.7], [2.2, 5.6, 0.9], [3.3, 4.7, 0.6], [5.0, 5.4, 0.8]].forEach(([a, r, s], j) => { for (let i = 0; i < 4; i++) { const q = i * 2.1 + j, d = i ? 0.42 * s : 0, x = Math.cos(a) * r + Math.cos(q) * d, z = Math.sin(a) * r + Math.sin(q) * d, k = (i ? 0.16 + hash2(j, i, 84) * 0.14 : 0.42) * s; rk.push({ t: 's' + (i & 1), x, y: scvGround(x, z) + k * 0.2, z, ry: q * 2, rx: (hash2(j, i, 86) - 0.5) * 0.5, s: k, sy: 0.85, c: '#8d8678', b: 0.8 }); } });       // rocks, out past where the camera goes, and a few low ones nearer
+    strewIn(sc, { s0: stoneGeo(1, 15, 10, 0.85), s1: stoneGeo(2, 13, 9, 0.95) }, rockMat(0.7), rk, true); }
+  { const T = [], P = [], F = [], leaf = ['#4a9a62', '#5aa35a', '#3f8a63', '#6aa04f', '#4f8f66'], pine = ['#3f7f5c', '#35705a', '#4a8656'];       // a ring of trees, off in the dusk, with ferns at their feet and about the stones
+    for (let i = 0; i < 88; i++) {
+      const a = (i + hash2(i, 3, 83) * 0.8) / 88 * TAU, r = 15 + hash2(i, 4, 83) * 16, x = Math.cos(a) * r, z = Math.sin(a) * r, y = scvGround(x, z) - 0.1, s = 2.7 + hash2(i, 5, 83) * 2.6, b = 0.62 - (r - 15) * 0.012; if (scvVista(x, z)) continue;
+      if (hash2(i, 6, 83) < 0.42) P.push({ t: 'p', x, y, z, ry: i * 2.4, s: s * 1.15, c: pine[i % 3], b }); else T.push({ t: i & 1 ? 'a' : 'b', x, y, z, ry: i * 2.4, s, sx: 1.1, c: leaf[i % 5], b });
+      if (hash2(i, 7, 83) < 0.5) { const q = r - 2 - hash2(i, 8, 83) * 2, fx = Math.cos(a + 0.05) * q, fz = Math.sin(a + 0.05) * q; if (!scvVista(fx, fz)) T.push({ t: 'c', x: fx, y: scvGround(fx, fz) - 0.05, z: fz, ry: i, s: 1.3 + hash2(i, 9, 83), c: leaf[(i + 2) % 5], b: 0.6 }); }
     }
-    const tm = new THREE.MeshLambertMaterial({ vertexColors: true }); tm.onBeforeCompile = swayInject(0.012, 0.6); sc.add(T.mesh(tm, false)); }
-  { const G = new PB();       // tufts of grass in clumps: about the foot of the dais, and out past where the camera goes (none where it does)
-    for (let i = 0; i < 900; i++) {
-      const cl = Math.floor(i / 9), out = cl % 3 === 2, a = hash2(cl, 1, 85) * TAU, r = out ? 11.8 + hash2(cl, 2, 85) * 9 : 2.05 + Math.pow(hash2(cl, 2, 85), 1.6) * 1.6, sp = 0.5 + 0.5 * hash2(cl, 3, 85), aa = hash2(i, 4, 85) * TAU, dd = Math.sqrt(hash2(i, 5, 85)) * (out ? 0.8 : 0.45) * sp;
-      const x = Math.cos(a) * r + Math.cos(aa) * dd, z = Math.sin(a) * r + Math.sin(aa) * dd, h = (out ? 0.3 : 0.14) + hash2(i, 6, 85) * (out ? 0.4 : 0.24), v = hash2(i, 7, 85);
-      if (Math.hypot(x, z) < 2.02) continue;
-      G.cone(0.05 + v * 0.04, h, v > 0.5 ? '#2f6a40' : '#295c3a', { x, y: scvGround(x, z) + h / 2 - 0.02, z, rx: (hash2(i, 8, 85) - .5) * 0.5, rz: (hash2(i, 9, 85) - .5) * 0.5, ry: v * 3, c2: v > 0.5 ? '#9ad06a' : '#7cbc5c', sh: 0.75, flat: true }, 4);
+    for (let i = 0; i < 26; i++) { const near = i < 11, a = hash2(i, 1, 87) * TAU, r = near ? 2.7 + hash2(i, 2, 87) * 1.6 : 8.5 + hash2(i, 2, 87) * 5, x = Math.cos(a) * r, z = Math.sin(a) * r; F.push({ t: 'f', x, y: scvGround(x, z) - 0.02, z, ry: i * 2, s: near ? 0.5 + hash2(i, 3, 87) * 0.35 : 1.1 + hash2(i, 3, 87) * 0.6, c: '#5f9a58', b: 0.8 }); }
+    strewIn(sc, { a: treeGeo('broad', 1), b: treeGeo('broad', 2), c: treeGeo('shrub', 3) }, leafMat('leaf', 0.03), T); strewIn(sc, { p: treeGeo('pine', 5) }, leafMat('pine', 0.02), P); strewIn(sc, { f: fernGeo(1) }, leafMat('fern', 0.05), F, true, leafDepth('fern')); }
+  { const G = [], cg = ['#6d9f4a', '#5c9048', '#7da850'];       // grass in clumps, with flowers in it: about the foot of the dais, and out past where the camera goes (low where it does)
+    for (let i = 0; i < 620; i++) {
+      const cl = Math.floor(i / 6), out = cl % 3 === 2, a = hash2(cl, 1, 85) * TAU, r = out ? 9 + hash2(cl, 2, 85) * 11 : 2.1 + Math.pow(hash2(cl, 2, 85), 1.5) * 4.2, sp = 0.5 + 0.5 * hash2(cl, 3, 85), aa = hash2(i, 4, 85) * TAU, dd = Math.sqrt(hash2(i, 5, 85)) * (out ? 0.9 : 0.5) * sp, x = Math.cos(a) * r + Math.cos(aa) * dd, z = Math.sin(a) * r + Math.sin(aa) * dd, v = hash2(i, 7, 85);
+      if (Math.hypot(x, z) < 2.08) continue; const fl = !out && v > 0.9;
+      G.push({ t: fl ? 'w' : 'g', x, y: scvGround(x, z), z, ry: v * TAU, s: fl ? 1.3 : (out ? 2.0 : 1.05) + hash2(i, 6, 85) * (out ? 1.4 : 0.8), c: fl ? ['#ffffff', '#ffe27a', '#d8a8ff'][i % 3] : cg[i % 3], b: fl ? 0.85 : 0.8 + v * 0.25 });
     }
-    const gm = new THREE.MeshLambertMaterial({ vertexColors: true }); gm.onBeforeCompile = swayInject(0.11, 0.0); const m = G.mesh(gm, false); m.receiveShadow = true; sc.add(m); }
+    strewIn(sc, { g: tuft(1, 15, 0.15, 0.012).geo(), w: flower(4, '#ffffff', '#ffd24a').geo() }, bladeMat(0.09), G); }
   { const L = new PB(), Gl = new PB();       // two lanterns behind the dais
-    for (const [x, z] of [[-2.9, -2.6], [3.1, -2.3]]) { const y = scvGround(x, z); L.cyl(0.04, 0.06, 1.25, '#3d444b', { x, y: y + 0.62, z }, 6).box(0.22, 0.05, 0.22, '#3d444b', { x, y: y + 1.25, z }).cone(0.17, 0.17, '#2c3238', { x, y: y + 1.62, z, flat: true }, 4); Gl.oct(0.1, '#ffe7ad', { x, y: y + 1.42, z, sy: 1.3, sh: 0.85 }); const h = halo('#ffc866', 1.5, 0.55); h.position.set(x, y + 1.42, z); sc.add(h); }
+    for (const [x, z] of [[-2.9, -2.6], [3.1, -2.3]]) { const y = scvGround(x, z); lantern(L, Gl, x, y, z, true); const h = halo('#ffc866', 1.5, 0.55); h.position.set(x, y + 1.31, z); sc.add(h); }
     sc.add(L.mesh(GX.mat.vc)); sc.add(new THREE.Mesh(Gl.geo(), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }))); }
   { const n = 96, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));       // motes that drift up, in the colours of the look
     B.motes = []; for (let i = 0; i < n; i++) B.motes.push({ a: Math.random() * TAU, r: 1.4 + Math.random() * 6, y: Math.random() * 4.4, u: 0.18 + Math.random() * 0.3, w: (Math.random() - .5) * 0.25, c: new THREE.Color() });
@@ -1337,9 +1339,8 @@ function scvBuild() {
       const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false, toneMapped: false })); m.renderOrder = -1; m.frustumCulled = false; sc.add(m); B.ridge.push(m);
     } }
   { const S = new PB(), g = B.big = new THREE.Group(), W = '#ffffff', sp = (w, h, y, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GX.tex.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op, fog: false, toneMapped: false })); s.scale.set(w, h, 1); s.position.y = y; g.add(s); B.halos.push(s); };       // the great shard, afloat over the far end of the valley: the light about it, the light going up from it and the mist under it are of the hero's colour, as the small ones' is
-    S.oct(1.85, '#8fa0ba', { sy: 3.1, rz: 0.1, rx: -0.06, c2: W, sh: 0.72 }).oct(0.95, '#8496b2', { x: -2.4, y: -1.5, z: 0.6, sy: 2.7, rz: -0.24, c2: W, sh: 0.72 }).oct(0.72, '#8fa0ba', { x: 2.1, y: 1.3, z: -0.5, sy: 2.5, rz: 0.3, c2: W, sh: 0.72 })
-      .oct(0.4, '#9fb0c8', { x: 1.5, y: -4.1, z: 0.9, sy: 2.2, rz: -0.4, c2: W, sh: 0.7 }).oct(0.3, '#9fb0c8', { x: -1.4, y: 4.3, z: -0.4, sy: 2.2, rz: 0.35, c2: W, sh: 0.7 }).oct(0.24, '#9fb0c8', { x: -3.4, y: 2.2, z: 0.2, sy: 2, rz: 0.6, c2: W, sh: 0.7 }).oct(0.2, '#9fb0c8', { x: 3.3, y: -2.3, z: -0.2, sy: 2, rz: -0.5, c2: W, sh: 0.7 });
-    B.bigM = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, toneMapped: false }); g.add(new THREE.Mesh(S.geo(), B.bigM));
+    const u = 0.4; [[1.95, '#b4c2d8', 0, 0, 0, 3.1, 0.1, -0.06], [1.0, '#a9b8d0', -2.4, -1.5, 0.6, 2.7, -0.24, 0], [0.78, '#b4c2d8', 2.1, 1.3, -0.5, 2.5, 0.3, 0], [0.42, '#c0cde0', 1.5, -4.1, 0.9, 2.2, -0.4, 0], [0.32, '#c0cde0', -1.4, 4.3, -0.4, 2.2, 0.35, 0], [0.25, '#c0cde0', -3.4, 2.2, 0.2, 2, 0.6, 0], [0.21, '#c0cde0', 3.3, -2.3, -0.2, 2, -0.5, 0]].forEach(([r, c, x, y, z, sy, rz, rx], i) => S.gem(r * u, c, { x: x * u, y: y * u, z: z * u, sy, rz, rx, c2: W, sh: 0.75 }, i * 2 + 3));
+    B.bigM = gemMat({ vertexColors: true, emissive: new THREE.Color(1, 1, 1), fog: false }); { const m = new THREE.Mesh(S.geo(), B.bigM); m.scale.setScalar(1 / u); g.add(m); }
     sp(30, 30, 0, 0.4); sp(5, 90, 32, 0.46); sp(58, 8, -8.6, 0.2);
     g.position.set(SCV_BIG[0], 10, SCV_BIG[1]); sc.add(g); }
   { B.fall = []; B.fallC = new THREE.Color(1, 1, 1);       // shards coming down the sky: a ribbon of light each, bright at its head
@@ -1420,9 +1421,9 @@ function scvSky() {       // the sky, the fog, the mountains and the light, as t
 function scvTint(key, skin) {       // the glade in the colours of a look: the sky low down and the fog (scvSky), the shards, the light behind the hero and the motes
   const B = SCV, L = heroLook(key, skin), s = SKINS[key][skin] || {}, glow = L.glow || L.trim || '#9fd3ff';
   B.glow = glow; if (B.tod0 == null) { const d = new Date(); B.tod0 = (d.getHours() + d.getMinutes() / 60) / 24; B.todA = 0; B.tod = B.todFix != null ? B.todFix : B.tod0; } scvSky();
-  B.shardM.color.copy(lin(glow)); for (const h of B.halos) h.material.color.copy(lin(glow));
+  B.shardM.color.copy(lin(glow)); B.shardM.emissive.copy(lin(glow)); for (const h of B.halos) h.material.color.copy(lin(glow));
   B.rim.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.35).convertSRGBToLinear());
-  B.bigM.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.22).convertSRGBToLinear()); B.fallC.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.5).convertSRGBToLinear());
+  B.bigM.color.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.22).convertSRGBToLinear()); B.bigM.emissive.copy(B.bigM.color); B.fallC.copy(new THREE.Color(glow).lerp(new THREE.Color('#ffffff'), 0.5).convertSRGBToLinear());
   const mc = [s.aura || glow].concat(s.sk || HEROES[key].skills.map(q => q.c)); B.motes.forEach((m, i) => m.c.set(mc[i % mc.length]).convertSRGBToLinear());
   zkGlade(B, key, skin);
   B.fung.visible = key === 'golgoth'; if (B.fung.visible) { const cp = lin(L.cap || glow); B.fungCapM.color.copy(cp); for (const h of B.fungH) h.material.color.copy(cp); B.fungShelfM.color.copy(lin(L.shelf || '#e08a3a')); B.fspM.color.copy(lin(L.spore || glow)); }       // (Golgoth's wood gone to rot, in the colours of his look)

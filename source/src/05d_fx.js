@@ -85,15 +85,16 @@ function fxInit() {
   FG.beam = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true).rotateX(HP2);
   FG.sphere = new THREE.SphereGeometry(1, 20, 12);
   FG.dome = new THREE.SphereGeometry(1, 24, 10, 0, TAU, 0, HP2);
-  FG.oct = new THREE.OctahedronGeometry(1, 0);
-  FG.chak = new THREE.TorusGeometry(1, 0.13, 5, 22).rotateX(HP2); FG.tooth = new THREE.ConeGeometry(0.17, 0.5, 4).rotateZ(-HP2).translate(1.22, 0, 0);
-  FG.spike = new THREE.ConeGeometry(1, 1, 5).translate(0, 0.5, 0).toNonIndexed(); FG.spike.computeVertexNormals();
-  FG.shaft = new THREE.CylinderGeometry(0.02, 0.02, 0.8, 5).rotateZ(HP2);
+  { const g = FG.oct = new THREE.SphereGeometry(1, 14, 10), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), q = 1.4, k = Math.pow(Math.pow(Math.abs(x), q) + Math.pow(Math.abs(y), q) + Math.pow(Math.abs(z), q), -1 / q); P.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); }       // a spark: a ball drawn out to points along its three lines
+  FG.gem = gemGeo(1, 3); FG.stone = stoneGeo(5, 12, 8, 1); FG.stone.deleteAttribute('color');
+  FG.chak = new THREE.TorusGeometry(1, 0.13, 8, 40).rotateX(HP2); FG.tooth = new THREE.ConeGeometry(0.17, 0.5, 10).rotateZ(-HP2).translate(1.22, 0, 0);
+  FG.spike = spikeGeo(1, 1, 10).translate(0, 0.5, 0);
+  FG.shaft = new THREE.CylinderGeometry(0.02, 0.02, 0.8, 8).rotateZ(HP2);
   FG.leaf = leafGeo(1, 0.4, 0.1).rotateZ(-HP2).rotateX(HP2).translate(-0.5, 0, 0);       // a leaf of iron lying flat, its length along X: what Orin throws
-  FG.tip = new THREE.ConeGeometry(0.06, 0.2, 5).rotateZ(-HP2).translate(0.48, 0, 0);
-  FG.hook = new THREE.TorusGeometry(0.2, 0.045, 5, 10, 4.2).rotateX(HP2);
-  FG.trap = new THREE.TorusGeometry(0.34, 0.05, 5, 12).rotateX(HP2);
-  FG.jaw = new THREE.TorusGeometry(0.36, 0.055, 5, 8, Math.PI);
+  FG.tip = new THREE.ConeGeometry(0.06, 0.2, 10).rotateZ(-HP2).translate(0.48, 0, 0);
+  FG.hook = new THREE.TorusGeometry(0.2, 0.045, 8, 20, 4.2).rotateX(HP2);
+  FG.trap = new THREE.TorusGeometry(0.34, 0.05, 8, 28).rotateX(HP2);
+  FG.jaw = new THREE.TorusGeometry(0.36, 0.055, 8, 18, Math.PI);
   GX.mat.trap = new THREE.MeshLambertMaterial({ color: lin('#8d949c') });
   FG.plume = plumeGeo(); FG.wingArm = wingArmGeo();
 }
@@ -401,7 +402,7 @@ function sunburst3(x, z, r, n, hex, dur, w, y) {      // straight rays from a po
 }
 function shards3(x, y, z, n, hex, speed, dur) {      // splinters of something broken: flung out, tumbling, falling
   const g = new THREE.Group(), mat = fxMat(hex, 1), P = [];
-  for (let i = 0; i < n; i++) { const m = shared(new THREE.Mesh(FG.oct, mat)), a = Math.random() * TAU, v = speed * (0.4 + Math.random() * 0.6), q = 0.05 + Math.random() * 0.09; m.scale.set(q * 0.35, q * 2.2, q); m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3); g.add(m); P.push([Math.cos(a) * v, 1.5 + Math.random() * 3.2, Math.sin(a) * v, (Math.random() - .5) * 14, (Math.random() - .5) * 14]); }
+  for (let i = 0; i < n; i++) { const m = shared(new THREE.Mesh(FG.gem, mat)), a = Math.random() * TAU, v = speed * (0.4 + Math.random() * 0.6), q = 0.05 + Math.random() * 0.09; m.scale.set(q * 0.35, q * 2.2, q); m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3); g.add(m); P.push([Math.cos(a) * v, 1.5 + Math.random() * 3.2, Math.sin(a) * v, (Math.random() - .5) * 14, (Math.random() - .5) * 14]); }
   g.position.set(x, y, z); g.renderOrder = 4;
   const e = fxAdd(g, dur, k => { const t = k * dur; for (let i = 0; i < n; i++) { const m = g.children[i], p = P[i]; m.position.set(p[0] * t, Math.max(0.03 - y, p[1] * t - 6.5 * t * t), p[2] * t); m.rotation.x += p[3] * FX.dt; m.rotation.z += p[4] * FX.dt; } mat.opacity = Math.min(1, (1 - k) / 0.35); });
   e.mat = mat;
@@ -469,14 +470,15 @@ function claws3(x, y, z, ang, len, hex, dur) {       // three parallel strokes
   const rot = Math.atan2(Math.sin(ang), Math.cos(ang)) * 0 + 0.6;
   for (let i = -1; i <= 1; i++) { const ox = -Math.sin(ang) * i * 0.3, oz = Math.cos(ang) * i * 0.3; cut3(x + ox, y + i * 0.18, z + oz, len * (1 - Math.abs(i) * 0.15), rot, hex, dur); cut3(x + ox, y + i * 0.18, z + oz, len * 0.7, rot, '#ffffff', dur * 0.75, len * 0.03); }
 }
+function stoneCopy() { const a = plainStone('#9da1a9', 0.95), m = a.clone(); m.onBeforeCompile = a.onBeforeCompile; m.customProgramCacheKey = a.customProgramCacheKey; return m; }
 function stoneFx(tid, dur) {       // Petrify: whoever is held stands as a statue of himself, grey and still, in the pose he was caught in; when the hold is over the stone cracks off him
   const v = V.views.get(tid); if (!v || !v.o || !v.u || FX.list.length > 160) return;
   const o = v.o, u = v.u, g = o.clone(true), H = new THREE.Group(), kill = [], R = u.r * S3 * 0.8 + 0.25;
-  const mat = (GX.mat.stone || (GX.mat.stone = new THREE.MeshStandardMaterial({ color: lin('#8d9199'), roughness: 0.95, metalness: 0, flatShading: true }))).clone();
+  const mat = stoneCopy();
   g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.iceShell || (x.isMesh && (x.material.map || x.material.blending === THREE.AdditiveBlending))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = true; x.renderOrder = 0; x.userData.own = 0; x.userData.ownGeo = 0; } });       // (glows and textured planes are no part of a statue)
   for (const k of kill) k.parent.remove(k);
   o.updateWorldMatrix(true, false); o.matrixWorld.decompose(g.position, g.quaternion, g.scale); g.visible = true; const y0 = g.position.y; H.add(g);
-  for (let i = 0; i < 6; i++) { const m = shared(new THREE.Mesh(FG.oct, mat)), a = i / 6 * TAU + 0.4, q = 0.13 + (i % 3) * 0.05; m.position.set(Math.cos(a) * R * 0.85, q * 0.5, Math.sin(a) * R * 0.85); m.scale.set(q * 1.3, q, q * 1.1); m.rotation.set(i * 1.3, i * 0.7, i * 2.1); m.castShadow = true; m.userData.rub = 1; H.add(m); }       // rubble at his feet
+  for (let i = 0; i < 6; i++) { const m = shared(new THREE.Mesh(FG.stone, mat)), a = i / 6 * TAU + 0.4, q = 0.13 + (i % 3) * 0.05; m.position.set(Math.cos(a) * R * 0.85, q * 0.5, Math.sin(a) * R * 0.85); m.scale.set(q * 1.3, q, q * 1.1); m.rotation.set(i * 1.3, i * 0.7, i * 2.1); m.castShadow = true; m.userData.rub = 1; H.add(m); }       // rubble at his feet
   let done = false, lx = g.position.x, lz = g.position.z;
   const brk = () => { if (done) return; done = true; H.visible = false; if (v.o === o) o.visible = true; if (!v.root.visible) return;
     shards3(lx, 0.9, lz, 16, '#c3c8d0', 3.6, 0.7); debris(lx, 0.5, lz, 16, '#8d9099', 3.6, 0.22, 0.65); smoke(lx, 0.5, lz, 7, '#a3a7af', 0.55, 0.7, 0.5); ring3(lx, lz, 0.2, R * 1.6, 0.3, '#d5dae2', 0.6, true); flash3(lx, 1, lz, 1.6, 0.16, '#e8ecf2'); };
@@ -524,7 +526,7 @@ function quakeFx(x, z, r, c, pw) {      // heavy ground impact: cracks that ling
 }
 function frostBurst(x, z, r, c) {      // a crown of ice that erupts and melts
   const g = new THREE.Group(), mat = fxMat(lite(c || '#8fe6ff', 0.45), 0.85, { blending: THREE.NormalBlending }), n = 15;
-  for (let i = 0; i < n; i++) { const inner = i >= 10, a = i / (inner ? 5 : 10) * TAU + Math.random() * 0.4, d = r * (inner ? 0.3 + Math.random() * 0.2 : 0.62 + Math.random() * 0.3), m = shared(new THREE.Mesh(FG.oct, mat)); m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.set(Math.sin(a) * 0.3, a, -Math.cos(a) * 0.3); m.userData.h = (inner ? 1.0 : 0.55) + Math.random() * 0.6; g.add(m); }
+  for (let i = 0; i < n; i++) { const inner = i >= 10, a = i / (inner ? 5 : 10) * TAU + Math.random() * 0.4, d = r * (inner ? 0.3 + Math.random() * 0.2 : 0.62 + Math.random() * 0.3), m = shared(new THREE.Mesh(FG.gem, mat)); m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.set(Math.sin(a) * 0.3, a, -Math.cos(a) * 0.3); m.userData.h = (inner ? 1.0 : 0.55) + Math.random() * 0.6; g.add(m); }
   g.position.set(x, 0, z);
   const e = fxAdd(g, 1.3, k => { const up = k < 0.1 ? k / 0.1 : 1, f = k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1; mat.opacity = 0.85 * f; for (const m of g.children) m.scale.set(0.15, m.userData.h * up, 0.15); });
   e.mat = mat;
@@ -547,14 +549,14 @@ function iceCoat(tid, c, dur) {
   const u = v.u, x0 = u.x * S3, z0 = u.y * S3;
   if (v.iceC) { flash3(x0, 1.0, z0, 1.6, 0.18, c); shards3(x0, 1.0, z0, 5, lite(c, 0.5), 2.4, 0.4); return; }
   v.iceC = 1;
-  const coat = new THREE.MeshStandardMaterial({ color: lin(lite(c, 0.6)), emissive: lin(shade(c, -0.5)), transparent: true, opacity: 0, roughness: 0.12, metalness: 0.3, flatShading: true, depthWrite: false });
+  const coat = new THREE.MeshStandardMaterial({ color: lin(lite(c, 0.6)), emissive: lin(shade(c, -0.5)), transparent: true, opacity: 0, roughness: 0.1, metalness: 0.2, envMap: SURF.env, envMapIntensity: 1.6, depthWrite: false });
   coat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += objectNormal * 0.04;'); };
   const parts = [], shells = []; if (v.kind === 'hero') v.o.traverse(x => { if (x.isMesh && x.userData.cm) parts.push(x); });
   for (const m of parts) { const q = new THREE.Mesh(m.geometry, coat); q.renderOrder = 3; q.userData.iceShell = 1; m.add(q); shells.push(q); }
   const tint = v.kind === 'hero' && v.mat && v.mat.color, c0 = tint ? v.mat.color.clone() : null; ICE_TINT.copy(lin('#a9dcff'));
   const g = new THREE.Group(), cr = fxMat(lite(c, 0.25), 0.85, { blending: THREE.NormalBlending }), gl = fxMat('#ffffff', 0.7), fl = new THREE.Mesh(FG.plane, fxMat(lite(c, 0.25), 0.7, { map: GX.tex.frost })), P = [], R = u.r * S3 * 0.55 + 0.2, N = 8;
   fl.position.y = 0.06; fl.scale.set(R * 3.6, 1, R * 3.6); g.add(fl);
-  for (let i = 0; i < N; i++) { const m = shared(new THREE.Mesh(FG.oct, cr)), h = shared(new THREE.Mesh(FG.oct, gl)), a = i / N * TAU + Math.random() * 0.4, d = R * (0.55 + Math.random() * 0.45), ht = 0.3 + Math.random() * 0.35;
+  for (let i = 0; i < N; i++) { const m = shared(new THREE.Mesh(FG.gem, cr)), h = shared(new THREE.Mesh(FG.gem, gl)), a = i / N * TAU + Math.random() * 0.4, d = R * (0.55 + Math.random() * 0.45), ht = 0.3 + Math.random() * 0.35;
     m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.set(Math.sin(a) * 0.35, a, -Math.cos(a) * 0.35); h.position.copy(m.position); h.rotation.copy(m.rotation); g.add(m); g.add(h); P.push({ m, h, ht, w: 0.09 + Math.random() * 0.06 }); }
   g.renderOrder = 4; let done = false, lx = x0, lz = z0; const life = dur + 4;
   const brk = (shatter) => { if (done) return; done = true; g.visible = false; for (const q of shells) if (q.parent) q.parent.remove(q); if (c0 && V.views.get(tid) === v) v.mat.color.copy(c0); v.iceC = 0;
