@@ -1,0 +1,129 @@
+"""A hero put together: its body, the pieces on it, their unfolding into one texture, their shade, and the file the game reads."""
+import io, json, struct, sys, zlib, os
+import numpy as np
+from PIL import Image
+import bpy
+import body as B_, mesh as M, paint as PT
+from mesh import Piece, Skin, tube, sheet, curve, clip, hem_dist, lip, lining, shade, norm, normals, smooth, tris
+from body import Body, BONES, BI, rot, rot_between
+NB = 40
+
+
+class Figure:
+    def __init__(self, key, size=1536, musc=.5, **body):
+        self.key, self.size, self.musc = key, size, musc; self.body = Body(**body); self.sex = self.body.sex; self.skin = Skin(self.body, NB); self.pieces = []; self.bones = list(BONES); self.extra = []; self.P = self.body.P; self.J = self.body.J
+        self._face()
+
+    # ---- bones besides the game's own: a cloak's or a tail of hair's, each three hinges one below another
+    def chain(self, name, at, length, parent):
+        """three hinges hanging from `at`: name, name1, name2 (the game swings them)"""
+        for i in range(3): self.bones.append(name + (str(i) if i else '')); self.extra.append((name + (str(i) if i else ''), parent if i == 0 else name + (str(i - 1) if i > 1 else ''), [float(v) for v in (np.asarray(at) - self.P[parent] if i == 0 else [0, -length / 3, 0])]))
+        self.P[name] = np.asarray(at, float); self.P[name + '1'] = self.P[name] + [0, -length / 3, 0]; self.P[name + '2'] = self.P[name] + [0, -2 * length / 3, 0]; self.body.R.update({name + x: np.eye(3) for x in ('', '1', '2')}); return name
+
+    def bi(self, b): return self.bones.index(b)
+
+    def w(self, *a, n=1):
+        """weights: w('hips'), w(('hips', .6), ('legL', .4)); n: as many rows of them"""
+        r = np.zeros(NB, np.float32)
+        for x in a: b, k = x if isinstance(x, tuple) else (x, 1); r[self.bi(b)] += k
+        return np.tile(r / r.sum(), (n, 1))
+
+    def wmix(self, A, B, t): t = np.asarray(t, float)[:, None]; return A * (1 - t) + B * t
+
+    def near(self, V, k=6):
+        """tied as the body under it is"""
+        from scipy.spatial import cKDTree
+        u = self.skin.used; d, i = cKDTree(self.skin.V[u]).query(V, k); w = 1 / (d + 1e-4); return ((self.skin.W[u][i] * w[..., None]).sum(1) / w.sum(1)[:, None]).astype(np.float32)
+
+    def add(self, *p):
+        for q in p: self.pieces.append(q)
+        return p[0]
+
+    def _face(self):
+        b = self.body; G = b.B.groups; V = b.V; f = {}
+        L = np.unique(G['helper-l-eye']); c = V[L].mean(0); r = np.linalg.norm(V[L] - c, axis=1).mean(); f['eye'] = c; f['er'] = r; f['ew'] = r * 1.06
+        f['eyeR'] = V[np.unique(G['helper-r-eye'])].mean(0); f['mouth'] = b.J.get('oris05', c); d = np.zeros(len(V)); i, t = b.B.target('mouth/mouth-upperlip-volume-incr'); d[i] += np.linalg.norm(t, axis=1); i, t = b.B.target('mouth/mouth-lowerlip-volume-incr'); d[i] += np.linalg.norm(t, axis=1); d /= d.max(); self.lipmask = d
+        m = d > .3; ml = V[m]; f['mouth'] = np.array([0, np.median(ml[:, 1]), ml[:, 2].max()]); f['mw'] = np.abs(ml[:, 0]).max()
+        front = (np.abs(V[:, 0]) < .004 * b.sc / .118 * 1) & (V[:, 1] < c[1]) & (V[:, 1] > f['mouth'][1]) & (self.skin.wh > .5); u = np.nonzero(front)[0]; f['nose'] = V[u[np.argmax(V[u, 2])]] if len(u) else c - [0, .04, -.03]; self.face = f
+
+    # ---- the body itself where it shows, its eyes
+    def flesh(self, field=None, a='skin', lipc=None, browc='hair-0.3', **opt):
+        """the skin that shows: field > 0 (what clothes hide need not be there). The head is painted as a face"""
+        s = self.skin; hd = s.wh > .5; p = Piece(s.V, s.F, s.W, a, a, 'skin', 'skin', 'skin'); p.N = s.N.copy(); p.at['lip'] = self.lipmask
+        f = np.ones(len(s.V)) if field is None else np.asarray(field, float)
+        yb = self.face['eye'][1] + self.face['ew'] * .8; H = clip(p, np.where(s.wh > .9, np.minimum(f, 1), -1.0)); rest = clip(p, np.minimum(f, np.where(s.wh > .9, -1.0, 1)))
+        up = clip(H, H.V[:, 1] - yb); lo = clip(H, yb - H.V[:, 1]); 
+        up, lo = M.thin(up, .5), M.thin(lo, opt.pop('keep', .72)); rest = M.thin(rest, .42)
+        for q, c in ((up, browc), (lo, lipc or shade(a, -.25))): q.paint = 'face'; q.b = c; q.wb = 'hair' if c == browc else 'skin'; q.opt = dict(opt); self.add(q)
+        if len(rest.F): self.add(rest)
+        return rest
+
+    def eyes(self, iris='eye', white='#d2ccc6', scale=1.0, lash='#17100f', **opt):
+        b = self.body; W = self.w('head')
+        for g, k in (('helper-l-eye', 1), ('helper-r-eye', -1)):
+            Q = b.B.groups[g]; V = b.V; F = tris(Q); u = np.unique(F); c = V[u].mean(0); r = np.linalg.norm(V[u] - c, axis=1).mean(); P = c + (V - c) * scale; p = Piece(P, F, np.tile(W, (len(V), 1)), white, iris, 'eye', 'eye', 'eye', c=c, r=r * scale, **dict(dict(gaze=np.array([-.035 * k, -.02, 1])), **opt)).compact(); p.N = norm(p.V - c); self.add(p)
+        if lash:
+            for g in ('helper-l-eyelashes-2', 'helper-r-eyelashes-2', 'helper-l-eyelashes-1', 'helper-r-eyelashes-1'):
+                Q = b.B.groups.get(g)
+                if Q is None or (self.sex == 'm' and g.endswith('1')): continue
+                F = tris(Q); p = Piece(b.V, F, np.tile(W, (len(b.V), 1)), lash, None, 'plain', None, 'plain').compact(); bd = np.concatenate(M.border(p.F)); 
+                p.N = None; q = p.copy().flip(); self.add(p, q)
+
+    # ---- out
+    def shadeof(self, V, N, F, rays=96, far=.55, plain=False, of=None):
+        """how much of the sky each corner sees past the rest of the hero (more of it counted from above)"""
+        from embreex import rtcore_scene as rs, mesh_construction as mc
+        sc = rs.EmbreeScene(); mc.TriangleMesh(sc, (V if of is None else of)[F].astype(np.float32)); i = np.arange(rays) + .5; ph = np.arccos(1 - i / rays * .97); th = np.pi * (1 + 5 ** .5) * i; D = np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1)
+        a = np.cross(N, np.where(np.abs(N[:, 1:2]) < .9, [[0, 1, 0]], [[1, 0, 0]])); a /= np.maximum(np.linalg.norm(a, axis=1), 1e-9)[:, None]; b = np.cross(N, a); hit = np.zeros(len(V)); tot = np.zeros(len(V)); O = (V + N * .004).astype(np.float32)
+        for d in D:
+            W = d[0] * a + d[1] * b + d[2] * N; w = np.full(len(V), 1.0) if plain else np.maximum(d[2] * (.65 + .5 * W[:, 1]), .02); t = sc.run(O, W.astype(np.float32), query='DISTANCE'); hit += np.where(t < far, w if plain else w * (1 - .75 * np.minimum(t, far) / far), 0); tot += w
+        return 1 - hit / tot
+
+    def write(self, path, lod=None, quality=82):
+        import xatlas
+        V, N, F, W, pid, at = [], [], [], [], [], {}; n = 0; keys = set().union(*[p.at for p in self.pieces])
+        for i, p in enumerate(self.pieces):
+            p.compact(); V.append(p.V); N.append(p.nrm()); F.append(p.F + n); W.append(p.W); pid.append(np.full(len(p.F), i)); n += len(p.V)
+            for k in keys: at.setdefault(k, []).append(p.at.get(k, np.zeros(len(p.V))))
+        V, N, F, W, pid = np.concatenate(V), np.concatenate(N), np.concatenate(F), np.concatenate(W), np.concatenate(pid); at = {k: np.concatenate(v) for k, v in at.items()}; vp = np.zeros(len(V), int); vp[F.ravel()] = np.repeat(pid, 3)
+        # what no eye can see (skin under cloth, cloth under plate) is left out
+        c = V[F].mean(1); nf = norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])); vis = self.shadeof(c, nf, F, 64, 1.2, True, V); vv = self.shadeof(V, N, F, 64, 1.2, True); hid = (vis < .015) & (vv[F].max(1) < .03); F, pid = F[~hid], pid[~hid]; vp = np.zeros(len(V), int); vp[F.ravel()] = np.repeat(pid, 3)
+        if os.environ.get('SAY'): print('  hidden', hid.sum(), [(i, p.a, p.paint, int((pid == i).sum())) for i, p in enumerate(self.pieces)])
+        big = np.array([p.opt.get('res', 2.0 if p.paint in ('face', 'eye') else .62 if p.paint == 'hair' else .7 if 'inside' in p.opt or p.paint == 'plain' else 1.0) for p in self.pieces])
+        at_ = xatlas.Atlas(); co = xatlas.ChartOptions(); co.max_iterations = 2; po = xatlas.PackOptions(); po.resolution = self.size; po.padding = 3; po.bilinear = True; po.bruteForce = False
+        offs = []
+        for i, p in enumerate(self.pieces):
+            fi = F[pid == i]
+            if not len(fi): offs.append(None); continue
+            u, inv = np.unique(fi, return_inverse=True); at_.add_mesh((V[u] * big[i]).astype(np.float32), inv.reshape(-1, 3).astype(np.uint32), N[u].astype(np.float32)); offs.append(u)
+        at_.generate(co, po); VM, FF, UV, PI = [], [], [], []; n = 0
+        k_ = 0
+        for i in range(len(self.pieces)):
+            if offs[i] is None: continue
+            vm, f2, uv = at_[k_]; k_ += 1; VM.append(offs[i][vm]); FF.append(f2.astype(int) + n); UV.append(uv); PI.append(np.full(len(f2), i)); n += len(vm)
+        VM, FF, UV, PI = np.concatenate(VM), np.concatenate(FF), np.concatenate(UV), np.concatenate(PI)
+        print('  sheet %d%% full, %d x %d' % (at_.utilization * 100, at_.width, at_.height)); 
+        if at_.atlas_count > 1: print('  ! atlas spilled', at_.atlas_count)
+        ao = self.shadeof(V, N, F)[VM]; cv = np.zeros(len(V))
+        A = M.adj(len(V), F); co_ = A.tocoo(); d = V[co_.col] - V[co_.row]; l = np.linalg.norm(d, axis=1); q = np.einsum('ij,ij->i', d, N[co_.row]) / np.maximum(l, 1e-9); np.add.at(cv, co_.row, q); cv /= np.maximum(np.asarray(A.sum(1)).ravel(), 1); cv = cv[VM]
+        V2, N2, W2 = V[VM], N[VM], W[VM]; at2 = {k: v[VM] for k, v in at.items()}; S = PT.paint(self, V2, N2, FF, UV, at2, PI, ao, cv, self.size)
+        # colours: for each piece its two, and what they are made of
+        ci = {}
+        def slot(c, w): k = (c, w); ci.setdefault(k, len(ci)); return ci[k]
+        sa = np.array([slot(p.a, p.wa) for p in self.pieces]); sb = np.array([slot(p.b, p.wb) for p in self.pieces]); vp2 = np.zeros(len(V2), int); vp2[FF.ravel()] = np.repeat(PI, 3)
+        if len(ci) > 48: print('  ! too many colours:', len(ci))
+        # order the triangles so that neighbours come together, and the corners as they are first met
+        o = np.argsort(PI, kind='stable'); FF = FF[o]; seen, inv = np.unique(FF.ravel(), return_index=True); order = seen[np.argsort(inv)]; back = np.zeros(len(V2), int); back[order] = np.arange(len(order)); FF = back[FF]; V2, N2, W2, UV, vp2 = V2[order], N2[order], W2[order], UV[order], vp2[order]; fl = at2['fl'][order]
+        lo, hi = V2.min(0), V2.max(0); q = np.round((V2 - lo) / (hi - lo) * 65535).astype(np.uint16); nn = np.round(N2 * 127).astype(np.int8); uv = np.round(np.clip(UV, 0, 1) * 65535).astype(np.uint16); wi = np.argsort(-W2, axis=1)[:, :4]; ww = np.take_along_axis(W2, wi, 1); ww /= ww.sum(1, keepdims=True); wq = np.round(ww * 255).astype(int); wq[:, 0] += 255 - wq.sum(1)
+        dl = lambda a: np.diff(a.astype(np.int64), axis=0, prepend=0)       # differences pack smaller
+        pack = lambda a, t: b''.join((dl(a[:, i]) & (0xffff if t == np.uint16 else 0xff)).astype(t).tobytes() if t != np.uint16 else self._split(dl(a[:, i]) & 0xffff) for i in range(a.shape[1]))
+        fi = FF.ravel(); body_ = [pack(q, np.uint16), pack(nn.astype(np.int64) & 0xff, np.uint8), pack(uv, np.uint16), pack(wi, np.uint8), pack(wq, np.uint8), pack(np.stack([sa[vp2], sb[vp2], np.round(np.clip(fl, 0, 1) * 255).astype(int)], 1), np.uint8), self._split((dl(fi) & 0xffff))]
+        im = Image.fromarray(np.round(np.concatenate(list(S)) * 255).astype(np.uint8), 'L'); bio = io.BytesIO(); im.save(bio, 'WEBP', quality=quality, method=6); z = zlib.compress(b''.join(body_), 9)[2:-4]
+        bind = {}
+        for b in self.bones: R = self.body.R.get(b, np.eye(3)); bind[b] = [round(float(x), 5) for x in np.concatenate([R.T.ravel(), self.P[b]])]
+        rig = self.body.rig(); head = dict(v=1, key=self.key, n=len(V2), f=len(FF), lo=[float(x) for x in lo], hi=[float(x) for x in hi], bones=self.bones, bind=[bind[b] for b in self.bones], extra=self.extra, rig={k: (round(v, 5) if np.isscalar(v) else [round(x, 5) for x in v]) for k, v in rig.items()}, slots=[[c, w] for (c, w) in ci], tex=self.size, geo=len(z), img=bio.tell())
+        h = json.dumps(head, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(b'SFIG' + struct.pack('<I', len(h)) + h + z + bio.getvalue())
+        assert len(V2) < 65535, len(V2); print(f'{self.key}: {len(V2)} corners, {len(FF)} triangles, {len(z) // 1024}K shape + {bio.tell() // 1024}K paint'); self.S = S; return S
+
+    @staticmethod
+    def _split(a): a = np.asarray(a).astype(np.uint16); return (a & 255).astype(np.uint8).tobytes() + (a >> 8).astype(np.uint8).tobytes()

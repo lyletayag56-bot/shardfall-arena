@@ -2026,12 +2026,70 @@ function buildHeroTemplate(key, skin) {
   return R.root;
 }
 function bonesOf(o) { const b = {}; o.traverse(x => { if (x.name) b[x.name] = x; }); return b; }
+/* A hero whose body has come in as a file (05ab_fig.js): the bones where that body has them, its skin on them, and on them what HERO_KIT
+   builds: arms, and what floats or burns about the hero. */
+const HERO_KIT = {}, FIG_KEYS = new Set(['caelen', 'hana', 'sari']);
+/* the shards that go round a weaver of glass (gsh), as many as n: each cut its own way, in the colours of stained glass */
+Object.assign(HERO_KIT, {
+  caelen(R, L) {       // his lance, slender, banded in gold, a long point of crystal at its head and a bead of it at its foot; and stained glass turning in the air about him
+    const gold = L.trim, gold2 = shade(gold, 0.35), cry = L.crystal || '#cfeeff', dark = '#141722', GLS = GLASS_C, W = R.P('wpnR'), put = (bn, g, hex, x, y, z, s) => { const m = new THREE.Mesh(g, crystalMat(hex)); m.position.set(x, y, z); if (s) m.scale.set(...s); R.B[bn].add(m); return m; };
+    W.cyl(0.0125, 0.015, 1.62, dark, { y: 0.28, c2: shade(dark, 0.4), m: 'wood' }, 12); for (const y of [0.16, -0.16, -0.44, 0.72]) W.tor(0.0165, 0.006, gold, { y, rx: HP2 }, 6, 14); W.cyl(0.036, 0.016, 0.11, gold, { y: 1.09, c2: gold2 }, 14).tor(0.036, 0.009, gold2, { y: 1.145, rx: HP2 }, 6, 16);
+    for (let i = 0; i < 4; i++) { const a = i * HP2; W.root([[Math.cos(a) * 0.03, 1.12, Math.sin(a) * 0.03], [Math.cos(a) * 0.075, 1.2, Math.sin(a) * 0.075], [Math.cos(a) * 0.052, 1.33, Math.sin(a) * 0.052]], 0.012, 0.003, gold, { c2: gold2, m: 'gold' }, 7, 6); }
+    put('wpnR', gemGeo(0.045, 4), cry, 0, 1.33, 0, [1, 4.6, 1]); put('wpnR', gemGeo(0.026, 2), cry, 0, -0.56, 0, [1, 1.8, 1]); { const h = halo(cry, 0.42, 0.6); h.position.set(0, 1.36, 0); R.B.wpnR.add(h); }
+    R.nb('gsh', 0.42, 1.18, 0.16, R.B.body); const n = 7; for (let i = 0; i < n; i++) { const a = i / n * TAU, r = 0.24 + 0.07 * (i % 3), m = put('gsh', gemGeo(0.05 + 0.022 * (i % 3), i + 1), GLS[i % GLS.length], Math.cos(a) * r, (i % 3 - 1) * 0.11, Math.sin(a) * r, [0.55, 1.7, 0.24]); m.rotation.set(0.5 * (i % 3 - 1), -a, 0.55); }
+    { const h = halo(L.glow, 0.5, 0.5); h.position.set(0, 0, 0); R.B.handL.add(h); }
+    return { style: 'weave' };
+  },
+  hana(R, L) {       // a great folding blade of crimson in her right hand, a second leaf folded against its foot; shears in her left (shA, shB); four paper cranes about her (crn0..3)
+    const gold = L.trim, gold2 = shade(gold, 0.35), blk = L.robe || '#1d1519', lip = L.lip || '#b3262e', bl = L.blade || L.body, steel = L.steel || '#e9d9b0', c1 = L.crane || '#ff5a4a', c2 = L.crane2 || '#ffcf5a', W = R.P('wpnR');
+    W.cyl(0.016, 0.018, 0.27, blk, { y: -0.03, m: 'leather' }, 12); for (let i = 0; i < 5; i++) W.tor(0.0185, 0.0045, gold, { y: -0.13 + i * 0.045, rx: HP2 + 0.35 }, 5, 14); W.tor(0.03, 0.008, gold, { y: -0.195 }, 7, 18).add(bladeGeo([[-0.11, 0.1, 0], [-0.03, 0.135, 0], [0.05, 0.13, 0], [0.13, 0.17, 0]], 0.036, 0.018, [0, 0, 1], 1, 12), gold, { c2: gold2, m: 'gold' });
+    W.add(bladeGeo([[-0.03, 0.12, 0], [-0.052, 0.42, 0], [-0.03, 0.8, 0], [0.075, 1.24, 0]], 0.155, 0.013, [0, 0, 1], 1, 22), bl, { c2: shade(bl, 0.3), m: 'steel', sh: 0.8 }).add(bladeGeo([[-0.045, 0.13, 0], [-0.075, 0.45, 0], [-0.052, 0.82, 0], [0.055, 1.22, 0]], 0.03, 0.017, [0, 0, 1], 1, 20), gold, { c2: gold2, m: 'gold' })
+      .add(bladeGeo([[0.03, 0.14, 0.014], [0.085, 0.3, 0.018], [0.1, 0.52, 0.014], [0.05, 0.72, 0.01]], 0.05, 0.008, [0, 0, 1], -1, 14), gold, { c2: gold2, m: 'gold' }).sph(0.022, lip, { y: 0.14, z: 0.02, m: 'gem' });
+    const WL = R.P('wpnL'); WL.cyl(0.02, 0.02, 0.035, gold, { y: 0.13, rx: HP2, m: 'gold' }, 16).sph(0.012, c1, { y: 0.13, z: 0.02, m: 'gem' });
+    for (const [n, k] of [['shA', 1], ['shB', -1]]) { R.nb(n, 0, 0.13, 0, R.B.wpnL).rotation.z = k * 0.24; R.P(n).arms = true;
+      R.P(n).add(bladeGeo([[k * 0.012, -0.04, k * 0.006], [k * 0.034, 0.14, k * 0.006], [k * 0.026, 0.34, k * 0.006], [-k * 0.012, 0.58, k * 0.004]], 0.062, 0.006, [0, 0, 1], -k, 18), steel, { c2: '#ffffff', m: 'steel' }).add(bladeGeo([[k * 0.03, 0.0, k * 0.01], [k * 0.05, 0.15, k * 0.01], [k * 0.043, 0.36, k * 0.008]], 0.016, 0.006, [0, 0, 1], -k, 10), gold, { c2: gold2, m: 'gold' })
+        .root([[0, 0, 0], [-k * 0.02, -0.07, 0], [-k * 0.034, -0.13, 0]], 0.012, 0.009, gold, { m: 'gold' }, 8, 6).tor(0.042, 0.0095, gold, { x: -k * 0.05, y: -0.17, sy: 1.25 }, 7, 22); }
+    [[-0.52, 1.55, -0.3, 0.12, c1], [0.54, 1.74, -0.26, 0.1, c2], [-0.24, 2.06, -0.42, 0.085, c2], [0.36, 1.2, -0.48, 0.095, c1]].forEach(([x, y, z, s, c], i) => {
+      const n = 'crn' + i, bn = R.nb(n, x, y, z, R.B.body); bn.userData.p0 = [x, y, z]; bn.userData.i = i; R.P(n).add(craneGeo(s, 0), c, { flat: true, c2: shade(c, 0.35), sh: 0.75, m: 'paper' });
+      for (const [w, k] of [['L', 1], ['R', -1]]) { R.nb(n + w, k * 0.1 * s, 0.1 * s, 0, bn); R.P(n + w).add(craneGeo(s, k), shade(c, 0.12), { flat: true, c2: shade(c, 0.5), sh: 0.8, m: 'paper' }); } bn.add(halo(c, s * 4.5, 0.4)); });
+    return { style: 'fold' };
+  },
+  sari(R, L) {       // the hourglass on her back (glass), and in her left hand a staff headed with cogs that turn (cog0..3)
+    const brass = L.trim, br2 = shade(brass, 0.35), brD = shade(brass, -0.3), sandC = L.sand || '#ffd76a', star = L.star || '#b79cff', wood = '#5a4028', lea = L.leather || '#6b4a2c';
+    const g = R.nb('glass', 0.02, 0.36, -0.29, R.B.spine); g.rotation.z = 0.3; g.rotation.x = 0.08; const P = R.P('glass'), clear = GX.mat.glassy || (GX.mat.glassy = new THREE.MeshStandardMaterial({ color: lin('#dff4f6'), roughness: 0.06, metalness: 0, transparent: true, opacity: 0.28, envMap: SURF.env, envMapIntensity: 1.6, depthWrite: false }));
+    for (const k of [-1, 1]) { P.cyl(0.128, 0.142, 0.03, brass, { y: k * 0.232, m: 'gold' }, 30).tor(0.138, 0.012, br2, { y: k * 0.215, rx: HP2 }, 8, 34).tor(0.13, 0.012, br2, { y: k * 0.25, rx: HP2 }, 8, 34).dome(0.07, brD, { y: k * 0.246, sy: 0.35 * k, m: 'gold' }, HP2, 20).sph(0.016, br2, { y: k * 0.282 }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; P.sph(0.0085, br2, { x: Math.cos(a) * 0.144, y: k * 0.232, z: Math.sin(a) * 0.144 }); } }
+    for (let i = 0; i < 4; i++) { const a = i * HP2 + 0.5, c = Math.cos(a) * 0.121, s = Math.sin(a) * 0.121; P.loft([[-0.22, 0.012, 0.012], [-0.17, 0.018, 0.018], [-0.13, 0.009, 0.009], [0, 0.0135, 0.0135], [0.13, 0.009, 0.009], [0.17, 0.018, 0.018], [0.22, 0.012, 0.012]], brass, { x: c, z: s, m: 'gold' }, 9, 2); }
+    { const bulb = new THREE.LatheGeometry([[0.004, -0.205], [0.075, -0.2], [0.102, -0.15], [0.096, -0.09], [0.05, -0.035], [0.014, -0.006], [0.014, 0.006], [0.05, 0.035], [0.096, 0.09], [0.102, 0.15], [0.075, 0.2], [0.004, 0.205]].map(q => new THREE.Vector2(q[0], q[1])), 28), m = new THREE.Mesh(bulb, clear); m.renderOrder = 2; g.add(m); P.tor(0.02, 0.008, brass, { rx: HP2 }, 7, 18); }
+    { const sand = new THREE.Mesh(new THREE.LatheGeometry([[0.002, -0.196], [0.07, -0.192], [0.095, -0.15], [0.09, -0.115], [0.045, -0.085], [0.002, -0.06]].map(q => new THREE.Vector2(q[0], q[1])), 22), glowMat(sandC)), up = new THREE.Mesh(new THREE.LatheGeometry([[0.002, 0.012], [0.04, 0.036], [0.07, 0.066], [0.066, 0.076], [0.002, 0.062]].map(q => new THREE.Vector2(q[0], q[1])), 20), glowMat(sandC)); g.add(sand); g.add(up); const h = halo(sandC, 0.62, 0.55); g.add(h); const st = halo(star, 0.22, 0.8); st.position.y = 0.13; g.add(st); }
+    P.box(0.05, 0.4, 0.02, lea, { x: 0.06, z: 0.125, rz: -0.3, m: 'leather' });
+    const W = R.P('wpnL');
+    W.cyl(0.0145, 0.0175, 1.52, wood, { y: 0.2, c2: shade(wood, 0.25), m: 'wood' }, 12).loft([[-0.7, 0.001, 0.001], [-0.6, 0.017, 0.017], [-0.56, 0.026, 0.026], [-0.53, 0.018, 0.018]], brass, { c2: br2, m: 'gold' }, 12, 2); for (const y of [-0.5, -0.14, 0.13, 0.62]) W.cyl(0.0215, 0.0215, 0.036, brass, { y, m: 'gold' }, 16).tor(0.022, 0.005, br2, { y: y + 0.018, rx: HP2 }, 5, 16).tor(0.022, 0.005, br2, { y: y - 0.018, rx: HP2 }, 5, 16);
+    for (let i = 0; i < 6; i++) W.tor(0.0185, 0.005, lea, { y: -0.09 + i * 0.034, rx: HP2 + 0.25, m: 'leather' }, 5, 12); W.loft([[0.9, 0.017, 0.017], [0.95, 0.034, 0.034], [0.985, 0.024, 0.024], [1.01, 0.03, 0.03]], brass, { c2: br2, m: 'gold' }, 14, 2);
+    for (const k of [-1, 1]) W.root([[k * 0.015, 0.98, -0.02], [k * 0.13, 1.02, -0.022], [k * 0.175, 1.15, -0.022], [k * 0.12, 1.3, -0.022], [k * 0.03, 1.36, -0.022]], 0.012, 0.007, brD, { m: 'gold' }, 8, 14);
+    for (const [i, x, y, z, r, n] of [[0, 0, 1.17, 0, 0.13, 12], [1, 0.165, 1.02, 0.014, 0.075, 9], [2, -0.158, 1.03, -0.012, 0.064, 8], [3, 0.095, 1.335, 0.014, 0.05, 7]]) { R.nb('cog' + i, x, y, z, R.B.wpnL); R.P('cog' + i).add(cogGeo(r, n, 0.022, i === 0 ? 5 : 4), i === 2 ? br2 : brass, { c2: br2, m: 'gold' }).cyl(r * 0.2, r * 0.2, 0.04, brD, { rx: HP2, m: 'gold' }, 14); }
+    glowPart(R, 'cog0', new THREE.SphereGeometry(0.034, 14, 10), sandC, 0, 0, 0.012, 0.5); { const h = halo(sandC, 0.9, 0.35); h.position.set(0, 1.17, 0); R.B.wpnL.add(h); }
+    return { style: 'chrono' };
+  },
+});
+/* a toothed wheel, cut through between its spokes: r to the foot of its teeth, n of them, th thick */
+function cogGeo(r, n, th, spokes) {
+  const s = new THREE.Shape(), q = TAU / n; for (let i = 0; i < n; i++) for (const [a, k] of [[-0.5, 1], [-0.27, 1], [-0.17, 1.2], [0.17, 1.2], [0.27, 1]]) { const w = (i + a) * q, R = r * k; if (!i && a === -0.5) s.moveTo(Math.cos(w) * R, Math.sin(w) * R); else s.lineTo(Math.cos(w) * R, Math.sin(w) * R); } s.closePath();
+  for (let i = 0; i < spokes; i++) { const a0 = (i + 0.14) / spokes * TAU, a1 = (i + 0.86) / spokes * TAU, h = new THREE.Path(); h.absarc(0, 0, r * 0.76, a0, a1, false); h.absarc(0, 0, r * 0.36, a1 - 0.1, a0 + 0.1, true); h.closePath(); s.holes.push(h); }
+  const g = new THREE.ExtrudeGeometry(s, { depth: th * 0.5, bevelEnabled: true, bevelThickness: th * 0.25, bevelSize: r * 0.035, bevelSegments: 2, curveSegments: 5 }); g.translate(0, 0, -th * 0.25); g.deleteAttribute('uv'); return g;
+}
+function buildFigTemplate(key, skin) {
+  const H = FIG.got[key], L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, R = figRig(H); R.look = L; R.key = key; PB.wear = heroWear(key, L); const info = HERO_KIT[key] ? HERO_KIT[key](R, L) : { style: 'slash' };
+  if (L.wglow) wglow(R, key, L.wglow); if (info.wl != null) R.B.wpnL.rotation.x = info.wl; if (info.wr != null) R.B.wpnR.rotation.x = info.wr;
+  finishRig(R); PB.wear = null; figSkin(R);
+  R.root.userData.info = { fig: H, style: sk.style || info.style, hover: sk.hover || info.hover || 0, stride: sk.stride != null ? sk.stride : info.stride == null ? 1 : info.stride, size: info.size || 1, ptop: info.ptop || H.rig.top + 0.12 }; return R.root;
+}
 function heroInstance(key, skin) {
-  const tk = key + (skin | 0);
-  if (!TPL.hero[tk]) { const pk = PB.k; PB.k = Math.max(pk, 0.82); try { TPL.hero[tk] = buildHeroTemplate(key, skin | 0); } finally { PB.k = pk; } }       // (heroes keep more of their roundness on a phone than the rest does)
-  const o = TPL.hero[tk].clone(true), mat = charMat(), info = TPL.hero[tk].userData.info;
-  o.traverse(x => { if (x.isMesh && x.userData.cm) { x.material = mat; x.castShadow = true; } });
-  return { o, b: bonesOf(o), mat, kind: 'hero', key, skin: skin | 0, style: info.style, hover: info.hover, stride: info.stride, size: info.size || 1, ptop: info.ptop || 2.3, hipY: 0.78, walk: 0, runK: 0, seed: Math.random() * 9, alt: 0, clipT: 9, clipDur: 0.4, lastAtk: 0, deadT: 0, face: null, clip: null, clipU: 0, clipD: 1, clipI: 0 };
+  const H = FIG.got[key]; if (!H) figWant(key); const tk = (H ? 'fig:' : '') + key + (skin | 0);
+  if (!TPL.hero[tk]) { const pk = PB.k; PB.k = Math.max(pk, 0.82); try { TPL.hero[tk] = H ? buildFigTemplate(key, skin | 0) : buildHeroTemplate(key, skin | 0); } finally { PB.k = pk; } }       // (heroes keep more of their roundness on a phone than the rest does)
+  const o = figClone(TPL.hero[tk]), info = TPL.hero[tk].userData.info, mat = H ? figMat(H, heroLook(key, skin)) : charMat(); let mat2 = null;
+  if (H) { mat2 = charMat(); mat2.color = mat.color; mat2.emissive = mat.emissive; for (const p of ['opacity', 'transparent']) Object.defineProperty(mat2, p, { get: () => mat[p], set() {} }); mat.addEventListener('dispose', () => mat2.dispose()); }       // (what it carries is of another stuff, but is tinted, lit and faded with it)
+  o.traverse(x => { if (x.isMesh && x.userData.cm) { x.material = H && !x.isSkinnedMesh ? mat2 : mat; x.castShadow = true; } });
+  return { o, b: bonesOf(o), mat, mat2, fig: H || null, kind: 'hero', key, skin: skin | 0, style: info.style, hover: info.hover, stride: info.stride, size: info.size || 1, ptop: info.ptop || 2.3, hipY: 0.78, walk: 0, runK: 0, seed: Math.random() * 9, alt: 0, clipT: 9, clipDur: 0.4, lastAtk: 0, deadT: 0, face: null, clip: null, clipU: 0, clipD: 1, clipI: 0 };
 }
 
 /* ---------- minions ---------- */
@@ -3247,7 +3305,7 @@ function animHero(v, s, t, dt) {
   else if (v.srK) { const F = v.srK; B.armL.rotation.set(F[0], 0, F[1]); B.foreL.rotation.set(F[2], 0, 0); B.armR.rotation.set(F[3], 0, F[4]); B.foreR.rotation.set(F[5], 0, 0); }       // (and Sorrel's, before they are put on her gun: srGrip)
   set(B.armL, 'x', p.aLx); set(B.foreL, 'x', p.fLx); set(B.armL, 'z', p.aLz); set(B.armR, 'x', p.aRx); set(B.foreR, 'x', p.fRx); set(B.armR, 'z', p.aRz);
   set(B.legL, 'x', p.lLx); set(B.legR, 'x', p.lRx); set(B.shinL, 'x', p.sLx); set(B.shinR, 'x', p.sRx);
-  B.hips.position.y += (p.hipY - B.hips.position.y) * k; set(B.hips, 'x', p.hipRx); set(B.spine, 'y', p.spRy);
+  { const hy = v.fig ? v.fig.rig.hip + (p.hipY - 0.78) * v.fig.legK : p.hipY; B.hips.position.y += (hy - B.hips.position.y) * k; } set(B.hips, 'x', p.hipRx); set(B.spine, 'y', p.spRy);       // (the heights of the poses are given for legs as they were in the first figures)
   if (v.style === 'cannon') { if (s.dead > 0 || s.air > 0 || s.recall > 0) hipRy = 0; set(B.hips, 'y', hipRy); p.headRy -= (hipRy + 0.3 * p.spRy) * 0.9; }       // (Vance's head stays on what he faces, however the rest of him is turned)
   set(B.head, 'x', p.headRx); set(B.head, 'y', p.headRy - p.spRy * 0.7); set(B.head, 'z', headRz);
   if (v.style === 'long') longStep(v, s, t, dt, A, C, cu, k);
