@@ -1313,9 +1313,9 @@ function scvBuild() {
   { const U = B.skyU = { tS: { value: null }, uOn: { value: 0 }, uHor: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uGl: { value: new THREE.Color() } };
     B.sky = new THREE.Mesh(new THREE.SphereGeometry(72, 40, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U, vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `uniform sampler2D tS; uniform float uOn; uniform vec3 uHor, uZen, uLow, uGl; varying vec3 vD;\n${PAINT_DEC}
-      void main() { vec3 d = normalize(vD); float e = d.y, h = exp(-max(e, 0.0) * 6.5); vec3 c = mix(uHor, uZen, smoothstep(0.0, 0.55, e)); if (uOn > 0.0) { vec2 q = vec2(atan(d.x, d.z) * 0.47746 + 0.18, clamp(e * 1.18 + 0.03, 0.004, 0.996)); c = mix(c, pdec(texture2D(tS, q).rgb) * 1.12, uOn); }
+      void main() { vec3 d = normalize(vD); float e = d.y, h = exp(-max(e, 0.0) * 6.5); vec3 c = mix(uHor, uZen, smoothstep(0.0, 0.55, e)); if (uOn > 0.0) { vec2 q = vec2(atan(d.x, d.z) * 0.47746 + 0.18, clamp(e * 1.18 + 0.03, 0.004, 0.996)); q.x = 0.012 + 0.976 * abs(mod(q.x + 1.0, 2.0) - 1.0); c = mix(c, pdec(texture2D(tS, q).rgb) * 1.12, uOn); }
         c = mix(c, uHor * 0.62, h * 0.70) + uGl * h * 0.018; if (e < 0.0) c = mix(c, uLow, smoothstep(0.0, -0.10, e)); gl_FragColor = vec4(c, 1.0); \n#include <encodings_fragment>\n }` })); B.sky.renderOrder = -2; B.sky.frustumCulled = false; sc.add(B.sky);
-    U.tS.value = artTex('sky', '#0a1136', { mirror: 1, flip: 1, then: () => { U.uOn.value = 1; } }); }
+    U.tS.value = artTex('sky', '#0a1136', { mirror: 1, flip: 1, plain: 1, then: () => { U.uOn.value = 1; } }); }
   { const n = 300, p = new Float32Array(n * 3), g = new THREE.BufferGeometry();       // stars
     for (let i = 0; i < n; i++) { const a = hash2(i, 1, 71) * TAU, e = 0.16 + Math.pow(hash2(i, 2, 71), 0.8) * 1.3; p[i * 3] = Math.cos(a) * Math.cos(e) * 66; p[i * 3 + 1] = Math.sin(e) * 66; p[i * 3 + 2] = Math.sin(a) * Math.cos(e) * 66; }
     g.setAttribute('position', new THREE.BufferAttribute(p, 3));

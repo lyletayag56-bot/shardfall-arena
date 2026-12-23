@@ -1,0 +1,7 @@
+work/
+__pycache__/
+*.pyc
+test/
+dist/
+site/
+shardfall-arena-3d.html

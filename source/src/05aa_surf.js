@@ -16,11 +16,11 @@ async function artPic(bl, S) {       // the numbers in it as they are, also wher
 }
 async function artGet(f, n) { for (let i = 0; ; i++) { try { const r = await fetch(artUrl(f)); if (!r.ok) throw new Error(f + ': ' + r.status); return await (n || (x => x.blob()))(r); } catch (e) { if (i > 2) throw e; await new Promise(o => setTimeout(o, 700 * (i + 1))); } } }
 function artDone() { ART.wait--; for (const c of ART.cb) c(); }
-function artTex(name, hex, o) {       // hex: the plain spot, #rrggbbaa; o: { clamp, mirror, max, near: its numbers are not to be mixed; then: called when the picture is here }
+function artTex(name, hex, o) {       // hex: the plain spot, #rrggbbaa; o: { clamp, mirror, max, near: its numbers are not to be mixed; plain: never seen small, so it needs no smaller copies; then: called when the picture is here }
   if (ART.tex[name]) return ART.tex[name]; o = o || {}; const n = parseInt(hex.slice(1), 16), a = hex.length > 7, q = a ? [n >>> 24, n >> 16 & 255, n >> 8 & 255, n & 255] : [n >> 16, n >> 8 & 255, n & 255, 255];
   const t = ART.tex[name] = new THREE.Texture(); { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'), d = g.createImageData(1, 1); d.data.set(q); g.putImageData(d, 0, 0); t.image = c; }
   t.flipY = !!o.flip; t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : o.mirror ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.anisotropy = Math.min(o.an || 4, GX.maxAniso || 1); t.needsUpdate = true;
-  ART.wait++; artGet(name + '.webp').then(b => artPic(b, o.max && PB.k < 1 ? o.max : 0)).then(im => { t.image = im; if (o.near) t.minFilter = t.magFilter = THREE.NearestFilter; else { t.generateMipmaps = true; t.minFilter = t.lowF ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter; } t.needsUpdate = true; if (o.then) o.then(t); }).catch(e => console.warn('no picture: ' + e)).then(artDone); return t;
+  ART.wait++; artGet(name + '.webp').then(b => artPic(b, o.max && PB.k < 1 ? o.max : 0)).then(im => { t.image = im; if (o.near) t.minFilter = t.magFilter = THREE.NearestFilter; else if (o.plain) t.minFilter = THREE.LinearFilter; else { t.generateMipmaps = true; t.minFilter = t.lowF ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter; } t.needsUpdate = true; if (o.then) o.then(t); }).catch(e => console.warn('no picture: ' + e)).then(artDone); return t;
 }
 /* A file of props (figures/props.py): shapes that stand still, many to one painted sheet. artProps(name) gives { geo: {name: shape}, tex } once they are here. */
 function artProps(f) {

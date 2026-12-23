@@ -62,8 +62,8 @@ if __name__ == '__main__' and sys.argv[1] == 'cut':
     A, O = sys.argv[2:4]; T = 112; at = {}; tiles = []
     for L, n in ((NAMES, 2), (ITEMS, 3)):
         for names, _, o in L:
-            p = f'{A}/{o}.png'
-            if not os.path.exists(p): print('missing', o); continue
+            p = next((q for q in (f'{A}/{o}.webp', f'{A}/{o}.png') if os.path.exists(q)), None)
+            if not p: print('missing', o); continue
             im = Image.open(p).convert('RGB'); w = im.width / n
             for i, k in enumerate(names):       # (the painter sets nine a little closer together than thirds, each in a thin frame of its own: only what is within it is taken)
                 cx, cy = ((i % n + .5) * w, (i // n + .5) * w) if n == 2 else (im.width * (.5 + (i % 3 - 1) * .3235), im.width * (.504 + (i // 3 - 1) * .3235)); h = w * .385 if n == 2 else im.width * .121; at[k] = len(tiles); tiles.append(im.crop((int(cx - h), int(cy - h), int(cx + h), int(cy + h))).resize((T, T), Image.LANCZOS))

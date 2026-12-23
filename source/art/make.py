@@ -1,12 +1,13 @@
 """make.py <pictures> <out>: the painter's pictures made into what the ground and the woods wear.
 grass, dirt: only the brushwork, evened out (half grey changes nothing), the colours are the map's; pave: slabs with how far each spot is
-stone (alpha); slabs: which stone each spot belongs to; rock: a wall's face; leaf, blossom, pine, blades: sprites cut out of their plain ground."""
+stone (alpha); slabs: which stone each spot belongs to; plate: a turret's gold; rune: carved stones; sky, seal: the hall of the heroes; rock: a wall's face; leaf, blossom, pine, blades: sprites cut out of their plain ground."""
 import sys, os
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 A, O = sys.argv[1:3]; only = sys.argv[3:]
-rd = lambda n: np.asarray(Image.open(f'{A}/{n}.png').convert('RGB'), float) / 255
+where = lambda n: next((p for p in (f'{A}/{n}.webp', f'{A}/{n}.png') if os.path.exists(p)), None)
+rd = lambda n: np.asarray(Image.open(where(n)).convert('RGB'), float) / 255
 def out(n, a, size, q=80, **k): im = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); im = im.resize((size, size) if np.isscalar(size) else size, Image.LANCZOS); im.save(f'{O}/{n}.webp', quality=q, method=6, exact=True, **k); print(n, im.size, im.mode, os.path.getsize(f'{O}/{n}.webp') // 1024, 'K')
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 blur = lambda a, s: np.stack([nd.gaussian_filter(a[..., i], s, mode='wrap') for i in range(a.shape[2])], 2)
@@ -58,11 +59,15 @@ if __name__ == '__main__':
             for yy0, yy1, xx0, xx1 in [(max(0, Y0), min(S, Y0 + 2 * h), max(0, X0), min(S, X0 + 2 * w))]:
                 p = q[yy0 - Y0:yy1 - Y0, xx0 - X0:xx1 - X0]; t = T[yy0:yy1, xx0:xx1]; A_ = p[..., 3:]; v = .62 + .46 * d; col = p[..., :3] * v; o = A_ + t[..., 3:] * (1 - A_); t[..., :3] = np.where(o > 1e-4, (col * A_ + t[..., :3] * t[..., 3:] * (1 - A_)) / np.maximum(o, 1e-4), 0); t[..., 3:] = o
         g = T[..., :3]; lum = g.mean(2, keepdims=True); tgt = np.array([.86, 1.0, .74]); g = lum * (1 - .75) + g * .75; g = g * np.array([.92, .98, .86]); al = T[..., 3]; r = np.concatenate([bleed(g, al, .5), al[..., None]], 2)[int(S * .13):int(S * .885)]; out('blades', r, 512, 84)       # (its stalks are cut off: they are in the ground)
-    if do('blossom') and os.path.exists(f'{A}/blossom1.png'):
+    if do('blossom') and where('blossom1'):
         a = rd('blossom1'); al = ss(.06, .20, a.max(2)); c = bleed(a, al, .8); l = c.mean(2, keepdims=True); c = np.clip((c - .5) * 1.12 + .5, 0, 1) * np.array([.86, .69, .90]); ys, xs = np.nonzero(al > .3); s = slice(ys.min() - 4, ys.max() + 5), slice(xs.min() - 4, xs.max() + 5); out('blossom', np.concatenate([c[s], al[s][..., None]], 2), 512, 82)
-    if do('leaf') and os.path.exists(f'{A}/leaf1.png'):
+    if do('leaf') and where('leaf1'):
         a = rd('leaf1'); al = ss(.05, .17, a.max(2)); c = bleed(a, al, .8); ys, xs = np.nonzero(al > .3); s = slice(max(0, ys.min() - 4), ys.max() + 5), slice(max(0, xs.min() - 4), xs.max() + 5); out('leaf', np.concatenate([c[s], al[s][..., None]], 2), 512, 82)
-    if do('pine') and os.path.exists(f'{A}/fir1.png'):       # a bough: from its root (left) to its tip (right)
+    if do('pine') and where('fir1'):       # a bough: from its root (left) to its tip (right)
         a = rd('fir1')[66:745, 130:642]; al = ss(.05, .20, 1 - a.min(2)); hole = nd.binary_fill_holes(al > .5); al = np.maximum(al, hole & (a.min(2) < .97)); c = bleed(a, al, .85); c = c * .92 + .02; out('pine', np.rot90(np.concatenate([c, al[..., None]], 2), 1), 512, 82)
-    if do('rock') and os.path.exists(f'{A}/rock1.png'):       # the wall's face, its lightness brought to one middle
+    if do('rock') and where('rock1'):       # the wall's face, its lightness brought to one middle
         a = rd('rock1'); l = blur(a, 70); a = a * (a.mean((0, 1)) / l) ** .8; a = a / a.mean((0, 1)) * np.array([.50, .52, .49]); out('rock', a, 512, 80)
+    if do('sky'): Image.open(where('sky1')).convert('RGB').save(f'{O}/sky.webp', quality=84, method=6)       # the night over the hall of the heroes
+    if do('seal'):       # the disc its hero stands on, cut out of its plain ground and laid so that it fills the square
+        p = rd('floor1'); ys, xs = np.nonzero(p.min(-1) < .93); cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2; R = min(xs.max() - xs.min(), ys.max() - ys.min()) / 2 - 3; Z = 768; q = (np.arange(Z) + .5) / Z * 2 - 1; X, Y = np.meshgrid(q, q); c = np.stack([nd.map_coordinates(p[..., i], [cy + Y * R, cx + X * R], order=1, mode='nearest') for i in range(3)], -1); rr = np.hypot(X, Y)
+        Image.fromarray((np.dstack([np.clip(c * np.clip(1.06 - .25 * rr ** 3, 0, 1)[..., None], 0, 1), np.clip((1 - rr) * Z / 4, 0, 1)]) * 255).astype('uint8')).save(f'{O}/seal.webp', quality=86, method=6)
