@@ -17,9 +17,9 @@ class PSys {
     const g = this.geo = new THREE.BufferGeometry(), dyn = a => { a.setUsage(THREE.DynamicDrawUsage); return a; };
     g.setAttribute('position', dyn(new THREE.BufferAttribute(this.pos, 3))); g.setAttribute('aCol', dyn(new THREE.BufferAttribute(this.col, 4))); g.setAttribute('aSize', dyn(new THREE.BufferAttribute(this.size, 1)));
     this.mat = new THREE.ShaderMaterial({
-      uniforms: { uScale: { value: 600 } }, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      uniforms: { uScale: { value: 600 } }, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, premultipliedAlpha: !!additive,
       vertexShader: 'attribute float aSize; attribute vec4 aCol; varying vec4 vC; uniform float uScale; void main(){ vC = aCol; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * uScale / -mv.z; gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'varying vec4 vC; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; ' + (additive ? 'float q = 1.0 - min(d, 1.0); float a = q * q * q * 0.55 + (1.0 - smoothstep(0.0, 0.34, d)); gl_FragColor = vec4(vC.rgb + vec3(0.5) * (1.0 - smoothstep(0.0, 0.2, d)), vC.a * min(a, 1.0)); }' : 'float a = 1.0 - smoothstep(0.55, 1.0, d); gl_FragColor = vec4(vC.rgb, vC.a * a); }'),
+      fragmentShader: 'varying vec4 vC; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; ' + (additive ? 'float q = 1.0 - min(d, 1.0); float a = q * q * q * 0.55 + (1.0 - smoothstep(0.0, 0.34, d)); float o = vC.a * min(a, 1.0); gl_FragColor = vec4((vC.rgb + vec3(0.5) * (1.0 - smoothstep(0.0, 0.2, d))) * o, o * ' + FX_COVER.toFixed(2) + '); }' : 'float a = 1.0 - smoothstep(0.55, 1.0, d); gl_FragColor = vec4(vC.rgb, vC.a * a); }'),
     });
     this.pts = new THREE.Points(g, this.mat); this.pts.frustumCulled = false; this.pts.renderOrder = 5; g.setDrawRange(0, 0);
   }
@@ -85,16 +85,18 @@ function fxInit() {
   FG.beam = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true).rotateX(HP2);
   FG.sphere = new THREE.SphereGeometry(1, 20, 12);
   FG.dome = new THREE.SphereGeometry(1, 24, 10, 0, TAU, 0, HP2);
-  FG.oct = new THREE.OctahedronGeometry(1, 0);
-  FG.chak = new THREE.TorusGeometry(1, 0.13, 5, 22).rotateX(HP2); FG.tooth = new THREE.ConeGeometry(0.17, 0.5, 4).rotateZ(-HP2).translate(1.22, 0, 0);
-  FG.spike = new THREE.ConeGeometry(1, 1, 5).translate(0, 0.5, 0).toNonIndexed(); FG.spike.computeVertexNormals();
-  FG.shaft = new THREE.CylinderGeometry(0.02, 0.02, 0.8, 5).rotateZ(HP2);
+  { const g = FG.oct = new THREE.SphereGeometry(1, 14, 10), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), q = 1.4, k = Math.pow(Math.pow(Math.abs(x), q) + Math.pow(Math.abs(y), q) + Math.pow(Math.abs(z), q), -1 / q); P.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); }       // a spark: a ball drawn out to points along its three lines
+  FG.gem = gemGeo(1, 3); FG.gemUp = [0, 1, 2].map(i => gemGeo(1, i * 3 + 2).scale(1, 0.62, 1).translate(0, 0.38, 0));       // (gemUp: grown out of the ground, a unit high)
+  FG.stone = stoneGeo(5, 12, 8, 1); FG.stone.deleteAttribute('color');
+  FG.chak = new THREE.TorusGeometry(1, 0.13, 8, 40).rotateX(HP2); FG.tooth = new THREE.ConeGeometry(0.17, 0.5, 10).rotateZ(-HP2).translate(1.22, 0, 0);
+  FG.spike = spikeGeo(1, 1, 10).translate(0, 0.5, 0);
+  FG.shaft = new THREE.CylinderGeometry(0.02, 0.02, 0.8, 8).rotateZ(HP2);
   FG.leaf = leafGeo(1, 0.4, 0.1).rotateZ(-HP2).rotateX(HP2).translate(-0.5, 0, 0);       // a leaf of iron lying flat, its length along X: what Orin throws
-  FG.tip = new THREE.ConeGeometry(0.06, 0.2, 5).rotateZ(-HP2).translate(0.48, 0, 0);
-  FG.hook = new THREE.TorusGeometry(0.2, 0.045, 5, 10, 4.2).rotateX(HP2);
-  FG.trap = new THREE.TorusGeometry(0.34, 0.05, 5, 12).rotateX(HP2);
-  FG.jaw = new THREE.TorusGeometry(0.36, 0.055, 5, 8, Math.PI);
-  GX.mat.trap = new THREE.MeshLambertMaterial({ color: lin('#8d949c') });
+  FG.tip = new THREE.ConeGeometry(0.06, 0.2, 10).rotateZ(-HP2).translate(0.48, 0, 0);
+  FG.hook = new THREE.TorusGeometry(0.2, 0.045, 8, 20, 4.2).rotateX(HP2);
+  FG.trap = new THREE.TorusGeometry(0.34, 0.05, 8, 28).rotateX(HP2);
+  FG.jaw = new THREE.TorusGeometry(0.36, 0.055, 8, 18, Math.PI);
+  GX.mat.trap = brushFx('#98a0aa', FX_IRON); fxShards();
   FG.plume = plumeGeo(); FG.wingArm = wingArmGeo();
 }
 /* ---------- Bloodrage: wings of light ----------
@@ -162,7 +164,7 @@ function fxClear() {
   FX.add.live = 0; FX.alpha.live = 0; FX.shake = 0;
 }
 /* materials and geometries are disposed with their effect unless marked shared (own = 0) */
-function fxDrop(m) { FX.group.remove(m); m.traverse(x => { if (x.material && x.userData.own !== 0) x.material.dispose(); if (x.userData.ownGeo) x.geometry.dispose(); }); }
+function fxDrop(m) { FX.group.remove(m); m.traverse(x => { if (x.material && x.userData.own !== 0) x.material.dispose(); if (x.userData.ownGeo) x.geometry.dispose(); if (x.isSkinnedMesh && x.skeleton) x.skeleton.dispose(); }); }
 function shared(m) { m.userData.own = 0; return m; }
 function fxAdd(m, dur, upd) { FX.group.add(m); const e = { m, t: 0, dur, upd }; FX.list.push(e); upd(0, e); return e; }
 function later(t, fn) { FX.q.push({ t, fn }); }
@@ -292,11 +294,23 @@ function dome3(x, z, r, dur, hex, op, o) {      // honeycomb shield dome
   fxAdd(m, dur, k => { const q = r * (0.4 + 0.6 * easeOut(Math.min(1, k * 3))); m.scale.set(q, q * sy, q); m.rotation.y += FX.dt * 0.7; m.material.opacity = op * Math.min(1, (1 - k) / 0.6); });
 }
 /* cones that jab out of the ground and sink back. o: w, fill, lean, glow */
+function crystalFx(hex, op) {       // the stuff of a crystal that an effect grows and lets fade: the painted crystal, once it is here (fxShards)
+  if (!FG.shards) return gemMat({ color: lin(hex), emissive: lin(hex), transparent: true, opacity: op || 0.92 });
+  const c = lin(hex), m = Math.max(c.r, c.g, c.b, 0.05); c.multiplyScalar(0.92 / m); const M = shardMat(KEEP[0].tex, c); M.transparent = true; M.opacity = op || 0.92; return M;
+}
+/* What an effect raises out of the ground or throws, in the same brushwork as the rest: wood, stone, iron. */
+const FX_WOOD = 'vec4(0.6, 0.0, 0.0, 0.0)', FX_STONE = 'vec4(0.9, 0.0, 1.0, 0.0)', FX_IRON = 'vec4(0.3, 1.0, 0.0, 0.0)';
+function brushFx(hex, as) { const m = new THREE.MeshToonMaterial({ color: lin(hex) }); m.onBeforeCompile = celWear(false, as); m.customProgramCacheKey = () => 'brush' + as; return m; }
+function fxShards() {       // the painted crystal (keep0's c3) in place of the cut ones: one a unit out from its middle either way, three that stand on the ground, a unit high
+  const P = typeof KEEP !== 'undefined' && KEEP[0]; if (!P || !FG.gem || FG.shards) return; const g0 = P.geo.c3, b = (g0.boundingBox || (g0.computeBoundingBox(), g0.boundingBox)), w = 1 / Math.max(b.max.x, b.max.z), h = 1 / b.max.y;
+  const mk = (ry, up, k) => { const g = g0.clone(), a = g.attributes.position.array.slice(), n = new Float32Array(g.attributes.normal.count * 3), N = g.attributes.normal; for (let i = 0; i < N.count; i++) { n[i * 3] = N.getX(i); n[i * 3 + 1] = N.getY(i); n[i * 3 + 2] = N.getZ(i); } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.scale(w * k, h * (up ? 0.62 : 1), w * k); g.rotateY(ry); if (up) g.translate(0, 0.38, 0); g.computeBoundingSphere(); return g; };
+  FG.gem = mk(0, false, 1); FG.gemUp = [mk(0.4, true, 1), mk(2.5, true, 0.86), mk(4.4, true, 1.12)]; FG.shards = 1;
+}
 function spikes3(x, z, r, n, hex, h, dur, o) {
   o = o || {};
-  const g = new THREE.Group(), mat = o.glow ? fxMat(hex, 0.85, { blending: THREE.NormalBlending }) : new THREE.MeshLambertMaterial({ color: lin(hex) }), lean = o.lean == null ? 0.4 : o.lean;
+  const g = new THREE.Group(), mat = o.glow ? crystalFx(hex) : brushFx(shade(hex, 0.15), o.wood ? FX_WOOD : FX_STONE), lean = o.lean == null ? 0.4 : o.lean;
   for (let i = 0; i < n; i++) {
-    const a = i / n * TAU + (Math.random() - .5) * 0.35, d = r * (o.fill ? Math.sqrt(Math.random()) : 0.8 + Math.random() * 0.25), m = shared(new THREE.Mesh(FG.spike, mat));
+    const a = i / n * TAU + (Math.random() - .5) * 0.35, d = r * (o.fill ? Math.sqrt(Math.random()) : 0.8 + Math.random() * 0.25), m = shared(new THREE.Mesh(o.glow ? FG.gemUp[i % 3] : FG.spike, mat));
     m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.set(Math.sin(a) * lean + (Math.random() - .5) * 0.3, 0, -Math.cos(a) * lean + (Math.random() - .5) * 0.3);
     m.userData.h = h * (0.6 + Math.random() * 0.7); m.userData.w = (o.w || 0.16) * (0.7 + Math.random() * 0.6); m.castShadow = !o.glow; g.add(m);
   }
@@ -306,9 +320,9 @@ function spikes3(x, z, r, n, hex, h, dur, o) {
 }
 function ghost3(v, hex, dur, op, px, pz, hidden, mirror) {      // afterimage of a hero in its current pose (hidden: of one who is not being drawn just now; mirror: as a glass before it would show it)
   if (!v || !v.o || (!v.root.visible && !hidden) || FX.list.length > 140) return;
-  const g = v.o.clone(true), mat = fxMat(hex, op || 0.5, { side: THREE.FrontSide }), kill = [];
+  const g = figClone(v.o), mat = fxMat(hex, op || 0.5, { side: THREE.FrontSide }), kill = []; mat.skinning = true;
   const bare = !!(v.b && v.b.lant);       // (of Halvar, the body alone: what is alight on him, the stars in his cloth and the Sovereign's fire are not part of the shape, and with them an afterimage was twice as much to draw)
-  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.iceShell || (x.isMesh && (x.material.map || (bare && !x.userData.cm)))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = false; x.userData.own = 0; x.userData.ownGeo = 0; } });       // glows and textured planes are not part of the silhouette
+  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.line || x.userData.iceShell || (x.isMesh && (x.material.map || (bare && !x.userData.cm)))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = false; x.userData.own = 0; x.userData.ownGeo = 0; } });       // glows and textured planes are not part of the silhouette
   for (const s of kill) s.parent.remove(s);
   g.position.copy(v.root.position); if (px != null) { g.position.x = px; g.position.z = pz; } if (mirror) { g.rotation.y += Math.PI; g.scale.x *= -1; }
   const e = fxAdd(g, dur, k => { mat.opacity = (op || 0.5) * (1 - k); }); e.mat = mat;
@@ -401,7 +415,7 @@ function sunburst3(x, z, r, n, hex, dur, w, y) {      // straight rays from a po
 }
 function shards3(x, y, z, n, hex, speed, dur) {      // splinters of something broken: flung out, tumbling, falling
   const g = new THREE.Group(), mat = fxMat(hex, 1), P = [];
-  for (let i = 0; i < n; i++) { const m = shared(new THREE.Mesh(FG.oct, mat)), a = Math.random() * TAU, v = speed * (0.4 + Math.random() * 0.6), q = 0.05 + Math.random() * 0.09; m.scale.set(q * 0.35, q * 2.2, q); m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3); g.add(m); P.push([Math.cos(a) * v, 1.5 + Math.random() * 3.2, Math.sin(a) * v, (Math.random() - .5) * 14, (Math.random() - .5) * 14]); }
+  for (let i = 0; i < n; i++) { const m = shared(new THREE.Mesh(FG.gem, mat)), a = Math.random() * TAU, v = speed * (0.4 + Math.random() * 0.6), q = 0.05 + Math.random() * 0.09; m.scale.set(q * 0.35, q * 2.2, q); m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3); g.add(m); P.push([Math.cos(a) * v, 1.5 + Math.random() * 3.2, Math.sin(a) * v, (Math.random() - .5) * 14, (Math.random() - .5) * 14]); }
   g.position.set(x, y, z); g.renderOrder = 4;
   const e = fxAdd(g, dur, k => { const t = k * dur; for (let i = 0; i < n; i++) { const m = g.children[i], p = P[i]; m.position.set(p[0] * t, Math.max(0.03 - y, p[1] * t - 6.5 * t * t), p[2] * t); m.rotation.x += p[3] * FX.dt; m.rotation.z += p[4] * FX.dt; } mat.opacity = Math.min(1, (1 - k) / 0.35); });
   e.mat = mat;
@@ -469,14 +483,15 @@ function claws3(x, y, z, ang, len, hex, dur) {       // three parallel strokes
   const rot = Math.atan2(Math.sin(ang), Math.cos(ang)) * 0 + 0.6;
   for (let i = -1; i <= 1; i++) { const ox = -Math.sin(ang) * i * 0.3, oz = Math.cos(ang) * i * 0.3; cut3(x + ox, y + i * 0.18, z + oz, len * (1 - Math.abs(i) * 0.15), rot, hex, dur); cut3(x + ox, y + i * 0.18, z + oz, len * 0.7, rot, '#ffffff', dur * 0.75, len * 0.03); }
 }
+function stoneCopy() { const a = plainStone('#9da1a9', 0.95), m = a.clone(); m.onBeforeCompile = a.onBeforeCompile; m.customProgramCacheKey = a.customProgramCacheKey; m.skinning = true; return m; }
 function stoneFx(tid, dur) {       // Petrify: whoever is held stands as a statue of himself, grey and still, in the pose he was caught in; when the hold is over the stone cracks off him
   const v = V.views.get(tid); if (!v || !v.o || !v.u || FX.list.length > 160) return;
-  const o = v.o, u = v.u, g = o.clone(true), H = new THREE.Group(), kill = [], R = u.r * S3 * 0.8 + 0.25;
-  const mat = (GX.mat.stone || (GX.mat.stone = new THREE.MeshStandardMaterial({ color: lin('#8d9199'), roughness: 0.95, metalness: 0, flatShading: true }))).clone();
-  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.iceShell || (x.isMesh && (x.material.map || x.material.blending === THREE.AdditiveBlending))) kill.push(x); else if (x.isMesh) { x.material = mat; x.castShadow = true; x.renderOrder = 0; x.userData.own = 0; x.userData.ownGeo = 0; } });       // (glows and textured planes are no part of a statue)
+  const o = v.o, u = v.u, g = figClone(o), H = new THREE.Group(), kill = [], R = u.r * S3 * 0.8 + 0.25;
+  const mat = stoneCopy(), fm = new Map(), stoneOf = m => { if (!m.userData.U) return mat; let q = fm.get(m); if (!q) { q = figStone(m); q.emissive = mat.emissive; fm.set(m, q); } return q; };       // (a painted figure keeps its folds and its face)
+  g.traverse(x => { if (x.isSprite || x.userData.dz || x.userData.iceShell || (x.isMesh && (x.material.map || x.material.blending === THREE.AdditiveBlending))) kill.push(x); else if (x.userData.line) { x.castShadow = false; } else if (x.isMesh) { x.material = stoneOf(x.material); x.castShadow = true; x.renderOrder = 0; x.userData.own = 0; x.userData.ownGeo = 0; } });       // (glows and textured planes are no part of a statue)
   for (const k of kill) k.parent.remove(k);
   o.updateWorldMatrix(true, false); o.matrixWorld.decompose(g.position, g.quaternion, g.scale); g.visible = true; const y0 = g.position.y; H.add(g);
-  for (let i = 0; i < 6; i++) { const m = shared(new THREE.Mesh(FG.oct, mat)), a = i / 6 * TAU + 0.4, q = 0.13 + (i % 3) * 0.05; m.position.set(Math.cos(a) * R * 0.85, q * 0.5, Math.sin(a) * R * 0.85); m.scale.set(q * 1.3, q, q * 1.1); m.rotation.set(i * 1.3, i * 0.7, i * 2.1); m.castShadow = true; m.userData.rub = 1; H.add(m); }       // rubble at his feet
+  for (let i = 0; i < 6; i++) { const m = shared(new THREE.Mesh(FG.stone, mat)), a = i / 6 * TAU + 0.4, q = 0.13 + (i % 3) * 0.05; m.position.set(Math.cos(a) * R * 0.85, q * 0.5, Math.sin(a) * R * 0.85); m.scale.set(q * 1.3, q, q * 1.1); m.rotation.set(i * 1.3, i * 0.7, i * 2.1); m.castShadow = true; m.userData.rub = 1; H.add(m); }       // rubble at his feet
   let done = false, lx = g.position.x, lz = g.position.z;
   const brk = () => { if (done) return; done = true; H.visible = false; if (v.o === o) o.visible = true; if (!v.root.visible) return;
     shards3(lx, 0.9, lz, 16, '#c3c8d0', 3.6, 0.7); debris(lx, 0.5, lz, 16, '#8d9099', 3.6, 0.22, 0.65); smoke(lx, 0.5, lz, 7, '#a3a7af', 0.55, 0.7, 0.5); ring3(lx, lz, 0.2, R * 1.6, 0.3, '#d5dae2', 0.6, true); flash3(lx, 1, lz, 1.6, 0.16, '#e8ecf2'); };
@@ -489,7 +504,7 @@ function stoneFx(tid, dur) {       // Petrify: whoever is held stands as a statu
     for (const m of H.children) if (m.userData.rub) { m.position.x += lx - (m.userData.x || lx); m.position.z += lz - (m.userData.z || lz); m.userData.x = lx; m.userData.z = lz; }
     mat.emissive.setScalar(t < 0.28 ? 0.5 * (1 - t / 0.28) : left < 0.2 ? 0.12 * (1 - left / 0.2) : 0);       // caught: a pale flash that sets grey; about to break: a faint glow in the cracks
   });
-  e.mat = mat; later(dur, brk);
+  e.mat = mat; for (const q of fm.values()) e.mat2 = q; later(dur, brk);
 }
 function latchFx(tid, c, dur) {       // a ward clinging to its catch: shards of its light circling closer and faster until it bursts
   const g = new THREE.Group(), ring = new THREE.Mesh(FG.ringThin, fxMat(c, 0.9)), bits = []; ring.position.y = 0.08; g.add(ring);
@@ -523,8 +538,8 @@ function quakeFx(x, z, r, c, pw) {      // heavy ground impact: cracks that ling
   FX.shake = Math.max(FX.shake, 0.13 * pw);
 }
 function frostBurst(x, z, r, c) {      // a crown of ice that erupts and melts
-  const g = new THREE.Group(), mat = fxMat(lite(c || '#8fe6ff', 0.45), 0.85, { blending: THREE.NormalBlending }), n = 15;
-  for (let i = 0; i < n; i++) { const inner = i >= 10, a = i / (inner ? 5 : 10) * TAU + Math.random() * 0.4, d = r * (inner ? 0.3 + Math.random() * 0.2 : 0.62 + Math.random() * 0.3), m = shared(new THREE.Mesh(FG.oct, mat)); m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.set(Math.sin(a) * 0.3, a, -Math.cos(a) * 0.3); m.userData.h = (inner ? 1.0 : 0.55) + Math.random() * 0.6; g.add(m); }
+  const g = new THREE.Group(), mat = crystalFx(lite(c || '#8fe6ff', 0.25)), n = 15;
+  for (let i = 0; i < n; i++) { const inner = i >= 10, a = i / (inner ? 5 : 10) * TAU + Math.random() * 0.4, d = r * (inner ? 0.3 + Math.random() * 0.2 : 0.62 + Math.random() * 0.3), m = shared(new THREE.Mesh(FG.gemUp[i % 3], mat)); m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.set(Math.sin(a) * 0.3, a, -Math.cos(a) * 0.3); m.userData.h = (inner ? 1.0 : 0.55) + Math.random() * 0.6; g.add(m); }
   g.position.set(x, 0, z);
   const e = fxAdd(g, 1.3, k => { const up = k < 0.1 ? k / 0.1 : 1, f = k > 0.6 ? 1 - (k - 0.6) / 0.4 : 1; mat.opacity = 0.85 * f; for (const m of g.children) m.scale.set(0.15, m.userData.h * up, 0.15); });
   e.mat = mat;
@@ -547,14 +562,14 @@ function iceCoat(tid, c, dur) {
   const u = v.u, x0 = u.x * S3, z0 = u.y * S3;
   if (v.iceC) { flash3(x0, 1.0, z0, 1.6, 0.18, c); shards3(x0, 1.0, z0, 5, lite(c, 0.5), 2.4, 0.4); return; }
   v.iceC = 1;
-  const coat = new THREE.MeshStandardMaterial({ color: lin(lite(c, 0.6)), emissive: lin(shade(c, -0.5)), transparent: true, opacity: 0, roughness: 0.12, metalness: 0.3, flatShading: true, depthWrite: false });
-  coat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += objectNormal * 0.04;'); };
+  const coat = new THREE.MeshToonMaterial({ color: lin(lite(c, 0.35)), emissive: lin(shade(c, -0.6)), transparent: true, opacity: 0, depthWrite: false }); coat.skinning = true;       // (ice is seen at its edges, and through its middle whoever is in it)
+  coat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += objectNormal * 0.035;'); sh.fragmentShader = celInto(sh.fragmentShader).replace('#include <tonemapping_fragment>', 'float ie = 1.0 - max(dot(normalize(normal), normalize(vViewPosition)), 0.0); gl_FragColor.a *= 0.16 + 1.1 * pow(ie, 1.6); gl_FragColor.rgb += vec3(0.55, 0.65, 0.7) * smoothstep(0.72, 0.98, ie);\n#include <tonemapping_fragment>'); }; coat.customProgramCacheKey = () => 'icecoat';
   const parts = [], shells = []; if (v.kind === 'hero') v.o.traverse(x => { if (x.isMesh && x.userData.cm) parts.push(x); });
-  for (const m of parts) { const q = new THREE.Mesh(m.geometry, coat); q.renderOrder = 3; q.userData.iceShell = 1; m.add(q); shells.push(q); }
+  for (const m of parts) { const q = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, coat) : new THREE.Mesh(m.geometry, coat); q.renderOrder = 3; q.userData.iceShell = 1; m.add(q); if (m.isSkinnedMesh) { q.frustumCulled = false; q.bind(m.skeleton, m.bindMatrix); } shells.push(q); }
   const tint = v.kind === 'hero' && v.mat && v.mat.color, c0 = tint ? v.mat.color.clone() : null; ICE_TINT.copy(lin('#a9dcff'));
-  const g = new THREE.Group(), cr = fxMat(lite(c, 0.25), 0.85, { blending: THREE.NormalBlending }), gl = fxMat('#ffffff', 0.7), fl = new THREE.Mesh(FG.plane, fxMat(lite(c, 0.25), 0.7, { map: GX.tex.frost })), P = [], R = u.r * S3 * 0.55 + 0.2, N = 8;
+  const g = new THREE.Group(), cr = crystalFx(lite(c, 0.15)), gl = fxMat('#ffffff', 0.7), fl = new THREE.Mesh(FG.plane, fxMat(lite(c, 0.25), 0.7, { map: GX.tex.frost })), P = [], R = u.r * S3 * 0.55 + 0.2, N = 8;
   fl.position.y = 0.06; fl.scale.set(R * 3.6, 1, R * 3.6); g.add(fl);
-  for (let i = 0; i < N; i++) { const m = shared(new THREE.Mesh(FG.oct, cr)), h = shared(new THREE.Mesh(FG.oct, gl)), a = i / N * TAU + Math.random() * 0.4, d = R * (0.55 + Math.random() * 0.45), ht = 0.3 + Math.random() * 0.35;
+  for (let i = 0; i < N; i++) { const m = shared(new THREE.Mesh(FG.gem, cr)), h = shared(new THREE.Mesh(FG.gem, gl)), a = i / N * TAU + Math.random() * 0.4, d = R * (0.55 + Math.random() * 0.45), ht = 0.3 + Math.random() * 0.35;
     m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.set(Math.sin(a) * 0.35, a, -Math.cos(a) * 0.35); h.position.copy(m.position); h.rotation.copy(m.rotation); g.add(m); g.add(h); P.push({ m, h, ht, w: 0.09 + Math.random() * 0.06 }); }
   g.renderOrder = 4; let done = false, lx = x0, lz = z0; const life = dur + 4;
   const brk = (shatter) => { if (done) return; done = true; g.visible = false; for (const q of shells) if (q.parent) q.parent.remove(q); if (c0 && V.views.get(tid) === v) v.mat.color.copy(c0); v.iceC = 0;
@@ -566,8 +581,8 @@ function iceCoat(tid, c, dur) {
     if (k > 0.98 || (T > 0.2 && !(u.rootT > 0))) { brk(v.root.visible); return; }
     g.visible = v.root.visible; lx = u.x * S3; lz = u.y * S3; g.position.set(lx, 0, lz);
     const grip = easeOut(Math.min(1, T / 0.25)), left = u.rootT || 0, crack = left < 0.25 ? 1 - left / 0.25 : 0;
-    coat.opacity = 0.55 * grip; coat.emissiveIntensity = 1 + 1.5 * crack * (0.5 + 0.5 * Math.sin(V.t * 40));
-    if (c0) v.mat.color.copy(c0).lerp(ICE_TINT, 0.6 * grip);
+    coat.opacity = 0.80 * grip; coat.emissiveIntensity = 1 + 1.5 * crack * (0.5 + 0.5 * Math.sin(V.t * 40));
+    if (c0) v.mat.color.copy(c0).lerp(ICE_TINT, 0.42 * grip);
     for (const p of P) { const hh = Math.max(0.001, p.ht * grip * 0.5); p.m.scale.set(p.w, hh, p.w); p.m.position.y = hh * 0.7; p.h.scale.set(p.w * 0.4, hh * 0.9, p.w * 0.4); p.h.position.y = hh * 0.7; }
     if (crack > 0) g.position.x += (Math.random() - .5) * 0.04 * crack;
     if (Math.random() < FX.dt * 10) FX.add.emit(lx + (Math.random() - .5) * 0.8, 0.2 + Math.random() * 1.6, lz + (Math.random() - .5) * 0.8, 0, 0.4, 0, 0.6, 0.09, 0.02, Math.random() < 0.5 ? '#ffffff' : c, 0.9, 0, 0);
@@ -632,7 +647,7 @@ function deathMark(tid, hid, c, dur) {
 /* the pod of a Bramble Snare clinging to its catch: roots claw up round the feet (held: only if the root took), vines tighten, and
    the pod overhead beats faster and faster until it bursts */
 function brambleLatch(tid, c, dur, held) {
-  const g = new THREE.Group(), vine = fxMat('#7ad04a', 0.85), wood = new THREE.MeshLambertMaterial({ color: lin('#4d5f2c') }), R = [], T = [];
+  const g = new THREE.Group(), vine = fxMat('#7ad04a', 0.85), wood = brushFx('#5d7034', FX_WOOD), R = [], T = [];
   for (let i = 0; i < 3; i++) { const m = shared(new THREE.Mesh(FG.ring, vine)); m.position.y = 0.35 + i * 0.5; m.rotation.set((i - 1) * 0.4, i * 2, (i % 2 ? 1 : -1) * 0.35); g.add(m); R.push(m); }
   if (held) for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.3, m = shared(new THREE.Mesh(FG.spike, wood)); m.position.set(Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5); m.rotation.set(-Math.sin(a) * 0.55, 0, Math.cos(a) * 0.55); m.userData.h = 0.55 + (i % 3) * 0.16; m.castShadow = true; g.add(m); T.push(m); }
   const pod = new THREE.Mesh(FG.sphere, fxMat(c, 0.9)), core = shared(new THREE.Mesh(FG.sphere, glowMat('#39451f'))), gl = shared(halo(c, 1.3, 0.8)); g.add(pod); g.add(core); g.add(gl); g.renderOrder = 4;
@@ -647,7 +662,7 @@ function brambleLatch(tid, c, dur, held) {
   e.mat = wood; e.mat2 = vine;
 }
 function brambleBurst(x, z, r, c) {       // thorns out of the ground all round, leaves and splinters in the air
-  spikes3(x, z, r * 0.78, 16, '#4d5f2c', 1.25, 1.1, { w: 0.12, lean: 0.95 }); spikes3(x, z, r * 0.45, 9, '#6f8a3a', 0.95, 0.95, { w: 0.1, lean: 0.75 }); spikes3(x, z, r * 0.16, 4, '#8fae4a', 0.7, 0.8, { w: 0.09, lean: 0.3 });
+  spikes3(x, z, r * 0.78, 16, '#4d5f2c', 1.25, 1.1, { wood: 1, w: 0.12, lean: 0.95 }); spikes3(x, z, r * 0.45, 9, '#6f8a3a', 0.95, 0.95, { wood: 1, w: 0.1, lean: 0.75 }); spikes3(x, z, r * 0.16, 4, '#8fae4a', 0.7, 0.8, { w: 0.09, lean: 0.3 });
   ring3(x, z, r * 0.2, r * 1.04, 0.4, c, 1); ring3(x, z, r * 0.15, r * 0.75, 0.3, '#ffffff', 0.6, true); disc3(x, z, r * 0.3, r, 0.35, c, 0.22, true); flash3(x, 0.8, z, r * 1.9, 0.28, c);
   decal3(GX.tex.crack, x, z, r * 0.95, 1.5, '#1f2a12', 0.8, { nb: 1, fin: 0.03, fout: 0.5, r0: r * 0.4, gk: 0.08 }); sunburst3(x, z, r * 1.05, 12, c, 0.34, 0.12, 0.14);
   for (let i = 0; i < 26; i++) { const a = Math.random() * TAU, v = 2 + Math.random() * 3.6; FX.alpha.emit(x, 0.5 + Math.random() * 0.6, z, Math.cos(a) * v, 1.6 + Math.random() * 2.6, Math.sin(a) * v, 0.6 + Math.random() * 0.5, 0.13, 0.05, i % 3 ? '#6f9a3a' : '#c9d86a', 0.95, 7, 1.2); }
@@ -713,11 +728,11 @@ function charTex() {
    someone caught in a Spore Burst, who cannot see out of it. gRot: the rot of a Mycelial Onslaught in someone: a sick light at their
    feet, and it smoulders on them and drips off them, for as long as it eats at them. (Halos are shared: only their size is changed.) */
 function gRootClump(x, z, bark, c, k) {
-  k = k || 1; spikes3(x, z, 0.3 * k, 3, bark, 0.95 * k, 0.9, { w: 0.12 * k, lean: 0.5 }); spikes3(x, z, 0.1 * k, 1, c, 0.6 * k, 0.75, { glow: true, w: 0.05 * k, lean: 0.2 });
+  k = k || 1; spikes3(x, z, 0.3 * k, 3, bark, 0.95 * k, 0.9, { wood: 1, w: 0.12 * k, lean: 0.5 }); spikes3(x, z, 0.1 * k, 1, c, 0.6 * k, 0.75, { glow: true, w: 0.05 * k, lean: 0.2 });
   debris(x, 0.05, z, 3, bark, 1.6, 0.11, 0.5); if (Math.random() < 0.5) FX.alpha.emit(x, 0.15, z, 0, 0.6, 0, 0.7, 0.25, 0.6, '#6b5a44', 0.35, -0.1, 1);
 }
 function gBind(tid, bark, c, dur) {
-  const g = new THREE.Group(), wood = new THREE.MeshLambertMaterial({ color: lin(bark) }), vine = fxMat(c, 0.85), P = [], R = [];
+  const g = new THREE.Group(), wood = brushFx(shade(bark, 0.12), FX_WOOD), vine = fxMat(c, 0.85), P = [], R = [];
   for (let i = 0; i < 6; i++) {       // (each root: a pivot at its foot, leaning in toward the one held; the thick of it; and a second pivot at the top of that, bending the thin of it further in)
     const a = i / 6 * TAU + 0.3, p = new THREE.Group(), lo = shared(new THREE.Mesh(FG.spike, wood)), q = new THREE.Group(), hi = shared(new THREE.Mesh(FG.spike, wood));
     p.rotation.set(0, -a, 0.22 + (i % 2) * 0.1); q.rotation.z = 0.75 + (i % 3) * 0.15; p.add(lo); p.add(q); q.add(hi); lo.castShadow = hi.castShadow = true; g.add(p);
@@ -760,7 +775,7 @@ function gRot(tid, c, sp, dur) {
    jagged pieces (a white thread down each), and zkLay lays it out afresh between two points; it is laid out again every few
    hundredths of a second, so that it crawls (the pieces are turned by quaternion, so it may sit in a group that has been moved). */
 const zkC = (h, k, d) => hvL(h, k, d), _zkZ = new THREE.Vector3(0, 0, 1), _zkD = new THREE.Vector3();
-function zkLam(hex) { const k = 'zkl' + hex; return GX.mat[k] || (GX.mat[k] = new THREE.MeshLambertMaterial({ color: lin(hex) })); }
+function zkLam(hex) { const k = 'zkl' + hex; return GX.mat[k] || (GX.mat[k] = brushFx(hex, FX_IRON)); }
 function zkTor() { return FG.ztor || (FG.ztor = new THREE.TorusGeometry(1, 0.2, 5, 14).rotateX(HP2)); }
 function zkZig(g, n, hex, op) {
   const mat = fxMat(hex, op == null ? 0.9 : op), core = fxMat('#ffffff', 1), S = [];
@@ -1531,7 +1546,7 @@ const SKFX = {
   },
   golgoth2x(e, x, z, c, h) {       // and it erupts: the ground thrown up, his roots out of it with the rot alight in them, and the rot left glowing in the cracks
     const r = (e.r || 300) * S3, bk = hvL(h, 'bark', '#66503a'), sp = hvL(h, 'spore', '#9dff5a'), rnd = Math.random;
-    quakeFx(x, z, r, c, 1.2); spikes3(x, z, r * 0.75, 12, bk, 1.5, 1.2, { w: 0.16, lean: 0.75 }); spikes3(x, z, r * 0.4, 7, bk, 1.2, 1.1, { w: 0.13, lean: 0.5 }); spikes3(x, z, r * 0.55, 6, c, 0.9, 0.9, { glow: true, w: 0.07, lean: 0.6 });
+    quakeFx(x, z, r, c, 1.2); spikes3(x, z, r * 0.75, 12, bk, 1.5, 1.2, { wood: 1, w: 0.16, lean: 0.75 }); spikes3(x, z, r * 0.4, 7, bk, 1.2, 1.1, { wood: 1, w: 0.13, lean: 0.5 }); spikes3(x, z, r * 0.55, 6, c, 0.9, 0.9, { glow: true, w: 0.07, lean: 0.6 });
     pillar3(x, z, r * 0.55, 3.2, 0.5, c, 0.55); flash3(x, 0.8, z, r * 2.2, 0.3, c); sunburst3(x, z, r * 1.05, 12, c, 0.4, 0.13, 0.12); decal3(GX.tex.crack, x, z, r * 0.95, 3.4, c, 0.7, { fin: 0.03, fout: 0.6, r0: r * 0.5, gk: 0.1 });
     for (let i = 0; i < 30; i++) { const a = rnd() * TAU, v = 1 + rnd() * 3.4; FX.add.emit(x + Math.cos(a) * r * 0.4, 0.3, z + Math.sin(a) * r * 0.4, Math.cos(a) * v, 2.5 + rnd() * 3.5, Math.sin(a) * v, 0.8 + rnd() * 0.5, 0.15, 0.03, rnd() < 0.3 ? sp : c, 0.95, 4, 0.5); }
     smoke(x, 0.3, z, 10, '#5a4a32', 0.8, 1.1, r * 0.6); shake(0.24);
@@ -2315,7 +2330,7 @@ function areaView(a) {
   }
   if (a.type === 'prop' && a.look === 'spore') {       // a pod of Golgoth's (Decomposition): a swollen sac of spores, alight, on a mound of rot with a few of his caps about it, and a ring as far out as it does him good (all fainter to the other side)
     const L = (a.src && a.src.look) || {}, sp = L.spore || '#9dff5a', cp = L.cap || c, bk = L.bark || '#66503a', pod = v.pod = new THREE.Group();
-    const mound = new THREE.Mesh(FG.sphere, new THREE.MeshLambertMaterial({ color: lin(shade(bk, -0.2)) })); mound.scale.set(0.3, 0.1, 0.3); mound.position.y = 0.02; pod.add(mound);
+    const mound = new THREE.Mesh(FG.sphere, brushFx(shade(bk, -0.1), FX_WOOD)); mound.scale.set(0.3, 0.1, 0.3); mound.position.y = 0.02; pod.add(mound);
     v.sac = new THREE.Mesh(FG.sphere, fxMat(sp, 0.55)); v.sac.scale.set(0.2, 0.24, 0.2); v.sac.position.y = 0.24; pod.add(v.sac);
     const core = shared(new THREE.Mesh(FG.sphere, glowMat(lite(sp, 0.4)))); core.scale.setScalar(0.1); core.position.y = 0.24; pod.add(core);
     for (let i = 0; i < 3; i++) { const q = i / 3 * TAU + 0.5, st = shared(new THREE.Mesh(FG.oct, glowMat('#e6dab4'))), cap = shared(new THREE.Mesh(FG.sphere, glowMat(cp))); st.scale.set(0.02, 0.09, 0.02); st.position.set(Math.cos(q) * 0.24, 0.09, Math.sin(q) * 0.24); cap.scale.set(0.07, 0.035, 0.07); cap.position.set(Math.cos(q) * 0.24, 0.17, Math.sin(q) * 0.24); pod.add(st); pod.add(cap); }

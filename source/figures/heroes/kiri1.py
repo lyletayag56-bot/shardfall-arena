@@ -1,0 +1,42 @@
+"""Kiri, the Eclipse Weaver, when the eclipse has her: the Abyssal Assassin: skin of dusk, horns, plate of black thorns cracked with light, claws, a spined tail, a
+curved blade of light down each forearm. On the same bones as the mage she is by day (kiri.py)."""
+from kit import *
+from heroes.kiri import body
+
+SAY = 'a fierce abyssal demoness assassin: grey-violet skin, wild long black hair with violet streaks, two big curved dark horns, fierce semi-realistic face with glowing magenta eyes and war paint, sleek black spiked plate armour with glowing magenta cracks and runes, big spiked shoulder plates, clawed black gauntlets, a long curved glowing magenta energy blade along each forearm, spiked black leg armour with claw boots, dark wine-red cloth'
+BACK = 'a fierce abyssal demoness assassin: wild long black hair with violet streaks, two big curved dark horns, sleek black spiked plate armour with glowing magenta cracks, a row of black spines down the back, big spiked shoulder plates, clawed gauntlets, a curved glowing magenta energy blade along each forearm, a long spined black tail, spiked black leg armour'
+
+
+def make():
+    f = body('kiri1'); anime.head(f, eye=1.0, jaw=.94); s, P, J, ny, hy, x, g = marks(f); V = s.V; PL, ED, GL = 'plate', 'plate+0.18', 'tiger'
+    show(f, arms=(-.3, .8), chest=.70, blush='#7a4f8f'); f.pieces[-1].a = 'skin1' if f.pieces[-1].a == 'skin' else f.pieces[-1].a
+    for p in f.pieces:
+        if p.a == 'skin': p.a = 'skin1'
+    anime.eyes(f, GL, white='#d9c7e8', tilt=.34, open_=.86, glow=.75); anime.brows(f, 'hair1', tilt=.55, thick=1.1); anime.mouth(f, .032, smile=.35, side=.4, lip='#5a2348')
+    for k in (1, -1): e = f.face['eye']; b = np.array([k * (abs(e[0]) + .046), e[1] - .012, e[2] - .085]); f.add(lock(f, curve([b, b + [k * .048, .022, -.028], b + [k * .095, .062, -.062]], 7), .034, .30, 'skin1', None, up=[0, 0, 1], W=f.w('head', n=7), prof=lambda t: np.interp(t, [0, .3, .8, 1], [1, .85, .35, .05]))); f.pieces[-1].paint = 'skin'; f.pieces[-1].wa = 'skin'
+    cut(f, legs(f, -1, 1.2, 0, .05), .008, 7, 'under1', None, 'cloth', fold=.003); cut(f, torso(f, -.05, .60, .1), .008, 7, 'under1', None, 'cloth'); cut(f, sleeves(f, .8, 2.0), .008, 5, 'under1', None, 'cloth')
+    def vein(z): q = PT.fbm(z.P, 11, 6, 2); u = np.abs(((z.P[:, 1] * 6 + q * 3.0 + z.P[:, 0] * 4) % 1) - .5); m = PT.sm(.055, .015, u) * PT.sm(.52, .60, PT.vnoise(z.P * 4.3, 7)) * (z.hd > .02); z.G = np.maximum(z.G, m); z.B = np.maximum(z.B, m)
+    breast(f, PL, GL, .10, .84, .0, .024, .020, (.78, .06), trim=.007, extra=vein); gem(f, [0, ny - .215, .165], .026, 'spine', (0, .1, 1), GL, ED, tall=1.8); [cord(f, [[k * .02, ny - .235, .160], [k * .075, ny - .205, .165], [k * .115, ny - .13, .120]], .012, 'spine', ED, 'metal', 6, 8, taper=lambda t: 1.1 - t) for k in (1, -1)]
+    for i, (y, r) in enumerate(((.17, .030), (.115, .028), (.06, .026))): band(f, hy + y, .040, .016 + .004 * i, PL, 'metal', GL if i == 1 else ED, 'metal', trim=.005, dy=lambda A: -.022 * np.cos(A / 2) ** 6)
+    skirt(f, hy + .05, lambda A: hy - .20 - .34 * (np.cos(A) < -.2) * np.abs(np.cos(A)) - .06 * np.abs(np.sin(A * 4)), flare=.06, off=.020, fold=.014, nf=7, rows=11, a='under1', b=GL, wa='cloth', wb='glow', trim=.008, legw=.6, cutf=lambda A, d: np.where(np.abs(A) < 2, np.abs(A) - .55 - .2 * d, 1.0), seed=3)
+    for k in (1, -1): cuff(f, 'leg' + ('L' if k > 0 else 'R'), .02, .52, .018, PL, GL, half=105, turn=70 if k > 0 else 70, rows=6, trim=.006, extra=vein, cut1=lambda A: .10 * np.cos(A), **dict(wa='metal', wb='glow')); [cord(f, [limb(f, 'leg' + ('L' if k > 0 else 'R')).at(t, 1.45, .012), limb(f, 'leg' + ('L' if k > 0 else 'R')).at(t - .10, 1.45, .085)], .020, 'leg' + ('L' if k > 0 else 'R'), ED, 'metal', 6, 5, taper=lambda t: 1 - .96 * t) for t in (.20, .42)]
+    for i in range(6): t = i / 5; y = ny - .04 - .42 * t; z = -g(y, np.pi) if False else -.095 - .035 * np.sin(t * 3); cord(f, [[0, y, z], [0, y + .030, z - .070], [0, y + .085 - .02 * t, z - .115 + .03 * t]], .024, 'spine', ED, 'metal', 7, 7, taper=lambda u: 1 - .96 * u)
+    for sd in (1, -1):
+        S = 'L' if sd > 0 else 'R'; R = f.body.R['arm' + S]; C = P['arm' + S]; pauldron(f, sd, 1.20, 3, PL, GL, 'metal', 'glow', .020, trimw=.006, point=.035, extra=vein)
+        for q, d, r in (((.05, .085, 0), (.10, .26, -.05), .034), ((.11, .070, .03), (.24, .17, .02), .028), ((.10, .070, -.05), (.21, .14, -.15), .026), ((.01, .080, .02), (-.02, .20, -.02), .022)): a = C + R @ (np.array(q) * [sd, 1, 1]); b = C + R @ (np.array(d) * [sd, 1, 1]); cord(f, [a, (a + b) / 2 + R @ np.array([sd * .02, 0, 0]), b], r, [('arm' + S, .75), ('spine', .25)], ED, 'metal', 7, 8, taper=lambda t: 1 - .97 * t)
+        bracer(f, sd, PL, GL, .02, .96, .018, .016, .10, trim=.006, extra=vein); glove(f, sd, PL, 1.86, .008, 'metal'); L_ = limb(f, 'fore' + S); [cord(f, [L_.at(t, 2.6, .012), L_.at(t - .12, 2.6, .080)], .016, 'fore' + S, ED, 'metal', 6, 5, taper=lambda t: 1 - .96 * t) for t in (.18, .38)]
+        # the blade of light, from the elbow out along the forearm past her hand
+        W = f.body.R['fore' + S]; E0 = P['fore' + S]; pt = lambda q: E0 + W @ (np.array(q) * [sd, 1, 1]); pth = curve([pt(q) for q in ((.052, -.02, -.02), (.110, -.22, -.03), (.150, -.46, -.03), (.115, -.68, -.02), (.02, -.86, .0))], 22); n = len(pth); T = norm(np.gradient(pth, axis=0)); Z = W @ np.array([0, 0, 1.0]); X = norm(np.cross(T, Z)) * sd; t = np.linspace(0, 1, n); wd = .085 * np.sin(np.pi * np.clip(t ** .62, .02, .985)) ** .75; G = np.stack([pth - X * (wd * .30)[:, None], pth + Z * .0085 * (1 - t)[:, None], pth + X * wd[:, None], pth - Z * .0085 * (1 - t)[:, None]], 1); p = sheet(G, f.w('fore' + S, n=n * 4), wrap=True, a='blade1', b='#ffffff', wa='crystal', wb='crystal', paint='crystal', glow=.85); Pw = np.repeat(pth, 4, 0)
+        if (normals(p.V, p.F) * (p.V - Pw)).sum() < 0: p.flip()
+        f.add(p); cop(f, sd, PL, GL, 1.0, wb='glow'); cord(f, [limb(f, 'shin' + S).at(-.02, 0, .04), limb(f, 'shin' + S).at(-.10, 0, .10), limb(f, 'shin' + S).at(-.24, 0, .12)], .026, 'shin' + S, ED, 'metal', 7, 7, taper=lambda t: 1 - .96 * t)
+        greave(f, sd, PL, GL, .04, .93, .018, 180, .06, .006, knee=False, extra=vein) if False else greave(f, sd, PL, GL, .04, .93, .018, 180, .06, .006, knee=False); F0 = P['foot' + S]
+        for a in (-.42, 0, .42): d = np.array([np.sin(a) + sd * .10, 0, np.cos(a)]); q = np.array([F0[0], .045, F0[2] + .075]); cord(f, [q, q + d * .080 + [0, .012, 0], q + d * .140 + [0, -.010, 0], q + d * .165 + [0, -.040, 0]], .022, 'shin' + S, ED, 'metal', 7, 9, taper=lambda t: 1 - .94 * t ** 1.4)
+    boots(f, 1.02, PL, .012, trim=.0, toe=.7, heel=.04)
+    # ---- the tail, spined along its back
+    A0 = np.array([0, hy + .02, -.12]); f.chain('wtail', A0, .95, 'hips'); pth = curve([A0, A0 + [0, -.28, -.06], A0 + [0, -.60, -.05], A0 + [0, -.92, -.10]], 20); p = tube(pth, .046 * (1 - .82 * np.linspace(0, 1, 20)), 9, chainw(f, 'wtail', pth), a=PL, wa='metal', paint='metal'); ax = np.concatenate([np.repeat(pth, 9, 0), pth[[0, -1]]])[:len(p.V)]; f.add(p if (normals(p.V, p.F) * (p.V - ax)).sum() > 0 else p.flip())
+    for i in range(2, 18, 2): q = pth[i]; k = 1 - i / 22; f.add(lock(f, curve([q + [0, .01, -.02], q + [0, .035 * k, -.075 * k], q + [0, .012, -.125 * k]], 6), .026 * k, .55, ED, None, up=[1, 0, 0], W=np.repeat(chainw(f, 'wtail', q[None]), 6, 0), prof=lambda t: 1 - .95 * t)); f.pieces[-1].paint = 'metal'; f.pieces[-1].wa = 'metal'
+    q = pth[-1]; f.add(lock(f, curve([q, q + [0, -.07, -.02], q + [0, -.19, -.01]], 8), .050, .30, 'blade1', None, up=[0, 0, 1], W=np.repeat(chainw(f, 'wtail', q[None]), 8, 0), prof=lambda t: np.interp(t, [0, .3, 1], [.4, 1, .02]))); f.pieces[-1].paint = 'crystal'; f.pieces[-1].wa = 'crystal'; f.pieces[-1].opt['glow'] = .8
+    # ---- horns, and hair like smoke
+    ln = dict(hi=0, side=.05); haircap(f, 'hair1', .010, **ln); S = scalp(f); mane(f, 'hair1', .42, 6, 22, .034, 7, .10, .15, 0, .022, a0=.5, a1=2 * np.pi - .5, u1=.9, jit=.10, **ln); mane(f, 'hair1b', .36, 3, 8, .026, 13, .14, .2, 0, .036, a0=.6, a1=2 * np.pi - .6, u1=.8, jit=.12, **ln); fringe(f, 'hair1', .10, 11, .026, part=-.3, seed=4, spread=.9, **ln)
+    for k in (1, -1): b = np.array([k * .062, S.top - .035, S.front - .055]); horn(f, [b, b + [k * .085, .055, -.010], b + [k * .145, .150, -.055], b + [k * .115, .265, -.045], b + [k * .060, .330, .010]], .030, 'horn', steps=18, bands=2, b=GL)
+    return f

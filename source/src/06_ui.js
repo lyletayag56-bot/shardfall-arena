@@ -174,6 +174,22 @@ const ICONS = {
   bramble: `<circle ${F} cx="12" cy="12" r="3.1"/><path d="M12 2.6c2.1 2.3 2.1 4.3 0 6.3M12 21.4c-2.1-2.3-2.1-4.3 0-6.3M2.6 12c2.3-2.1 4.3-2.1 6.3 0M21.4 12c-2.3 2.1-4.3 2.1-6.3 0"/><path d="M5.4 5.4l3.2 3.2M18.6 5.4l-3.2 3.2M5.4 18.6l3.2-3.2M18.6 18.6l-3.2-3.2"/>`,
 };
 function icon(name, color) { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${color ? ` style="color:${color}"` : ''}>${(ICONS[name] || ICONS.orb).replace(/(\d)\.(\d)00/g, '$1.$2')}</svg>`; }
+/* The painted signs (art/icons.webp, made by art/icons.py): one to a skill, a battle spell, an item, a lane. sign(q) is the picture of q, one of those
+   as the kits and lists have it; or the drawn sign (icon) while there is no sheet, and for what has none. An empty svg, so that whatever is said of a
+   button's sign on the page holds for both. */
+const PICS = { at: null, c: 12, r: 1, of: new Map(), nm: new Map() };       // of: whose each picture is; nm: the same by name, for what is only told by name (the account of a death, a recording of an older kit)
+function picsGet() {
+  const put = (q, id) => { PICS.of.set(q, id); if (q.name && !PICS.nm.has(q.name)) PICS.nm.set(q.name, id); };
+  const walk = (q, id) => { if (!q || PICS.of.has(q)) return; put(q, id); walk(q.two, id + '.2'); walk(q.three, id + '.3'); walk(q.alt, id + '.a'); };
+  for (const k in HEROES) { const d = HEROES[k], p = d.passive; if (p) { put(p, k + '.p'); (p.moods || []).forEach((m, i) => PICS.of.set(m, k + '.m' + i)); } d.skills.forEach((q, i) => walk(q, k + '.' + i)); }
+  for (const k in SPELLS) put(SPELLS[k], 'spell.' + k); for (const k in ITEMS) put(ITEMS[k], 'item.' + k); for (const k in LANES) PICS.of.set(LANES[k], 'lane.' + k);
+  return Promise.race([Promise.all([fetch(artUrl('icons.json')).then(r => { if (!r.ok) throw r.status; return r.json(); }), new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = artUrl('icons.webp'); PICS.im = i; })]).then(([j]) => { const S = document.documentElement.style; S.setProperty('--pics', `url("${PICS.im.src}")`); S.setProperty('--picw', j.c * 100 + '%'); PICS.c = j.c; PICS.r = j.r; PICS.at = j.at; }).catch(() => {}), new Promise(ok => setTimeout(ok, 5000))]);
+}
+function sign(q, color, cls) {
+  let n = null; if (PICS.at && q) { const id = PICS.of.get(q) || PICS.nm.get(q.n || q.name); if (id) for (const k of [id, id.replace('.a.2', '.2'), id.replace(/\.2$/, '')]) if (n == null && PICS.at[k] != null) n = PICS.at[k]; }
+  if (n == null) { const g = icon(q.ic, color); return cls ? g.replace('<svg', `<svg class="${cls}"`) : g; }
+  return `<svg class="pic${cls ? ' ' + cls : ''}" aria-hidden="true" style="background-position:${(n % PICS.c) / (PICS.c - 1) * 100}% ${PICS.r > 1 ? (n / PICS.c | 0) / (PICS.r - 1) * 100 : 0}%"></svg>`;
+}
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const UI = { state: 'menu', mview: 'play', hfil: 'All', hfind: '', paused: false, ended: false, hero: 'kaela', spell: 'execute', diff: 0, skins: {}, roles: {}, lanes: {}, nav: null, mute: false, touch: false,       // roles: which of its roles each hero that has more than one is played in
@@ -287,7 +303,7 @@ function skillParts(def, s, i) {       // what one button holds, in the order it
 }
 function skillsHtml(def, lvFn) {
   const p = def.passive;
-  return (p ? `<div class="sk" style="--c:${p.c}"><div class="ii">${icon(p.ic, p.c)}</div><div><b>${esc(p.name)}<small>Passive</small></b><p>${esc(p.desc)}</p></div></div>` : '') + skOrd(def).map(i => skillParts(def, def.skills[i], i).map(([q, lab, f]) => `<div class="sk${f ? ' alt' : ''}" style="--c:${q.c}"><div class="ii">${icon(q.ic, q.c)}</div><div><b>${esc(q.name)}<small>${lab}</small></b><p>${esc(q.desc(lvFn ? lvFn(i) : 1))}</p></div></div>`).join('')).join('');
+  return (p ? `<div class="sk" style="--c:${p.c}"><div class="ii">${sign(p, p.c)}</div><div><b>${esc(p.name)}<small>Passive</small></b><p>${esc(p.desc)}</p></div></div>` : '') + skOrd(def).map(i => skillParts(def, def.skills[i], i).map(([q, lab, f]) => `<div class="sk${f ? ' alt' : ''}" style="--c:${q.c}"><div class="ii">${sign(q, q.c)}</div><div><b>${esc(q.name)}<small>${lab}</small></b><p>${esc(q.desc(lvFn ? lvFn(i) : 1))}</p></div></div>`).join('')).join('');
 }
 /* The menu has three views (UI.mview; #menu[data-view] lays each out): 'play', the lobby; 'heroes', choosing a hero and what it
    takes into a match; 'help'. menuView puts one up. The roster in 'heroes' can be narrowed to a class (UI.hfil) and by a word in a
@@ -299,6 +315,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
+  { hero: 'kaela', tag: 'New look', title: 'The arena, repainted', line: 'Every hero, skin, soldier, beast and tower made anew, on a painted map.', text: 'Everything you see has been made over. All twenty-six heroes have new bodies, faces, armor and weapons, in every one of their skins. The map is painted: soft grass and sunken slabs, mossy boulders, blossom, and carved stones that glow. Soldiers, beasts, turrets and crystals are new too, and every skill and item has a picture of its own. And a skill you drag now always goes the way you drag it, never off to an enemy; a tap still aims for you.' },
   { hero: 'nerith', tag: 'New hero', title: 'Nerith, the Tidebell', line: 'A witch of the deep with a living bell for a hat: she sends the tide out, and brings it home.', text: 'A Support who never touches the ground. Her attacks and skills leave nettles, and the fourth numbs its victim and mends the friend who needs it most. Ebb and Flow is a wave that strikes on the way out and drags enemies back as it comes home. Drift Bubble shields friends and carries off the first enemy hero it meets. Drowned Hour floods the ground under a great jellyfish of light, then pulls everyone in the water together and stuns them. Also new: Gildbacks, the golden beetles, come up in the two river pits of every five a side match, and each one slain leaves your side a ward that watches the river for two minutes.' },
   { go: 'defense', ic: 'tower', tag: 'New mode', title: 'Wave Defense goes dark', btn: 'Defend', line: 'Fallen heroes, new monsters, a jungle to farm, and an arena gone dark.', text: 'Harder waves, and worse things in them. Heroes that fell come back through the rifts, each with a great skill no living hero has. Crawlers creep out of the grass behind you, Blightpods burst where they die, and the Broodmother leads the eighth wave. The jungle is there to be farmed: its camps pay well, and a Gildback in a river pit is worth gold to all three of you. And the arena has gone dark, with eyes that open among the trees.' },
   { hero: 'zarek', tag: 'New hero', title: 'Zarek, the Fulgurite Conduit', line: 'A storm-mage of brass and lightning-glass: the first hero with four skills.', text: 'A midlane mage who wires the battlefield. His skills charge whoever they strike, and the charged are joined to him and to each other by his Ionic Circuit, which burns them while it holds and gives him back mana. Arcing Discharge is a fast bolt that ricochets off his spires and rods; Grounding Spire blasts and slows, then stands to feed his circuit; Voltage Tether plants two rods with lightning between them that roots whoever crosses it; and Fulgurite Cataclysm brings a thunderbolt down into a diamond of spires, stunning whoever is in his circuit. He is the first hero with four skills: the fourth is on W, and on its own button on a phone.' },
@@ -316,7 +333,7 @@ const NEWS = [
 /* Only the big things are told on the sheet: a new hero, a new way of playing, a new skin (NEWS_TAGS). Anything else in NEWS (a voice,
    music, a change to a hero or a spell) stays written here but is not shown. A new mode is { go, tag: 'New mode' }; a new skin is
    { hero, skin, tag: 'New skin' }. */
-const NEWS_TAGS = ['New hero', 'New mode', 'New skin'];
+const NEWS_TAGS = ['New look', 'New hero', 'New mode', 'New skin'];
 const newsMajor = () => NEWS.filter(n => NEWS_TAGS.includes(n.tag));
 function newsShow() {
   const shown = newsMajor(), f = shown[0], rest = shown.slice(1), tt = f.title.split(', '), to = n => n.hero ? `data-h="${n.hero}"` : `data-go="${n.go}"`;
@@ -327,8 +344,8 @@ function newsShow() {
 function newsOpen(auto) {       // auto: put up by the page itself, as it opens (so nothing is waiting to have the keyboard back when it shuts)
   const el = $('news'), sh = el.querySelector('.nws'), art = $('nwArt'), f = newsMajor()[0]; newsShow(); UI.newsAuto = !!auto;
   el.querySelector('.x').innerHTML = icon('x'); sh.classList.remove('noart'); el.hidden = false;       // (up before its picture is made: that is drawn to the size of its place)
-  const cv = f.hero ? heroPoster(f.hero, f.skin || 0, art.clientWidth, art.clientHeight) : null;
-  art.textContent = ''; if (cv) { art.appendChild(cv); art.style.setProperty('--nwbg', cv.dataset.bg); } else sh.classList.add('noart');
+  const draw = () => { const cv = f.hero ? heroPoster(f.hero, f.skin || 0, art.clientWidth, art.clientHeight) : null; art.textContent = ''; if (cv) { art.appendChild(cv); art.style.setProperty('--nwbg', cv.dataset.bg); } else sh.classList.add('noart'); };
+  if (f.hero) figWant(f.hero); if (f.hero && figWaits(f.hero)) { art.textContent = ''; figWant(f.hero).then(() => { if (!el.hidden) draw(); }); } else draw();
   el.querySelector('.nwmain').scrollTop = 0; sh.focus({ preventScroll: true });
 }
 function newsClose(on) { const el = $('news'); if (el.hidden) return; el.hidden = true; if (!on && !UI.newsAuto) $('btnNews').focus({ preventScroll: true }); }       // on: something else is opening in its place
@@ -402,10 +419,10 @@ function scaseSync() {       // the hero in the glade; its looks and its moves a
     UI.scKey = key;
     $('scSkins').innerHTML = SKINS[k].map((q, i) => { const L = heroLook(k, i); return `<button class="chip${q.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="false" aria-label="${esc(q.name)}${q.epic ? ' (epic)' : ''}" title="${esc(q.name)}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span><span class="nm">${esc(q.name)}</span>${q.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
     $('scMoves').innerHTML = [['idle', 'Stand'], ['run', 'Run'], ['atk', 'Attacks']].map(([m, n]) => `<button class="chip plain" data-m="${m}">${n}</button>`).join('')
-      + skOrd(d).map(i => [d.skills[i], i]).map(([q, i]) => `<button class="chip mv" data-m="${i}" style="--c:${skinColor(k, sk, i)}" aria-label="${esc(q.name)}: show it, and read what it does" title="${esc(q.name)}"><span class="ii">${icon(q.ic)}</span><span class="nm">${esc(q.name)}</span></button>`).join('');
+      + skOrd(d).map(i => [d.skills[i], i]).map(([q, i]) => `<button class="chip mv" data-m="${i}" style="--c:${skinColor(k, sk, i)}" aria-label="${esc(q.name)}: show it, and read what it does" title="${esc(q.name)}"><span class="ii">${sign(q)}</span><span class="nm">${esc(q.name)}</span></button>`).join('');
     const P = d.passive, row = [P ? { q: P, c: P.c, t: 'Passive', n: 0 } : null].concat(skOrd(d).map(i => ({ q: d.skills[i], c: skinColor(k, sk, i), t: skLab(d, i), n: i + 1 })));
     $('skRow').classList.toggle('s5', row.length > 4);
-    $('skRow').innerHTML = row.map(it => it ? `<button class="skb" data-sk="${it.n}" style="--c:${it.c}" aria-pressed="false" aria-label="${it.t}: ${esc(it.q.name)}" title="${esc(it.q.name)}"><span class="ii">${icon(it.q.ic, it.c)}</span><small>${it.t === 'Ultimate' ? 'Ult' : it.t}</small></button>` : '').join('');
+    $('skRow').innerHTML = row.map(it => it ? `<button class="skb" data-sk="${it.n}" style="--c:${it.c}" aria-pressed="false" aria-label="${it.t}: ${esc(it.q.name)}" title="${esc(it.q.name)}"><span class="ii">${sign(it.q, it.c)}</span><small>${it.t === 'Ultimate' ? 'Ult' : it.t}</small></button>` : '').join('');
   }
   const sel = !d.passive && !UI.skSel ? 1 : UI.skSel | 0;
   document.querySelectorAll('#scSkins .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === sk)));
@@ -424,9 +441,9 @@ function skillMeta(d, q, sec) {       // a skill's cooldown, cost and reach, fro
 }
 function skillCard(k, sk, i) {       // what one skill is, as the right column shows it: its name, its button, what it costs and what it does (a skill of two forms: both)
   const d = HEROES[k];
-  if (!i) { const p = d.passive; return p ? `<div class="skh" style="--c:${p.c}"><span class="ii">${icon(p.ic, p.c)}</span><div><b>${esc(p.name)}</b><small>Passive</small></div></div><p>${esc(p.desc)}</p>` : ''; }
+  if (!i) { const p = d.passive; return p ? `<div class="skh" style="--c:${p.c}"><span class="ii">${sign(p, p.c)}</span><div><b>${esc(p.name)}</b><small>Passive</small></div></div><p>${esc(p.desc)}</p>` : ''; }
   const s = d.skills[i - 1]; if (!s) return '';
-  return skillParts(d, s, i - 1).map(([q, lab, f, sec]) => { const c = f ? q.c : skinColor(k, sk, i - 1); return `<div class="skh${f ? ' alt' : ''}" style="--c:${c}"><span class="ii">${icon(q.ic, c)}</span><div><b>${esc(q.name)}</b><small>${lab}</small></div></div>${skillMeta(d, q, sec)}<p>${esc(typeof q.desc === 'function' ? q.desc(1) : q.desc)}</p>`; }).join('');
+  return skillParts(d, s, i - 1).map(([q, lab, f, sec]) => { const c = f ? q.c : skinColor(k, sk, i - 1); return `<div class="skh${f ? ' alt' : ''}" style="--c:${c}"><span class="ii">${sign(q, c)}</span><div><b>${esc(q.name)}</b><small>${lab}</small></div></div>${skillMeta(d, q, sec)}<p>${esc(typeof q.desc === 'function' ? q.desc(1) : q.desc)}</p>`; }).join('');
 }
 function scaseMoves() {       // which move is lit, and whether the turntable is on
   UI.scM = SCV.mode; const m = String(SCV.mode);
@@ -437,7 +454,7 @@ function scaseFrame() {       // each frame the glade is up: which move is lit, 
   if (UI.mview !== 'heroes') { const a = lrect($('app')), s = lrect($('show')); SCV.reg = { x0: s.left - a.left, x1: s.right - a.left, y0: s.top - a.top, y1: s.bottom - a.top }; return; }
   if (UI.scM !== SCV.mode) scaseMoves();
   const a = lrect($('app')), s = lrect($('mscene')), b = lrect($('scBar')), h = lrect($('dhead'));
-  SCV.reg = { x0: s.left - a.left, x1: s.right - a.left, y0: Math.max(s.top, (h.top + h.bottom) / 2) - a.top, y1: b.top - a.top };
+  SCV.reg = { x0: s.left - a.left, x1: s.right - a.left, y0: (s.right - s.left < 520 ? Math.max(s.top, (h.top + h.bottom) / 2) : s.top) - a.top, y1: b.top - a.top };       // (where there is room beside the name, the hero reaches up past it)
   const nw = s.right - s.left < 480; if (UI.scNarrow !== nw) { UI.scNarrow = nw; $('scBar').classList.toggle('narrow', nw); }       // (the looks and the moves made to fit a narrow glade)
 }
 function scaseKey(e) {       // Escape goes back to the lobby; the arrows go round the hero and up and down, + and - come in and go out, Home puts the camera back (not while a word is typed in the search)
@@ -528,7 +545,7 @@ function dfnOpen() { auInit(); snd('ui'); dfnRender(); $('dfn').hidden = false; 
 function dfnRender() {
   const d = HEROES[UI.hero], ln = dfnLane(), sp = dfnSpell();
   $('dfnYou').innerHTML = `<img src="${portrait(UI.hero, UI.skins[UI.hero] | 0)}" alt=""><div><b>${esc(d.name)}</b><span>${esc(d.roles ? d.roles[roleIx(UI.hero)].as || d.roles[roleIx(UI.hero)].cls : d.cls)} · ${esc(SPELLS[sp].name)}${sp !== UI.spell ? ' (nobody to Execute here)' : ''} · chosen on the menu</span></div>`;
-  $('dfnLanes').innerHTML = WD.places.map(k => `<button class="chip" data-ln="${k}" aria-pressed="${k === ln}"><span class="ii">${icon(DFN_LANES[k].ic, DFN_LANES[k].c)}</span><span class="nm">${DFN_LANES[k].name}</span></button>`).join('');
+  $('dfnLanes').innerHTML = WD.places.map(k => `<button class="chip" data-ln="${k}" aria-pressed="${k === ln}"><span class="ii">${sign(DFN_LANES[k], DFN_LANES[k].c)}</span><span class="nm">${DFN_LANES[k].name}</span></button>`).join('');
   $('dfnLv').innerHTML = DIFFS.map((q, i) => `<button class="chip plain" data-d="${i}" aria-pressed="${i === UI.diff}">${q.name}</button>`).join('');
 }
 function startDefense() {
@@ -548,7 +565,7 @@ function dfnBind() {
   $('dfnGo').addEventListener('click', () => { auInit(); $('dfn').hidden = true; startDefense(); });
   $('dfnFriend').addEventListener('click', () => { $('dfn').hidden = true; netOpen(); });
 }
-function dfnTiles() { return WD.places.map((k, i) => `<div class="tl" data-l="${i}" title="${DFN_LANES[k].name}" role="img" aria-label="${DFN_LANES[k].name}">${icon(DFN_LANES[k].ic, DFN_LANES[k].c)}<b></b><i><u></u><u></u><u></u></i></div>`).join(''); }       // the three lanes, where the enemy's portraits would be
+function dfnTiles() { return WD.places.map((k, i) => `<div class="tl" data-l="${i}" title="${DFN_LANES[k].name}" role="img" aria-label="${DFN_LANES[k].name}">${sign(DFN_LANES[k], DFN_LANES[k].c)}<b></b><i><u></u><u></u><u></u></i></div>`).join(''); }       // the three lanes, where the enemy's portraits would be
 function dfnLoad(L, i0) { return L.map((h, i) => `<div class="ldc ldfoe" data-i="${i0 + i}" style="--i:${i0 + i}"><span class="ldp"><img src="${portrait(h.key, h.skin)}" alt=""><span class="ldn"><b>${esc(HEROES[h.key].name)}</b><span class="ldw">Fallen</span></span></span><span class="ldsp"><span class="ii">${icon('skull', '#d9a0ff')}</span><em>${esc(WD_FALLEN[h.key].n)}</em></span></div>`).join(''); }       // on the sheet a match begins under, where the enemy's cards would be: the heroes that have fallen, and the great skill of each
 function dfnHud() {       // the top row, each frame (played or watched): false in any other kind of match
   const S = G.wd, el = $('wave'); if (UI.last.wvOn !== !!S) { UI.last.wvOn = !!S; el.hidden = !S; } if (!S) return false;
@@ -600,15 +617,15 @@ const dfnScore = h => (h.stats.dmgFoe || 0) / 2500 + h.stats.cs * 0.12 - h.death
 function dfnBoard(full) {       // the scoreboard of a match of Wave Defense: one side, and what each has slain
   const S = G.wd, hs = G.heroes.filter(h => h.team === BLUE).sort((p, q) => WD.places.indexOf(p.pos) - WD.places.indexOf(q.pos)), n = full ? 9 : 7; let mvp = null;
   if (full && G.winner >= 0) for (const h of hs) if (!mvp || dfnScore(h) > dfnScore(mvp)) mvp = h;
-  const row = h => { const L = DFN_LANES[h.pos]; return `<tr class="a${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${L ? `<i class="ln" title="${L.name}" role="img" aria-label="${L.name}">${icon(L.ic, L.c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : ''}</div></td><td class="sp">${spellCell(h, full)}</td><td>${h.level}</td><td>${h.stats.cs}</td><td>${h.deaths}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round((h.stats.dmgFoe || 0) / 100) / 10}k</td><td>${Math.round(h.stats.taken / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`; };
+  const row = h => { const L = DFN_LANES[h.pos]; return `<tr class="a${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${L ? `<i class="ln" title="${L.name}" role="img" aria-label="${L.name}">${sign(L, L.c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : ''}</div></td><td class="sp">${spellCell(h, full)}</td><td>${h.level}</td><td>${h.stats.cs}</td><td>${h.deaths}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round((h.stats.dmgFoe || 0) / 100) / 10}k</td><td>${Math.round(h.stats.taken / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${sign(ITEMS[k], ITEMS[k].c)}</span>`).join('')}</span></td></tr>`; };
   return `<table class="tbl"><tr><th>Hero</th><th class="sp">Spell</th><th>Lvl</th><th>Slain</th><th>Deaths</th><th>Gold</th>${full ? '<th>Damage<br>dealt</th><th>Dmg<br>taken</th>' : ''}<th>Items</th></tr><tr class="sep"><td colspan="${n}" style="color:var(--ally)">${G.player ? 'Your team' : 'The defenders'} · ${S.cleared} of ${S.of} waves cleared · ${S.slain} foes slain</td></tr>${hs.map(row).join('')}</table>`;
 }
 function buildMenu() {
   $('roster').innerHTML = HERO_KEYS.map(k => { const d = HEROES[k]; return `<button class="hc" data-h="${k}" aria-pressed="false"><img src="${portrait(k, UI.skins[k])}" alt=""><i class="hl"></i><b${d.name.length > 7 ? ' class="long"' : d.name.length > 5 ? ' class="l6"' : ''}>${d.name}</b><small${d.cls2 ? ' class="dual"' : ''}>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</small></button>`; }).join('');
   $('roster').addEventListener('click', e => { const b = e.target.closest('.hc'); if (!b) return; heroSet(b.dataset.h); snd('ui'); syncMenu(); });
-  $('lanes').innerHTML = POS_KEYS.map(k => `<button class="chip" data-ln="${k}" aria-pressed="false"><span class="ii">${icon(LANES[k].ic, LANES[k].c)}</span><span class="nm">${LANES[k].name}</span></button>`).join('');
+  $('lanes').innerHTML = POS_KEYS.map(k => `<button class="chip" data-ln="${k}" aria-pressed="false"><span class="ii">${sign(LANES[k], LANES[k].c)}</span><span class="nm">${LANES[k].name}</span></button>`).join('');
   $('lanes').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; laneSet(b.dataset.ln); snd('ui'); syncMenu(); });
-  $('spells').innerHTML = Object.keys(SPELLS).map(k => `<button class="chip" data-s="${k}" aria-pressed="false" title="${SPELLS[k].name}"><span class="ii">${icon(SPELLS[k].ic, SPELLS[k].c)}</span><span class="nm">${SPELLS[k].name}</span></button>`).join('');
+  $('spells').innerHTML = Object.keys(SPELLS).map(k => `<button class="chip" data-s="${k}" aria-pressed="false" title="${SPELLS[k].name}"><span class="ii">${sign(SPELLS[k], SPELLS[k].c)}</span><span class="nm">${SPELLS[k].name}</span></button>`).join('');
   $('spells').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.spell = b.dataset.s; snd('ui'); syncMenu(); });
   $('diffs').innerHTML = DIFFS.map((d, i) => `<button class="chip plain" data-d="${i}" aria-pressed="false">${d.name}</button>`).join('');
   $('diffs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.diff = +b.dataset.d; snd('ui'); syncMenu(); });
@@ -674,7 +691,7 @@ function syncMenu() {
   const d = HEROES[UI.hero];
   document.querySelectorAll('.hc').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.h === UI.hero)));
   document.querySelectorAll('#spells .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === UI.spell)));
-  document.querySelectorAll('.hc .hl').forEach(el => { const ln = laneOwn(el.parentElement.dataset.h); if (el.dataset.ln !== ln) { el.dataset.ln = ln; el.innerHTML = icon(LANES[ln].ic, LANES[ln].c); el.title = 'Made for the ' + LANES[ln].name; } });       // on every card, the lane that hero is made for
+  document.querySelectorAll('.hc .hl').forEach(el => { const ln = laneOwn(el.parentElement.dataset.h); if (el.dataset.ln !== ln) { el.dataset.ln = ln; el.innerHTML = sign(LANES[ln], LANES[ln].c); el.title = 'Made for the ' + LANES[ln].name; } });       // on every card, the lane that hero is made for
   { const ln = laneOf(UI.hero), own = laneOwn(UI.hero); document.querySelectorAll('#lanes .chip').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.ln === ln)); b.classList.toggle('own', b.dataset.ln === own); b.setAttribute('aria-label', LANES[b.dataset.ln].name + (b.dataset.ln === own ? ' (made for ' + d.name + ')' : '')); }); $('laneDesc').textContent = laneNote(UI.hero); }
   document.querySelectorAll('#diffs .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.d === UI.diff)));
   $('spellDesc').innerHTML = `<b>${SPELLS[UI.spell].name}</b> · ${esc(SPELLS[UI.spell].desc)} ${SPELLS[UI.spell].cd}s cooldown.`;
@@ -689,8 +706,8 @@ function syncMenu() {
     : `<p><b>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p>`);
   if ($('mName')._k !== UI.hero) sayPick(UI.hero);       // (another hero has come: what it says for itself, 06v_voice)
   { const nm = $('mName'), q = sayQuote(UI.hero), h = `<p class="ey">${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls} · ${LANES[laneOf(UI.hero)].name}</p><h2 style="--n:${Math.max(4, d.name.length)}">${d.name}</h2><p class="ttl">${esc(sk ? SKINS[UI.hero][sk].name : d.title)}${SKINS[UI.hero][sk].epic ? '<em>Epic</em>' : ''}</p>${q ? `<p class="say">&ldquo;${esc(q)}&rdquo;</p>` : ''}`; if (nm._h !== h) { nm._h = h; nm.classList.toggle('in', nm._k !== UI.hero); nm._k = UI.hero; nm.innerHTML = h; } }       // the lobby's head: class and lane, the name as large as its column lets it be (--n: how many letters), and its title, or the name of the look it wears if that is not its own. in: another hero has come (the name comes in from the side)
-  { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('mLoad').innerHTML = `<div class="mld"><button class="mlc" data-pick="ln"><span class="ii">${icon(L.ic, L.c)}</span><span><small>Lane</small><b>${L.name}</b></span></button><button class="mlc" data-pick="sp"><span class="ii">${icon(S.ic, S.c)}</span><span><small>Battle spell</small><b>${S.name}</b></span></button></div><button class="mchg" data-pick>Change hero</button>`; }
-  { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('hTabLn').innerHTML = icon(L.ic, L.c); $('hTabSp').innerHTML = icon(S.ic, S.c); $('hTabLn').parentNode.setAttribute('aria-label', 'Lane: ' + L.name); $('hTabSp').parentNode.setAttribute('aria-label', 'Battle spell: ' + S.name); }       // (the tabs say what is chosen)
+  { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('mLoad').innerHTML = `<div class="mld"><button class="mlc" data-pick="ln"><span class="ii">${sign(L, L.c)}</span><span><small>Lane</small><b>${L.name}</b></span></button><button class="mlc" data-pick="sp"><span class="ii">${sign(S, S.c)}</span><span><small>Battle spell</small><b>${S.name}</b></span></button></div><button class="mchg" data-pick>Change hero</button>`; }
+  { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('hTabLn').innerHTML = sign(L, L.c); $('hTabSp').innerHTML = sign(S, S.c); $('hTabLn').parentNode.setAttribute('aria-label', 'Lane: ' + L.name); $('hTabSp').parentNode.setAttribute('aria-label', 'Battle spell: ' + S.name); }       // (the tabs say what is chosen)
   $('hRates').innerHTML = R4.map((n, i) => `<div class="rate"><span>${n}</span><i style="--v:${d.rate[i]}"></i></div>`).join('');
   scaseSync();       // the Heroes view: the hero in the glade, its looks, moves and skills
   prefs(true);
@@ -739,9 +756,9 @@ function loadShow(head, sub, then) {
   el.querySelectorAll('.ldband').forEach((b, i) => { b.textContent = G.wd && i ? 'The fallen' : me ? (i ? 'Enemy team' : 'Your team') : i ? 'Red team' : 'Blue team'; });
   const card = (h, i) => {
     const ln = lanes && (G.wd ? DFN_LANES : LANES)[h.pos], hu = h.isPlayer && h !== me, s = SPELLS[h.spell] || SPELLS.flicker, nm = esc(HEROES[h.key].name), who = h === me ? 'You' : hu ? esc(h.name) : 'Bot';
-    const art = `<img src="${portrait(h.key, h.skin)}" alt="">`, chip = `<span class="ldsp"><span class="ii">${icon(s.ic, s.c)}</span><em>${esc(s.name)}</em></span>`;
+    const art = `<img src="${portrait(h.key, h.skin)}" alt="">`, chip = `<span class="ldsp"><span class="ii">${sign(s, s.c)}</span><em>${esc(s.name)}</em></span>`;
     return `<button class="ldc${h === me ? ' me' : hu ? ' hu' : ''}" data-i="${i}" style="--i:${i}" aria-expanded="false" aria-label="${nm}, ${h === me ? 'you' : hu ? esc(h.name) : 'a bot'}. Battle spell: ${esc(s.name)}. Press to read about it.">`
-      + (duo ? `<span class="ldp">${art}<b>${nm}</b></span><span class="ldw">${who}</span>${chip}` : `<span class="ldp">${art}<span class="ldn">${ln ? `<i class="ldl" title="${esc(ln.name)}">${icon(ln.ic, ln.c)}</i>` : ''}<b>${nm}</b><span class="ldw">${who}</span><span class="ldpb"><i></i></span></span></span>${chip}`) + '</button>';
+      + (duo ? `<span class="ldp">${art}<b>${nm}</b></span><span class="ldw">${who}</span>${chip}` : `<span class="ldp">${art}<span class="ldn">${ln ? `<i class="ldl" title="${esc(ln.name)}">${sign(ln, ln.c)}</i>` : ''}<b>${nm}</b><span class="ldw">${who}</span><span class="ldpb"><i></i></span></span></span>${chip}`) + '</button>';
   };
   LD.list = mine.concat(theirs); $('ldH').textContent = head; $('ldSub').textContent = sub; $('ldA').innerHTML = mine.map(card).join(''); $('ldB').innerHTML = G.wd ? dfnLoad(theirs, mine.length) : theirs.map((h, i) => card(h, i + mine.length)).join('');
   $('ldTip').innerHTML = '<b>Tip</b>' + esc(LD.seen++ ? tips[(Math.random() * tips.length) | 0] : (HAS_TOUCH ? 'Tap' : 'Click') + ' a hero here to read about the battle spell it brings.');       // (the first time, what this sheet itself can do)
@@ -749,17 +766,19 @@ function loadShow(head, sub, then) {
   { const st = scvStill(), bg = $('ldBg'); bg.hidden = !st; if (st) { bg.width = st.width; bg.height = st.height; bg.getContext('2d').drawImage(st, 0, 0); } }       // the glade as it stands at this hour, behind it all
   el.classList.toggle('duo', duo); el.classList.remove('out'); LD.fit = -1; LD.sz = ''; loadFit(); el.hidden = false;
   if (!LD.bound) { LD.bound = true; el.addEventListener('click', e => { if (!loading()) return; const c = e.target.closest('.ldc'); if (c) snd('ui'); loadTip(c ? +c.dataset.i : -1); }); }
-  LD.on = true; LD.hold = !NET.M; LD.el = 0; LD.last = performance.now(); LD.n = 0; LD.out = 0; LD.then = then || null; LD.todo = [...el.querySelectorAll('.ldp')]; LD.tip = -1; loadTip(-1); loadClock();
+  LD.on = true; LD.hold = !NET.M; LD.el = 0; LD.last = performance.now(); LD.n = 0; LD.out = 0; LD.then = then || null; LD.todo = [...el.querySelectorAll('.ldp')]; LD.tip = -1; loadTip(-1); loadClock(); LD.need = figNeed(); LD.nn = LD.need.length; if (typeof plateMats === 'function' && SURF.tex) plateMats(); for (const k2 of LD.need) figWant(k2);
 }
 function loadFit() {       // how the two sides are laid in this frame: either side of the mark, or one over the other where ten cards side by side would be too narrow (.ldrows: a small phone; a window taller than it is wide, .ldtall, and its cards are tall again)
   const el = $('load'), up = LAND.h > LAND.w, st = !el.classList.contains('duo') && (up || LAND.w < 620), id = (st ? 1 : 0) + (st && up ? 2 : 0);
   if (id !== LD.fit) { LD.fit = id; el.classList.toggle('ldrows', st); el.classList.toggle('ldtall', st && up); }
 }
+function loadAgain(key) { if (!LD.on || LD.out) return; for (const p of document.querySelectorAll('#load .ldp')) { const h = LD.list[+p.parentNode.dataset.i]; if (h && h.key === key && !LD.todo.includes(p)) { const c = p.querySelector('canvas'); if (c) c.remove(); LD.todo.push(p); } } }       // (the painted figure of someone on a card has come in: the card is drawn again)
 function loadClock() { const s = Math.max(0, Math.ceil(LD.hold ? LOAD_MIN - LD.el : (G.pre > 0 ? G.pre : 0) * NET_DU / DT_Q)); setTxt('ldTm', '0:' + (s < 10 ? '0' : '') + s); }       // the seconds left, as the sheet says them
 function loadArt(p) {       // the hero of one card, drawn for its place (heroPoster): the tall cards, and the two of a 1v1. A small square card keeps the picture it came with.
   // A tall card has its hero close, from the head down to the waist: the waist (LOAD_WAIST below the top of the picture, in the model's own measure) where the plate with its name begins, but never so close that the head is cut by the sides (LOAD_HEAD across at the least)
-  const c = p.parentNode, h = LD.list[+c.dataset.i], w = p.clientWidth - 4, hh = p.clientHeight - 4, duo = $('load').classList.contains('duo'); if (!h || !(duo || hh > w * 1.5)) return;
-  const pl = p.querySelector('.ldn'), fr = pl ? clamp(pl.offsetTop / p.clientHeight, 0.5, 0.9) : 0.7, a = w / hh, src = heroPoster(h.key, h.skin, w, hh, duo ? 0 : +(Math.max(LOAD_WAIST / fr, LOAD_HEAD / a) * a).toFixed(2), !!h.fk); if (!src) return;
+  const c = p.parentNode, h = LD.list[+c.dataset.i]; if (h && figWaits(h.key)) return;       // (its figure is still coming: the card keeps the portrait until it is here, loadAgain)
+  const w = p.clientWidth - 4, hh = p.clientHeight - 4, duo = $('load').classList.contains('duo'); if (!h || !(duo || hh > w * 1.5)) return;
+  const pl = p.querySelector('.ldn'), fr = pl ? clamp(pl.offsetTop / p.clientHeight, 0.5, 0.9) : 0.7, a = w / hh, near = FIG.got[h.key] && !FIG.got[h.key].rig.thing ? 0.74 : 1, src = heroPoster(h.key, h.skin, w, hh, duo ? 0 : +(Math.max(LOAD_WAIST / fr, LOAD_HEAD / a) * a * near).toFixed(2), !!h.fk); if (!src) return;
   const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0); p.insertBefore(cv, p.firstChild.nextSibling);       // (a copy: the picture kept is one canvas, and two cards may be of the same hero)
 }
 function loadTip(i) {       // the battle spell of the hero on card i, told beside its card (the same card again, or -1: put away)
@@ -767,7 +786,7 @@ function loadTip(i) {       // the battle spell of the hero on card i, told besi
   for (const c of el.querySelectorAll('.ldc')) { const on = +c.dataset.i === i; c.classList.toggle('sel', on); c.setAttribute('aria-expanded', on ? 'true' : 'false'); }
   box.hidden = i < 0; if (i < 0) return;
   const h = LD.list[i], s = SPELLS[h.spell] || SPELLS.flicker, chip = el.querySelector(`.ldc[data-i="${i}"] .ldsp .ii`);
-  box.innerHTML = `<span class="ldih"><span class="ii">${icon(s.ic, s.c)}</span><b>${esc(s.name)}</b><em>Battle spell · ${s.cd}s cooldown</em></span><span class="ldid">${esc(s.desc)}</span><small>${esc(HEROES[h.key].name)} · ${h === G.player ? 'you' : h.isPlayer ? esc(h.name) : 'bot'}${LD.hold ? ' · the countdown waits while you read' : ''}</small>`;
+  box.innerHTML = `<span class="ldih"><span class="ii">${sign(s, s.c)}</span><b>${esc(s.name)}</b><em>Battle spell · ${s.cd}s cooldown</em></span><span class="ldid">${esc(s.desc)}</span><small>${esc(HEROES[h.key].name)} · ${h === G.player ? 'you' : h.isPlayer ? esc(h.name) : 'bot'}${LD.hold ? ' · the countdown waits while you read' : ''}</small>`;
   const at = e => { let x = 0, y = 0; for (let n = e; n && n !== el; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return [x, y]; }, cs = getComputedStyle(el), pl = parseFloat(cs.paddingLeft) || 16, pr = parseFloat(cs.paddingRight) || 16;       // (measured in the sheet's own frame, which on a phone held upright is turned)
   const card = chip.closest('.ldc'), side = card.closest('.ldside'), sx = at(side)[0], sw = side.offsetWidth, cx = at(card)[0] + card.offsetWidth / 2, cy = at(chip)[1], W = el.clientWidth, H = el.clientHeight, bw = box.offsetWidth, bh = box.offsetHeight, up = cy - bh - 8;
   let x = clamp(cx - bw / 2, pl, Math.max(pl, W - bw - pr)); if (sw >= bw) x = clamp(x, sx, sx + sw - bw);       // (kept over its own side where that is wide enough for it, so that the count stays in sight)
@@ -779,13 +798,13 @@ function loadTick(dt) {       // once a frame while a match is on the screen
   if (LD.todo.length) loadArt(LD.todo.shift());
   else if (LD.n % 15 === 0) { const el = $('load'); loadFit(); const p = el.querySelector('.ldp'), sz = p ? p.clientWidth + 'x' + p.clientHeight : ''; if (LD.sz && sz !== LD.sz) { loadTip(-1); for (const c of el.querySelectorAll('.ldp canvas')) c.remove(); LD.todo = [...el.querySelectorAll('.ldp')]; } LD.sz = sz; }       // (the window has changed: laid again, drawn again)
   const real = clamp((now - LD.last) / 1000, 0, 1); LD.last = now; LD.n++; let k;       // (by the clock on the wall, not by the frames: a device that draws slowly is not kept waiting longer for it)
-  if (LD.hold) { if (LD.tip < 0) LD.el += real; k = Math.min(LD.el / LOAD_MIN, LD.n / LOAD_FR); }
+  if (LD.hold) { if (LD.tip < 0) LD.el += real; k = Math.min(LD.el / LOAD_MIN, LD.n / LOAD_FR); const left = LD.need.filter(q => !FIG.got[q] && FIG.want[q]).length; if (left && LD.el < LOAD_LONG * 2) k = Math.min(k, 0.25 + 0.7 * (1 - left / LD.nn)); }       // (nor is it left before the figures of those in the match are here, unless they are very long in coming)
   else { LD.el += real; k = LD.el > NET_PRE * NET_DU / DT_Q + LOAD_LONG ? 1 : 1 - (G.pre > 0 ? G.pre : 0) / NET_PRE; const w = $('netWait'); setTxt('ldSt', w.hidden ? 'Loading the battlefield…' : w.textContent); $('ldSt').classList.toggle('warn', !w.hidden); }
   k = clamp(k, 0, 1); if (k >= 1 || Math.abs(k - LD.k) > 0.004) { LD.k = k; $('load').style.setProperty('--k', k.toFixed(3)); $('ldBar').style.transform = `scaleX(${k.toFixed(3)})`; }
   loadClock(); $('ldTm').classList.toggle('wait', LD.hold && LD.tip >= 0);
   if (k >= 1) { const f = LD.then; LD.then = null; LD.hold = false; LD.out = now + LOAD_FADE * 1000; loadTip(-1); $('load').classList.add('out'); setTxt('ldSt', 'Ready'); $('ldSt').classList.remove('warn'); if (f) f(); }
 }
-function loadOff() { LD.on = LD.hold = false; LD.out = 0; LD.then = null; LD.todo = []; LD.tip = -1; const el = $('load'); el.hidden = true; el.classList.remove('out'); $('ldInfo').hidden = true; }
+function loadOff() { LD.on = LD.hold = false; LD.out = 0; LD.then = null; LD.todo = []; if (typeof G !== 'undefined' && G) for (const k of figNeed(true)) figWant(k); LD.tip = -1; const el = $('load'); el.hidden = true; el.classList.remove('out'); $('ldInfo').hidden = true; }
 function enterPlay() {       // the screen side of starting any kind of match
   netAway(); watchOff(); loadOff();
   const me = G.player; V.team = me.team; V.me = me; V.aim = null; V.cam.x = me.x; V.cam.y = me.y; V.peek = null; if (GX.ok) worldSide(me.team === RED);       // a player on the red team sees their own side in the allies' colour
@@ -914,13 +933,13 @@ function mvpScore(h) { return h.kills * 3 + h.assists * 1.5 - h.deaths * 1.5 + h
 function spellCell(h, full) {       // a hero's battle spell on the scoreboard: its icon and name, and (your own side's, or everyone's when you only watch, while the match is on) how long until it is ready
   const s = SPELLS[h.spell]; if (!s) return '';
   const cd = !full && (!G.player || h.team === myT()) && h.spellCd > 0 ? Math.ceil(h.spellCd) : 0;
-  return `<span class="spl${cd ? ' cd' : ''}" title="${s.name}${cd ? ': ready in ' + cd + 's' : ''}"><span class="ii">${icon(s.ic, s.c)}</span><span class="nm">${s.name}</span>${cd ? `<b>${cd}s</b>` : ''}</span>`;
+  return `<span class="spl${cd ? ' cd' : ''}" title="${s.name}${cd ? ': ready in ' + cd + 's' : ''}"><span class="ii">${sign(s, s.c)}</span><span class="nm">${s.name}</span>${cd ? `<b>${cd}s</b>` : ''}</span>`;
 }
 function boardHtml(full) {
   if (G.wd) return dfnBoard(full);
   let mvp = null, mvpL = null;       // the best of the side that won, and the best of the side that lost (where it had more than one hero)
   if (full && G.winner >= 0) { for (const h of G.heroes) if (h.team === G.winner) { if (!mvp || mvpScore(h) > mvpScore(mvp)) mvp = h; } else if (!mvpL || mvpScore(h) > mvpScore(mvpL)) mvpL = h; if (mvpL && G.heroes.filter(h => h.team === mvpL.team).length < 2) mvpL = null; }
-  const T0 = myT(), lanes = !G.duel && !G.brawl && !G.practice, row = h => `<tr class="${h.team === T0 ? 'a' : 'e'}${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${lanes && (h.team === T0 || !G.player) && LANES[h.pos] ? `<i class="ln" title="${LANES[h.pos].name}" role="img" aria-label="${LANES[h.pos].name}">${icon(LANES[h.pos].ic, LANES[h.pos].c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : h === mvpL ? '<span class="tag lo" title="Best of the losing team">MVP</span>' : ''}</div></td><td class="sp">${spellCell(h, full)}</td><td>${h.level}</td><td>${h.kills} / ${h.deaths} / ${h.assists}</td><td>${h.stats.cs}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round(h.stats.dmgHero / 100) / 10}k</td><td>${Math.round(h.stats.dmgTurret / 100) / 10}k</td><td>${Math.round(h.stats.taken / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`;
+  const T0 = myT(), lanes = !G.duel && !G.brawl && !G.practice, row = h => `<tr class="${h.team === T0 ? 'a' : 'e'}${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${lanes && (h.team === T0 || !G.player) && LANES[h.pos] ? `<i class="ln" title="${LANES[h.pos].name}" role="img" aria-label="${LANES[h.pos].name}">${sign(LANES[h.pos], LANES[h.pos].c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : h === mvpL ? '<span class="tag lo" title="Best of the losing team">MVP</span>' : ''}</div></td><td class="sp">${spellCell(h, full)}</td><td>${h.level}</td><td>${h.kills} / ${h.deaths} / ${h.assists}</td><td>${h.stats.cs}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round(h.stats.dmgHero / 100) / 10}k</td><td>${Math.round(h.stats.dmgTurret / 100) / 10}k</td><td>${Math.round(h.stats.taken / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${sign(ITEMS[k], ITEMS[k].c)}</span>`).join('')}</span></td></tr>`;
   const head = `<tr><th>Hero</th><th class="sp">Spell</th><th>Lvl</th><th>K / D / A</th><th>CS</th><th>Gold</th>${full ? '<th>Hero<br>dmg</th><th>Turret<br>dmg</th><th>Dmg<br>taken</th>' : ''}<th>Items</th></tr>`;
   const n = full ? 10 : 7, wd = !G.player && !G.practice && UI.state === 'watch' && UI.w && UI.w.diffs, lv = T => wd ? ' (' + DIFFS[wd[T]].name + ')' : '';       // bots watched: each side's level beside its name
   return `<table class="tbl">${head}<tr class="sep"><td colspan="${n}" style="color:var(--ally)">${G.player || G.practice ? 'Your team' : 'Blue team' + lv(BLUE)} · ${G.kills[T0]}</td></tr>${G.heroes.filter(h => h.team === T0).map(row).join('')}<tr class="sep"><td colspan="${n}" style="color:var(--enemy)">${G.player || G.practice ? 'Enemy team' : 'Red team' + lv(RED)} · ${G.kills[1 - T0]}</td></tr>${G.heroes.filter(h => h.team === 1 - T0).map(row).join('')}</table>`;
@@ -933,15 +952,24 @@ function buildTeams() {       // the portraits beside the score: whoever is on t
   UI.tps = Array.from(document.querySelectorAll('.tp')).map(el => ({ el, h: G.heroes.find(h => h.id === +el.dataset.id), hp: -1, tx: null }));
   UI.tls = G.wd ? Array.from(document.querySelectorAll('#tmE .tl')).map(el => ({ el, i: +el.dataset.l, n: -1, w: -1 })) : null; $('app').classList.toggle('dfn', !!G.wd); delete UI.last.wvId; $('wcE').firstChild.textContent = G.wd ? 'Waves' : 'Red';       // (Wave Defense: the three lanes)
 }
+/* One word under each skill button for the sort of thing it does, read out of what is said of it; no two the same if it can be helped. */
+const TAG_OF = [[/shield/i, 'Shield'], [/stun|root|thr(ow|own)[a-z]* .{0,40}(air|back)|knock|drag|pull|taunt|freez|frozen|petrif|silenc|tether|held fast|pinned/i, 'CC'], [/\bheal(s|ed|ing)?\b|\bmends?\b|\bmending\b|restores/i, 'Heal'], [/\bdash|\bleap|\bblink|reappear|step in|\bcharge forward|\brush|\blunge|\bvault|run forward|step into/i, 'Dash'], [/unseen|vanish|invisib/i, 'Stealth'], [/around|all enemies|every enemy|area|circle|ring|wave|storm|ground|rain/i, 'AOE'], [/slow/i, 'Slow'], [/faster|speed|more damage/i, 'Buff']];
+/* (what is said of a skill can mislead: these are told outright, by the skill's place in the list; a second row for the other form) */
+const TAG_SET = { rook: ['Slow', 'Shield', 'AOE'], vex: ['Slow', 'Blink', 'Burst'], kiri: ['CC', 'CC', 'Morph', 'Dash', 'AOE', 'Morph'], orin: ['Shield', 'Slow', 'CC'], thorn: ['CC', 'Slow', 'AOE'], sorrel: ['Stealth', 'CC', 'Burst'], halvar: ['CC', 'Dash', 'Morph', 'Burst', 'Dash', 'Burst'], odile: ['Blink', 'Heal', 'Buff'], senka: ['Burst', 'Dash', 'Blind'], sari: ['Slow', 'Heal', 'AOE'], golgoth: ['CC', 'Heal', 'AOE'], nerith: ['Heal', 'CC', 'AOE'] };
+function skillTags(h) {
+  { const T = TAG_SET[h.key]; if (T) { const o = {}; for (const i of slotsOf(h)) o[i] = T[(h.form && T.length > 3 ? 3 : 0) + i] || ''; return o; } }
+  const out = {}, had = new Set(); for (const i of slotsOf(h)) { const s = skDef(h, i); let d = ''; try { d = s.desc(1); } catch (e) { d = ''; } const all = TAG_OF.filter(([r]) => r.test(s.name + '. ' + d)).map(q => q[1]); if (!all.includes('AOE') && s.ind && s.ind.t === 'circle') all.push('AOE'); out[i] = all.find(q => !had.has(q)) || (had.has('Burst') ? all[0] : 'Burst') || 'Burst'; had.add(out[i]); } return out;
+}
 /* The three skill buttons, for the form the hero is in now. A two-form hero's buttons are redrawn each time she changes. */
 function skillButtons() {
   const me = G.player, look = me.look, f4 = four(me);
   $('bS4').hidden = !f4; if (!f4) $('u4').hidden = true; $('pad').classList.toggle('sk4', f4);       // (a fourth skill's button, on W, is there only for a hero with one: the others make room for it)
+  const tags = skillTags(me);
   for (const i of slotsOf(me)) {
     const s = skDef(me, i), c = me.def.forms && look.heron ? (i === 2 ? (me.form ? look.heron : look.tiger) : me.form ? look.tiger : look.heron) || s.c : skinColor(me.key, me.skin, i), b = $('bS' + i);
-    b.innerHTML = icon(s.ic) + `<span class="cd"></span><span class="cdn"></span><span class="pips">${'<i></i>'.repeat(s.max)}</span>` + `<span class="key">${SK_KEYS[i]}</span>`; b.style.setProperty('--c', c); b.setAttribute('aria-label', s.name);
-    b.classList.remove('armed', 'st3', 'nd', 'full', 'nond', 'cg', 'cg0'); delete b.dataset.n; delete UI.last.nd; delete UI.last['cg' + i]; if (s.two) b.insertAdjacentHTML('beforeend', icon(s.two.ic).replace('<svg', '<svg class="alt"'));       // what the button shows while its second cast waits
-    if (s.three) b.insertAdjacentHTML('beforeend', icon(s.three.ic).replace('<svg', '<svg class="alt alt3"'));       // and its third
+    b.innerHTML = sign(s) + `<span class="cd"></span><span class="cdn"></span><span class="pips">${'<i></i>'.repeat(s.max)}</span>` + `<span class="key">${SK_KEYS[i]}</span><span class="lb">${tags[i]}</span>`; b.style.setProperty('--c', c); b.setAttribute('aria-label', s.name);
+    b.classList.remove('armed', 'st3', 'nd', 'full', 'nond', 'cg', 'cg0'); delete b.dataset.n; delete UI.last.nd; delete UI.last['cg' + i]; if (s.two) b.insertAdjacentHTML('beforeend', sign(s.two, '', 'alt'));       // what the button shows while its second cast waits
+    if (s.three) b.insertAdjacentHTML('beforeend', sign(s.three, '', 'alt alt3'));       // and its third
     if (s.chain) b.insertAdjacentHTML('beforeend', `<span class="chn">${'<i></i>'.repeat(s.chain)}</span>`);       // a chain: one pip a press
   }
   for (const k in UI.last) if (/^[a-zA-Z]+[0124]$/.test(k)) delete UI.last[k];       // everything remembered about those buttons is stale
@@ -950,21 +978,21 @@ function skillButtons() {
 function moodTag(h) {
   const ps = h && !h.dead ? h.def.passive : null, md = ps && ps.moods, k = md ? h.id * 4 + ps.mood(h) : ps && ps.dusk && h.pv.dusk ? -2 : -1; if (UI.last.mood === k) return; UI.last.mood = k;       // (-2: Senka, unseen)
   const el = $('stMood'), bt = $('bMd'), tg = k >= 0 && !!ps.toggle && G.kit >= 22 && h === G.player; el.hidden = k === -1; bt.hidden = !tg; if (k === -1) return;
-  if (k === -2) { el.style.setProperty('--c', ps.c); el.innerHTML = icon(ps.ic); el.title = 'Unseen'; el.setAttribute('aria-label', ps.name + ': unseen. You are mending, quicker, and gathering needles'); return; }
-  const m = md[k & 3], c = heroLook(h.key, h.skin)[m.look] || ps.c; el.style.setProperty('--c', c); el.innerHTML = icon(m.ic); el.title = m.name; el.setAttribute('aria-label', ps.name + ': ' + m.name);
-  if (tg) { const o = md[1 - (k & 3)]; bt.style.setProperty('--c', c); bt.innerHTML = icon(m.ic) + '<span class="key">X</span>'; bt.setAttribute('aria-label', `${m.name}. Press to change to ${o.name}`); bt.title = `${m.name} (press for ${o.name})`; }
+  if (k === -2) { el.style.setProperty('--c', ps.c); el.innerHTML = sign(ps); el.title = 'Unseen'; el.setAttribute('aria-label', ps.name + ': unseen. You are mending, quicker, and gathering needles'); return; }
+  const m = md[k & 3], c = heroLook(h.key, h.skin)[m.look] || ps.c; el.style.setProperty('--c', c); el.innerHTML = sign(m); el.title = m.name; el.setAttribute('aria-label', ps.name + ': ' + m.name);
+  if (tg) { const o = md[1 - (k & 3)]; bt.style.setProperty('--c', c); bt.innerHTML = sign(m) + '<span class="key">X</span>'; bt.setAttribute('aria-label', `${m.name}. Press to change to ${o.name}`); bt.title = `${m.name} (press for ${o.name})`; }
 }
 function doMood() { const me = G.player, ps = me && me.def.passive; if (UI.paused || UI.ended || !ps || !ps.toggle || G.kit < 22) return; if (!act(A_MOOD)) snd('deny'); }       // the temper of a passive that has two, changed
 function buildHud() {
   const me = G.player, d = me.def;
   $('stImg').src = portrait(me.key, me.skin);
-  const btn = (id, ic, c, key, extra) => { $(id).innerHTML = icon(ic) + (extra || '') + (key ? `<span class="key">${key}</span>` : ''); $(id).style.setProperty('--c', c); };
+  const btn = (id, ic, c, key, extra) => { $(id).innerHTML = (typeof ic === 'string' ? icon(ic) : sign(ic)) + (extra || '') + (key ? `<span class="key">${key}</span>` : ''); $(id).style.setProperty('--c', c); };
   skillButtons(); UI.last.form = me.form; $('stMp').classList.toggle('focus', !!d.energy); $('stMp').title = d.energy ? 'Focus' : 'Mana';       // (a hero with Focus for mana: the bar is amber)
-  const sp = SPELLS[me.spell]; btn('bSp', sp.ic, sp.c, 'F', '<span class="cd"></span><span class="cdn"></span>'); $('bSp').setAttribute('aria-label', sp.name);
-  btn('bHl', MEND.ic, MEND.c, 'G', '<span class="cd"></span><span class="cdn"></span>'); $('bHl').setAttribute('aria-label', MEND.name + ': ' + MEND.desc);
+  const sp = SPELLS[me.spell]; btn('bSp', sp, sp.c, 'F', '<span class="cd"></span><span class="cdn"></span><span class="lb">' + sp.name + '</span>'); $('bSp').setAttribute('aria-label', sp.name);
+  btn('bHl', MEND.ic, '#ffffff', 'G', '<span class="cd"></span><span class="cdn"></span><span class="lb">Regen</span>'); $('bHl').setAttribute('aria-label', MEND.name + ': ' + MEND.desc);
   $('bIt').hidden = true; $('bIt').classList.remove('live', 'idle'); UI.last.itk = null;
   const ps = d.passive && d.passive.stacks; $('bAtk').classList.remove('charged');
-  btn('bRc', 'home', '#9fd8ff', 'B'); $('bRc').hidden = !!G.brawl; $('kda').title = G.wd ? 'Foes you have slain' : 'Kills / Deaths / Assists';       // (no going home in a brawl)
+  btn('bRc', 'home', '#ffffff', 'B', '<span class="lb">Recall</span>'); $('bRc').hidden = !!G.brawl; $('kda').title = G.wd ? 'Foes you have slain' : 'Kills / Deaths / Assists';       // (no going home in a brawl)
   btn('bAtk', 'sword', '#fff', 'Space', ps ? `<span class="pips stk">${'<i></i>'.repeat(ps)}</span>` : ''); delete UI.last.mood; btn('bMin', 'pawn', '#e8f0ee', 'C'); btn('bTur', 'tower', '#e8f0ee', 'V');
   $('btnPause').innerHTML = icon('pause'); $('btnPrac').innerHTML = icon('target') + '<span>Practice</span>'; $('coin').innerHTML = icon('coin', '#f2c14e');
   document.querySelectorAll('.x').forEach(b => b.innerHTML = icon('x'));
@@ -1025,7 +1053,7 @@ function updateHud(dt) {
   const hs = Math.ceil(hp) + ' / ' + Math.round(me.maxHp), ms = Math.floor(me.mp) + ' / ' + Math.round(me.maxMp);
   if (UI.last.hs !== hs) { UI.last.hs = hs; $('stHp').lastChild.textContent = hs; } if (UI.last.ms !== ms) { UI.last.ms = ms; $('stMp').lastChild.textContent = ms; }
   const ik = me.items.join(',');
-  if (UI.last.ik !== ik) { UI.last.ik = ik; $('stItems').innerHTML = Array.from({ length: 6 }, (_, i) => me.items[i] ? `<div class="slot ii${ITEMS[me.items[i]].part ? ' part' : ''}" title="${esc(ITEMS[me.items[i]].name)}">${icon(ITEMS[me.items[i]].ic, ITEMS[me.items[i]].c)}</div>` : '<div class="slot"></div>').join(''); if (!$('shop').hidden) renderShop(); }
+  if (UI.last.ik !== ik) { UI.last.ik = ik; $('stItems').innerHTML = Array.from({ length: 6 }, (_, i) => me.items[i] ? `<div class="slot ii${ITEMS[me.items[i]].part ? ' part' : ''}" title="${esc(ITEMS[me.items[i]].name)}">${sign(ITEMS[me.items[i]], ITEMS[me.items[i]].c)}</div>` : '<div class="slot"></div>').join(''); if (!$('shop').hidden) renderShop(); }
   // skills
   if (UI.tp) tpDraw();
   if (UI.last.form !== me.form) { skillButtons(); UI.last.form = me.form; $('tip').hidden = true; }
@@ -1074,7 +1102,7 @@ function updateHud(dt) {
     const k = activeItem(me), b = $('bIt');
     if (UI.last.itk !== k) {
       UI.last.itk = k; b.hidden = !k; delete UI.last.itp; delete UI.last.itn; delete UI.last.itl;
-      if (k) { const it = ITEMS[k]; b.innerHTML = icon(it.ic) + '<span class="cd"></span><span class="cdn"></span><span class="key">Z</span>'; b.style.setProperty('--c', it.c); b.setAttribute('aria-label', it.name + ': ' + it.act.name); b.classList.remove('live');
+      if (k) { const it = ITEMS[k]; b.innerHTML = sign(it) + '<span class="cd"></span><span class="cdn"></span><span class="key">Z</span>'; b.style.setProperty('--c', it.c); b.setAttribute('aria-label', it.name + ': ' + it.act.name); b.classList.remove('live');
         if (!UI.hints.act) { UI.hints.act = 1; hint(it.name + ': press its button left of your skills' + (UI.touch ? '' : ' (Z)') + ' in a fight. For ' + it.act.dur[0] + ' seconds nothing can stun, root or slow you.', 9); } }
     }
     if (k) {
@@ -1089,8 +1117,8 @@ function updateHud(dt) {
   const pk = prioItem(me), nb = pk ? stepTo(me, pk) : nextStep(me), can = !!nb, wait = !can && pk ? prioWait(me, pk) : '', shut = !!G.brawl && !!me.out, qk = shut ? 'shut' : can ? nb + ':' + itemPrice(me, nb) + (pk ? '*' : '') : wait ? pk + '|' + wait : '';       // towards the item the player put first, if any
   if (UI.last.qk !== qk) { UI.last.qk = qk; const q = $('quick'); q.hidden = !can && !wait && !shut; q.classList.toggle('shut', shut); q.classList.toggle('wait', !shut && !can && !!wait); q.classList.toggle('prio', !!pk); q.dataset.k = can ? nb : '';
     if (shut) { q.innerHTML = `<span class="ii">${icon('lock')}</span><span>Shop shut<br><small>opens when you fall</small></span>`; q.setAttribute('aria-label', 'The shop is shut out here. It opens again when you fall. Opens the shop to look'); }
-    else if (can) { const it = ITEMS[nb], pr = itemPrice(me, nb); q.innerHTML = `<span class="ii">${icon(it.ic, it.c)}</span><span>${esc(it.name)}<br><small>${it.part ? 'Part' : pr < it.cost ? 'Forge' : 'Buy'} · ${pr}g</small></span>`; q.setAttribute('aria-label', `Buy ${it.name} for ${pr} gold`); }
-    else if (wait) { const it = ITEMS[pk]; q.innerHTML = `<span class="ii">${icon(it.ic, it.c)}</span><span>${esc(it.name)}<br><small>${wait}</small></span>`; q.setAttribute('aria-label', `${it.name}, your priority: ${wait}. Opens the shop`); } }
+    else if (can) { const it = ITEMS[nb], pr = itemPrice(me, nb); q.innerHTML = `<span class="ii">${sign(it, it.c)}</span><span>${esc(it.name)}<br><small>${it.part ? 'Part' : pr < it.cost ? 'Forge' : 'Buy'} · ${pr}g</small></span>`; q.setAttribute('aria-label', `Buy ${it.name} for ${pr} gold`); }
+    else if (wait) { const it = ITEMS[pk]; q.innerHTML = `<span class="ii">${sign(it, it.c)}</span><span>${esc(it.name)}<br><small>${wait}</small></span>`; q.setAttribute('aria-label', `${it.name}, your priority: ${wait}. Opens the shop`); } }
   if (G.brawl) { const st = me.dead ? 2 : me.out ? 1 : 0, was = UI.last.bw; if (was !== st && !(st === 0 && UI.last.dead)) { UI.last.bw = st; if (was === 2 && st === 0) hint('The shop is open until you step out of the circle.', 5); else if (was === 0 && st === 1 && !UI.hints.bwOut) { UI.hints.bwOut = 1; hint('The base is shut behind you, and the shop with it. Both open again when you fall.', 6); } } }
   if (can && !shut && !UI.hints.buy && !(UI.hintT > 0)) { UI.hints.buy = 1; hint('You can afford ' + ITEMS[nb].name + (nb !== wantItem(me) ? ', a part of ' + ITEMS[wantItem(me)].name : '') + '. Tap the gold chip under your purse to buy it.', 7); }       // (said once, when nothing else is being said: the first thing a match says is where to go)
   if (!UI.hints.mood && !(UI.hintT > 0) && G.t > 12 && !$('bMd').hidden) { UI.hints.mood = 1; hint(`${me.def.passive.name}: the temper is yours to choose. The round button above your ultimate (or the X key) changes between Tending, for stronger heals and shields, and Stinging, for stronger damage.`, 10); }       // (once a match, like the one above)
@@ -1152,7 +1180,7 @@ function recapHtml(rc) {
   if (d.tot < 1) return h + '<p class="rc-note">Nothing was recorded in the ten seconds before this death.</p>';
   h += segBar(d.by, d.tot, false) + '<ul class="rc-leg">' + DTY_ORDER.filter(t => d.by[t] > 0.5).map(t => `<li><i class="sw" style="background:${DTY[t][1]}"></i>${DTY[t][0]}<b>${fmtN(d.by[t])}</b>${pct(d.by[t], d.tot)}</li>`).join('') + '</ul>';
   h += '<h3>Who dealt it</h3><div class="rc-src">' + d.src.map(g => {
-    const rows = g.ab.map(a => { const ts = DTY_ORDER.filter(t => a.by[t] > a.a * 0.08); return `<li><span class="ii">${icon(a.ic)}</span><span class="an">${esc(a.n)}<em>${a.hits > 1 ? '×' + a.hits : ''}${a.crits ? ' · ' + (a.crits > 1 ? a.crits + ' crits' : 'crit') : ''}</em></span><span class="ty">${ts.map(t => `<i class="sw" style="background:${DTY[t][1]}"></i>`).join('')}${ts.map(t => DTY[t][0]).join(' + ')}</span><b>${fmtN(a.a)}</b></li>`; }).join('');
+    const rows = g.ab.map(a => { const ts = DTY_ORDER.filter(t => a.by[t] > a.a * 0.08); return `<li><span class="ii">${sign(a)}</span><span class="an">${esc(a.n)}<em>${a.hits > 1 ? '×' + a.hits : ''}${a.crits ? ' · ' + (a.crits > 1 ? a.crits + ' crits' : 'crit') : ''}</em></span><span class="ty">${ts.map(t => `<i class="sw" style="background:${DTY[t][1]}"></i>`).join('')}${ts.map(t => DTY[t][0]).join(' + ')}</span><b>${fmtN(a.a)}</b></li>`; }).join('');
     return `<div class="rc-row"><div class="hd">${whoPic(g)}<b>${esc(g.who)}</b><span class="fig"><b>${fmtN(g.a)}</b>${pct(g.a, d.tot)}</span></div>${segBar(g.by, g.a, true, g.a / top * 100)}<ul class="rc-ab">${rows}</ul></div>`;
   }).join('') + '</div>';
   if (d.holds.length) {       // the same hold by the same skill is said once, with its time added up
@@ -1279,9 +1307,9 @@ function againArmed(k) { const a = UI.again; return !!a && a.k === k && performa
 function bought(k) { if (k === UI.prio) UI.prio = null; UI.tap2 = null; UI.again = null; }       // (a marked part is marked until it is bought once)
 function itemCard(k) {
   const it = ITEMS[k];
-  const rc = it.from ? `<div class="rc">${it.from.map(c => `<button class="pt" data-k="${c}" aria-label="Buy ${esc(ITEMS[c].name)}"><span class="ii">${icon(ITEMS[c].ic, ITEMS[c].c)}</span><span>${esc(ITEMS[c].name)}</span><i></i></button>`).join('')}<small>+ ${it.fee} gold to forge</small></div>`
+  const rc = it.from ? `<div class="rc">${it.from.map(c => `<button class="pt" data-k="${c}" aria-label="Buy ${esc(ITEMS[c].name)}"><span class="ii">${sign(ITEMS[c], ITEMS[c].c)}</span><span>${esc(ITEMS[c].name)}</span><i></i></button>`).join('')}<small>+ ${it.fee} gold to forge</small></div>`
     : it.into ? `<div class="rc"><small>Builds into ${it.into.map(c => esc(ITEMS[c].name)).join(', ')}</small></div>` : '';
-  return `<div class="itw${it.part ? ' part' : ''}" data-k="${k}"><button class="it" data-k="${k}"><span class="ii">${icon(it.ic, it.c)}<span class="ow" hidden></span></span><b>${esc(it.name)}</b><span class="pr"></span><span class="st">${itemStatText(it).join(' · ')}${it.p ? `<em>${esc(it.p)}</em>` : ''}${it.act ? `<em class="act"><u>Press</u> ${esc(it.act.name)}: ${esc(it.act.desc)} ${it.act.cd}s cooldown.</em>` : ''}</span>${it.part ? '' : '<span class="ag" hidden></span>'}</button>${rc}<button class="pri" data-p="${k}" aria-pressed="false">${icon('star')}<span>Prioritize</span></button></div>`;
+  return `<div class="itw${it.part ? ' part' : ''}" data-k="${k}"><button class="it" data-k="${k}"><span class="ii">${sign(it, it.c)}<span class="ow" hidden></span></span><b>${esc(it.name)}</b><span class="pr"></span><span class="st">${itemStatText(it).join(' · ')}${it.p ? `<em>${esc(it.p)}</em>` : ''}${it.act ? `<em class="act"><u>Press</u> ${esc(it.act.name)}: ${esc(it.act.desc)} ${it.act.cd}s cooldown.</em>` : ''}</span>${it.part ? '' : '<span class="ag" hidden></span>'}</button>${rc}<button class="pri" data-p="${k}" aria-pressed="false">${icon('star')}<span>Prioritize</span></button></div>`;
 }
 /* The four that answer the other side (KIT_V 27), those of them that suit this hero: the one that withers by the kind of damage it
    deals, and for whoever stands in front, the two of the defence. */
@@ -1289,7 +1317,7 @@ function counterItems(me) { const cls = me.cls || me.def.cls, out = [(me.def.mag
 function renderShop() {
   const me = G.player;
   $('cats').innerHTML = CATS.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="${c === UI.shopCat}">${c}</button>`).join('');
-  $('inv').innerHTML = Array.from({ length: 6 }, (_, i) => { const k = me.items[i]; return k ? `<button class="slot ii${ITEMS[k].part ? ' part' : ''}" data-i="${i}" data-s="Sell ${Math.round(ITEMS[k].cost * 0.6)}" aria-label="Sell ${esc(ITEMS[k].name)}" title="${esc(ITEMS[k].name)}">${icon(ITEMS[k].ic, ITEMS[k].c)}</button>` : '<div class="slot ii"></div>'; }).join('') + '<p>Tap one of your items twice to sell it for 60% of its price. Parts are used up when you forge the item they belong to. One pair of boots only.</p>';
+  $('inv').innerHTML = Array.from({ length: 6 }, (_, i) => { const k = me.items[i]; return k ? `<button class="slot ii${ITEMS[k].part ? ' part' : ''}" data-i="${i}" data-s="Sell ${Math.round(ITEMS[k].cost * 0.6)}" aria-label="Sell ${esc(ITEMS[k].name)}" title="${esc(ITEMS[k].name)}">${sign(ITEMS[k], ITEMS[k].c)}</button>` : '<div class="slot ii"></div>'; }).join('') + '<p>Tap one of your items twice to sell it for 60% of its price. Parts are used up when you forge the item they belong to. One pair of boots only.</p>';
   const pk = prioItem(me), how = '<p class="note">Press an item to buy it. To have one first that you cannot pay for yet, press its <b>Prioritize</b> or press the item twice: the gold chip under your purse then works towards it before anything else.</p>';
   if (UI.shopCat === 'For you') $('items').innerHTML = (pk ? '<p class="note">Put first: the gold chip under your purse works towards this before the rest of your build.</p>' + itemCard(pk) : '')
     + '<p class="note">Your recommended build, in order. Buy the parts as you can afford them: each one comes off the price of the item it belongs to. To have another item first, press its <b>Prioritize</b> or press the item twice.</p>' + (me.bld || me.def.build).filter(k => k !== pk).map(itemCard).join('')
@@ -1465,10 +1493,10 @@ function autoTarget(i) {
   if (best) { const lead = s.ai && s.ai.speed ? bd / s.ai.speed : 0.12; return { x: best.x + best.vx * lead, y: best.y + best.vy * lead }; }
   const d = s.cast === 'point' ? rng * 0.7 : rng, fa = AH.on ? AH.face : me.face; return { x: myX(me) + Math.cos(fa) * d, y: myY(me) + Math.sin(fa) * d };
 }
-function doCast(i, x, y) {
-  if (UI.paused || UI.ended) return; const me = G.player;
-  if (act(A_CAST, i, x, y)) { $('tip').hidden = true; UI.q = null; netPressed(i); if (i === 0 && me.gw && recastOf(me, 0)) snd('ui'); }       // (a press in the glass is her choice of where to step out: a click for it)
-  else if (!me.dead && (me.dash || me.leap || me.gw || me.castLock > 0) && skillReady(i)) UI.q = { i, x, y, until: G.t + (me.gw ? 1 : 0.45) };       // busy for a moment (or in the glass): it goes off as soon as he can
+function doCast(i, x, y, dir) {       // dir: the drag it was aimed by, if it was (dragDir)
+  if (UI.paused || UI.ended) return; const me = G.player, s0 = skillOf(i), ang = Math.atan2(y - myY(me), x - myX(me));
+  if (act(A_CAST, i, x, y)) { castTurn(s0, ang); $('tip').hidden = true; UI.q = null; netPressed(i); if (i === 0 && me.gw && recastOf(me, 0)) snd('ui'); }       // (a press in the glass is her choice of where to step out: a click for it)
+  else if (!me.dead && (me.dash || me.leap || me.gw || me.castLock > 0) && skillReady(i)) UI.q = { i, x, y, dir, until: G.t + (me.gw ? 1 : 0.45) };       // busy for a moment (or in the glass): it goes off as soon as he can
   else { snd('deny'); if (i !== 3 && !me.dead && skillReady(i)) { const s = skillOf(i); if (s.needs && !s.needs(me, x, y) && $('hint').hidden) hint(s.needsHint || 'No enemy in reach', 1.2); } }
 }
 /* A press that comes a moment early is kept and cast the instant it can be, so a combo never drops an input: the second cast of a
@@ -1480,13 +1508,47 @@ function runQueue() {
   const q = UI.q; if (!q) return; const me = G.player;
   if (G.t > q.until || me.dead || UI.ended) { UI.q = null; return; }
   if (!skillReady(q.i)) return;
-  let x = q.x, y = q.y;
-  if (x == null) { const s = skillOf(q.i); if (s.cast === 'self') { x = me.x; y = me.y; } else if (q.mouse) { const w = s2w(UI.mouse.x, UI.mouse.y); x = w.x; y = w.y; } else { const t = autoTarget(q.i); x = t.x; y = t.y; } }
-  if (act(A_CAST, q.i, x, y)) { UI.q = null; $('tip').hidden = true; netPressed(q.i); }
+  let x = q.x, y = q.y; const s0 = skillOf(q.i);
+  if (q.dir) { const t = dragAim(s0, q.dir); if (!t) { UI.q = null; dragNone(); return; } x = t.x; y = t.y; }       // (dragged: the way it was dragged, from where the hero stands now, not at the spot that lay that way when the finger was lifted)
+  else if (x == null) { const s = skillOf(q.i); if (s.cast === 'self') { x = me.x; y = me.y; } else if (q.mouse) { const w = s2w(UI.mouse.x, UI.mouse.y); x = w.x; y = w.y; } else { const t = autoTarget(q.i); x = t.x; y = t.y; } }
+  const ang = Math.atan2(y - myY(me), x - myX(me));
+  if (act(A_CAST, q.i, x, y)) { castTurn(s0, ang); UI.q = null; $('tip').hidden = true; netPressed(q.i); }
 }
-function aimFromDrag(p) {
-  const me = G.player, s = p.s, rng = reachOf(s, me) || 300; const q = camDir(p.ux, p.uy, true); let wx = q.x, wy = q.y; const l = hyp(wx, wy) || 1; wx /= l; wy /= l;
-  const k = s.cast === 'point' ? Math.max(0.12, p.k) : 1; return { x: myX(me) + wx * rng * k, y: myY(me) + wy * rng * k };
+function castTurn(s, ang) { if (s && s.cast !== 'self' && s.cast !== 'map' && !s.quiet) V.turn = { ang, t: performance.now(), go: null }; }       // (the view keeps the hero turned the way of the cast for its movement: 05e_view)
+/* A skill that is dragged goes the way it is dragged, always: never at an enemy who stands some other way.
+   dragDir: the drag as a direction on the ground (x, y: one long) and how far out it was taken (k: 0 to 1, for what lands on a
+   spot). It is kept as that until the cast goes off, and only then made into a place (dragAim), so that a hero who is in the
+   middle of a dash when the finger lifts still casts the way it was pointed.
+   A few skills are not aimed at the ground but take hold of somebody: whoever is nearest the spot (Death Mark, Execute, Four
+   Rounds), or failing that nearest the hero (Glasswalk), or anyone marked (Thousand Fold). Dragged, they take whoever stands the
+   way of the drag (dragPick: within SEEK_A of it, or close beside the line of it), and with nobody that way they are not cast and
+   nothing is spent. (Tapped, every skill still finds its own target: autoTarget.) */
+const SEEK_A = 0.62, SEEK_W = 130, AIM_EARLY = 0.9;       // AIM_EARLY: so many seconds before a skill is ready its button can already be pressed and dragged; let go in that time, it goes off as soon as it can
+function dragDir(p) { const q = camDir(p.ux, p.uy, true), x = q.x, y = q.y, l = hyp(x, y) || 1; return { x: x / l, y: y / l, k: p.k }; }
+function seekKind(s) { const t = s.ai && s.ai.t; return s.cast !== 'point' ? null : t === 'fold' ? 'fold' : t === 'target' && s.ai.any ? 'any' : s.heroTarget ? 'hero' : s === SPELLS.retribution ? 'creep' : null; }
+function dragPick(s, D) {
+  const me = G.player, kind = seekKind(s), rng = reachOf(s, me) || 300, px = myX(me), py = myY(me); let best = null, bs = 1e9;
+  for (const u of kind === 'hero' || kind === 'fold' ? G.heroes : G.units) {
+    if (u.team === me.team || u.kind === 'turret' || u.kind === 'crystal' || u.kind === 'ward' || (kind === 'creep' && u.kind !== 'monster' && u.kind !== 'minion') || !canTarget(me, u) || (kind === 'fold' && !pmOn(me, u))) continue;
+    const dx = u.x - px, dy = u.y - py, d = hyp(dx, dy), along = dx * D.x + dy * D.y, off = Math.abs(dx * D.y - dy * D.x); if (d > rng + 70 || along <= 0) continue;
+    const a = Math.atan2(off, along); if (a > SEEK_A && off > SEEK_W) continue;
+    const sc = a * 420 + Math.abs(d - rng * D.k) * 0.3 - (kind === 'any' && u.kind === 'hero' ? 140 : 0); if (sc < bs) { bs = sc; best = u; }
+  }
+  return best;
+}
+function dragAim(s, D) {       // where a cast of s dragged so is to be aimed, from where the hero stands now; nothing when it needs somebody and nobody is that way
+  const me = G.player; if (seekKind(s)) { const u = dragPick(s, D); return u ? { x: u.x, y: u.y, u } : null; }
+  const d = (reachOf(s, me) || 300) * (s.cast === 'point' ? Math.max(0.12, D.k) : 1); return { x: myX(me) + D.x * d, y: myY(me) + D.y * d };
+}
+function dragNone() { snd('deny'); hint('No enemy that way', 1.2); }
+function dragCast(i, D) {
+  const me = G.player; if (!me || me.dead || UI.paused || UI.ended) return;
+  if (!skillReady(i)) { UI.q = { i, dir: D, until: G.t + AIM_EARLY + 0.15 }; return; }       // let go a moment early: it goes that way as soon as it can
+  const t = dragAim(skillOf(i), D); if (!t) { dragNone(); return; } doCast(i, t.x, t.y, D);
+}
+function aimSoon(i) {       // near enough to ready to be aimed already
+  const me = G.player; if (!me || me.dead || G.over) return false; if (i === 3) return me.spellCd <= AIM_EARLY;
+  return soon(i) || (me.sk[i] > 0 && me.cds[i] <= AIM_EARLY && !chainHold(me, i) && me.mp >= skillCost(skDef(me, i), me.sk[i]));
 }
 function showTip(i) {
   const me = G.player, s = skillOf(i), sp = i === 3, lv = sp ? 1 : Math.max(1, me.sk[i]);
@@ -1568,7 +1630,7 @@ function bindInput() {
     },
     move(p) {
       if (p.id !== J.id) return; const R = joy.offsetWidth * 0.38 || 50; let dx = p.x - J.cx, dy = p.y - J.cy; const d = hyp(dx, dy);
-      if (d > R) { dx = dx / d * R; dy = dy / d * R; } knob.style.transform = `translate(${dx}px,${dy}px)`;
+      if (d > R) { dx = dx / d * R; dy = dy / d * R; } knob.style.transform = `translate(${dx}px,${dy}px)`; joy.style.setProperty('--a', (Math.atan2(dx, -dy) * 57.2958).toFixed(1) + 'deg');
       if (d < R * 0.18) { J.x = J.y = 0; } else { J.x = dx / R; J.y = dy / R; }
     },
     up(p) { if (p.id !== J.id) return; J.id = null; J.x = J.y = 0; knob.style.transform = ''; joy.classList.add('idle'); joy.style.left = ''; joy.style.top = ''; },
@@ -1584,24 +1646,25 @@ function bindInput() {
   // skills: tap to cast at the nearest target, or drag to aim and let go; let go on the plate that says so, and nothing is cast
   ['bS0', 'bS1', 'bS2', 'bSp', 'bS4'].forEach((id, i) => {
     const b = $(id);
+    const track = (k, p) => {       // where the finger is: called as it moves, and once more as it lifts (a flick can be over before it was ever seen to move)
+      const dx = p.x - k.x0, dy = p.y - k.y0, d = hyp(dx, dy), self = k.s.cast === 'self';
+      if (!k.drag && d > 10 && !self) { k.drag = true; $('cancel').hidden = false; }
+      if (self && !k.shown && d > 12) { k.shown = true; $('cancel').hidden = false; }       // (not aimed: nothing is dragged, but the finger has moved, so the place to call it off is shown)
+      if (k.drag && d > 4) { const R = Math.max(46, b.offsetWidth); k.ux = dx / d; k.uy = dy / d; k.k = Math.min(1, d / R); }       // (brought back onto the button, it keeps the way it had)
+      if (k.drag || k.shown) { const c = lrect($('cancel')); k.cancel = p.x >= c.left - 10 && p.x <= c.right + 10 && p.y >= c.top - 10 && p.y <= c.bottom + 10; $('cancel').classList.toggle('hot', k.cancel); }
+    };
     press(b, {
       down(p) {
         setTouch(p); if (UI.sk || UI.paused || UI.ended) return false;
-        if (!skillReady(i)) { if (!queueCast(i, false)) snd('deny'); return false; }
+        if (!skillReady(i) && (skillOf(i).cast === 'self' || skillOf(i).cast === 'map' || !aimSoon(i))) { if (!queueCast(i, false)) snd('deny'); return false; }
         if (skillOf(i).cast === 'map') { if (UI.tp) tpClose(); else tpOpen(); return false; }       // (Teleport: not aimed from the button; the map opens)
         UI.sk = { id: p.id, i, s: skillOf(i), x0: p.x, y0: p.y, drag: false, ux: 0, uy: 0, k: 0, cancel: false, t0: performance.now(), shown: false }; b.classList.add('on');
       },
-      move(p) {
-        const k = UI.sk; if (!k || k.id !== p.id) return; const dx = p.x - k.x0, dy = p.y - k.y0, d = hyp(dx, dy), self = k.s.cast === 'self';
-        if (!k.drag && d > 12 && !self) { k.drag = true; $('cancel').hidden = false; }
-        if (self && !k.shown && d > 12) { k.shown = true; $('cancel').hidden = false; }       // (not aimed: nothing is dragged, but the finger has moved, so the place to call it off is shown)
-        if (k.drag) { const R = Math.max(46, b.offsetWidth); k.ux = dx / (d || 1); k.uy = dy / (d || 1); k.k = Math.min(1, d / R); }
-        if (k.drag || k.shown) { const c = lrect($('cancel')); k.cancel = p.x >= c.left - 10 && p.x <= c.right + 10 && p.y >= c.top - 10 && p.y <= c.bottom + 10; $('cancel').classList.toggle('hot', k.cancel); }
-      },
+      move(p) { const k = UI.sk; if (k && k.id === p.id) track(k, p); },
       up(p, cancelled) {
-        const k = UI.sk; if (!k || k.id !== p.id) return; UI.sk = null; b.classList.remove('on'); $('cancel').hidden = true; $('cancel').classList.remove('hot'); V.aim = null;
+        const k = UI.sk; if (!k || k.id !== p.id) return; if (!cancelled) track(k, p); UI.sk = null; b.classList.remove('on'); $('cancel').hidden = true; $('cancel').classList.remove('hot'); V.aim = null;
         if (cancelled || !G.player || G.player.dead || k.cancel) return;       // (let go on the plate: called off, whether it was aimed or not)
-        if (k.drag) { const t = aimFromDrag(k); doCast(i, t.x, t.y); } else { const t = autoTarget(i); doCast(i, t.x, t.y); }
+        if (k.drag) dragCast(i, dragDir(k)); else if (skillReady(i)) { const t = autoTarget(i); doCast(i, t.x, t.y); } else if (!queueCast(i, false)) UI.q = { i, until: G.t + AIM_EARLY + 0.15 };
       },
     });
     b.addEventListener('mouseenter', () => { if (!UI.touch && UI.state === 'play') showTip(i); }); b.addEventListener('mouseleave', () => { $('tip').hidden = true; });
@@ -1727,7 +1790,7 @@ function readInput() {
   }
   const l = hyp(x, y); if (l > 0.01) { I.mx = x / l; I.my = y / l; } else { I.mx = I.my = 0; }
   if (UI.aimKey >= 0) { if (me.dead || !skillReady(UI.aimKey)) { UI.aimKey = -1; V.aim = null; } else { const w = s2w(UI.mouse.x, UI.mouse.y), s = skillOf(UI.aimKey); let ax = w.x, ay = w.y; if (s.cast === 'point' && s.range) { const d = hyp(ax - me.x, ay - me.y); if (d > s.range) { ax = me.x + (ax - me.x) / d * s.range; ay = me.y + (ay - me.y) / d * s.range; } } if (s.cast === 'self') { ax = myX(me); ay = myY(me); } V.aim = { s, x: ax, y: ay, cancel: false }; } }
-  else if (UI.sk) { const p = UI.sk; if (p.drag) { const t = aimFromDrag(p); V.aim = { s: p.s, x: t.x, y: t.y, cancel: p.cancel }; } else if (p.s.cast === 'self') { V.aim = { s: p.s, x: myX(me), y: myY(me), cancel: p.cancel }; if (!p.shown && performance.now() - p.t0 > CANCEL_HOLD) { p.shown = true; $('cancel').hidden = false; } } else V.aim = null; }       // (held a moment, a skill that is not aimed shows where it can be called off)
+  else if (UI.sk) { const p = UI.sk; if (p.drag) { p.s = skillOf(p.i); const D = dragDir(p), t = dragAim(p.s, D), d = (reachOf(p.s, me) || 300) * Math.max(0.12, D.k); V.aim = t ? { s: p.s, x: t.x, y: t.y, cancel: p.cancel } : { s: p.s, x: myX(me) + D.x * d, y: myY(me) + D.y * d, cancel: true }; } else if (p.s.cast === 'self') { V.aim = { s: p.s, x: myX(me), y: myY(me), cancel: p.cancel }; if (!p.shown && performance.now() - p.t0 > CANCEL_HOLD) { p.shown = true; $('cancel').hidden = false; } } else V.aim = null; }       // (held a moment, a skill that is not aimed shows where it can be called off)
   else V.aim = me.siege && G.kit >= 38 && (I.mx || I.my) && !me.dead ? { s: SG_AIM_S, x: me.x + I.mx * 200, y: me.y + I.my * 200, cancel: false } : null;       // Vance at anchor, the stick held: the wedge his guns are pointed into
 }
 const SG_AIM_S = { range: 1, reach: h => h.range, ind: { t: 'cone', a: SG_AIM } };
@@ -1885,7 +1948,7 @@ function watchHud(dt) {
     const hs = Math.ceil(hp) + ' / ' + Math.round(f.maxHp), ms = Math.floor(mp) + ' / ' + Math.round(f.maxMp);
     if (UI.last.hs !== hs) { UI.last.hs = hs; $('stHp').lastChild.textContent = hs; } if (UI.last.ms !== ms) { UI.last.ms = ms; $('stMp').lastChild.textContent = ms; }
     const ik = f.items.join(',');
-    if (UI.last.ik !== ik) { UI.last.ik = ik; $('stItems').innerHTML = Array.from({ length: 6 }, (_, i) => f.items[i] ? `<div class="slot ii${ITEMS[f.items[i]].part ? ' part' : ''}" title="${esc(ITEMS[f.items[i]].name)}">${icon(ITEMS[f.items[i]].ic, ITEMS[f.items[i]].c)}</div>` : '<div class="slot"></div>').join(''); }
+    if (UI.last.ik !== ik) { UI.last.ik = ik; $('stItems').innerHTML = Array.from({ length: 6 }, (_, i) => f.items[i] ? `<div class="slot ii${ITEMS[f.items[i]].part ? ' part' : ''}" title="${esc(ITEMS[f.items[i]].name)}">${sign(ITEMS[f.items[i]], ITEMS[f.items[i]].c)}</div>` : '<div class="slot"></div>').join(''); }
     setTxt('wStat', (G.wd ? `${f.stats.cs} slain · ${f.deaths} ${f.deaths === 1 ? 'death' : 'deaths'}` : `${f.kills} / ${f.deaths} / ${f.assists}`) + ` · ${(f.goldEarned / 1000).toFixed(1)}k`);
     setTxt('wPlan', f.dead ? 'Back in ' + Math.ceil(f.respawnT) : f.ai ? f.ai.plan || '' : f === G.player && G.pb ? pbDid() : '');
   }
@@ -2181,5 +2244,5 @@ function boot() {
   tiltBind(); setTimeout(netBoot, 1200);       // (and the room taken up, to say that this page is here and to hear how many are)
 }
 prefs(false); layoutApp();      // turn the frame before anything is drawn, so the loading screen is already the right way round
-const bootSoon = () => requestAnimationFrame(() => setTimeout(boot, 30));
+const bootSoon = () => requestAnimationFrame(() => setTimeout(() => Promise.all([facesGet(), picsGet()]).then(boot), 30));       // (the heroes' faces first: they are on the page from its first moment)
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(bootSoon); else bootSoon();

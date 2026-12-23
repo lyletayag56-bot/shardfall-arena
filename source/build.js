@@ -1,12 +1,16 @@
 const fs = require('fs'), path = require('path');
 const SRC_DIR = process.env.SRC_DIR || 'src';       // (another tree of the sources can be built: SRC_DIR=src.bak_v20 node build.js)
 const src = f => fs.readFileSync(path.join(__dirname, SRC_DIR, f), 'utf8');
-const files = ['01_data.js', '02_map.js', '03_sim.js', '04_ai.js', '04n_net.js', '05a_gfx.js', '05b_world.js', '05c_models.js', '05d_fx.js', '05e_view.js', '06_ui.js', '06m_music.js', '06v_voice.js', '06s_sfx.js', '06a_announce.js', '07l_link.js', '07_net.js', '07c_chat.js'].filter(f => fs.existsSync(path.join(__dirname, SRC_DIR, f)));       // (the first four are the sim: its fingerprint)
+const files = ['01_data.js', '02_map.js', '03_sim.js', '04_ai.js', '04n_net.js', '05a_gfx.js', '05aa_surf.js', '05ab_fig.js', '05b_world.js', '05c_models.js', '05d_fx.js', '05e_view.js', '06_ui.js', '06m_music.js', '06v_voice.js', '06s_sfx.js', '06a_announce.js', '07l_link.js', '07_net.js', '07c_chat.js'].filter(f => fs.existsSync(path.join(__dirname, SRC_DIR, f)));       // (the first four are the sim: its fingerprint)
 // a recording of a match only plays on the sim that made it: the sim files' fingerprint goes in as SIM_ID
 let fp = 0x811c9dc5; for (const f of files.slice(0, 4)) { const t = src(f); for (let i = 0; i < t.length; i++) { fp ^= t.charCodeAt(i); fp = Math.imul(fp, 0x01000193); } }
 const SITE = process.env.SITE_URL || (fs.existsSync(path.join(__dirname, 'site.url')) ? fs.readFileSync(path.join(__dirname, 'site.url'), 'utf8').trim() : '');       // where the page lives on the open web (said to those Claude's own room does not take)
 const TURN = process.env.TURN_URL || (fs.existsSync(path.join(__dirname, 'turn.url')) ? fs.readFileSync(path.join(__dirname, 'turn.url'), 'utf8').trim() : '');       // an address that answers with TURN servers for direct lines, if the page has been given one
-const js = "const SIM_ID = '" + (fp >>> 0).toString(16).padStart(8, '0') + "';\nconst SITE_URL = " + JSON.stringify(SITE) + ";\nconst TURN_URL = " + JSON.stringify(TURN) + ";\n" + files.map(src).join('\n');
+// what the page fetches beside itself, the figures (models/) and the pictures (art/): the fingerprint of each folder goes in as FIG_V and ART_V and is asked
+// for with every file of it, so that nobody is shown one version's shapes in another version's paint out of a browser's store
+const mark = d => { let h = 0x811c9dc5; if (!fs.existsSync(d)) return ''; for (const f of fs.readdirSync(d).sort()) { const b = fs.readFileSync(path.join(d, f)); h ^= b.length; for (let i = 0; i < b.length; i += 5) { h ^= b[i]; h = Math.imul(h, 0x01000193); } } return (h >>> 0).toString(36); };
+const FIG_V = mark(process.env.FIG_DIR || path.join(__dirname, '..', 'models')), ART_V = mark(process.env.ART_DIR || path.join(__dirname, '..', 'art'));
+const js = "const FIG_V = '" + FIG_V + "', ART_V = '" + ART_V + "';\nconst SIM_ID = '" + (fp >>> 0).toString(16).padStart(8, '0') + "';\nconst SITE_URL = " + JSON.stringify(SITE) + ";\nconst TURN_URL = " + JSON.stringify(TURN) + ";\n" + files.map(src).join('\n');
 if (js.includes('</script')) throw new Error('script terminator in source');
 const three = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>';
 const out = src('page.html') + '\n' + three + '\n<script>\n' + js + '\n</script>\n';
