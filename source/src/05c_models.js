@@ -166,6 +166,7 @@ function baseBody(R, o) {
   Hp.loft([[0.11, hp * 0.84, hp * 0.64, 0], [0.05, hp * 0.92, hp * 0.72, 0], [-0.03, hp * 0.98, hp * 0.82, -0.004], [-0.09, hp * 0.8, hp * 0.74, -0.002], [-0.135, hp * 0.34, hp * 0.42, 0]], pants, { sh: 0.8 });
   // the trunk, in one: waist, ribs, chest, the slope of the shoulders into the neck
   T.loft([[-0.02, tb * 0.98, tb * 0.78, 0, 2.1], [0.06, tb * 0.985, tb * 0.77, 0, 2.1], [0.15, rW, rW * 0.8, 0.002, 2.1], [0.27, lerp(rW, rSh, 0.62), rSh * 0.7, 0.003, 2.25], [0.37, rSh * 0.96, rSh * 0.74, 0.004, 2.3], [0.45, rSh * 0.95, rSh * 0.66, 0, 2.2], [0.505, rSh * (0.7 + 0.03 * mus), rSh * 0.52, -0.006, 2.1], [0.545, rSh * (0.42 + 0.03 * mus), rSh * 0.42, -0.008]], body, { c2: body2, sh: 0.75 });
+  T.trunk = [[-0.02, tb * 0.98, tb * 0.78], [0.06, tb * 0.985, tb * 0.77], [0.15, rW, rW * 0.8], [0.27, lerp(rW, rSh, 0.62), rSh * 0.7], [0.37, rSh * 0.96, rSh * 0.74], [0.45, rSh * 0.95, rSh * 0.66], [0.505, rSh * 0.72, rSh * 0.52], [0.545, rSh * 0.44, rSh * 0.42]];       // (what a strap across it lies along)
   if (F.pec) for (const k of [-1, 1]) T.sph(0.112 * b, body2, { x: k * 0.092 * b, y: 0.375, z: 0.085 * b, sy: 0.72, sz: 0.62, c2: shade(body2, 0.06), sh: 0.85 });       // a broad chest that shows under what he wears
   T.cyl(0.177 * b, 0.177 * b, 0.075, o.trim, { y: 0.03, sz: 0.8, m: 'leather' }, 10);
   { const nr = 0.074 + 0.009 * mus; T.loft([[0.47, nr * 1.3, nr * 1.15, -0.004], [0.52, nr * 1.05, nr * 1.02, 0], [0.57, nr * 0.96, nr * 0.98, 0.004], [0.63, nr, nr, 0.004]], skin, { sh: 0.8 }); }
@@ -181,6 +182,7 @@ function baseBody(R, o) {
     handOn(R.P('fore' + s), -0.285, k, gl, (F.f ? 0.93 : 1.04 + 0.03 * mus) * b);
     R.P('leg' + s).loft([[0.07, th * 0.5, th * 0.5, 0, 2, -k * 0.04 * b], [0.03, th * 0.8, th * 0.84, 0, 2, -k * 0.032 * b], [-0.05, th * 0.92, th * 0.98, 0, 2, -k * 0.018 * b], [-0.15, th * 0.9, th * 0.94, 0.004, 2, -k * 0.007 * b], [-0.27, lerp(th, kn, 0.75), lerp(th, kn, 0.75), 0.004], [-0.355, kn, kn * 1.02, 0.004], [-0.4, kn * 0.82, kn * 0.84, 0.004], [-0.43, kn * 0.35, kn * 0.35]], pants, {});
     R.P('shin' + s).loft([[0.045, cf * 0.5, cf * 0.5], [0.02, cf * 0.84, cf * 0.86], [-0.04, cf * 0.97, cf * 1.0, 0], [-0.11, cf * 1.05, cf * 1.1, -0.008], [-0.19, cf * 0.92, cf * 0.96, -0.007], [-0.27, ak * 1.05, ak * 1.1, -0.004], [-0.335, ak, ak * 1.06, 0], [-0.38, ak * 0.9, ak * 0.98]], boot, {});
+    R.P('shin' + s).tor(cf * 0.97, 0.015, shade(boot, 0.16), { y: -0.012, rx: HP2, sz: 1.02 }, 6, 24);       // the rolled top of the boot
     footOn(R.P('shin' + s), boot, b, dk);
   }
   if (o.robe) { Hp.cyl((F.f ? Math.max(0.185, (F.hip || 0.17) + 0.008) : 0.185) * b, 0.31 * b, o.robe, body, { y: -o.robe / 2 + 0.03, sz: 0.86, c2: shade(body, 0.12), sh: 0.68 }, 12); Hp.cyl(0.315 * b, 0.322 * b, 0.05, o.trim, { y: -o.robe + 0.045, sz: 0.86 }, 12); }
@@ -370,11 +372,15 @@ const HERO_BUILD = {
     R.P('hips').cyl(0.21, 0.26, 0.2, shade(L.body, -0.2), { y: -0.06, sz: 0.82 }, 10);
     H.dome(0.3, lt, { y: 0.3 }, Math.PI * 0.52);
     for (const k of [-1, 1]) H.box(0.05, 0.22, 0.2, lt, { x: k * 0.265, y: 0.2, z: 0.07 });
-    H.box(0.05, 0.19, 0.04, lt, { y: 0.34, z: 0.285 }).box(0.055, 0.16, 0.46, L.trim, { y: 0.6, z: -0.03 }).box(0.05, 0.12, 0.34, L.acc || '#d2553f', { y: 0.72, z: -0.08, c2: L.acc ? shade(L.acc, 0.4) : '#f08a5c' });
+    H.box(0.05, 0.19, 0.04, lt, { y: 0.34, z: 0.285 }).tor(0.298, 0.016, L.trim, { y: 0.318, rx: HP2, sz: 1.0 }, 6, 40);
+    { const cr = L.acc || '#d2553f', c2 = L.acc ? shade(L.acc, 0.4) : '#f08a5c'; for (let i = 0; i < 9; i++) { const a = -0.85 + i * 0.27, r = 0.31, y = 0.3 + Math.cos(a) * r, z = -Math.sin(a) * r; if (i < 8) H.sph(0.036, L.trim, { y, z, sx: 0.8, sy: 0.7, sz: 1.35, rx: -a }); spikeOn(H, 0.052 - Math.abs(i - 4) * 0.002, cr, [0, y, z], [0, y + Math.cos(a + 0.28) * (0.2 - Math.abs(i - 3.5) * 0.012), z - Math.sin(a + 0.28) * 0.2 - 0.02], { c2, sx: 0.62, m: 'fur' }, 8); } }       // a crest of red plumes, front to back
     capeGeo(R, 0.54, 0.86, L.cape); R.P('cape').box(0.58, 0.07, 0.06, L.trim, { y: -0.02 });
     const Wp = R.P('wpnR'); Wp.cyl(0.03, 0.036, 0.62, '#5a4630', { y: 0.22 }, 6).cyl(0.05, 0.05, 0.05, L.trim, { y: 0.43 }, 6).sph(0.125, L.metal || '#aab2bb', { y: 0.58 }, 8, 6).cone(0.045, 0.13, '#e6ebef', { y: 0.74 }, 5);
     for (let i = 0; i < 6; i++) Wp.cone(0.045, 0.13, '#e6ebef', { x: Math.cos(i * 1.047) * 0.15, y: 0.58, z: Math.sin(i * 1.047) * 0.15, rz: -HP2, ry: -i * 1.047 }, 5);
-    R.P('wpnL').box(0.52, 0.07, 0.72, shade(L.body, -0.12), { y: -0.1, z: 0.04, c2: lt }).box(0.58, 0.055, 0.09, L.trim, { y: -0.1, z: 0.4 }).box(0.58, 0.055, 0.09, L.trim, { y: -0.1, z: -0.32 }).box(0.09, 0.055, 0.72, L.trim, { x: 0.26, y: -0.1, z: 0.04 }).box(0.09, 0.055, 0.72, L.trim, { x: -0.26, y: -0.1, z: 0.04 }).sph(0.11, L.trim, { y: -0.16, z: 0.04, sy: 0.6 });
+    { const S = R.P('wpnL'), z = 0.04, sb = shade(L.body, -0.12);       // a tower shield, bowed, in a rim of gold, with a boss and four ribs running out from it
+      S.loft([[-0.04, 0.262, 0.362, z, 6], [-0.075, 0.3, 0.4, z, 6.5], [-0.105, 0.306, 0.406, z, 6.5], [-0.128, 0.288, 0.388, z, 6.5], [-0.12, 0.262, 0.362, z, 6]], L.trim, { m: 'gold' }, 44, 2).loft([[-0.03, 0.2, 0.3, z, 5], [-0.05, 0.268, 0.368, z, 6], [-0.112, 0.266, 0.366, z, 6], [-0.136, 0.2, 0.29, z, 4.5], [-0.15, 0.1, 0.15, z, 3], [-0.154, 0.01, 0.015, z, 2]], sb, { c2: lt, m: 'steel' }, 40, 2);
+      for (const [dx, dz, ln] of [[1, 0, 0.2], [-1, 0, 0.2], [0, 1, 0.3], [0, -1, 0.3]]) spikeOn(S, 0.034, L.trim, [dx * 0.05, -0.148, z + dz * 0.05], [dx * (ln + 0.045), -0.122, z + dz * (ln + 0.045)], { m: 'gold' }, 8);
+      S.dome(0.1, L.trim, { y: -0.142, z, rx: Math.PI, sy: 0.72, m: 'gold' }, HP2, 24).tor(0.105, 0.017, shade(L.trim, 0.15), { y: -0.148, z, rx: HP2, m: 'gold' }, 7, 32); for (const [kx, kz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) S.sph(0.022, L.trim, { x: kx * 0.2, y: -0.13, z: z + kz * 0.29, m: 'gold' }); }
     return { style: 'smash', wl: 0 };
   },
   thorn(R, L) {
@@ -403,7 +409,7 @@ const HERO_BUILD = {
     T.cyl(0.1, 0.118, 0.12, ivory, { y: 0.55, c2: shade(ivory, -0.08) }, 12).tor(0.118, 0.012, gold, { y: 0.495, rx: HP2 }, 4, 14).tor(0.1, 0.01, gold, { y: 0.61, rx: HP2 }, 4, 14).oct(0.026, gold, { y: 0.55, z: 0.118, sy: 1.3, sz: 0.5, c2: gold2 });       // a high ivory collar, gold-edged, a clasp at her throat
     gp('spine', ember).oct(0.013, ember, { y: 0.55, z: 0.134, sy: 1.3, sz: 0.5 });
     T.cyl(0.178 * b, 0.178 * b, 0.07, dark, { y: 0.045, sz: 0.8, c2: dark2 }, 12).box(0.07, 0.06, 0.02, gold, { y: 0.045, z: 0.178 * b * 0.8 + 0.006, c2: gold2 });       // a dark belt, a gold buckle
-    T.box(0.05, 0.62, 0.022, dark, { x: -0.03, y: 0.28, z: 0.152 * b + 0.035, rz: -0.62, c2: dark2 }).box(0.05, 0.62, 0.022, dark, { x: -0.03, y: 0.28, z: -0.152 * b - 0.02, rz: 0.62, c2: dark2 }).box(0.045, 0.045, 0.026, gold, { x: 0.06, y: 0.39, z: 0.17 * b + 0.04, rz: -0.62 });       // the strap of her sword across her, from her right shoulder to her left hip
+    T.strap(0.05, 0.62, 0.022, dark, { x: -0.03, y: 0.28, z: 0.152 * b + 0.035, rz: -0.62, c2: dark2 }).strap(0.05, 0.62, 0.022, dark, { x: -0.03, y: 0.28, z: -0.152 * b - 0.02, rz: 0.62, c2: dark2 }).box(0.045, 0.045, 0.026, gold, { x: 0.06, y: 0.39, z: 0.17 * b + 0.04, rz: -0.62 });       // the strap of her sword across her, from her right shoulder to her left hip
     // her skirt: short, pleated, charcoal, crimson in its folds and gold at its hem; a crimson sash hung from her right hip
     Hp.cyl(0.19 * b, 0.32 * b, 0.27, dark, { y: -0.1, sz: 0.84, c2: dark2, sh: 0.7 }, 16).cyl(0.322 * b, 0.326 * b, 0.03, gold, { y: -0.225, sz: 0.84 }, 16);
     for (let i = 0; i < 10; i++) { const a = (i + 0.5) / 10 * TAU; spikeOn(Hp, 0.022, i % 2 ? red : dark2, [Math.sin(a) * 0.2 * b, 0.02, Math.cos(a) * 0.2 * b * 0.84], [Math.sin(a) * 0.318 * b, -0.215, Math.cos(a) * 0.318 * b * 0.84], { sx: 1.6, sz: 0.5, ry: 0 }, 4); }       // its pleats
@@ -460,7 +466,7 @@ const HERO_BUILD = {
   rook(R, L) {
     baseBody(R, { body: L.body, trim: '#4a3624', skin: L.skin, sleeve: L.skin, fore: L.skin, glove: '#4a3624', pants: '#5a4630', boot: '#3a2d22' });
     const T = R.P('spine'), H = R.P('head'), b = R.b;
-    T.box(0.08, 0.6, 0.03, '#3a2a1c', { y: 0.27, z: 0.158 * b, rz: 0.7 }).sph(0.16, '#8d949c', { x: 0.39, y: 0.51, sy: 0.7 }).cone(0.05, 0.16, '#d9d2c4', { x: 0.42, y: 0.64 }, 5);
+    T.strap(0.08, 0.6, 0.03, '#3a2a1c', { y: 0.27, z: 0.158 * b, rz: 0.7 }).sph(0.16, '#8d949c', { x: 0.39, y: 0.51, sy: 0.7 }).cone(0.05, 0.16, '#d9d2c4', { x: 0.42, y: 0.64 }, 5);
     R.P('hips').cyl(0.2 * b, 0.275 * b, 0.24, '#6a5238', { y: -0.1, sz: 0.85, c2: '#8a6e4c' }, 10);
     for (const s of ['L', 'R']) { R.P('fore' + s).cyl(0.082 * b, 0.074 * b, 0.15, '#4a3624', { y: -0.15 }, 8); R.P('shin' + s).cyl(0.105 * b, 0.1 * b, 0.08, L.hair, { y: -0.03 }, 8); }
     H.sph(0.175, L.hair, { y: 0.13, z: 0.15, sx: 1.15, sy: 1.1, sz: 0.85 }).cone(0.1, 0.2, L.hair, { y: -0.02, z: 0.17, rx: Math.PI }, 6).box(0.22, 0.055, 0.07, L.hair, { y: 0.225, z: 0.25 });
@@ -487,7 +493,7 @@ const HERO_BUILD = {
     const wrap = L.wrap || '#efe4cc', sash = L.sash || '#c2452d', gold = L.trim, cloak = L.cape, b = R.b, steel = L.blade || '#e9f1f4', lea = '#3a2a1c';
     baseBody(R, { body: L.body, trim: sash, skin: L.skin, sleeve: L.skin, fore: wrap, glove: '#2a2320', pants: L.pants || '#3b3229', boot: L.boot || '#2a2320' });
     const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips');
-    T.box(0.07, 0.5, 0.03, lea, { y: 0.28, z: 0.158 * b, rz: -0.72 }).box(0.07, 0.5, 0.03, lea, { y: 0.28, z: -0.158 * b, rz: 0.72 }).oct(0.05, gold, { x: 0.02, y: 0.3, z: 0.178 * b, sz: 0.4 })       // a strap across the chest
+    T.strap(0.07, 0.5, 0.03, lea, { y: 0.28, z: 0.158 * b, rz: -0.72 }).strap(0.07, 0.5, 0.03, lea, { y: 0.28, z: -0.158 * b, rz: 0.72 }).oct(0.05, gold, { x: 0.02, y: 0.3, z: 0.178 * b, sz: 0.4 })       // a strap across the chest
       .tor(0.125, 0.03, gold, { y: 0.5, rx: HP2 }, 5, 10)
       .sph(0.175, cloak, { x: 0.3 * b, y: 0.5, sy: 0.62, sz: 0.95, c2: shade(cloak, 0.25), sh: 0.8 }, 8, 6)       // the cloak gathered on the left shoulder
       .sph(0.135, gold, { x: -0.31 * b, y: 0.52, sy: 0.6, c2: shade(gold, 0.4), sh: 0.8 }, 8, 6).cone(0.05, 0.13, gold, { x: -0.36 * b, y: 0.6, rz: 0.5 }, 5);       // a bronze guard on the right
@@ -800,7 +806,7 @@ const HERO_BUILD = {
   zephyr(R, L) {
     baseBody(R, { body: L.body, trim: L.trim, skin: L.skin, sleeve: L.body, fore: shade(L.body, 0.16), glove: L.skin, pants: '#1f5f5c', boot: '#e8f6f2', robe: 0.58 });
     const T = R.P('spine'), H = R.P('head');
-    T.box(0.09, 0.62, 0.03, L.trim, { y: 0.27, z: 0.158, rz: -0.55 });
+    T.strap(0.09, 0.62, 0.03, L.trim, { y: 0.27, z: 0.158, rz: -0.55 });
     for (const k of [-1, 1]) T.sph(0.13, L.trim, { x: k * 0.31, y: 0.5, sy: 0.6 }).cone(0.07, 0.24, '#ffd76a', { x: k * 0.36, y: 0.62, rz: -k * 0.7 }, 5);
     hairCap(H, L.hair, Math.PI * 0.55, -0.3);
     H.cone(0.1, 0.32, L.hair, { y: 0.62, z: -0.06, rx: -0.5 }, 5).cone(0.085, 0.28, L.hair, { x: 0.13, y: 0.57, z: -0.09, rx: -0.6, rz: -0.45 }, 5).cone(0.085, 0.28, L.hair, { x: -0.13, y: 0.57, z: -0.09, rx: -0.6, rz: 0.45 }, 5);
@@ -819,7 +825,7 @@ const HERO_BUILD = {
     // a breastplate with a leaf worked into it, a strap for what he carries on his back, a buckle
     T.sph(0.2, copD, { y: 0.335, z: 0.05, sx: 0.98, sy: 0.84, sz: 0.66, c2: cop, sh: 0.82 }, 10, 7)
       .box(0.026, 0.21, 0.02, cop2, { y: 0.335, z: 0.182 }).box(0.1, 0.026, 0.02, cop2, { x: 0.04, y: 0.385, z: 0.176, rz: 0.55 }).box(0.1, 0.026, 0.02, cop2, { x: -0.04, y: 0.385, z: 0.176, rz: -0.55 })
-      .box(0.085, 0.075, 0.03, cop2, { y: 0.03, z: 0.152 * b + 0.004 }).box(0.06, 0.5, 0.024, dark, { x: -0.02, y: 0.3, z: -0.158 * b, rz: -0.66 });
+      .box(0.085, 0.075, 0.03, cop2, { y: 0.03, z: 0.152 * b + 0.004 }).strap(0.06, 0.5, 0.024, dark, { x: -0.02, y: 0.3, z: -0.158 * b, rz: -0.66 });
     // the cowl: a thick roll round the neck, the hood itself hanging down behind
     T.tor(0.165, 0.078, cl, { y: 0.505, rx: HP2, c2: shade(cl, 0.3), sh: 0.78 }, 6, 12).sph(0.135, shade(cl, -0.1), { y: 0.44, z: -0.2, sy: 1.2, sz: 0.72, c2: cl }, 8, 6).cone(0.085, 0.2, shade(cl, -0.16), { y: 0.3, z: -0.235, rx: Math.PI - 0.22 }, 6);
     // one armoured shoulder (the one he does not throw with): three scales and a leaf tip
@@ -962,7 +968,7 @@ const HERO_BUILD = {
     for (const k of [-1, 1]) Hp.box(0.09, 0.1, 0.06, leather, { x: k * 0.18, y: -0.04, z: 0.08, c2: shade(leather, 0.3) }).box(0.095, 0.025, 0.065, brass, { x: k * 0.18, y: 0.0, z: 0.08 });
     // the bandolier: a strap from one shoulder to the other hip, five brass rounds along the front of it
     const U = bustOn(R, coat, { k: 0.5, r: 0.116 });       // (under a waxed coat: it moves less; the bandolier goes over it)
-    T.box(0.075, 0.6, 0.03, leather, { y: 0.26, z: zf + 0.012, rz: 0.72, c2: shade(leather, 0.25) }).box(0.075, 0.56, 0.03, leather, { y: 0.26, z: -zf - 0.028, rz: -0.72 });
+    T.strap(0.075, 0.6, 0.03, leather, { y: 0.26, z: zf + 0.012, rz: 0.72, c2: shade(leather, 0.25) }).strap(0.075, 0.56, 0.03, leather, { y: 0.26, z: -zf - 0.028, rz: -0.72 });
     U.P.box(0.075, 0.3, 0.026, leather, { x: -0.065 * Math.sin(0.72), y: 0.26 + 0.065 * Math.cos(0.72) - U.y, z: U.front - 0.002, rz: 0.72, c2: shade(leather, 0.25) });
     for (let i = 0; i < 5; i++) { const q = (i - 2) * 0.1, on = i >= 2 && i <= 3; (on ? U.P : T).cyl(0.018, 0.018, 0.075, brass, { x: -q * Math.sin(0.72), y: 0.26 + q * Math.cos(0.72) - (on ? U.y : 0), z: on ? U.front + 0.024 : zf + 0.04, rz: 0.72 - HP2, c2: br2 }, 6); }
     // the short cape over her shoulders (what she goes under), pinned at the collarbone with a chip of shard; the scarf: a thick roll to the chin, two ends down her back
@@ -1000,7 +1006,7 @@ const HERO_BUILD = {
     for (const k of [-1, 1]) T.box(0.028, 0.4, 0.02, L.trim, { x: k * 0.062 * b, y: 0.27, z: zf + 0.004, rz: -k * 0.13 });      // a silver edge down each lapel
     for (const k of [-1, 1]) Hp.box(0.17 * b, 0.4, 0.03, L.body, { x: k * 0.095 * b, y: -0.2, z: -0.15 * b, rx: -0.2, rz: k * 0.1, c2: shade(L.body, 0.16) }).box(0.172 * b, 0.03, 0.034, L.trim, { x: k * 0.11 * b, y: -0.385, z: -0.19 * b, rx: -0.2, rz: k * 0.1 });      // the coat's two tails, silver at the hem
     Hp.cyl(0.184 * b, 0.194 * b, 0.1, L.sash || glow, { y: 0.035, sz: 0.82, c2: shade(L.sash || glow, 0.2) }, 10).box(0.07, 0.07, 0.03, L.trim, { y: 0.035, z: 0.152 * b }).box(0.09, 0.3, 0.02, L.sash || glow, { x: -0.13 * b, y: -0.15, z: 0.11 * b, rz: 0.1, c2: shade(L.sash || glow, -0.2) });      // a sash at her waist, its end hanging at her hip, and a silver buckle
-    T.box(0.05, 0.6, 0.018, shade(L.trim, -0.4), { y: 0.29, z: zf + 0.012, rz: 0.72 });                      // the strap of the looking glass, across her chest
+    T.strap(0.05, 0.6, 0.018, shade(L.trim, -0.4), { y: 0.29, z: zf + 0.012, rz: 0.72 });                      // the strap of the looking glass, across her chest
     T.cyl(0.245, 0.245, 0.028, shade(mir, -0.3), { y: 0.3, z: zb - 0.02, rx: HP2 }, 18);                      // the looking glass on her back: its frame,
     T.cyl(0.208, 0.208, 0.034, mir, { y: 0.3, z: zb - 0.026, rx: HP2, c2: '#ffffff', sh: 1 }, 18);          // its face,
     T.box(0.05, 0.3, 0.012, '#ffffff', { x: -0.05, y: 0.32, z: zb - 0.046, rz: 0.6, sh: 1 });                 // and the light across it
@@ -1052,7 +1058,7 @@ const HERO_BUILD = {
     T.tor(0.168, 0.082, w2, { y: 0.5, rx: HP2, sz: 0.96, c2: '#ffffff', sh: 0.8 }, 6, 12).tor(0.12, 0.06, shade(w2, 0.1), { y: 0.575, rx: HP2, sz: 0.94, c2: '#ffffff', sh: 0.85 }, 6, 12);       // the mantle: two rolls of fur, the upper one close under his jaw
     T.box(0.2 * b, 0.33, 0.02, shade(L.body, 0.3), { y: 0.25, z: zw + 0.002, rx: 0.08 });       // the front of his waistcoat, paler than the coat,
     for (let i = 0; i < 3; i++) T.sph(0.02, L.trim, { y: 0.36 - i * 0.1, z: zw + 0.022 + (0.36 - i * 0.1 - 0.25) * 0.08 }, 6, 5);       // with three bone buttons
-    T.box(0.052, 0.5, 0.016, shade(L.boot, 0.45), { x: 0.012, y: 0.26, z: zw + 0.016, rz: -0.6, rx: 0.08 });       // a strap from his left shoulder to his right hip,
+    T.strap(0.052, 0.5, 0.016, shade(L.boot, 0.45), { x: 0.012, y: 0.26, z: zw + 0.016, rz: -0.6, rx: 0.08 });       // a strap from his left shoulder to his right hip,
     for (let i = 0; i < 4; i++) { const u = (i - 1.5) * 0.085; T.cyl(0.006, 0.006, 0.085, steel, { x: 0.012 + Math.sin(0.6) * u, y: 0.26 + Math.cos(0.6) * u, z: zw + 0.03, rz: 0.97, c2: '#ffffff' }, 4); }       // and the spare needles put through it
     Hp.cyl(0.188 * b, 0.218 * b, 0.11, shade(L.body, -0.12), { y: -0.035, sz: 0.84, c2: L.body }, 10).cyl(0.22 * b, 0.223 * b, 0.026, L.trim, { y: -0.092, sz: 0.84 }, 10);       // the hem of his coat: short, to the hip, pale at its edge
     Hp.cyl(0.05, 0.05, 0.1, thr, { x: -0.2 * b, y: -0.03, z: 0.07, rz: HP2, c2: shade(thr, 0.2) }, 8).cyl(0.064, 0.064, 0.014, L.trim, { x: -0.2 * b - 0.055, y: -0.03, z: 0.07, rz: HP2 }, 8).cyl(0.064, 0.064, 0.014, L.trim, { x: -0.2 * b + 0.055, y: -0.03, z: 0.07, rz: HP2 }, 8);       // a spool of thread at his right hip
@@ -1495,7 +1501,7 @@ const HERO_BUILD = {
     T.box(0.34, 0.18, 0.03, coat, { y: 0.61, z: -0.17, rx: -0.2, c2: coatL });
     for (const k of [-1, 1]) T.box(0.03, 0.18, 0.2, coat, { x: k * 0.195, y: 0.6, z: -0.07, rz: -k * 0.2, ry: k * 0.28, c2: coatL }).box(0.028, 0.14, 0.12, shade(coat, 0.08), { x: k * 0.18, y: 0.575, z: 0.07, rz: -k * 0.3, ry: -k * 0.45, c2: coatL });
     // the bandolier: from his right shoulder to his left hip and round behind; four vials of what he brews in loops along the upper end of it, each capped with brass
-    T.box(0.085, 0.58, 0.03, lea, { y: 0.26, z: zf + 0.012, rz: 0.72, c2: lea2 }).box(0.085, 0.56, 0.03, lea, { y: 0.26, z: -zf - 0.02, rz: -0.72 }).box(0.05, 0.05, 0.03, brass, { x: 0.12, y: 0.125, z: zf + 0.02, rz: 0.72, c2: br2 });
+    T.strap(0.085, 0.58, 0.03, lea, { y: 0.26, z: zf + 0.012, rz: 0.72, c2: lea2 }).strap(0.085, 0.56, 0.03, lea, { y: 0.26, z: -zf - 0.02, rz: -0.72 }).box(0.05, 0.05, 0.03, brass, { x: 0.12, y: 0.125, z: zf + 0.02, rz: 0.72, c2: br2 });
     for (let i = 0; i < 4; i++) { const q = -0.03 + i * 0.082, x = -q * Math.sin(0.72), y = 0.26 + q * Math.cos(0.72), z = zf + 0.046 - i * 0.008, ax = Math.cos(0.72), ay = Math.sin(0.72);       // (ax, ay: the way a vial lies, across the strap)
       GP('spine', vial).cyl(0.022, 0.022, 0.07, vial, { x, y, z, rz: 0.72 - HP2 }, 6);
       T.cyl(0.027, 0.027, 0.022, brass, { x: x + ax * 0.045, y: y + ay * 0.045, z, rz: 0.72 - HP2, c2: br2 }, 6).cyl(0.025, 0.025, 0.012, brD, { x: x - ax * 0.038, y: y - ay * 0.038, z, rz: 0.72 - HP2 }, 6).box(0.082, 0.02, 0.012, lea2, { x, y, z: z + 0.02, rz: 0.72 }); }
@@ -1732,8 +1738,8 @@ const HERO_BUILD = {
     for (let i = 0; i < 4; i++) T.sph(0.015, brass, { x: 0.075 - i * 0.012, y: 0.38 - i * 0.075, z: zf + 0.016, sz: 0.6, c2: br2 }, 6, 4);
     for (const k of [-1, 1]) T.box(0.05, 0.42, 0.024, coatL, { x: k * 0.135, y: 0.26, z: zf + 0.008, rz: -k * 0.1, c2: coat }).box(0.012, 0.42, 0.028, brass, { x: k * 0.112, y: 0.26, z: zf + 0.012, rz: -k * 0.1, c2: br2 });
     // the strap: leather across his chest from his right shoulder to his left hip, a brass buckle on it; and round behind, the harness the spears hang in: two straps crossed, a disc of brass where they cross
-    T.box(0.055, 0.6, 0.022, lea, { x: 0.0, y: 0.25, z: zf + 0.026, rz: 0.6, c2: lea2 }).box(0.05, 0.035, 0.03, brass, { x: -0.035, y: 0.3, z: zf + 0.036, rz: 0.6, c2: br2 }).box(0.03, 0.02, 0.034, brD, { x: -0.035, y: 0.3, z: zf + 0.04, rz: 0.6 });
-    for (const k of [-1, 1]) T.box(0.05, 0.56, 0.022, lea, { y: 0.27, z: -zf - 0.012, rz: k * 0.62, c2: lea2 });
+    T.strap(0.055, 0.6, 0.022, lea, { x: 0.0, y: 0.25, z: zf + 0.026, rz: 0.6, c2: lea2 }).box(0.05, 0.035, 0.03, brass, { x: -0.035, y: 0.3, z: zf + 0.036, rz: 0.6, c2: br2 }).box(0.03, 0.02, 0.034, brD, { x: -0.035, y: 0.3, z: zf + 0.04, rz: 0.6 });
+    for (const k of [-1, 1]) T.strap(0.05, 0.56, 0.022, lea, { y: 0.27, z: -zf - 0.012, rz: k * 0.62, c2: lea2 });
     T.cyl(0.055, 0.055, 0.02, brass, { y: 0.28, z: -zf - 0.03, rx: HP2, c2: br2 }, 12).cyl(0.032, 0.032, 0.024, brD, { y: 0.28, z: -zf - 0.034, rx: HP2 }, 10);
     gp('spine', gem).oct(0.02, gem, { y: 0.28, z: -zf - 0.05, sz: 0.5, sy: 1.3 });
     // the gorget: a crescent of brass at his throat, a stud of the blue in it
@@ -2022,7 +2028,7 @@ function buildHeroTemplate(key, skin) {
 function bonesOf(o) { const b = {}; o.traverse(x => { if (x.name) b[x.name] = x; }); return b; }
 function heroInstance(key, skin) {
   const tk = key + (skin | 0);
-  if (!TPL.hero[tk]) TPL.hero[tk] = buildHeroTemplate(key, skin | 0);
+  if (!TPL.hero[tk]) { const pk = PB.k; PB.k = Math.max(pk, 0.82); try { TPL.hero[tk] = buildHeroTemplate(key, skin | 0); } finally { PB.k = pk; } }       // (heroes keep more of their roundness on a phone than the rest does)
   const o = TPL.hero[tk].clone(true), mat = charMat(), info = TPL.hero[tk].userData.info;
   o.traverse(x => { if (x.isMesh && x.userData.cm) { x.material = mat; x.castShadow = true; } });
   return { o, b: bonesOf(o), mat, kind: 'hero', key, skin: skin | 0, style: info.style, hover: info.hover, stride: info.stride, size: info.size || 1, ptop: info.ptop || 2.3, hipY: 0.78, walk: 0, runK: 0, seed: Math.random() * 9, alt: 0, clipT: 9, clipDur: 0.4, lastAtk: 0, deadT: 0, face: null, clip: null, clipU: 0, clipD: 1, clipI: 0 };

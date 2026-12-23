@@ -111,6 +111,14 @@ class PB {
   oct(r, c, o) { return this.add(new THREE.OctahedronGeometry(r, 0), c, Object.assign({ flat: true, m: 'gem' }, o)); }       // a cut stone: this alone keeps its faces
   dod(r, c, o) { const st = (o && o.m || wearOf(c)) === 'stone'; return this.add(st ? stoneGeo((r * 97 + this.p.length) % 13 | 0, sidesOf(r, 0, 9, 14), Math.round(sidesOf(r, 0, 9, 14) * 0.6), 1).scale(r, r, r) : lumpGeo(r, 0.09, (r * 97 + this.p.length) % 13 | 0), c, o); }
   tor(R, t, c, o, rs, ts, arc) { return this.add(new THREE.TorusGeometry(R, t, t < 0.016 ? 5 : t < 0.05 ? (PB.k < 1 ? 5 : 6) : Math.round(Math.max(rs || 0, 9) * PB.k), Math.max(Math.round((ts || 0) * PB.k), Math.round(sidesOf(R, 0, 9, 25) * Math.min(1, 0.35 + (arc || TAU) / TAU * 0.65))), arc || TAU), c, o); }
+  /* a strap across a trunk (this.trunk: its rings), lying along the round of it: as a box would be given, w wide and l long and turned by rz */
+  strap(w, l, t, c, o) {
+    if (!this.trunk) return this.box(w, l, t, c, o); const Q = this.trunk, z0 = o.z || 0, bk = z0 < 0 ? -1 : 1, ca = Math.cos(o.rz || 0), sa = Math.sin(o.rz || 0), x0 = o.x || 0, y0 = o.y || 0, n = 14, P = [], I = [];
+    const dep = (x, y) => { let i = 0; while (i < Q.length - 2 && y > Q[i + 1][0]) i++; const a = Q[i], b = Q[i + 1], u = clamp((y - a[0]) / (b[0] - a[0]), 0, 1), rx = lerp(a[1], b[1], u), rz = lerp(a[2], b[2], u); return rz * Math.sqrt(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(x) / rx), 2.2))); }, m = dep(x0, y0), cs = [[-0.5, -2.2], [-0.5, -0.1], [-0.36, 0.5], [0.36, 0.5], [0.5, -0.1], [0.5, -2.2]];
+    for (let i = 0; i <= n; i++) { const q = (i / n - 0.5) * l; for (const [u, h] of cs) { const x = x0 - sa * q + ca * u * w, y = y0 + ca * q + sa * u * w; P.push(x, y, z0 + bk * (Math.min(0, dep(x, y) - m) * 0.92 + h * t)); } }
+    for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) { const a = i * 6 + j, b = a + 1, d = a + 6, e = d + 1; if (bk > 0) I.push(a, b, d, b, e, d); else I.push(a, d, b, b, d, e); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return this.add(g, c, { c2: o.c2, m: o.m || 'leather', sh: 0.85 });
+  }
   get empty() { return this.p.length === 0; }
   geo() {
     const g = new THREE.BufferGeometry(), nv = this.p.length / 3;
@@ -257,6 +265,7 @@ function wearInject(rim) {
       vec3 wNo = vOn; if (vSf.z > 0.7) { vec4 rt = ${gl2 ? 'texture2DGradEXT(tRock, wuv * 0.8 + 0.31, wx * 0.8, wy * 0.8)' : 'texture2D(tRock, wuv * 0.8 + 0.31)'}; vec2 rd = dn(rt.yz) * vSf.w; diffuseColor.rgb *= mix(1.0, 0.34 + 1.35 * rt.x, vSf.w); wNo += wn.y > max(wn.x, wn.z) ? vec3(rd.x, 0.0, rd.y) : wn.x > wn.z ? vec3(0.0, rd.y, rd.x) : vec3(rd, 0.0); wd = 0.0; }`)
       .replace('#include <normal_fragment_maps>', 'if (vSf.z > 0.7) normal = normalize(normalMatrix * wNo);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(vSf.x - wd * vSf.w * 0.35, 0.05, 1.0);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSf.y;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n float wSk = step(abs(vSf.z * 5.0 - 1.0), 0.5) * step(abs(vSf.w - 0.1), 0.02) * step(0.4, vSf.x); totalEmissiveRadiance += diffuseColor.rgb * vec3(0.20, 0.085, 0.055) * wSk;')       // (skin: the light that has gone into it comes back warm, most seen where it is in shade)
       .replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getLight[^;]*;/, ''));
   };
 }

@@ -171,7 +171,7 @@ function buildTerrain(texSize) {
   const N = WORLD.N, cell = W / N, R = N + 1, H = WORLD.hgt = new Float32Array(R * R);
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = i * cell, y = j * cell; H[j * R + i] = heightOf(sdWalk(x, y), x, y); }
   WORLD.msize = 1024; WORLD.mask = paintMask(WORLD.msize); const art = paintTint(texSize); if (WORLD.gloom) gloomPaint(art);
-  const tex = WORLD.gtex = new THREE.CanvasTexture(art); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = GX.maxAniso;
+  const tex = WORLD.gtex = new THREE.CanvasTexture(art); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 1;
   WORLD.mtex = groundTex(); WORLD.ground = [];
   const CH = 8, per = N / CH, cm = cell * S3, I = [];
   for (let j = 0; j < per; j++) for (let i = 0; i < per; i++) { const o = j * (per + 1) + i, n1 = per + 1; if ((i + j) & 1) I.push(o, o + n1, o + 1, o + 1, o + n1, o + n1 + 1); else I.push(o, o + n1, o + n1 + 1, o, o + n1 + 1, o + 1); }
