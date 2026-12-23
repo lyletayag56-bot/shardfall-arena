@@ -174,6 +174,21 @@ const ICONS = {
   bramble: `<circle ${F} cx="12" cy="12" r="3.1"/><path d="M12 2.6c2.1 2.3 2.1 4.3 0 6.3M12 21.4c-2.1-2.3-2.1-4.3 0-6.3M2.6 12c2.3-2.1 4.3-2.1 6.3 0M21.4 12c-2.3 2.1-4.3 2.1-6.3 0"/><path d="M5.4 5.4l3.2 3.2M18.6 5.4l-3.2 3.2M5.4 18.6l3.2-3.2M18.6 18.6l-3.2-3.2"/>`,
 };
 function icon(name, color) { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${color ? ` style="color:${color}"` : ''}>${(ICONS[name] || ICONS.orb).replace(/(\d)\.(\d)00/g, '$1.$2')}</svg>`; }
+/* The painted signs (art/icons.webp, made by art/icons.py): one to a skill, a battle spell, an item, a lane. sign(q) is the picture of q, one of those
+   as the kits and lists have it; or the drawn sign (icon) while there is no sheet, and for what has none. An empty svg, so that whatever is said of a
+   button's sign on the page holds for both. */
+const PICS = { at: null, c: 12, r: 1, of: new Map(), by: {} };
+function picsGet() {
+  const walk = (q, id) => { if (!q || PICS.of.has(q)) return; PICS.of.set(q, id); if (q.name) PICS.by[id.split('.')[0] + ':' + q.name] = PICS.by[id.split('.')[0] + ':' + q.name] || id; walk(q.two, id + '.2'); walk(q.three, id + '.3'); walk(q.alt, id + '.a'); };
+  for (const k in HEROES) { const d = HEROES[k], p = d.passive; if (p) { PICS.of.set(p, k + '.p'); (p.moods || []).forEach((m, i) => PICS.of.set(m, k + '.m' + i)); } d.skills.forEach((q, i) => walk(q, k + '.' + i)); }
+  for (const k in SPELLS) PICS.of.set(SPELLS[k], 'spell.' + k); for (const k in ITEMS) PICS.of.set(ITEMS[k], 'item.' + k); for (const k in LANES) PICS.of.set(LANES[k], 'lane.' + k);
+  return Promise.race([Promise.all([fetch(artUrl('icons.json')).then(r => { if (!r.ok) throw r.status; return r.json(); }), new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = artUrl('icons.webp'); PICS.im = i; })]).then(([j]) => { const S = document.documentElement.style; S.setProperty('--pics', `url("${PICS.im.src}")`); S.setProperty('--picw', j.c * 100 + '%'); PICS.c = j.c; PICS.r = j.r; PICS.at = j.at; }).catch(() => {}), new Promise(ok => setTimeout(ok, 5000))]);
+}
+function sign(q, color, cls) {
+  let n = null; if (PICS.at && q) { const id = PICS.of.get(q); if (id) for (const k of [id, id.replace('.a.2', '.2'), id.replace(/\.2$/, '')]) if (n == null && PICS.at[k] != null) n = PICS.at[k]; }
+  if (n == null) { const g = icon(q.ic, color); return cls ? g.replace('<svg', `<svg class="${cls}"`) : g; }
+  return `<svg class="pic${cls ? ' ' + cls : ''}" aria-hidden="true" style="background-position:${(n % PICS.c) / (PICS.c - 1) * 100}% ${PICS.r > 1 ? (n / PICS.c | 0) / (PICS.r - 1) * 100 : 0}%"></svg>`;
+}
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const UI = { state: 'menu', mview: 'play', hfil: 'All', hfind: '', paused: false, ended: false, hero: 'kaela', spell: 'execute', diff: 0, skins: {}, roles: {}, lanes: {}, nav: null, mute: false, touch: false,       // roles: which of its roles each hero that has more than one is played in
@@ -287,7 +302,7 @@ function skillParts(def, s, i) {       // what one button holds, in the order it
 }
 function skillsHtml(def, lvFn) {
   const p = def.passive;
-  return (p ? `<div class="sk" style="--c:${p.c}"><div class="ii">${icon(p.ic, p.c)}</div><div><b>${esc(p.name)}<small>Passive</small></b><p>${esc(p.desc)}</p></div></div>` : '') + skOrd(def).map(i => skillParts(def, def.skills[i], i).map(([q, lab, f]) => `<div class="sk${f ? ' alt' : ''}" style="--c:${q.c}"><div class="ii">${icon(q.ic, q.c)}</div><div><b>${esc(q.name)}<small>${lab}</small></b><p>${esc(q.desc(lvFn ? lvFn(i) : 1))}</p></div></div>`).join('')).join('');
+  return (p ? `<div class="sk" style="--c:${p.c}"><div class="ii">${sign(p, p.c)}</div><div><b>${esc(p.name)}<small>Passive</small></b><p>${esc(p.desc)}</p></div></div>` : '') + skOrd(def).map(i => skillParts(def, def.skills[i], i).map(([q, lab, f]) => `<div class="sk${f ? ' alt' : ''}" style="--c:${q.c}"><div class="ii">${sign(q, q.c)}</div><div><b>${esc(q.name)}<small>${lab}</small></b><p>${esc(q.desc(lvFn ? lvFn(i) : 1))}</p></div></div>`).join('')).join('');
 }
 /* The menu has three views (UI.mview; #menu[data-view] lays each out): 'play', the lobby; 'heroes', choosing a hero and what it
    takes into a match; 'help'. menuView puts one up. The roster in 'heroes' can be narrowed to a class (UI.hfil) and by a word in a
@@ -402,10 +417,10 @@ function scaseSync() {       // the hero in the glade; its looks and its moves a
     UI.scKey = key;
     $('scSkins').innerHTML = SKINS[k].map((q, i) => { const L = heroLook(k, i); return `<button class="chip${q.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="false" aria-label="${esc(q.name)}${q.epic ? ' (epic)' : ''}" title="${esc(q.name)}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span><span class="nm">${esc(q.name)}</span>${q.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
     $('scMoves').innerHTML = [['idle', 'Stand'], ['run', 'Run'], ['atk', 'Attacks']].map(([m, n]) => `<button class="chip plain" data-m="${m}">${n}</button>`).join('')
-      + skOrd(d).map(i => [d.skills[i], i]).map(([q, i]) => `<button class="chip mv" data-m="${i}" style="--c:${skinColor(k, sk, i)}" aria-label="${esc(q.name)}: show it, and read what it does" title="${esc(q.name)}"><span class="ii">${icon(q.ic)}</span><span class="nm">${esc(q.name)}</span></button>`).join('');
+      + skOrd(d).map(i => [d.skills[i], i]).map(([q, i]) => `<button class="chip mv" data-m="${i}" style="--c:${skinColor(k, sk, i)}" aria-label="${esc(q.name)}: show it, and read what it does" title="${esc(q.name)}"><span class="ii">${sign(q)}</span><span class="nm">${esc(q.name)}</span></button>`).join('');
     const P = d.passive, row = [P ? { q: P, c: P.c, t: 'Passive', n: 0 } : null].concat(skOrd(d).map(i => ({ q: d.skills[i], c: skinColor(k, sk, i), t: skLab(d, i), n: i + 1 })));
     $('skRow').classList.toggle('s5', row.length > 4);
-    $('skRow').innerHTML = row.map(it => it ? `<button class="skb" data-sk="${it.n}" style="--c:${it.c}" aria-pressed="false" aria-label="${it.t}: ${esc(it.q.name)}" title="${esc(it.q.name)}"><span class="ii">${icon(it.q.ic, it.c)}</span><small>${it.t === 'Ultimate' ? 'Ult' : it.t}</small></button>` : '').join('');
+    $('skRow').innerHTML = row.map(it => it ? `<button class="skb" data-sk="${it.n}" style="--c:${it.c}" aria-pressed="false" aria-label="${it.t}: ${esc(it.q.name)}" title="${esc(it.q.name)}"><span class="ii">${sign(it.q, it.c)}</span><small>${it.t === 'Ultimate' ? 'Ult' : it.t}</small></button>` : '').join('');
   }
   const sel = !d.passive && !UI.skSel ? 1 : UI.skSel | 0;
   document.querySelectorAll('#scSkins .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === sk)));
@@ -424,9 +439,9 @@ function skillMeta(d, q, sec) {       // a skill's cooldown, cost and reach, fro
 }
 function skillCard(k, sk, i) {       // what one skill is, as the right column shows it: its name, its button, what it costs and what it does (a skill of two forms: both)
   const d = HEROES[k];
-  if (!i) { const p = d.passive; return p ? `<div class="skh" style="--c:${p.c}"><span class="ii">${icon(p.ic, p.c)}</span><div><b>${esc(p.name)}</b><small>Passive</small></div></div><p>${esc(p.desc)}</p>` : ''; }
+  if (!i) { const p = d.passive; return p ? `<div class="skh" style="--c:${p.c}"><span class="ii">${sign(p, p.c)}</span><div><b>${esc(p.name)}</b><small>Passive</small></div></div><p>${esc(p.desc)}</p>` : ''; }
   const s = d.skills[i - 1]; if (!s) return '';
-  return skillParts(d, s, i - 1).map(([q, lab, f, sec]) => { const c = f ? q.c : skinColor(k, sk, i - 1); return `<div class="skh${f ? ' alt' : ''}" style="--c:${c}"><span class="ii">${icon(q.ic, c)}</span><div><b>${esc(q.name)}</b><small>${lab}</small></div></div>${skillMeta(d, q, sec)}<p>${esc(typeof q.desc === 'function' ? q.desc(1) : q.desc)}</p>`; }).join('');
+  return skillParts(d, s, i - 1).map(([q, lab, f, sec]) => { const c = f ? q.c : skinColor(k, sk, i - 1); return `<div class="skh${f ? ' alt' : ''}" style="--c:${c}"><span class="ii">${sign(q, c)}</span><div><b>${esc(q.name)}</b><small>${lab}</small></div></div>${skillMeta(d, q, sec)}<p>${esc(typeof q.desc === 'function' ? q.desc(1) : q.desc)}</p>`; }).join('');
 }
 function scaseMoves() {       // which move is lit, and whether the turntable is on
   UI.scM = SCV.mode; const m = String(SCV.mode);
@@ -528,7 +543,7 @@ function dfnOpen() { auInit(); snd('ui'); dfnRender(); $('dfn').hidden = false; 
 function dfnRender() {
   const d = HEROES[UI.hero], ln = dfnLane(), sp = dfnSpell();
   $('dfnYou').innerHTML = `<img src="${portrait(UI.hero, UI.skins[UI.hero] | 0)}" alt=""><div><b>${esc(d.name)}</b><span>${esc(d.roles ? d.roles[roleIx(UI.hero)].as || d.roles[roleIx(UI.hero)].cls : d.cls)} · ${esc(SPELLS[sp].name)}${sp !== UI.spell ? ' (nobody to Execute here)' : ''} · chosen on the menu</span></div>`;
-  $('dfnLanes').innerHTML = WD.places.map(k => `<button class="chip" data-ln="${k}" aria-pressed="${k === ln}"><span class="ii">${icon(DFN_LANES[k].ic, DFN_LANES[k].c)}</span><span class="nm">${DFN_LANES[k].name}</span></button>`).join('');
+  $('dfnLanes').innerHTML = WD.places.map(k => `<button class="chip" data-ln="${k}" aria-pressed="${k === ln}"><span class="ii">${sign(DFN_LANES[k], DFN_LANES[k].c)}</span><span class="nm">${DFN_LANES[k].name}</span></button>`).join('');
   $('dfnLv').innerHTML = DIFFS.map((q, i) => `<button class="chip plain" data-d="${i}" aria-pressed="${i === UI.diff}">${q.name}</button>`).join('');
 }
 function startDefense() {
@@ -548,7 +563,7 @@ function dfnBind() {
   $('dfnGo').addEventListener('click', () => { auInit(); $('dfn').hidden = true; startDefense(); });
   $('dfnFriend').addEventListener('click', () => { $('dfn').hidden = true; netOpen(); });
 }
-function dfnTiles() { return WD.places.map((k, i) => `<div class="tl" data-l="${i}" title="${DFN_LANES[k].name}" role="img" aria-label="${DFN_LANES[k].name}">${icon(DFN_LANES[k].ic, DFN_LANES[k].c)}<b></b><i><u></u><u></u><u></u></i></div>`).join(''); }       // the three lanes, where the enemy's portraits would be
+function dfnTiles() { return WD.places.map((k, i) => `<div class="tl" data-l="${i}" title="${DFN_LANES[k].name}" role="img" aria-label="${DFN_LANES[k].name}">${sign(DFN_LANES[k], DFN_LANES[k].c)}<b></b><i><u></u><u></u><u></u></i></div>`).join(''); }       // the three lanes, where the enemy's portraits would be
 function dfnLoad(L, i0) { return L.map((h, i) => `<div class="ldc ldfoe" data-i="${i0 + i}" style="--i:${i0 + i}"><span class="ldp"><img src="${portrait(h.key, h.skin)}" alt=""><span class="ldn"><b>${esc(HEROES[h.key].name)}</b><span class="ldw">Fallen</span></span></span><span class="ldsp"><span class="ii">${icon('skull', '#d9a0ff')}</span><em>${esc(WD_FALLEN[h.key].n)}</em></span></div>`).join(''); }       // on the sheet a match begins under, where the enemy's cards would be: the heroes that have fallen, and the great skill of each
 function dfnHud() {       // the top row, each frame (played or watched): false in any other kind of match
   const S = G.wd, el = $('wave'); if (UI.last.wvOn !== !!S) { UI.last.wvOn = !!S; el.hidden = !S; } if (!S) return false;
@@ -600,15 +615,15 @@ const dfnScore = h => (h.stats.dmgFoe || 0) / 2500 + h.stats.cs * 0.12 - h.death
 function dfnBoard(full) {       // the scoreboard of a match of Wave Defense: one side, and what each has slain
   const S = G.wd, hs = G.heroes.filter(h => h.team === BLUE).sort((p, q) => WD.places.indexOf(p.pos) - WD.places.indexOf(q.pos)), n = full ? 9 : 7; let mvp = null;
   if (full && G.winner >= 0) for (const h of hs) if (!mvp || dfnScore(h) > dfnScore(mvp)) mvp = h;
-  const row = h => { const L = DFN_LANES[h.pos]; return `<tr class="a${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${L ? `<i class="ln" title="${L.name}" role="img" aria-label="${L.name}">${icon(L.ic, L.c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : ''}</div></td><td class="sp">${spellCell(h, full)}</td><td>${h.level}</td><td>${h.stats.cs}</td><td>${h.deaths}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round((h.stats.dmgFoe || 0) / 100) / 10}k</td><td>${Math.round(h.stats.taken / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`; };
+  const row = h => { const L = DFN_LANES[h.pos]; return `<tr class="a${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${L ? `<i class="ln" title="${L.name}" role="img" aria-label="${L.name}">${sign(L, L.c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : ''}</div></td><td class="sp">${spellCell(h, full)}</td><td>${h.level}</td><td>${h.stats.cs}</td><td>${h.deaths}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round((h.stats.dmgFoe || 0) / 100) / 10}k</td><td>${Math.round(h.stats.taken / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${sign(ITEMS[k], ITEMS[k].c)}</span>`).join('')}</span></td></tr>`; };
   return `<table class="tbl"><tr><th>Hero</th><th class="sp">Spell</th><th>Lvl</th><th>Slain</th><th>Deaths</th><th>Gold</th>${full ? '<th>Damage<br>dealt</th><th>Dmg<br>taken</th>' : ''}<th>Items</th></tr><tr class="sep"><td colspan="${n}" style="color:var(--ally)">${G.player ? 'Your team' : 'The defenders'} · ${S.cleared} of ${S.of} waves cleared · ${S.slain} foes slain</td></tr>${hs.map(row).join('')}</table>`;
 }
 function buildMenu() {
   $('roster').innerHTML = HERO_KEYS.map(k => { const d = HEROES[k]; return `<button class="hc" data-h="${k}" aria-pressed="false"><img src="${portrait(k, UI.skins[k])}" alt=""><i class="hl"></i><b${d.name.length > 7 ? ' class="long"' : d.name.length > 5 ? ' class="l6"' : ''}>${d.name}</b><small${d.cls2 ? ' class="dual"' : ''}>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</small></button>`; }).join('');
   $('roster').addEventListener('click', e => { const b = e.target.closest('.hc'); if (!b) return; heroSet(b.dataset.h); snd('ui'); syncMenu(); });
-  $('lanes').innerHTML = POS_KEYS.map(k => `<button class="chip" data-ln="${k}" aria-pressed="false"><span class="ii">${icon(LANES[k].ic, LANES[k].c)}</span><span class="nm">${LANES[k].name}</span></button>`).join('');
+  $('lanes').innerHTML = POS_KEYS.map(k => `<button class="chip" data-ln="${k}" aria-pressed="false"><span class="ii">${sign(LANES[k], LANES[k].c)}</span><span class="nm">${LANES[k].name}</span></button>`).join('');
   $('lanes').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; laneSet(b.dataset.ln); snd('ui'); syncMenu(); });
-  $('spells').innerHTML = Object.keys(SPELLS).map(k => `<button class="chip" data-s="${k}" aria-pressed="false" title="${SPELLS[k].name}"><span class="ii">${icon(SPELLS[k].ic, SPELLS[k].c)}</span><span class="nm">${SPELLS[k].name}</span></button>`).join('');
+  $('spells').innerHTML = Object.keys(SPELLS).map(k => `<button class="chip" data-s="${k}" aria-pressed="false" title="${SPELLS[k].name}"><span class="ii">${sign(SPELLS[k], SPELLS[k].c)}</span><span class="nm">${SPELLS[k].name}</span></button>`).join('');
   $('spells').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.spell = b.dataset.s; snd('ui'); syncMenu(); });
   $('diffs').innerHTML = DIFFS.map((d, i) => `<button class="chip plain" data-d="${i}" aria-pressed="false">${d.name}</button>`).join('');
   $('diffs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.diff = +b.dataset.d; snd('ui'); syncMenu(); });
@@ -674,7 +689,7 @@ function syncMenu() {
   const d = HEROES[UI.hero];
   document.querySelectorAll('.hc').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.h === UI.hero)));
   document.querySelectorAll('#spells .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === UI.spell)));
-  document.querySelectorAll('.hc .hl').forEach(el => { const ln = laneOwn(el.parentElement.dataset.h); if (el.dataset.ln !== ln) { el.dataset.ln = ln; el.innerHTML = icon(LANES[ln].ic, LANES[ln].c); el.title = 'Made for the ' + LANES[ln].name; } });       // on every card, the lane that hero is made for
+  document.querySelectorAll('.hc .hl').forEach(el => { const ln = laneOwn(el.parentElement.dataset.h); if (el.dataset.ln !== ln) { el.dataset.ln = ln; el.innerHTML = sign(LANES[ln], LANES[ln].c); el.title = 'Made for the ' + LANES[ln].name; } });       // on every card, the lane that hero is made for
   { const ln = laneOf(UI.hero), own = laneOwn(UI.hero); document.querySelectorAll('#lanes .chip').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.ln === ln)); b.classList.toggle('own', b.dataset.ln === own); b.setAttribute('aria-label', LANES[b.dataset.ln].name + (b.dataset.ln === own ? ' (made for ' + d.name + ')' : '')); }); $('laneDesc').textContent = laneNote(UI.hero); }
   document.querySelectorAll('#diffs .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.d === UI.diff)));
   $('spellDesc').innerHTML = `<b>${SPELLS[UI.spell].name}</b> · ${esc(SPELLS[UI.spell].desc)} ${SPELLS[UI.spell].cd}s cooldown.`;
@@ -689,8 +704,8 @@ function syncMenu() {
     : `<p><b>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p>`);
   if ($('mName')._k !== UI.hero) sayPick(UI.hero);       // (another hero has come: what it says for itself, 06v_voice)
   { const nm = $('mName'), q = sayQuote(UI.hero), h = `<p class="ey">${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls} · ${LANES[laneOf(UI.hero)].name}</p><h2 style="--n:${Math.max(4, d.name.length)}">${d.name}</h2><p class="ttl">${esc(sk ? SKINS[UI.hero][sk].name : d.title)}${SKINS[UI.hero][sk].epic ? '<em>Epic</em>' : ''}</p>${q ? `<p class="say">&ldquo;${esc(q)}&rdquo;</p>` : ''}`; if (nm._h !== h) { nm._h = h; nm.classList.toggle('in', nm._k !== UI.hero); nm._k = UI.hero; nm.innerHTML = h; } }       // the lobby's head: class and lane, the name as large as its column lets it be (--n: how many letters), and its title, or the name of the look it wears if that is not its own. in: another hero has come (the name comes in from the side)
-  { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('mLoad').innerHTML = `<div class="mld"><button class="mlc" data-pick="ln"><span class="ii">${icon(L.ic, L.c)}</span><span><small>Lane</small><b>${L.name}</b></span></button><button class="mlc" data-pick="sp"><span class="ii">${icon(S.ic, S.c)}</span><span><small>Battle spell</small><b>${S.name}</b></span></button></div><button class="mchg" data-pick>Change hero</button>`; }
-  { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('hTabLn').innerHTML = icon(L.ic, L.c); $('hTabSp').innerHTML = icon(S.ic, S.c); $('hTabLn').parentNode.setAttribute('aria-label', 'Lane: ' + L.name); $('hTabSp').parentNode.setAttribute('aria-label', 'Battle spell: ' + S.name); }       // (the tabs say what is chosen)
+  { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('mLoad').innerHTML = `<div class="mld"><button class="mlc" data-pick="ln"><span class="ii">${sign(L, L.c)}</span><span><small>Lane</small><b>${L.name}</b></span></button><button class="mlc" data-pick="sp"><span class="ii">${sign(S, S.c)}</span><span><small>Battle spell</small><b>${S.name}</b></span></button></div><button class="mchg" data-pick>Change hero</button>`; }
+  { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('hTabLn').innerHTML = sign(L, L.c); $('hTabSp').innerHTML = sign(S, S.c); $('hTabLn').parentNode.setAttribute('aria-label', 'Lane: ' + L.name); $('hTabSp').parentNode.setAttribute('aria-label', 'Battle spell: ' + S.name); }       // (the tabs say what is chosen)
   $('hRates').innerHTML = R4.map((n, i) => `<div class="rate"><span>${n}</span><i style="--v:${d.rate[i]}"></i></div>`).join('');
   scaseSync();       // the Heroes view: the hero in the glade, its looks, moves and skills
   prefs(true);
@@ -739,9 +754,9 @@ function loadShow(head, sub, then) {
   el.querySelectorAll('.ldband').forEach((b, i) => { b.textContent = G.wd && i ? 'The fallen' : me ? (i ? 'Enemy team' : 'Your team') : i ? 'Red team' : 'Blue team'; });
   const card = (h, i) => {
     const ln = lanes && (G.wd ? DFN_LANES : LANES)[h.pos], hu = h.isPlayer && h !== me, s = SPELLS[h.spell] || SPELLS.flicker, nm = esc(HEROES[h.key].name), who = h === me ? 'You' : hu ? esc(h.name) : 'Bot';
-    const art = `<img src="${portrait(h.key, h.skin)}" alt="">`, chip = `<span class="ldsp"><span class="ii">${icon(s.ic, s.c)}</span><em>${esc(s.name)}</em></span>`;
+    const art = `<img src="${portrait(h.key, h.skin)}" alt="">`, chip = `<span class="ldsp"><span class="ii">${sign(s, s.c)}</span><em>${esc(s.name)}</em></span>`;
     return `<button class="ldc${h === me ? ' me' : hu ? ' hu' : ''}" data-i="${i}" style="--i:${i}" aria-expanded="false" aria-label="${nm}, ${h === me ? 'you' : hu ? esc(h.name) : 'a bot'}. Battle spell: ${esc(s.name)}. Press to read about it.">`
-      + (duo ? `<span class="ldp">${art}<b>${nm}</b></span><span class="ldw">${who}</span>${chip}` : `<span class="ldp">${art}<span class="ldn">${ln ? `<i class="ldl" title="${esc(ln.name)}">${icon(ln.ic, ln.c)}</i>` : ''}<b>${nm}</b><span class="ldw">${who}</span><span class="ldpb"><i></i></span></span></span>${chip}`) + '</button>';
+      + (duo ? `<span class="ldp">${art}<b>${nm}</b></span><span class="ldw">${who}</span>${chip}` : `<span class="ldp">${art}<span class="ldn">${ln ? `<i class="ldl" title="${esc(ln.name)}">${sign(ln, ln.c)}</i>` : ''}<b>${nm}</b><span class="ldw">${who}</span><span class="ldpb"><i></i></span></span></span>${chip}`) + '</button>';
   };
   LD.list = mine.concat(theirs); $('ldH').textContent = head; $('ldSub').textContent = sub; $('ldA').innerHTML = mine.map(card).join(''); $('ldB').innerHTML = G.wd ? dfnLoad(theirs, mine.length) : theirs.map((h, i) => card(h, i + mine.length)).join('');
   $('ldTip').innerHTML = '<b>Tip</b>' + esc(LD.seen++ ? tips[(Math.random() * tips.length) | 0] : (HAS_TOUCH ? 'Tap' : 'Click') + ' a hero here to read about the battle spell it brings.');       // (the first time, what this sheet itself can do)
@@ -768,7 +783,7 @@ function loadTip(i) {       // the battle spell of the hero on card i, told besi
   for (const c of el.querySelectorAll('.ldc')) { const on = +c.dataset.i === i; c.classList.toggle('sel', on); c.setAttribute('aria-expanded', on ? 'true' : 'false'); }
   box.hidden = i < 0; if (i < 0) return;
   const h = LD.list[i], s = SPELLS[h.spell] || SPELLS.flicker, chip = el.querySelector(`.ldc[data-i="${i}"] .ldsp .ii`);
-  box.innerHTML = `<span class="ldih"><span class="ii">${icon(s.ic, s.c)}</span><b>${esc(s.name)}</b><em>Battle spell · ${s.cd}s cooldown</em></span><span class="ldid">${esc(s.desc)}</span><small>${esc(HEROES[h.key].name)} · ${h === G.player ? 'you' : h.isPlayer ? esc(h.name) : 'bot'}${LD.hold ? ' · the countdown waits while you read' : ''}</small>`;
+  box.innerHTML = `<span class="ldih"><span class="ii">${sign(s, s.c)}</span><b>${esc(s.name)}</b><em>Battle spell · ${s.cd}s cooldown</em></span><span class="ldid">${esc(s.desc)}</span><small>${esc(HEROES[h.key].name)} · ${h === G.player ? 'you' : h.isPlayer ? esc(h.name) : 'bot'}${LD.hold ? ' · the countdown waits while you read' : ''}</small>`;
   const at = e => { let x = 0, y = 0; for (let n = e; n && n !== el; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; } return [x, y]; }, cs = getComputedStyle(el), pl = parseFloat(cs.paddingLeft) || 16, pr = parseFloat(cs.paddingRight) || 16;       // (measured in the sheet's own frame, which on a phone held upright is turned)
   const card = chip.closest('.ldc'), side = card.closest('.ldside'), sx = at(side)[0], sw = side.offsetWidth, cx = at(card)[0] + card.offsetWidth / 2, cy = at(chip)[1], W = el.clientWidth, H = el.clientHeight, bw = box.offsetWidth, bh = box.offsetHeight, up = cy - bh - 8;
   let x = clamp(cx - bw / 2, pl, Math.max(pl, W - bw - pr)); if (sw >= bw) x = clamp(x, sx, sx + sw - bw);       // (kept over its own side where that is wide enough for it, so that the count stays in sight)
@@ -915,13 +930,13 @@ function mvpScore(h) { return h.kills * 3 + h.assists * 1.5 - h.deaths * 1.5 + h
 function spellCell(h, full) {       // a hero's battle spell on the scoreboard: its icon and name, and (your own side's, or everyone's when you only watch, while the match is on) how long until it is ready
   const s = SPELLS[h.spell]; if (!s) return '';
   const cd = !full && (!G.player || h.team === myT()) && h.spellCd > 0 ? Math.ceil(h.spellCd) : 0;
-  return `<span class="spl${cd ? ' cd' : ''}" title="${s.name}${cd ? ': ready in ' + cd + 's' : ''}"><span class="ii">${icon(s.ic, s.c)}</span><span class="nm">${s.name}</span>${cd ? `<b>${cd}s</b>` : ''}</span>`;
+  return `<span class="spl${cd ? ' cd' : ''}" title="${s.name}${cd ? ': ready in ' + cd + 's' : ''}"><span class="ii">${sign(s, s.c)}</span><span class="nm">${s.name}</span>${cd ? `<b>${cd}s</b>` : ''}</span>`;
 }
 function boardHtml(full) {
   if (G.wd) return dfnBoard(full);
   let mvp = null, mvpL = null;       // the best of the side that won, and the best of the side that lost (where it had more than one hero)
   if (full && G.winner >= 0) { for (const h of G.heroes) if (h.team === G.winner) { if (!mvp || mvpScore(h) > mvpScore(mvp)) mvp = h; } else if (!mvpL || mvpScore(h) > mvpScore(mvpL)) mvpL = h; if (mvpL && G.heroes.filter(h => h.team === mvpL.team).length < 2) mvpL = null; }
-  const T0 = myT(), lanes = !G.duel && !G.brawl && !G.practice, row = h => `<tr class="${h.team === T0 ? 'a' : 'e'}${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${lanes && (h.team === T0 || !G.player) && LANES[h.pos] ? `<i class="ln" title="${LANES[h.pos].name}" role="img" aria-label="${LANES[h.pos].name}">${icon(LANES[h.pos].ic, LANES[h.pos].c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : h === mvpL ? '<span class="tag lo" title="Best of the losing team">MVP</span>' : ''}</div></td><td class="sp">${spellCell(h, full)}</td><td>${h.level}</td><td>${h.kills} / ${h.deaths} / ${h.assists}</td><td>${h.stats.cs}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round(h.stats.dmgHero / 100) / 10}k</td><td>${Math.round(h.stats.dmgTurret / 100) / 10}k</td><td>${Math.round(h.stats.taken / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${icon(ITEMS[k].ic, ITEMS[k].c)}</span>`).join('')}</span></td></tr>`;
+  const T0 = myT(), lanes = !G.duel && !G.brawl && !G.practice, row = h => `<tr class="${h.team === T0 ? 'a' : 'e'}${h === G.player ? ' me' : ''}"><td><div class="who"><img src="${portrait(h.key, h.skin)}" alt="">${lanes && (h.team === T0 || !G.player) && LANES[h.pos] ? `<i class="ln" title="${LANES[h.pos].name}" role="img" aria-label="${LANES[h.pos].name}">${sign(LANES[h.pos], LANES[h.pos].c)}</i>` : ''}${h === G.player ? 'You' : esc(h.name)}${h === mvp ? '<span class="tag">MVP</span>' : h === mvpL ? '<span class="tag lo" title="Best of the losing team">MVP</span>' : ''}</div></td><td class="sp">${spellCell(h, full)}</td><td>${h.level}</td><td>${h.kills} / ${h.deaths} / ${h.assists}</td><td>${h.stats.cs}</td><td>${(h.goldEarned / 1000).toFixed(1)}k</td>${full ? `<td>${Math.round(h.stats.dmgHero / 100) / 10}k</td><td>${Math.round(h.stats.dmgTurret / 100) / 10}k</td><td>${Math.round(h.stats.taken / 100) / 10}k</td>` : ''}<td><span class="mini">${h.items.map(k => `<span class="ii">${sign(ITEMS[k], ITEMS[k].c)}</span>`).join('')}</span></td></tr>`;
   const head = `<tr><th>Hero</th><th class="sp">Spell</th><th>Lvl</th><th>K / D / A</th><th>CS</th><th>Gold</th>${full ? '<th>Hero<br>dmg</th><th>Turret<br>dmg</th><th>Dmg<br>taken</th>' : ''}<th>Items</th></tr>`;
   const n = full ? 10 : 7, wd = !G.player && !G.practice && UI.state === 'watch' && UI.w && UI.w.diffs, lv = T => wd ? ' (' + DIFFS[wd[T]].name + ')' : '';       // bots watched: each side's level beside its name
   return `<table class="tbl">${head}<tr class="sep"><td colspan="${n}" style="color:var(--ally)">${G.player || G.practice ? 'Your team' : 'Blue team' + lv(BLUE)} · ${G.kills[T0]}</td></tr>${G.heroes.filter(h => h.team === T0).map(row).join('')}<tr class="sep"><td colspan="${n}" style="color:var(--enemy)">${G.player || G.practice ? 'Enemy team' : 'Red team' + lv(RED)} · ${G.kills[1 - T0]}</td></tr>${G.heroes.filter(h => h.team === 1 - T0).map(row).join('')}</table>`;
@@ -946,9 +961,9 @@ function skillButtons() {
   const tags = skillTags(me);
   for (const i of slotsOf(me)) {
     const s = skDef(me, i), c = me.def.forms && look.heron ? (i === 2 ? (me.form ? look.heron : look.tiger) : me.form ? look.tiger : look.heron) || s.c : skinColor(me.key, me.skin, i), b = $('bS' + i);
-    b.innerHTML = icon(s.ic) + `<span class="cd"></span><span class="cdn"></span><span class="pips">${'<i></i>'.repeat(s.max)}</span>` + `<span class="key">${SK_KEYS[i]}</span><span class="lb">${tags[i]}</span>`; b.style.setProperty('--c', c); b.setAttribute('aria-label', s.name);
-    b.classList.remove('armed', 'st3', 'nd', 'full', 'nond', 'cg', 'cg0'); delete b.dataset.n; delete UI.last.nd; delete UI.last['cg' + i]; if (s.two) b.insertAdjacentHTML('beforeend', icon(s.two.ic).replace('<svg', '<svg class="alt"'));       // what the button shows while its second cast waits
-    if (s.three) b.insertAdjacentHTML('beforeend', icon(s.three.ic).replace('<svg', '<svg class="alt alt3"'));       // and its third
+    b.innerHTML = sign(s) + `<span class="cd"></span><span class="cdn"></span><span class="pips">${'<i></i>'.repeat(s.max)}</span>` + `<span class="key">${SK_KEYS[i]}</span><span class="lb">${tags[i]}</span>`; b.style.setProperty('--c', c); b.setAttribute('aria-label', s.name);
+    b.classList.remove('armed', 'st3', 'nd', 'full', 'nond', 'cg', 'cg0'); delete b.dataset.n; delete UI.last.nd; delete UI.last['cg' + i]; if (s.two) b.insertAdjacentHTML('beforeend', sign(s.two, '', 'alt'));       // what the button shows while its second cast waits
+    if (s.three) b.insertAdjacentHTML('beforeend', sign(s.three, '', 'alt alt3'));       // and its third
     if (s.chain) b.insertAdjacentHTML('beforeend', `<span class="chn">${'<i></i>'.repeat(s.chain)}</span>`);       // a chain: one pip a press
   }
   for (const k in UI.last) if (/^[a-zA-Z]+[0124]$/.test(k)) delete UI.last[k];       // everything remembered about those buttons is stale
@@ -957,9 +972,9 @@ function skillButtons() {
 function moodTag(h) {
   const ps = h && !h.dead ? h.def.passive : null, md = ps && ps.moods, k = md ? h.id * 4 + ps.mood(h) : ps && ps.dusk && h.pv.dusk ? -2 : -1; if (UI.last.mood === k) return; UI.last.mood = k;       // (-2: Senka, unseen)
   const el = $('stMood'), bt = $('bMd'), tg = k >= 0 && !!ps.toggle && G.kit >= 22 && h === G.player; el.hidden = k === -1; bt.hidden = !tg; if (k === -1) return;
-  if (k === -2) { el.style.setProperty('--c', ps.c); el.innerHTML = icon(ps.ic); el.title = 'Unseen'; el.setAttribute('aria-label', ps.name + ': unseen. You are mending, quicker, and gathering needles'); return; }
-  const m = md[k & 3], c = heroLook(h.key, h.skin)[m.look] || ps.c; el.style.setProperty('--c', c); el.innerHTML = icon(m.ic); el.title = m.name; el.setAttribute('aria-label', ps.name + ': ' + m.name);
-  if (tg) { const o = md[1 - (k & 3)]; bt.style.setProperty('--c', c); bt.innerHTML = icon(m.ic) + '<span class="key">X</span>'; bt.setAttribute('aria-label', `${m.name}. Press to change to ${o.name}`); bt.title = `${m.name} (press for ${o.name})`; }
+  if (k === -2) { el.style.setProperty('--c', ps.c); el.innerHTML = sign(ps); el.title = 'Unseen'; el.setAttribute('aria-label', ps.name + ': unseen. You are mending, quicker, and gathering needles'); return; }
+  const m = md[k & 3], c = heroLook(h.key, h.skin)[m.look] || ps.c; el.style.setProperty('--c', c); el.innerHTML = sign(m); el.title = m.name; el.setAttribute('aria-label', ps.name + ': ' + m.name);
+  if (tg) { const o = md[1 - (k & 3)]; bt.style.setProperty('--c', c); bt.innerHTML = sign(m) + '<span class="key">X</span>'; bt.setAttribute('aria-label', `${m.name}. Press to change to ${o.name}`); bt.title = `${m.name} (press for ${o.name})`; }
 }
 function doMood() { const me = G.player, ps = me && me.def.passive; if (UI.paused || UI.ended || !ps || !ps.toggle || G.kit < 22) return; if (!act(A_MOOD)) snd('deny'); }       // the temper of a passive that has two, changed
 function buildHud() {
@@ -1032,7 +1047,7 @@ function updateHud(dt) {
   const hs = Math.ceil(hp) + ' / ' + Math.round(me.maxHp), ms = Math.floor(me.mp) + ' / ' + Math.round(me.maxMp);
   if (UI.last.hs !== hs) { UI.last.hs = hs; $('stHp').lastChild.textContent = hs; } if (UI.last.ms !== ms) { UI.last.ms = ms; $('stMp').lastChild.textContent = ms; }
   const ik = me.items.join(',');
-  if (UI.last.ik !== ik) { UI.last.ik = ik; $('stItems').innerHTML = Array.from({ length: 6 }, (_, i) => me.items[i] ? `<div class="slot ii${ITEMS[me.items[i]].part ? ' part' : ''}" title="${esc(ITEMS[me.items[i]].name)}">${icon(ITEMS[me.items[i]].ic, ITEMS[me.items[i]].c)}</div>` : '<div class="slot"></div>').join(''); if (!$('shop').hidden) renderShop(); }
+  if (UI.last.ik !== ik) { UI.last.ik = ik; $('stItems').innerHTML = Array.from({ length: 6 }, (_, i) => me.items[i] ? `<div class="slot ii${ITEMS[me.items[i]].part ? ' part' : ''}" title="${esc(ITEMS[me.items[i]].name)}">${sign(ITEMS[me.items[i]], ITEMS[me.items[i]].c)}</div>` : '<div class="slot"></div>').join(''); if (!$('shop').hidden) renderShop(); }
   // skills
   if (UI.tp) tpDraw();
   if (UI.last.form !== me.form) { skillButtons(); UI.last.form = me.form; $('tip').hidden = true; }
@@ -1081,7 +1096,7 @@ function updateHud(dt) {
     const k = activeItem(me), b = $('bIt');
     if (UI.last.itk !== k) {
       UI.last.itk = k; b.hidden = !k; delete UI.last.itp; delete UI.last.itn; delete UI.last.itl;
-      if (k) { const it = ITEMS[k]; b.innerHTML = icon(it.ic) + '<span class="cd"></span><span class="cdn"></span><span class="key">Z</span>'; b.style.setProperty('--c', it.c); b.setAttribute('aria-label', it.name + ': ' + it.act.name); b.classList.remove('live');
+      if (k) { const it = ITEMS[k]; b.innerHTML = sign(it) + '<span class="cd"></span><span class="cdn"></span><span class="key">Z</span>'; b.style.setProperty('--c', it.c); b.setAttribute('aria-label', it.name + ': ' + it.act.name); b.classList.remove('live');
         if (!UI.hints.act) { UI.hints.act = 1; hint(it.name + ': press its button left of your skills' + (UI.touch ? '' : ' (Z)') + ' in a fight. For ' + it.act.dur[0] + ' seconds nothing can stun, root or slow you.', 9); } }
     }
     if (k) {
@@ -1096,8 +1111,8 @@ function updateHud(dt) {
   const pk = prioItem(me), nb = pk ? stepTo(me, pk) : nextStep(me), can = !!nb, wait = !can && pk ? prioWait(me, pk) : '', shut = !!G.brawl && !!me.out, qk = shut ? 'shut' : can ? nb + ':' + itemPrice(me, nb) + (pk ? '*' : '') : wait ? pk + '|' + wait : '';       // towards the item the player put first, if any
   if (UI.last.qk !== qk) { UI.last.qk = qk; const q = $('quick'); q.hidden = !can && !wait && !shut; q.classList.toggle('shut', shut); q.classList.toggle('wait', !shut && !can && !!wait); q.classList.toggle('prio', !!pk); q.dataset.k = can ? nb : '';
     if (shut) { q.innerHTML = `<span class="ii">${icon('lock')}</span><span>Shop shut<br><small>opens when you fall</small></span>`; q.setAttribute('aria-label', 'The shop is shut out here. It opens again when you fall. Opens the shop to look'); }
-    else if (can) { const it = ITEMS[nb], pr = itemPrice(me, nb); q.innerHTML = `<span class="ii">${icon(it.ic, it.c)}</span><span>${esc(it.name)}<br><small>${it.part ? 'Part' : pr < it.cost ? 'Forge' : 'Buy'} · ${pr}g</small></span>`; q.setAttribute('aria-label', `Buy ${it.name} for ${pr} gold`); }
-    else if (wait) { const it = ITEMS[pk]; q.innerHTML = `<span class="ii">${icon(it.ic, it.c)}</span><span>${esc(it.name)}<br><small>${wait}</small></span>`; q.setAttribute('aria-label', `${it.name}, your priority: ${wait}. Opens the shop`); } }
+    else if (can) { const it = ITEMS[nb], pr = itemPrice(me, nb); q.innerHTML = `<span class="ii">${sign(it, it.c)}</span><span>${esc(it.name)}<br><small>${it.part ? 'Part' : pr < it.cost ? 'Forge' : 'Buy'} · ${pr}g</small></span>`; q.setAttribute('aria-label', `Buy ${it.name} for ${pr} gold`); }
+    else if (wait) { const it = ITEMS[pk]; q.innerHTML = `<span class="ii">${sign(it, it.c)}</span><span>${esc(it.name)}<br><small>${wait}</small></span>`; q.setAttribute('aria-label', `${it.name}, your priority: ${wait}. Opens the shop`); } }
   if (G.brawl) { const st = me.dead ? 2 : me.out ? 1 : 0, was = UI.last.bw; if (was !== st && !(st === 0 && UI.last.dead)) { UI.last.bw = st; if (was === 2 && st === 0) hint('The shop is open until you step out of the circle.', 5); else if (was === 0 && st === 1 && !UI.hints.bwOut) { UI.hints.bwOut = 1; hint('The base is shut behind you, and the shop with it. Both open again when you fall.', 6); } } }
   if (can && !shut && !UI.hints.buy && !(UI.hintT > 0)) { UI.hints.buy = 1; hint('You can afford ' + ITEMS[nb].name + (nb !== wantItem(me) ? ', a part of ' + ITEMS[wantItem(me)].name : '') + '. Tap the gold chip under your purse to buy it.', 7); }       // (said once, when nothing else is being said: the first thing a match says is where to go)
   if (!UI.hints.mood && !(UI.hintT > 0) && G.t > 12 && !$('bMd').hidden) { UI.hints.mood = 1; hint(`${me.def.passive.name}: the temper is yours to choose. The round button above your ultimate (or the X key) changes between Tending, for stronger heals and shields, and Stinging, for stronger damage.`, 10); }       // (once a match, like the one above)
@@ -1159,7 +1174,7 @@ function recapHtml(rc) {
   if (d.tot < 1) return h + '<p class="rc-note">Nothing was recorded in the ten seconds before this death.</p>';
   h += segBar(d.by, d.tot, false) + '<ul class="rc-leg">' + DTY_ORDER.filter(t => d.by[t] > 0.5).map(t => `<li><i class="sw" style="background:${DTY[t][1]}"></i>${DTY[t][0]}<b>${fmtN(d.by[t])}</b>${pct(d.by[t], d.tot)}</li>`).join('') + '</ul>';
   h += '<h3>Who dealt it</h3><div class="rc-src">' + d.src.map(g => {
-    const rows = g.ab.map(a => { const ts = DTY_ORDER.filter(t => a.by[t] > a.a * 0.08); return `<li><span class="ii">${icon(a.ic)}</span><span class="an">${esc(a.n)}<em>${a.hits > 1 ? '×' + a.hits : ''}${a.crits ? ' · ' + (a.crits > 1 ? a.crits + ' crits' : 'crit') : ''}</em></span><span class="ty">${ts.map(t => `<i class="sw" style="background:${DTY[t][1]}"></i>`).join('')}${ts.map(t => DTY[t][0]).join(' + ')}</span><b>${fmtN(a.a)}</b></li>`; }).join('');
+    const rows = g.ab.map(a => { const ts = DTY_ORDER.filter(t => a.by[t] > a.a * 0.08); return `<li><span class="ii">${sign(a)}</span><span class="an">${esc(a.n)}<em>${a.hits > 1 ? '×' + a.hits : ''}${a.crits ? ' · ' + (a.crits > 1 ? a.crits + ' crits' : 'crit') : ''}</em></span><span class="ty">${ts.map(t => `<i class="sw" style="background:${DTY[t][1]}"></i>`).join('')}${ts.map(t => DTY[t][0]).join(' + ')}</span><b>${fmtN(a.a)}</b></li>`; }).join('');
     return `<div class="rc-row"><div class="hd">${whoPic(g)}<b>${esc(g.who)}</b><span class="fig"><b>${fmtN(g.a)}</b>${pct(g.a, d.tot)}</span></div>${segBar(g.by, g.a, true, g.a / top * 100)}<ul class="rc-ab">${rows}</ul></div>`;
   }).join('') + '</div>';
   if (d.holds.length) {       // the same hold by the same skill is said once, with its time added up
@@ -1286,9 +1301,9 @@ function againArmed(k) { const a = UI.again; return !!a && a.k === k && performa
 function bought(k) { if (k === UI.prio) UI.prio = null; UI.tap2 = null; UI.again = null; }       // (a marked part is marked until it is bought once)
 function itemCard(k) {
   const it = ITEMS[k];
-  const rc = it.from ? `<div class="rc">${it.from.map(c => `<button class="pt" data-k="${c}" aria-label="Buy ${esc(ITEMS[c].name)}"><span class="ii">${icon(ITEMS[c].ic, ITEMS[c].c)}</span><span>${esc(ITEMS[c].name)}</span><i></i></button>`).join('')}<small>+ ${it.fee} gold to forge</small></div>`
+  const rc = it.from ? `<div class="rc">${it.from.map(c => `<button class="pt" data-k="${c}" aria-label="Buy ${esc(ITEMS[c].name)}"><span class="ii">${sign(ITEMS[c], ITEMS[c].c)}</span><span>${esc(ITEMS[c].name)}</span><i></i></button>`).join('')}<small>+ ${it.fee} gold to forge</small></div>`
     : it.into ? `<div class="rc"><small>Builds into ${it.into.map(c => esc(ITEMS[c].name)).join(', ')}</small></div>` : '';
-  return `<div class="itw${it.part ? ' part' : ''}" data-k="${k}"><button class="it" data-k="${k}"><span class="ii">${icon(it.ic, it.c)}<span class="ow" hidden></span></span><b>${esc(it.name)}</b><span class="pr"></span><span class="st">${itemStatText(it).join(' · ')}${it.p ? `<em>${esc(it.p)}</em>` : ''}${it.act ? `<em class="act"><u>Press</u> ${esc(it.act.name)}: ${esc(it.act.desc)} ${it.act.cd}s cooldown.</em>` : ''}</span>${it.part ? '' : '<span class="ag" hidden></span>'}</button>${rc}<button class="pri" data-p="${k}" aria-pressed="false">${icon('star')}<span>Prioritize</span></button></div>`;
+  return `<div class="itw${it.part ? ' part' : ''}" data-k="${k}"><button class="it" data-k="${k}"><span class="ii">${sign(it, it.c)}<span class="ow" hidden></span></span><b>${esc(it.name)}</b><span class="pr"></span><span class="st">${itemStatText(it).join(' · ')}${it.p ? `<em>${esc(it.p)}</em>` : ''}${it.act ? `<em class="act"><u>Press</u> ${esc(it.act.name)}: ${esc(it.act.desc)} ${it.act.cd}s cooldown.</em>` : ''}</span>${it.part ? '' : '<span class="ag" hidden></span>'}</button>${rc}<button class="pri" data-p="${k}" aria-pressed="false">${icon('star')}<span>Prioritize</span></button></div>`;
 }
 /* The four that answer the other side (KIT_V 27), those of them that suit this hero: the one that withers by the kind of damage it
    deals, and for whoever stands in front, the two of the defence. */
@@ -1296,7 +1311,7 @@ function counterItems(me) { const cls = me.cls || me.def.cls, out = [(me.def.mag
 function renderShop() {
   const me = G.player;
   $('cats').innerHTML = CATS.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="${c === UI.shopCat}">${c}</button>`).join('');
-  $('inv').innerHTML = Array.from({ length: 6 }, (_, i) => { const k = me.items[i]; return k ? `<button class="slot ii${ITEMS[k].part ? ' part' : ''}" data-i="${i}" data-s="Sell ${Math.round(ITEMS[k].cost * 0.6)}" aria-label="Sell ${esc(ITEMS[k].name)}" title="${esc(ITEMS[k].name)}">${icon(ITEMS[k].ic, ITEMS[k].c)}</button>` : '<div class="slot ii"></div>'; }).join('') + '<p>Tap one of your items twice to sell it for 60% of its price. Parts are used up when you forge the item they belong to. One pair of boots only.</p>';
+  $('inv').innerHTML = Array.from({ length: 6 }, (_, i) => { const k = me.items[i]; return k ? `<button class="slot ii${ITEMS[k].part ? ' part' : ''}" data-i="${i}" data-s="Sell ${Math.round(ITEMS[k].cost * 0.6)}" aria-label="Sell ${esc(ITEMS[k].name)}" title="${esc(ITEMS[k].name)}">${sign(ITEMS[k], ITEMS[k].c)}</button>` : '<div class="slot ii"></div>'; }).join('') + '<p>Tap one of your items twice to sell it for 60% of its price. Parts are used up when you forge the item they belong to. One pair of boots only.</p>';
   const pk = prioItem(me), how = '<p class="note">Press an item to buy it. To have one first that you cannot pay for yet, press its <b>Prioritize</b> or press the item twice: the gold chip under your purse then works towards it before anything else.</p>';
   if (UI.shopCat === 'For you') $('items').innerHTML = (pk ? '<p class="note">Put first: the gold chip under your purse works towards this before the rest of your build.</p>' + itemCard(pk) : '')
     + '<p class="note">Your recommended build, in order. Buy the parts as you can afford them: each one comes off the price of the item it belongs to. To have another item first, press its <b>Prioritize</b> or press the item twice.</p>' + (me.bld || me.def.build).filter(k => k !== pk).map(itemCard).join('')
@@ -1927,7 +1942,7 @@ function watchHud(dt) {
     const hs = Math.ceil(hp) + ' / ' + Math.round(f.maxHp), ms = Math.floor(mp) + ' / ' + Math.round(f.maxMp);
     if (UI.last.hs !== hs) { UI.last.hs = hs; $('stHp').lastChild.textContent = hs; } if (UI.last.ms !== ms) { UI.last.ms = ms; $('stMp').lastChild.textContent = ms; }
     const ik = f.items.join(',');
-    if (UI.last.ik !== ik) { UI.last.ik = ik; $('stItems').innerHTML = Array.from({ length: 6 }, (_, i) => f.items[i] ? `<div class="slot ii${ITEMS[f.items[i]].part ? ' part' : ''}" title="${esc(ITEMS[f.items[i]].name)}">${icon(ITEMS[f.items[i]].ic, ITEMS[f.items[i]].c)}</div>` : '<div class="slot"></div>').join(''); }
+    if (UI.last.ik !== ik) { UI.last.ik = ik; $('stItems').innerHTML = Array.from({ length: 6 }, (_, i) => f.items[i] ? `<div class="slot ii${ITEMS[f.items[i]].part ? ' part' : ''}" title="${esc(ITEMS[f.items[i]].name)}">${sign(ITEMS[f.items[i]], ITEMS[f.items[i]].c)}</div>` : '<div class="slot"></div>').join(''); }
     setTxt('wStat', (G.wd ? `${f.stats.cs} slain · ${f.deaths} ${f.deaths === 1 ? 'death' : 'deaths'}` : `${f.kills} / ${f.deaths} / ${f.assists}`) + ` · ${(f.goldEarned / 1000).toFixed(1)}k`);
     setTxt('wPlan', f.dead ? 'Back in ' + Math.ceil(f.respawnT) : f.ai ? f.ai.plan || '' : f === G.player && G.pb ? pbDid() : '');
   }
@@ -2223,5 +2238,5 @@ function boot() {
   tiltBind(); setTimeout(netBoot, 1200);       // (and the room taken up, to say that this page is here and to hear how many are)
 }
 prefs(false); layoutApp();      // turn the frame before anything is drawn, so the loading screen is already the right way round
-const bootSoon = () => requestAnimationFrame(() => setTimeout(() => facesGet().then(boot), 30));       // (the heroes' faces first: they are on the page from its first moment)
+const bootSoon = () => requestAnimationFrame(() => setTimeout(() => Promise.all([facesGet(), picsGet()]).then(boot), 30));       // (the heroes' faces first: they are on the page from its first moment)
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(bootSoon); else bootSoon();

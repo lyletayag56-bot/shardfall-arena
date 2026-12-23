@@ -80,7 +80,8 @@ def true_to(D, look, pic, v, m, s=9, lo=.050, hi=.088, no=()):
     by the tone of each neighbourhood, against what that colour has mostly become"""
     from view import oklab as lab
     g, tid, _ = guide(D, look, v); a, b = lab(lin(pic))[..., 1:], lab(lin(g))[..., 1:]; w = ndimage.gaussian_filter(m.astype(float), s) + 1e-6; bl = lambda x: ndimage.gaussian_filter(np.where(m, x, 0), s) / w; d = np.stack([bl(a[..., i] - b[..., i]) for i in (0, 1)], -1); g0 = tid >= 0; p = np.where(m & g0, D['sa'][D['G']['PI'][np.maximum(tid, 0)]], -1); out = np.ones(m.shape)
-    if D.get('VC') is not None: out = 1 - sstep(.13, .21, np.linalg.norm(d, axis=-1)); return np.where(m, out, 0)       # (coloured corner by corner: only what is plainly another colour is refused)
+    if D.get('VC') is not None:       # (coloured corner by corner: only what is plainly another colour is refused, and thin things (thorns, claws) where the empty background lies on them)
+        out = 1 - sstep(.13, .21, np.linalg.norm(d, axis=-1)); e = np.concatenate([pic[:, :10], pic[:, -10:]], 1); bg = ndimage.gaussian_filter1d(np.median(e, 1), 12, axis=0)[:, None]; bare = (np.abs(pic - bg).max(-1) < .11) & (np.abs(lab(lin(pic))[..., 0] - lab(lin(g))[..., 0]) > .14); out = np.where(ndimage.binary_dilation(bare, iterations=2), 0, out); return np.where(m, out, 0)
     for q in np.unique(p[p >= 0]): u = p == q; c = np.median(d[u], 0); out[u] = (1 - sstep(lo, hi, np.linalg.norm(d[u] - c, axis=1))) * (0 if q in no else 1)
     # where the painter has let the empty background show through (a hole in a cloak that is none): flat, and of the background's own grey
     e = np.concatenate([pic[:12].reshape(-1, 3), pic[:, :10].reshape(-1, 3), pic[:, -10:].reshape(-1, 3)]); bg = np.median(e, 0); gy = pic.mean(-1); mu = ndimage.uniform_filter(gy, 5); sd = np.sqrt(np.maximum(ndimage.uniform_filter(gy * gy, 5) - mu * mu, 0)); hole = (np.abs(pic - bg).max(-1) < .085) & (sd < .022); hole = ndimage.binary_dilation(ndimage.binary_opening(hole, iterations=1), iterations=4); out = np.where(hole, 0, out)
@@ -136,9 +137,15 @@ def strayed(D, out, slot, G, ok, P, at, sz):
         dc = np.linalg.norm(L[ix] - C[s], axis=1); q = np.nonzero((dc < bd) & (d0 > .085) & (slot[ix] != s))[0]
         if not len(q): continue
         t = ix[slot[ix] == s]; t = t[np.random.default_rng(2).permutation(len(t))[:9000]]; far = np.where(face[q] & hair[s], .10, .035); d, _ = cKDTree(P[t]).query(P[ix[q]], workers=-1); q = q[d < far]; best[q] = s; bd[q] = dc[q]
+    # ornament the painter added of its own accord (gold thread on a coat, runes on a blade) goes with whatever else is of that colour, wherever it is: the trim, the glow
+    fine = np.array([w in ('gold', 'metal', 'glow', 'crystal', 'silk', 'cloth') for _, w in D['slots']]); lit = np.array([w in ('glow', 'crystal') for _, w in D['slots']]); turn = np.linalg.norm(L[ix, 1:] - C[slot[ix], 1:], axis=1); cr = np.linalg.norm(L[ix, 1:], axis=1); orn = (turn > .075) & (cr > .050) & ~face & ~hair[slot[ix]] & (best == slot[ix]); od = np.full(len(ix), 9.0); ob = best.copy()
+    for s in S:
+        if not have[s] or not fine[s] or np.linalg.norm(C[s, 1:]) < .045: continue
+        dc = np.linalg.norm(L[ix] - C[s], axis=1); lim = .085 if lit[s] else .060 if D['slots'][s][1] == 'gold' else .040; q = orn & (dc < lim) & (dc < od) & (dc < .6 * d0) & (slot[ix] != s); ob[q] = s; od[q] = dc[q]
+    og = od < 9; best[og] = ob[og]; go = np.zeros(len(slot), bool); go[ix[og]] = True
     new = slot.copy(); new[ix] = best; ch = new != slot
     # only in patches, not in specks
-    M = np.zeros((sz, sz), np.float32); M[at] = ch; M = ndimage.uniform_filter(M, 5)[at]; return np.where(ch & (M > .45), new, slot)
+    M = np.zeros((sz, sz), np.float32); M[at] = ch; M = ndimage.uniform_filter(M, 5)[at]; return np.where(ch & (M > np.where(go, .20, .45)), new, slot)
 
 
 def look3(D, T, v, bg=BG):

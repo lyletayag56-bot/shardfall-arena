@@ -1,6 +1,6 @@
 """make.py <pictures> <out>: the painter's pictures made into what the ground and the woods wear.
 grass, dirt: only the brushwork, evened out (half grey changes nothing), the colours are the map's; pave: slabs with how far each spot is
-stone (alpha); rock: a wall's face; leaf, blossom, pine, blades: sprites cut out of their plain ground."""
+stone (alpha); slabs: which stone each spot belongs to; rock: a wall's face; leaf, blossom, pine, blades: sprites cut out of their plain ground."""
 import sys, os
 import numpy as np
 from PIL import Image
@@ -39,6 +39,11 @@ if __name__ == '__main__':
     if do('pave'):       # the slabs, and how surely each spot is one: grey is stone, green and brown are not; the grass that hangs over their edges stays with them
         a = rd('pave1'); r, g, b = a[..., 0], a[..., 1], a[..., 2]; grey = b - np.minimum(r, g) * .86 + .03; m = ss(-.01, .055, nd.gaussian_filter(grey, 1.2, mode='wrap')); m = nd.grey_closing(m, 9, mode='wrap'); lab, k = nd.label(m > .5); sz = nd.sum(m > .5, lab, range(1, k + 1)); m = m * nd.binary_dilation(np.isin(lab, 1 + np.nonzero(sz > 900)[0]), iterations=3)
         soft = np.clip(nd.gaussian_filter(nd.grey_dilation(m, 11, mode='wrap'), 4, mode='wrap') * 1.1, 0, 1); l = blur(a, 90); c = a * (np.array([.545, .60, .575]) / a[m > .8].mean(0)) ** .8; out('pave', np.concatenate([c, soft[..., None]], 2), 1024, 78)
+        # slabs: for each spot, how far off the middle of the slab it belongs to is (red, green: half is nothing), and a number of that slab's own (blue): so that a slab is there whole, or not at all
+        n = a.shape[0]; T = np.tile(m > .5, (3, 3)); T = nd.binary_opening(T, iterations=5); lab, k = nd.label(T); ix = nd.distance_transform_edt(lab == 0, return_distances=False, return_indices=True); near = lab[ix[0], ix[1]]; cm = np.array(nd.center_of_mass(T, lab, range(1, k + 1))); mid = slice(n, 2 * n); L = near[mid, mid]; yy, xx = np.mgrid[n:2 * n, n:2 * n]; dy, dx = cm[L - 1, 0] - yy, cm[L - 1, 1] - xx; rid = np.random.default_rng(3).random(k + 1); own = (np.round(cm[:, 0] % n) * 7919 + np.round(cm[:, 1] % n) * 104729).astype(np.int64); u, inv = np.unique(own, return_inverse=True); q = np.stack([.5 + dx / n, .5 + dy / n, rid[inv.ravel()[L - 1]]], 2); st = n // 256; q = q[st // 2::st, st // 2::st][:256, :256]
+        Image.fromarray((np.clip(q, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{O}/slabs.webp', lossless=True, method=6); print('slabs', q.shape, len(np.unique(L)), 'stones', os.path.getsize(f'{O}/slabs.webp') // 1024, 'K')
+    if do('plate'):      # a turret's gold plating: scales with a sun on each between two rails; the plain ground behind them turned to dark bronze
+        a = rd('plate1'); w = ss(.62, .86, a.min(2)); w = nd.gaussian_filter(nd.grey_dilation(w, 3), .8); h = np.linspace(0, 1, a.shape[0])[:, None, None]; b = np.array([.27, .16, .06]) * (1.15 - .75 * h); c = a * (1 - w[..., None]) + b * w[..., None]; out('plate', c[:, 6:766], (512, 170), 84)
     if do('blades'):       # one tuft painted, a thick one made of many: the far ones darker, each leaning its own way
         a = rd('blades1'); al = ss(.035, .16, a.max(2)); c = bleed(a, al, .75); S = 768; T = np.zeros((S, S, 4)); rg = np.random.default_rng(4); from PIL import Image as I
         src = I.fromarray((np.concatenate([c, al[..., None]], 2) * 255).astype(np.uint8), 'RGBA').crop((160, 40, 600, 716)); L = []

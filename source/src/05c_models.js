@@ -2033,7 +2033,7 @@ function buildHeroTemplate(key, skin) {
 function bonesOf(o) { const b = {}; o.traverse(x => { if (x.name) b[x.name] = x; }); return b; }
 /* A hero whose body has come in as a file (05ab_fig.js): the bones where that body has them, its skin on them, and on them what HERO_KIT
    builds: arms, and what floats or burns about the hero. */
-const HERO_KIT = {}, FIG_KEYS = new Set([...THINGS.map(n => 'u_' + n), 'caelen', 'hana', 'sari', 'kaela', 'bram', 'thorn', 'rook', 'vex', 'tavi', 'lyra', 'zephyr', 'orin', 'mira', 'sera', 'miel', 'hesta', 'sorrel', 'halvar', 'odile', 'senka', 'zephyrus', 'vance', 'zarek', 'nerith']);
+const HERO_KIT = {}, FIG_KEYS = new Set([...THINGS.map(n => 'u_' + n), 'caelen', 'hana', 'sari', 'kaela', 'bram', 'thorn', 'rook', 'vex', 'tavi', 'lyra', 'zephyr', 'orin', 'mira', 'sera', 'miel', 'hesta', 'sorrel', 'halvar', 'odile', 'senka', 'zephyrus', 'vance', 'zarek', 'nerith', 'kiri', 'kiri1', 'golgoth', 'u_pup']);
 /* What has always been built here and still is: pets, bees, orbs, flames, bells. They are taken off the hero as it used to be made (HERO_BUILD, on
    bones that are thrown away after) and put on the bones of its painted body. keep: a bone, with all that hangs from it, or [bone, how large,
    where from its parent: x, y, z, how many times larger or smaller the places of what hangs from it]; stub: bones the animation looks for, with nothing on them.
@@ -2044,7 +2044,8 @@ function kitOld(R, L, keep, stub) {
   const goods = (n, all) => { const from = R0.B[n], to = R.B[n]; if (R0.pb[n] && all) { if (R.pb[n]) R.pb[n].join(R0.pb[n]); else R.pb[n] = R0.pb[n]; } for (const c of from.children.slice()) if (!(c.name && R0.B[c.name] === c)) to.add(c); };
   for (const n of ['wpnL', 'wpnR']) { R.B[n].rotation.copy(R0.B[n].rotation); if (!own.includes(n)) goods(n, true); }
   for (const k of keep || []) { const [n, sc, x, y, z] = Array.isArray(k) ? k : [k], b = R0.B[n]; if (!b) continue; if (R.B[n] && !stub?.includes(n) && /^(hand|head|spine|hips|fore|arm)/.test(n)) { goods(n, true); continue; }
-    const p = R.B[b.parent.name] || R.root; if (x != null) b.position.set(x, y, z); if (sc) b.scale.multiplyScalar(sc); p.add(b); adopt(b); }
+    const pn = b.parent.name, pm = /^(.+)_k\d$/.exec(pn); if (pm && !R.B[pn] && R.B[pm[1]]) R.nb(pn, 0, 0, 0, R.B[pm[1]]);       // (what one of two forms alone has)
+    const p = R.B[pn] || R.root; if (x != null) b.position.set(x, y, z); if (sc) b.scale.multiplyScalar(sc); p.add(b); adopt(b); }
   for (const k of stub || []) { const [n, x, y, z] = Array.isArray(k) ? k : [k], b = R0.B[n]; if (R.B[n] || !b) continue; const p = b.position; R.nb(n, x == null ? p.x : x, y == null ? p.y : y, z == null ? p.z : z, R.B[b.parent.name] || R.B.body).rotation.copy(b.rotation); }
   R.old = R0; delete info.ptop; return info;
 }
@@ -2094,7 +2095,9 @@ Object.assign(HERO_KIT, {
 });
 for (const k of ['kaela', 'bram', 'thorn', 'rook', 'vex', 'tavi', 'orin', 'mira', 'hesta', 'sorrel', 'odile', 'zephyrus']) HERO_KIT[k] = (R, L) => kitOld(R, L);       // (all they have is on them, or in their hands)
 Object.assign(HERO_KIT, {
-  lyra: (R, L) => kitOld(R, L, ['flake', 'pup']),
+  lyra(R, L) {       // her staff's snowflake, and the pup at her heel (a file of its own: u_pup)
+    const i = kitOld(R, L, ['flake', 'pup']), P = thingOf('pup'); if (P) { for (const n of P.bones) { const b = R.B[n]; if (!b) return i; delete R.pb[n]; for (const c of b.children.slice()) if (c.isMesh) b.remove(c); } R.pup = P; } return i; },
+  kiri: (R, L) => kitOld(R, L, ['korb', 'kcrys', 'kbf']),
   zephyr: (R, L) => kitOld(R, L, ['orb']),
   sera(R, L) { const i = kitOld(R, L), h = skullOf(R), hc = L.halo || '#ffd76a', q = glowPart(R, 'head', new THREE.TorusGeometry(0.115, 0.0085, 8, 40), hc, 0, h.top + 0.105, -0.015, 0.42); q.rotation.x = HP2 - 0.16; return i; },       // her ring of light
   miel: (R, L) => kitOld(R, L, ['skep', 'bees', 'bees2']),
@@ -2155,11 +2158,17 @@ function cogGeo(r, n, th, spokes) {
   for (let i = 0; i < spokes; i++) { const a0 = (i + 0.14) / spokes * TAU, a1 = (i + 0.86) / spokes * TAU, h = new THREE.Path(); h.absarc(0, 0, r * 0.76, a0, a1, false); h.absarc(0, 0, r * 0.36, a1 - 0.1, a0 + 0.1, true); h.closePath(); s.holes.push(h); }
   const g = new THREE.ExtrudeGeometry(s, { depth: th * 0.5, bevelEnabled: true, bevelThickness: th * 0.25, bevelSize: r * 0.035, bevelSegments: 2, curveSegments: 5 }); g.translate(0, 0, -th * 0.25); g.deleteAttribute('uv'); return g;
 }
+/* Golgoth is no man: his shape and his bones are as they always were (HERO_BUILD), and only what covers them is painted (figures/things.py) */
+function buildThingHero(key, skin, far) {
+  const H = FIG.got[key], root = buildHeroTemplate(key, skin), old = []; root.traverse(x => { if (x.isMesh && x.material.blending !== THREE.AdditiveBlending) old.push(x); }); for (const x of old) x.parent.remove(x);
+  const R = { H, B: bonesOf(root), root }; for (const n of H.bones) if (!R.B[n]) R.B[n] = root; figSkin(R, far); root.userData.info = Object.assign({}, root.userData.info, { fig: H }); return root;
+}
 function buildFigTemplate(key, skin, far) {
+  if (FIG.got[key].rig.thing) return buildThingHero(key, skin, far);
   const H = FIG.got[key], L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, R = figRig(H); R.look = L; R.key = key; PB.wear = heroWear(key, L); const info = HERO_KIT[key] ? HERO_KIT[key](R, L) : { style: 'slash' };
   for (const n of sk.parts || []) if (FIG_PARTS[n]) FIG_PARTS[n](R, L);
   if (L.wglow) { if (H.bones.includes('wpnR') || H.bones.includes('wpnL')) figGlow(R, key, L.wglow); else wglow(R, key, L.wglow); } if (info.wl != null) R.B.wpnL.rotation.x = info.wl; if (info.wr != null) R.B.wpnR.rotation.x = info.wr;
-  finishRig(R); PB.wear = null; figSkin(R, far);
+  finishRig(R); PB.wear = null; if (H.two) { for (const [n, p, at] of H.two.extra) if (!R.B[n]) R.nb(n, at[0], at[1], at[2], R.B[p]); figSkin(R, far, null, 'k0'); figSkin(R, far, H.two, 'k1'); } else figSkin(R, far); if (R.pup) figSkin(R, far, R.pup, 'pup');
   R.root.userData.info = { fig: H, style: sk.style || info.style, hover: sk.hover || info.hover || 0, stride: sk.stride != null ? sk.stride : info.stride == null ? 1 : info.stride, size: info.size || 1, ptop: info.ptop || H.rig.top + 0.12 }; return R.root;
 }
 function heroInstance(key, skin, far) {       // far: for a match, seen from high up
@@ -2168,7 +2177,8 @@ function heroInstance(key, skin, far) {       // far: for a match, seen from hig
   const o = figClone(TPL.hero[tk]), info = TPL.hero[tk].userData.info, mat = H ? figMat(H, heroLook(key, skin), key, skin) : charMat(); let mat2 = null;
   if (H) { mat2 = charMat(); mat2.color = mat.color; mat2.emissive = mat.emissive; for (const p of ['opacity', 'transparent']) Object.defineProperty(mat2, p, { get: () => mat[p], set() {} }); mat.addEventListener('dispose', () => mat2.dispose()); }       // (what it carries is of another stuff, but is tinted, lit and faded with it)
   let line = null, line2 = null; if (H) { line2 = lineMat().clone(); line2.onBeforeCompile = lineMat().onBeforeCompile; line2.customProgramCacheKey = lineMat().customProgramCacheKey; line2.color = mat.color; for (const p of ['opacity', 'transparent']) Object.defineProperty(line2, p, { get: () => mat[p], set() {} }); line = figLine(H, heroLook(key, skin), mat); mat.addEventListener('dispose', () => { line.dispose(); line2.dispose(); }); }
-  o.traverse(x => { if (x.userData.line) { if (x.isSkinnedMesh) x.material = line; else if (H) x.material = line2; } else if (x.isMesh && x.userData.cm) { x.material = H && !x.isSkinnedMesh ? mat2 : mat; x.castShadow = true; } });
+  const more = {}, also = x => { const h2 = /pup$/.test(x.name) ? FIG.got.u_pup : H.two, k = /pup$/.test(x.name) ? 'pup' : 'two'; if (!more[k]) { const m = figMat(h2, heroLook(key, skin), key, skin), tie = q => { q.color = mat.color; for (const p of ['opacity', 'transparent']) Object.defineProperty(q, p, { get: () => mat[p], set() {} }); }, l = figLine(h2, heroLook(key, skin), m); m.emissive = mat.emissive; tie(m); tie(l); more[k] = [m, l]; mat.addEventListener('dispose', () => { m.dispose(); l.dispose(); }); } return more[k][x.userData.line ? 1 : 0]; };       // (Kiri's other form, Lyra's pup: files of their own, tinted and faded with the hero)
+  o.traverse(x => { if (x.userData.two) { x.material = also(x); if (!x.userData.line) x.castShadow = true; } else if (x.userData.line) { if (x.isSkinnedMesh) x.material = line; else if (H) x.material = line2; } else if (x.isMesh && x.userData.cm) { x.material = H && !x.isSkinnedMesh ? mat2 : mat; x.castShadow = true; } }); if (H && H.two) for (const n of ['skin_k1', 'line_k1']) o.traverse(x => { if (x.name === n) x.visible = false; });
   return { o, b: bonesOf(o), mat, mat2, fig: H || null, kind: 'hero', key, skin: skin | 0, style: info.style, hover: info.hover, stride: info.stride, size: info.size || 1, ptop: info.ptop || 2.3, hipY: 0.78, walk: 0, runK: 0, seed: Math.random() * 9, alt: 0, clipT: 9, clipDur: 0.4, lastAtk: 0, deadT: 0, face: null, clip: null, clipU: 0, clipD: 1, clipI: 0 };
 }
 
@@ -2454,8 +2464,16 @@ function crystalMat(hex, ghost) {
 }
 const STONE = { st: '#7c7e76', st2: '#96968a', dk: '#4c5154' };       // what the towers and shrines are built of: a pale stone, a paler one for what is cut fine, a dark one underfoot
 const PLATE_Y = [1.44, 1.74, 2.04, 2.34];       // gold plating: four bands up a turret's shaft, the topmost the first to go
+function plateMats() { const T = artTex('plate', '#c8922e'); return [propMat('plate', T), propMat('plate', T, { ghost: 1 })]; }
+function plateGeo(w) {       // one band: a ring of it down and out, a lip under it; the picture goes five times round
+  const row = [[0.125, w - 0.02, 0], [0.11, w + 0.012, 0.07], [0.0, w + 0.03, 0.5], [-0.095, w + 0.066, 0.92], [-0.118, w + 0.062, 1], [-0.118, w - 0.03, 0.96]], N = 40, pos = [], uv = [], ix = []; for (let j = 0; j <= N; j++) for (const [y, r, v] of row) { const a = j / N * TAU; pos.push(Math.sin(a) * r, y, Math.cos(a) * r); uv.push(j / N * 5, v); }
+  const n = row.length; for (let j = 0; j < N; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + n; ix.push(a, a + 1, b, b, a + 1, b + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); { const q = g.attributes.normal; for (let i = 0; i < n; i++) { const e = N * n + i, x = q.getX(i) + q.getX(e), y = q.getY(i) + q.getY(e), z = q.getZ(i) + q.getZ(e), l = Math.hypot(x, y, z) || 1; for (const k of [i, e]) q.setXYZ(k, x / l, y / l, z / l); } } return g;
+}
 function platesOn(root, wide) {       // the gold plating a turret wears at first: a band to each of PLATE_Y
   const pl = bone('plates', 0, 0, 0, root); pl.visible = false;       // shown by animStructure, as many as the turret still wears
+  if (wide) {       // (painted, for a painted turret: scales of gold, each band flared out over the one below it)
+    const g = plateGeo(wide); PLATE_Y.forEach((y, i) => { const m = new THREE.Mesh(g, plateMats()[0]); m.position.y = y; m.rotation.y = i * 0.21; m.name = 'plate' + i; m.receiveShadow = false; pl.add(m); }); return;
+  }
   PLATE_Y.forEach((y, i) => {
     const r = (wide || 0.56 - (y - 0.55) / 2.3 * 0.16) + 0.05, q = new PB();
     q.cyl(r - 0.008, r + 0.012, 0.25, '#dc9f28', { c2: '#ffd766', sh: 0.85 }, 20).cyl(r + 0.03, r + 0.03, 0.04, '#ffe9a3', { y: 0.127 }, 20).cyl(r + 0.036, r + 0.036, 0.04, '#c08a22', { y: -0.127 }, 20);
@@ -2468,7 +2486,7 @@ function platesOn(root, wide) {       // the gold plating a turret wears at firs
 const KEEP = [null, null];
 function keepWant() {
   if (KEEP[0]) return; const here = (i, P) => { KEEP[i] = P; if (V.structs) { for (const v of V.structs.values()) V.ug.remove(v.o); V.structs.clear(); } };
-  artProps('keep0').then(P => { if (!P) return; here(0, P); if (typeof scvShards === 'function') scvShards(); const t = artTex('keep1', '#8a9094', { clamp: 1, then: () => here(1, { geo: P.geo, tex: t }) }); });
+  artProps('keep0').then(P => { if (!P) return; here(0, P); if (typeof scvShards === 'function') scvShards(); fxShards(); const t = artTex('keep1', '#8a9094', { clamp: 1, then: () => here(1, { geo: P.geo, tex: t }) }); });
 }
 function keepOf(team) { const i = teamHex(team) === PAL.blue ? 0 : 1; return KEEP[i] ? { P: KEEP[i], i } : null; }
 function buildKeep(K, big, hex) {
@@ -2558,7 +2576,7 @@ function buildWard(team) {
 }
 function wardStep(v, u, t) {
   const B = v.b, n = clamp(Math.ceil(u.hp), 0, 3), hit = v.wn != null && n < v.wn; if (hit) v.wk = t; v.wn = n; const j = v.wk != null ? Math.max(0, 1 - (t - v.wk) / 0.35) : 0, up = smooth(Math.min(1, ((u.life0 || 120) - (u.life == null ? 0 : u.life)) / 0.45));
-  for (let i = 0; i < 3; i++) if (B['nk' + i].visible !== i < n) B['nk' + i].visible = i < n;
+  for (let i = 0; i < 3; i++) if (B['nk' + i].visible !== i < n) { B['nk' + i].visible = i < n; B['nk' + i].scale.setScalar(i < n ? 1 : 0.001); }       // (what is painted is one skin: a leaf of it is put away by drawing its bone in)
   B.body.position.set(Math.sin(t * 70) * 0.05 * j, (up - 1) * 1.1, 0); B.body.rotation.z = Math.sin(t * 55) * 0.09 * j;
   const low = u.life < 10 ? 0.6 + 0.4 * Math.sin(t * 9) : 1; B.eye.position.y = 1.02 + Math.sin(t * 1.8 + v.seed) * 0.05; B.eye.rotation.y = Math.sin(t * 0.55 + v.seed) * 2.6; B.eye.scale.setScalar(low * (1 + 0.5 * j)); B.ring.rotation.set(Math.sin(t * 0.9) * 0.25, t * 1.3, Math.cos(t * 0.7) * 0.25); B.ring.position.y = B.eye.position.y;
 }
@@ -2572,7 +2590,7 @@ function unitInstance(u) {
     else { tpl = unitTemplate(u.mtype + u.team + sw + got(u.mtype), () => thingDress(buildMinion(u.mtype, u.team), u.mtype, mate ? 'a' : 'e', side)); v.sub = u.mtype; v.top = u.mtype === 'siege' ? 1.15 : 1.3; }
   } else if (u.kind === 'monster') { const tk = u.mtype === 'turtle' && u.tk != null ? u.tk : null; const mn = u.mtype === 'turtle' ? 'turtle' + (tk == null ? 1 : tk) : u.mtype === 'crimson' ? 'azure' : u.mtype; tpl = unitTemplate('m' + u.mtype + (tk == null ? '' : tk) + got(mn), () => { const o = thingDress(buildMonster(u.mtype, null, tk), mn, u.mtype === 'crimson' ? 'c' : '', u.mtype === 'crimson' ? { glow: '#ff6a4a' } : null); return u.mtype === 'lord' ? lordHat(o) : o; }); v.sub = u.mtype; v.top = tk != null ? [3.9, 4.1, 4.3, 5.6][tk] : u.mtype === 'turtle' ? 1.6 : u.mtype === 'lord' ? 3.5 : MOB_TOP[u.mtype]; }
   else if (u.kind === 'turret') { const K = keepOf(u.team); tpl = unitTemplate('t' + u.team + sw + (K ? 'p' : ''), () => K ? buildKeep(K, false, teamHex(u.team)) : buildTurret(u.team)); v.top = 4.75; }
-  else if (u.kind === 'ward') { tpl = unitTemplate('w' + u.team + sw, () => buildWard(u.team)); v.top = 1.55; }
+  else if (u.kind === 'ward') { tpl = unitTemplate('w' + u.team + sw + got('ward'), () => thingDress(buildWard(u.team), 'ward', mate ? 'a' : 'e', { glow: teamHex(u.team) })); v.top = 1.55; }
   else { const K = keepOf(u.team); tpl = unitTemplate('c' + u.team + sw + (K ? 'p' : ''), () => K ? buildKeep(K, true, teamHex(u.team)) : buildCrystal(u.team)); v.top = 5.3; }
   v.o = figClone(tpl); v.b = bonesOf(v.o); v.painted = !!tpl.userData.painted; v.keep = tpl.userData.keep || null;
   v.o.traverse(x => { if (x.isMesh && !x.userData.line) x.castShadow = true; });
@@ -3407,7 +3425,7 @@ function animHero(v, s, t, dt) {
   else if (v.srK) { const F = v.srK; B.armL.rotation.set(F[0], 0, F[1]); B.foreL.rotation.set(F[2], 0, 0); B.armR.rotation.set(F[3], 0, F[4]); B.foreR.rotation.set(F[5], 0, 0); }       // (and Sorrel's, before they are put on her gun: srGrip)
   set(B.armL, 'x', p.aLx); set(B.foreL, 'x', p.fLx); set(B.armL, 'z', p.aLz); set(B.armR, 'x', p.aRx); set(B.foreR, 'x', p.fRx); set(B.armR, 'z', p.aRz);
   set(B.legL, 'x', p.lLx); set(B.legR, 'x', p.lRx); set(B.shinL, 'x', p.sLx); set(B.shinR, 'x', p.sRx);
-  { const hy = v.fig ? v.fig.rig.hip + (p.hipY - 0.78) * v.fig.legK : p.hipY; B.hips.position.y += (hy - B.hips.position.y) * k; } set(B.hips, 'x', p.hipRx); set(B.spine, 'y', p.spRy);       // (the heights of the poses are given for legs as they were in the first figures)
+  { const hy = v.fig && v.fig.rig.hip ? v.fig.rig.hip + (p.hipY - 0.78) * v.fig.legK : p.hipY; B.hips.position.y += (hy - B.hips.position.y) * k; } set(B.hips, 'x', p.hipRx); set(B.spine, 'y', p.spRy);       // (the heights of the poses are given for legs as they were in the first figures)
   if (v.style === 'cannon') { if (s.dead > 0 || s.air > 0 || s.recall > 0) hipRy = 0; set(B.hips, 'y', hipRy); p.headRy -= (hipRy + 0.3 * p.spRy) * 0.9; }       // (Vance's head stays on what he faces, however the rest of him is turned)
   set(B.head, 'x', p.headRx); set(B.head, 'y', p.headRy - p.spRy * 0.7); set(B.head, 'z', headRz);
   if (v.style === 'long') longStep(v, s, t, dt, A, C, cu, k);
@@ -3617,7 +3635,7 @@ function animStructure(v, s, t, dt) {
   const cr = v.b.crystal, dead = s.dead;
   if (!v.tw) { v.tw = v.o.getObjectByName('tower'); v.rb = v.o.getObjectByName('rubble'); v.gem = v.o.getObjectByName('gem'); v.halo = cr.getObjectByName('halo'); }
   v.tw.visible = !dead; v.rb.visible = dead; cr.visible = !dead;
-  if (s.kind === 'turret') { const n = dead ? 0 : s.plates | 0; if (v.pn !== n || v.pg !== s.ghost) { if (!v.pl) v.pl = v.o.getObjectByName('plates'); v.pl.visible = n > 0; v.pl.children.forEach((m, i) => { m.visible = i < n; m.material = s.ghost ? GX.mat.goldGhost : GX.mat.gold; m.castShadow = !s.ghost; }); v.pn = n; v.pg = s.ghost; } }
+  if (s.kind === 'turret') { const n = dead ? 0 : s.plates | 0; if (v.pn !== n || v.pg !== s.ghost) { if (!v.pl) v.pl = v.o.getObjectByName('plates'); v.pl.visible = n > 0; v.pl.children.forEach((m, i) => { m.visible = i < n; m.material = v.keep ? plateMats()[s.ghost ? 1 : 0] : s.ghost ? GX.mat.goldGhost : GX.mat.gold; m.castShadow = !s.ghost; }); v.pn = n; v.pg = s.ghost; } }
   if (dead) return;
   if (v.ghost !== s.ghost) { v.ghost = s.ghost; const K = v.keep; v.tw.material = K ? K[s.ghost ? 1 : 0] : s.ghost ? GX.mat.vcGhost : GX.mat.vc; v.tw.castShadow = !s.ghost; v.gem.material = K ? K[s.ghost ? 1 : 0] : crystalMat(v.gem.userData.hex, s.ghost); v.halo.visible = !s.ghost; }
   const charge = s.windT > 0 ? 1 : 0; v.ch = (v.ch || 0) + (charge - (v.ch || 0)) * Math.min(1, dt * 12);

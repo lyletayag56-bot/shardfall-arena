@@ -290,7 +290,7 @@ function fernGeo(seed) {       // fronds out of one root, arching over
 function deadTrees() {       // two bare trees, all limbs, for the woods of Wave Defense: as tall as the green ones (about 1), so they stand where those did
   const make = seed => {
     const M = new Mesher(), R = k => hash2(k, seed, 423), limb = (x, y, z, az, th, L, r, d) => {
-      const kx = Math.sin(th) * Math.cos(az), ky = Math.cos(th), kz = Math.sin(th) * Math.sin(az), b = (R(d * 7 + az * 3) - 0.5) * L * 0.34, e = [x + kx * L, y + ky * L, z + kz * L]; M.add(rootGeo([[x, y, z], [x + kx * L * 0.5 + b, y + ky * L * 0.5 + L * 0.05, z + kz * L * 0.5 - b], e], r, r * 0.34, d ? 5 : 7, d ? 4 : 6), '#ffffff', 2, 0.75);
+      const kx = Math.sin(th) * Math.cos(az), ky = Math.cos(th), kz = Math.sin(th) * Math.sin(az), b = (R(d * 7 + az * 3) - 0.5) * L * 0.34, e = [x + kx * L, y + ky * L, z + kz * L]; M.add(rootGeo([[x, y, z], [x + kx * L * 0.5 + b, y + ky * L * 0.5 + L * 0.05, z + kz * L * 0.5 - b], e], r, r * 0.34, d > 1 ? 3 : d ? 4 : 7, d > 1 ? 2 : d ? 3 : 6), d ? '#8b8078' : '#756a62', 2, d ? 0.8 : 0.5);
       if (d < 3) for (let i = 0; i < (d ? 2 : 5); i++) { const t = d ? 0.6 + i * 0.36 : 0.44 + i * 0.13, f = Math.min(1, t); limb(x + (e[0] - x) * f, y + (e[1] - y) * f, z + (e[2] - z) * f, az + (d ? (i ? -1 : 1) * (0.6 + R(d + i) * 0.5) : i * 1.257 + R(i) * 0.6), d ? th + (R(d * 3 + i) - 0.45) * 0.7 : 0.95 - i * 0.14, L * (d ? 0.62 : 0.5) * (0.85 + R(i + d) * 0.3), r * (d ? 0.5 : 0.52) * (1 - 0.1 * i), d + 1); }
     };
     limb(0, -0.03, 0, seed, 0.08, 0.66, 0.066, 0); return M.geo();
@@ -559,7 +559,7 @@ function gloomProps(pb, glow) {       // on the rock beside the ways: graves, ri
       pb.ico(0.17, bone, { x: X + c * 0.85, y: Y + 0.14, z: Z - s * 0.85, sh: 0.7, m: 'bone' }).cone(0.05, 0.26, bone, { x: X + c * 0.85, y: Y + 0.32, z: Z - s * 0.85 + 0.1, rx: 0.6 }, 5).cone(0.05, 0.26, bone, { x: X + c * 0.85, y: Y + 0.32, z: Z - s * 0.85 - 0.1, rx: -0.6 }, 5);
     } else if (v < 0.78) {       // a clutch of eggs
       const col = v < 0.68 ? ['#3b5a34', '#a6e06a', '#a9ff6a'] : ['#4a2f5c', '#c98af0', '#c07cff'];
-      for (let q = 0; q < 5; q++) { const b = q * 1.26 + a, d = q ? 0.24 : 0, k = 0.13 + hash2(i + q, j, 347) * 0.07; glow.sph(k, col[0], { x: X + Math.cos(b) * d, y: Y + k * 1.1, z: Z + Math.sin(b) * d, sy: 1.45, c2: col[1], sh: 0.75 }, 8, 6); }
+      for (let q = 0; q < 5; q++) { const b = q * 1.26 + a, d = q ? 0.24 : 0, k = 0.13 + hash2(i + q, j, 347) * 0.07; pb.sph(k, shade(col[0], -0.15), { x: X + Math.cos(b) * d, y: Y + k * 1.1, z: Z + Math.sin(b) * d, sy: 1.45, c2: shade(col[1], -0.25), sh: 0.5, m: 'shell' }, 9, 7); glow.sph(k * 0.2, col[2], { x: X + Math.cos(b) * d - k * 0.3, y: Y + k * 1.75, z: Z + Math.sin(b) * d + k * 0.62 }, 5, 4); }
       const h = halo(col[2], 1.3, 0.34); h.position.set(X, Y + 0.35, Z); WORLD.group.add(h);
     } else for (const [dx, h, r, lx] of [[0, 0.95, 0.13, Math.cos(a) * 0.3], [0.2, 0.62, 0.09, 0.3], [-0.18, 0.5, 0.08, -0.3], [0.05, 0.42, 0.07, 0.1]]) spikeOn(pb, r, '#1c1622', [X + dx, Y - 0.05, Z + (dx ? 0.06 : 0)], [X + dx + lx, Y + h, Z + 0.25 * Math.sin(a + dx * 9)], { c2: '#5a4a68', m: 'shell' });
   }
@@ -579,10 +579,10 @@ function gloomBuild() {
   const inst = (geo, mat, list) => { const m = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length)); m.frustumCulled = false; m.matrixAutoUpdate = false; const z = new THREE.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < m.count; i++) m.setMatrixAt(i, z); WORLD.group.add(m); return m; };
   const lit = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, opacity: 0 }), dark = new THREE.MeshLambertMaterial({ vertexColors: true });
   const eg = () => new PB().sph(0.05, '#ffffff', { x: -0.09, sy: 0.5, rz: -0.42, sx: 1.5, sz: 0.6 }, 7, 5).sph(0.05, '#ffffff', { x: 0.09, sy: 0.5, rz: 0.42, sx: 1.5, sz: 0.6 }, 7, 5);
-  const body = new PB().ico(0.2, '#17141d', { y: 0.17, z: -0.1, sy: 0.75, sz: 1.3 }).ico(0.13, '#1f1a28', { y: 0.17, z: 0.17 });
+  const k0 = PB.k; PB.k = Math.min(k0, 0.4); const body = new PB().ico(0.2, '#17141d', { y: 0.17, z: -0.1, sy: 0.75, sz: 1.3 }).ico(0.13, '#1f1a28', { y: 0.17, z: 0.17 });
   for (const s of [-1, 1]) for (let q = 0; q < 3; q++) body.cone(0.028, 0.34, '#120f17', { x: s * 0.24, y: 0.15, z: (q - 1) * 0.17, rz: s * 0.95, rx: (q - 1) * 0.35 }, 4).cone(0.02, 0.26, '#120f17', { x: s * 0.38, y: 0.1, z: (q - 1) * 0.23, rz: s * 2.7 }, 4);
   const be = new PB().oct(0.035, '#ffffff', { x: -0.06, y: 0.21, z: 0.28 }).oct(0.035, '#ffffff', { x: 0.06, y: 0.21, z: 0.28 });
-  GLM.eyes = eyes; GLM.bugs = bugs; GLM.eM = inst(eg().geo(), lit, eyes); GLM.bM = inst(body.geo(), dark, bugs); GLM.bE = inst(be.geo(), lit, bugs);
+  PB.k = k0; GLM.eyes = eyes; GLM.bugs = bugs; GLM.eM = inst(eg().geo(), lit, eyes); GLM.bM = inst(body.geo(), dark, bugs); GLM.bE = inst(be.geo(), lit, bugs);
   eyes.forEach((e, i) => GLM.eM.setColorAt(i, lin(e.c))); bugs.forEach((b, i) => GLM.bE.setColorAt(i, lin(b.c)));
   const fog = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTime: TIME, uAt: { value: new THREE.Vector2() } },
     vertexShader: 'varying vec2 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xz; gl_Position = projectionMatrix * viewMatrix * wp; }',

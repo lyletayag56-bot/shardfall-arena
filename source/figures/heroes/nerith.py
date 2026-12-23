@@ -21,7 +21,10 @@ def make():
         S = 'L' if sd > 0 else 'R'; L_ = limb(f, 'fore' + S); [cuff(f, 'fore' + S, t, t + .06, .009, 'trim', None, 'gold', rows=3) for t in (.10, .84)]; cuff(f, 'arm' + S, .56, .63, .008, 'trim', None, 'gold', rows=3)
         for i in range(5): t = .16 + i * .15; a = 2.7 if sd > 0 else 2.7; q = L_.at(t, a, -.004); o = norm(L_.at(t, a, .2) - q); l = .15 - .018 * i; f.add(lock(f, curve([q, q + o * l * .6 + f.body.R['fore' + S][:, 1] * .03, q + o * l + f.body.R['fore' + S][:, 1] * .09], 7), .064, .13, 'frill' if i % 2 else 'bell2', None, up=f.body.R['fore' + S][:, 1], W=f.w('fore' + S, n=7), seed=i))
     # ---- her skirts: frill over frill, drawn in toward the foot (she has no use for the ground)
+    n0 = len(f.pieces)
     for i in reversed(range(4)): y = hy + .055 - i * .115; skirt(f, y, lambda A, y=y: y - .165 - .022 * np.abs(np.sin(A * 7)), flare=.080 + .012 * i, off=.014 + .012 * i, fold=.016, nf=14, rows=7, cols=84, a=('bell2', 'frill-0.08', 'bell2-0.12', 'ribbon')[i], b='rim', wa='silk', wb='cloth', trim=.012, legw=.25 + .1 * i, seed=i + 2, line='body-0.2', hang=.8)
+    hinge(f, 'skirt', 'hips', [0, .03, 0]); q = f.w('skirt')      # (they open and close with the beat of her bell: nerStep)
+    for p in f.pieces[n0:]: p.W = np.tile(q, (len(p.V), 1))
     band(f, hy + .075, .046, .020, 'trim', 'gold', 'rim', 'gold', trim=.006, dy=lambda A: -.03 * np.cos(A / 2) ** 8); gem(f, [0, hy + .048, g(hy + .06, 0) + .026], .024, 'hips', a='glow')
     cut(f, legs(f, -1, .9, 0, .05), .006, 6, 'body-0.2', None, 'silk')
     # ---- hair that floats

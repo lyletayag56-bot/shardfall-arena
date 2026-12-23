@@ -432,13 +432,24 @@ function makeFxTextures() {
 }
 
 /* ---------- renderer ---------- */
+/* How a glow is laid over the picture. Light only added to light ends up white, and a dozen skills in one place were a white hole with nobody to
+   be seen in it. So whatever is drawn as light (every material with additive blending) also covers a part of what is under it, FX_COVER of its own
+   strength: a gold flash over grass is gold. And it empties the picture's fourth channel by as much as it covers, which is how the glow (POST) knows
+   what is alight; on the screen itself that channel is not there. */
+const FX_COVER = 0.6;
+function glowBlend(r) {
+  const gl = r.getContext(), bf = gl.blendFunc.bind(gl); gl.blendFunc = (s, d) => { if (s === gl.ONE && d === gl.ONE) gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); else if (s === gl.SRC_ALPHA && d === gl.ONE) gl.blendFuncSeparate(s, d, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); else bf(s, d); };
+  if (THREE.sfGlow) return; THREE.sfGlow = 1; THREE.ShaderChunk.premultiplied_alpha_fragment = `#ifdef PREMULTIPLIED_ALPHA\n gl_FragColor.rgb *= gl_FragColor.a; gl_FragColor.a *= ${FX_COVER.toFixed(2)};\n#endif`;
+  { const S = THREE.ShaderLib.sprite; if (!S.fragmentShader.includes('premultiplied_alpha_fragment')) S.fragmentShader = S.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n #include <premultiplied_alpha_fragment>'); }       // (sprites have no such step of their own)
+  const P = THREE.Material.prototype, sv = P.setValues; P.setValues = function (v) { sv.call(this, v); if (v && v.blending === THREE.AdditiveBlending && !this.isShaderMaterial) this.premultipliedAlpha = true; };
+}
 function gfxInit(cv) {
   if (typeof THREE === 'undefined') return false;
   let r;
   try { r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false }); } catch (e) { return false; }
   if (!r.getContext()) return false;
   _M4 = new THREE.Matrix4(); _Q4 = new THREE.Quaternion(); _E3 = new THREE.Euler(); _P3 = new THREE.Vector3(); _S3v = new THREE.Vector3();
-  GX.r = r; GX.ok = true;
+  GX.r = r; GX.ok = true; glowBlend(r);
   r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.NoToneMapping;
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
   r.setClearColor(new THREE.Color('#1e4a30'), 1);
@@ -476,7 +487,6 @@ const GLOW_K = [0, 0.3, 0.5], GLOW_NAMES = ['Off', 'Soft', 'Full'], HALO_K = 0.7
 const POST = { glow: 1, ok: false, w: 0, h: 0, lv: 0, rt: null, dn: [], up: [] };
 function postInit() {
   const r = GX.r; if (!r.capabilities.isWebGL2 || typeof THREE.WebGLMultisampleRenderTarget !== 'function') return;
-  { const gl = r.getContext(), bf = gl.blendFunc.bind(gl); gl.blendFunc = (s, d) => { if (s === gl.SRC_ALPHA && d === gl.ONE) gl.blendFuncSeparate(s, d, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); else bf(s, d); }; }       // (light added to the picture empties its fourth channel by as much as it adds: see above. On the screen itself that channel is not there, and nothing changes)
   const P = POST, tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
   P.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); P.scene = new THREE.Scene(); P.quad = new THREE.Mesh(tri, null); P.quad.frustumCulled = false; P.scene.add(P.quad); P.v2 = new THREE.Vector2();
   const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', HD = 'precision highp float; varying vec2 vUv; uniform sampler2D tA; uniform sampler2D tB; uniform vec2 uPx;\n';

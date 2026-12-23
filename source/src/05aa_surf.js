@@ -16,11 +16,11 @@ async function artPic(bl, S) {       // the numbers in it as they are, also wher
 }
 async function artGet(f, n) { for (let i = 0; ; i++) { try { const r = await fetch(artUrl(f)); if (!r.ok) throw new Error(f + ': ' + r.status); return await (n || (x => x.blob()))(r); } catch (e) { if (i > 2) throw e; await new Promise(o => setTimeout(o, 700 * (i + 1))); } } }
 function artDone() { ART.wait--; for (const c of ART.cb) c(); }
-function artTex(name, hex, o) {       // hex: the plain spot, #rrggbbaa; o: { clamp, mirror, max, then: called when the picture is here }
+function artTex(name, hex, o) {       // hex: the plain spot, #rrggbbaa; o: { clamp, mirror, max, near: its numbers are not to be mixed; then: called when the picture is here }
   if (ART.tex[name]) return ART.tex[name]; o = o || {}; const n = parseInt(hex.slice(1), 16), a = hex.length > 7, q = a ? [n >>> 24, n >> 16 & 255, n >> 8 & 255, n & 255] : [n >> 16, n >> 8 & 255, n & 255, 255];
   const t = ART.tex[name] = new THREE.Texture(); { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'), d = g.createImageData(1, 1); d.data.set(q); g.putImageData(d, 0, 0); t.image = c; }
   t.flipY = !!o.flip; t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : o.mirror ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.anisotropy = Math.min(o.an || 4, GX.maxAniso || 1); t.needsUpdate = true;
-  ART.wait++; artGet(name + '.webp').then(b => artPic(b, o.max && PB.k < 1 ? o.max : 0)).then(im => { t.image = im; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; if (o.then) o.then(t); }).catch(e => console.warn('no picture: ' + e)).then(artDone); return t;
+  ART.wait++; artGet(name + '.webp').then(b => artPic(b, o.max && PB.k < 1 ? o.max : 0)).then(im => { t.image = im; if (o.near) t.minFilter = t.magFilter = THREE.NearestFilter; else { t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; } t.needsUpdate = true; if (o.then) o.then(t); }).catch(e => console.warn('no picture: ' + e)).then(artDone); return t;
 }
 /* A file of props (figures/props.py): shapes that stand still, many to one painted sheet. artProps(name) gives { geo: {name: shape}, tex } once they are here. */
 function artProps(f) {
@@ -75,7 +75,7 @@ function surfBake(src, size, slope, last) {       // a surface, worked out by th
 }
 function surfInit(size) {
   const T = SURF.tex; SURF.size = size; for (const k in SURF_SRC) T[k] = surfBake(SURF_SRC[k][1], 512, SURF_SRC[k][0]); T.water = surfBake(SURF_WATER, 512);
-  T.grass = artTex('grass', '#808080', { an: 2 }); T.earth = artTex('dirt', '#808080', { an: 2 }); T.pave = artTex('pave', '#87959000', { an: 2 }); T.rock = artTex('rock', '#7a8278', { an: 2 });
+  T.grass = artTex('grass', '#808080', { an: 2 }); T.earth = artTex('dirt', '#808080', { an: 2 }); T.pave = artTex('pave', '#87959000', { an: 2 }); T.rock = artTex('rock', '#7a8278', { an: 2 }); T.slabs = artTex('slabs', '#808080', { near: 1 });
   for (const [k, c] of [['leaf', '#5e7c4f00'], ['pine', '#3c566800'], ['blossom', '#c58ece00'], ['blades', '#4a6f4500']]) T[k] = artTex(k, c, { clamp: true });
   SURF.ok = true;
 }
@@ -96,16 +96,17 @@ const GROUND_C = {
 function groundMat(q, tint, mask, gloom) {
   const T = SURF.tex, C = GROUND_C[gloom ? 'gloom' : 'day'], full = q > 0, M = new THREE.MeshToonMaterial({ map: tint }), col = k => { const n = parseInt(C[k].slice(1), 16); return 'vec3(' + [n >> 16, n >> 8 & 255, n & 255].map(v => (v / 255).toFixed(4)).join(', ') + ')'; };
   M.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uMask: { value: mask }, tG: { value: T.grass }, tD: { value: T.earth }, tP: { value: T.pave }, tR: { value: T.rock }, tN: { value: T.dirt } });
+    Object.assign(sh.uniforms, { uMask: { value: mask }, tG: { value: T.grass }, tD: { value: T.earth }, tP: { value: T.pave }, tR: { value: T.rock }, tN: { value: T.dirt }, tC: { value: T.slabs } });
     sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(position, 1.0)).xyz; vWn = normal;');
-    sh.fragmentShader = 'varying vec3 vWp; varying vec3 vWn; uniform sampler2D uMask, tG, tD, tP, tR, tN;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <map_fragment>', `
+    sh.fragmentShader = 'varying vec3 vWp; varying vec3 vWn; uniform sampler2D uMask, tG, tD, tP, tR, tN, tC;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <map_fragment>', `
       vec3 tint = mapTexelToLinear(texture2D(map, vUv)).rgb * 2.0, Ng = normalize(vWn); vec2 P = vWp.xz; vec4 mk = texture2D(uMask, P / ${WM.toFixed(2)});
       float lo = texture2D(tN, P * 0.031).w, lo2 = texture2D(tN, P.yx * 0.083 + 0.3).w, lb = texture2D(tN, P * 0.017 + 0.6).w; vec3 gd = texture2D(tG, P * 0.17).rgb * 2.0; float br = gd.g - 1.0, n1 = lo * 0.6 + lo2 * 0.4 + br * 0.10;
       vec3 c = mix(${col('g2')}, ${col('g1')}, smoothstep(0.36, 0.50, n1)); c = mix(c, ${col('g0')}, smoothstep(0.48, 0.64, n1)); c = mix(c, ${col('gc')}, smoothstep(0.50, 0.66, lb) * 0.60); c = mix(c, ${col('gw')}, smoothstep(0.52, 0.70, texture2D(tN, P * 0.043 + 0.17).w) * 0.45); c *= gd;
       float bare = mk.g * (0.58 - 0.10 * mk.r) + (lo2 - 0.5) * 0.80 + (lo - 0.5) * 1.10 - br * 0.35, wd = smoothstep(0.34, 0.68, bare);
       { vec3 dd = texture2D(tD, P * 0.15).rgb * 2.0, d = mix(${col('d1')}, ${col('d0')}, smoothstep(0.42, 0.62, lo2 * 0.6 + lo * 0.4)); d = mix(${col('d2')}, d, smoothstep(0.40, 0.80, bare)) * dd; c = mix(c, d, wd * 0.92); }
       if (mk.a > 0.01) c = mix(c, ${col('b0')} * (0.8 + 0.5 * lo2) * gd, smoothstep(0.25, 0.7, mk.a + (lo2 - 0.5) * 0.4));
-      float pr = max(mk.r, mk.b * 1.25); if (pr > 0.01) { vec4 t = texture2D(tP, P * 0.132); float w = t.a * smoothstep(0.34, 0.52, pr * (0.50 + 0.30 * mk.b) + (lb - 0.5) * 1.1 + (lo2 - 0.5) * 0.7); c = mix(c, t.rgb * ${col('p')} * (0.88 + 0.24 * lo2), w); }
+      { vec2 up = P * 0.132; vec4 t = texture2D(tP, up); vec3 id = texture2D(tC, up).rgb; vec2 Q = (up + (id.rg * 255.0 - 127.5) / 255.0) / 0.132; vec4 mq = texture2D(uMask, Q / ${WM.toFixed(2)}); float pr = max(mq.r, mq.b * 1.25), w = t.a * smoothstep(0.375, 0.435, pr * (0.50 + 0.30 * mq.b) + (texture2D(tN, Q * 0.017 + 0.6, -9.0).w - 0.5) * 1.1 + (id.b - 0.5) * 0.34);       // (each stone asks at its own middle whether it is there: so none is cut through)
+        c = mix(c, t.rgb * ${col('p')} * (0.88 + 0.24 * lo2), w); }
       ${full ? `float sl = 1.0 - Ng.y, wr = smoothstep(0.030, 0.16, sl + (lo2 - 0.5) * 0.06); if (wr > 0.01) { vec3 aw = pow(abs(Ng), vec3(4.0)); aw.xz += 0.02; aw /= aw.x + aw.y + aw.z; vec3 t = texture2D(tR, vWp.zy * 0.30).rgb * aw.x + texture2D(tR, vWp.xy * 0.30 + 0.37).rgb * aw.z + texture2D(tR, P * 0.30).rgb * aw.y;
         t = mix(t * ${col('r1')} * 1.25, t * ${col('r0')}, smoothstep(0.25, 0.85, Ng.y + 0.35 * smoothstep(0.1, 0.9, vWp.y) + Ng.z * 0.25)); t = mix(t, c * 0.92, smoothstep(0.80, 0.93, Ng.y + (lo2 - 0.5) * 0.25)); c = mix(c, t, wr); }` : `float sl = 1.0 - Ng.y; c = mix(c, texture2D(tR, P * 0.30).rgb * ${col('r1')} * 1.5, smoothstep(0.05, 0.12, sl));`}
       diffuseColor.rgb = pdec(clamp(c, 0.0, 1.0)) * tint;`).replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.42, 0.50, 0.52); celLo = -0.2; celHi = 0.9; ' + CEL_K);
@@ -147,11 +148,11 @@ const LEAF_CUT = `float lA = tl.a * (1.0 + max(0.0, 0.5 * log2(max(dot(dFdx(vLuv
 function leafMat(k, sway) {
   const key = 'lf' + k; if (GX.mat[key]) return GX.mat[key]; const M = GX.mat[key] = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
   M.onBeforeCompile = sh => {
-    swayInject(sway, 0.25)(sh); sh.uniforms.tL = { value: SURF.tex[k] };
+    swayInject(sway, 0.25)(sh); sh.uniforms.tL = { value: SURF.tex[k] }; sh.uniforms.tN = { value: SURF.tex.dirt };
     sh.vertexShader = 'attribute vec2 luv; varying vec2 vLuv; varying vec3 vBk;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n vLuv = luv; vBk = color;');
-    sh.fragmentShader = 'uniform sampler2D tL; varying vec2 vLuv; varying vec3 vBk;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <color_fragment>', `
+    sh.fragmentShader = 'uniform sampler2D tL, tN; varying vec2 vLuv; varying vec3 vBk;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <color_fragment>', `
       vec4 tl = texture2D(tL, vLuv); ${LEAF_CUT} bool wood = vLuv.x < -0.9;
-      if (wood) diffuseColor.rgb = vBk; else { if (lA < 0.45) discard; float ao = max(vBk.r, max(vBk.g, vBk.b)); diffuseColor.rgb = pdec(tl.rgb) * vColor / max(ao, 0.05) * mix(vec3(0.26, 0.33, 0.42), vec3(${({ pine: '1.75', blossom: '1.40', leaf: '1.20', blades: '1.12' })[k]}), smoothstep(0.10, 0.95, ao)); }`)
+      if (wood) diffuseColor.rgb = vBk * (0.40 + 1.25 * texture2D(tN, vec2(vLuv.x * 0.85, vLuv.y * 0.16 + 0.2)).w); else { if (lA < 0.45) discard; float ao = max(vBk.r, max(vBk.g, vBk.b)); diffuseColor.rgb = pdec(tl.rgb) * vColor / max(ao, 0.05) * mix(vec3(0.26, 0.33, 0.42), vec3(${({ pine: '1.75', blossom: '1.40', leaf: '1.20', blades: '1.12' })[k]}), smoothstep(0.10, 0.95, ao)); }`)
       .replace(/gl_FrontFacing/g, 'true').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.62, 0.70, 0.78); celLo = -0.7; celHi = 0.7; ' + CEL_K);
   };
   M.customProgramCacheKey = () => key; return M;

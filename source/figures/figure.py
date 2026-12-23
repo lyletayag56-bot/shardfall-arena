@@ -93,7 +93,7 @@ class Figure:
         for i, p in enumerate(self.pieces):
             p.compact(); V.append(p.V); N.append(p.nrm()); F.append(p.F + n); W.append(p.W); pid.append(np.full(len(p.F), i)); n += len(p.V)
             for k in keys: at.setdefault(k, []).append(p.at.get(k, np.zeros(len(p.V))))
-        V, N, F, W, pid = np.concatenate(V), np.concatenate(N), np.concatenate(F), np.concatenate(W), np.concatenate(pid); at = {k: np.concatenate(v) for k, v in at.items()}; vp = np.zeros(len(V), int); vp[F.ravel()] = np.repeat(pid, 3)
+        V, N, F, W, pid = np.concatenate(V), np.concatenate(N), np.concatenate(F), np.concatenate(W), np.concatenate(pid); N = np.where(np.isfinite(N).all(1, keepdims=True) & (np.linalg.norm(N, axis=1, keepdims=True) > .3), N, [[0, 0, 1.0]]); at = {k: np.concatenate(v) for k, v in at.items()}; vp = np.zeros(len(V), int); vp[F.ravel()] = np.repeat(pid, 3)
         # what no eye can see (skin under cloth, cloth under plate) is left out
         c = V[F].mean(1); nf = norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])); vis = self.shadeof(c, nf, F, 64, 1.2, True, V); vv = self.shadeof(V, N, F, 64, 1.2, True); hid = (vis < .015) & (vv[F].max(1) < .03); F, pid = F[~hid], pid[~hid]; vp = np.zeros(len(V), int); vp[F.ravel()] = np.repeat(pid, 3)
         if os.environ.get('SAY'): print('  hidden', hid.sum(), [(i, p.a, p.paint, int((pid == i).sum())) for i, p in enumerate(self.pieces)])
@@ -142,8 +142,10 @@ class Figure:
         from scipy import ndimage as nd; ix = nd.distance_transform_edt(~mk, return_distances=False, return_indices=True); pl = pl[ix[0], ix[1]]; hexs = lambda c: '#%02x%02x%02x' % tuple(int(round(v * 255)) for v in srgb(c))
         bio = io.BytesIO(); Image.fromarray((srgb(T) * 255 + .5).astype(np.uint8)).save(bio, 'WEBP', quality=quality, method=6); bp = io.BytesIO(); Image.fromarray(pl).save(bp, 'PNG', optimize=True); z = zlib.compress(b''.join(body_), 9)[2:-4]
         bind = {}
-        for b in self.bones: R = self.body.R.get(b, np.eye(3)); bind[b] = [round(float(x), 5) for x in np.concatenate([R.T.ravel(), self.P[b]])]
+        for b in self.bones: R = self.body.R.get(b, np.eye(3)); bind[b] = [round(float(x), 5) for x in np.concatenate([R.T.ravel() / getattr(self, 'scale', {}).get(b, 1), self.P[b]])]
         rig = self.body.rig(); head = dict(v=2, key=self.key, n=len(V2), f=len(FF), f1=len(F1), lo=[float(x) for x in lo], hi=[float(x) for x in hi], bones=self.bones, bind=[bind[b] for b in self.bones], extra=self.extra, rig={k: (round(v, 5) if np.isscalar(v) else [round(x, 5) for x in v]) for k, v in rig.items()}, slots=[[c, w] for (c, w) in ci], tex=self.size, geo=len(z), img=bio.tell(), plan=bp.tell(), pal={str(k): hexs(v) for k, v in D['pal'].items()})
+        if getattr(self, 'looks', None): head['looks'] = self.looks
+        if getattr(self, 'tree', None): head['tree'] = [t[0] for t in self.tree]
         h = json.dumps(head, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(path, 'wb').write(b'SFIG' + struct.pack('<I', len(h)) + h + z + bio.getvalue() + bp.getvalue())
         assert len(V2) < 65535, len(V2); print(f'{self.key}: {len(V2)} corners, {len(FF)} triangles ({len(F1)} far off), {len(z) // 1024}K shape + {bio.tell() // 1024}K paint + {bp.tell() // 1024}K plan'); self.S = S; return S
 

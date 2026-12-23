@@ -153,6 +153,8 @@ BEASTS = dict(
     hoard=('a giant golden scarab beetle: polished golden wing cases with engraved ornaments, dark bronze head with golden mandibles, jointed golden legs, a big glowing amber crystal on its back', '#ffe08a'),
     wraith=('a ghostly wraith: tattered dark blue-grey hooded cloak with a ragged hem fading at the end, black empty face with glowing icy blue eyes, long bony claws', '#8fe8ff'),
     shaman=('a sinister forest shaman: white animal skull mask with glowing green eyes and big twisted wooden antlers, brown fur mantle, long rough brown robe hung with bone fangs, a wooden staff with a ring holding a glowing green crystal', '#7dffa0'),
+    golgoth=('an ancient rotten tree giant: hunched hulking body of twisted dark bark and braided roots, huge gnarled arms ending in long wooden claws, a gaping jaw full of splintered wooden fangs, glowing amber eyes deep in the bark, thick green moss, clusters of glowing teal mushrooms and glowing spore pods growing on its back, a hollow broken stump on the shoulders', '#8dffd0'),
+    pup=('a cute fluffy white wolf pup sitting, thick soft snowy fur with pale blue shading, big bright icy blue eyes, black nose, little pink tongue, bushy tail', '#8fe0ff'),
     ward=('a magical golden beetle shell totem split open with a glowing blue crystal eye inside, engraved golden shell, dark bronze legs, a golden ring', '#7fd0ff'))
 LOW = ('turtle', 'turtle0', 'turtle1', 'turtle2', 'turtle3', 'skitter', 'crawler', 'brood', 'hoard')       # those that go on all fours are seen from a corner
 
@@ -174,4 +176,21 @@ def beast(name, d):
     f.look = dict(main='#8a8a8a', glow=BEASTS[name][1]); f.say = (BEASTS[name][0],) * 2; f.thing = 'monster'; f.views = ((32, 36), (212, 46)) if name in LOW else ((12, 28), (192, 42)); return f
 
 
-def get(k, S=None): n = k[2:] if k.startswith('u_') else k; return beast(n, json.load(open(SHAPES + n + '.json')))
+def dyed(name, n=14):
+    """a beast that comes in several skins (golgoth0.json, 1, 2: the same shapes in other colours): its corners sorted by what they are in all of them, a slot of
+    the plan to each sort, so that the game can go from the one to the other (looks: what each sort is in each skin)"""
+    D = [json.load(open(SHAPES + f'{name}{i}.json')) for i in range(3)]; f = beast(name, D[0]); from scipy.cluster.vq import kmeans2; from view import srgb
+    off = [np.concatenate([np.array(p['C']).reshape(-1, 3) for p in d['parts']]) for d in D]; pos = np.concatenate([np.array(p['V']).reshape(-1, 3) for p in D[0]['parts']]); lab = lambda c: __import__('view').oklab(c); X = np.concatenate([lab(c) for c in off], 1); rg = np.random.default_rng(1); C, _ = kmeans2(X[rg.permutation(len(X))[:20000]], n, seed=2, minit='++', iter=25); tree = M.cKDTree(C); own = tree.query(X)[1]; t = M.cKDTree(np.concatenate([pos * 40, off[0]], 1)); looks = [{} for _ in D]; new = []
+    for p in f.pieces:
+        vc = np.stack([p.at[k] for k in ('vr', 'vg', 'vb')], 1); c = own[t.query(np.concatenate([p.V * 40, vc], 1))[1]]; tri = np.array([np.bincount(q, minlength=n).argmax() for q in c[p.F]])
+        for s in np.unique(tri): q = p.copy(); q.N = p.nrm().copy(); q.F = p.F[tri == s]; q.compact(); q.a = q.b = f's{s}' if p.wa != 'glow' else f'g{s}'; new.append(q)
+    f.pieces = new
+    for s in range(n):
+        for i, c in enumerate(off): m = np.median(c[own == s], 0) if (own == s).any() else np.array([.5, .5, .5]); looks[i][f's{s}'] = looks[i][f'g{s}'] = '#%02x%02x%02x' % tuple(int(round(v * 255)) for v in srgb(m))
+    f.look = looks[0]; f.looks = looks; return f
+
+
+def get(k, S=None):
+    n = k[2:] if k.startswith('u_') else k
+    if n in ('golgoth', 'pup'): f = dyed(n); f.key = 'golgoth' if n == 'golgoth' else 'u_pup'; f.size = 1024 if n == 'golgoth' else 512; f.views = ((14, 18), (194, 34)) if n == 'golgoth' else ((28, 14), (208, 34)); f.cell = (640, 640) if n == 'golgoth' else (512, 512); return f
+    return beast(n, json.load(open(SHAPES + n + '.json')))

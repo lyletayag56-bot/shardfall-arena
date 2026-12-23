@@ -171,7 +171,7 @@ def paint(hero, V, N, F, uv, at, pid, ao, curv, size):
     H[yy, xx] = hh; pd = np.full((size, size), -1); pd[yy, xx] = pc; X = np.zeros((size, size, 3)); X[yy, xx] = P; g = np.zeros((len(t), 3))
     for ax in (0, 1):
         a_, b_ = np.roll(pd, -1, ax), np.roll(pd, 1, ax); ok = (a_ == pd) & (b_ == pd); dh = (np.roll(H, -1, ax) - np.roll(H, 1, ax)); dX = np.roll(X, -1, ax) - np.roll(X, 1, ax); l2 = (dX ** 2).sum(2); ok &= (l2 > 1e-10) & (l2 < 6e-4); g += np.where(ok, dh / np.maximum(l2, 1e-10), 0)[yy, xx, None] * dX[yy, xx]
-    key = np.array([.30, .78, .55]); key /= np.linalg.norm(key); nb = n - g * 1.0; nb /= np.linalg.norm(nb, axis=1)[:, None]; rel = nb @ key - n @ key; cv = np.clip(-c_ * 3.4, -1, 1); oc = 1 - np.clip(o_, 0, 1)
+    key = np.array([.30, .78, .55]); key /= np.linalg.norm(key); nb = n - g * 1.0; nb /= np.maximum(np.linalg.norm(nb, axis=1), 1e-9)[:, None]; rel = nb @ key - n @ key; cv = np.clip(-c_ * 3.4, -1, 1); oc = 1 - np.clip(o_, 0, 1)
     bias = np.clip(rel * .55, -.35, .30) * T - A * np.maximum(oc - .22, 0) * 1.25 + E * np.maximum(cv - .1, 0) * .30 + D       # where shade falls: into folds, under what lies over it; and off worn edges
     y = P[:, 1] / hero.body.tall; out = L * (1 - .42 * A * sm(.62, .86, oc)) * (1 + .22 * E * sm(.30, .42, cv)) * (.90 + .13 * sm(.0, .75, y))
     S = np.zeros((4, size, size)); mask = np.zeros((size, size), bool); mask[yy, xx] = True; S[0][yy, xx] = np.clip(.5 * np.sqrt(np.maximum(out, 0)), 0, 1); S[1][yy, xx] = np.clip(G, 0, 1); S[2][yy, xx] = np.clip(.5 + .5 * bias, 0, 1); S[3][yy, xx] = np.clip(B, 0, 1)

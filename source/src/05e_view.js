@@ -1120,7 +1120,7 @@ function figHere(key, ok) {
 function viewDrop(id, v) { V.ug.remove(v.root); boneFree(v.o); if (v.mat) v.mat.dispose(); if (v.ring) v.ring.material.dispose(); if (v.nr) v.nr.g.dispose(); if (v.wg) { wingsDrop(v.wg); v.wg = null; } V.views.delete(id); }
 /* The files a match wants before it is seen: its heroes, the soldiers of the lanes, the beasts in its woods. */
 function figNeed() {
-  const S = new Set(G.heroes.map(h => h.key)); for (const n of ['melee', 'ranged', 'siege']) S.add('u_' + n); const beast = t => { if (t === 'crimson') t = 'azure'; if (THING_GLOW[t]) S.add('u_' + t); }; for (const c of G.camps || []) beast(c.type);
+  const S = new Set(G.heroes.map(h => h.key)); if (S.has('lyra')) S.add('u_pup'); for (const n of ['melee', 'ranged', 'siege']) S.add('u_' + n); const beast = t => { if (t === 'crimson') t = 'azure'; if (THING_GLOW[t]) S.add('u_' + t); }; for (const c of G.camps || []) beast(c.type);
   if (G.wd) for (const t of ['burster', 'crawler', 'brood', 'hoard', 'wraith', 'shaman', 'sprite', 'azure', 'warden', 'lord', 'turtle2']) beast(t); else if (!G.brawl) for (const t of ['lord', 'turtle0', 'turtle1', 'turtle2', 'turtle3']) beast(t);
   return [...S].filter(k => FIG_KEYS.has(k) && FIG.on && !FIG.got[k]);
 }
