@@ -1050,7 +1050,7 @@ function replayFrame(dt) {       // draws one frame of the recording; false once
    in the middle of a fight, when a leap or a flicker brought four new creatures into view at once. So while the sheet a match begins under is up,
    everything that may be met is drawn once behind it (warmPlan, called by loadTick when the figures are here): the heroes, their afterimages and statues,
    the soldiers, the beasts, and one of each kind of effect. The great ones of the pits come later: each is drawn once, under the ground, when its file is in. */
-const WARM = { q: [], g: null, drop: [], n: 0, t: 0 };
+const WARM = { q: [], g: null, drop: [], n: 0, t: 0, gap: 450 };       // gap: how long between one and the next where the match is already running
 function warmAdd(o, end) { if (!WARM.g) { WARM.g = new THREE.Group(); GX.scene.add(WARM.g); } o.position.set(V.cam.x * S3, -40, V.cam.y * S3); o.traverse(x => { x.frustumCulled = false; x.visible = true; });       // (under the ground: drawn, and not seen; what of it is hidden at first, a second form, is drawn too)
   WARM.g.add(o); WARM.drop.push(() => { WARM.g.remove(o); boneFree(o); if (end) end(); }); }
 function warmUnit(u) { return () => warmAdd(unitInstance(Object.assign({ r: 30 }, u)).o); }
@@ -1073,10 +1073,10 @@ function warmFx(v, x, z, c) {       // one of each stuff effects are made of
   { const g = new THREE.Group(), geo = FG.plane; for (const side of [THREE.FrontSide, THREE.DoubleSide, THREE.BackSide]) for (const map of [null, GX.tex.swirl]) for (const o of [{}, { blending: THREE.NormalBlending }, { vertexColors: true }]) { const m = fxMat(c, 0.5, Object.assign({ side }, map ? { map } : null, o)); g.add(new THREE.Mesh(o.vertexColors ? FG.oct : geo, m)); } g.position.set(x, 0, z); fxAdd(g, 0.4, () => {}); }
   for (const f of T) try { f(); } catch (e) { console.warn('warm', e); } FX.group.traverse(o => { if (!o.isPoints) o.frustumCulled = false; });
 }
-function warmNow() { const me = G; WARM.q = [() => { if (!FX.list.length) { const v = V.me && V.views.get(V.me.id); warmFx(v && v.fig ? v : null, -300, -300, '#ffd76a'); WARM.drop.push(fxClear); } }]; WARM.t = 0; Promise.all(figNeed().map(figWant)).then(() => { if (G !== me || LD.on) return; warmPlan(); const Q = WARM.q; WARM.q = [() => { for (const f of Q) f(); }]; WARM.t = 0; }); }       // where there is no sheet to do it behind (practice): the effects in the first moment, the figures when they are here
+function warmNow() { const me = G; WARM.q = [() => { if (!FX.list.length) { const v = V.me && V.views.get(V.me.id); warmFx(v && v.fig ? v : null, -300, -300, '#ffd76a'); WARM.drop.push(fxClear); } }]; WARM.t = 0; Promise.all(figNeed().map(figWant)).then(() => { if (G !== me || LD.on) return; warmPlan(); WARM.gap = 60; WARM.t = 0; }); }       // where there is no sheet to do it behind (practice): the effects in the first moment, the figures when they are here, one after another
 function warmStep(now) {       // before a frame is drawn: under the sheet as many as fit in a few milliseconds, in the match itself one now and then
-  if (!WARM.q.length || (!LD.on && now - WARM.t < 450)) return; const t0 = performance.now(); WARM.t = now;
-  do { try { WARM.q.shift()(); } catch (e) { console.warn('warm', e); } } while (LD.on && WARM.q.length && performance.now() - t0 < 14);
+  if (!WARM.q.length || (!LD.on && now - WARM.t < WARM.gap)) return; const t0 = performance.now(); WARM.t = now;
+  do { try { WARM.q.shift()(); } catch (e) { console.warn('warm', e); } } while (LD.on && WARM.q.length && performance.now() - t0 < 14); if (!WARM.q.length) WARM.gap = 450;
 }
 function warmDone() { if (WARM.drop.length) { for (const f of WARM.drop) f(); WARM.drop.length = 0; } }
 function warmLate(key) {       // one of the great beasts has come in, and is not to be met yet
