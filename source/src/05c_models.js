@@ -2146,7 +2146,7 @@ function cogGeo(r, n, th, spokes) {
 /* Golgoth is no man: his shape and his bones are as they always were (HERO_BUILD), and only what covers them is painted (figures/things.py) */
 function buildThingHero(key, skin, far) {
   const H = FIG.got[key], root = buildHeroTemplate(key, skin), old = []; root.traverse(x => { if (x.isMesh && x.material.blending !== THREE.AdditiveBlending) old.push(x); }); for (const x of old) x.parent.remove(x);
-  const R = { H, B: bonesOf(root), root }; for (const n of H.bones) if (!R.B[n]) R.B[n] = root; figSkin(R, far); root.userData.info = Object.assign({}, root.userData.info, { fig: H }); return root;
+  const R = { H, B: bonesOf(root), root }; for (const n of H.bones) if (!R.B[n]) R.B[n] = root; figSkin(R, far); root.userData.info = Object.assign({}, root.userData.info); return root;
 }
 function buildFigTemplate(key, skin, far) {
   if (FIG.got[key].rig.thing) return buildThingHero(key, skin, far);
@@ -2154,7 +2154,7 @@ function buildFigTemplate(key, skin, far) {
   for (const n of sk.parts || []) if (FIG_PARTS[n]) FIG_PARTS[n](R, L);
   if (L.wglow) { if (H.bones.includes('wpnR') || H.bones.includes('wpnL')) figGlow(R, key, L.wglow); else wglow(R, key, L.wglow); } if (info.wl != null) R.B.wpnL.rotation.x = info.wl; if (info.wr != null) R.B.wpnR.rotation.x = info.wr;
   finishRig(R); PB.wear = null; if (H.two) { for (const [n, p, at] of H.two.extra) if (!R.B[n]) R.nb(n, at[0], at[1], at[2], R.B[p]); figSkin(R, far, null, 'k0'); figSkin(R, far, H.two, 'k1'); } else figSkin(R, far); if (R.pup) figSkin(R, far, R.pup, 'pup');
-  R.root.userData.info = { fig: H, style: sk.style || info.style, hover: sk.hover || info.hover || 0, stride: sk.stride != null ? sk.stride : info.stride == null ? 1 : info.stride, size: info.size || 1, ptop: info.ptop || H.rig.top + 0.12 }; return R.root;
+  R.root.userData.info = { style: sk.style || info.style, hover: sk.hover || info.hover || 0, stride: sk.stride != null ? sk.stride : info.stride == null ? 1 : info.stride, size: info.size || 1, ptop: info.ptop || H.rig.top + 0.12 }; return R.root;
 }
 function heroInstance(key, skin, far) {       // far: for a match, seen from high up
   const H = FIG.got[key]; if (!H) figWant(key); if (far) far = V.q === 0 ? 2 : 1; const tk = (H ? far ? far > 1 ? 'low:' : 'far:' : 'fig:' : '') + key + (skin | 0);
