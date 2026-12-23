@@ -100,7 +100,7 @@ const groundMix = col => `float lo = texture2D(tN, P * 0.031).w, lo2 = texture2D
       float bare = mk.g * (0.58 - 0.10 * mk.r) + (lo2 - 0.5) * 0.80 + (lo - 0.5) * 1.10 - br * 0.35, wd = smoothstep(0.34, 0.68, bare);
       { vec3 d = mix(${col('d1')}, ${col('d0')}, smoothstep(0.42, 0.62, lo2 * 0.6 + lo * 0.4)); d = mix(${col('d2')}, d, smoothstep(0.40, 0.80, bare)) * dd; c = mix(c, d, wd * 0.92); }
       if (mk.a > 0.01) c = mix(c, ${col('b0')} * (0.8 + 0.5 * lo2) * gd, smoothstep(0.25, 0.7, mk.a + (lo2 - 0.5) * 0.4));`;
-/* On Low the mixing is done once, for the whole map (groundBake: its colours, and in the fourth channel where the slabs are), and the ground asks only
+/* On Low and Medium the mixing is done once, for the whole map (groundBake: its colours, and in the fourth channel where the slabs are), and the ground asks only
    for that, the brush's strokes, the slabs and the rock. */
 function groundBake(mask, gloom, rt) {
   const r = GX.r, col = groundCol(gloom), S = WORLD.msize; rt = rt || new THREE.WebGLRenderTarget(S, S, { minFilter: THREE.LinearMipmapNearestFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, depthBuffer: false });
@@ -108,9 +108,9 @@ function groundBake(mask, gloom, rt) {
     fragmentShader: `uniform sampler2D uMask, tN; varying vec2 vUv; void main() { vec2 P = vUv * ${WM.toFixed(2)}; vec4 mk = texture2D(uMask, vUv); vec3 gd = vec3(1.0), dd = vec3(1.0); float br = 0.0; ${groundMix(col)} gl_FragColor = vec4(clamp(c, 0.0, 1.0), smoothstep(0.35, 0.65, mk.b)); }` });
   SURF.quad.q.material = m; const o = r.getRenderTarget(), sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.setRenderTarget(rt); r.render(SURF.quad.s, SURF.quad.c); r.setRenderTarget(o); r.shadowMap.autoUpdate = sh; m.dispose(); return rt;
 }
-function groundMat(q, tint, mask, gloom) {       // mask: on Low, what groundBake made of it
-  const T = SURF.tex, full = q > 0, M = new THREE.MeshToonMaterial({ map: tint }), col = groundCol(gloom);
-  for (const t of [T.grass, T.pave, T.rock]) { const mf = full ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter, an = full ? Math.min(2, GX.maxAniso || 1) : 1; t.lowF = !full; if (t.generateMipmaps && (t.minFilter !== mf || t.anisotropy !== an)) { t.minFilter = mf; t.anisotropy = an; t.needsUpdate = true; } else t.anisotropy = an; }
+function groundMat(q, tint, mask, gloom) {       // mask: below High, what groundBake made of it. Low has its rock laid from above, the others from three sides
+  const T = SURF.tex, full = q > 1, tri = q > 0, M = new THREE.MeshToonMaterial({ map: tint }), col = groundCol(gloom);
+  for (const t of [T.grass, T.pave, T.rock]) { const mf = tri ? THREE.LinearMipmapLinearFilter : THREE.LinearMipmapNearestFilter, an = tri ? Math.min(2, GX.maxAniso || 1) : 1; t.lowF = !tri; if (t.generateMipmaps && (t.minFilter !== mf || t.anisotropy !== an)) { t.minFilter = mf; t.anisotropy = an; t.needsUpdate = true; } else t.anisotropy = an; }
   M.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { uMask: { value: mask }, tG: { value: T.grass }, tD: { value: T.earth }, tP: { value: T.pave }, tR: { value: T.rock }, tN: { value: T.dirt } });
     sh.vertexShader = 'varying vec3 vWp; varying vec3 vWn;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWp = (modelMatrix * vec4(position, 1.0)).xyz; vWn = normal;');
@@ -119,12 +119,13 @@ function groundMat(q, tint, mask, gloom) {       // mask: on Low, what groundBak
       ` + (full ? `vec3 dd = texture2D(tD, P * 0.15).rgb * 2.0; float br = gd.g - 1.0; ${groundMix(col)}
       { vec4 t = texture2D(tP, P * 0.132); float w = t.a * smoothstep(0.35, 0.65, mk.b);       // (which stones are there was settled beforehand: slabsLay)
         c = mix(c, t.rgb * ${col('p')} * (0.88 + 0.24 * lo2), w); }
-      float wr = smoothstep(0.030, 0.16, sl + (lo2 - 0.5) * 0.06); if (wr > 0.01) { vec3 aw = pow(abs(Ng), vec3(4.0)); aw.xz += 0.02; aw /= aw.x + aw.y + aw.z; vec3 t = texture2D(tR, vWp.zy * 0.30).rgb * aw.x + texture2D(tR, vWp.xy * 0.30 + 0.37).rgb * aw.z + texture2D(tR, P * 0.30).rgb * aw.y;
+      ` : `vec3 c = mk.rgb * gd; ${tri ? 'float lo2 = 0.5 + (gd.g - 1.0) * 0.35; ' : ''}{ vec4 t = texture2D(tP, P * 0.132); c = mix(c, t.rgb * ${col('p')}, t.a * mk.a); }
+      `) + (tri ? `float wr = smoothstep(0.030, 0.16, sl + (lo2 - 0.5) * 0.06); if (wr > 0.01) { vec3 aw = pow(abs(Ng), vec3(4.0)); aw.xz += 0.02; aw /= aw.x + aw.y + aw.z; vec3 t = texture2D(tR, vWp.zy * 0.30).rgb * aw.x + texture2D(tR, vWp.xy * 0.30 + 0.37).rgb * aw.z + texture2D(tR, P * 0.30).rgb * aw.y;
         t = mix(t * ${col('r1')} * 1.25, t * ${col('r0')}, smoothstep(0.25, 0.85, Ng.y + 0.35 * smoothstep(0.1, 0.9, vWp.y) + Ng.z * 0.25)); t = mix(t, c * 0.92, smoothstep(0.80, 0.93, Ng.y + (lo2 - 0.5) * 0.25)); c = mix(c, t, wr); }`
-      : `vec3 c = mk.rgb * gd; { vec4 t = texture2D(tP, P * 0.132); c = mix(c, t.rgb * ${col('p')}, t.a * mk.a); } c = mix(c, texture2D(tR, P * 0.30).rgb * ${col('r1')} * 1.5, smoothstep(0.05, 0.12, sl));`) + `
+      : `c = mix(c, texture2D(tR, P * 0.30).rgb * ${col('r1')} * 1.5, smoothstep(0.05, 0.12, sl));`) + `
       diffuseColor.rgb = pdec(clamp(c, 0.0, 1.0)) * tint;`).replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.42, 0.50, 0.52); celLo = -0.2; celHi = 0.9; ' + CEL_K);
   };
-  M.customProgramCacheKey = () => 'ground' + (full ? 1 : 0) + (gloom ? 'g' : 'd'); return M;
+  M.customProgramCacheKey = () => 'ground' + q + (gloom ? 'g' : 'd'); return M;
 }
 /* Rock painted all over with the wall's stone, for what has no picture of its own (rubble, statues, spikes): col: its colour, half grey as it is painted. */
 const ROCK3 = 'vec3 rock3(sampler2D t, vec3 p, vec3 n) { vec3 a = pow(abs(n), vec3(4.0)); a /= a.x + a.y + a.z; return texture2D(t, p.zy).rgb * a.x + texture2D(t, p.xy + 0.37).rgb * a.z + texture2D(t, p.xz + 0.71).rgb * a.y; }\n';

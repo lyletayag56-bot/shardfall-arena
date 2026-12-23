@@ -4,7 +4,7 @@
    ============================================================ */
 const V = { cv: null, ov: null, og: null, odpr: 1, vw: 800, vh: 600, z: 0.7, cam: { x: W / 2, y: W / 2 }, dist: 17, t: 0, tick: 0, G: null,
   aim: null, team: -1, me: null, peek: null, showRange: false, mm: null, mmBg: null, views: new Map(), structs: new Map(), ug: null,
-  q: 2, auto: true, ftAcc: 0, ftN: 0, lastNow: 0, slow: 0, zoomK: 1, replay: false, cut: false, slayer: 0 };       // replay: the view is being shown a recording; cut: the picture has just jumped, nothing should animate across it
+  q: 2, auto: true, prk: 1, ftAcc: 0, ftN: 0, lastNow: 0, slow: 0, zoomK: 1, replay: false, cut: false, slayer: 0 };       // replay: the view is being shown a recording; cut: the picture has just jumped, nothing should animate across it
 const PORT = {}, PORT_CV = {}, AIM = {}, MK = {}, SHOW = { key: null, v: null, t: 0, el: null };
 const COL = { ally: '#46b4ff', enemy: '#ff5d5d', self: '#5fe08a', gold: '#f2c14e' };
 const tcol = (team, viewer) => viewer < 0 ? (team === BLUE ? COL.ally : team === NEUTRAL ? '#e8b55a' : COL.enemy) : team === viewer ? COL.ally : team === NEUTRAL ? '#e8b55a' : COL.enemy;
@@ -23,7 +23,7 @@ function viewInit(cv) {
 }
 function applyQuality() {
   const q = V.q, dp = window.devicePixelRatio || 1;
-  const pr = Math.max(0.7, Math.min(dp, q === 2 ? 2 : q === 1 ? 1.5 : 1, Math.sqrt((q === 2 ? 3.7e6 : q === 1 ? 2.2e6 : 1.3e6) / (V.vw * V.vh))));
+  const pr = Math.max(0.7, Math.min(dp, q === 2 ? 2 : q === 1 ? 1.5 : 1, Math.sqrt((q === 2 ? 3.7e6 : q === 1 ? 2.2e6 : 1.3e6) / (V.vw * V.vh)))) * (q === 0 && V.auto ? V.prk : 1);
   GX.r.setPixelRatio(pr); GX.r.setSize(V.vw, V.vh, false);
   groundQuality(q); const sun = GX.sun, sh = q > 0, ms = q === 2 ? 2048 : 1024;
   if (sun.castShadow !== sh) sun.castShadow = sh;
@@ -1060,7 +1060,7 @@ function renderFrame(dt) {
   drawOverlay(dt);
   // adaptive quality: step down if frames stay slow
   const now = performance.now(), ft = now - V.lastNow; V.lastNow = now;
-  if (V.auto && ft < 400 && dt > 0) { V.ftAcc += ft; if (++V.ftN >= 90) { const avg = V.ftAcc / V.ftN; V.ftAcc = V.ftN = 0; if (avg > 36 && V.q > 0) { if (++V.slow >= 2) { V.slow = 0; setQuality(V.q - 1); } } else V.slow = 0; } }
+  if (V.auto && ft < 400 && dt > 0) { V.ftAcc += ft; if (++V.ftN >= 90) { const avg = V.ftAcc / V.ftN; V.ftAcc = V.ftN = 0; if (avg > 31 && (V.q > 0 || V.prk > 0.75)) { if (++V.slow >= 2 || avg > 50) { V.slow = 0; if (V.q > 0) setQuality(V.q - 1); else { V.prk -= 0.14; applyQuality(); } } } else V.slow = 0; } }       // (slower than some thirty pictures a second: a step down; and on Low, twice, a slightly coarser picture)
 }
 
 /* ---------- minimap ---------- */

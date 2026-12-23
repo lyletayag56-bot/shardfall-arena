@@ -174,8 +174,8 @@ function groundTex() {       // (the mask as the card has it; as it was painted 
 }
 function groundAt(x, y, ch) { const n = WORLD.msize, i = clamp(x / W * n | 0, 0, n - 1), j = clamp(y / W * n | 0, 0, n - 1); return WORLD.mask[(j * n + i) * 4 + ch] / 255; }
 function groundQuality(q) {       // the ground's material is made for each level of quality; the small growth on it is drawn on Medium, all of it on High
-  const lv = q > 0 ? 1 : 0; if (!WORLD.group) return;
-  if (WORLD.glv !== lv || !WORLD.gmat) { if (WORLD.gmat) WORLD.gmat.dispose(); if (lv) { if (WORLD.macro) WORLD.macro.dispose(); WORLD.macro = null; } else WORLD.macro = groundBake(WORLD.mtex, WORLD.gloom, WORLD.macro); WORLD.gmat = groundMat(lv, WORLD.gtex, lv ? WORLD.mtex : WORLD.macro.texture, WORLD.gloom); WORLD.glv = lv; for (const m of WORLD.ground) m.material = WORLD.gmat; }
+  const lv = q; if (!WORLD.group) return;
+  if (WORLD.glv !== lv || !WORLD.gmat) { if (WORLD.gmat) WORLD.gmat.dispose(); if (lv > 1) { if (WORLD.macro) WORLD.macro.dispose(); WORLD.macro = null; } else WORLD.macro = groundBake(WORLD.mtex, WORLD.gloom, WORLD.macro); WORLD.gmat = groundMat(lv, WORLD.gtex, lv > 1 ? WORLD.mtex : WORLD.macro.texture, WORLD.gloom); WORLD.glv = lv; for (const m of WORLD.ground) m.material = WORLD.gmat; }
   for (const m of WORLD.deco) m.visible = q >= m.userData.lv;
 }
 function buildTerrain(texSize) {
