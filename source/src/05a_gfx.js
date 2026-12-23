@@ -271,7 +271,17 @@ function glowMat(hex) {
   if (!m) { m = GX.mat[k] = new THREE.MeshBasicMaterial({ color: lin(hex), toneMapped: false, opacity: 0 }); m.onBeforeCompile = glowHeart; m.customProgramCacheKey = () => 'glowheart'; }       // (opacity 0 on a thing that is not see-through changes nothing of how it is drawn: it marks it as alight, for the glow: POST)
   return m;
 }
+/* Painted light. A picture for an effect is painted once, in shades of grey, and how light a spot of it is says what becomes of it in the colour of the skill:
+   its thin places are the colour at its deepest, its body the colour itself, and where it is brightest it is all but white. And it does not go out all over
+   at once: as its opacity falls the thin places go first, so that a slash or a wave burns away from its edges. */
+const PAINT_FX = `#include <map_fragment>
+  #define pY1 (0.35 + 0.65 * pO)
+  { float pL = texture2D(map, vUv).a, pO = opacity, pY = dot(diffuse, vec3(0.30, 0.55, 0.15)); vec3 pC = max(vec3(0.0), pY + (diffuse - pY) * 1.45), pD = pC * pC * 0.80 + pC * 0.12; float pW = smoothstep(0.05, 0.6, diffuse.r - diffuse.b); pD.g *= 1.0 - 0.42 * pW; pC.g *= 1.0 - 0.13 * pW; vec3 pc = mix(pD, pC, smoothstep(0.10, 0.52, pL)); pc = mix(pc, mix(pC, vec3(1.0), 0.72), smoothstep(0.70, 1.0, pL) * pY1);
+    diffuseColor = vec4(pc * 1.12, min(1.0, pL * 1.35) * min(1.0, pO * 1.45) * smoothstep(0.0, 0.40, pL + pO * 1.25 - 0.55)); }`;
+const PAINT_VC = '#ifdef USE_COLOR\n diffuseColor.a *= max(vColor.r, max(vColor.g, vColor.b));\n#endif';       // (corners of a painted thing that are dark are gone, not black)
+function painted(m) { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', PAINT_FX).replace('#include <color_fragment>', PAINT_VC); }; m.customProgramCacheKey = () => 'paintfx'; return m; }
 function fxMat(hex, opacity, o) {      // additive, one per effect so opacity can animate
+  if (o && o.map && !o.blending && o.map !== GX.tex.hex) { o = Object.assign({}, o); return painted(new THREE.MeshBasicMaterial(Object.assign({ color: lin(hex), transparent: true, opacity: opacity == null ? 1 : opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }, o))); }
   return new THREE.MeshBasicMaterial(Object.assign({ color: lin(hex), transparent: true, opacity: opacity == null ? 1 : opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }, o));
 }
 function halo(hex, size, opacity) {
@@ -401,6 +411,7 @@ function makeFxTextures() {
   GX.tex.chain = canvasTex(64, 16, g => { g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 3.2; for (let i = 0; i < 2; i++) { g.beginPath(); g.ellipse(16 + i * 32, 8, 11, 5, 0, 0, TAU); g.stroke(); g.fillRect(27 + i * 32, 6, 10, 4); } g.fillRect(-5, 6, 10, 4); }, { wrapS: THREE.RepeatWrapping });
   // streak: fades in along its length, soft across
   const grad = (w, h, fn) => canvasTex(w, h, g => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = 255 * clamp(fn(x / (w - 1), Math.abs(y - (h - 1) / 2) / ((h - 1) / 2)), 0, 1); } g.putImageData(im, 0, 0); });
+  const grad2 = (n, fn) => canvasTex(n, n, g => { const im = g.createImageData(n, n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = (y * n + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = 255 * clamp(fn(x / (n - 1) * 2 - 1, y / (n - 1) * 2 - 1), 0, 1); } g.putImageData(im, 0, 0); });
   GX.tex.streak = grad(128, 32, (u, v) => Math.pow(u, 1.6) * Math.pow(1 - v, 1.5));
   // plume: a feather of light, root to tip along its length: a bright quill, soft vanes with a grain to them, gone by the tip
   GX.tex.plume = grad(128, 32, (u, v) => { const quill = Math.max(0, 1 - v * 7) * 0.3 * (1 - u * 0.5), vane = (1 - Math.pow(v, 2.4)) * (0.84 + 0.16 * Math.sin(u * 52 + v * 7)); return Math.min(1, u * 18) * Math.pow(1 - u, 0.3) * Math.min(1, vane * 0.95 + quill); });
@@ -428,6 +439,11 @@ function makeFxTextures() {
     for (const rr of [34, 62, 95]) for (let i = 0; i < N; i++) { if (hash2(i, rr, 8) < 0.35) continue; const a = A[i], b = A[(i + 1) % N] + (i === N - 1 ? TAU : 0), q = rr * (0.85 + hash2(i, rr, 2) * 0.3), q2 = q * (0.9 + hash2(i, rr, 5) * 0.2); g.beginPath(); g.moveTo(Math.cos(a) * q, Math.sin(a) * q); g.lineTo(Math.cos(b) * q2, Math.sin(b) * q2); g.stroke(); }
     g.globalCompositeOperation = 'destination-in'; const r = g.createRadialGradient(0, 0, 30, 0, 0, 126); r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(-128, -128, 256, 256);
   });
+  /* what the painted pictures stand in for until they are here (fxPics, 05d_fx) */
+  GX.tex.wave = grad2(128, (x, y) => { const r = Math.hypot(x, y); return Math.max(0, 1 - Math.abs(r - 0.86) * 8); }); GX.tex.waveT = grad2(128, (x, y) => { const r = Math.hypot(x, y); return Math.max(0, 1 - Math.abs(r - 0.92) * 16); });
+  GX.tex.burst = grad2(128, (x, y) => { const r = Math.hypot(x, y), a = Math.atan2(y, x); return Math.max(0, 1 - r * (1.1 + 0.9 * Math.abs(Math.sin(a * 5)))); }); GX.tex.flame = grad2(64, (x, y) => Math.max(0, 1 - Math.hypot(x * 1.8, y * 1.05))); GX.tex.puff = grad2(64, (x, y) => clamp((1 - Math.hypot(x, y)) * 2.4, 0, 1));
+  GX.tex.swipe = canvasTex(256, 64, g => { const im = g.createImageData(256, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 256; x++) { const i = (y * 256 + x) * 4, u = x / 255, v = 1 - y / 63, e = Math.pow(Math.sin(Math.PI * u), 0.6); im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = 255 * clamp(Math.pow(v, 2.2) * e, 0, 1); } g.putImageData(im, 0, 0); });
+  GX.tex.rise = canvasTex(128, 128, g => { for (let i = 0; i < 40; i++) { g.globalAlpha = 0.1 + hash2(i, 1, 5) * 0.4; g.fillStyle = '#fff'; g.fillRect(hash2(i, 2, 5) * 128, 128 - (0.4 + hash2(i, 3, 5) * 0.6) * 128, 1 + hash2(i, 4, 5) * 5, 128); } }); GX.tex.splash = GX.tex.wave;
   // four-point sparkle
   GX.tex.star = canvasTex(64, 64, g => {
     const r = g.createRadialGradient(32, 32, 0, 32, 32, 30); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.2, 'rgba(255,255,255,0.4)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);

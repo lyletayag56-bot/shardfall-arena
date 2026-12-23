@@ -714,7 +714,7 @@ function syncViews(t, dt) {
       heroSize(v, u, dt, cut);
       if (mine && !cut) netFeelCast(v, u, dt);
       if (v.castN !== u.castN) { v.castN = u.castN; const ci = u.castI > 3 ? u.castI - 1 : u.castI, held = v.preC && v.preC.ci === ci && v.clip; if (u.castI !== 3) { v.preC = null; if (!held) startClip(v, ci); } }       // 4..6 are second casts: clips 3..5
-      if ((u.dash || u.leap) && !u.dead) { v.gT -= dt; if (v.gT <= 0) { v.gT = 0.07; const gc = skinColor(u.key, u.skin, v.clipI || 0); ghost3(v, gc, 0.32, 0.28); trail3(v.lx * S3, v.ly * S3, u.x * S3, u.y * S3, 0.75, 0.45, gc, 0.1 + (u.z || 0) * S3, 0.55); v.lx = u.x; v.ly = u.y; } } else { v.gT = 0; v.lx = u.x; v.ly = u.y; }
+      if ((u.dash || u.leap) && !u.dead) { v.gT -= dt; if (v.gT <= 0) { v.gT = 0.07; const gc = skinColor(u.key, u.skin, v.clipI || 0); ghost3(v, gc, 0.32, 0.28); trail3(v.lx * S3, v.ly * S3, u.x * S3, u.y * S3, 0.75, 0.45, gc, 0.1 + (u.z || 0) * S3, 0.55); if (MOTIF[u.key]) { const M = { mot: MOTIF[u.key] }, n = V.q === 0 ? 2 : 4, rc = richOf(u, gc); for (let i = 0; i < n; i++) { const q = i / n; motifTrail(M, lerp(u.x, v.lx, q) * S3, 0.35 + Math.random() * 0.9 + (u.z || 0) * S3, lerp(u.y, v.ly, q) * S3, rc); } } v.lx = u.x; v.ly = u.y; } } else { v.gT = 0; v.lx = u.x; v.ly = u.y; }
       v.kn = (v.kn || 0) + ((u.med ? 1 : 0) - (v.kn || 0)) * Math.min(1, dt * 9); st.kneel = v.kn > 0.003 ? v.kn : 0;
       { const sg = u.siege && !u.dead && !u.leap ? 1 : 0; v.sg = cut ? sg : (v.sg || 0) + (sg - (v.sg || 0)) * Math.min(1, dt * 8); st.siege = v.sg > 0.003 ? v.sg : 0; }       // (Vance at anchor; not in the air on a leap of his own, which he takes the braces with him on)
       st.cast = u.castAnim > 0 ? Math.min(1, u.castAnim / 0.3) : 0; st.dash = !!u.dash; st.leap = !!u.leap; st.spin = !!hasBuff(u, 'whirl') || (u.def.paper && !!hasBuff(u, 'pstorm')); st.stun = u.stunT > 0 || u.reviveT > 0; st.air = u.air && !u.dead ? clamp(u.air.t / u.air.dur, 0.001, 1) : 0; st.recall = u.recallT > 0 ? Math.max(0.001, 1 - u.recallT / 6) : 0; st.dead = u.dead ? v.deadT : 0;
@@ -1050,7 +1050,7 @@ function replayFrame(dt) {       // draws one frame of the recording; false once
    in the middle of a fight, when a leap or a flicker brought four new creatures into view at once. So while the sheet a match begins under is up,
    everything that may be met is drawn once behind it (warmPlan, called by loadTick when the figures are here): the heroes, their afterimages and statues,
    the soldiers, the beasts, and one of each kind of effect. The great ones of the pits come later: each is drawn once, under the ground, when its file is in. */
-const WARM = { q: [], g: null, drop: [], n: 0, t: 0 };
+const WARM = { q: [], g: null, drop: [], n: 0, t: 0, gap: 450 };       // gap: how long between one and the next where the match is already running
 function warmAdd(o, end) { if (!WARM.g) { WARM.g = new THREE.Group(); GX.scene.add(WARM.g); } o.position.set(V.cam.x * S3, -40, V.cam.y * S3); o.traverse(x => { x.frustumCulled = false; x.visible = true; });       // (under the ground: drawn, and not seen; what of it is hidden at first, a second form, is drawn too)
   WARM.g.add(o); WARM.drop.push(() => { WARM.g.remove(o); boneFree(o); if (end) end(); }); }
 function warmUnit(u) { return () => warmAdd(unitInstance(Object.assign({ r: 30 }, u)).o); }
@@ -1063,20 +1063,20 @@ function warmPlan() {
   if (G.wd) for (const k in WD_FOES) { const d = WD_FOES[k]; if (d.mdl) one('w' + d.mdl, warmUnit({ kind: 'minion', mtype: d.as, mdl: d.mdl, team: RED })); }
   else for (const c of G.camps || []) one('m' + c.type, warmUnit({ kind: 'monster', mtype: c.type === 'small' ? 'sprite' : c.type, team: NEUTRAL }));
   if (!G.wd && !G.brawl) for (const team of [BLUE, RED]) one('ward' + team, warmUnit({ kind: 'ward', team, hp: 3, life: 60 }));
-  Q.push(() => { const m = V.me || G.heroes[0], v = m && V.views.get(m.id), own = !FX.list.length; if (own) { warmFx(v, -300, -300, '#ffd76a'); WARM.drop.push(fxClear); } });
+  Q.push(() => { const m = V.me || G.heroes[0], v = m && V.views.get(m.id), own = !FX.list.length; if (own) { warmFx(v, -300, -300, '#ffd76a'); for (const h of G.heroes) decal3(sealTex(h.key), -300, -300, 1, 0.4, '#ffd76a', 1); WARM.drop.push(fxClear); } });
   WARM.n = Q.length;
 }
 function warmFx(v, x, z, c) {       // one of each stuff effects are made of
   const T = [() => flash3(x, 1, z, 1, 0.3, c), () => ring3(x, z, 0.2, 1, 0.3, c, 0.8, true), () => vring3(x, 1, z, 0, 0.2, 1, 0.3, c), () => decal3(GX.tex.swirl, x, z, 1, 0.3, c, 0.8), () => decal3(GX.tex.crack, x, z, 1, 0.3, '#1f160e', 0.7, { nb: 1 }), () => streak3(x, z, x + 2, z, 0.5, 0.3, c, 0.5, 0.7), () => trail3(x, z, x + 2, z, 0.5, 0.3, c, 0.3, 0.5), () => cut3(x, 1, z, 2, 0, c, 0.3, 0.3), () => slash3(x, z, 0, 0.6, 1, 0.3, c, 1), () => pillar3(x, z, 0.3, 2, 0.3, c, 0.5), () => bolt3(x, 1, z, x + 1, 1, z, c, 0.05, 0.3, 0.3), () => beam3(x, 1, z, x + 1, 1, z, 0.1, 0.3, c, 0.7), () => dome3(x, z, 1, 0.3, c, 0.4),
-    () => shards3(x, 1, z, 3, c, 1, 0.4), () => spikes3(x, z, 0.6, 3, '#6b5a44', 0.6, 0.6), () => spikes3(x, z, 0.6, 3, '#6b5a44', 0.6, 0.6, { wood: 1 }), () => spikes3(x, z, 0.6, 3, '#7dffb0', 0.6, 0.6, { glow: true }), () => frostBurst(x, z, 1, '#8fe6ff'), () => iceFall(x, z, '#8fe6ff'), () => sparks(x, 1, z, 3, c, 1, 0.1, 0.4), () => smoke(x, 0.4, z, 3, '#a0a0a0', 0.4, 0.5, 0.3), () => debris(x, 0.4, z, 3, '#8d9099', 1, 0.1, 0.4),
+    () => shards3(x, 1, z, 3, c, 1, 0.4), () => spikes3(x, z, 0.6, 3, '#6b5a44', 0.6, 0.6), () => spikes3(x, z, 0.6, 3, '#6b5a44', 0.6, 0.6, { wood: 1 }), () => spikes3(x, z, 0.6, 3, '#7dffb0', 0.6, 0.6, { glow: true }), () => frostBurst(x, z, 1, '#8fe6ff'), () => iceFall(x, z, '#8fe6ff'), () => sparks(x, 1, z, 3, c, 1, 0.1, 0.4), () => smoke(x, 0.4, z, 3, '#a0a0a0', 0.4, 0.5, 0.3), () => debris(x, 0.4, z, 3, '#8d9099', 1, 0.1, 0.4), () => petals3(x, 1, z, 4, 0.5, '#ffd0e4', '#ff8fc0', 1), () => sweep3(x, z, 0, 1, 1, 1, 0.4, c), () => fireBeam(x, 1, z, x + 1, 1, z, 0.2, 0.4, c), () => glint3(x, 1, z, 1, 0.4, c), () => vnFire(x, 0.3, z, 6, c, 0.3, 1, 0.5, 0.4), () => { for (const k of ['swirl', 'splash', 'frost', 'comb', 'shatter', 'mark']) decal3(GX.tex[k], x, z, 1, 0.4, c, 1); },
     () => ghost3(v, c, 0.4, 0.5, x, z, true)];
   { const g = new THREE.Group(), geo = FG.plane; for (const side of [THREE.FrontSide, THREE.DoubleSide, THREE.BackSide]) for (const map of [null, GX.tex.swirl]) for (const o of [{}, { blending: THREE.NormalBlending }, { vertexColors: true }]) { const m = fxMat(c, 0.5, Object.assign({ side }, map ? { map } : null, o)); g.add(new THREE.Mesh(o.vertexColors ? FG.oct : geo, m)); } g.position.set(x, 0, z); fxAdd(g, 0.4, () => {}); }
   for (const f of T) try { f(); } catch (e) { console.warn('warm', e); } FX.group.traverse(o => { if (!o.isPoints) o.frustumCulled = false; });
 }
-function warmNow() { const me = G; WARM.q = [() => { if (!FX.list.length) { const v = V.me && V.views.get(V.me.id); warmFx(v && v.fig ? v : null, -300, -300, '#ffd76a'); WARM.drop.push(fxClear); } }]; WARM.t = 0; Promise.all(figNeed().map(figWant)).then(() => { if (G !== me || LD.on) return; warmPlan(); const Q = WARM.q; WARM.q = [() => { for (const f of Q) f(); }]; WARM.t = 0; }); }       // where there is no sheet to do it behind (practice): the effects in the first moment, the figures when they are here
+function warmNow() { const me = G; WARM.q = [() => { if (!FX.list.length) { const v = V.me && V.views.get(V.me.id); warmFx(v && v.fig ? v : null, -300, -300, '#ffd76a'); WARM.drop.push(fxClear); } }]; WARM.t = 0; Promise.all(figNeed().map(figWant)).then(() => { if (G !== me || LD.on) return; warmPlan(); WARM.gap = 60; WARM.t = 0; }); }       // where there is no sheet to do it behind (practice): the effects in the first moment, the figures when they are here, one after another
 function warmStep(now) {       // before a frame is drawn: under the sheet as many as fit in a few milliseconds, in the match itself one now and then
-  if (!WARM.q.length || (!LD.on && now - WARM.t < 450)) return; const t0 = performance.now(); WARM.t = now;
-  do { try { WARM.q.shift()(); } catch (e) { console.warn('warm', e); } } while (LD.on && WARM.q.length && performance.now() - t0 < 14);
+  if (!WARM.q.length || (!LD.on && now - WARM.t < WARM.gap)) return; const t0 = performance.now(); WARM.t = now;
+  do { try { WARM.q.shift()(); } catch (e) { console.warn('warm', e); } } while (LD.on && WARM.q.length && performance.now() - t0 < 14); if (!WARM.q.length) WARM.gap = 450;
 }
 function warmDone() { if (WARM.drop.length) { for (const f of WARM.drop) f(); WARM.drop.length = 0; } }
 function warmLate(key) {       // one of the great beasts has come in, and is not to be met yet
