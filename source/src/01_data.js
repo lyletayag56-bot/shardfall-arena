@@ -1156,6 +1156,180 @@ function nCatch(h, lv, e, ang) {
   skfx(h, 'nerith1h', e.x, e.y, { tid: e.id, dur: t });
   delayAoE(h, e.x, e.y, { delay: t, r: NB_POP, follow: e, c: '#b9a4ff', ci: 1, n: 'nerith1x', look: 'bubblepop', hit(u) { dmg(h, u, nbDmg(h, lv), 'magic', { skill: true }); if (!u.dead) slow(u, 0.3, 1); } });
 }
+/* Sable (KIT_V 52), the Clockwork Falconer: a marksman who fights with a flock. HK_*: her Clockwork Hawks: HK_N of her own and HK_ROYAL
+   more while her ultimate has them out; how long one needs after a dive (HK_REST, at the attack speed she was born with: quicker hands
+   wind them up quicker) and how far from her they obey (HK_CMD). h.pv.hk: one entry for each hawk: { i, at: from when it is ready, a: the
+   patrol it is on, w: the Brass Screen it is in, ry: a royal one }; where a hawk is at any moment is hawkAt.
+   AL_*: Aether Lock, the mark on whoever they are after (e.al = { by, until, b: laid by a shot of hers }): her shots lay it on one at a
+   time, her skills on everybody they strike. Synchronized Dive: with each shot of hers a hawk that is ready dives (hawkDive), at
+   whoever she shot at; but if that is no hero, and one of theirs is locked and in sight within HK_CMD of her, at them.
+   RF_*: Razor-Feather Volley: the flare, and the feathers every hawk looses at the first hero it strikes (or at where it ends): how many
+   each, how wide their fan, how far and how fast they go, what one after the first does to the same enemy.
+   SKP_*: Skyward Patrol: a hawk over a place: how far off, what it sees, how long, the pause between two casts, how soon after one a second press is the call home (TAP), how near its post
+   somebody must be for it to dive; its darts' slow; the way home: how wide and fast, and how long what it cuts stays locked.
+   AW_*: Aegis Wing: the vault, the screen's time, how wide it is for each hawk in it, from when it is up; the burst: how far, half its
+   angle, how far it throws.
+   SRK_*: Sovereign's Reckoning: reach, the ground the flare looks over, how near a hero must be to the point itself to be the one meant,
+   how long the quarry is in plain sight; the spiral: time, tick, reach, slow; the fall of it, what the quarry's wounds add at the most
+   and at what health; how long after it a death still counts, and how long the royal hawks then stay. */
+const HK_N = 3, HK_ROYAL = 3, HK_REST = 0.85, HK_CMD = 850, HK_SPEED = 1750, HK_K = 0.35, HK_SHOT = 0.7, HK_LOW = 0.35, HK_CRIT = 1.35, AL_T = 4,
+  RF_RANGE = 850, RF_W = 76, RF_SPEED = 2100, RF_LOCK = 3, RF_N = 3, RF_FAN = 0.085, RF_FW = 46, RF_FSPEED = 2000, RF_FAR = 1150, RF_MORE = 0.4,
+  SKP_RANGE = 950, SKP_R = 400, SKP_T = 10, SKP_GAP = 1.5, SKP_TAP = 0.9, SKP_DIVE = 700, SKP_SLOW = 0.2, SKP_FLY = 1500, SKP_BACK = 1500, SKP_W = 110, SKP_LOCK = 2,
+  AW_HOP = 350, AW_T = 1.25, AW_HALF = 130, AW_ARM = 0.1, AW_R = 340, AW_A = 0.75, AW_PUSH = 200,
+  SRK_RANGE = 1100, SRK_R = 350, SRK_PICK = 110, SRK_SEE = 4.5, SRK_T = 2.5, SRK_TICK = 0.5, SRK_AOE = 170, SRK_SLOW = 0.25, SRK_FALL = 0.32, SRK_MORE = 0.6, SRK_AT = 0.25, SRK_AFTER = 2, SRK_BLOOD = 4;
+const hkFlat = h => 25 + 6 * (h.level - 1),
+  rfDmg = (h, lv) => L(lv, 130, 80) + 0.65 * bonusAd(h), rfFeather = (h, lv) => L(lv, 44, 24) + 0.25 * bonusAd(h),
+  skpDmg = (h, lv) => L(lv, 95, 55) + 0.35 * bonusAd(h), awDmg = (h, lv) => L(lv, 140, 75) + 0.5 * bonusAd(h),
+  srkRain = (h, lv) => L(lv, 60, 30) + 0.2 * h.ad, srkFall = (h, lv) => L(lv, 340, 190) + 0.95 * bonusAd(h);
+function alOn(h, e) { return !!e.al && e.al.by === h.id && e.al.until > G.t && !e.dead; }
+function alSet(h, e, dur, shot) {
+  if (e.dead || e.kind === 'turret' || e.kind === 'crystal' || e.kind === 'ward' || e.away === true || e.team === h.team) return;
+  const im = immuneOf(e); if (im) { blocked(e, im); return; }
+  if (shot) { const o = h.pv.lk; if (o && o !== e && o.al && o.al.by === h.id && o.al.b) o.al = null; h.pv.lk = e; }       // (her shots keep one locked at a time)
+  const was = alOn(h, e) ? e.al : null; e.al = { by: h.id, until: Math.max(was ? was.until : 0, G.t + dur), b: !!shot && !(was && !was.b) };
+  if (!was) skfx(h, 'sableL', e.x, e.y, { tid: e.id });
+}
+/* the flock: made the first time it is asked for. royalOn: her three royal hawks are out (h.pv.ry: until when) */
+function flock(h) { return h.pv.hk || (h.pv.hk = Array.from({ length: HK_N + HK_ROYAL }, (_, i) => ({ i, at: 0, a: null, w: null, ry: i >= HK_N }))); }
+const royalOn = h => h.pv.ry > G.t, hawkRest = h => HK_REST * h.def.base.as / Math.max(0.2, h.asp);
+const hawkOut = k => !!(k.a && k.a.t > 0), hawkHeld = k => !!(k.w && k.w.t > 0), spiralOn = h => !!h.pv.sk && !h.pv.sk.fell;
+function hawkAt(h, k) {       // over its quarry in the spiral, in the screen, at its post, or about her shoulders
+  if (hawkHeld(k)) return { x: k.w.x, y: k.w.y };
+  if (spiralOn(h)) { const q = h.pv.sk.tgt, a = k.i / 6 * TAU; return { x: q.x + fcos(a) * 110, y: q.y + fsin(a) * 110 }; }
+  if (hawkOut(k)) return { x: k.a.x, y: k.a.y };
+  const a = h.face + Math.PI * 0.5 + (k.i % 3 - 1) * 1.9; return { x: h.x + fcos(a) * 55, y: h.y + fsin(a) * 55 };
+}
+/* Synchronized Dive: whose turn it is: of the hawks that are ready and can reach (one on patrol: SKP_DIVE from its post), the one that has rested the longest */
+function hawkDive(h, t, crit) {
+  if (t.kind !== 'hero') { let bd = HK_CMD; for (const e of G.heroes) if (e.team !== h.team && alOn(h, e) && canTarget(h, e) && e.away !== true) { const d = hyp(e.x - h.x, e.y - h.y); if (d < bd) { bd = d; t = e; } } }
+  let n = h.pv.bl > G.t ? 2 : 1; const F = flock(h), pc = G.cx; if (spiralOn(h)) return;       // (all of them are in the spiral)
+  while (n-- > 0) {
+    let best = null; for (const k of F) { if (k.at > G.t || hawkHeld(k) || (k.ry && !royalOn(h))) continue; if (hawkOut(k) && hyp(t.x - k.a.x, t.y - k.a.y) > SKP_DIVE) continue; if (!best || k.at < best.at) best = k; }
+    if (!best) break;
+    const p = hawkAt(h, best), out = hawkOut(best); best.at = G.t + hawkRest(h);
+    G.cx = { h, n: 'Synchronized Dive', ic: 'aetherlock', c: '#5fe2e8' };
+    G.projs.push({ homing: true, quiet: true, x: p.x, y: p.y, tgt: t, speed: HK_SPEED, team: h.team, src: h, look: 'hawk', c: '#ffcf5c', ci: 0, hk: best.i, ry: best.ry, up: out ? 1 : 0, cx: G.cx, ang: fatan2(t.y - p.y, t.x - p.x), h: 34, onHit(e) { diveHit(h, e, best, crit); } });
+    skfx(h, 'sableD', p.x, p.y, { hk: best.i, up: out ? 1 : 0, ang: fatan2(t.y - p.y, t.x - p.x) }); sfx('hawk', p.x, p.y);
+  }
+  G.cx = pc;
+}
+function diveHit(h, e, k, crit) {       // (crit: the shot it went with struck critically, and so does it)
+  const low = e.hp < e.maxHp * HK_LOW, cr = low || !!crit, am = (HK_K * h.ad + hkFlat(h)) * (cr ? HK_CRIT + (h.critDmg - 1.85) : 1);
+  skfx(h, 'sableH', e.x, e.y, { tid: e.id, hk: k.i, ry: k.ry ? 1 : 0, low: low ? 1 : 0, back: Math.max(0.2, k.at - G.t), px: hawkOut(k) ? k.a.x : null, py: hawkOut(k) ? k.a.y : null });
+  dmg(h, e, am, 'phys', { basic: true, crit: cr, n: 'Synchronized Dive', ic: 'aetherlock' });
+}
+/* Razor-Feather Volley: every hawk that is out looses its fan from where it is, at a hero or at a place. Q: one for the whole cast: who has been struck by a feather */
+function featherVolley(h, lv, x, y) {
+  const S = {}, am = rfFeather(h, lv);
+  for (const k of flock(h)) {
+    if (k.ry && !royalOn(h)) continue; const o = hawkAt(h, k), dx = x - o.x, dy = y - o.y, d = hyp(dx, dy); if (d > RF_FAR) continue;
+    const a0 = d > 20 ? fatan2(dy, dx) : h.face; skfx(h, 'sable0f', o.x, o.y, { ang: a0, hk: k.i });
+    for (let j = 0; j < RF_N; j++) {
+      const a = a0 + (j - (RF_N - 1) / 2) * RF_FAN, p = lineProj(h, a, { speed: RF_FSPEED, range: Math.min(RF_FAR, d + 140) + 30, w: RF_FW, look: 'feather', c: '#ffcf5c', ci: 0, quiet: true,
+        hit(e, q) { const m = S[e.id] ? RF_MORE : 1; S[e.id] = 1; dmg(h, e, am * m, 'phys', { skill: true }); skfx(h, 'sable0h', q.x, q.y, { ang: q.ang, m: m < 1 ? 1 : 0 }); } });
+      p.x = o.x + fcos(a) * 20; p.y = o.y + fsin(a) * 20; p.hy = 1;
+    }
+  }
+}
+function razorVolley(h, lv, ang) {
+  let hero = null, done = false; const loose = (x, y) => { if (done || h.dead) return; done = true; featherVolley(h, lv, x, y); };
+  skfx(h, 'sable0', h.x, h.y, { ang, len: RF_RANGE });
+  lineProj(h, ang, { speed: RF_SPEED, range: RF_RANGE, w: RF_W, pierce: true, look: 'flare', c: '#ffcf5c', ci: 0,
+    hit(e) { dmg(h, e, rfDmg(h, lv), 'phys', { skill: true }); if (!e.dead) alSet(h, e, RF_LOCK); if (!hero && e.kind === 'hero') { hero = e; loose(e.x, e.y); } },
+    end(p) { loose(p.x, p.y); skfx(h, 'sable0e', p.x, p.y, {}); } });
+}
+/* Skyward Patrol. Who may be sent: a hawk of her own that is with her. The patrol (a.see: what tickVision goes by; a.on: from when it is
+   there) grazes whoever comes into its ground, once each time they come in. hawksHome: the second cast: all of them back to her at once,
+   through everybody in between. */
+const hawkFree = (h, k) => !k.ry && !hawkOut(k) && !hawkHeld(k) && !spiralOn(h);
+function patrolSend(h, lv, tx, ty) {
+  let k = null; for (const q of flock(h)) if (hawkFree(h, q) && (!k || q.at < k.at)) k = q; if (!k) return false;
+  const p0 = hawkAt(h, k), fly = hyp(tx - p0.x, ty - p0.y) / SKP_FLY, was = {};
+  const a = zone(h, tx, ty, { dur: SKP_T + fly, r: SKP_R, tick: 0.2, look: 'patrol', c: '#5fe2e8', ci: 3,
+    hit(e) { if (G.t < a.on) return; if (!(was[e.id] > G.t - 0.5)) { slow(e, SKP_SLOW, 1); skfx(h, 'sable3h', e.x, e.y, { x0: tx, y0: ty }); if (e.dmgLog) e.dmgLog[h.id] = G.t; } was[e.id] = G.t; },
+    each(z) { if (h.dead) z.t = 0; } });
+  a.on = G.t + fly; a.fly = fly; a.x0 = p0.x; a.y0 = p0.y; a.see = SKP_R; a.hk = k.i; a.lv = lv; k.a = a; k.at = Math.max(k.at, a.on);
+  skfx(h, 'sable3', h.x, h.y, { x1: tx, y1: ty, t: fly, hk: k.i }); return true;
+}
+function hawksHome(h, lv) {
+  let n = 0;
+  for (const k of flock(h)) {
+    if (!hawkOut(k)) continue; n++; const a = k.a, x = G.t < a.on ? lerp(a.x0, a.x, 1 - (a.on - G.t) / Math.max(0.01, a.fly)) : a.x, y = G.t < a.on ? lerp(a.y0, a.y, 1 - (a.on - G.t) / Math.max(0.01, a.fly)) : a.y; a.called = 1; a.t = 0; k.a = null;
+    k.at = Math.max(k.at, G.t + hyp(h.x - x, h.y - y) / SKP_BACK);
+    retProj(h, x, y, { speed: SKP_BACK, w: SKP_W, look: 'hawkhome', c: '#ffcf5c', ci: 3, hit(e) { dmg(h, e, skpDmg(h, lv), 'phys', { skill: true }); if (!e.dead) alSet(h, e, SKP_LOCK); } });
+    G.projs[G.projs.length - 1].hk = k.i; skfx(h, 'sable3b', x, y, {});
+  }
+  return n;
+}
+/* Aegis Wing. The screen is an area (a.screen: what stops a shot, from the sim's tickProjs) across the way she fired, as wide as there
+   are hawks in it. What comes to it: the shot of a hero or a monster (screenStop: it is gone, and the wings snap open); the small shot of
+   a minion is only lost in it, and a turret's goes through. An enemy hero who walks into it sets it off too. */
+function aegisWing(h, lv, ang) {
+  const c = fcos(ang), s = fsin(ang), x0 = h.x + c * 40, y0 = h.y + s * 40, W2 = [];
+  for (const k of flock(h).slice().sort((p, q) => p.at - q.at || p.i - q.i)) { if (W2.length >= 2) break; if (hawkHeld(k) || spiralOn(h) || (k.ry && !royalOn(h))) continue; const q = hawkAt(h, k); if (hyp(q.x - h.x, q.y - h.y) <= HK_CMD) W2.push(k); }
+  skfx(h, 'sable1', h.x, h.y, { ang, hop: AW_HOP });
+  if (W2.length) {
+    const w = AW_HALF * W2.length / 2, a = zone(h, x0, y0, { dur: AW_T, r: w + 40, tick: 0, look: 'wings', c: '#ffcf5c', ci: 1,
+      hit(e) { if (a.dur - a.t < AW_ARM || e.kind !== 'hero' || !(a.t > 0)) return; if (segDist(e.x, e.y, a.x1, a.y1, a.x2, a.y2) <= 26 + e.r * 0.6) wingBurst(h, a); } });
+    Object.assign(a, { screen: 1, ang, w, lv, n: W2.length, x1: x0 + s * w, y1: y0 - c * w, x2: x0 - s * w, y2: y0 + c * w });
+    for (const k of W2) { if (hawkOut(k)) { k.a.called = 1; k.a.t = 0; k.a = null; } k.w = a; k.at = Math.max(k.at, G.t + AW_T + 0.2); }
+  }
+  if (h.rootT <= 0) { leapTo(h, h.x - c * AW_HOP, h.y - s * AW_HOP, 0.34, () => {}); h.leap.h = 70; }
+}
+function screenStop(p, a, st) {       // would this shot, in its next stretch (st long), go through the screen?
+  const s = p.src; if (s && (s.kind === 'turret' || s.kind === 'crystal')) return false;
+  let an = p.ang; if (p.homing && p.tgt) an = fatan2(p.tgt.y - p.y, p.tgt.x - p.x); else if (p.ret) an = fatan2(s.y - p.y, s.x - p.x);
+  const x2 = p.x + fcos(an) * st, y2 = p.y + fsin(an) * st, nx = fcos(a.ang), ny = fsin(a.ang), ux = -ny, uy = nx, d1 = (p.x - a.x) * nx + (p.y - a.y) * ny, d2 = (x2 - a.x) * nx + (y2 - a.y) * ny; if (Math.min(d1, d2) > 22 || Math.max(d1, d2) < -22) return false;
+  const k = Math.abs(d1 - d2) < 1e-6 ? 0 : clamp(d1 / (d1 - d2), 0, 1), al = (p.x + (x2 - p.x) * k - a.x) * ux + (p.y + (y2 - p.y) * k - a.y) * uy; if (Math.abs(al) > a.w + (p.w || 0) * 0.35) return false;
+  const h = a.src, x = a.x + ux * clamp(al, -a.w, a.w), y = a.y + uy * clamp(al, -a.w, a.w), small = !!s && s.kind === 'minion' && !s.fk;
+  skfx(h, 'sable1b', x, y, { c2: p.c, small: small ? 1 : 0 }); sfx('guard', x, y); if (!small) wingBurst(h, a); return true;
+}
+function wingBurst(h, a) {
+  if (!(a.t > 0)) return; a.t = 0; a.gone = 1; const pc = G.cx; G.cx = a.cx || pc; for (const k of flock(h)) if (k.w === a) { k.w = null; k.at = G.t + 0.25; }
+  skfx(h, 'sable1x', a.x, a.y, { ang: a.ang, r: AW_R, a: AW_A });  sfx('hawk', a.x, a.y);
+  for (const e of enemiesInCone(h.team, a.x - fcos(a.ang) * 40, a.y - fsin(a.ang) * 40, AW_R + 40, a.ang, AW_A)) {
+    dmg(h, e, awDmg(h, a.lv), 'phys', { skill: true }); if (e.dead || e.epic) continue;
+    const dx = e.x - a.x, dy = e.y - a.y, d = hyp(dx, dy), ux = d > 20 ? dx / d : fcos(a.ang), uy = d > 20 ? dy / d : fsin(a.ang); pullTo(e, e.x + ux * AW_PUSH, e.y + uy * AW_PUSH, 0.24);
+  }
+  G.cx = pc;
+}
+/* Sovereign's Reckoning. srkPick: whom a flare at this place is for: the hero at the place itself, else the one in its ground with the
+   least health left. h.pv.sk: { tgt, lv, end: when the spiral ends, fell: when it fell, cx }: srkTick (her passive's, every step) sees to
+   the fall of it and to what follows; srkDrop: the fall. */
+function srkPick(h, x, y) {
+  let near = null, nd = SRK_PICK, low = null;
+  for (const e of G.heroes) {
+    if (e.team === h.team || !canTarget(h, e) || e.away === true) continue; const d = hyp(e.x - x, e.y - y) - e.r * 0.6;
+    if (d < nd) { nd = d; near = e; } if (d <= SRK_R && (!low || e.hp < low.hp)) low = e;
+  }
+  return near || low;
+}
+function reckoning(h, lv, x, y) {
+  const t = srkPick(h, x, y); if (!t) return false;
+  t.seen = { team: h.team, until: G.t + SRK_SEE }; t.revealT = Math.max(t.revealT || 0, G.t + SRK_SEE); if (t.camo) camoOff(t); alSet(h, t, SRK_SEE);
+  for (const k of flock(h)) { if (hawkOut(k)) { k.a.called = 1; k.a.t = 0; k.a = null; } if (k.ry) { k.at = 0; k.w = null; } }
+  const S = h.pv.sk = { tgt: t, lv, end: G.t + SRK_T, fell: 0, cx: G.cx }; h.pv.ry = S.end + SRK_FALL + SRK_AFTER; h.pv.bl = 0;
+  S.z = zone(h, t.x, t.y, { dur: SRK_T, r: SRK_AOE, tick: SRK_TICK, follow: t, look: 'spiral', c: '#ffd76a', ci: 2, hit(e) { dmg(h, e, srkRain(h, lv), 'phys', { skill: true }); if (!e.dead) slow(e, SRK_SLOW, SRK_TICK + 0.2); }, each() { sfx('feather', t.x, t.y); } }); S.z.acc = 0;
+  h.re[2] = { until: S.end, ready: G.t + 0.35 }; skfx(h, 'sable2', t.x, t.y, { tid: t.id, x0: h.x, y0: h.y, dur: SRK_T }); return true;
+}
+function srkDrop(h) {
+  const S = h.pv.sk; if (!S || S.fell) return; S.fell = G.t; S.z.t = 0; h.re[2] = null; const t = S.tgt, lv = S.lv, pc = G.cx; if (t.dead) return; h.pv.ry = G.t + SRK_FALL + SRK_AFTER;
+  for (const k of flock(h)) k.at = Math.max(k.at, G.t + SRK_FALL + 0.35);
+  G.cx = S.cx; skfx(h, 'sable2d', t.x, t.y, { tid: t.id, t: SRK_FALL });
+  delayAoE(h, t.x, t.y, { delay: SRK_FALL, r: 40, follow: t, c: '#ffd76a', ci: 2, n: 'sable2x', look: 'converge', hit(e) { if (e === t) dmg(h, t, srkFall(h, lv) * (1 + SRK_MORE * clamp((1 - t.hp / t.maxHp) / (1 - SRK_AT), 0, 1)), 'phys', { skill: true }); } }); G.cx = pc;
+}
+function sableTick(h) {
+  for (const k of flock(h)) { if (k.a && !(k.a.t > 0)) { const bk = hyp(k.a.x - h.x, k.a.y - h.y) / SKP_FLY; k.at = Math.max(k.at, G.t + bk); skfx(h, 'sable3z', k.a.x, k.a.y, { hk: k.i, back: bk }); k.a = null; } if (k.w && !(k.w.t > 0)) k.w = null; }
+  { let out = 0, free = 0, until = 0; const pts = []; for (const k of flock(h)) if (hawkOut(k)) { out++; until = Math.max(until, G.t + k.a.t); pts.push({ x: k.a.x, y: k.a.y, prop: k.a }); } else if (hawkFree(h, k)) free++;
+    const s = h.def.skills[3], send = free > 0 && chargesLeft(h, SK_W) > 0 && h.mp >= skillCost(s, Math.max(1, h.sk[SK_W])), since = G.t - h.castT[SK_W], ready = send && since > SKP_TAP ? 1e9 : h.castT[SK_W] + 0.18;
+    if (!out) h.re[SK_W] = null; else { const re = h.re[SK_W] || (h.re[SK_W] = {}); re.until = until; re.ready = ready; re.pts = pts; } }       // (the call home is hers for as long as a hawk is out: as a second press right after sending one, or with no other to send)
+  const S = h.pv.sk; if (!S) return;
+  if (S.tgt.dead) {       // Blooded Flock
+    if (!S.fell) { S.fell = G.t; S.z.t = 0; h.re[2] = null; } h.pv.sk = null; h.pv.ry = h.pv.bl = G.t + SRK_BLOOD; for (const k of flock(h)) k.at = Math.min(k.at, G.t + 0.3); skfx(h, 'sableB', h.x, h.y, { id: h.id, dur: SRK_BLOOD }); return;
+  }
+  if (!S.fell) { if (G.t >= S.end || S.tgt.away === true) srkDrop(h); } else if (G.t > S.fell + SRK_FALL + SRK_AFTER) h.pv.sk = null;
+}
+function sableFell(h) { for (const k of flock(h)) { if (k.a) { k.a.called = 1; k.a.t = 0; } k.a = k.w = null; k.at = 0; } if (h.pv.sk) { h.pv.sk.z.t = 0; h.pv.sk = null; } h.pv.ry = h.pv.bl = 0; h.pv.lk = null; }       // (she is dead: what was in the air is over)
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -2207,6 +2381,40 @@ const HEROES = {
         } },
     ],
   },
+  sable: {
+    /* the Clockwork Falconer (KIT_V 52): an aristocrat of the clockmakers' guild turned bounty hunter: a navy frock coat edged in gold, fringed
+       epaulettes, a brocade waistcoat and a white cravat, her dark hair pinned up, a glass over her left eye; on her left arm the great
+       brass gauntlet her hawks fly from, and in her right hand a rifle with an ivory stock. A marksman of four skills with a flock to place
+       (HK_*, AL_*, RF_*, SKP_*, AW_*, SRK_*); in her list the fourth (skills[3]) is Skyward Patrol, on W. */
+    name: 'Sable', title: 'Clockwork Falconer', cls: 'Marksman', spell: 'inspire', melee: false, rate: [3, 9, 6, 9], falcon: true, comb: [4, 0, 2, 1],
+    base: Object.assign({}, CLASS_BASE.Marksman, { hp: 2300, hpG: 154, mp: 410, mpG: 34, ad: 117, adG: 10.4, armor: 16, armorG: 2.7, as: 0.95, asG: 3.0, range: 550, ms: 246 }),
+    build: ['swift', 'quickblade', 'galebow', 'reaver', 'giantslayer', 'fang'],
+    look: { body: '#24365f', trim: '#d9a94c', skin: '#edc6aa', hair: '#2c211e', hat: null, weapon: 'falcon', cape: null, glow: '#5fe2e8', vest: '#c2943a', brass: '#b98a3c', leather: '#6b4530', cravat: '#f3efe7', stock: '#ece4d4', lens: '#6fe6ec', metal: '#4a5160', pants: '#262a36', boot: '#5c3b29' },
+    skills: [
+      { name: 'Razor-Feather Volley', ic: 'razorvolley', c: '#ffcf5c', max: 4, cd: [8, 5], cost: [45, 65], range: RF_RANGE, cast: 'dir',
+        ind: { t: 'line', w: RF_W }, ai: { t: 'line', speed: RF_SPEED, wave: true },
+        desc: lv => `Fire a golden flare ${RF_RANGE} long through everything in its way: ${L(lv, 130, 80)} (+65% bonus Attack) damage, and it puts Aether Lock on whoever it strikes for ${RF_LOCK}s. As it reaches the first enemy hero (or, with none in its way, its end) every hawk of hers looses ${RF_N} razor-feathers there from wherever that hawk is: ${L(lv, 44, 24)} (+25% bonus Attack) damage for the first to hit an enemy, ${Math.round(RF_MORE * 100)}% of that for each one after it. A feather stops at the first thing it hits, so a hawk posted to one side shoots past whoever stands in front.`,
+        fn(h, lv, tx, ty, ang) { razorVolley(h, lv, ang); } },
+      { name: 'Aegis Wing', ic: 'aegiswing', c: '#ffcf5c', max: 4, cd: [16, 10], cost: [60, 60], range: 450, cast: 'dir',
+        ind: { t: 'cone', a: AW_A }, ai: { t: 'near', r: 400, peel: (h, lv) => awDmg(h, lv), esc: true, back: true, hero: true },
+        desc: lv => `Fire a blank ahead that throws her ${AW_HOP} back, while up to 2 hawks near her lock wings where she stood: a screen ${AW_HALF * 2} wide (half that with one hawk) for ${AW_T}s that stops the first shot of an enemy hero or monster. When it stops one, or an enemy hero walks into it, the wings snap open: ${L(lv, 140, 75)} (+50% bonus Attack) damage in a cone in front of it, and enemies there are knocked back ${AW_PUSH}. Hawks in the screen cannot dive until it is over. Turret shots go through it, and it swallows the shots of minions without being spent.`,
+        fn(h, lv, tx, ty, ang) { aegisWing(h, lv, ang); } },
+      { name: "Sovereign's Reckoning", ic: 'reckoning', c: '#ffd76a', max: 3, cd: [100, 70], cost: [100, 100], range: SRK_RANGE, cast: 'point', ult: true,
+        ind: { t: 'circle', r: SRK_R }, ai: { t: 'quarry', ult: true },
+        desc: lv => `Send a flare over the ground ${SRK_R} round where she points. It marks the enemy hero she points at, or else the one there with the least health, who is in plain sight for ${SRK_SEE}s, and ${HK_ROYAL} Royal Hawks join her flock. All six climb into a spiral over the marked hero for ${SRK_T}s: every ${SRK_TICK}s their feathers deal ${L(lv, 60, 30)} (+20% Attack) damage to enemies close round him and slow them ${Math.round(SRK_SLOW * 100)}%. Then (or when she casts again) all of them fall on him at once: ${L(lv, 340, 190)} (+95% bonus Attack) damage, up to ${Math.round(SRK_MORE * 100)}% more the less health he has (the most at ${Math.round(SRK_AT * 100)}%). If he dies before ${SRK_AFTER}s have passed since, the Royal Hawks stay ${SRK_BLOOD}s more and two hawks dive with each of her basic attacks.`,
+        fn(h, lv, tx, ty) { return reckoning(h, lv, tx, ty); },
+        two: { name: 'The Convergence', ic: 'convergence', cast: 'self', range: 0, ind: { t: 'self', r: 0 }, ai: { t: 'converge' },
+          desc: lv => `All six hawks fold their wings and fall on the marked hero now: ${L(lv, 340, 190)} (+95% bonus Attack) damage, up to ${Math.round(SRK_MORE * 100)}% more the less health he has.`,
+          fn(h) { srkDrop(h); } } },
+      { name: 'Skyward Patrol', ic: 'skypatrol', c: '#5fe2e8', max: 4, cd: [12, 8], cost: [35, 35], range: SKP_RANGE, cast: 'point', charges: 2, chKit: 52, gap: SKP_GAP,
+        ind: { t: 'circle', r: SKP_R }, ai: { t: 'point', r: 150, delay: 0.4, keep: true, ok: (h, t) => patrolOk(h, t) },
+        desc: lv => `Send a hawk to circle over a place for ${SKP_T}s (2 kept ready). It sees everything within ${SKP_R} of it, into the grass and over walls, and enemies who come in are slowed ${Math.round(SKP_SLOW * 100)}% for 1s. It still dives for her at whatever she shoots within ${SKP_DIVE} of its post. Press twice, or once with no other patrol ready to send, and all of her hawks fly home at once: enemies in their way take ${L(lv, 95, 55)} (+35% bonus Attack) damage from each and are locked for ${SKP_LOCK}s.`,
+        fn(h, lv, tx, ty) { return patrolSend(h, lv, tx, ty); },
+        two: { name: 'Recall the Flock', ic: 'recallflock', cast: 'self', range: 0, ind: { t: 'self', r: 0 }, ai: { t: 'recall' },
+          desc: lv => `Call every hawk on patrol back to her gauntlet. Each cuts through whoever is in its way for ${L(lv, 95, 55)} (+35% bonus Attack) damage and puts Aether Lock on them for ${SKP_LOCK}s.`,
+          fn(h, lv) { return hawksHome(h, lv) > 0; } } },
+    ],
+  },
 };
 /* Heroes as they were before they were made over. A match of an older kit than `kit` is played by `def` (heroDef), with the passive
    and the sounds it had then: the old skills, the old numbers, and what the bots made of them. */
@@ -2397,6 +2605,10 @@ const PASSIVES = {
     desc: `Her basic attacks, and every strike of her skills, leave a nettle on heroes and monsters (${NT_T}s). The ${NT_MAX}th numbs them for ${NUMB_T}s: 45 (+10 per level, +25% Magic) magic damage, slowed ${Math.round(NUMB_SLOW * 100)}%, and they deal ${Math.round(NUMB_K * 100)}% less damage. Each time she numbs somebody, the worst hurt allied hero within ${NT_MEND_R} of her (she counts too) regains 50 (+9 per level, +25% Magic) health.`,
     basic(h, t, ctx) { ctx.after = tgt => { nettle(h, tgt); }; },
     hit(h, t) { nettle(h, t); } },
+  sable: { name: 'Aether Lock & Gilded Flock', ic: 'aetherlock', c: '#5fe2e8',
+    desc: `She commands ${HK_N} Clockwork Hawks. Her basic attacks deal ${Math.round(HK_SHOT * 100)}% of her Attack and put Aether Lock on their target for ${AL_T}s (one target at a time), and with each a hawk that is ready dives at it: ${Math.round(HK_K * 100)}% of her Attack + 25 (+6 per level) damage. If what she shoots is no hero, the hawk goes for an enemy hero who is locked and within ${HK_CMD} of her instead. A hawk needs ${HK_REST}s after a dive, less with more attack speed. A dive strikes critically when the shot it went with does, and always on enemies under ${Math.round(HK_LOW * 100)}% health: for ${Math.round(HK_CRIT * 100)}%, and more with items that add to critical damage. Turrets take the whole of her Attack from her shots, and no dives.`,
+    basic(h, t, ctx) { ctx.amt *= HK_SHOT; ctx.after = tgt => { alSet(h, tgt, AL_T, true); }; hawkDive(h, t, ctx.crit); },
+    tick(h) { sableTick(h); } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -2635,13 +2847,20 @@ const SKINS = {
     { name: 'Midnight Angler', look: { body: '#0f1c22', trim: '#8dffb0', skin: '#7f9a9c', hair: '#14252b', glow: '#6dff9e', bell: '#16323a', bell2: '#3fd88a', rim: '#9dffc4', frill: '#2b5a58', ribbon: '#1d4247', tent: '#6dff9e', pearl: '#d8ffe6', eye: '#caffdc', core: '#e8ff8a' },
       sk: ['#6dff9e', '#9dffc4', '#c8ff5a'], aura: '#6dff9e' },
   ],
+  sable: [
+    { name: 'Clockwork Falconer' },
+    { name: 'Snowowl Regent', look: { body: '#dfe5ee', trim: '#9fb2cc', skin: '#f0d2be', hair: '#d9dbe4', glow: '#8fd0ff', vest: '#6f86b0', brass: '#b9c4d4', leather: '#4a5870', cravat: '#ffffff', stock: '#2f3a52', lens: '#a8dcff', metal: '#8a98ae', pants: '#3a4560', boot: '#46546e' },
+      sk: ['#a8dcff', '#dff0ff', '#8fc4ff', '#8fd0ff'], aura: '#a8dcff' },
+    { name: 'Nightjar Assassin', look: { body: '#241a26', trim: '#c2583a', skin: '#e2b498', hair: '#7a2a22', glow: '#ff7a4a', vest: '#5c1f24', brass: '#6a4a44', leather: '#33221e', cravat: '#2f2630', stock: '#3a2620', lens: '#ff9a5a', metal: '#2c2a30', pants: '#17141a', boot: '#2a1c1a' },
+      sk: ['#ff8a4a', '#ffb070', '#ff6a3a', '#ff7a4a'], aura: '#ff7a4a' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
 function skinColor(key, skin, i) { if (i === 4) i = 3; const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }       // (4: the slot of a fourth skill, the fourth in the list)
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  zarek: ['zbolt', 'ztether', 'zcata', 'zspire'], nerith: ['tide', 'bubble', 'flood'],   lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'], golgoth: ['roots', 'spore', 'erupt'] };
+  zarek: ['zbolt', 'ztether', 'zcata', 'zspire'], nerith: ['tide', 'bubble', 'flood'], sable: ['flare', 'boom', 'hawkcry', 'hawk', 0, 'hawkcry', 'hawk'],   lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'], golgoth: ['roots', 'spore', 'erupt'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k in HEROES_WAS) HEROES_WAS[k].def.passive = HEROES_WAS[k].passive;
 /* a hero as written, made ready: its key, what its class gives it, and each skill's later stages filled out from the skill itself

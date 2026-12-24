@@ -1207,7 +1207,7 @@ function aiChain(h, i, re, A, t) {
 /* second casts: flash to a marked enemy, call thrown blades home, leap again. only = just the ones that cost nothing to try */
 function aiRecast(h, t, foes, only) {
   const hpF = h.hp / h.maxHp;
-  for (let i = 0; i < 3; i++) {
+  for (const i of slotsOf(h)) {
     const re = recastOf(h, i); if (!re) continue;
     const s = skDef(h, i), A = stageDef(s, re).ai;
     if (A.t === 'chain') { if (t && aiChain(h, i, re, A, t)) return true; continue; }
@@ -1255,6 +1255,9 @@ function aiRecast(h, t, foes, only) {
       const est = (colDmg(h, h.sk[i]) + (t.maxHp - t.hp) * COL_HP) * 100 / (100 + Math.max(0, t.mr));
       if (!(t.hp + shieldOf(t) <= est * 0.9 || h.pv.st - G.t < 1.3 || hpF < 0.25)) continue;
       const c = aiAim(h, t, 0, COL_T * 0.6); if (castSkill(h, i, c.x, c.y)) return true;
+    } else if (A.t === 'converge') {       // (Sable: the hawks down on her quarry at once, if that will finish him, or if he is about to be out of everybody's reach)
+      const S = h.pv.sk; if (!S || S.fell) continue; const q = S.tgt, est = srkFall(h, S.lv) * (1 + SRK_MORE * clamp((1 - q.hp / q.maxHp) / (1 - SRK_AT), 0, 1)) * 100 / (100 + Math.max(0, q.armor * (1 - h.ppenP) - h.ppen));
+      if (q.hp + shieldOf(q) <= est * 0.92 && castSkill(h, i, h.x, h.y)) return true;
     } else if (A.t === 'gap2' && t && t.kind === 'hero') {
       const d = hyp(t.x - h.x, t.y - h.y);
       if (d > h.range + 110 && d <= s.range + h.range && t.hp / t.maxHp < 0.45 && hpF > 0.35 && h.rootT <= 0 && !turretThreat(h.team, t.x, t.y, 40, h) && castSkill(h, i, t.x, t.y)) return true;
@@ -1292,6 +1295,7 @@ function aiCombat(h, t, foes) {
       case 'camo': if (!h.camo && !lethalReady(h) && d <= h.range + 240) c = { x: h.x, y: h.y }; break;       // under the cloak for the next Long Shot, whenever one is not ready
       case 'snipe': if (t.kind === 'hero' && d > (t.melee ? 450 : 330) && d <= s.range * 0.8 && (tF < 0.6 || t.stunT > 0.3 || t.rootT > 0.3) && !foes.some(e => e !== t && e._d < 420)
         && (d - t.r > h.range + 40 || 4 * snipeDmg(h, lv, t) > 2.2 * h.ad * h.asp * (1 + h.crit * (h.critDmg - 1)))) c = { x: t.x, y: t.y }; break;       // four rounds for somebody hurt or held, from where nobody is on top of her; and only at somebody her gun cannot reach anyway, or while they come to more than the shots she would fire in their place
+      case 'quarry': { const q = srkPick(h, t.x, t.y), f = q ? q.hp / q.maxHp : 1; if (q && t.kind === 'hero' && d <= s.range && f > 0.08 && (f < 0.62 || foes.length >= 3)) c = { x: q.x, y: q.y }; break; }       // (Sable: her ultimate, for somebody hurt enough that it may be the end of him)
       case 'siege':       // (Vance: the braces go in for somebody his shells would reach from where he stands: not with one of theirs at his elbow, not hurt, and not in the fire of one of their turrets)
         if (!h.siege && t.kind === 'hero' && d - t.r > 300 && d - t.r <= h.range + sgRange(lv) - 70 && hpF > 0.45 && !foes.some(e => e._d < (e.melee ? 430 : 300)) && !turretThreat(h.team, h.x, h.y, 40, h)) c = { x: h.x, y: h.y };
         break;
@@ -1427,6 +1431,8 @@ function gyreOk(h, t) {
   if (h.form || t.kind !== 'hero' || h.sk[1] < 1 || h.cds[1] > 0 || h.rootT > 0 || h.mp < skillCost(h.def.skills[1], h.sk[1]) + skillCost(h.def.skills[0], h.sk[0])) return true;
   return t.hp / t.maxHp < 0.25 || echoesOf(h).length > 0 || !!turretThreat(h.team, t.x, t.y, 40, h);
 }
+/* Sable's patrols: a bot sends a hawk over whoever it is fighting (their side of him, so that what the hawk looses comes from behind him) while two are still with it, and not at minions. */
+function patrolOk(h, t) { if (!t || (t.kind !== 'hero' && !t.epic)) return false; let free = 0, there = false; for (const k of flock(h)) { if (hawkFree(h, k)) free++; if (hawkOut(k) && hyp(k.a.x - t.x, k.a.y - t.y) < SKP_R) there = true; } return free >= 2 && !there; }
 function aiCloak(h) { const s = skDef(h, 0), lv = h.sk[0]; if (lv && s.ai.t === 'camo' && h.cds[0] <= 0 && !h.camo && h.mp >= skillCost(s, lv)) castSkill(h, 0, h.x, h.y); }
 function aiPoke(h, t, foes) {
   const a = h.ai, keen = smart47(h, 128); if (rnd() > a.P.skill * (keen ? 0.8 : 0.6) || h.mp / h.maxMp < (keen ? 0.3 : 0.35)) return;       // (a keen bot harries whoever is in reach of its skills more often, and for longer into its mana: KIT_V 47)
