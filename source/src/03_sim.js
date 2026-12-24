@@ -269,7 +269,7 @@ function recalc(h) {
   if (h.wdK) h.maxHp *= h.wdK;       // (a fallen hero of Wave Defense)
   h.maxMp = h.def.energy ? ENERGY_MAX : b.mp + b.mpG * l + (it.mp || 0);       // (energy: Focus, a bar of one size whatever she carries)
   h.ad = (b.ad + b.adG * l + (it.ad || 0) + ad) * (1 + adP);
-  h.ap = ((it.ap || 0) + ap) * (h.has.zenith ? 1.2 : 1);
+  h.ap = ((it.ap || 0) + ap + (h.def.steal ? (h.pv.pg | 0) * LT_PAGE : 0)) * (h.has.zenith ? 1.2 : 1);
   h.armor = b.armor + b.armorG * l + (it.armor || 0) + armor + (fm0 ? fm0.tough : 0);
   h.mr = b.mr + b.mrG * l + (it.mr || 0) + mr + (fm0 ? fm0.tough : 0);
   const fm = h.form && h.def.forms ? h.def.forms : null;       // the second form fights hand to hand
@@ -293,7 +293,7 @@ function skillCd(s, lv) { return s.max > 1 ? lerp(s.cd[0], s.cd[1], (lv - 1) / (
    cooldown). h.cds[i] stays what every asker of it takes it for, the time until the skill can be cast: the gap after a cast
    that left another ready, or the wait for one to come back. */
 function chargesOf(s) { return s.charges > 1 && G.kit >= (s.chKit || 0) ? s.charges : 0; }
-function chargesLeft(h, i) { const n = chargesOf(skDef(h, i)); return n ? n - h.chg[i] : -1; }       // (-1: not a skill of that kind)
+function chargesLeft(h, i) { const n = i === 2 && h.st ? 0 : chargesOf(skDef(h, i)); return n ? n - h.chg[i] : -1; }       // (-1: not a skill of that kind)
 function skillCost(s, lv) { const c = s.costWas && G.kit < s.costWas.kit ? s.costWas.v : s.cost; return Math.round(s.max > 1 ? lerp(c[0], c[1], (lv - 1) / (s.max - 1)) : c[0]); }       // (costWas: what it cost in matches of an older kit)
 /* A hero with two forms keeps a second set of skills in `alt`; whichever form he is in decides what a slot casts. */
 /* A fourth skill (Zarek's, from KIT_V 48), on the W key. Its state is slot SK_W of a hero's skill arrays (sk, cds, chg, chT, re,
@@ -304,8 +304,9 @@ function skillCost(s, lv) { const c = s.costWas && G.kit < s.costWas.kit ? s.cos
 const SK_W = 4, skIx = i => i === SK_W ? 3 : i, four = h => h.def.skills.length > 3;
 const SLOTS3 = [0, 1, 2], SLOTS4 = [0, 1, 2, SK_W], BASIC2 = [0, 1], BASIC3 = [0, SK_W, 1], COMB3 = [2, 0, 1];
 const slotsOf = h => four(h) ? SLOTS4 : SLOTS3, basicsOf = h => four(h) ? BASIC3 : BASIC2, combOf = h => h.def.comb || COMB3;
+const skLv = (h, i) => i === 2 && h.st ? h.st.lv : h.sk[i];       // the level a slot's skill is cast at (Ravel: what he has stolen has a level of its own)
 const sk5 = () => [0, 0, 0, 0, 0];
-function skDef(h, i) { const s = h.def.skills[skIx(i)]; return h.form && s.alt ? s.alt : s; }
+function skDef(h, i) { if (i === 2 && h.st) return h.st.s; const s = h.def.skills[skIx(i)]; return h.form && s.alt ? s.alt : s; }
 function baseSk(h) { return four(h) ? sk5() : [0, 0, h.def.freeUlt ? 1 : 0]; }       // freeUlt: the ultimate (a change of form) is known from the start
 function canLevel(h, i) {
   if (h.sp < 1 || i === 3 || i > SK_W) return false; const s = h.def.skills[skIx(i)]; if (!s) return false;
@@ -550,6 +551,8 @@ function dmg(src, tgt, amt, type, f) {
   if (structure && src) { tgt.hitBy = src; tgt.hitT = G.t; }
   if (src) {
     if (src.numbT > G.t) a *= 1 - NUMB_K;       // (numbed by Nerith's nettles)
+    if (src.frayT > G.t) a *= 1 - src.frayK;       // (frayed by Ravel's bolt)
+    if (f.skill && G.cx && G.cx.amp && G.cx.h === src) a *= G.cx.amp;       // (a skill Ravel has stolen from somebody who lives by his Attack)
     if (src.kind === 'minion' && tgt.kind === 'hero') a *= 0.75;
     if (src.fk && src.kind === 'hero') a *= structure ? src.wdD * WD.fallen.wall : src.wdD;       // (a fallen hero of Wave Defense)
     if (src.kind === 'hero' && tgt.kind === 'monster' && src.retri) a *= 1.25;
@@ -674,7 +677,7 @@ function heroDeath(u, kh, src) {
   u.buffs = []; u.shields = []; u.stunT = u.rootT = 0; u.tauntT = 0; u.tauntBy = null; u.dash = u.leap = u.disp = u.air = null; u.recallT = 0; u.windT = 0; u.atkTarget = null; u.mvx = u.mvy = 0; u.z = 0;
   if (u.boon) { if (G.boon && G.boon.by === u.id) { u.shellT = -99; u.wet = false; } else { boonOff(u); fx('boonLost', u.x, u.y, { id: u.id }); } }       // (the one who slew Riverback keeps its blessing; his shell is whole again when he is back)
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
-  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; u.pm = null; u.pb = null; u.cb = null; u.rot = null; u.ion = null; u.blindT = 0; endFlurry(u); if (u.def.cannon) { u.siege = null; u.pv.pr = 0; } u.al = null; u.seen = null; if (u.def.falcon) sableFell(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
+  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; u.pm = null; u.pb = null; u.cb = null; u.rot = null; u.ion = null; u.blindT = 0; endFlurry(u); if (u.def.cannon) { u.siege = null; u.pv.pr = 0; } u.al = null; u.seen = null; u.frayT = 0; if (u.st) theftEnd(u); if (u.def.falcon || (u.def.steal && u.pv.hk)) sableFell(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
   if (u.fk) { wdFell(u, kh); return; }       // (a fallen hero: what it was worth is a foe's worth)
   const E = 1 - u.team; G.kills[E]++;
   const assists = [];
@@ -1054,12 +1057,12 @@ function gwStart(h, t, lv) {
   h.gw = { lv, n: 0, t: GW_FIRST, first: t, last: null, got: {}, x0: h.x, y0: h.y, lx: h.x, ly: h.y, out: GW_OUT, c: G.cx };
   h.locked = true; h.away = true; h.atkTarget = null; h.chase = false; h.windT = 0; h.dash = null; h.mvx = h.mvy = 0; h.recallT = 0;
   h.vis[1 - h.team] = false;
-  if (G.kit >= 26) h.re[0] = { until: G.t + GW_FIRST + GW_GAP * (GW_N - 1) + GW_OUT + 0.4, ready: G.t + GW_ARM };       // (kit 26: pressed again in the glass, the skill is her choice of where to step out: gwTurn)
+  if (G.kit >= 26) h.re[reIx(h, 0)] = { until: G.t + GW_FIRST + GW_GAP * (GW_N - 1) + GW_OUT + 0.4, ready: G.t + GW_ARM };       // (kit 26: pressed again in the glass, the skill is her choice of where to step out: gwTurn)
   skfx(h, 'odile0', h.x, h.y, { tx: t.x, ty: t.y, tid: t.id });
 }
 function gwTurn(h) {       // Glasswalk pressed again while she is in the glass: out where she went in; and again: beside them after all
-  const S = h.gw, r = h.re[0]; if (!S || !r) { h.re[0] = null; return false; }
-  S.back = !S.back; h.re[0] = { until: r.until, ready: 0, span: r.span };       // (lit still: she may change her mind until she is out)
+  const S = h.gw, ri = skAt(h, 0), r = h.re[ri]; if (!S || !r) { h.re[ri] = null; return false; }
+  S.back = !S.back; h.re[ri] = { until: r.until, ready: 0, span: r.span };       // (lit still: she may change her mind until she is out)
   skfx(h, 'odile0b', S.x0, S.y0, { on: S.back ? 1 : 0 });
 }
 function gwNext(h, S) {       // who is cut next: the nearest not yet cut within a step of the last one; failing that the first of them again, or the nearest of those already cut
@@ -1089,7 +1092,7 @@ function gwTick(h, dt) {
   if (S.n >= GW_N) { S.out -= dt; if (S.out <= 0) gwEnd(h); }
 }
 function gwEnd(h) {       // out of the glass: beside the first of them if they still stand, else beside the last one cut, else where she went in; or where she went in because she chose to (S.back)
-  const S = h.gw; if (!S) return; h.gw = null; h.locked = false; h.away = false; if (h.re[0]) h.re[0] = null;
+  const S = h.gw; if (!S) return; h.gw = null; h.locked = false; h.away = false; { const ri = skAt(h, 0); if (h.re[ri]) h.re[ri] = null; }
   const who = !S.first.dead && !S.first.locked ? S.first : S.last && !S.last.dead && !S.last.locked ? S.last : null, t = S.back ? null : who;
   if (t) { const a = fatan2(S.y0 - t.y, S.x0 - t.x), p = clampWalk(t.x, t.y, t.x + fcos(a) * (t.r + 52), t.y + fsin(a) * (t.r + 52)); h.x = p.x; h.y = p.y; h.face = fatan2(t.y - h.y, t.x - h.x); }
   else { h.x = S.x0; h.y = S.y0; if (S.back && who) h.face = fatan2(who.y - h.y, who.x - h.x); }       // (back where she went in, by choice: facing what she left)
@@ -1103,12 +1106,12 @@ function gwEnd(h) {       // out of the glass: beside the first of them if they 
    is up, when she moves or is told to attack, when she casts anything (the second press of the skill itself is Rise), or when she
    is seized (a stun, a taunt, a throw); and however it ends her edge is keen (the buff 'keen', which her passive reads). */
 function anStart(h, lv) {
-  h.med = { t: AN_T, acc: 0, lv, k: 0 }; h.re[1] = { until: G.t + AN_T + 0.3, ready: G.t + AN_READY };
+  h.med = { t: AN_T, acc: 0, lv, k: 0 }; h.re[reIx(h, 1)] = { until: G.t + AN_T + 0.3, ready: G.t + AN_READY };
   h.atkTarget = null; h.chase = false; h.windT = 0; h.mvx = h.mvy = 0;
   skfx(h, 'odile1', h.x, h.y, { dur: AN_T });
 }
 function anEnd(h, dead) {
-  const M = h.med; if (!M) return; h.med = null; h.re[1] = null; if (dead) return;
+  const M = h.med; if (!M) return; h.med = null; h.re[skAt(h, 1)] = null; if (dead) return;
   addBuff(h, { k: 'keen', t: KEEN_T, lv: M.lv }); h.atkCd = 0;
   skfx(h, 'odile1x', h.x, h.y, { dur: KEEN_T });
 }
@@ -1374,7 +1377,7 @@ function wickBasic(h, t, ctx) {
 function solarGyre(h, lv, ang) {
   let twin = null, bd = GYRE_ECHO_R; for (const u of echoesOf(h)) { const d = hyp(u.x - h.x, u.y - h.y); if (d <= bd) { bd = d; twin = u; } }
   skfx(h, 'hvQ', h.x, h.y, { ang, d: GYRE_D, tw: twin ? twin.id : 0 });
-  h.re[0] = { until: G.t + PALM_T, ready: G.t + PALM_ARM };
+  h.re[reIx(h, 0)] = { until: G.t + PALM_T, ready: G.t + PALM_ARM };
   startDash(h, ang, GYRE_D, GYRE_SPEED, { w: GYRE_W, stopOn: () => true, hit(e) { gyreHit(h, lv, e, ang, twin); } });
 }
 function gyreHit(h, lv, e, ang, twin) {
@@ -1387,7 +1390,7 @@ function gyreHit(h, lv, e, ang, twin) {
 /* The Searing Star-Disc (Solar Gyre while he is the Sovereign): it flies through whatever is not a hero and bursts on the first
    hero, or where its flight ends, into a vortex that hurts and slows for a while. */
 function starDisc(h, lv, ang) {
-  let burst = false; h.re[0] = { until: G.t + PALM_T, ready: G.t + PALM_ARM };
+  let burst = false; h.re[reIx(h, 0)] = { until: G.t + PALM_T, ready: G.t + PALM_ARM };
   const go = (x, y) => { if (burst) return; burst = true; discVortex(h, lv, x, y); };
   skfx(h, 'hvD', h.x, h.y, { ang });
   lineProj(h, ang, { speed: DISC_SPEED, range: DISC_RANGE, w: DISC_W, pierce: true, quiet: true, look: 'stardisc', c: '#ffd76a', ci: 0,
@@ -1428,7 +1431,7 @@ function incenseEchoes(h, lv, ang) {
   const n = h.form ? LAN_N2 : LAN_N, x0 = h.x, y0 = h.y, c = fcos(ang), sn = fsin(ang);
   for (let i = 0; i < n; i++) { const side = i === 2 ? 0 : i ? 1 : -1, f = i === 2 ? 0.3 : 0.78, p = clampWalk(x0, y0, x0 + c * INC_D * f - sn * 88 * side, y0 + sn * INC_D * f + c * 88 * side); lanSpawn(h, p.x, p.y, lv, i); }
   skfx(h, 'hvW', x0, y0, { ang, d: INC_D });
-  h.re[1] = { until: G.t + VAULT_T, ready: G.t + VAULT_ARM };
+  h.re[reIx(h, 1)] = { until: G.t + VAULT_T, ready: G.t + VAULT_ARM };
   startDash(h, ang, INC_D, INC_SPEED, {});
 }
 /* Spark Vault: the echo he kicks off is the one that lets him land nearest the spot he points at (of those within VAULT_PICK of him:
@@ -1511,7 +1514,7 @@ function tickCommon(u, dt) {
   if (u.air) {       // thrown up: over the top and down again
     const a = u.air; a.t += dt; const k = a.t / a.dur;
     if (k >= 1) { u.air = null; if (!u.leap) u.z = 0; fx('land', u.x, u.y, { id: u.id }); sfx('thud', u.x, u.y); }
-    else if (!u.leap) u.z = a.z0 * (1 - k) + 4 * k * (1 - k) * a.h;
+    else if (!u.leap) u.z = a.lift ? a.z0 * (1 - k) + a.h * Math.min(1, a.t / 0.22, (a.dur - a.t) / 0.13) : a.z0 * (1 - k) + 4 * k * (1 - k) * a.h;       // (lift: hung up by Ravel's threads: up, and there for as long as they hold)
   }
   const ak = G.kit >= 33 && u.buffs.length ? atkK(u) : 1;       // (slowed of hand: Sari's gears and her dome)
   if (u.windT > 0) {
@@ -1614,7 +1617,7 @@ function toggleMood(h) { if (!canMood(h)) return false; h.sting = !h.sting; h.mo
 function startRecall(h) { if (G.brawl || h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.dash || h.leap || h.gw) return false; if (h.med) anEnd(h); h.recallT = 6; h.atkTarget = null; h.windT = 0; fx('recall', h.x, h.y, { id: h.id }); return true; }
 /* the second cast skill i is waiting for, if any: within its window, after whatever had to land first, and not while a refreshed
    skill is to be thrown again before its follow-up (more) */
-function recastOf(h, i) { const r = h.re[i]; return r && r.until > G.t && !(r.ready > G.t) && !(r.more && h.cds[i] <= 0 && h.mp >= skillCost(skDef(h, i), h.sk[i])) ? r : null; }
+function recastOf(h, i) { const r = h.re[i]; return r && r.until > G.t && !(r.ready > G.t) && !(r.more && h.cds[i] <= 0 && h.mp >= skillCost(skDef(h, i), skLv(h, i))) ? r : null; }
 /* A chain of casts on one button (hold): its cooldown waits while the chain is open, and between two of its presses the button is
    neither a fresh cast nor yet the next one. stageDef: what the button casts for the follow-up it has waiting. */
 function chainHold(h, i) { const r = h.re[i]; return !!(r && r.hold && r.until > G.t); }
@@ -1633,31 +1636,34 @@ function useItem(h) {
   A.fn(h, A, dur); h.actCd = A.cd; h.actN++; h.revealT = G.t + 1.2; if (h.camo) camoOff(h); return true;
 }
 function castSkill(h, i, tx, ty) {
-  if (h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.disp || (h.gw && !(i === 0 && recastOf(h, 0))) || (h.castLock > 0 && !(h.snipe && i !== 2)) || G.over) return false;       // (in the middle of Four Rounds her other two skills are hers to break it off with, and her battle spell is hers to use)
+  if (h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.disp || (h.gw && !(i === skAt(h, 0) && recastOf(h, i))) || (h.castLock > 0 && !(h.snipe && i !== 2)) || G.over) return false;       // (in the middle of Four Rounds her other two skills are hers to break it off with, and her battle spell is hers to use)
   const f0 = h.form;
   if ((h.dash || h.leap) && !(h.def.fluid && i < 3)) return false;       // a fluid hero throws and flashes in the middle of his own dash
   const sp = i === 3, s0 = sp ? SPELLS[h.spell] : skDef(h, i);
-  const lv = sp ? 1 : h.sk[i]; if (lv < 1) return false;
+  const lv = sp ? 1 : skLv(h, i), th = i === 2 && h.st ? h.st : null; if (lv < 1) return false;
   const re = sp ? null : recastOf(h, i), s = stageDef(s0, re);
   if (!re && !sp && chainHold(h, i)) return false;       // between two presses of a chain: not yet
   if (!re && (sp ? h.spellCd : h.cds[i]) > 0) return false;
-  const cm = sp || re ? 0 : chargesOf(s0); if (cm && h.chg[i] >= cm) return false;
+  if (th && th.used && !re) return false;       // (stolen, and cast already)
+  const cm = sp || re || th ? 0 : chargesOf(s0); if (cm && h.chg[i] >= cm) return false;
   const cost = sp || re ? 0 : skillCost(s0, lv); if (h.mp < cost) return false;
   if (s.noRoot && h.rootT > 0) return false;
   let dx = tx - h.x, dy = ty - h.y, d = hyp(dx, dy);
   if (!(d > 1)) { dx = fcos(h.face); dy = fsin(h.face); d = 1; tx = h.x + dx; ty = h.y + dy; }
   const ang = fatan2(dy, dx);
   if (s.cast === 'point' && s.range && d > s.range) { tx = h.x + dx / d * s.range; ty = h.y + dy / d * s.range; }
-  { const pc = G.cx; G.cx = { h, n: s.name, ic: s.ic, c: s.c }; const went = s.fn(h, lv, tx, ty, ang, re); G.cx = pc; if (went === false) return false; }
+  { const pc = G.cx; G.cx = { h, n: s.name, ic: s.ic, c: s.c }; if (th) { G.cx.st = 1; if (th.amp) G.cx.amp = 1 + ST_AMP * h.ap; } const went = s.fn(h, lv, tx, ty, ang, re); G.cx = pc; if (went === false) return false; }
   if (h.tp && !sp) tpStop(h, true);
-  if (h.med && !(i === 1 && (re || !sp))) anEnd(h);       // (anything but Anneal itself, which is how she got there, and Rise, which is how she gets up)
+  if (h.med && !(i === skAt(h, 1) && (re || !sp))) anEnd(h);       // (anything but Anneal itself, which is how she got there, and Rise, which is how she gets up)
   h.mp -= cost; if (h.camo && !s.hush) camoOff(h);       // (whatever she casts from under her cape, but the cape itself, brings her out from under it)
   if (re) { if (h.re[i] === re) h.re[i] = null; } else if (sp) h.spellCd = s.cd; else if (cm) { if (!(h.chg[i] > 0)) h.chT[i] = skillCd(s0, lv) * (1 - h.cdr); h.chg[i]++; h.cds[i] = h.chg[i] >= cm ? h.chT[i] : s0.gap || 0.5; }       // (one of several kept ready: the first of them spent starts the wait for it; the last leaves only that wait)
+  else if (th) h.pv.cdF = h.cds[i] = Math.max(ST_MIN[clamp(h.sk[2], 1, 3) - 1], skillCd(s0, lv)) * (1 - h.cdr);       // (cdF: the whole of the wait, for his button)
   else h.cds[i] = s0.cdNow != null ? s0.cdNow : skillCd(s0, lv) * (1 - h.cdr);
+  if (!re && !sp && !s.quiet && G.kit >= 53) { skillSeen(h, i, s0, f0, th); if (h.def.steal && i !== 2 && h.snipe) snipeBreak(h); }
   if (s.quiet) return true;       // (a choice made, not a cast: nothing of hers moves, and nothing of it is seen or heard but what its own effect shows)
   if (s.cast !== 'self') h.face = ang;
   if (!re && !sp) h.castT[i] = G.t;
-  h.recallT = 0; h.windT = 0; h.castAnim = 0.3; h.castN++; h.castI = i === SK_W ? (re ? 14 : 13) : re ? i + (s.stage === 3 ? 10 : 4) : f0 && !sp && h.def.skills[i].alt ? i + 7 : i; if (!s.hush) h.revealT = G.t + 1.2; h.lastCombatT = G.t;       // castI 4..6: the second cast of skill 0..2; 10..12: the third
+  h.recallT = 0; h.windT = 0; h.castAnim = 0.3; h.castN++; h.castI = th ? 6 : i === SK_W ? (re ? 14 : 13) : re ? i + (s.stage === 3 ? 10 : 4) : f0 && !sp && !th && h.def.skills[i].alt ? i + 7 : i; if (!s.hush) h.revealT = G.t + 1.2; h.lastCombatT = G.t;       // castI 4..6: the second cast of skill 0..2; 10..12: the third
   if (!sp) { const pv = h.def.passive; if (pv && pv.cast) pv.cast(h, i); }
   const big = !!s0.ult && !re && !s0.swap;
   fx('cast', h.x, h.y, { c: s.c, id: h.id, ult: big, i }); sfx(s.snd || (big ? 'ult' : 'skill'), h.x, h.y); if (s.snd && big) sfx('ult', h.x, h.y);
@@ -1697,9 +1703,9 @@ function playerControl(h) {
    her other skills: snipeBreak). A round flies at its mark and follows them (step), a little past SNIPE_R at most: it goes by minions
    and creeps and stops in the first enemy hero it meets, so only somebody in the way, or a great deal of distance, saves the mark. */
 function snipeShot(h, S) {
-  const t = S.tgt, ang = fatan2(t.y - h.y, t.x - h.x), lv = S.lv, def = h.def.skills[2], pc = G.cx; let live = true;
+  const t = S.tgt, ang = fatan2(t.y - h.y, t.x - h.x), lv = S.lv, def = h.st ? h.st.s : h.def.skills[2], pc = G.cx; let live = true;
   S.n--; h.face = ang; h.castN++; h.castI = 6; h.revealT = Math.max(h.revealT, G.t + 1.2);
-  G.cx = { h, n: def.name, ic: def.ic, c: def.c };
+  G.cx = { h, n: def.name, ic: def.ic, c: def.c }; if (h.st) G.cx.amp = 1 + ST_AMP * h.ap;
   lineProj(h, ang, { speed: SNIPE_SPEED, range: SNIPE_R + 200, w: SNIPE_W, pierce: true, quiet: true, look: 'round', c: def.c, ci: 2,
     step(p) { if (live && !t.dead && !t.locked) p.ang = fatan2(t.y - p.y, t.x - p.x); }, hit(e, p) {
     if (!live || e.kind !== 'hero') return; live = false; p.left = 0;
@@ -1725,7 +1731,7 @@ function autoSkills(h) { let g = 0; while (h.sp > 0 && g++ < 40) { if (canLevel(
 /* set a hero's level outright. auto: spend the skill points at once (ultimate first, the other two evenly); otherwise they are handed back to place by hand */
 function pracLevel(h, lv, auto) {
   if (h.form && h.def.forms.beast) beastOff(h, true); if (h.form && h.def.forms.sov) sovOff(h, true);
-  h.level = clamp(lv | 0, 1, 15); h.xp = 0; h.sk = baseSk(h); h.sp = h.level; h.form = 0; h.cds = sk5(); h.chg = sk5(); h.chT = sk5(); h.re = [null, null, null];
+  h.level = clamp(lv | 0, 1, 15); h.xp = 0; h.sk = baseSk(h); h.sp = h.level; h.form = 0; h.st = null; h.cds = sk5(); h.chg = sk5(); h.chT = sk5(); h.re = [null, null, null];
   if (auto) autoSkills(h);
   recalc(h); h.hp = h.maxHp; h.mp = h.maxMp;
 }
@@ -2374,11 +2380,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 52, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 52: Sable (nothing an older match has is changed by her: her hawks, her locks, her screen and what her patrols see are set by her skills alone). 51: Nerith, and Gildbacks in the two pits with the wards they leave (GILD; an older match has neither). 50: Zarek, the first hero with four skills (nothing an older match has is changed by him: his charges, his circuit, his spires and rods are set by his skills alone, and the fourth skill's slot is read only for a hero that has one). 49: the bots fight each other for Riverback, hold their base when it is attacked, and are bolder (04_ai.js: smart49 bits 256, 512, 1024; nothing but the bots is changed). 48: Riverback comes up as four kinds, one after another and for the whole match, and leaves the side that slays it half as much again and a blessing (TURTLES; before, there was the one, which gave gold and experience and came up no more after 470 s). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 53, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 53: Ravel (nothing an older match has is changed by him: what a hero cast last is only written down from this kit on, and only he reads it). 52: Sable (nothing an older match has is changed by her: her hawks, her locks, her screen and what her patrols see are set by her skills alone). 51: Nerith, and Gildbacks in the two pits with the wards they leave (GILD; an older match has neither). 50: Zarek, the first hero with four skills (nothing an older match has is changed by him: his charges, his circuit, his spires and rods are set by his skills alone, and the fourth skill's slot is read only for a hero that has one). 49: the bots fight each other for Riverback, hold their base when it is attacked, and are bolder (04_ai.js: smart49 bits 256, 512, 1024; nothing but the bots is changed). 48: Riverback comes up as four kinds, one after another and for the whole match, and leaves the side that slays it half as much again and a blessing (TURTLES; before, there was the one, which gave gold and experience and came up no more after 470 s). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '074d407d': 1, '7d8704f1': 1, '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1, 'ddb53de8': 1, '57eb44a8': 1, 'b021a977': 1, 'f9236ad3': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; the one of kit 47, whose Riverback is the one it had; the one of kits 48 and 49, whose matches Zarek leaves as they were; and the one before this, kit 50, whose matches Wave Defense leaves as they were: it is a kind of match of its own; and the one of kit 51, whose matches Sable leaves as they were)
+const SIM_SAME = { '074d407d': 1, '7d8704f1': 1, '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1, 'ddb53de8': 1, '57eb44a8': 1, 'b021a977': 1, 'f9236ad3': 1, '5c98ae3d': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; the one of kit 47, whose Riverback is the one it had; the one of kits 48 and 49, whose matches Zarek leaves as they were; and the one before this, kit 50, whose matches Wave Defense leaves as they were: it is a kind of match of its own; and the one of kit 51, whose matches Sable leaves as they were)
 function simPlays(id, def) { return id === SIM_NAME || (!def && SIM_SAME[id] === 1); }       // (def: a recording of Wave Defense, which only the rules it was made under can play)
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -2455,7 +2461,7 @@ const NET_DU = 240, NET_STEPS = 2, NET_HOLD = { [A_BUY]: 1, [A_SELL]: 1, [A_LEVE
 const NET_PRE = 210;
 function actCan(h, k, a, b, c) {       // would this go through if it were done now? (so that a press is answered at once: it is done a moment later)
   switch (k) {
-    case A_CAST: { if (h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.disp || (h.gw && !(a === 0 && recastOf(h, 0))) || G.over) return false; const sp = a === 3; if (sp) return !(h.spellCd > 0); if (!(h.sk[a] >= 1)) return false; if (recastOf(h, a)) return true; if (chainHold(h, a) || h.cds[a] > 0) return false; const s = skDef(h, a); if (h.mp < skillCost(s, h.sk[a])) return false; return !(s.needs && b != null && !s.needs(h, b, c)); }       // (needs: a skill that is nothing without somebody to go for)
+    case A_CAST: { if (h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.disp || (h.gw && !(a === skAt(h, 0) && recastOf(h, a))) || G.over) return false; const sp = a === 3; if (sp) return !(h.spellCd > 0); if (!(h.sk[a] >= 1)) return false; if (recastOf(h, a)) return true; if (chainHold(h, a) || h.cds[a] > 0 || (a === 2 && h.st && h.st.used)) return false; const s = skDef(h, a); if (h.mp < skillCost(s, skLv(h, a))) return false; return !(s.needs && b != null && !s.needs(h, b, c)); }       // (needs: a skill that is nothing without somebody to go for)
     case A_MEND: return !(h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.gw || h.healCd > 0 || G.over || (h.hp >= h.maxHp - 1 && h.mp >= h.maxMp - 1));
     case A_ITEM: return itemReady(h);
     case A_LEVEL: return canLevel(h, a);

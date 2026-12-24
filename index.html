@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Shardfall Arena 3D</title><meta name="description" content="A 5v5 arena battle that runs in your browser: twenty-seven heroes, three lanes and a jungle. Play against bots, fight a 1v1, hold three lanes against waves of foes, or sit down at a table with friends by sending them a link."><meta property="og:type" content="website"><meta property="og:title" content="Shardfall Arena 3D"><meta property="og:description" content="A 5v5 arena battle that runs in your browser: twenty-seven heroes, three lanes and a jungle. Play against bots, fight a 1v1, hold three lanes against waves of foes, or sit down at a table with friends by sending them a link."><meta property="og:url" content="https://lyletayag56-bot.github.io/shardfall-arena/"><meta property="og:image" content="https://lyletayag56-bot.github.io/shardfall-arena/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#081216"><link rel="canonical" href="https://lyletayag56-bot.github.io/shardfall-arena/"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shardfall"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#081216;color:#e8f0ee}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Shardfall Arena 3D</title><meta name="description" content="A 5v5 arena battle that runs in your browser: twenty-eight heroes, three lanes and a jungle. Play against bots, fight a 1v1, hold three lanes against waves of foes, or sit down at a table with friends by sending them a link."><meta property="og:type" content="website"><meta property="og:title" content="Shardfall Arena 3D"><meta property="og:description" content="A 5v5 arena battle that runs in your browser: twenty-eight heroes, three lanes and a jungle. Play against bots, fight a 1v1, hold three lanes against waves of foes, or sit down at a table with friends by sending them a link."><meta property="og:url" content="https://lyletayag56-bot.github.io/shardfall-arena/"><meta property="og:image" content="https://lyletayag56-bot.github.io/shardfall-arena/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#081216"><link rel="canonical" href="https://lyletayag56-bot.github.io/shardfall-arena/"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shardfall"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#081216;color:#e8f0ee}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
 <style>
@@ -226,6 +226,7 @@ body:not(.touch) .rb .lb { display: none; }
 .rb.locked .chn { display: none; }
 .rb.armed { border-color: #fff; box-shadow: 0 0 0 2px var(--c), 0 0 18px var(--c), 0 4px 10px rgba(0,0,0,.55); animation: armed .5s ease-in-out infinite alternate; }
 /* pressed in a match with friends, and not done yet (it is done a moment later, on every screen at once): ringed, its picture dimmed */
+.rb.held:not(.armed) { border-color: #fff; box-shadow: 0 0 0 2px var(--c), 0 0 16px var(--c), 0 4px 10px rgba(0,0,0,.55); } .rb.held:not(.armed)::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--w, 1) * 1turn), transparent 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); }       
 .rb.sent:not(.armed):not(.live) { border-color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 16px rgba(255,255,255,.6), 0 4px 10px rgba(0,0,0,.55); } .rb.sent:not(.armed):not(.live) > svg { opacity: .5; }
 .rb.armed::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; background: conic-gradient(#fff calc(var(--w, 1) * 1turn), transparent 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); pointer-events: none; }
 @keyframes armed { to { filter: brightness(1.35); } }
@@ -1160,6 +1161,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Teleport</dt><dd>A battle spell for getting across the map. Press it and a map opens with every place you can arrive at marked: your side's turrets, your crystal and your minions. Choose one, stand still for 3 seconds, and you are beside it, running 60% faster for a moment. What you are coming to cannot be hurt until you are there, and both sides can see the light where you will arrive. Moving, or being stunned, taunted or thrown, breaks it off and gives back 30 seconds of its 75-second cooldown.</dd>
             <dt>Four more items</dt><dd><b>Squallsong</b> (Attack): attack speed, speed and crit; every few seconds a basic attack lets a squall loose that strikes its target and two more enemies near it with magic damage. <b>Dawnshard Blade</b> (Attack): Attack, attack speed and lifesteal; when a blow leaves you under 30% of your health you get a shield, armour, magic resist and speed for 3 seconds, once a minute. <b>Blade of Ruin</b> (Attack): the most Attack of any item, and a quarter more of it for 2 seconds whenever you hurt somebody who is under half their health. <b>Wellspring Charm</b> (Magic): Magic Power, health and 20% cooldown reduction; it gives back 15% of your mana every 10 seconds and lets cooldown reduction reach 45%.</dd>
             <dt>A boiler, a gauge and a siege gun</dt><dd><b>Vance</b> is a marksman who lays siege: slow on his feet, and hard to stand in front of. His passive, <b>Overpressure Rounds</b>, is the gauge under his mana. A basic attack adds 8 Pressure (12 if it strikes critically), a skill 15 and a shell of his barrage 20, up to 100. On a full gauge his next basic attack spends it all on a blast through everything in its way: each enemy takes the attack and more on top, and burns for 2% of its max health over three seconds. Left alone for five seconds the boiler vents: the Pressure falls away, and he is 15% quicker while it does. <b>Overpressure Siege Blast</b> fires a molten blast down a line, through everything, a tenth weaker for each enemy it has already gone through (never under half). Cast on a full gauge it spends it: the blast reaches further, goes through a quarter of their armour, and leaves a scorched path that burns whoever stands on it and shows them. <b>Cinder Canister</b> sets the ground alight for four seconds: enemies on it burn and are slowed. An Overpressure Round or a full-gauge Siege Blast fired through that ground sets it off: everybody on it is struck and rooted where he stands. For five seconds after the throw the same button is <b>Recoil Vent</b>: a blast in a cone in front of him that throws enemies back a little and slows them, and throws him the other way. It is the one way he has of getting out; on a full gauge he is thrown further and his own smoke hides him for a second (the Pressure is kept). <b>Siege Barrage</b> drives his braces in for up to six seconds: he reaches further, fires faster and takes 35% less damage, but cannot walk, and his basic attacks are shells that come down a moment later where the target stood, on everybody near it, and leave a crater that burns. A turret or a crystal he shells takes the whole of it. The stick does not move him then: it points his guns, and while it is held he shells the enemy nearest the way it points. Vent or cast it again and he stands down. A whole of it: the canister under them, shots until the gauge is full, and the round through the fire.</dd>
+            <dt>Stolen skills</dt><dd><b>Ravel</b>, the Spellthief, is a mage or a support with two skills of his own. <b>Marionette</b> (Q) hangs up an enemy near where you aim for 1.2 seconds; while they hang, press again to swing them up to 400 any way you like: whoever they come down on is stunned. Tapped, they go down on another enemy hero, or back to you. <b>Fraying Bolt</b> (E) leaps through up to six enemies; heroes it strikes deal less damage for a while, and each gives a shield to the most hurt hero on your side. <b>Spell Theft</b> (R) takes the last skill an enemy hero cast (an ultimate can be taken for 5 seconds, whatever they cast after it). Playing him, you see its sign over their head, with a gold rim if it is an ultimate and faint while they are out of reach. The button then <i>is</i> that skill for 40 seconds, to be cast once, with any second press it has; what you hold also glows in the ring of his cane, and everybody can see its sign over his head. After it he waits as long as the skill's own cooldown. Whenever an enemy hero casts near him, Q and E are ready a second sooner. Each different skill he steals and casts gives him 8 Magic for good, up to 96.</dd>
             <dt>Hawks and brass</dt><dd><b>Sable</b>, the Clockwork Falconer, is a marksman who fights with three <b>Clockwork Hawks</b>; the wings under her health bar show which are ready (gold), on patrol (teal) or in her screen (white). Each basic attack puts <b>Aether Lock</b> on its target and sends one ready hawk diving at it. Shoot a minion while an enemy hero is locked and near, and the hawk goes for the hero. On enemies under 35% health the dives always strike critically. <b>Razor-Feather Volley</b> (Q) is a flare through everything in its way; every hawk then looses three feathers at the first hero it struck, from wherever that hawk is. <b>Skyward Patrol</b> (W) posts a hawk over a place for 10 seconds: it sees into the grass and over walls, slows whoever comes in and still dives. Press W twice, or once with no other patrol ready, to call them all home through whoever is in between. <b>Aegis Wing</b> (E) throws her back and leaves two hawks as a screen that stops the first shot of an enemy hero, then knocks back whoever is in front. <b>Sovereign's Reckoning</b> (R) marks the hero you point at, or the weakest near there; six hawks rain feathers on them and then fall all at once, harder the more hurt they are. Press again to bring them down early. If the marked hero dies, two hawks dive with each of her attacks for 4 seconds.</dd>
             <dt>Tide and bell</dt><dd><b>Nerith</b>, the Tidebell, is a Support who can also hold the middle lane. Her passive, <b>Nettle</b>, leaves a nettle on whoever her attacks and skills strike; the fourth numbs them for 2.5 seconds (magic damage, 30% slower, and they deal 20% less damage) and mends the worst hurt allied hero near her. <b>Ebb and Flow</b> (Q) is a wave through everything in its way that heals allied heroes it passes, then flows back to wherever she is and drags the enemies it meets towards her: move after you cast it to choose where it brings them. <b>Drift Bubble</b> (E) shields allied heroes it floats over and catches the first enemy hero it reaches, carries them further along and bursts. <b>Drowned Hour</b> (R) floods a wide circle for 3.5 seconds: enemies in it are hurt and slowed, allies are healed and quicker, and at the end everyone still in the water is pulled into the middle and stunned.</dd>
             <dt>Lightning, brass and glass</dt><dd><b>Zarek</b>, the Fulgurite Conduit, is a midlane mage and the first hero with four skills (the fourth on <kbd>W</kbd>). His passive, <b>Ionic Circuit</b>, charges every enemy his skills strike for 5 seconds; each charged enemy within reach of Zarek or of another charged enemy is joined into his circuit by a line of lightning that burns them every half second while it holds, and when a new link closes he gets back 3% of his missing mana. <b>Arcing Discharge</b> (Q) is a fast bolt; if it passes one of his spires or rods it ricochets off it at the nearest enemy hero, flying on further and hitting a quarter harder. <b>Voltage Tether</b> (E) plants two brass rods across where he points, joined by three beams of lightning for 4.5 seconds: whoever crosses them, or stands on them as they go up, is struck, rooted and charged. <b>Grounding Spire</b> (W) drives a spire into the ground in a blast that slows; it stands for 8 seconds (two at most), makes his circuit burn harder near it, and is something for his bolt to ricochet off. <b>Fulgurite Cataclysm</b> (R) stands four spires in a diamond and, after 0.9 seconds, brings a thunderbolt down on the middle that shatters the ground into glass; whoever is in his circuit there is stunned and takes more. The combination: a tether behind them, a spire beside them, a bolt off one of the two, and the Cataclysm on top.</dd>
@@ -1271,8 +1273,8 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const FIG_V = '10uzq4z', ART_V = 'nhen2l';
-const SIM_ID = '5c98ae3d';
+const FIG_V = 'laelp4', ART_V = 'f16v0l';
+const SIM_ID = 'bca7ae84';
 const SITE_URL = "https://lyletayag56-bot.github.io/shardfall-arena/";
 const TURN_URL = "";
 'use strict';
@@ -1544,7 +1546,7 @@ function cadence(h, lv, ang, n) {       // cut n of three
   if (h.rootT > 0) sweep();       // held fast, she cuts where she stands
   else if (stay) { for (const e of touch) cut(e); sweep(); }       // already up against someone: no step
   else startDash(h, ang, CAD_STEP, 1500, { w: 70, hit: cut, stopOn: ahead, end: sweep });       // the step stops at the first enemy in her way, so she cuts from in front of him
-  if (!last) h.re[0] = { until: G.t + CAD_WIN, ready: G.t + CAD_GAP, n: n + 1, of: 3, hold: true };
+  if (!last) h.re[reIx(h, 0)] = { until: G.t + CAD_WIN, ready: G.t + CAD_GAP, n: n + 1, of: 3, hold: true };
 }
 /* gold plating: the outer turret of every lane wears PLATES plates of PLATE_HP until PLATE_TIME. The plating takes every blow first, and a hero
    is paid PLATE_GOLD for each plate's worth of it that he knocks off himself; whatever is still on at PLATE_TIME crumbles, unpaid */
@@ -1606,7 +1608,7 @@ function inspireHeal(h) { return 60 + 0.15 * h.ad + 0.15 * h.ap; }
    how many Rings the gong holds before her next basic attack lets them out; PEAL_R: how far that peal carries. */
 const CALL_R = 300, POOL_R = 480, POOL_T = 5, RING_MAX = 4, PEAL_R = 300;
 function callT(lv, kit) { return kit < 22 ? L(lv, 0.9, 0.1) : L(lv, 1.5, 0.4); }       // how long Brazen Call holds a hero: 1.5 to 3.5s as of KIT_V 22 (0.9 to 1.4 before; a description gives no kit and says today's)
-function ringAdd(h) { if (h.dead) return; const n = h.pv.n || 0; if (n >= RING_MAX) return; h.pv.n = n + 1; if (n + 1 === RING_MAX) skfx(h, 'hestaR', h.x, h.y, {}); }
+function ringAdd(h) { if (h.dead || h.key !== 'hesta') return; const n = h.pv.n || 0; if (n >= RING_MAX) return; h.pv.n = n + 1; if (n + 1 === RING_MAX) skfx(h, 'hestaR', h.x, h.y, {}); }
 function pealAmt(h) { return 40 + 0.05 * h.maxHp; }
 function peal(h) {       // the gong let out: a blow to everyone near her, and a shield for her of as much
   const amt = pealAmt(h); skfx(h, 'hestaP', h.x, h.y, { r: PEAL_R }); sfx('gong', h.x, h.y);
@@ -2067,7 +2069,7 @@ function foldPick(h, x, y) {
   let best = null, bd = 1e9;
   for (const e of G.units) {
     if (G.kit >= 41 && e.kind !== 'hero') continue;       // (KIT_V 41: heroes only)
-    if (e.team === h.team || !pmOn(h, e) || e.away === true || e.locked || (e.team !== NEUTRAL && !e.vis[h.team]) || hyp(e.x - h.x, e.y - h.y) - e.r > TFD_RANGE) continue;
+    if (e.team === h.team || !(pmOn(h, e) || h.def.steal) || e.away === true || e.locked || (e.team !== NEUTRAL && !e.vis[h.team]) || hyp(e.x - h.x, e.y - h.y) - e.r > TFD_RANGE) continue;
     const d = hyp(e.x - x, e.y - y) + (e.kind === 'hero' ? 0 : 1e5); if (d < bd) { bd = d; best = e; }
   }
   return best;
@@ -2597,7 +2599,7 @@ function srkDrop(h) {
 }
 function sableTick(h) {
   for (const k of flock(h)) { if (k.a && !(k.a.t > 0)) { const bk = hyp(k.a.x - h.x, k.a.y - h.y) / SKP_FLY; k.at = Math.max(k.at, G.t + bk); skfx(h, 'sable3z', k.a.x, k.a.y, { hk: k.i, back: bk }); k.a = null; } if (k.w && !(k.w.t > 0)) k.w = null; }
-  { let out = 0, free = 0, until = 0; const pts = []; for (const k of flock(h)) if (hawkOut(k)) { out++; until = Math.max(until, G.t + k.a.t); pts.push({ x: k.a.x, y: k.a.y, prop: k.a }); } else if (hawkFree(h, k)) free++;
+  if (h.def.falcon) { let out = 0, free = 0, until = 0; const pts = []; for (const k of flock(h)) if (hawkOut(k)) { out++; until = Math.max(until, G.t + k.a.t); pts.push({ x: k.a.x, y: k.a.y, prop: k.a }); } else if (hawkFree(h, k)) free++;
     const s = h.def.skills[3], send = free > 0 && chargesLeft(h, SK_W) > 0 && h.mp >= skillCost(s, Math.max(1, h.sk[SK_W])), since = G.t - h.castT[SK_W], ready = send && since > SKP_TAP ? 1e9 : h.castT[SK_W] + 0.18;
     if (!out) h.re[SK_W] = null; else { const re = h.re[SK_W] || (h.re[SK_W] = {}); re.until = until; re.ready = ready; re.pts = pts; } }       // (the call home is hers for as long as a hawk is out: as a second press right after sending one, or with no other to send)
   const S = h.pv.sk; if (!S) return;
@@ -2607,6 +2609,118 @@ function sableTick(h) {
   if (!S.fell) { if (G.t >= S.end || S.tgt.away === true) srkDrop(h); } else if (G.t > S.fell + SRK_FALL + SRK_AFTER) h.pv.sk = null;
 }
 function sableFell(h) { for (const k of flock(h)) { if (k.a) { k.a.called = 1; k.a.t = 0; } k.a = k.w = null; k.at = 0; } if (h.pv.sk) { h.pv.sk.z.t = 0; h.pv.sk = null; } h.pv.ry = h.pv.bl = 0; h.pv.lk = null; }       // (she is dead: what was in the air is over)
+/* Ravel (KIT_V 53), the Spellthief: a masked conjurer who works with threads of light, and whose ultimate is whatever his enemies did last.
+   MR_*: Marionette: how far off he can reach for somebody and how near the point they must be; how long they hang, how high; how far he can
+   swing them before they come down (THROW), what is under them (R) and how long that is stunned; what is hung up is slowed as it gets up.
+   FB_*: Fraying Bolt: reach, how near the point; how many more it leaps to, how far a leap goes, what each leap takes off it; for how long
+   whoever it struck deals less damage, and for how long what it frayed off them shields a friend, and how near to him that friend must be.
+   ST_*: Spell Theft: reach, how near the point; how long he holds what he took; for how long an ultimate stays the last thing somebody cast, whatever they do after it (KEEP); the least he waits after casting it, at each level; the wait if he
+   let it go to waste; what a skill that is not a mage's or a support's gains for each point of his Magic (AMP); how long after its cast a stolen
+   skill is still in his hands, so that what it does later finds its way (LINGER).
+   LT_*: Loose Threads: how near an enemy hero must cast for him to learn from it, how much sooner his two skills are back, the mana, and
+   how often at most; what each new skill he has cast is worth in Magic (PAGE), and how many are written down.
+   h.st, what he holds: { key, ix, f: whose skill it is, which, and of which form; s: the skill; lv; until; used: he has cast it; last: when;
+   amp }. While he holds one, the ultimate's slot is that skill for everybody who asks (skDef, skLv). A hero's lastSk = { key, ix, f, u: an ultimate, t: when }: the last
+   skill they cast that can be taken. Every skill is written for the hero it belongs to, and one that leaves something for a second press names
+   the slot it was written for: reIx says where that is for whoever is casting it. */
+const MR_RANGE = 640, MR_PICK = 230, MR_T = 1.2, MR_H = 150, MR_THROW = 400, MR_R = 230, MR_STUN = 1, MR_SLOW = 0.3, MR_SLOW_T = 1.5,
+  FB_RANGE = 700, FB_PICK = 230, FB_N = 5, FB_HOP = 360, FB_K = 0.9, FB_SPEED = 1700, FB_T = 3.5, FB_SH_T = 3, FB_NEAR = 850,
+  ST_RANGE = 950, ST_PICK = 330, ST_T = 40, ST_KEEP = 5, ST_MIN = [14, 11, 8], ST_IDLE = 5, ST_AMP = 0.0006, ST_LINGER = 1.2, ST_BASIC = [0.5, 0.75, 1],
+  LT_R = 1000, LT_CUT = 1, LT_MP = 0.02, LT_GAP = 0.4, LT_PAGE = 8, LT_MAX = 12;
+const mrDmg = (h, lv) => L(lv, 180, 44) + 0.6 * h.ap, fbDmg = (h, lv) => L(lv, 190, 44) + 0.6 * h.ap, fbLess = lv => L(lv, 0.16, 0.024), fbShield = (h, lv) => L(lv, 85, 22) + 0.25 * h.ap;
+const reIx = (h, i) => !h.def.steal ? i : h.st && !h.st.s.one ? 2 : SK_W;       // (SK_W: a slot he does not have: what is put there is lost, which is what is meant for a second press he cannot make)
+const skAt = (h, i) => h.def.steal ? 2 : i;
+/* somebody for a thread to take hold of: the enemy hero nearest the point, else whatever else of theirs is there; and with nobody near the point, the
+   nearest hero to him in reach. Not a turret, not one of the great beasts. */
+function threadPick(h, x, y, range, pick, epic) {
+  let best = null, bs = 1e9, own = null, od = 1e9;
+  for (const u of G.units) {
+    if (u.dead || u.locked || u.away === true || u.team === h.team || u.kind === 'turret' || u.kind === 'crystal' || u.kind === 'ward' || (u.epic && !epic) || !canTarget(h, u)) continue;
+    const dh = hyp(u.x - h.x, u.y - h.y) - u.r; if (dh > range) continue;
+    if (u.kind === 'hero' && dh < od) { od = dh; own = u; }
+    const d = hyp(u.x - x, u.y - y) - u.r * 0.6; if (d > pick) continue;
+    const s = d + (u.kind === 'hero' ? 0 : 1000); if (s < bs) { bs = s; best = u; }
+  }
+  return best || own;
+}
+/* Marionette. Up they go (knockUp: whatever shrugs that off shrugs this off, and is only struck); a.lift keeps them at the top of it. What happens
+   when they come down is an area that goes with them. The second press (mrThrow) only says where that is. */
+function marionette(h, lv, x, y) {
+  const t = threadPick(h, x, y, MR_RANGE, MR_PICK); if (!t) return false; h.face = fatan2(t.y - h.y, t.x - h.x);
+  if (!knockUp(t, MR_T, MR_H)) { dmg(h, t, mrDmg(h, lv), 'magic', { skill: true }); skfx(h, 'ravel0x', t.x, t.y, { r: 120 }); return true; }
+  const T = t.air ? t.air.dur : clamp(t.stunT, 0.3, MR_T); if (t.air) t.air.lift = 1;
+  skfx(h, 'ravel0', t.x, t.y, { tid: t.id, dur: T, x0: h.x, y0: h.y });
+  delayAoE(h, t.x, t.y, { delay: T, r: MR_R, follow: t, c: '#7dffb0', ci: 0, n: 'ravel0x', look: 'strings',
+    hit(e) { dmg(h, e, mrDmg(h, lv), 'magic', { skill: true }); if (e.dead) return; if (e === t) slow(e, MR_SLOW, MR_SLOW_T); else stun(e, MR_STUN); } });
+  if (T > 0.5) h.re[0] = { until: G.t + T - 0.28, ready: G.t + 0.15, tgt: t, end: G.t + T };
+  return true;
+}
+function mrThrow(h, re, x, y) {
+  const t = re.tgt; if (!t || t.dead) return false; const dx = x - t.x, dy = y - t.y, d = hyp(dx, dy), k = d > MR_THROW ? MR_THROW / d : 1, T = Math.max(0.25, re.end - G.t);
+  skfx(h, 'ravel0t', t.x, t.y, { tid: t.id, x1: t.x + dx * k, y1: t.y + dy * k, dur: T, r: MR_R, x0: h.x, y0: h.y });
+  pullTo(t, t.x + dx * k, t.y + dy * k, T); return true;
+}
+/* Fraying Bolt: from one to the next, the nearest it has not been to, heroes first; what it frays off a hero (frayT, frayK: dmg) is wound round the friend near him who needs it most. */
+function frayBolt(h, lv, x, y) {
+  const t = threadPick(h, x, y, FB_RANGE, FB_PICK, true); if (!t) return false; h.face = fatan2(t.y - h.y, t.x - h.x);
+  const got = {}, wild = t.kind === 'monster'; skfx(h, 'ravel1', h.x, h.y, { ang: h.face });
+  const go = (x0, y0, e, am, left) => {
+    got[e.id] = 1;
+    G.projs.push({ homing: true, quiet: true, x: x0, y: y0, tgt: e, speed: FB_SPEED, team: h.team, src: h, look: 'fray', c: '#b6ff8a', ci: 1, cx: G.cx, ang: fatan2(e.y - y0, e.x - x0), h: 34, onHit(u) {
+      skfx(h, 'ravel1h', u.x, u.y, { x0, y0, tid: u.id, hero: u.kind === 'hero' ? 1 : 0, dur: FB_T }); sfx('tick', u.x, u.y);
+      dmg(h, u, am, 'magic', { skill: true });
+      if (u.kind === 'hero' && !u.dead) { const im = immuneOf(u); if (im) blocked(u, im); else { u.frayT = G.t + FB_T; u.frayK = fbLess(lv); } }
+      if (u.kind === 'hero' && !h.dead) { let w = null, wf = 2; for (const p of alliesIn(h.team, h.x, h.y, FB_NEAR)) { const f = p.hp / p.maxHp; if (f < wf) { wf = f; w = p; } } if (w) { shield(w, fbShield(h, lv), FB_SH_T); skfx(h, 'ravel1s', w.x, w.y, { tid: w.id, x0: u.x, y0: u.y }); } }
+      if (left < 1) return; let b = null, bs = 1e9;
+      for (const q of G.units) {
+        if (q.dead || q.locked || q.away === true || q.team === h.team || got[q.id] || q.kind === 'turret' || q.kind === 'crystal' || q.kind === 'ward') continue;
+        if (q.kind === 'hero' && !q.vis[h.team]) continue; if (q.kind === 'monster' && !q.aggro && !wild) continue;
+        const d = hyp(q.x - u.x, q.y - u.y) - q.r * 0.6; if (d > FB_HOP) continue; const s = d - (q.kind === 'hero' ? 500 : 0); if (s < bs) { bs = s; b = q; }
+      }
+      if (b) go(u.x, u.y, b, am * FB_K, left - 1);
+    } });
+  };
+  go(h.x + fcos(h.face) * 40, h.y + fsin(h.face) * 40, t, fbDmg(h, lv), FB_N); return true;
+}
+/* Spell Theft. What a hero's last skill is, as a skill (null: none that can be taken): the hero of this match's kit it belongs to, and the form. */
+function lastOf(e) { const q = e && e.lastSk; if (!q) return null; const d = heroDef(q.key), s = d && d.skills[q.ix]; return s ? (q.f && s.alt ? s.alt : s) : null; }
+function theftPick(h, x, y, slack) {
+  let best = null, bs = 1e9; const reach = ST_RANGE + (slack || 0);
+  for (const e of G.heroes) {
+    if (e.team === h.team || !e.lastSk || e.away === true || !canTarget(h, e) || hyp(e.x - h.x, e.y - h.y) - e.r > reach) continue;
+    const d = hyp(e.x - x, e.y - y), s = d <= ST_PICK ? d : 1e4 + d; if (s < bs) { bs = s; best = e; }       // (nobody at the point who has cast anything: whoever is nearest it)
+  }
+  return best;
+}
+function theftLv(s, lv) { return s.ult ? Math.min(s.max, lv) : Math.ceil(s.max * ST_BASIC[clamp(lv, 1, 3) - 1]); }
+function spellTheft(h, lv, x, y) {
+  const e = theftPick(h, x, y), s = lastOf(e); if (!s) return false; const q = e.lastSk, d = heroDef(q.key);
+  h.st = { key: q.key, ix: q.ix, f: q.f, s, lv: theftLv(s, lv), until: G.t + ST_T, used: 0, last: 0, amp: d.cls === 'Mage' || d.cls === 'Support' ? 0 : 1, from: e.id }; h.re[2] = null;
+  if (s.stolen) s.stolen(h);
+  skfx(h, 'ravel2', e.x, e.y, { tid: e.id, x1: h.x, y1: h.y, ic: s.ic, c2: s.c, ult: s.ult ? 1 : 0 }); return true;
+}
+function theftEnd(h, wasted) { if (!h.st) return; h.st = null; h.re[2] = null; if (wasted) { h.cds[2] = h.pv.cdF = Math.max(h.cds[2], ST_IDLE); fx('theftEnd', h.x, h.y, { id: h.id }); } }
+/* every skill cast is remembered for him, and every one cast near him he learns from (castSkill, as of KIT_V 53) */
+function skillSeen(h, i, s0, f0, T) {
+  const k = T || { key: h.key, ix: skIx(i), f: f0 && s0.form ? 1 : 0 };
+  if (T) { T.used = 1; T.last = G.t; const id = T.key + T.ix + (T.f ? 'f' : ''), P = h.pv.pages || (h.pv.pages = {}); if (!P[id] && (h.pv.pg | 0) < LT_MAX) { P[id] = 1; h.pv.pg = (h.pv.pg | 0) + 1; fx('page', h.x, h.y, { id: h.id, n: h.pv.pg }); } }
+  { const w = h.lastSk; if (!s0.keep && (s0.ult || !(w && w.u && G.t - w.t < ST_KEEP))) h.lastSk = { key: k.key, ix: k.ix, f: k.f, u: s0.ult ? 1 : 0, t: G.t }; }       // (a great skill is there to be taken for a while, whatever they cast after it)
+  for (const r of G.heroes) if (r.def.steal && r.team !== h.team && !r.dead && h.vis[r.team] && !(r.pv.lt > G.t) && hyp(r.x - h.x, r.y - h.y) <= LT_R) {
+    r.pv.lt = G.t + LT_GAP; for (let j = 0; j < 2; j++) if (r.cds[j] > 0) r.cds[j] = Math.max(0, r.cds[j] - LT_CUT);
+    r.mp = Math.min(r.maxMp, r.mp + r.maxMp * LT_MP); fx('thread', h.x, h.y, { id: r.id, tid: h.id });
+  }
+}
+/* His passive's tick. The skills he takes were written for heroes whose own passives see to a part of them, step by step: that part is seen to here. */
+function ravelTick(h, dt) {
+  if (h.camo && !hasBuff(h, 'camo')) camoOff(h);
+  if (h.snipe) snipeTick(h, dt);
+  if (h.pv.hk) sableTick(h);
+  if (h.pv.sky) skyTick(h);
+  if (h.pv.jump) { if (h.leap !== h.pv.jump.l) h.pv.jump = null; else tetherSeek(h); }
+  const T = h.st; if (!T) return;
+  if (!T.used) { if (G.t >= T.until) theftEnd(h, true); return; }
+  const r = h.re[2]; if (!(r && r.until > G.t) && G.t - T.last > ST_LINGER && !h.snipe && !h.gw && !h.med && !h.dash && !h.leap) theftEnd(h);
+}
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -2634,7 +2748,7 @@ const HEROES = {
             const left = h.dash ? h.dash.left : 0; if (!e.dead && !e.epic && left > 8) pullTo(e, e.x + c * left, e.y + s * left, left / 1150);       // swept along: the rest of the way, at his pace
             skfx(h, 'bram0h', e.x, e.y, { ang, push: 1 });
           } });
-          h.re[0] = { until: G.t + RUSH_AGAIN + 0.4 };       // (the charge itself takes 0.4s of it)
+          h.re[reIx(h, 0)] = { until: G.t + RUSH_AGAIN + 0.4 };       // (the charge itself takes 0.4s of it)
         },
         two: { name: 'Heave', ic: 'heave', cast: 'dir', range: HEAVE_R, noRoot: false, ind: { t: 'cone', a: HEAVE_A }, ai: { t: 'heave', r: HEAVE_R },
           desc: lv => `Heave the shield up: enemies in front of you take ${L(lv, 140, 30)} (+40% Attack) damage and are thrown into the air for ${HEAVE_T}s.`,
@@ -2798,13 +2912,13 @@ const HEROES = {
           skfx(h, 'tavi0', h.x, h.y, { ang });
           lineProj(h, ang, { speed: 2100, range: 820, w: 70, look: 'ring', c: '#ffd76a', ci: 0, hit(e) {
             dmg(h, e, L(lv, 185, 44) + 0.6 * h.ad, 'phys', { skill: true });
-            if (!e.dead && !h.dead) { h.re[0] = { until: G.t + 4, tgt: e }; skfx(h, 'tavi0h', e.x, e.y, { tid: e.id, dur: 4 }); }
+            if (!e.dead && !h.dead) { h.re[reIx(h, 0)] = { until: G.t + 4, tgt: e }; skfx(h, 'tavi0h', e.x, e.y, { tid: e.id, dur: 4 }); }
           } });
         },
         two: { name: 'Mirage Step', ic: 'blink', cast: 'self', noRoot: true, ind: { t: 'self', r: 0 }, ai: { t: 'mark' },
           desc: lv => `Flash to the marked enemy and strike for ${L(lv, 145, 38)} (+60% Attack) damage.`,
           fn(h, lv, tx, ty, ang, re) {
-            const t = re.tgt; if (!t || t.dead || hyp(t.x - h.x, t.y - h.y) > 1500) { h.re[0] = null; return false; }
+            const t = re.tgt; if (!t || t.dead || hyp(t.x - h.x, t.y - h.y) > 1500) { h.re[reIx(h, 0)] = null; return false; }
             const a = fatan2(h.y - t.y, h.x - t.x), x0 = h.x, y0 = h.y;
             blink(h, t.x + fcos(a) * (t.r + 50), t.y + fsin(a) * (t.r + 50)); h.face = fatan2(t.y - h.y, t.x - h.x);
             skfx(h, 'tavi0b', t.x, t.y, { x0, y0, x1: h.x, y1: h.y });
@@ -2814,16 +2928,16 @@ const HEROES = {
         ind: { t: 'cone', a: 0.4 }, ai: { t: 'line', speed: 1700, wave: true, r: 520 },
         desc: lv => `Scatter five ring blades in a fan. Each deals ${L(lv, 105, 27)} (+40% Attack) damage; extra hits on the same enemy deal 30%. They hang in the air for 5s: cast again at any moment, even while they still fly, to call them back through everything in their way for ${L(lv, 86, 24)} (+35% Attack) each.`,
         fn(h, lv, tx, ty, ang) {
-          const hm = {}, old = h.re[1] && h.re[1].until > G.t ? h.re[1].pts : [], pts = old.slice(), re = { until: G.t + 5, ready: G.t + 0.12, pts };
+          const ri = reIx(h, 1), hm = {}, old = h.re[ri] && h.re[ri].until > G.t && h.re[ri].pts || [], pts = old.slice(), re = { until: G.t + 5, ready: G.t + 0.12, pts };
           skfx(h, 'tavi1', h.x, h.y, { ang });
           for (const q of old) if (q.prop) q.prop.t = q.prop.dur = 5;       // blades already out wait for the new ones
           for (let i = -2; i <= 2; i++) {
             const a = ang + i * 0.17, q = { x: h.x + fcos(a) * 600, y: h.y + fsin(a) * 600, prop: null, proj: null }; pts.push(q);
             q.proj = lineProj(h, a, { speed: 1700, range: 600, w: 60, pierce: true, look: 'ring', c: '#59e0d0', ci: 1, quiet: i !== 0,
               hit(e) { const m = hm[e.id] ? 0.3 : 1; hm[e.id] = 1; dmg(h, e, (L(lv, 105, 27) + 0.4 * h.ad) * m, 'phys', { skill: true }); },
-              end(p) { q.proj = null; q.x = p.x; q.y = p.y; if (h.re[1] && h.re[1].pts.includes(q) && !h.dead) q.prop = prop(h, q.x, q.y, { dur: h.re[1].until - G.t, look: 'ring', ci: 1, ang: a }); } });
+              end(p) { q.proj = null; q.x = p.x; q.y = p.y; if (h.re[ri] && h.re[ri].pts && h.re[ri].pts.includes(q) && !h.dead) q.prop = prop(h, q.x, q.y, { dur: h.re[ri].until - G.t, look: 'ring', ci: 1, ang: a }); } });
           }
-          h.re[1] = re;
+          h.re[ri] = re;
         },
         two: { name: 'Gather', ic: 'recall', cast: 'self', noRoot: false, ind: { t: 'self', r: 0 }, ai: { t: 'recall' },
           desc: lv => `Call every ring blade back to you, from the air or from where it hangs. Each deals ${L(lv, 86, 24)} (+35% Attack) damage to enemies in its way and slows them 25% for 1s; extra hits on the same enemy deal 30%.`,
@@ -2844,7 +2958,7 @@ const HEROES = {
           leapTo(h, tx, ty, 0.18, () => { skfx(h, 'tavi2l', h.x, h.y, { r: 190 }); for (const e of enemiesIn(h.team, h.x, h.y, 190)) dmg(h, e, L(lv, 135, 88) + 0.5 * h.ad, 'phys', { skill: true }); });
           skfx(h, 'tavi2', x0, y0, { x1: h.leap.x1, y1: h.leap.y1 });
           h.cds[0] = h.cds[1] = 0;
-          const r1 = h.re[1]; if (r1 && r1.until > G.t) { r1.more = true; r1.until = G.t + 5; for (const q of r1.pts) if (q.prop) q.prop.t = q.prop.dur = 5; }       // blades still out: they wait, and the next cast throws five more before they come home
+          const r1 = h.re[1]; if (r1 && r1.pts && r1.until > G.t) { r1.more = true; r1.until = G.t + 5; for (const q of r1.pts) if (q.prop) q.prop.t = q.prop.dur = 5; }       // blades still out: they wait, and the next cast throws five more before they come home
           h.re[2] = { until: G.t + 5, ready: G.t + 0.2 };
         },
         two: { ai: { t: 'gap2' },
@@ -2903,7 +3017,7 @@ const HEROES = {
             skfx(h, 'kiri1t', h.x, h.y, { ang });
             startDash(h, ang, 480, 1500, { w: 95, hit(e) { dmg(h, e, L(lv, 240, 54) + 1.0 * h.ap, 'magic', { skill: true }); skfx(h, 'kiri1c', e.x, e.y, { ang }); if (useMark(h, e)) { h.cds[1] = 0; h.pv.rakeT = G.t; } } });
           } } },
-      { name: 'Tiger Mask', ic: 'mask', c: '#e052ff', max: 4, cd: [5, 3.8], cost: [20, 20], cast: 'self', noRoot: true, ult: true, swap: true,
+      { name: 'Tiger Mask', keep: true, ic: 'mask', c: '#e052ff', max: 4, cd: [5, 3.8], cost: [20, 20], cast: 'self', noRoot: true, ult: true, swap: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'form' },
         desc: lv => `Turn the mask: become the Tiger. You fight hand to hand with 16 more armor and magic resist, your attacks hit for ${L(lv, 22, 14)} (+35% Magic) extra magic damage and spend marks, Pounce and Rake are ready at once, and you run 30% faster for 1s. Known from level 1; each level shortens the wait and sharpens the claws.`,
         fn(h, lv) { setForm(h, 1); addBuff(h, { k: 'maskturn', t: 1, msMul: 1.3 }); skfx(h, 'kiri2', h.x, h.y, { f: 1 }); },
@@ -3218,7 +3332,7 @@ const HEROES = {
     base: Object.assign({}, CLASS_BASE.Fighter, { hp: 2560, mp: 420, ms: 264, range: 160 }),
     look: { body: '#e08a2a', trim: '#c9923c', skin: '#c98f66', hair: '#3a2a22', hat: 'none', weapon: 'fists', cape: null, glow: '#ffb84a', pants: '#34312f', boot: '#2a2422', wrap: '#5a4030', rope: '#b89a6a', jade: '#3fae8a', cloth2: '#3d3936', bead: '#4fb88f', ember: '#ff8a2a', core: '#a070ff' },
     skills: [
-      { name: 'Solar Gyre', ic: 'gyre', c: '#ffb84a', max: 6, cd: [7, 5], cost: [45, 60], range: GYRE_D, cast: 'dir', noRoot: true,
+      { name: 'Solar Gyre', one: true, ic: 'gyre', c: '#ffb84a', max: 6, cd: [7, 5], cost: [45, 60], range: GYRE_D, cast: 'dir', noRoot: true,
         ind: { t: 'line', w: GYRE_W + 10 }, ai: { t: 'line', speed: GYRE_SPEED, r: GYRE_D + 80, ok: gyreOk },
         desc: lv => `Lunge ${GYRE_D} with a turning fist. The first enemy he meets takes ${L(lv, 150, 36)} (+70% Attack) damage, is knocked back a little and has ${Math.round(GYRE_SHRED * 100)}% less Armor for ${GYRE_SHRED_T}s. Twin Gyre: if a Lantern Echo is within ${GYRE_ECHO_R} of him it goes into the blow with him, which then deals ${Math.round((GYRE_TWIN - 1) * 100)}% more, to every enemy within ${GYRE_AOE} of the one struck, and stuns that one for ${GYRE_STUN}s. For ${PALM_T}s after, press again for Aether Palm.`,
         fn(h, lv, tx, ty, ang) { solarGyre(h, lv, ang); },
@@ -3236,7 +3350,7 @@ const HEROES = {
           ind: { t: 'circle', r: VAULT_R }, ai: { t: 'vault' }, needs: h => !!vaultPick(h, h.x, h.y), needsHint: 'No echo near enough to kick off',
           desc: lv => `Kick off one of his echoes and vault to a spot within ${VAULT_D} of where it stood, over walls. Enemies within ${VAULT_R} of where he lands take ${L(lv, 110, 26)} (+45% Attack) damage. The echo goes out at once, which is a Returning Spark.`,
           fn(h, lv, tx, ty) { return sparkVault(h, lv, tx, ty); } } },
-      { name: 'Unchained Sovereign', ic: 'sovereign', c: '#ffcf5a', max: 3, cd: [80, 60], cost: [100, 100], range: 0, cast: 'self', ult: true,
+      { name: 'Unchained Sovereign', keep: true, ic: 'sovereign', c: '#ffcf5a', max: 3, cd: [80, 60], cost: [100, 100], range: 0, cast: 'self', ult: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'sov', ult: true },
         desc: lv => `Open the lantern: for ${SOV_T}s he wears the golden flame of the spirit-beast shut in it. A shield of ${L(lv, 350, 250)} (+10% of his max health), ${Math.round(sovMs(lv) * 100)}% Move Speed and ${sovAs(lv)}% Attack Speed. His blows reach ${SOV_RANGE} as claws of flame and cut everyone else in a narrow arc in front of him for ${Math.round(SOV_CLEAVE * 100)}% of the blow. Solar Gyre is the Searing Star-Disc, and Incense Echoes calls a third echo. After ${SOV_ARM}s, press again for Sovereign Collapse. The cooldown starts when the flame goes out.`,
         fn(h, lv) { sovOn(h, lv); },
@@ -3272,7 +3386,7 @@ const HEROES = {
         fn(h, lv) { anStart(h, lv); },
         two: { name: 'Rise', ic: 'rise', cast: 'self', ind: { t: 'self', r: 0 }, ai: { t: 'none' },
           desc: lv => `Stand up at once, her edge keen for ${KEEN_T}s.`,
-          fn(h) { if (!h.med) { h.re[1] = null; return false; } anEnd(h); } } },
+          fn(h) { if (!h.med) { h.re[reIx(h, 1)] = null; return false; } anEnd(h); } } },
       { name: 'Quicksilver', ic: 'quick', c: '#ffd0e4', max: 3, cd: [60, 48], cost: [100, 140], range: 0, cast: 'self', ult: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'buff', ult: true },
         desc: lv => `For ${QS_T}s she moves ${Math.round(qsMs(lv) * 100)}% faster, attacks ${qsAs(lv)}% faster and cannot be slowed. A kill or an assist while it lasts adds ${QS_MORE}s. Once it is learned, every kill or assist also takes ${Math.round(QS_CUT * 100)}% off what is left of Glasswalk's and Anneal's cooldowns.`,
@@ -3293,7 +3407,7 @@ const HEROES = {
     base: Object.assign({}, CLASS_BASE.Assassin, { hp: 2300, hpG: 158, armor: 17, armorG: 2.8, ms: 272 }),
     look: { body: '#3b3350', trim: '#cfc3a0', skin: '#dcbba2', hair: '#ebe5d6', hat: 'none', weapon: 'bodkin', cape: null, glow: '#c9b6ff', wing: '#6a5a86', wing2: '#d6c79a', spot: '#ffb347', thread: '#f4ecd6', needle: '#e6e9f2', pants: '#2a2438', boot: '#1c1826', acc: '#ffb347', sash: '#8f7fe0' },
     skills: [
-      { name: 'Needlework', ic: 'needles', c: '#d9c8ff', max: 6, cd: [5, 3.5], cost: [35, 55], range: NEEDLE_RANGE, cast: 'dir',
+      { name: 'Needlework', ic: 'needles', c: '#d9c8ff', stolen(h) { h.pv.nd = NEEDLE_MAX; }, max: 6, cd: [5, 3.5], cost: [35, 55], range: NEEDLE_RANGE, cast: 'dir',
         ind: { t: 'cone', a: NEEDLE_FAN * 2 + 0.06 }, ai: { t: 'line', speed: NEEDLE_SPEED, wave: true, ok: (h, t) => needleOk(h, t) },
         desc: lv => `He carries up to ${NEEDLE_MAX} needles: one for every basic attack that lands, and one every ${NEEDLE_REST}s while he is unseen. Throw all he has at once, spread like a fan (the first where he aims, the rest to either side of it), each straight through everything in its way: ${needleBase(lv)} (+${Math.round(needleAd() * 100)}% Attack) damage a needle, ${Math.round(NEEDLE_PVE * 100)}% of that to minions and monsters. Up close every needle goes through the same enemy; from far off only one does. It cannot be cast with none: the number on its button is how many he has.`,
         needs(h) { return (h.pv.nd | 0) > 0; }, needsHint: 'No needles yet',
@@ -3464,11 +3578,11 @@ const HEROES = {
               hit(e) { const n = S[e.id] = (S[e.id] | 0) + 1; dmg(h, e, crnDmg(h, lv) * (n > 1 ? CRN_MORE : 1), 'phys', { skill: true }); if (!e.dead) paperOnce(h, e); } });
             p.gk = k;
           }
-          h.re[0] = { until: G.t + CRN_AGAIN, ready: G.t + CRN_ARM, cr: C };
+          h.re[reIx(h, 0)] = { until: G.t + CRN_AGAIN, ready: G.t + CRN_ARM, cr: C };
         },
         two: { name: 'Fold Step', ic: 'foldstep', cast: 'self', noRoot: true, ind: { t: 'self', r: 0 }, ai: { t: 'crane' },
           desc: lv => `Flash to wherever the furthest crane is, cutting everybody on the way for ${L(lv, 110, 28)} (+50% Attack) damage and marking them.`,
-          fn(h, lv, tx, ty, ang, re) { if (!craneStep(h, lv, re)) { h.re[0] = null; return false; } } } },
+          fn(h, lv, tx, ty, ang, re) { if (!craneStep(h, lv, re)) { h.re[reIx(h, 0)] = null; return false; } } } },
       { name: 'Paper Storm', ic: 'paperstorm', c: '#ffcf5a', max: 6, cd: [13, 10], cost: [60, 85], range: 0, cast: 'self',
         ind: { t: 'self', r: PST_R }, ai: { t: 'near', r: PST_R - 50, wave: true },
         desc: lv => `Spin in a gale of paper for ${PST_T}s. It goes where she goes: enemies within ${PST_R} take ${L(lv, 230, 52)} (+90% Attack) damage over its length and a Paper Mark, any shot of the other side's that comes into it is cut out of the air (a turret's or a crystal's is not), and an enemy hero in it is blinded: until ${PST_BLIND}s after he is out of it he makes out nothing further off than ${NIGHT_R}.`,
@@ -3516,12 +3630,12 @@ const HEROES = {
         fn(h, lv, tx, ty) {
           skfx(h, 'vance1c', tx, ty, { x0: h.x, y0: h.y, t: CZ_FLY, id: h.id });
           delayAoE(h, tx, ty, { delay: CZ_FLY, r: CZ_R, c: '#ffb347', ci: 1, n: 'vance1', look: 'canister', hit() {}, done() { cinderZone(h, tx, ty, lv); } });
-          h.re[1] = { until: G.t + RV_T, ready: G.t + RV_ARM };
+          h.re[reIx(h, 1)] = { until: G.t + RV_T, ready: G.t + RV_ARM };
         },
         two: { name: 'Recoil Vent', ic: 'recoilvent', cast: 'dir', range: RV_R, hush: true, ind: { t: 'cone', a: RV_A }, ai: { t: 'vent' },
           desc: lv => `Vent the boiler through the barrels: a blast in a cone ${RV_R} long for ${L(lv, 140, 36)} (+50% Attack) damage that throws enemies back a little and slows them by ${Math.round(RV_SLOW * 100)}% for ${RV_SLOW_T}s, while the recoil throws him ${RV_HOP} the other way. On full Pressure he is thrown ${RV_HOP2} and the smoke hides him for ${RV_HIDE}s, until he shoots, casts or is struck (the Pressure is kept).`,
           fn(h, lv, tx, ty, ang) { recoilVent(h, lv, ang); } } },
-      { name: 'Siege Barrage', ic: 'siegebarrage', c: '#ff8a2a', max: 3, cd: [100, 70], cost: [100, 100], range: 0, cast: 'self', ult: true,
+      { name: 'Siege Barrage', keep: true, ic: 'siegebarrage', c: '#ff8a2a', max: 3, cd: [100, 70], cost: [100, 100], range: 0, cast: 'self', ult: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'siege', ult: true },
         desc: lv => `Drive the braces in and stand anchored for up to ${SG_T}s: ${sgRange(lv)} more reach, ${SG_AS}% attack speed and ${Math.round(SG_DR * 100)}% less damage taken, but he cannot walk. His basic attacks are shells that come down after ${SG_DELAY}s where the target stood: ${L(lv, 110, 60)} (+100% Attack) damage to every enemy within ${SG_R}, a crater ${SG_PIT_R} wide that burns for ${SG_PIT_T}s, and ${PR_SHELL} Pressure. A turret or a crystal he shells takes the whole of it. The stick points his guns: while it is held he shells the enemy nearest the way it points, or with nobody that way the ground as far as he reaches. Moving himself (Flicker, Recoil Vent) does not end it: the braces go in again where he lands. Being stunned, knocked up, pushed or pulled, or taunted by an enemy ends it, as does a second cast.`,
         fn(h, lv) { siegeOn(h, lv); },
@@ -3683,13 +3797,43 @@ const HEROES = {
         two: { name: 'The Convergence', ic: 'convergence', cast: 'self', range: 0, ind: { t: 'self', r: 0 }, ai: { t: 'converge' },
           desc: lv => `All six hawks fold their wings and fall on the marked hero now: ${L(lv, 340, 190)} (+95% bonus Attack) damage, up to ${Math.round(SRK_MORE * 100)}% more the less health he has.`,
           fn(h) { srkDrop(h); } } },
-      { name: 'Skyward Patrol', ic: 'skypatrol', c: '#5fe2e8', max: 4, cd: [12, 8], cost: [35, 35], range: SKP_RANGE, cast: 'point', charges: 2, chKit: 52, gap: SKP_GAP,
+      { name: 'Skyward Patrol', one: true, ic: 'skypatrol', c: '#5fe2e8', max: 4, cd: [12, 8], cost: [35, 35], range: SKP_RANGE, cast: 'point', charges: 2, chKit: 52, gap: SKP_GAP,
         ind: { t: 'circle', r: SKP_R }, ai: { t: 'point', r: 150, delay: 0.4, keep: true, ok: (h, t) => patrolOk(h, t) },
         desc: lv => `Send a hawk to circle over a place for ${SKP_T}s (2 kept ready). It sees everything within ${SKP_R} of it, into the grass and over walls, and enemies who come in are slowed ${Math.round(SKP_SLOW * 100)}% for 1s. It still dives for her at whatever she shoots within ${SKP_DIVE} of its post. Press twice, or once with no other patrol ready to send, and all of her hawks fly home at once: enemies in their way take ${L(lv, 95, 55)} (+35% bonus Attack) damage from each and are locked for ${SKP_LOCK}s.`,
         fn(h, lv, tx, ty) { return patrolSend(h, lv, tx, ty); },
         two: { name: 'Recall the Flock', ic: 'recallflock', cast: 'self', range: 0, ind: { t: 'self', r: 0 }, ai: { t: 'recall' },
           desc: lv => `Call every hawk on patrol back to her gauntlet. Each cuts through whoever is in its way for ${L(lv, 95, 55)} (+35% bonus Attack) damage and puts Aether Lock on them for ${SKP_LOCK}s.`,
           fn(h, lv) { return hawksHome(h, lv) > 0; } } },
+    ],
+  },
+  ravel: {
+    /* the Spellthief (KIT_V 53): nobody has seen his face. A tall, narrow conjurer in a long coat of bottle green over ivory, a high collar, a
+       smooth porcelain mask with one seam of gold down it, white gloves, and a cane with an empty ring at its head, in which whatever he
+       has stolen hangs as a light. From every finger a thread of light. A Mage who can go with the carry as a Support. Three skills, and the
+       third is whatever his enemies did last (steal: h.st; MR_*, FB_*, ST_*, LT_*). */
+    name: 'Ravel', title: 'Spellthief', cls: 'Mage', cls2: 'Support', spell: 'flicker', melee: false, rate: [3, 7, 9, 5], steal: true, comb: [2, 0, 1],
+    roles: [{ cls: 'Mage', pos: 'mid', does: 'Holds the middle lane, hangs up whoever steps too far and answers them with their own skills.' }, { cls: 'Support', pos: 'roam', does: 'Stays by the carry: throws whoever comes for them back the way they came, and frays the strength of the rest.' }],
+    base: Object.assign({}, CLASS_BASE.Mage, { hp: 2480, hpG: 160, armor: 17, armorG: 2.7, ms: 252, range: 540 }),
+    look: { body: '#1c5a3e', trim: '#e6c063', skin: '#efe6d6', hair: '#1c1a22', hat: null, weapon: 'cane', cape: '#12382a', glow: '#7dffb0', shirt: '#f1ead8', mask: '#f6f1e6', seam: '#e0b04a', glove: '#f7f3ea', pants: '#2a2632', boot: '#1d1a20', cane: '#2b2028', ring: '#e6c063', thread: '#8dffb8' },
+    skills: [
+      { name: 'Marionette', ic: 'marionette', c: '#7dffb0', max: 6, cd: [13, 10], cost: [75, 100], range: MR_RANGE, cast: 'point', keep: true,
+        ind: { t: 'circle', r: MR_PICK }, ai: { t: 'target', any: true, hero: true },
+        needs(h, tx, ty) { return !!threadPick(h, tx, ty, MR_RANGE + 60, MR_PICK); }, needsHint: 'Nobody near enough to take hold of',
+        desc: lv => `Hang up an enemy (the hero nearest where he aims, or nearest him) by threads of light: they are helpless in the air for ${MR_T}s. While they hang, press again to swing them up to ${MR_THROW} any way he likes. Where they come down, enemies within ${MR_R} take ${L(lv, 180, 44)} (+60% Magic) damage; everybody they come down on is stunned for ${MR_STUN}s, and they themselves are slowed ${Math.round(MR_SLOW * 100)}% for ${MR_SLOW_T}s.`,
+        fn(h, lv, tx, ty) { return marionette(h, lv, tx, ty); },
+        two: { name: 'Swing', ic: 'swing', cast: 'point', range: MR_RANGE + MR_THROW, ind: { t: 'circle', r: MR_R }, ai: { t: 'fling' }, needs: null,
+          desc: lv => `Swing whoever hangs from his threads up to ${MR_THROW} towards where he points. They come down there: ${L(lv, 180, 44)} (+60% Magic) damage to enemies within ${MR_R}, and everybody they come down on is stunned for ${MR_STUN}s.`,
+          fn(h, lv, tx, ty, ang, re) { return mrThrow(h, re, tx, ty); } } },
+      { name: 'Fraying Bolt', ic: 'frayingbolt', c: '#b6ff8a', max: 6, cd: [9, 6.5], cost: [65, 90], range: FB_RANGE, cast: 'point', keep: true,
+        ind: { t: 'circle', r: FB_PICK }, ai: { t: 'target', any: true, wave: true },
+        needs(h, tx, ty) { return !!threadPick(h, tx, ty, FB_RANGE + 60, FB_PICK, true); }, needsHint: 'Nobody in reach',
+        desc: lv => `Loose a bolt of raw thread at an enemy, which leaps on to up to ${FB_N} more, heroes first: ${L(lv, 190, 44)} (+60% Magic) damage, ${Math.round((1 - FB_K) * 100)}% less with every leap. Enemy heroes it strikes deal ${Math.round(fbLess(lv) * 100)}% less damage for ${FB_T}s, and for each of them the most hurt allied hero within ${FB_NEAR} of him (he counts too) is shielded for ${L(lv, 85, 22)} (+25% Magic) for ${FB_SH_T}s.`,
+        fn(h, lv, tx, ty) { return frayBolt(h, lv, tx, ty); } },
+      { name: 'Spell Theft', ic: 'spelltheft', c: '#ffe08a', max: 3, cd: [14, 8], cost: [40, 20], range: ST_RANGE, cast: 'point', ult: true, heroTarget: true, keep: true, cdNow: 0.4, theft: true,
+        ind: { t: 'circle', r: 150 }, ai: { t: 'theft' },
+        needs(h, tx, ty) { return !!theftPick(h, tx, ty, 60); }, needsHint: 'Nobody in reach has cast a skill yet',
+        desc: lv => `Steal the last skill an enemy hero cast (its sign is over their head; an ultimate stays there for ${ST_KEEP}s, whatever they cast after it). It takes the place of this one: within ${ST_T}s, press again to cast it yourself, once, with any further press it has. Ultimates are stolen at level ${lv}, other skills at ${Math.round(ST_BASIC[lv - 1] * 100)}% of their levels. After it he waits as long as the skill's own cooldown, and at least ${ST_MIN[lv - 1]}s. Skills taken from tanks, fighters, assassins and marksmen deal ${+(ST_AMP * 1e4).toFixed(1)}% more damage for every 100 Magic he has. Changes of form, and Siege Barrage, cannot be stolen.`,
+        fn(h, lv, tx, ty) { return spellTheft(h, lv, tx, ty); } },
     ],
   },
 };
@@ -3886,6 +4030,10 @@ const PASSIVES = {
     desc: `She commands ${HK_N} Clockwork Hawks. Her basic attacks deal ${Math.round(HK_SHOT * 100)}% of her Attack and put Aether Lock on their target for ${AL_T}s (one target at a time), and with each a hawk that is ready dives at it: ${Math.round(HK_K * 100)}% of her Attack + 25 (+6 per level) damage. If what she shoots is no hero, the hawk goes for an enemy hero who is locked and within ${HK_CMD} of her instead. A hawk needs ${HK_REST}s after a dive, less with more attack speed. A dive strikes critically when the shot it went with does, and always on enemies under ${Math.round(HK_LOW * 100)}% health: for ${Math.round(HK_CRIT * 100)}%, and more with items that add to critical damage. Turrets take the whole of her Attack from her shots, and no dives.`,
     basic(h, t, ctx) { ctx.amt *= HK_SHOT; ctx.after = tgt => { alSet(h, tgt, AL_T, true); }; hawkDive(h, t, ctx.crit); },
     tick(h) { sableTick(h); } },
+  ravel: { name: 'Loose Threads', ic: 'loosethreads', c: '#7dffb0',
+    desc: `He learns from whatever is done in front of him. When an enemy hero casts a skill within ${LT_R} of him, Marionette and Fraying Bolt are ready ${LT_CUT}s sooner and he regains ${Math.round(LT_MP * 100)}% of his mana. And he keeps notes: each different skill he steals and casts gives him ${LT_PAGE} Magic for the rest of the match, up to ${LT_PAGE * LT_MAX}.`,
+    basic(h) { if (h.camo) camoOff(h); },
+    tick(h, dt) { ravelTick(h, dt); } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -4131,13 +4279,20 @@ const SKINS = {
     { name: 'Nightjar Assassin', look: { body: '#241a26', trim: '#c2583a', skin: '#e2b498', hair: '#7a2a22', glow: '#ff7a4a', vest: '#5c1f24', brass: '#6a4a44', leather: '#33221e', cravat: '#2f2630', stock: '#3a2620', lens: '#ff9a5a', metal: '#2c2a30', pants: '#17141a', boot: '#2a1c1a' },
       sk: ['#ff8a4a', '#ffb070', '#ff6a3a', '#ff7a4a'], aura: '#ff7a4a' },
   ],
+  ravel: [
+    { name: 'Spellthief' },
+    { name: 'Harlequin', look: { body: '#6d1f4f', trim: '#f0c860', hair: '#f2ead8', cape: '#221436', glow: '#ff8fd0', shirt: '#efe4f2', mask: '#fbf4ee', seam: '#c43c7a', glove: '#f3e7f0', pants: '#1f1830', boot: '#181220', cane: '#33203a', ring: '#f0c860', thread: '#ff9fd8' },
+      sk: ['#ff9fd8', '#ffc08a', '#ffe08a'], aura: '#ff8fd0' },
+    { name: 'Hollow Archivist', look: { body: '#272b38', trim: '#a9b6cc', hair: '#cfd6e4', cape: '#14161f', glow: '#7fc4ff', shirt: '#c9cfdb', mask: '#2b2f3c', seam: '#8fd4ff', glove: '#d8deea', pants: '#191b25', boot: '#101219', cane: '#1c1e28', ring: '#b9c6dc', thread: '#8fd4ff' },
+      sk: ['#8fd4ff', '#b9a4ff', '#dfeeff'], aura: '#7fc4ff' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
-function skinColor(key, skin, i) { if (i === 4) i = 3; const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }       // (4: the slot of a fourth skill, the fourth in the list)
+function skinColor(key, skin, i) { if (i === 4) i = 3; const s = SKINS[key][skin | 0]; const q = HEROES[key].skills; return (s && s.sk && s.sk[i]) || (q[i] || q[0]).c; }       // (a colour he has none for, of a skill Ravel has from a hero with four: his first)  (4: the slot of a fourth skill, the fourth in the list)
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  zarek: ['zbolt', 'ztether', 'zcata', 'zspire'], nerith: ['tide', 'bubble', 'flood'], sable: ['flare', 'boom', 'hawkcry', 'hawk', 0, 'hawkcry', 'hawk'],   lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'], golgoth: ['roots', 'spore', 'erupt'] };
+  zarek: ['zbolt', 'ztether', 'zcata', 'zspire'], nerith: ['tide', 'bubble', 'flood'], sable: ['flare', 'boom', 'hawkcry', 'hawk', 0, 'hawkcry', 'hawk'], ravel: ['strings', 'fray', 'theft', 'whoosh'],   lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'], golgoth: ['roots', 'spore', 'erupt'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k in HEROES_WAS) HEROES_WAS[k].def.passive = HEROES_WAS[k].passive;
 /* a hero as written, made ready: its key, what its class gives it, and each skill's later stages filled out from the skill itself
@@ -5095,7 +5250,7 @@ function recalc(h) {
   if (h.wdK) h.maxHp *= h.wdK;       // (a fallen hero of Wave Defense)
   h.maxMp = h.def.energy ? ENERGY_MAX : b.mp + b.mpG * l + (it.mp || 0);       // (energy: Focus, a bar of one size whatever she carries)
   h.ad = (b.ad + b.adG * l + (it.ad || 0) + ad) * (1 + adP);
-  h.ap = ((it.ap || 0) + ap) * (h.has.zenith ? 1.2 : 1);
+  h.ap = ((it.ap || 0) + ap + (h.def.steal ? (h.pv.pg | 0) * LT_PAGE : 0)) * (h.has.zenith ? 1.2 : 1);
   h.armor = b.armor + b.armorG * l + (it.armor || 0) + armor + (fm0 ? fm0.tough : 0);
   h.mr = b.mr + b.mrG * l + (it.mr || 0) + mr + (fm0 ? fm0.tough : 0);
   const fm = h.form && h.def.forms ? h.def.forms : null;       // the second form fights hand to hand
@@ -5119,7 +5274,7 @@ function skillCd(s, lv) { return s.max > 1 ? lerp(s.cd[0], s.cd[1], (lv - 1) / (
    cooldown). h.cds[i] stays what every asker of it takes it for, the time until the skill can be cast: the gap after a cast
    that left another ready, or the wait for one to come back. */
 function chargesOf(s) { return s.charges > 1 && G.kit >= (s.chKit || 0) ? s.charges : 0; }
-function chargesLeft(h, i) { const n = chargesOf(skDef(h, i)); return n ? n - h.chg[i] : -1; }       // (-1: not a skill of that kind)
+function chargesLeft(h, i) { const n = i === 2 && h.st ? 0 : chargesOf(skDef(h, i)); return n ? n - h.chg[i] : -1; }       // (-1: not a skill of that kind)
 function skillCost(s, lv) { const c = s.costWas && G.kit < s.costWas.kit ? s.costWas.v : s.cost; return Math.round(s.max > 1 ? lerp(c[0], c[1], (lv - 1) / (s.max - 1)) : c[0]); }       // (costWas: what it cost in matches of an older kit)
 /* A hero with two forms keeps a second set of skills in `alt`; whichever form he is in decides what a slot casts. */
 /* A fourth skill (Zarek's, from KIT_V 48), on the W key. Its state is slot SK_W of a hero's skill arrays (sk, cds, chg, chT, re,
@@ -5130,8 +5285,9 @@ function skillCost(s, lv) { const c = s.costWas && G.kit < s.costWas.kit ? s.cos
 const SK_W = 4, skIx = i => i === SK_W ? 3 : i, four = h => h.def.skills.length > 3;
 const SLOTS3 = [0, 1, 2], SLOTS4 = [0, 1, 2, SK_W], BASIC2 = [0, 1], BASIC3 = [0, SK_W, 1], COMB3 = [2, 0, 1];
 const slotsOf = h => four(h) ? SLOTS4 : SLOTS3, basicsOf = h => four(h) ? BASIC3 : BASIC2, combOf = h => h.def.comb || COMB3;
+const skLv = (h, i) => i === 2 && h.st ? h.st.lv : h.sk[i];       // the level a slot's skill is cast at (Ravel: what he has stolen has a level of its own)
 const sk5 = () => [0, 0, 0, 0, 0];
-function skDef(h, i) { const s = h.def.skills[skIx(i)]; return h.form && s.alt ? s.alt : s; }
+function skDef(h, i) { if (i === 2 && h.st) return h.st.s; const s = h.def.skills[skIx(i)]; return h.form && s.alt ? s.alt : s; }
 function baseSk(h) { return four(h) ? sk5() : [0, 0, h.def.freeUlt ? 1 : 0]; }       // freeUlt: the ultimate (a change of form) is known from the start
 function canLevel(h, i) {
   if (h.sp < 1 || i === 3 || i > SK_W) return false; const s = h.def.skills[skIx(i)]; if (!s) return false;
@@ -5376,6 +5532,8 @@ function dmg(src, tgt, amt, type, f) {
   if (structure && src) { tgt.hitBy = src; tgt.hitT = G.t; }
   if (src) {
     if (src.numbT > G.t) a *= 1 - NUMB_K;       // (numbed by Nerith's nettles)
+    if (src.frayT > G.t) a *= 1 - src.frayK;       // (frayed by Ravel's bolt)
+    if (f.skill && G.cx && G.cx.amp && G.cx.h === src) a *= G.cx.amp;       // (a skill Ravel has stolen from somebody who lives by his Attack)
     if (src.kind === 'minion' && tgt.kind === 'hero') a *= 0.75;
     if (src.fk && src.kind === 'hero') a *= structure ? src.wdD * WD.fallen.wall : src.wdD;       // (a fallen hero of Wave Defense)
     if (src.kind === 'hero' && tgt.kind === 'monster' && src.retri) a *= 1.25;
@@ -5500,7 +5658,7 @@ function heroDeath(u, kh, src) {
   u.buffs = []; u.shields = []; u.stunT = u.rootT = 0; u.tauntT = 0; u.tauntBy = null; u.dash = u.leap = u.disp = u.air = null; u.recallT = 0; u.windT = 0; u.atkTarget = null; u.mvx = u.mvy = 0; u.z = 0;
   if (u.boon) { if (G.boon && G.boon.by === u.id) { u.shellT = -99; u.wet = false; } else { boonOff(u); fx('boonLost', u.x, u.y, { id: u.id }); } }       // (the one who slew Riverback keeps its blessing; his shell is whole again when he is back)
   for (const r of u.re) if (r && r.pts) for (const q of r.pts) if (q.prop) q.prop.t = 0;
-  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; u.pm = null; u.pb = null; u.cb = null; u.rot = null; u.ion = null; u.blindT = 0; endFlurry(u); if (u.def.cannon) { u.siege = null; u.pv.pr = 0; } u.al = null; u.seen = null; if (u.def.falcon) sableFell(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
+  u.re = [null, null, null]; u.mend = null; u.om = null; u.rally = null; u.sear = null; u.tie = null; u.mm = null; u.gs = null; u.rr = null; u.pm = null; u.pb = null; u.cb = null; u.rot = null; u.ion = null; u.blindT = 0; endFlurry(u); if (u.def.cannon) { u.siege = null; u.pv.pr = 0; } u.al = null; u.seen = null; u.frayT = 0; if (u.st) theftEnd(u); if (u.def.falcon || (u.def.steal && u.pv.hk)) sableFell(u); if (u.form) { u.form = 0; u.cds[0] = u.cds[1] = 0; recalc(u); }
   if (u.fk) { wdFell(u, kh); return; }       // (a fallen hero: what it was worth is a foe's worth)
   const E = 1 - u.team; G.kills[E]++;
   const assists = [];
@@ -5880,12 +6038,12 @@ function gwStart(h, t, lv) {
   h.gw = { lv, n: 0, t: GW_FIRST, first: t, last: null, got: {}, x0: h.x, y0: h.y, lx: h.x, ly: h.y, out: GW_OUT, c: G.cx };
   h.locked = true; h.away = true; h.atkTarget = null; h.chase = false; h.windT = 0; h.dash = null; h.mvx = h.mvy = 0; h.recallT = 0;
   h.vis[1 - h.team] = false;
-  if (G.kit >= 26) h.re[0] = { until: G.t + GW_FIRST + GW_GAP * (GW_N - 1) + GW_OUT + 0.4, ready: G.t + GW_ARM };       // (kit 26: pressed again in the glass, the skill is her choice of where to step out: gwTurn)
+  if (G.kit >= 26) h.re[reIx(h, 0)] = { until: G.t + GW_FIRST + GW_GAP * (GW_N - 1) + GW_OUT + 0.4, ready: G.t + GW_ARM };       // (kit 26: pressed again in the glass, the skill is her choice of where to step out: gwTurn)
   skfx(h, 'odile0', h.x, h.y, { tx: t.x, ty: t.y, tid: t.id });
 }
 function gwTurn(h) {       // Glasswalk pressed again while she is in the glass: out where she went in; and again: beside them after all
-  const S = h.gw, r = h.re[0]; if (!S || !r) { h.re[0] = null; return false; }
-  S.back = !S.back; h.re[0] = { until: r.until, ready: 0, span: r.span };       // (lit still: she may change her mind until she is out)
+  const S = h.gw, ri = skAt(h, 0), r = h.re[ri]; if (!S || !r) { h.re[ri] = null; return false; }
+  S.back = !S.back; h.re[ri] = { until: r.until, ready: 0, span: r.span };       // (lit still: she may change her mind until she is out)
   skfx(h, 'odile0b', S.x0, S.y0, { on: S.back ? 1 : 0 });
 }
 function gwNext(h, S) {       // who is cut next: the nearest not yet cut within a step of the last one; failing that the first of them again, or the nearest of those already cut
@@ -5915,7 +6073,7 @@ function gwTick(h, dt) {
   if (S.n >= GW_N) { S.out -= dt; if (S.out <= 0) gwEnd(h); }
 }
 function gwEnd(h) {       // out of the glass: beside the first of them if they still stand, else beside the last one cut, else where she went in; or where she went in because she chose to (S.back)
-  const S = h.gw; if (!S) return; h.gw = null; h.locked = false; h.away = false; if (h.re[0]) h.re[0] = null;
+  const S = h.gw; if (!S) return; h.gw = null; h.locked = false; h.away = false; { const ri = skAt(h, 0); if (h.re[ri]) h.re[ri] = null; }
   const who = !S.first.dead && !S.first.locked ? S.first : S.last && !S.last.dead && !S.last.locked ? S.last : null, t = S.back ? null : who;
   if (t) { const a = fatan2(S.y0 - t.y, S.x0 - t.x), p = clampWalk(t.x, t.y, t.x + fcos(a) * (t.r + 52), t.y + fsin(a) * (t.r + 52)); h.x = p.x; h.y = p.y; h.face = fatan2(t.y - h.y, t.x - h.x); }
   else { h.x = S.x0; h.y = S.y0; if (S.back && who) h.face = fatan2(who.y - h.y, who.x - h.x); }       // (back where she went in, by choice: facing what she left)
@@ -5929,12 +6087,12 @@ function gwEnd(h) {       // out of the glass: beside the first of them if they 
    is up, when she moves or is told to attack, when she casts anything (the second press of the skill itself is Rise), or when she
    is seized (a stun, a taunt, a throw); and however it ends her edge is keen (the buff 'keen', which her passive reads). */
 function anStart(h, lv) {
-  h.med = { t: AN_T, acc: 0, lv, k: 0 }; h.re[1] = { until: G.t + AN_T + 0.3, ready: G.t + AN_READY };
+  h.med = { t: AN_T, acc: 0, lv, k: 0 }; h.re[reIx(h, 1)] = { until: G.t + AN_T + 0.3, ready: G.t + AN_READY };
   h.atkTarget = null; h.chase = false; h.windT = 0; h.mvx = h.mvy = 0;
   skfx(h, 'odile1', h.x, h.y, { dur: AN_T });
 }
 function anEnd(h, dead) {
-  const M = h.med; if (!M) return; h.med = null; h.re[1] = null; if (dead) return;
+  const M = h.med; if (!M) return; h.med = null; h.re[skAt(h, 1)] = null; if (dead) return;
   addBuff(h, { k: 'keen', t: KEEN_T, lv: M.lv }); h.atkCd = 0;
   skfx(h, 'odile1x', h.x, h.y, { dur: KEEN_T });
 }
@@ -6200,7 +6358,7 @@ function wickBasic(h, t, ctx) {
 function solarGyre(h, lv, ang) {
   let twin = null, bd = GYRE_ECHO_R; for (const u of echoesOf(h)) { const d = hyp(u.x - h.x, u.y - h.y); if (d <= bd) { bd = d; twin = u; } }
   skfx(h, 'hvQ', h.x, h.y, { ang, d: GYRE_D, tw: twin ? twin.id : 0 });
-  h.re[0] = { until: G.t + PALM_T, ready: G.t + PALM_ARM };
+  h.re[reIx(h, 0)] = { until: G.t + PALM_T, ready: G.t + PALM_ARM };
   startDash(h, ang, GYRE_D, GYRE_SPEED, { w: GYRE_W, stopOn: () => true, hit(e) { gyreHit(h, lv, e, ang, twin); } });
 }
 function gyreHit(h, lv, e, ang, twin) {
@@ -6213,7 +6371,7 @@ function gyreHit(h, lv, e, ang, twin) {
 /* The Searing Star-Disc (Solar Gyre while he is the Sovereign): it flies through whatever is not a hero and bursts on the first
    hero, or where its flight ends, into a vortex that hurts and slows for a while. */
 function starDisc(h, lv, ang) {
-  let burst = false; h.re[0] = { until: G.t + PALM_T, ready: G.t + PALM_ARM };
+  let burst = false; h.re[reIx(h, 0)] = { until: G.t + PALM_T, ready: G.t + PALM_ARM };
   const go = (x, y) => { if (burst) return; burst = true; discVortex(h, lv, x, y); };
   skfx(h, 'hvD', h.x, h.y, { ang });
   lineProj(h, ang, { speed: DISC_SPEED, range: DISC_RANGE, w: DISC_W, pierce: true, quiet: true, look: 'stardisc', c: '#ffd76a', ci: 0,
@@ -6254,7 +6412,7 @@ function incenseEchoes(h, lv, ang) {
   const n = h.form ? LAN_N2 : LAN_N, x0 = h.x, y0 = h.y, c = fcos(ang), sn = fsin(ang);
   for (let i = 0; i < n; i++) { const side = i === 2 ? 0 : i ? 1 : -1, f = i === 2 ? 0.3 : 0.78, p = clampWalk(x0, y0, x0 + c * INC_D * f - sn * 88 * side, y0 + sn * INC_D * f + c * 88 * side); lanSpawn(h, p.x, p.y, lv, i); }
   skfx(h, 'hvW', x0, y0, { ang, d: INC_D });
-  h.re[1] = { until: G.t + VAULT_T, ready: G.t + VAULT_ARM };
+  h.re[reIx(h, 1)] = { until: G.t + VAULT_T, ready: G.t + VAULT_ARM };
   startDash(h, ang, INC_D, INC_SPEED, {});
 }
 /* Spark Vault: the echo he kicks off is the one that lets him land nearest the spot he points at (of those within VAULT_PICK of him:
@@ -6337,7 +6495,7 @@ function tickCommon(u, dt) {
   if (u.air) {       // thrown up: over the top and down again
     const a = u.air; a.t += dt; const k = a.t / a.dur;
     if (k >= 1) { u.air = null; if (!u.leap) u.z = 0; fx('land', u.x, u.y, { id: u.id }); sfx('thud', u.x, u.y); }
-    else if (!u.leap) u.z = a.z0 * (1 - k) + 4 * k * (1 - k) * a.h;
+    else if (!u.leap) u.z = a.lift ? a.z0 * (1 - k) + a.h * Math.min(1, a.t / 0.22, (a.dur - a.t) / 0.13) : a.z0 * (1 - k) + 4 * k * (1 - k) * a.h;       // (lift: hung up by Ravel's threads: up, and there for as long as they hold)
   }
   const ak = G.kit >= 33 && u.buffs.length ? atkK(u) : 1;       // (slowed of hand: Sari's gears and her dome)
   if (u.windT > 0) {
@@ -6440,7 +6598,7 @@ function toggleMood(h) { if (!canMood(h)) return false; h.sting = !h.sting; h.mo
 function startRecall(h) { if (G.brawl || h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.dash || h.leap || h.gw) return false; if (h.med) anEnd(h); h.recallT = 6; h.atkTarget = null; h.windT = 0; fx('recall', h.x, h.y, { id: h.id }); return true; }
 /* the second cast skill i is waiting for, if any: within its window, after whatever had to land first, and not while a refreshed
    skill is to be thrown again before its follow-up (more) */
-function recastOf(h, i) { const r = h.re[i]; return r && r.until > G.t && !(r.ready > G.t) && !(r.more && h.cds[i] <= 0 && h.mp >= skillCost(skDef(h, i), h.sk[i])) ? r : null; }
+function recastOf(h, i) { const r = h.re[i]; return r && r.until > G.t && !(r.ready > G.t) && !(r.more && h.cds[i] <= 0 && h.mp >= skillCost(skDef(h, i), skLv(h, i))) ? r : null; }
 /* A chain of casts on one button (hold): its cooldown waits while the chain is open, and between two of its presses the button is
    neither a fresh cast nor yet the next one. stageDef: what the button casts for the follow-up it has waiting. */
 function chainHold(h, i) { const r = h.re[i]; return !!(r && r.hold && r.until > G.t); }
@@ -6459,31 +6617,34 @@ function useItem(h) {
   A.fn(h, A, dur); h.actCd = A.cd; h.actN++; h.revealT = G.t + 1.2; if (h.camo) camoOff(h); return true;
 }
 function castSkill(h, i, tx, ty) {
-  if (h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.disp || (h.gw && !(i === 0 && recastOf(h, 0))) || (h.castLock > 0 && !(h.snipe && i !== 2)) || G.over) return false;       // (in the middle of Four Rounds her other two skills are hers to break it off with, and her battle spell is hers to use)
+  if (h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.disp || (h.gw && !(i === skAt(h, 0) && recastOf(h, i))) || (h.castLock > 0 && !(h.snipe && i !== 2)) || G.over) return false;       // (in the middle of Four Rounds her other two skills are hers to break it off with, and her battle spell is hers to use)
   const f0 = h.form;
   if ((h.dash || h.leap) && !(h.def.fluid && i < 3)) return false;       // a fluid hero throws and flashes in the middle of his own dash
   const sp = i === 3, s0 = sp ? SPELLS[h.spell] : skDef(h, i);
-  const lv = sp ? 1 : h.sk[i]; if (lv < 1) return false;
+  const lv = sp ? 1 : skLv(h, i), th = i === 2 && h.st ? h.st : null; if (lv < 1) return false;
   const re = sp ? null : recastOf(h, i), s = stageDef(s0, re);
   if (!re && !sp && chainHold(h, i)) return false;       // between two presses of a chain: not yet
   if (!re && (sp ? h.spellCd : h.cds[i]) > 0) return false;
-  const cm = sp || re ? 0 : chargesOf(s0); if (cm && h.chg[i] >= cm) return false;
+  if (th && th.used && !re) return false;       // (stolen, and cast already)
+  const cm = sp || re || th ? 0 : chargesOf(s0); if (cm && h.chg[i] >= cm) return false;
   const cost = sp || re ? 0 : skillCost(s0, lv); if (h.mp < cost) return false;
   if (s.noRoot && h.rootT > 0) return false;
   let dx = tx - h.x, dy = ty - h.y, d = hyp(dx, dy);
   if (!(d > 1)) { dx = fcos(h.face); dy = fsin(h.face); d = 1; tx = h.x + dx; ty = h.y + dy; }
   const ang = fatan2(dy, dx);
   if (s.cast === 'point' && s.range && d > s.range) { tx = h.x + dx / d * s.range; ty = h.y + dy / d * s.range; }
-  { const pc = G.cx; G.cx = { h, n: s.name, ic: s.ic, c: s.c }; const went = s.fn(h, lv, tx, ty, ang, re); G.cx = pc; if (went === false) return false; }
+  { const pc = G.cx; G.cx = { h, n: s.name, ic: s.ic, c: s.c }; if (th) { G.cx.st = 1; if (th.amp) G.cx.amp = 1 + ST_AMP * h.ap; } const went = s.fn(h, lv, tx, ty, ang, re); G.cx = pc; if (went === false) return false; }
   if (h.tp && !sp) tpStop(h, true);
-  if (h.med && !(i === 1 && (re || !sp))) anEnd(h);       // (anything but Anneal itself, which is how she got there, and Rise, which is how she gets up)
+  if (h.med && !(i === skAt(h, 1) && (re || !sp))) anEnd(h);       // (anything but Anneal itself, which is how she got there, and Rise, which is how she gets up)
   h.mp -= cost; if (h.camo && !s.hush) camoOff(h);       // (whatever she casts from under her cape, but the cape itself, brings her out from under it)
   if (re) { if (h.re[i] === re) h.re[i] = null; } else if (sp) h.spellCd = s.cd; else if (cm) { if (!(h.chg[i] > 0)) h.chT[i] = skillCd(s0, lv) * (1 - h.cdr); h.chg[i]++; h.cds[i] = h.chg[i] >= cm ? h.chT[i] : s0.gap || 0.5; }       // (one of several kept ready: the first of them spent starts the wait for it; the last leaves only that wait)
+  else if (th) h.pv.cdF = h.cds[i] = Math.max(ST_MIN[clamp(h.sk[2], 1, 3) - 1], skillCd(s0, lv)) * (1 - h.cdr);       // (cdF: the whole of the wait, for his button)
   else h.cds[i] = s0.cdNow != null ? s0.cdNow : skillCd(s0, lv) * (1 - h.cdr);
+  if (!re && !sp && !s.quiet && G.kit >= 53) { skillSeen(h, i, s0, f0, th); if (h.def.steal && i !== 2 && h.snipe) snipeBreak(h); }
   if (s.quiet) return true;       // (a choice made, not a cast: nothing of hers moves, and nothing of it is seen or heard but what its own effect shows)
   if (s.cast !== 'self') h.face = ang;
   if (!re && !sp) h.castT[i] = G.t;
-  h.recallT = 0; h.windT = 0; h.castAnim = 0.3; h.castN++; h.castI = i === SK_W ? (re ? 14 : 13) : re ? i + (s.stage === 3 ? 10 : 4) : f0 && !sp && h.def.skills[i].alt ? i + 7 : i; if (!s.hush) h.revealT = G.t + 1.2; h.lastCombatT = G.t;       // castI 4..6: the second cast of skill 0..2; 10..12: the third
+  h.recallT = 0; h.windT = 0; h.castAnim = 0.3; h.castN++; h.castI = th ? 6 : i === SK_W ? (re ? 14 : 13) : re ? i + (s.stage === 3 ? 10 : 4) : f0 && !sp && !th && h.def.skills[i].alt ? i + 7 : i; if (!s.hush) h.revealT = G.t + 1.2; h.lastCombatT = G.t;       // castI 4..6: the second cast of skill 0..2; 10..12: the third
   if (!sp) { const pv = h.def.passive; if (pv && pv.cast) pv.cast(h, i); }
   const big = !!s0.ult && !re && !s0.swap;
   fx('cast', h.x, h.y, { c: s.c, id: h.id, ult: big, i }); sfx(s.snd || (big ? 'ult' : 'skill'), h.x, h.y); if (s.snd && big) sfx('ult', h.x, h.y);
@@ -6523,9 +6684,9 @@ function playerControl(h) {
    her other skills: snipeBreak). A round flies at its mark and follows them (step), a little past SNIPE_R at most: it goes by minions
    and creeps and stops in the first enemy hero it meets, so only somebody in the way, or a great deal of distance, saves the mark. */
 function snipeShot(h, S) {
-  const t = S.tgt, ang = fatan2(t.y - h.y, t.x - h.x), lv = S.lv, def = h.def.skills[2], pc = G.cx; let live = true;
+  const t = S.tgt, ang = fatan2(t.y - h.y, t.x - h.x), lv = S.lv, def = h.st ? h.st.s : h.def.skills[2], pc = G.cx; let live = true;
   S.n--; h.face = ang; h.castN++; h.castI = 6; h.revealT = Math.max(h.revealT, G.t + 1.2);
-  G.cx = { h, n: def.name, ic: def.ic, c: def.c };
+  G.cx = { h, n: def.name, ic: def.ic, c: def.c }; if (h.st) G.cx.amp = 1 + ST_AMP * h.ap;
   lineProj(h, ang, { speed: SNIPE_SPEED, range: SNIPE_R + 200, w: SNIPE_W, pierce: true, quiet: true, look: 'round', c: def.c, ci: 2,
     step(p) { if (live && !t.dead && !t.locked) p.ang = fatan2(t.y - p.y, t.x - p.x); }, hit(e, p) {
     if (!live || e.kind !== 'hero') return; live = false; p.left = 0;
@@ -6551,7 +6712,7 @@ function autoSkills(h) { let g = 0; while (h.sp > 0 && g++ < 40) { if (canLevel(
 /* set a hero's level outright. auto: spend the skill points at once (ultimate first, the other two evenly); otherwise they are handed back to place by hand */
 function pracLevel(h, lv, auto) {
   if (h.form && h.def.forms.beast) beastOff(h, true); if (h.form && h.def.forms.sov) sovOff(h, true);
-  h.level = clamp(lv | 0, 1, 15); h.xp = 0; h.sk = baseSk(h); h.sp = h.level; h.form = 0; h.cds = sk5(); h.chg = sk5(); h.chT = sk5(); h.re = [null, null, null];
+  h.level = clamp(lv | 0, 1, 15); h.xp = 0; h.sk = baseSk(h); h.sp = h.level; h.form = 0; h.st = null; h.cds = sk5(); h.chg = sk5(); h.chT = sk5(); h.re = [null, null, null];
   if (auto) autoSkills(h);
   recalc(h); h.hp = h.maxHp; h.mp = h.maxMp;
 }
@@ -7200,11 +7361,11 @@ function step(dt) {
    A finished recording: { v, sim, opts: { seed, diff, player }, steps, t, dt, ev, chk, marks, over, winner }.
    pb (while playing one): rec, i: the step to run next, e: read position in ev, next: the step the next event belongs to. */
 const DT_Q = 7200, DU_MAX = 240, MOVE_NONE = 65535, REC_V = 1, ROSTER_0 = 12;
-const KIT_V = 52, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 52: Sable (nothing an older match has is changed by her: her hawks, her locks, her screen and what her patrols see are set by her skills alone). 51: Nerith, and Gildbacks in the two pits with the wards they leave (GILD; an older match has neither). 50: Zarek, the first hero with four skills (nothing an older match has is changed by him: his charges, his circuit, his spires and rods are set by his skills alone, and the fourth skill's slot is read only for a hero that has one). 49: the bots fight each other for Riverback, hold their base when it is attacked, and are bolder (04_ai.js: smart49 bits 256, 512, 1024; nothing but the bots is changed). 48: Riverback comes up as four kinds, one after another and for the whole match, and leaves the side that slays it half as much again and a blessing (TURTLES; before, there was the one, which gave gold and experience and came up no more after 470 s). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
+const KIT_V = 53, KIT_0 = 19;       // which state of the heroes' skills a match is played by (G.kit): a recording says its own, and one that says none is from before there was more than one (KIT_0). 53: Ravel (nothing an older match has is changed by him: what a hero cast last is only written down from this kit on, and only he reads it). 52: Sable (nothing an older match has is changed by her: her hawks, her locks, her screen and what her patrols see are set by her skills alone). 51: Nerith, and Gildbacks in the two pits with the wards they leave (GILD; an older match has neither). 50: Zarek, the first hero with four skills (nothing an older match has is changed by him: his charges, his circuit, his spires and rods are set by his skills alone, and the fourth skill's slot is read only for a hero that has one). 49: the bots fight each other for Riverback, hold their base when it is attacked, and are bolder (04_ai.js: smart49 bits 256, 512, 1024; nothing but the bots is changed). 48: Riverback comes up as four kinds, one after another and for the whole match, and leaves the side that slays it half as much again and a blessing (TURTLES; before, there was the one, which gave gold and experience and came up no more after 470 s). 47: the bots choose what they buy by what the other side is and does and by what they themselves lack, sell a finished item for a better answer, and press a fight harder (04_ai.js: aiBuild47, aiSwap, smart bits 64 and 128; nothing but the bots is changed). 46: Kaela's Lunging Strike shields her, her Bloodrage stuns whoever is in its eruption, and while she rages her basic attacks cleave (rageCleaveHit). 45: Golgoth (nothing an older match has is changed by him: his spore pods, the rot of his ultimate and the blindness of his spores are set by his skills alone). 44: Vance's anchor is not lifted when he moves himself (Flicker, Recoil Vent, Teleport: it goes in again where he is), and is when an enemy stuns him, throws him into the air, pushes or pulls him or calls him out (siegeMoved). 43: Vance's Siege Barrage bursts wider (220, from 150) and leaves a wider crater (160, from 110), and at anchor with nobody to shell he shells the ground he points at (siegeGround). 42: Halvar made over, the Lantern-Heart (a match of an older kit is played with the drover he was: heroDef, HEROES_WAS; and nothing else an older match has is changed: the armour a Solar Gyre takes, what Aether Palm turns of a blow and what Tempered Focus shrugs off are set by his skills alone). 41: Hana's Thousand Fold is cast on heroes alone; whatever hurts Hesta rings in her gong (a minion, a creep or a turret as well as a hero); the battle spell Petrify (nothing an older match has is changed by it). 40: Hana's Thousand Fold is ready again only when the fold itself kills a hero (not any kill of hers); the Shardlord in its pit has Shatter, a marked circle about it that hurts and throws into the air whoever stays in it. 39: Hana's Thousand Fold is ready again whenever she kills a hero, hits less hard (240 to 460 +85% Attack, from 300 to 600 +100%) and costs more mana (140 to 200, from 100 to 140). 38: Vance at anchor is not stood down by the stick, which points his guns instead (siegePoint). 37: Vance (nothing an older match has is changed by him: his Pressure, his burn, his anchor and what goes through armour are set by his skills alone). 36: a match says which layout of the map it is played on (G.map), and one that names none is played on the layout of the day (MAP_NOW); before, the map was the classic one and nothing said so. 35: Hana (nothing an older match has is changed by her: her marks, her bleeding and her blindness are set by her skills alone). 34: Sari's dome stands five seconds, not three; and the bots look for whoever they have lost sight of, step out of the way of shots, finish with their spell and turn on a weaker pursuer (04_ai.js: smart). 33: Sari (nothing an older match has is changed by her: what she slows and hastens is only looked for from this kit on). 32: the wind of Zephyrus' Gale Burst lasts 3.5 s (it was 1.25) and throws back the shots that come into it. 31: Caelen (nothing an older match has is changed by him). 30: Zephyrus (nothing an older match has is changed by him). 29: Senka's needles are thrown as a fan and hit harder, his Silk Tether keeps two leaps ready, and a bot of his throws them from nearer. 28: Senka (nothing an older match has is changed by her). 27: four more items, against healing, shields and quick hands (nothing an older match has is changed by them). 26: Glasswalk pressed again in the glass is Odile's choice of where to step out. 25: Odile (nothing an older match has is changed by her). 24: Halvar, four more items and the Teleport spell (nothing an older match has is changed by them); an item already held can be bought again. 20: Miel's stings. 21: Lyra's Starfall falls for longer, and holds whoever stays under it. 22: Bram's Shield Rush sweeps along what it meets and has a second cast; Hesta's taunt holds longer; Miel's temper is her player's to choose and her Queen's Flight bursts out and lasts longer. 23: the stun of Zephyr's Tempest Beam holds longer, and it and the taunt of Hesta's Brazen Call go through the totem.
 const A_CAST = 1, A_MEND = 2, A_ITEM = 3, A_LEVEL = 4, A_RECALL = 5, A_BUY = 6, A_SELL = 7, A_INPUT = 8, A_MOOD = 9;
 const ITEM_KEYS = Object.keys(ITEMS);
 const SIM_NAME = typeof SIM_ID === 'string' ? SIM_ID : 'dev';       // which build of the sim: a recording only plays on a sim that runs the match exactly as the one that made it did
-const SIM_SAME = { '074d407d': 1, '7d8704f1': 1, '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1, 'ddb53de8': 1, '57eb44a8': 1, 'b021a977': 1, 'f9236ad3': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; the one of kit 47, whose Riverback is the one it had; the one of kits 48 and 49, whose matches Zarek leaves as they were; and the one before this, kit 50, whose matches Wave Defense leaves as they were: it is a kind of match of its own; and the one of kit 51, whose matches Sable leaves as they were)
+const SIM_SAME = { '074d407d': 1, '7d8704f1': 1, '9afb2ff4': 1, '3c2d709d': 1, '454b2863': 1, 'faf86074': 1, '977f94e6': 1, 'c575d909': 1, '7bf6a433': 1, '2b64e130': 1, 'ed914bb2': 1, 'f6b288f8': 1, '19ee9680': 1, 'f7a6c2fb': 1, 'd72e5d54': 1, '566df6ea': 1, '13704bd4': 1, '2391ea8f': 1, 'd7d18977': 1, '2f733608': 1, 'e6d151e6': 1, '4046a2af': 1, '6f6707f4': 1, '7113a043': 1, '4f03fadd': 1, 'e631d31b': 1, 'b27c39e2': 1, '4280e3de': 1, 'dcacf64e': 1, 'd377d92b': 1, 'ddb53de8': 1, '57eb44a8': 1, 'b021a977': 1, 'f9236ad3': 1, '5c98ae3d': 1 };       // older sims that this one runs exactly as, with the heroes they had (test/same_sim.js): Versions 16 to 18 (twelve heroes), Version 19 (thirteen, and its recordings say so), and those after it, whose recordings say which state of the skills they were played by (Versions 50 to 52, kit 36; kits 45 and 46, whose matches the bots of kit 47 leave as they were; the one of kit 47, whose Riverback is the one it had; the one of kits 48 and 49, whose matches Zarek leaves as they were; and the one before this, kit 50, whose matches Wave Defense leaves as they were: it is a kind of match of its own; and the one of kit 51, whose matches Sable leaves as they were)
 function simPlays(id, def) { return id === SIM_NAME || (!def && SIM_SAME[id] === 1); }       // (def: a recording of Wave Defense, which only the rules it was made under can play)
 const _cvF = new Float32Array(1), _cvD = new Float64Array(1), _cvB = new Uint8Array(_cvF.buffer), _cvU = new Uint32Array(_cvD.buffer);
 function bufNew(n) { return { a: new Uint8Array(n), n: 0 }; }
@@ -7281,7 +7442,7 @@ const NET_DU = 240, NET_STEPS = 2, NET_HOLD = { [A_BUY]: 1, [A_SELL]: 1, [A_LEVE
 const NET_PRE = 210;
 function actCan(h, k, a, b, c) {       // would this go through if it were done now? (so that a press is answered at once: it is done a moment later)
   switch (k) {
-    case A_CAST: { if (h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.disp || (h.gw && !(a === 0 && recastOf(h, 0))) || G.over) return false; const sp = a === 3; if (sp) return !(h.spellCd > 0); if (!(h.sk[a] >= 1)) return false; if (recastOf(h, a)) return true; if (chainHold(h, a) || h.cds[a] > 0) return false; const s = skDef(h, a); if (h.mp < skillCost(s, h.sk[a])) return false; return !(s.needs && b != null && !s.needs(h, b, c)); }       // (needs: a skill that is nothing without somebody to go for)
+    case A_CAST: { if (h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.disp || (h.gw && !(a === skAt(h, 0) && recastOf(h, a))) || G.over) return false; const sp = a === 3; if (sp) return !(h.spellCd > 0); if (!(h.sk[a] >= 1)) return false; if (recastOf(h, a)) return true; if (chainHold(h, a) || h.cds[a] > 0 || (a === 2 && h.st && h.st.used)) return false; const s = skDef(h, a); if (h.mp < skillCost(s, skLv(h, a))) return false; return !(s.needs && b != null && !s.needs(h, b, c)); }       // (needs: a skill that is nothing without somebody to go for)
     case A_MEND: return !(h.dead || h.reviveT > 0 || h.stunT > 0 || h.tauntT > 0 || h.gw || h.healCd > 0 || G.over || (h.hp >= h.maxHp - 1 && h.mp >= h.maxMp - 1));
     case A_ITEM: return itemReady(h);
     case A_LEVEL: return canLevel(h, a);
@@ -8101,7 +8262,7 @@ function aiBlind(h, s) {       // a shot after somebody who has just gone out of
   if (h.mp / h.maxMp < 0.3) return;
   const x = s.x + s.vx * 0.4, y = s.y + s.vy * 0.4, d = hyp(x - h.x, y - h.y);
   for (const i of basicsOf(h)) {
-    const k = skDef(h, i), lv = h.sk[i], A = k.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(k, lv) || A.ok || A.far) continue;
+    const k = skDef(h, i), lv = skLv(h, i), A = k.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(k, lv) || A.ok || A.far) continue;
     if ((A.t === 'line' && d <= k.range * 0.85) || (A.t === 'point' && d <= k.range + A.r * 0.3)) { if (castSkill(h, i, x, y)) return; }
   }
 }
@@ -8552,6 +8713,17 @@ function aiChain(h, i, re, A, t) {
   if (A.step && h.rootT <= 0 && stepsIntoFire(h, t.x, t.y, A.step)) return false;
   return castSkill(h, i, t.x, t.y);
 }
+/* Ravel, with somebody hanging from his threads: down on another of theirs, if there is one near enough (a hero first); else towards his own side: his
+   turret or a friend, if one is about, or himself; and if he is the one in trouble, away from him. */
+function aiFling(h, i, re, t, foes) {
+  const m = re.tgt; if (!m || m.dead) return false; let best = null, bs = 1e9;
+  for (const e of G.units) { if (e === m || e.dead || e.team === h.team || e.locked || (e.kind !== 'hero' && e.kind !== 'minion' && e.kind !== 'monster') || (e.kind === 'hero' && !e.vis[h.team])) continue; const d = hyp(e.x - m.x, e.y - m.y); if (d > MR_THROW + 60) continue; const s = d + (e.kind === 'hero' ? 0 : 3000); if (s < bs) { bs = s; best = e; } }
+  if (best && (best.kind === 'hero' || m.kind !== 'hero')) return castSkill(h, i, best.x, best.y);
+  if (h.ai.mode === 'retreat' || h.hp / h.maxHp < 0.4) return castSkill(h, i, m.x + (m.x - h.x) * 3, m.y + (m.y - h.y) * 3);
+  let c = null, cd = 1100; for (const u of G.units) if (u.kind === 'turret' && u.team === h.team && !u.dead) { const d = hyp(u.x - m.x, u.y - m.y); if (d < cd) { cd = d; c = u; } }
+  if (!c) { cd = 900; for (const p of G.heroes) if (p !== h && p.team === h.team && !p.dead) { const d = hyp(p.x - m.x, p.y - m.y); if (d < cd) { cd = d; c = p; } } }
+  c = c || h; return castSkill(h, i, c.x, c.y);
+}
 /* second casts: flash to a marked enemy, call thrown blades home, leap again. only = just the ones that cost nothing to try */
 function aiRecast(h, t, foes, only) {
   const hpF = h.hp / h.maxHp;
@@ -8566,6 +8738,7 @@ function aiRecast(h, t, foes, only) {
         for (const q of re.pts) if (segDist(u.x, u.y, (q.proj || q).x, (q.proj || q).y, h.x, h.y) <= 35 + u.r * 0.6) { if (u.kind === 'hero') heroes++; else other++; break; }
       }
       if ((heroes || other >= 2 || (other && re.until - G.t < 0.7)) && castSkill(h, i, h.x, h.y)) return true;
+    } else if (A.t === 'fling') { if (aiFling(h, i, re, t, foes)) return true;
     } else if (only) continue;
     else if (A.t === 'mark') {
       const m = re.tgt; if (!m || m.dead || m !== t) continue;
@@ -8584,7 +8757,7 @@ function aiRecast(h, t, foes, only) {
       if (best && (best.kind === 'hero' || re.until - G.t < 1.2) && castSkill(h, i, best.x, best.y)) return true;
     } else if (A.t === 'vent') {       // (Vance: the blast at whoever is at his elbow, which throws him clear of them; or at somebody in front of him whom it will finish. Not if it throws him into the fire of one of their turrets)
       let e = null; for (const q of foes) if (q._d - q.r < (q.melee ? 250 : 160) && h.hp / h.maxHp < 0.9) { e = q; break; }
-      if (!e && t && t.kind === 'hero' && hyp(t.x - h.x, t.y - h.y) - t.r < RV_R * 0.8 && t.hp + shieldOf(t) < rvDmg(h, h.sk[i]) * 0.8) e = t;
+      if (!e && t && t.kind === 'hero' && hyp(t.x - h.x, t.y - h.y) - t.r < RV_R * 0.8 && t.hp + shieldOf(t) < rvDmg(h, skLv(h, i)) * 0.8) e = t;
       if (!e) continue;
       const d = hyp(e.x - h.x, e.y - h.y) || 1, hop = prFull(h) ? RV_HOP2 : RV_HOP;
       if (h.rootT <= 0 && turretThreat(h.team, h.x - (e.x - h.x) / d * hop, h.y - (e.y - h.y) / d * hop, 40, h) && !turretThreat(h.team, h.x, h.y, 40, h)) continue;
@@ -8613,12 +8786,22 @@ function aiRecast(h, t, foes, only) {
   }
   return false;
 }
+/* Ravel: whose last skill is worth having: an ultimate before anything else, then something that holds or strikes from where he stands; not a leap into the middle of them, if there is a choice */
+function theftAim(h) {
+  let best = null, bs = -1e9;
+  for (const e of G.heroes) {
+    const s = e.team !== h.team && !e.dead ? lastOf(e) : null; if (!s || e.away === true || !canTarget(h, e)) continue; const d = hyp(e.x - h.x, e.y - h.y) - e.r; if (d > ST_RANGE) continue;
+    const v = (s.ult ? 3 : 0) + (s.range >= 600 ? 1 : 0) - (s.ai && s.ai.t === 'gap' ? 1.5 : 0) - (s.ai && s.ai.t === 'camo' ? 1 : 0) - d / 4000; if (v > bs) { bs = v; best = e; }
+  }
+  return best ? { x: best.x, y: best.y } : null;
+}
 function aiCombat(h, t, foes) {
   const a = h.ai; if (rnd() > a.P.skill) return;
   if (aiRecast(h, t, foes)) return;
+  if (h.st && !h.st.used && h.st.until - G.t < 6 && t.kind === 'hero' && castSkill(h, 2, t.x, t.y)) return;       // (Ravel: a stolen skill he has found no better use for)
   const d = hyp(t.x - h.x, t.y - h.y), hpF = h.hp / h.maxHp, tF = t.hp / t.maxHp;
   for (const i of combOf(h)) {
-    const s = skDef(h, i), lv = h.sk[i]; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
+    const s = skDef(h, i), lv = skLv(h, i); if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
     const A = s.ai; let c = null;
     if (A.ok && !A.ok(h, t)) continue;       // (ok: a skill with a say of its own in whether it is worth casting: Senka's needles)
     if (A.ult && !(tF < 0.8 || foes.length >= 2 || hpF < 0.5)) continue;
@@ -8629,7 +8812,7 @@ function aiCombat(h, t, foes) {
       case 'self': if (d <= A.r * 0.85) c = { x: h.x, y: h.y }; break;
       case 'rift': c = riftAim(h, t, d, s); break;
       case 'fold':       // (Hana: the leap, at a marked hero whom it will kill or all but)
-        if (t.kind === 'hero' && pmOn(h, t) && d - t.r <= s.range && h.rootT <= 0 && (tF < 0.55 || t.hp <= tfdDmg(h, lv) * 1.15) && (foes.length <= 2 || hpF > 0.6 || tF < 0.25) && !(turretThreat(h.team, t.x, t.y, 40, h) && !(a.P.dive && tF < 0.3 && hpF > 0.5))) c = { x: t.x, y: t.y };
+        if (t.kind === 'hero' && (pmOn(h, t) || h.def.steal) && d - t.r <= s.range && h.rootT <= 0 && (tF < 0.55 || t.hp <= tfdDmg(h, lv) * 1.15) && (foes.length <= 2 || hpF > 0.6 || tF < 0.25) && !(turretThreat(h.team, t.x, t.y, 40, h) && !(a.P.dive && tF < 0.3 && hpF > 0.5))) c = { x: t.x, y: t.y };
         break;
       case 'comb':       // ground that is good for friends and bad for foes: between the target and a friend who is at it, if there is one, so that it holds both; else under the target
         if (d <= s.range + A.r * 0.4) { let fr = null, fd = A.r * 1.5; for (const p of G.heroes) if (p !== h && p.team === h.team && !p.dead) { const q = hyp(p.x - t.x, p.y - t.y); if (q < fd && hyp(p.x - h.x, p.y - h.y) < s.range + A.r) { fd = q; fr = p; } }
@@ -8643,6 +8826,7 @@ function aiCombat(h, t, foes) {
       case 'camo': if (!h.camo && !lethalReady(h) && d <= h.range + 240) c = { x: h.x, y: h.y }; break;       // under the cloak for the next Long Shot, whenever one is not ready
       case 'snipe': if (t.kind === 'hero' && d > (t.melee ? 450 : 330) && d <= s.range * 0.8 && (tF < 0.6 || t.stunT > 0.3 || t.rootT > 0.3) && !foes.some(e => e !== t && e._d < 420)
         && (d - t.r > h.range + 40 || 4 * snipeDmg(h, lv, t) > 2.2 * h.ad * h.asp * (1 + h.crit * (h.critDmg - 1)))) c = { x: t.x, y: t.y }; break;       // four rounds for somebody hurt or held, from where nobody is on top of her; and only at somebody her gun cannot reach anyway, or while they come to more than the shots she would fire in their place
+      case 'theft': c = theftAim(h); break;
       case 'quarry': { const q = srkPick(h, t.x, t.y), f = q ? q.hp / q.maxHp : 1; if (q && t.kind === 'hero' && d <= s.range && f > 0.08 && (f < 0.62 || foes.length >= 3)) c = { x: q.x, y: q.y }; break; }       // (Sable: her ultimate, for somebody hurt enough that it may be the end of him)
       case 'siege':       // (Vance: the braces go in for somebody his shells would reach from where he stands: not with one of theirs at his elbow, not hurt, and not in the fire of one of their turrets)
         if (!h.siege && t.kind === 'hero' && d - t.r > 300 && d - t.r <= h.range + sgRange(lv) - 70 && hpF > 0.45 && !foes.some(e => e._d < (e.melee ? 430 : 300)) && !turretThreat(h.team, h.x, h.y, 40, h)) c = { x: h.x, y: h.y };
@@ -8786,7 +8970,7 @@ function aiPoke(h, t, foes) {
   const a = h.ai, keen = smart47(h, 128); if (rnd() > a.P.skill * (keen ? 0.8 : 0.6) || h.mp / h.maxMp < (keen ? 0.3 : 0.35)) return;       // (a keen bot harries whoever is in reach of its skills more often, and for longer into its mana: KIT_V 47)
   const d = hyp(t.x - h.x, t.y - h.y);
   for (const i of basicsOf(h)) {
-    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, t))) continue;
+    const s = skDef(h, i), lv = skLv(h, i), A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, t))) continue;
     if (A.t === 'line' && s.range >= 700 && d <= s.range * (A.far ? 0.72 : 0.9)) { const c = aiAim(h, t, A.speed, 0); if (A.far && !shotClear(h, c)) continue; if (castSkill(h, i, c.x, c.y)) return; }
     if (A.t === 'point' && !A.keep && s.range >= 600 && d <= s.range + A.r * 0.3) { const c = aiAim(h, t, 0, A.delay * 0.6); if (castSkill(h, i, c.x, c.y)) return; }
   }
@@ -8794,7 +8978,7 @@ function aiPoke(h, t, foes) {
 function aiSupport(h) {
   if (h.stunT > 0) return;
   for (const i of slotsOf(h)) {
-    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
+    const s = skDef(h, i), lv = skLv(h, i), A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
     if (A.t === 'heal' || A.t === 'comb') {
       let best = null, bf = 0.68;
       for (const p of G.heroes) if (p.team === h.team && !p.dead && hyp(p.x - h.x, p.y - h.y) < s.range + A.r * 0.5) { const f = p.hp / p.maxHp; if (f < bf) { bf = f; best = p; } }
@@ -8813,12 +8997,12 @@ function aiWave(h, m, mpF) {
   for (let i = 0; i < 2; i++) { const re = recastOf(h, i); if (re) { const A = stageDef(skDef(h, i), re).ai; if (A.t === 'chain' && aiChain(h, i, re, A, m)) return; } }       // a chain begun on the wave is finished on it
   const a = h.ai; if (mpF < 0.5 || rnd() > 0.45 * a.P.farm) return;
   const d = hyp(m.x - h.x, m.y - h.y);
-  for (const i of [0, 1]) { const s = skDef(h, i), lv = h.sk[i]; if (lv && s.ai.t === 'camo' && h.cds[i] <= 0 && !h.camo && !lethalReady(h) && h.mp >= skillCost(s, lv) + 45 && d <= h.range + 120 && castSkill(h, i, h.x, h.y)) return; }       // (the cloak, for the next Long Shot at the wave; with the Focus for a fight kept back)
+  for (const i of [0, 1]) { const s = skDef(h, i), lv = skLv(h, i); if (lv && s.ai.t === 'camo' && h.cds[i] <= 0 && !h.camo && !lethalReady(h) && h.mp >= skillCost(s, lv) + 45 && d <= h.range + 120 && castSkill(h, i, h.x, h.y)) return; }       // (the cloak, for the next Long Shot at the wave; with the Focus for a fight kept back)
   let n = 0; for (const u of G.units) if (u.kind === 'minion' && u.team !== h.team && !u.dead && hyp(u.x - m.x, u.y - m.y) < 260) n++;
   if (n < 3) return;
   if (h.def.forms && !h.def.forms.beast && !h.def.forms.sov && !h.form && h.cds[2] <= 0 && d < 520 && !G.heroes.some(e => e.team !== h.team && !e.dead && hyp(e.x - h.x, e.y - h.y) < 760) && !turretThreat(h.team, m.x, m.y, 40, h)) { castSkill(h, 2, h.x, h.y); return; }       // nobody about: clear the wave with the claws
   for (const i of basicsOf(h)) {
-    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || !A.wave || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;
+    const s = skDef(h, i), lv = skLv(h, i), A = s.ai; if (!lv || !A.wave || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;
     if ((A.t === 'self' || A.t === 'near') ? d <= A.r : d <= (s.range || 300) * 0.9) { if (castSkill(h, i, m.x, m.y)) return; }
   }
 }
@@ -8828,7 +9012,7 @@ function aiPve(h, m, all) {       // (all: with everything it has, as against a 
   if (aiRecast(h, m, [])) return;
   if (mpF < 0.3 || rnd() > h.ai.P.skill) return;
   for (const i of m.epic || all ? combOf(h) : basicsOf(h)) {
-    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || A.hero || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;       // hero: a skill that does nothing to a creep
+    const s = skDef(h, i), lv = skLv(h, i), A = s.ai; if (!lv || A.hero || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;       // hero: a skill that does nothing to a creep
     let ok = false;
     if (A.t === 'line' || A.t === 'point') ok = d <= (s.range || 300) * 0.85;
     else if (A.t === 'near' || A.t === 'self') ok = d <= A.r * 0.8;
@@ -8852,10 +9036,11 @@ function aiEscape(h, foe) {
     else if (!h.re[1] && fd < 480 && h.cds[1] <= 0 && h.mp >= skillCost(skDef(h, 1), h.sk[1]) && castSkill(h, 1, foe.x, foe.y)) return;
   }
   if (h.def.forms && h.def.forms.sov && h.rootT <= 0 && recastOf(h, 1) && castSkill(h, 1, h.x + ax * VAULT_REACH, h.y + ay * VAULT_REACH)) return;       // (Halvar: off an echo and away, the way he is going)
+  if (h.def.steal && foe && h.sk[0] > 0 && h.cds[0] <= 0 && h.mp >= skillCost(skDef(h, 0), h.sk[0]) && hyp(foe.x - h.x, foe.y - h.y) < MR_RANGE * 0.8 && castSkill(h, 0, foe.x, foe.y)) return;       // (Ravel: up with whoever is after him, and then away with them: aiFling)
   const u = skDef(h, 2);       // an ultimate that is a leap gets a hero out as well as in
-  if (u.ai.esc2 && h.rootT <= 0 && h.sk[2] > 0 && h.hp / h.maxHp < 0.4 && (recastOf(h, 2) || (h.cds[2] <= 0 && h.mp >= skillCost(u, h.sk[2]))) && castSkill(h, 2, h.x + ax * u.range, h.y + ay * u.range)) return;
+  if (u.ai.esc2 && h.rootT <= 0 && h.sk[2] > 0 && h.hp / h.maxHp < 0.4 && (recastOf(h, 2) || (h.cds[2] <= 0 && h.mp >= skillCost(u, skLv(h, 2)))) && castSkill(h, 2, h.x + ax * u.range, h.y + ay * u.range)) return;
   if (h.rootT <= 0) for (const i of h.def.lethal ? [1, 0] : [0, 1]) {       // (Sorrel: the charge first, then the cape; the other way about the charge would only bring her out from under it)
-    const s = skDef(h, i), lv = h.sk[i]; if (!lv || !s.ai.esc || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
+    const s = skDef(h, i), lv = skLv(h, i); if (!lv || !s.ai.esc || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
     if (s.cast === 'self') { if (castSkill(h, i, h.x, h.y)) return; continue; }
     if (s.ai.back) { const fd = foe ? hyp(foe.x - h.x, foe.y - h.y) : 1e9; if (fd < s.range && !(h.camo && fd > 220) && castSkill(h, i, h.x - ax * 200, h.y - ay * 200)) return; continue; }       // (back: thrown at whoever is after her, it carries her the other way; not from under her cape at somebody who cannot see her)
     const r = s.range || 350, p = clampWalk(h.x, h.y, h.x + ax * r, h.y + ay * r);
@@ -11091,6 +11276,7 @@ const FIGURE = {
   hana:   { f: 1, w: 0.147, sh: 0.2, hip: 0.19, arm: 0.066, del: 0.086 },                    // (Version 44) slender under her robes
   sari:   { f: 1, w: 0.146, sh: 0.2, hip: 0.186, arm: 0.068, del: 0.088 },                    // (Version 41) wiry, as one who walks the desert
   nerith: { f: 1, w: 0.128, sh: 0.186, hip: 0.17, arm: 0.058, del: 0.078 },                  // (Version 71) slight, and long in the arm: a thing of the water
+  ravel:  { w: 0.15, sh: 0.212, hip: 0.158, arm: 0.066, del: 0.092 },                         // (KIT_V 53) narrow and upright, as one who is always on a stage
   sable:  { f: 1, w: 0.15, sh: 0.202, hip: 0.182, arm: 0.066, del: 0.09 },                    // (KIT_V 52) straight-backed in her frock coat
   rook:     { m: 3, pec: 1 },       // the mountain breaker: bare arms, and a chest that fills his tunic
   halvar:   { m: 1, bi: 1.2, pec: 1 },       // a wanderer who fights with his hands: lean, his bare arms corded, his chest open
@@ -11127,7 +11313,7 @@ function skinTone(skin) {       // warmer on the cheeks, the nose and the ears, 
   return (x, y, z) => { const ax = Math.abs(x), ck = z > 0 ? G(ax - 0.135, 0.055) * G(y - 0.225, 0.04) + 0.7 * G(ax, 0.025) * G(y - 0.24, 0.03) : 0, ey = z > 0.1 ? G(ax - 0.098, 0.062) * G(y - 0.318, 0.045) : 0, un = clamp((0.1 - y) / 0.09, 0, 1) * 0.2; return q.setRGB(s.r * (1 + 0.06 * ck - 0.2 * ey - un), s.g * (1 - 0.12 * ck - 0.27 * ey - un * 1.25), s.b * (1 - 0.1 * ck - 0.24 * ey - un * 1.35)); };
 }
 /* An eye, laid to the face in thin pieces: the white, the iris with a lighter foot, the pupil, a light in it, the line of the lashes. */
-const EYE_OF = { bram: '#4f7fa8', thorn: '#7a6a2e', rook: '#4a7fa5', tavi: '#7d5a2a', zephyr: '#1fae96', orin: '#5f8a3a', mira: '#4b8f6d', sera: '#4a8fc4', miel: '#a86a1e', hesta: '#6b3f1e', sorrel: '#5c8f4a', odile: '#9a4a86', caelen: '#3f8fb0', hana: '#5a2a24', sari: '#a8742a', halvar: '#c07a24', vance: '#8a5a2a', sable: '#6a4a34' };
+const EYE_OF = { bram: '#4f7fa8', thorn: '#7a6a2e', rook: '#4a7fa5', tavi: '#7d5a2a', zephyr: '#1fae96', orin: '#5f8a3a', mira: '#4b8f6d', sera: '#4a8fc4', miel: '#a86a1e', hesta: '#6b3f1e', sorrel: '#5c8f4a', odile: '#9a4a86', caelen: '#3f8fb0', hana: '#5a2a24', sari: '#a8742a', halvar: '#c07a24', vance: '#8a5a2a', sable: '#6a4a34', ravel: '#7dffb0' };
 const BROWS = new Set(['rook', 'tavi', 'halvar', 'vance', 'caelen', 'thorn']);       // (who have their own, in HERO_BUILD)
 function eyeOn(H, k, skin, o) {
   const x0 = k * (o.x || 0.098), y0 = o.y || 0.31, w = o.w || 0.047, h = o.h || (o.f ? 0.036 : 0.028), tl = (o.tilt == null ? (o.f ? 0.007 : 0.002) : o.tilt), E = FACE, X = u => x0 + w * u, sw = (u, p) => Math.pow(Math.max(0, 1 - u * u), p), hi = u => y0 + h * sw(u, 0.62) + tl * u * k, lo = u => y0 - h * 0.72 * sw(u, 0.7) + tl * u * k, iris = o.iris, ri = h * 0.84, ix = x0 - k * 0.004, iy = y0 + h * 0.08;
@@ -11353,6 +11539,7 @@ const MOUTH = {
   halvar: L => ({ y: 0.18, w: 0.06, c: -0.007, k: 0.011, t: 0.017, under: 1 }),       // jaw set, one corner hitched up: he has been hurt worse, and got up
   vance:  L => ({ E: [0, 0.3, 0, 0.279, 0.27, 0.279], y: 0.188, w: 0.066, c: 0.01, k: 0.015, open: 0.034, teeth: 'up', gold: 0.42 }),       // a crooked grin, one tooth of it gold
   zarek:  L => ({ y: 0.178, w: 0.05, c: -0.009, k: 0.007, t: 0.014, under: 1 }),       // hard and shut, a sneer at one side of it
+  ravel:  L => ({ y: 0.186, w: 0.03, c: 0.002, t: 0.004, lip: shade(L.mask || '#f6f1e6', -0.25), lt: 0.004 }),       // (a mask's: a line, and that is all)
   sable:  L => ({ y: 0.186, w: 0.038, c: 0.004, k: 0.004, t: 0.007, lip: lp(L, 0.5), lt: 0.009 }),       // composed, and not to be argued with
   nerith: L => ({ y: 0.168, w: 0.042, c: 0.013, t: 0.008, lip: hexMix(shade(L.skin, -0.3), '#a83f9a', 0.35), lt: 0.009 }),       // a small calm smile
 };
@@ -12803,6 +12990,16 @@ const HERO_BUILD = {
     R.B.dartL.visible = R.B.dartR.visible = R.B.zring.visible = false;
     return { style: 'zflick' };
   },
+  ravel(R, L) {       // the Spellthief (KIT_V 53), as he stands until his painted figure is here: the mask, the coat with its high collar and tails, the ivory at his breast, white gloves; the cane with an empty ring at its head
+    const b = R.b, go = L.trim, co = L.body, iv = L.shirt; baseBody(R, { body: co, trim: go, skin: L.mask, sleeve: co, fore: co, glove: L.glove, pants: L.pants, boot: L.boot, eye: L.glow });
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips'); T.box(0.13, 0.4, 0.03, iv, { y: 0.27, z: 0.158 * b }).sph(0.07, iv, { y: 0.45, z: 0.13 * b, sz: 0.6, sy: 1.4 }); glowPart(R, 'spine', new THREE.OctahedronGeometry(0.03, 0), L.glow, 0, 0.46, 0.2 * b, 0.25);
+    T.cyl(0.2, 0.14, 0.17, co, { y: 0.56, z: -0.03, sz: 0.95, c2: shade(co, 0.2) }, 16).tor(0.2, 0.012, go, { y: 0.645, z: -0.03, rx: HP2 }, 5, 20); for (const k of [-1, 1]) T.sph(0.13, L.cape, { x: k * 0.26 * b, y: 0.43, sy: 0.72 }).tor(0.13, 0.012, go, { x: k * 0.27 * b, y: 0.38, rx: HP2, rz: k * 0.3 }, 5, 18);
+    Hp.cyl(0.2, 0.215, 0.06, shade(L.cape, 0.1), { y: 0.06, sz: 0.85 }, 14); R.nb('tails', 0, 0.05, -0.1, R.B.hips); strip(R, 'tails', 0.44, 0.74, 0.03, co, { c2: shade(co, 0.15), sh: 0.7 });
+    for (const k of [-1, 1]) Hp.box(0.12, 0.56, 0.03, co, { x: k * 0.18, y: -0.22, z: 0.07, rz: k * 0.12, ry: k * 0.6 }).box(0.016, 0.56, 0.034, go, { x: k * 0.13, y: -0.22, z: 0.11, rz: k * 0.12, ry: k * 0.6 });
+    hairCap(H, L.hair); H.sph(0.09, L.hair, { y: 0.32, z: -0.22, sy: 1.4 });
+    const W = R.P('wpnR'); W.cyl(0.015, 0.018, 1.36, L.cane, { y: 0.1 }, 10).cyl(0.02, 0.008, 0.14, go, { y: -0.65 }, 10).tor(0.165, 0.017, L.ring, { y: 1.09 }, 8, 30).sph(0.035, go, { y: 0.84 });
+    return { style: 'cane' };
+  },
   sable(R, L) {       // the Clockwork Falconer (KIT_V 52), as she stands until her painted figure is here: the frock coat, the epaulettes, the waistcoat and the cravat, her hair up, the glass at her eye; the gauntlet, and the ivory-stocked rifle (along the hand's own z, as Sorrel's gun lies). Her hawks (hk0..5) go with the painted figure too: HERO_KIT
     const b = R.b, go = L.trim, br = L.brass, le = L.leather, iv = L.stock; baseBody(R, { body: L.body, trim: go, skin: L.skin, sleeve: L.body, fore: L.body, glove: shade(le, -0.25), pants: L.pants, boot: L.boot, eye: EYE_OF.sable });
     const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips'); bustOn(R, L.vest, { r: 0.104 }); T.sph(0.075, L.cravat, { y: 0.45, z: 0.14 * b, sz: 0.6, sy: 1.3 }).oct(0.026, L.lens, { y: 0.44, z: 0.2 * b }); T.tor(0.14, 0.05, shade(L.body, -0.1), { y: 0.5, rx: HP2, sz: 1.1 }, 6, 16).tor(0.16, 0.012, go, { y: 0.545, rx: HP2 }, 5, 20);
@@ -13063,7 +13260,7 @@ const WEAR_AS = { skin: 'skin', hair: 'hair', beard: 'hair', fur: 'fur', metal: 
 const HERO_WEAR = { bram: { body: 'steel' }, vex: { skin: 'leather' }, senka: { skin: 'fur' }, zephyrus: { skin: 'fur', body: 'steel', hair: 'fur' }, golgoth: { skin: 'wood', body: 'wood' }, nerith: { skin: 'shell', body: 'silk', hair: 'shell' }, lyra: { body: 'silk' } };
 function heroWear(key, L) { const W = {}, A = Object.assign({}, WEAR_AS, HERO_WEAR[key]); for (const k in A) if (typeof L[k] === 'string' && L[k][0] === '#') W[L[k]] = A[k]; return W; }
 function buildHeroTemplate(key, skin) {
-  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.02, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04, golgoth: 1.3, zarek: 0.96, nerith: 0.9, sable: 0.92 }[key] || 1;
+  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.02, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04, golgoth: 1.3, zarek: 0.96, nerith: 0.9, sable: 0.92, ravel: 0.95 }[key] || 1;
   const R = mkRig(bulk); R.look = L; R.key = key; PB.wear = heroWear(key, L); R.fig = FIGURE[key] || null; const info = HERO_BUILD[key](R, L); faceMouth(R, key, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
@@ -13075,7 +13272,7 @@ function buildHeroTemplate(key, skin) {
 function bonesOf(o) { const b = {}; o.traverse(x => { if (x.name) b[x.name] = x; }); return b; }
 /* A hero whose body has come in as a file (05ab_fig.js): the bones where that body has them, its skin on them, and on them what HERO_KIT
    builds: arms, and what floats or burns about the hero. */
-const HERO_KIT = {}, FIG_KEYS = new Set([...THINGS.map(n => 'u_' + n), 'caelen', 'hana', 'sari', 'kaela', 'bram', 'thorn', 'rook', 'vex', 'tavi', 'lyra', 'zephyr', 'orin', 'mira', 'sera', 'miel', 'hesta', 'sorrel', 'halvar', 'odile', 'senka', 'zephyrus', 'vance', 'zarek', 'nerith', 'sable', 'kiri', 'kiri1', 'golgoth', 'u_pup']);
+const HERO_KIT = {}, FIG_KEYS = new Set([...THINGS.map(n => 'u_' + n), 'caelen', 'hana', 'sari', 'kaela', 'bram', 'thorn', 'rook', 'vex', 'tavi', 'lyra', 'zephyr', 'orin', 'mira', 'sera', 'miel', 'hesta', 'sorrel', 'halvar', 'odile', 'senka', 'zephyrus', 'vance', 'zarek', 'nerith', 'sable', 'ravel', 'kiri', 'kiri1', 'golgoth', 'u_pup']);
 /* What has always been built here and still is: pets, bees, orbs, flames, bells. They are taken off the hero as it used to be made (HERO_BUILD, on
    bones that are thrown away after) and put on the bones of its painted body. keep: a bone, with all that hangs from it, or [bone, how large,
    where from its parent: x, y, z, how many times larger or smaller the places of what hangs from it]; stub: bones the animation looks for, with nothing on them.
@@ -13135,7 +13332,7 @@ Object.assign(HERO_KIT, {
     return { style: 'chrono' };
   },
 });
-for (const k of ['kaela', 'bram', 'thorn', 'rook', 'vex', 'tavi', 'orin', 'mira', 'hesta', 'sorrel', 'odile', 'zephyrus']) HERO_KIT[k] = (R, L) => kitOld(R, L);       // (all they have is on them, or in their hands)
+for (const k of ['kaela', 'bram', 'thorn', 'rook', 'vex', 'tavi', 'orin', 'mira', 'hesta', 'sorrel', 'odile', 'zephyrus', 'ravel']) HERO_KIT[k] = (R, L) => kitOld(R, L);       // (all they have is on them, or in their hands)
 Object.assign(HERO_KIT, {
   lyra(R, L) {       // her staff's snowflake, and the pup at her heel (a file of its own: u_pup)
     const i = kitOld(R, L, ['flake', 'pup']), P = thingOf('pup'); if (P) { for (const n of P.bones) { const b = R.B[n]; if (!b) return i; delete R.pb[n]; for (const c of b.children.slice()) if (c.isMesh) b.remove(c); } R.pup = P; } return i; },
@@ -13667,6 +13864,7 @@ const STANCE = {   // idle arm pose: [armL.x, foreL.x, armL.z, armR.x, foreR.x, 
   glaive: [-0.84, -1.01, -0.63, -0.42, -0.78, 0.15],       // Zephyrus: the glaive across his body in both hands, its upper blade over his left shoulder: the right hand low before his hip, the left higher on the shaft
   tide: [-0.3, -0.62, 0.52, -0.5, -0.85, -0.4],       // Nerith: her arms adrift, a little out from her sides, the bell held up in the right
   zflick: [0.05, -0.42, 0.2, 0.05, -0.45, -0.2],       // Zarek: his hands empty and a little out from his sides, ready
+  cane: [-0.42, -1.28, 0.3, -0.3, -0.82, -0.24],       // Ravel: his left hand held up before him, the fingers a little spread, as if something hung from them; the cane upright at his right
   falcon: [-0.32, -1.12, 0.62, -0.05, -0.34, -0.17],       // Sable: her left arm held out before her for a hawk to sit on, the rifle down at her side in her right hand
   maul: [0.1, -0.3, 0.6, 0.1, -0.3, -0.6],       // Golgoth: his long arms hanging well out from his sides, the claws over the ground (drawn back a little at the shoulder against the stoop of him, which would carry them out before him)
 };
@@ -13730,6 +13928,11 @@ function tri(u, a, b, c) {       // stance -> wind-up -> strike (lands at 0.6) -
 /* Skill clips. Each channel is [time, value, time, value, ...] over the clip's 0..1 and is blended in and out on its own.
    hipY is an offset; spin and roll are whole turns of the body; hop is the peak lift in metres. */
 const CLIPS = {
+  rlift:   { d: 0.62, aLx: [0, -0.5, 0.2, -0.7, 0.44, -2.35, 1, -2.0], fLx: [0, -1.1, 0.2, -0.7, 0.44, -0.75, 1, -0.95], aLz: [0, 0.1, 0.44, 0.22, 1, 0.3], spRy: [0, 0.3, 0.2, 0.4, 0.44, -0.3, 1, -0.05], hipRx: [0, 0.16, 0.2, 0.22, 0.44, -0.14, 1, 0], headRx: [0, 0.1, 0.44, -0.24, 1, -0.05], aRx: [0, -0.4, 0.44, 0.2, 1, -0.2], aRz: [0, -0.3, 0.44, -0.55, 1, -0.3], hipY: [0, -0.06, 0.44, 0.03, 1, 0] },       // his left hand reached out low, closed on the threads, and drawn up over his head
+  rswing:  { d: 0.55, aLx: [0, -2.3, 0.18, -2.45, 0.42, -1.05, 1, -0.7], fLx: [0, -0.8, 0.18, -0.9, 0.42, -0.1, 1, -0.7], aLz: [0, 0.7, 0.18, 0.95, 0.42, -0.65, 1, -0.1], spRy: [0, 0.4, 0.18, 0.55, 0.42, -0.6, 1, -0.05], hipRx: [0, -0.08, 0.42, 0.2, 1, 0.03], lLx: [0, 0, 0.42, -0.4, 1, 0], lRx: [0, 0, 0.42, 0.28, 1, 0], headRy: [0, 0.25, 0.42, -0.25, 1, 0] },       // and swept down across him, letting go
+  rfray:   { d: 0.48, aLx: [0, -1.1, 0.2, -1.0, 0.38, -1.55, 1, -1.25], fLx: [0, -2.0, 0.2, -2.15, 0.38, -0.06, 1, -0.5], aLz: [0, -0.45, 0.2, -0.6, 0.38, 0.12, 1, 0.1], spRy: [0, 0.45, 0.2, 0.55, 0.38, -0.45, 1, -0.05], hipRx: [0, -0.06, 0.38, 0.2, 1, 0.03], headRy: [0, 0.18, 0.38, -0.12, 1, 0], lLx: [0, 0.08, 0.38, -0.36, 1, 0], lRx: [0, 0, 0.38, 0.24, 1, 0] },       // the fingers flicked out
+  rtheft:  { d: 0.72, aLx: [0, -1.5, 0.22, -1.62, 0.5, -0.65, 1, -0.7], fLx: [0, -0.05, 0.22, 0, 0.5, -2.1, 1, -1.7], aLz: [0, 0.12, 0.22, 0.1, 0.5, -0.35, 1, -0.05], spRy: [0, -0.45, 0.22, -0.5, 0.5, 0.35, 1, 0.05], aRx: [0, -0.5, 0.5, -1.05, 1, -0.7], fRx: [0, -0.8, 0.5, -1.3], hipRx: [0, 0.2, 0.22, 0.22, 0.5, -0.12, 1, 0], headRx: [0, 0.05, 0.5, 0.14, 1, 0], headRy: [0, 0, 0.5, 0.2, 1, 0], lLx: [0, -0.35, 0.5, 0.05, 1, 0] },       // an open hand held out at them, and closed, and drawn in to his breast
+  rcast:   { d: 0.62, aRx: [0, -0.7, 0.24, -2.5, 0.42, -1.42, 1, -1.05], fRx: [0, -1.4, 0.24, -0.85, 0.42, -0.1, 1, -0.5], aRz: [0, -0.2, 0.24, -0.35, 0.42, 0.12, 1, 0], aLx: [0, -0.6, 0.42, 0.25, 1, -0.2], fLx: [0, -1.2, 0.42, -0.7], aLz: [0, 0.3, 0.42, 0.65, 1, 0.4], spRy: [0, -0.35, 0.24, -0.45, 0.42, 0.42, 1, 0.05], hipRx: [0, -0.05, 0.24, -0.12, 0.42, 0.22, 1, 0.03], lLx: [0, 0, 0.42, -0.42, 1, 0], lRx: [0, 0, 0.42, 0.28, 1, 0], headRx: [0, -0.1, 0.42, 0.08, 1, 0] },       // what he stole, let out of the ring of his cane
   fflare:  { d: 0.6, aRx: [0, -0.7, 0.14, -1.2, 0.24, -1.5, 0.32, -1.72, 0.5, -1.48, 1, -1.2], fRx: [0, -0.5, 0.24, -0.05, 0.32, -0.16, 0.5, -0.08, 1, -0.3], aRz: [0, -0.1, 0.24, 0.06, 1, 0], aLx: [0, -0.9, 0.26, -1.0, 0.42, -1.6, 1, -1.2], fLx: [0, -1.5, 0.26, -1.6, 0.42, -0.15, 1, -0.7], aLz: [0, 0.5, 0.42, 0.28, 1, 0.4], spRy: [0, -0.35, 0.24, -0.45, 0.42, 0.3, 1, 0], hipRx: [0, 0.02, 0.24, -0.06, 0.32, -0.16, 0.5, 0.08], lLx: [0, 0, 0.24, -0.4, 1, 0], lRx: [0, 0, 0.24, 0.3, 1, 0], headRx: [0, 0] },       // Sable: the flare from a straight arm, the kick of it, and her other hand flung out after it: loose
   fvent:   { d: 0.5, snap: 1, aRx: [0, -1.25, 0.12, -1.5, 0.5, -1.15, 1, -0.6], fRx: [0, -0.08, 0.12, -0.2, 1, -0.4], aRz: [0, 0.05], aLx: [0, -1.3, 0.3, -0.9], fLx: [0, -0.35, 0.3, -1.0], aLz: [0, 0.75], hipRx: [0, -0.36, 0.6, -0.16, 1, 0], headRx: [0, 0.2], lLx: [0, -0.9, 0.6, -0.55, 1, 0], sLx: [0, 0.6, 1, 0.2], lRx: [0, -0.5, 1, 0], sRx: [0, 0.85, 1, 0.2] },       // the blank, fired as she goes back off the ground
   fcall:   { d: 0.95, hop: 0.06, aRx: [0, -0.6, 0.2, -2.55, 0.62, -2.6, 1, -1.4], fRx: [0, -0.5, 0.2, -0.12], aRz: [0, -0.12, 0.2, -0.22], aLx: [0, -0.8, 0.3, -1.1, 0.46, -2.85, 1, -2.4], fLx: [0, -1.2, 0.3, -1.3, 0.46, -0.12], aLz: [0, 0.4, 0.46, 0.35], headRx: [0, 0, 0.24, -0.38, 1, -0.2], hipRx: [0, 0.05, 0.24, -0.12], spRy: [0, -0.3, 0.46, 0.25] },       // the signal flare put up into the sky, and then the gauntlet: all of them, up
@@ -13858,6 +14061,7 @@ const HERO_CLIPS = { bram: ['rush', 'guard', 'leap', null, 'heave'], thorn: ['th
   vance: ['vblast', 'lobL', 'vanchor', null, 'vvent', null], golgoth: ['groot', 'gburst', 'gsink'],
   zarek: ['zthrust', 'zplant', 'zcall', null, null, null, null, null, null, null, null, null, 'zhurl'],
   nerith: ['ntide', 'nbubble', 'nflood'],
+  ravel: ['rlift', 'rfray', 'rtheft', 'rswing', null, 'rcast'],       // (5: whatever he has stolen: castI 6)
   sable: ['fflare', 'fvent', 'fcall', null, null, 'fdrop', null, null, null, null, null, null, 'fsend', 'fhome'] };       // (12: Grounding Spire, his fourth skill: castI 13)       // (vance 1: the canister, lobbed with his left hand; 4: Recoil Vent)       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (sorrel 5: each round of the four)
 /* a hero as it was before it was made over (a recording of an older match): the clips of the kit it had then */
 const CLIPS_WAS = { halvar: ['raise', 'lunge', 'roar', null, null, null, 'lunge', 'roar', 'leap'] };
@@ -13925,6 +14129,9 @@ function clothStep(v, t, dt, flare) {
 const _rq = { y: 0, rx: 0, hz: 0, yaw: null, spin: 0, wp: 0, gz: null };       // wp: a turn of what the right hand holds, about the grip
 function kneel(p, d) { p.hipY -= 0.34 * d; p.lLx = lerp(p.lLx, -1.4, d); p.sLx = lerp(p.sLx, 1.4, d); p.lRx = lerp(p.lRx, 0.15, d); p.sRx = lerp(p.sRx, 1.5, d); p.hipRx = lerp(p.hipRx, 0.1, d); }
 const RECALL = {
+  ravel(p, R, T, k) {      // the cane stood before him, he draws a circle in the air with his free hand, and again, and a last time over his head; and bows, and is gone
+    const u = smooth(seg01(k, 0.8, 0.95)), a = T * 3.4; p.aRx = lerp(-0.72, -0.35, u); p.fRx = lerp(-0.86, -0.8, u); p.aRz = lerp(0.06, -0.3, u); p.aLx = lerp(-1.45 + 0.34 * Math.sin(a), -0.75, u); p.fLx = lerp(-0.7 + 0.26 * Math.cos(a), -2.1, u); p.aLz = lerp(0.12 + 0.3 * Math.cos(a), -0.5, u);
+    p.hipRx = lerp(0.02, 0.5, u); p.headRx = lerp(-0.06, 0.3, u); p.headRy = lerp(0.1 * Math.cos(a), 0, u); p.spRy = 0.05 * Math.sin(a) * (1 - u); },
   sable(p, R, T, k) {      // the rifle grounded at her side, she winds the hawk on her wrist with a fingertip and looks it over; at the last the arm goes up, and it is off, and she after it
     const u = smooth(seg01(k, 0.82, 0.94)), w = Math.sin(T * 5) * (1 - u); p.aLx = lerp(-0.95, -2.75, u); p.fLx = lerp(-1.35, -0.15, u); p.aLz = lerp(0.16, 0.3, u); p.aRx = lerp(-0.95 + w * 0.04, -0.2, u); p.fRx = lerp(-1.75 + w * 0.09, -0.4, u); p.aRz = lerp(0.42, -0.2, u);
     p.headRx = lerp(0.2, -0.45, u); p.headRy = 0.25 * (1 - u); p.spRy = 0.12 * (1 - u); p.hipRx = lerp(0.02, -0.08, u); R.y = u * 0.05; },
@@ -14117,6 +14324,10 @@ const win = (u, a, b, e) => u <= a || u >= b ? 0 : smooth(Math.min(1, (u - a) / 
 const _legDepth = (p, tx, sx) => { const a = p.hipRx + tx, b = a + sx; return 0.36 * Math.cos(a) + Math.max(0.42 * Math.cos(b), 0.09); };
 const footed = p => Math.max(_legDepth(p, p.lLx, p.sLx), _legDepth(p, p.lRx, p.sRx));
 const IDLE = {
+  ravel(p, Q, T, I) {       // he walks a puppet that is not there across the air before him, on the fingers of his left hand; then leans on the cane, and tips his head to one side, and looks at you
+    const u = (T % 9) / 9, a = I * win(u, 0.05, 0.52, 0.07), b = I * win(u, 0.6, 0.96, 0.07), w = Math.sin(T * 6.2);
+    p.aLx = lerp(p.aLx, -1.35 + 0.1 * w, a); p.fLx = lerp(p.fLx, -0.85 - 0.12 * w, a); p.aLz = lerp(p.aLz, 0.25 + 0.3 * Math.sin(T * 1.5), a); p.headRy = 0.3 * a * Math.sin(T * 1.5) + 0.1 * b; p.headRx = 0.16 * a + 0.05 * b; Q.hz = 0.06 * a * w + 0.26 * b;
+    p.aRx = lerp(p.aRx, -0.5, b); p.fRx = lerp(p.fRx, -0.62, b); p.aRz = lerp(p.aRz, -0.1, b); p.aLx = lerp(p.aLx, 0.35, b); p.fLx = lerp(p.fLx, -1.75, b); p.aLz = lerp(p.aLz, 0.45, b); p.spRy += 0.1 * a - 0.12 * b; p.hipRx += 0.05 * b; },
   sable(p, Q, T, I, v) {       // she lifts the hawk on her wrist and it stretches its wings for her (v.hkI: flockStep); then she looks along the skyline, the rifle laid back on her shoulder
     const u = (T % 9) / 9, a = I * win(u, 0.05, 0.48, 0.08), b = I * win(u, 0.55, 0.96, 0.07); v.hkI = I * win(u, 0.16, 0.42, 0.05);
     p.aLx = lerp(p.aLx, -1.05, a); p.fLx = lerp(p.fLx, -1.3, a); p.aLz = lerp(p.aLz, 0.3, a); p.headRy = 0.42 * a + b * 0.6 * Math.sin(seg01(u, 0.6, 0.94) * TAU); p.headRx = -0.12 * a - 0.05 * b; Q.hz = 0.1 * a;
@@ -14292,7 +14503,7 @@ function animHero(v, s, t, dt) {
   if (v.style === 'cannon') { const q = 1 - rk; hipRy = VN.hy * q; p.spRy -= lerp(VN.twR, VN.tw, q); p.lLx -= 0.14 * q; p.sLx += 0.1 * q; p.lRx += 0.16 * q; p.sRx += 0.12 * q; p.hipY -= 0.012 * q; }       // Vance carries the cannon across him, his left shoulder leading; standing, a foot before the other under its weight
   if (v.style === 'rifle') p.spRy -= SR_TW * (v.srG == null ? 1 : v.srG);       // Sorrel stands to her gun, her left shoulder leading (srGrip)
   let headRz = 0, bodyRx = 0, bodyY = 0, spin = 0, orb = 0, atkSpin = -1, flare = 0, gx = 0, gz = GLAIVE_Z;       // flare: a gust in the clothes from what the body is doing, on top of the wind of moving
-  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' || v.style === 'cannon' ? 0.12 : v.style === 'weave' ? 0.3 : v.style === 'chrono' || v.style === 'tide' ? 0.2 : v.style === 'falcon' ? 0.22 : v.style === 'maul' ? 0.7 : 1;
+  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' || v.style === 'cannon' ? 0.12 : v.style === 'weave' ? 0.3 : v.style === 'chrono' || v.style === 'tide' ? 0.2 : v.style === 'falcon' ? 0.22 : v.style === 'cane' ? 0.3 : v.style === 'maul' ? 0.7 : 1;
   p.aLx += sw * 0.55 * rk * light; p.aRx += -sw * 0.45 * rk * (v.style === 'bow' ? 1 : v.style === 'glaive' || v.style === 'cannon' ? 0.12 : 0.4);
   if (v.hover) { p.hipY += v.hover + Math.sin(t * 2.4 + v.seed) * 0.05; p.lLx = 0.12 + rk * 0.25; p.lRx = -0.1 + rk * 0.3; p.sLx = 0.4; p.sRx = 0.55; }
   /* at rest: nothing asked of it for a moment, and from then on what this hero does with time on its hands (IDLE) */
@@ -14376,6 +14587,11 @@ function animHero(v, s, t, dt) {
         if (av === 2) { const kn = e * clamp((v.clipDur - 0.24) / 0.2, 0.35, 1); p.hipRx += 0.1 * kn; p.lLx = lerp(p.lLx, -1.45, kn); p.sLx = lerp(p.sLx, 1.55, kn); p.lRx = lerp(p.lRx, 0.2, kn); p.sRx = lerp(p.sRx, 1.45, kn); p.hipY += footed(p) - 0.78; p.headRx += 0.08 * e; }       // (leaning into the stock)
         break;
       }
+      case 'cane':       // Ravel: a thread flicked off his fingers; the ring of the cane swung over and pointed at them; and a backhand sweep of his left hand from across him, as one turns a page
+        if (av === 1) { p.aRx = tri(A, p.aRx, -2.3, -1.4); p.fRx = tri(A, p.fRx, -1.1, -0.1); p.aRz = tri(A, p.aRz, -0.4, 0.15); p.spRy = tri(A, p.spRy, -0.45, 0.42); p.hipRx += tri(A, 0, -0.08, 0.18); p.aLx = tri(A, p.aLx, -0.7, 0.15); p.lLx = tri(A, p.lLx, 0, -0.32); }
+        else if (av === 2) { p.aLx = tri(A, p.aLx, -1.15, -1.2); p.fLx = tri(A, p.fLx, -1.6, -0.12); p.aLz = tri(A, p.aLz, -1.0, 0.85); p.spRy = tri(A, p.spRy, -0.5, 0.5); p.headRy = tri(A, 0, -0.15, 0.2); }
+        else { p.aLx = tri(A, p.aLx, -0.6, -1.5); p.fLx = tri(A, p.fLx, -2.05, -0.08); p.aLz = tri(A, p.aLz, -0.35, 0.1); p.spRy = tri(A, p.spRy, 0.45, -0.42); p.hipRx += tri(A, 0, -0.05, 0.16); p.headRy = tri(A, 0, 0.12, -0.1); }
+        break;
       case 'falcon': {       // Sable: from a straight arm; from the hip; and across the gauntlet, the barrel laid on it. Each time her left arm goes up as the shot leaves (at 0.6), and a hawk with it
         const e = smooth(seg01(A, 0, 0.3)) * (1 - smooth(seg01(A, 0.84, 1))), kick = A >= 0.6 ? 1 - smooth(seg01(A, 0.6, 0.82)) : 0, up = A >= 0.5 ? smooth(seg01(A, 0.5, 0.64)) * (1 - smooth(seg01(A, 0.8, 1))) : 0;
         if (av === 1) { p.aRx = lerp(p.aRx, 0.2 - 0.12 * kick, e); p.fRx = lerp(p.fRx, -1.72 - 0.12 * kick, e); p.aRz = lerp(p.aRz, -0.14, e); p.spRy = lerp(p.spRy, 0.12, e); p.lLx = lerp(p.lLx, -0.3, e); p.lRx = lerp(p.lRx, 0.28, e); }
@@ -14898,7 +15114,7 @@ function fxAdd(m, dur, upd) { let n = 0; m.traverse(x => { if (x.isMesh || x.isS
 function later(t, fn) { const who = FX.who, hue = FX.hue; FX.q.push({ t, fn: who || hue ? () => { FX.who = who; FX.hue = hue; try { fn(); } finally { FX.who = FX.hue = null; } } : fn }); }
 /* The painted pictures of the effects (art/fx.webp, fx.json: art/fx.py): each goes into the place of the plain drawing of its kind, so that whatever is drawn with that is painted
    from then on. SEAL: the circle each hero's great skills are drawn in: no two of a kind alike. */
-const SEAL = { kaela: 's_fire', bram: 's_shield', thorn: 's_nature', rook: 's_earth', vex: 's_shadow', tavi: 's_holy', kiri: 's_shadow', lyra: 's_ice', zephyr: 's_wind', orin: 's_nature', mira: 's_hunt', sera: 's_holy', miel: 's_honey', hesta: 's_drum', sorrel: 's_gun', halvar: 's_fire', odile: 's_petal', senka: 's_moth', zephyrus: 's_wind', caelen: 's_glass', sari: 's_clock', hana: 's_paper', vance: 's_gun', golgoth: 's_nature', zarek: 's_storm', nerith: 's_sea', sable: 's_hawk' };
+const SEAL = { kaela: 's_fire', bram: 's_shield', thorn: 's_nature', rook: 's_earth', vex: 's_shadow', tavi: 's_holy', kiri: 's_shadow', lyra: 's_ice', zephyr: 's_wind', orin: 's_nature', mira: 's_hunt', sera: 's_holy', miel: 's_honey', hesta: 's_drum', sorrel: 's_gun', halvar: 's_fire', odile: 's_petal', senka: 's_moth', zephyrus: 's_wind', caelen: 's_glass', sari: 's_clock', hana: 's_paper', vance: 's_gun', golgoth: 's_nature', zarek: 's_storm', nerith: 's_sea', sable: 's_hawk', ravel: 's_string' };
 const FX_IS = { swirl: 'vortex', crack: 'cracks', streak: 'dash', frost: 's_ice', comb: 's_honey', rune: 's_holy' };       // (what there was, and what is painted in its place)
 function fxPics() {
   Promise.all([artGet('fx.json', r => r.json()), artGet('fx.webp').then(b => artPic(b, 0))]).then(([at, im]) => {
@@ -14909,7 +15125,7 @@ function fxPics() {
   }).catch(e => console.warn('fx pictures', e));
 }
 /* A skill whose colour is next to white is drawn in the light its skin gives off, or failing that in one of its hero's own: white light over a bright map says nothing. */
-const FX_ACC = { bram: '#ffc94a', thorn: '#5fe07a', rook: '#ff9a3c', tavi: '#ffcf5a', lyra: '#57c8ff', zephyr: '#3fe0c8', orin: '#8fe04a', mira: '#ffc24a', sera: '#ffd24a', miel: '#ffb52e', hesta: '#ffb24a', sorrel: '#5fd0ff', odile: '#ff7fc4', senka: '#9f7bff', zephyrus: '#4fd8e8', caelen: '#7f9cff', sari: '#ffd23f', hana: '#ff5a4a', vex: '#a45cff', kiri: '#b45cff', zarek: '#4fc3ff', nerith: '#58d8f0', sable: '#ffc23a' }, _rich = new Map();
+const FX_ACC = { bram: '#ffc94a', thorn: '#5fe07a', rook: '#ff9a3c', tavi: '#ffcf5a', lyra: '#57c8ff', zephyr: '#3fe0c8', orin: '#8fe04a', mira: '#ffc24a', sera: '#ffd24a', miel: '#ffb52e', hesta: '#ffb24a', sorrel: '#5fd0ff', odile: '#ff7fc4', senka: '#9f7bff', zephyrus: '#4fd8e8', caelen: '#7f9cff', sari: '#ffd23f', hana: '#ff5a4a', vex: '#a45cff', kiri: '#b45cff', zarek: '#4fc3ff', nerith: '#58d8f0', sable: '#ffc23a', ravel: '#35e07a' }, _rich = new Map();
 function richOf(h, c) {
   if (!h || !c) return c; const k = h.key + h.skin + c; let v = _rich.get(k); if (v) return v; const ch = q => { const a = new THREE.Color(q); return Math.max(a.r, a.g, a.b) - Math.min(a.r, a.g, a.b); }; v = c;
   if (ch(c) < 0.42) { const L = h.look || {}, g = (h.key === 'caelen' ? null : [L.glow, L.trim].find(q => typeof q === 'string' && ch(q) > 0.42)) || FX_ACC[h.key] || c, a = new THREE.Color(c), b = new THREE.Color(g); v = '#' + a.lerp(b, 0.72 * (1 - ch(c) / 0.42) + 0.18).getHexString(); }
@@ -15641,7 +15857,7 @@ function zkCrackle(tid, c, c2, dur, big) {
 }
 /* What each hero's skills are made of, besides their own shapes: thrown up where they are cast and where they land (motif3), so that whose skill it was can be told
    from what it leaves in the air. */
-const MOTIF = { kaela: 'fire', bram: 'light', thorn: 'leaf', rook: 'stone', vex: 'dark', tavi: 'sand', kiri: 'dark', lyra: 'ice', zephyr: 'wind', orin: 'leaf', mira: 'sand', sera: 'light', miel: 'honey', hesta: 'sound', sorrel: 'gun', halvar: 'fire', odile: 'petal', senka: 'dark', zephyrus: 'wind', caelen: 'glass', sari: 'sand', hana: 'paper', vance: 'gun', golgoth: 'leaf', zarek: 'bolt', nerith: 'water', sable: 'feather' };
+const MOTIF = { kaela: 'fire', bram: 'light', thorn: 'leaf', rook: 'stone', vex: 'dark', tavi: 'sand', kiri: 'dark', lyra: 'ice', zephyr: 'wind', orin: 'leaf', mira: 'sand', sera: 'light', miel: 'honey', hesta: 'sound', sorrel: 'gun', halvar: 'fire', odile: 'petal', senka: 'dark', zephyrus: 'wind', caelen: 'glass', sari: 'sand', hana: 'paper', vance: 'gun', golgoth: 'leaf', zarek: 'bolt', nerith: 'water', sable: 'feather', ravel: 'thread' };
 function motif3(who, x, y, z, n, c, out, up) {       // n: how many pieces; out, up: how fast they fly, to the sides and up
   const K = MOTIF[who]; if (!K || FX.list.length > 120) return; n = Math.max(1, Math.round(n * (V.q === 0 ? 0.6 : 1))); const hot = lite(c, 0.45), deep = shade(c, -0.3), R = () => Math.random() - .5;
   const fly = (S, k, hex, s0, s1, life, a, grav, drag, kd) => { for (let i = 0; i < k; i++) { const q = Math.random() * TAU, v = out * (0.35 + Math.random() * 0.75); S.emit(x + Math.cos(q) * 0.2, y + R() * 0.3, z + Math.sin(q) * 0.2, Math.cos(q) * v, up * (0.4 + Math.random() * 0.9), Math.sin(q) * v, life * (0.7 + Math.random() * 0.6), s0 * (0.7 + Math.random() * 0.6), s1, typeof hex === 'string' ? hex : hex[i % hex.length], a, grav, drag, kd); } };
@@ -15657,6 +15873,7 @@ function motif3(who, x, y, z, n, c, out, up) {       // n: how many pieces; out,
     case 'honey': fly(FX.add, n, ['#ffc23a', '#ffe08a', c], 0.2, 0.07, 0.8, 1, 6, 1, 0); fly(FX.alpha, n >> 1, '#e8a527', 0.17, 0.1, 0.8, 0.95, 9, 0.6, 0); break;
     case 'water': decal3(GX.tex.splash, x, z, 0.5 + out * 0.2, 0.55, c, 0.9, { r0: 0.3, gk: 0.7, fin: 0.05, fout: 0.6 }); fly(FX.add, n * 2, ['#e6fdff', c, hot], 0.15, 0.05, 0.65, 1, 9, 0.6, 0); break;
     case 'petal': petals3(x, y, z, n, 0.9, '#ffd0e4', '#ff8fc0', out, up > 2); fly(FX.add, n >> 1, c, 0.14, 0.03, 0.6, 1, 0.5, 2, 0); break;
+    case 'thread': fly(FX.add, n, [c, hot, '#e9ffd0'], 0.16, 0.03, 0.75, 1, -0.4, 1.8, 0); for (let i = 0; i < Math.min(3, n >> 1); i++) { const q = Math.random() * TAU, d = out * 0.3; bolt3(x, y, z, x + Math.cos(q) * d, y + 0.5 + Math.random() * 0.7, z + Math.sin(q) * d, c, 0.025, 0.28, 0.12, 5); } break;       // Ravel: loose ends of it
     case 'feather': petals3(x, y, z, n, 0.9, '#ffd76a', '#b98328', out, up > 2); fly(FX.add, n, ['#fff0b8', c], 0.14, 0.03, 0.55, 1, 3, 1.4, 0); break;
     case 'paper': petals3(x, y, z, n, 0.9, '#fff6e4', '#e2402f', out, up > 2); fly(FX.add, n >> 1, c, 0.15, 0.03, 0.5, 1, 1, 2, 0); break;
     case 'bolt': for (let i = 0; i < Math.min(4, 1 + (n >> 2)); i++) { const q = Math.random() * TAU, d = 0.5 + out * 0.16; bolt3(x, y, z, x + Math.cos(q) * d, Math.max(0.05, y + R() * d), z + Math.sin(q) * d, i % 2 ? hot : c, 0.03, 0.18, 0.35, 4); } fly(FX.add, n, [c, '#ffffff'], 0.14, 0.02, 0.4, 1, 3, 1, 0); break;
@@ -16349,6 +16566,35 @@ const SKFX = {
     const c2 = h ? skinColor(h.key, h.skin, 2) : c; gRot(e.tid, c2, hvL(h, 'spore', '#9dff5a'), Math.max(0.3, e.dur || 4));
     if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 3.4, z, 'ROT', c2, false, 0.9);
   },
+  /* Ravel. Everything of his is thread: thin, green and alight. What he has stolen comes out of him in his own colour (e.st: the dispatcher). */
+  ravel0(e, x, z, c, h) {       // Marionette: a thread from his hand to each of their limbs; and over them, for as long as they hang, a cross of light that the threads run up to
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, hot = lite(c, 0.5); for (let i = 0; i < 4; i++) later(i * 0.03, () => bolt3(x0, 1.7, z0, x + (i % 2 ? 0.35 : -0.35), i < 2 ? 1.5 : 0.5, z, i % 2 ? c : hot, 0.045, 0.3, 0.1, 7)); ring3(x, z, 1.7, 0.4, 0.35, c, 0.95, true); flash3(x, 1.2, z, 2.0, 0.2, c); rise3(x, z, 0.6, 14, hot, 3.4, 0.5, 0.1);
+    decal3(sealTex('ravel'), x, z, MR_R * S3 * 0.8, 0.9, c, 0.6, { spin: 1.2, r0: 0.6 }); if (V.me && (e.tid === V.me.id || e.id === V.me.id)) text3(x, 3.6, z, 'STRUNG UP', c, false, 0.9);
+    nerFollow(e.tid, e.dur || MR_T, () => { const q = new THREE.Group(), bar = (sx, sz) => { const m = new THREE.Mesh(FG.box || (FG.box = new THREE.BoxGeometry(1, 1, 1)), fxMat(hot, 0.95)); m.scale.set(sx, 0.05, sz); q.x.add(m); }; q.x = new THREE.Group(); bar(1.3, 0.07); bar(0.07, 0.9); q.x.add(halo(c, 1.9, 0.5)); q.add(q.x); q.l = [];
+      for (const [bx, bz, tx, ty] of [[-0.62, 0, -0.42, 1.05], [0.62, 0, 0.42, 1.05], [0, 0.42, 0.14, 0.3], [0, -0.42, -0.14, 0.3], [0, 0, 0, 1.75]]) { const m = new THREE.Mesh(FG.cyl, fxMat(c, 0.9)); m.userData.p = [bx, bz, tx, ty]; q.add(m); q.l.push(m); } return q; },
+      (q, k, v, T) => { const f = Math.min(1, T / 0.16), end = Math.min(1, (1 - k) * 9), H = (v.top || 1.7) + 1.55, w = Math.sin(T * 7) * 0.14; q.x.position.set(0, H + 0.1 * Math.sin(T * 5), 0); q.x.rotation.set(0.12 * Math.sin(T * 6), 0.35, w);
+        q.x.children.forEach(m => { m.material.opacity = (m.isSprite ? 0.5 : 0.95) * f * end; }); for (const m of q.l) { const [bx, bz, tx, ty] = m.userData.p, dx = tx - bx, y1 = H + bx * w, dy = ty - y1, dz = -bz, L = Math.hypot(dx, dy, dz); m.position.set(bx, y1, bz); m.scale.set(0.016, L * f, 0.016); m.quaternion.setFromUnitVectors(_ov.set(0, 1, 0), new THREE.Vector3(dx / L, dy / L, dz / L)); m.material.opacity = 0.85 * end; }
+        if (Math.random() < FX.dt * 16) FX.add.emit(q.position.x + (Math.random() - .5) * 0.8, q.position.y + Math.random() * H, q.position.z + (Math.random() - .5) * 0.8, 0, -0.5, 0, 0.5, 0.08, 0.02, hot, 0.9, 0, 0); }); },
+  ravel0t(e, x, z, c, h) {       // swung: the way through the air, and where they are coming down
+    const x1 = e.x1 * S3, z1 = e.y1 * S3, r = (e.r || MR_R) * S3, T = e.dur || 0.5, hot = lite(c, 0.5); bolt3(e.x0 * S3, 1.7, e.y0 * S3, x, 2.4, z, hot, 0.06, 0.25, 0.1, 7);
+    for (let i = 1; i <= 12; i++) { const q = i / 12; later(q * T * 0.5, () => FX.add.emit(lerp(x, x1, q), 0.25 + 1.9 * Math.sin(q * Math.PI), lerp(z, z1, q), 0, 0, 0, 0.55, 0.26, 0.05, i % 2 ? c : hot, 0.95, 0, 0)); } ring3(x1, z1, r * 1.5, r, T, c, 0.9, true); decal3(sealTex('ravel'), x1, z1, r, T + 0.15, c, 0.75, { spin: -2.2, r0: r * 1.25 }); },
+  ravel0x(e, x, z, c, h) {       // and down: whatever was holding them snaps
+    const r = (e.r || MR_R) * S3, big = e.r > 150, hot = lite(c, 0.5); if (!big) { flash3(x, 1.1, z, 1.6, 0.16, c); sparks(x, 1.1, z, 8, hot, 3, 0.1, 0.35, 1.2); return; }
+    ring3(x, z, r * 0.25, r, 0.4, c, 1); ring3(x, z, r * 0.1, r * 0.7, 0.3, '#ffffff', 0.7, true); flash3(x, 0.7, z, r * 2.1, 0.24, c); decal3(GX.tex.crack, x, z, r * 0.8, 1.6, '#12201a', 0.75, { nb: 1, fin: 0.03, fout: 0.45, gk: 0.08 }); decal3(GX.tex.crack, x, z, r * 0.75, 0.9, c, 0.85, { fin: 0.03, fout: 0.8, gk: 0.1 });
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.4; bolt3(x, 2.6, z, x + Math.cos(a) * r * 0.85, 0.1, z + Math.sin(a) * r * 0.85, i % 2 ? c : hot, 0.05, 0.26, 0.16, 6); } sparks(x, 0.5, z, 16, hot, 5, 0.13, 0.5, 1.8); debris(x, 0.1, z, 8, '#8a8272', 3.4, 0.15, 0.6); shake(0.16); },
+  ravel1(e, x, z, c) { const a = e.ang || 0, px = x + Math.cos(a) * 0.6, pz = z + Math.sin(a) * 0.6; flash3(px, 1.4, pz, 1.8, 0.16, c); vring3(px, 1.4, pz, a, 0.08, 0.7, 0.28, c, 0.9); sparks(px, 1.4, pz, 7, '#f4ffd8', 2.6, 0.09, 0.35, 0.8); },
+  ravel1h(e, x, z, c, h) {       // Fraying Bolt: the thread it came by, still in the air behind it, coming apart; and on a hero its loose ends go round and round for as long as it weakens them
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, hot = '#f4ffd8'; bolt3(x0, 1.25, z0, x, 1.1, z, c, 0.11, 0.34, 0.13, 9); bolt3(x0, 1.3, z0, x, 1.1, z, hot, 0.045, 0.24, 0.09, 9); flash3(x, 1.1, z, e.hero ? 2.2 : 1.3, 0.16, c); sparks(x, 1.1, z, e.hero ? 10 : 5, hot, 3.2, 0.1, 0.4, 1.2); xcut(x, 1.1, z, e.hero ? 1.3 : 0.8, c, 0.2); if (!e.hero) return;
+    const v0 = V.views.get(e.tid); if (!v0) return; v0.frN = (v0.frN || 0) + 1; const mine = v0.frN;
+    nerFollow(e.tid, e.dur || FB_T, () => { const q = new THREE.Group(); q.r = [0, 1, 2].map(i => { const m = new THREE.Mesh(arcGeo(0.9, 1.0, i * 2.1, 1.5, 18, 1), fxMat(i ? c : hot, 0.7, { map: GX.tex.swipe })); m.userData.ownGeo = 1; q.add(m); return m; }); return q; },
+      (q, k, v, T) => { const on = v.frN === mine, f = Math.min(1, T * 6) * Math.min(1, (1 - k) * 6); q.r.forEach((m, i) => { m.visible = on; m.position.y = 0.35 + i * 0.42; const s = 0.72 + 0.05 * Math.sin(T * 5 + i * 2); m.scale.set(s, 1, s); m.rotation.set(0.22 * (i - 1), T * (i % 2 ? 3.6 : -4.2), 0.12); m.material.opacity = 0.62 * f; }); }); },
+  ravel1s(e, x, z, c) {       // and what came off them wound round a friend
+    const x0 = e.x0 * S3, z0 = e.y0 * S3; bolt3(x0, 1.5, z0, x, 1.2, z, '#e9ffd0', 0.04, 0.4, 0.12, 8); ring3(x, z, 1.3, 0.55, 0.4, c, 0.85, true, 0.9); glint3(x, 1.7, z, 1.1, 0.35, '#ffffff'); rise3(x, z, 0.45, 8, lite(c, 0.4), 1.6, 0.7, 0.1); },
+  ravel2(e, x, z, c, h) {       // Spell Theft: it is drawn out of them as a light with a thread to it, and goes to the ring of his cane
+    const c2 = e.c2 || c, big = e.ult, mine = V.me && (e.id === V.me.id || e.tid === V.me.id); ring3(x, z, 1.6, 0.3, 0.35, c2, 0.95, true); flash3(x, 1.4, z, 2.4, 0.22, c2); conv3(x, 1.4, z, 1.5, 14, c2, 0.3, 0.14); decal3(sealTex('ravel'), x, z, 1.7, 0.9, c, 0.85, { spin: -3, r0: 2.2 }); if (mine) text3(x, 3.4, z, 'STOLEN', c2, !!big, 1.1);
+    const g = new THREE.Group(); g.add(halo(c2, big ? 2.4 : 1.7, 1)); g.add(halo('#ffffff', big ? 1.0 : 0.7, 0.95)); fxAdd(g, 0.42, k => { const v = h && V.views.get(h.id), q = k * k * (3 - 2 * k); _hkA.set(h ? h.x * S3 : x, 2.3, h ? h.y * S3 : z); if (v && v.root.visible && v.b.wpnR) v.b.wpnR.localToWorld(_hkA.set(0, 1.09, 0)); const s = Math.sin(k * Math.PI); g.position.set(lerp(x, _hkA.x, q), lerp(1.4, _hkA.y, q) + s * 1.1, lerp(z, _hkA.z, q));
+      FX.add.emit(g.position.x, g.position.y, g.position.z, 0, 0.1, 0, 0.45, 0.24, 0.04, Math.random() < 0.5 ? c2 : c, 0.95, 0, 0); });
+    later(0.42, () => { if (h && !h.dead) { flash3(h.x * S3, 2.2, h.y * S3, big ? 2.8 : 2.0, 0.24, c2); ring3(h.x * S3, h.y * S3, 0.3, 1.3, 0.4, c, 0.85, true); } }); },
   /* Sable. What strikes is gold, what finds and marks is teal (her lens). A hawk that goes out on a dive is the shot itself (its look,
      'hawk'); hawkBack brings it home from where it struck: to her, or to the post it is keeping. */
   sableL(e, x, z, c, h) {       // Aether Lock: a sight closes on whoever it is (the mark that stays: the view's lockMark)
@@ -16713,7 +16959,7 @@ function ingestFx() {
     if (e.k === 'glass') { if (nearCam(e.x, e.y, 300)) { ring3(x, z, 0.3, 1.7, 0.45, '#ffd76a', 0.9, true); sparks(x, 1.5, z, 9, '#ffe9a8', 1.8, 0.12, 0.6, 1.3, 5); } if (e.id === mid) text3(x, 3.2, z, 'ULTIMATE −' + (e.v >= 9.5 ? Math.round(e.v) : +e.v.toFixed(1)) + 's', '#ffd76a', false, 1.3); continue; }       // Victor's Hourglass turns: for its bearer, how many seconds it took off
     if (e.k === 'tp' || e.k === 'tpAt') { tpFx(e, e.k === 'tpAt'); continue; }       // (wherever the camera is now: it lasts, and the camera may come)
     if (!nearCam(e.x, e.y, 300)) continue;
-    if (e.k === 'sk') { const h = heroById(e.id), m = /\d/.exec(e.n), sx = h && SKINS[h.key][h.skin].fx, f = (sx && SKFX[e.n + sx]) || SKFX[e.n]; if (f) { const c = richOf(h, e.c || (h ? skinColor(h.key, h.skin, m ? +m[0] : 0) : '#ffffff')); FX.who = h && !/^sp/.test(e.n) ? h.key : null; FX.hue = c; try { f(e, x, z, c, h); } finally { FX.who = FX.hue = null; } } continue; }
+    if (e.k === 'sk') { const h = heroById(e.id), m = /\d/.exec(e.n), sx = h && SKINS[h.key][h.skin].fx, f = (sx && SKFX[e.n + sx]) || SKFX[e.n]; if (f) { const c = richOf(h, e.c || (h ? skinColor(h.key, h.skin, m && !(h.def.steal && !/^ravel/.test(e.n)) ? +m[0] : 0) : '#ffffff')); FX.who = h && !/^sp/.test(e.n) ? h.key : null; FX.hue = c; try { f(e, x, z, c, h); } finally { FX.who = FX.hue = null; } } continue; }
     let c = e.c || '#ffffff'; const r = (e.r || 100) * S3;
     if (e.id && (e.ci != null || (e.k === 'cast' && e.i !== 3))) { const h = heroById(e.id); if (h) c = richOf(h, skinColor(h.key, h.skin, e.ci != null ? e.ci : e.i)); }
     if (e.id && (e.k === 'hit' || e.k === 'cast' || e.k === 'death')) {       // a skin that dresses its own blows, casts and death
@@ -16758,6 +17004,9 @@ function ingestFx() {
       case 'twin': {       // Second Image: her reflection's blow, from the other side of whoever she is at
         const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 0) : '#ff8fc0', ax = e.ax * S3, az = e.ay * S3, v = V.views.get(e.id), rot = (Math.random() - .5) * 1.6;
         if (v) ghost3(v, '#ffffff', 0.3, 0.6, 2 * x - ax, 2 * z - az, false, true); cut3(x, 1.1, z, 2.6, rot, '#ffffff', 0.2, 0.22); cut3(x, 1.1, z, 3.0, rot, hc, 0.26, 0.36); flash3(x, 1.0, z, 1.5, 0.14, hc); shards3(x, 1.0, z, 4, hc, 3, 0.35); glint3(2 * x - ax, 1.3, 2 * z - az, 1.2, 0.24, '#ffffff'); break; }
+      case 'theftEnd': { const h = heroById(e.id); if (h && seen(h)) { smoke(x, 2.0, z, 5, '#cfe8d8', 0.4, 0.6, 0.3); ring3(x, z, 0.9, 0.3, 0.3, skinColor(h.key, h.skin, 2), 0.6, true); } break; }       // (Ravel let what he stole go to waste)
+      case 'page': { const h = heroById(e.id); if (h && h === V.me) text3(x, 3.2, z, '+' + LT_PAGE + ' MAGIC', skinColor(h.key, h.skin, 2), false, 1.1); break; }       // a skill he had not cast before: written down
+      case 'thread': { const h = heroById(e.id); if (!h || h !== V.me) break; const tc = skinColor(h.key, h.skin, 0); bolt3(x, 1.8, z, h.x * S3, 1.9, h.y * S3, tc, 0.028, 0.35, 0.12, 9); glint3(h.x * S3, 2.2, h.y * S3, 0.8, 0.25, tc); break; }       // and what he learnt from seeing one
       case 'quickMore': { const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 2) : '#ffd0e4'; ring3(x, z, 0.4, 2.0, 0.35, hc, 0.8); flash3(x, 1.2, z, 2.2, 0.2, '#ffffff'); if (h && h === V.me) text3(x, 3.0, z, '+' + e.v + 's', hc, false, 1.0); break; }
       case 'cleave': { const h = heroById(e.id), hc = h ? skinColor(h.key, h.skin, 2) : '#b9a8ff', ha = e.a || BEAST_ARC, hr = (e.r || BEAST_RANGE + 110) * S3; slash3(x, z, e.ang, ha, hr, 0.18, hc, 0.9, { op: 0.4 });
         if (h && h.key === 'kaela') { slash3(x, z, e.ang, ha, hr * 0.96, 0.22, lite(hc, 0.6), 0.95, { thin: 1, op: 0.45 }); for (let i = 0; i < 7; i++) { const q = e.ang + (i / 6 * 2 - 1) * ha, rr = hr * (0.6 + Math.random() * 0.35); later(i * 0.012, () => vnFire(x + Math.cos(q) * rr, 0.6, z + Math.sin(q) * rr, 2, i % 2 ? hc : skinColor(h.key, h.skin, 1), 0.1, 1.4, 0.38, 0.32)); } }       // Kaela's in Bloodrage: the arc goes up in fire
@@ -16882,7 +17131,7 @@ function jellyObj(c, c2, r) {
   for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, big = i % 3 === 0, m = new THREE.Mesh(sg, fxMat(big ? c2 : c, big ? 0.55 : 0.42)); m.scale.set(big ? 0.2 : 0.09, 1.9 + (i % 4) * 0.15, 1); m.position.set(Math.cos(a) * r * (big ? 0.3 : 0.88), 0, Math.sin(a) * r * (big ? 0.3 : 0.88)); m.userData.a = a; g.add(m); arms.push(m); }
   const gl = halo(c, r * 2.4, 0.16); gl.position.y = r * 0.3; bell.add(gl); shared(gl); g.add(bell); g.traverse(q => { if (q.isMesh) q.renderOrder = 5; }); return { g, bell, arms, mats: [dome.material, dome2.material, rim.material] };
 }
-function projColor(p) { const s = p.vs || p.src; return p.ci != null && s && s.kind === 'hero' ? richOf(s, skinColor(s.key, s.skin, p.ci)) : p.c || '#ffffff'; }       // (vs: whose shot it looks like, when that is not whose it is: one thrown back by Zephyrus' wind)
+function projColor(p) { const s = p.vs || p.src; return p.ci != null && s && s.kind === 'hero' ? richOf(s, skinColor(s.key, s.skin, p.cx && p.cx.st ? 0 : p.ci)) : p.c || '#ffffff'; }       // (vs: whose shot it looks like, when that is not whose it is: one thrown back by Zephyrus' wind)
 function projDrop(v) { v.dead = true; FX.group.remove(v.m); v.m.traverse(x => { if (x.material && (x.userData.own === 1 || (x.material.blending === THREE.AdditiveBlending && x.isMesh))) x.material.dispose(); }); if (v.chain) { FX.group.remove(v.chain); v.chain.geometry.dispose(); v.chain.material.dispose(); } }
 function zkDartHit(P, c, co) {       // where one of Zarek's darts strikes: a burst of sparks, white and his colour, a flash, a ring of light on the ground under it and a crack or two of lightning
   if (FX.list.length > 170) return; const x = P.x, y = P.y, z = P.z;
@@ -16950,6 +17199,7 @@ function projView(p) {
     case 'feather': { const m = add(FG.oct, '#fff0b8', 0.42, 0.018, 0.06), n = add(FG.oct, c, 0.5, 0.012, 0.1); n.position.x = -0.12; m.position.x = 0.04; g.add(halo(c, 0.6, 0.55)); const t0 = tail(1.3, 0.09, c, 0.75); v.tails = [[t0, 1.3]]; v.ts = 0.05; v.mot = null; break; }       // a razor-feather: a splinter of gold, edge on
     case 'flare': add(FG.oct, '#ffffff', 0.5, 0.11, 0.11); add(FG.oct, c, 0.85, 0.17, 0.17).material = fxMat(c, 0.75); g.add(halo(c, 2.0, 0.95)); g.add(halo('#ffffff', 0.8, 0.9)); v.tails = [[tail(3.4, 0.34, c, 0.85), 3.4], [tail(1.9, 0.12, '#ffffff', 0.95), 1.9]]; v.rings = 0.05; v.ts = 0.2; v.ember = 1.4; break;       // the flare before them
     case 'tide': case 'ebb': g.add(waveObj(c, (p.w || 180) * S3 * 0.5, look === 'ebb')); v.low = 0.02; v.ts = 0; v.wet = (p.w || 180) * S3 * 0.5; break;       // Nerith's Ebb and Flow: a wave as wide as what it strikes, and lower on its way home
+    case 'fray': add(FG.oct, '#ffffff', 0.34, 0.09, 0.09); add(FG.oct, c, 0.6, 0.15, 0.15).material = fxMat(c, 0.8); g.add(halo(c, 1.7, 0.95)); v.tails = [[tail(2.0, 0.2, c, 0.85), 2.0], [tail(1.2, 0.07, '#f4ffd8', 0.95), 1.2]]; v.ts = 0.12; break;       // Ravel's Fraying Bolt: the end of the thread, on its way
     case 'bubble': { const q = bubbleSpr(c, (p.w || 140) * S3 * 1.08, 1); g.add(q); v.bub = q; g.add(halo(c, 2.0, 0.4)); v.ts = 0; v.wob = (p.w || 140) * S3 * 1.08; const f = new THREE.Mesh(FG.ringThin, fxMat(c, 0.5)); f.position.y = -0.88; f.scale.set(v.wob * 0.42, 1, v.wob * 0.42); g.add(f); break; }       // her Drift Bubble
     case 'nettle': { add(FG.oct, '#ffffff', 0.17, 0.055, 0.055); add(FG.sphere, c, 0.09, 0.09, 0.09).material = fxMat(c, 0.7); g.add(halo(c, 0.8, 0.8)); tail(1.1, 0.14, c, 0.7); tail(0.7, 0.05, '#ffffff', 0.9); v.ts = 0.09; break; }       // and what she flings when she attacks: a stinging cell on its thread
     case 'zbolt': { const b2 = (S && S.look && S.look.bolt2) || '#ffd25a', big = p.big ? 1.3 : 1, hc = p.big ? b2 : c;       // Zarek's Arcing Discharge: a knot of lightning, white at its heart, cyan about it (gold, and bigger, once it has ricocheted), arcs leaping off it as it flies
@@ -16978,6 +17228,7 @@ function motifTrail(v, x, y, z, c) {
     case 'dark': B.emit(x, y, z, R() * 0.6, 0.3, R() * 0.6, 0.45, 0.35, 0.75, '#1e1230', 0.6, -0.3, 1, 1); A.emit(x, y, z, R(), 0.4, R(), 0.35, 0.36, 0.08, c, 0.85, -1, 1, 1); break;
     case 'leaf': B.emit(x, y, z, R() * 1.8, 0.5 + Math.random(), R() * 1.8, 0.6, 0.14, 0.07, Math.random() < 0.5 ? '#6fae44' : '#a8d65c', 0.95, 3, 1, 0); A.emit(x, y, z, 0, 0.2, 0, 0.4, 0.16, 0.03, c, 0.9, 0, 0, 0); break;
     case 'petal': case 'paper': B.emit(x, y, z, R() * 1.8, 0.5 + Math.random(), R() * 1.8, 0.6, 0.14, 0.07, v.mot === 'paper' ? (Math.random() < 0.5 ? '#fff3dc' : '#e2402f') : (Math.random() < 0.5 ? '#ffc6df' : '#ff8fc0'), 0.95, 2.4, 1, 0); break;
+    case 'thread': A.emit(x + R() * 0.3, y + R() * 0.3, z + R() * 0.3, R() * 0.7, 0.3, R() * 0.7, 0.45, 0.13, 0.02, Math.random() < 0.4 ? '#f0ffdc' : c, 1, -0.2, 1, 0); break;
     case 'feather': if (Math.random() < 0.35) B.emit(x, y, z, R() * 1.4, 0.3 + Math.random() * 0.6, R() * 1.4, 0.6, 0.12, 0.05, Math.random() < 0.5 ? '#ffd76a' : '#a87424', 0.95, 2.2, 1, 0); A.emit(x + R() * 0.2, y + R() * 0.2, z + R() * 0.2, R() * 0.5, 0.2, R() * 0.5, 0.4, 0.15, 0.03, Math.random() < 0.4 ? '#fff0b8' : c, 1, 0.5, 1, 0); break;
     case 'ice': B.emit(x, y, z, R() * 0.5, 0.2, R() * 0.5, 0.6, 0.26, 0.7, '#d6f2fb', 0.32, -0.1, 1, 1); A.emit(x + R() * 0.3, y + R() * 0.3, z + R() * 0.3, R(), 0.2, R(), 0.6, 0.17, 0.03, '#e2faff', 1, 1.5, 1, 0); break;
     case 'water': A.emit(x + R() * 0.4, y + R() * 0.3, z + R() * 0.4, R() * 1.4, 1.2 + Math.random(), R() * 1.4, 0.5, 0.17, 0.06, Math.random() < 0.5 ? '#dffaff' : c, 1, 8, 0.5, 0); break;
@@ -17144,7 +17395,7 @@ function foldTex() {
     g.lineWidth = 2; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(0, -54); g.lineTo(0, 54); g.moveTo(-54, 0); g.lineTo(54, 0); g.moveTo(-27, -27); g.lineTo(27, 27); g.moveTo(27, -27); g.lineTo(-27, 27); g.stroke(); });
 }
 const TORNADO_H = 5.2;       // how tall the whirlwind of Cyclone Crash stands
-function areaColor(a) { const s = a.src; return a.ci != null && s && s.kind === 'hero' ? skinColor(s.key, s.skin, a.ci) : a.c || '#ffffff'; }
+function areaColor(a) { const s = a.src; return a.ci != null && s && s.kind === 'hero' ? skinColor(s.key, s.skin, a.cx && a.cx.st ? 0 : a.ci) : a.c || '#ffffff'; }
 function areaView(a) {
   const g = new THREE.Group(), c = richOf(a.src && a.src.key ? a.src : null, areaColor(a)), hostile = V.team >= 0 && a.team !== V.team, rimC = hostile ? '#ff5a5a' : c, r = (a.r || 100) * S3;
   const v = { m: g, a, acc: 0, c }, put = (geo, hex, op, y, o) => {       // (its edge is a painted ring of light, and a circle in it the one of whoever cast it)
@@ -17283,7 +17534,7 @@ function areaView(a) {
     if (a.look === 'flood') { const L = (a.src && a.src.look) || {}, g2 = L.glow || '#7fe9ff'; v.water = put(FG.disc, shade(g2, -0.62), 0, 0.053, { blending: THREE.NormalBlending }); v.water.scale.set(r, 1, r); v.water.renderOrder = 2; deco(GX.tex.swirl, g2); v.dec2 = put(FG.plane, c, 0, 0.074, { map: GX.tex.swirl }); v.dec2.scale.set(r * 1.5, 1, r * 1.5); v.j = jellyObj(c, g2, r * 0.26); g.add(v.j.g); v.g2 = g2; v.rp = 0; }       // Nerith's Drowned Hour: dark water with light turning in it, and the great jellyfish over it
     else if (a.look === 'floodend') { v.fill.material.opacity = 0; v.grow.material.opacity = 0.1; }       // (how long until its tide goes out: a pale disc that fills it)
     else if (a.look === 'converge') { v.fill.material.opacity = 0; v.grow.material.opacity = 0; v.hks = []; for (let i = 0; i < 6; i++) { const q = hawkObj((a.src && a.src.look) || {}, 1.45, i >= HK_N); q.rotation.order = 'YXZ'; g.add(q); v.hks.push(q); } }       // (Sable: the six of them on their way down)
-    else if (a.look === 'bubblepop') v.grow.material.opacity = 0.14;
+    else if (a.look === 'bubblepop' || a.look === 'strings') v.grow.material.opacity = 0.14;
     else if (a.look === 'frost') deco(GX.tex.frost, lite(c, 0.4));
     else if (a.look === 'slam') deco(GX.tex.crack, c);
     else if (a.look === 'cinder' || a.look === 'crater') { const pit = a.look === 'crater', ku = pit ? 2.5 : 2.2;       // Vance's fires, a Cinder Zone and a shell's crater: the ground burnt black, a bed of coals on it, fire in its cracks, and its light on the ground round it (the crater the blacker)
@@ -17717,7 +17968,7 @@ function netFeelCast(v, u, dt) {
     v.preP = p; const i = p.i;
     if (i !== 3 && !u.dead && !(u.castLock > 0) && !u.dash && !u.leap) {
       const s0 = skDef(u, i), re = recastOf(u, i), s = stageDef(s0, re);
-      if (!s.quiet && !(s.noRoot && u.rootT > 0)) { const k = i === SK_W ? (re ? 14 : 13) : re ? i + (s.stage === 3 ? 10 : 4) : u.form && u.def.skills[i].alt ? i + 7 : i, ci = k > 3 ? k - 1 : k; v.preA = null; startClip(v, ci); v.preC = { ci, t: now }; }       // (which movement: as castSkill will say)
+      if (!s.quiet && !(s.noRoot && u.rootT > 0)) { const k = i === 2 && u.st ? 6 : i === SK_W ? (re ? 14 : 13) : re ? i + (s.stage === 3 ? 10 : 4) : u.form && u.def.skills[i].alt ? i + 7 : i, ci = k > 3 ? k - 1 : k; v.preA = null; startClip(v, ci); v.preC = { ci, t: now }; }       // (which movement: as castSkill will say)
     }
   }
   const c = v.preC; if (!c) return;
@@ -17783,10 +18034,11 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { sable: '#6fe6ec', nerith: '#7fe9ff', zarek: '#7fe6ff', bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a2a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fe8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
+const RECALL_C = { ravel: '#7dffb0', sable: '#6fe6ec', nerith: '#7fe9ff', zarek: '#7fe6ff', bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a2a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fe8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
+    case 'ravel': if (rnd() < dt * (14 + k * 30)) { const r = 1.05 - k * 0.35, q = t * 3.4 + (rnd() < 0.5 ? 0 : Math.PI); E.emit(x + Math.cos(q) * r, 0.1 + k * 2.4 * rnd(), z + Math.sin(q) * r, 0, 0.9 + k * 2, 0, 0.8, 0.1, 0.02, rnd() < 0.35 ? '#f0ffdc' : c, 0.95, 0, 0.3); } break;       // threads of it wound up round him
     case 'sable': if (rnd() < dt * (10 + k * 24)) { const r = 1.3 - k * 0.7 + rnd() * 0.3; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, -Math.sin(a) * 1.6, 1.2 + rnd() * 1.2 + k * 2.4, Math.cos(a) * 1.6, 0.9, 0.11, 0.03, rnd() < 0.5 ? '#ffd76a' : c, 0.95, 0, 0.4); } if (rnd() < dt * 4) FX.alpha.emit(x + Math.cos(a) * 0.8, 1.6 + rnd(), z + Math.sin(a) * 0.8, 0.2, -0.3, 0.1, 1.6, 0.1, 0.06, '#d9a94c', 0.95, 0.2, 0.6); break;       // sparks of aether wound up round her, and a feather falling now and then
     case 'nerith': if (rnd() < dt * (14 + k * 26)) { const r = 1.5 - k * 0.9 + rnd() * 0.3; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, -Math.sin(a) * 1.2, 1.0 + rnd() * 1.2 + k * 2, Math.cos(a) * 1.2, 1.0, 0.12, 0.05, rnd() < 0.3 ? (u.look.bell2 || '#ff8fd8') : c, 0.95, -0.1, 0.3); } if (rnd() < dt * 1.6) ring3(x, z, 0.4, 1.7, 1.0, c, 0.45, true); break;       // bubbles going up round her, a ripple now and then
     case 'bram': if (Math.pow(Math.max(0, Math.sin(T * 4.4)), 6) > 0.8 && rnd() < dt * 60) E.emit(x + (rnd() - .5) * 0.3, 1.25, z + (rnd() - .5) * 0.3, Math.cos(a) * 1.6, 1 + rnd(), Math.sin(a) * 1.6, 0.4, 0.11, 0.02, c, 1, 3, 1); if (rnd() < dt * 8) E.emit(x, 2.7, z, Math.cos(a) * 0.5, 1.2, Math.sin(a) * 0.5, 0.6, 0.12, 0.02, '#ffffff', 0.9, 0.5, 0.5); break;       // sparks off the breastplate, a glint on the raised head of the hammer
@@ -17999,6 +18251,7 @@ function heroExtras(v, u, t, dt) {
   if (u.key === 'kaela' && v.root.visible && !u.dead && v.b.wpnR) kaelaExtras(v, u, t, dt);
   if (u.key === 'lyra' && v.root.visible && !u.dead && v.b.flake) lyraExtras(v, u, t, dt);
   if (u.key === 'nerith' && v.root.visible && !u.dead && v.b.bell) nerithExtras(v, u, t, dt);
+  if (u.def.steal && u.kind === 'hero') ravelExtras(v, u, t, dt);
   if (u.def.falcon && u.kind === 'hero') sableExtras(v, u, t, dt);
   if (u.key === 'zarek' && v.root.visible && !u.dead && v.b.spark) zarekExtras(v, u, t, dt);
   if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
@@ -18135,6 +18388,25 @@ function tieSync(v, u, t) {
    ground under him that closes as his time there runs out (it has a body, to be seen on any ground), and a ring as far as his
    shells reach. */
 const VN_GLASS = 0.05;
+/* the painted sign of a skill over a hero's head: over a Ravel, for everybody, what he has stolen and not yet cast; over the other side's heroes, for whoever plays a Ravel, what he
+   would take from them (faint while they are out of his reach) */
+function theftSign(g, u, px, y, us) {
+  const T = u.st && !u.st.used ? u.st : null, me = V.me; let s = T ? T.s : null, al = 1; if (!s && me && me.def.steal && !me.dead && u.team !== me.team && u.lastSk) { s = lastOf(u); al = hyp(u.x - me.x, u.y - me.y) - u.r <= ST_RANGE ? 1 : 0.5; } if (!s || !PICS.at || !PICS.im) return;
+  const id = PICS.of.get(s), n = id == null ? null : PICS.at[id] != null ? PICS.at[id] : PICS.at[id.replace(/\.2$/, '')]; if (n == null) return;
+  const w = PICS.im.width / PICS.c, r = (T ? 14.5 : 13) * us, cx = px, cy = y - 34 * us; g.save(); g.globalAlpha *= al; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.save(); g.clip(); g.drawImage(PICS.im, n % PICS.c * w, (n / PICS.c | 0) * w, w, w, cx - r, cy - r, r * 2, r * 2); g.restore();
+  g.lineWidth = 3.4 * us; g.strokeStyle = 'rgba(6,12,14,0.9)'; g.stroke(); g.lineWidth = 1.9 * us; g.strokeStyle = s.ult ? '#ffd76a' : '#8dffb8'; if (T) { g.beginPath(); g.arc(cx, cy, r, -HP2, -HP2 + TAU * clamp((T.until - G.t) / ST_T, 0, 1)); } g.stroke(); g.restore();
+}
+/* Ravel: what he has stolen hangs in the ring at the head of his cane, in its own colour, and goes out as he casts it; and threads of light run off the fingers of his left hand */
+function ravelExtras(v, u, t, dt) {
+  const T = u.st && !u.st.used ? u.st : null, W = v.b.wpnR; if (W && (T || v.stG)) {
+    let g = v.stG; if (!g) { g = v.stG = new THREE.Group(); g.position.set(0, 1.09, 0); g.a = halo('#ffffff', 0.7, 0.95); g.b = halo('#ffffff', 0.26, 1); g.c = new THREE.Mesh(FG.oct, fxMat('#ffffff', 0.9)); g.add(g.a, g.b, g.c); W.add(g); g.k = 0; }
+    if (T && g.of !== T) { g.of = T; g.k = 0; g.a.material.color.copy(lin(T.s.c)); g.c.material.color.copy(lin(lite(T.s.c, 0.35))); }
+    g.k = clamp(g.k + (T ? dt * 3 : -dt * 6), 0, 1); g.visible = g.k > 0.01; const s = g.k * (1 + 0.08 * Math.sin(t * 6)), low = T && T.until - G.t < 6 ? 0.55 + 0.45 * Math.sin(t * 12) : 1; g.a.scale.setScalar(0.85 * s); g.b.scale.setScalar(0.3 * s); g.a.material.opacity = 0.95 * low; g.c.scale.setScalar(0.075 * s + 0.001); g.c.rotation.set(t * 1.3, t * 2, 0);
+    if (T && v.root.visible && nearCam(u.x, u.y, 60) && Math.random() < dt * 14) { W.localToWorld(_ov.set((Math.random() - .5) * 0.2, 1.09 + (Math.random() - .5) * 0.2, 0)); FX.add.emit(_ov.x, _ov.y, _ov.z, (Math.random() - .5) * 0.4, 0.3, (Math.random() - .5) * 0.4, 0.6, 0.1, 0.02, T.s.c, 0.9, 0, 0.4); }
+  }
+  if (!v.root.visible || !nearCam(u.x, u.y, 60) || !v.b.handL) return;
+  if (Math.random() < dt * (u.moving ? 12 : 7)) { v.b.handL.localToWorld(_ov.set((Math.random() - .5) * 0.08, -0.1, (Math.random() - .5) * 0.08)); FX.add.emit(_ov.x, _ov.y, _ov.z, (Math.random() - .5) * 0.15, -0.55 - Math.random() * 0.3, (Math.random() - .5) * 0.15, 0.55, 0.05, 0.015, Math.random() < 0.3 ? '#f0ffdc' : u.look.thread || '#8dffb8', 0.95, 0, 0.2); }
+}
 function sableExtras(v, u, t, dt) {       // Sable: which of her hawks are with her (flockStep draws them): not one that is out on patrol, in her screen, in the spiral or on its way back from a dive
   const F = u.pv && u.pv.hk, S = u.pv && u.pv.sk, ry = u.pv && u.pv.ry > G.t, W = v.hkV || (v.hkV = [1, 1, 1, 0, 0, 0]), up = S && (!S.fell || G.t < S.fell + SRK_FALL + 0.25);
   for (let i = 0; i < 6; i++) { const k = F && F[i]; W[i] = i >= HK_N && !ry ? 0 : k ? !up && !hawkOut(k) && !hawkHeld(k) && k.at <= G.t : i < HK_N; }
@@ -18302,7 +18574,7 @@ function syncViews(t, dt) {
       if (!u.dead) heroExtras(v, u, t, dt); else { if (v.bnG) v.bnG.visible = false; if (v.flG) v.flG.visible = false; if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; if (v.vnR) v.vnR.visible = false; if (v.vnH) v.vnH.visible = false; if (v.sovG) v.sovG.visible = false; if (v.vnP) { v.vnP = 0; if (v.b.fill) v.b.fill.scale.z = VN_GLASS; } }
     } else {
       animUnit(v, u, st, t, dt); if (u.tk != null && u.kind === 'monster') turtleExtras(v, u, t, dt);
-      const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
+      const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) * (u.air.lift ? 0.3 : 1) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
     }
   }
   for (const [id, v] of V.views) if (v.tick !== tick) {       // gone from the sim: brief collapse, then remove
@@ -18479,6 +18751,7 @@ function drawOverlay(dt) {
         for (let j = 0; j < n; j++) { const k = F && F[j], cx = x0 + j * sp, out = k && hawkOut(k), held = k && hawkHeld(k), f = !k || held || (out && G.t < k.a.on) ? 1 : clamp(1 - (k.at - G.t) / hawkRest(u), 0, 1), cc = held ? '#ffffff' : out ? '#6fe6ec' : j >= HK_N ? '#ffe79a' : '#ffc23a', q = 5.6 * us;
           g.beginPath(); g.moveTo(cx, yy + q * 0.75); g.lineTo(cx - q * 1.15, yy - q * 0.55); g.lineTo(cx - q * 0.35, yy - q * 0.2); g.lineTo(cx, yy - q * 0.75); g.lineTo(cx + q * 0.35, yy - q * 0.2); g.lineTo(cx + q * 1.15, yy - q * 0.55); g.closePath(); g.lineWidth = 2.6 * us; g.strokeStyle = 'rgba(8,12,20,0.92)'; g.stroke(); g.fillStyle = sk || f >= 1 ? cc : '#4a4f5c'; g.fill();
           if (!sk && f > 0 && f < 1) { g.save(); g.clip(); g.fillStyle = cc; g.fillRect(cx - q * 1.2, yy + q * 0.8 - q * 1.6 * f, q * 2.4, q * 1.6 * f); g.restore(); } } }
+      if (u.kind === 'hero') theftSign(g, u, px, y, us);
       label(mine ? 'You' : v.echo ? 'Echo' : u.name, px + 6 * us, y - 5 * us, (u.fk ? 14 : 12.5) * us, u.fk ? '#edc8ff' : '#ffffff');
       if (u.sg) for (let j = 0; j < u.sg.n; j++) { const sx = x + w + (8 + j * 9.5) * us, sy = y + h / 2; g.fillStyle = '#ffb21e'; g.strokeStyle = 'rgba(24,14,0,0.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, sy - 5.5 * us); g.lineTo(sx + 3.8 * us, sy); g.lineTo(sx, sy + 5.5 * us); g.lineTo(sx - 3.8 * us, sy); g.closePath(); g.stroke(); g.fill(); }       // Miel's stings in this hero: a pip for each, at the end of the bar
       if (wd) { g.save(); g.beginPath(); g.rect(x, y, w * clamp(u.hp / u.maxHp, 0, 1), h); g.clip(); g.strokeStyle = 'rgba(54,30,110,0.6)'; g.lineWidth = 1.6 * us; g.beginPath(); for (let q = x - h; q < x + w; q += 5 * us) { g.moveTo(q, y + h); g.lineTo(q + h, y); } g.stroke(); g.restore(); }
@@ -19210,6 +19483,11 @@ const ICONS = {
   canister: `<rect x="7.5" y="7" width="9" height="14" rx="2"/><path d="M10 7V3.8h4V7M7.5 11.5h9"/><path ${F} d="M12 13.4c1.7 1.6 2.3 2.6 2.3 3.7a2.3 2.3 0 0 1-4.6 0c0-1.1.6-2.1 2.3-3.7z"/>`,
   recoilvent: `<path d="M9.5 12H2.500M2.500 12l3.200-3.200M2.500 12l3.200 3.200"/><path ${F} d="M11.5 12l10-6.2v12.4z"/>`,       // thrown back one way, the blast the other
   siegebarrage: `<path d="M3 21h10"/><path stroke-width="4.4" d="M6.4 17.6l5-6.800"/><path d="M8 21l1.500-3.500"/><path stroke-dasharray="0.1 3.4" d="M14.4 6.6c3-2.4 6.2-.7 6.900 3.700"/><path ${F} d="M21.3 13.200l-1.300 2.300 2.300 1.300-2.600.4.3 2.600-1.900-1.900-1.900 1.900.3-2.600-2.600-.4 2.300-1.300-1.300-2.300 2.400 1.100.8-2.500.8 2.500z"/>`,       // a mortar, the shell's way, where it lands
+  marionette: `<path d="M4 4h16M12 1.500v5M5.500 4v6M18.500 4v6M12 6.500v2.500"/><circle ${F} cx="12" cy="11" r="2"/><path d="M5.500 10l6.500 4 6.500-4M12 13v4.500M12 17.500l-3.500 5M12 17.500l3.500 5"/>`,       // Ravel: a puppet on its cross
+  swing: `<path d="M4 3c9 0 15 5 15.500 13"/><path ${F} d="M23 14l-3.800 6.500L15 14.800z"/><circle ${F} cx="5" cy="9" r="2"/><path d="M5 11v5M5 16l-2.500 4.500M5 16l2.500 4.500M2 13h6"/>`,
+  frayingbolt: `<path ${F} d="M13 1.500L5 13h5l-2 9.500L18.500 9.500H13z"/><path d="M19 3l-2 3M22 7l-3 1.500M4 18l-2 2.500M20 15l2 2"/>`,
+  spelltheft: `<path d="M5 3.500c4.500-1.500 9.500-1.500 14 0 .5 7-1.500 13.500-7 18-5.500-4.500-7.500-11-7-18z"/><path ${F} d="M7.500 9.500c1.500-1 3-.8 3.800.6-1.300.9-2.700.8-3.800-.6zM16.500 9.500c-1.500-1-3-.8-3.800.6 1.300.9 2.700.8 3.800-.6z"/><path d="M13.500 3l-1 3.500 1.500 2.500M14.500 12l-1.500 3 1.500 2.500"/>`,       // the mask, and the crack in it
+  loosethreads: `<path d="M2.500 7c5-5 8 4 13 0 2.500-2 4.500-1.500 6 0M2.500 13c5-5 8 4 13 0 2.500-2 4.500-1.500 6 0M2.500 19c5-5 8 4 13 0 2.500-2 4.500-1.500 6 0"/>`,
   aetherlock: `<circle cx="12" cy="12" r="8.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/><path ${F} d="M12 16.2L6.4 9.4l3.9 1.4L12 7.6l1.7 3.2 3.9-1.4z"/>`,       // Sable: a sight, and a hawk coming down through it
   razorvolley: `<path ${F} d="M21.5 2.5c-6 .6-10 3-12.500 7.500l3 2.200c4.500-1.700 8-4.700 9.500-9.700z"/><path d="M9.500 10L3 18.500M14.500 14.500L8 20.500M4.500 9.500L2 13"/><path ${F} d="M20.500 11.500c-3 .5-5 1.600-6.300 3.600l1.800 1.400c2.200-.900 3.800-2.500 4.500-5z"/>`,       // feathers, loosed
   skypatrol: `<path ${F} d="M12 11.500L3.500 4.500l5.700 2.200L12 3l2.800 3.700 5.700-2.200z"/><ellipse cx="12" cy="17" rx="9.500" ry="4.500"/><path d="M12 13.500v2"/>`,       // a hawk over a place
@@ -19476,6 +19754,9 @@ const SND = {
   tide: v => { noise(0.7, 0.42 * v, 520, 0.8); noise(0.5, 0.2 * v, 1700, 0.9, 0.08); tone(150, 320, 0.45, 'sine', 0.13 * v); },       // Nerith's wave: a rush of water going away
   bubble: v => { tone(240, 620, 0.22, 'sine', 0.2 * v); tone(420, 1150, 0.16, 'sine', 0.13 * v, 0.1); tone(700, 1500, 0.09, 'sine', 0.08 * v, 0.22); noise(0.12, 0.08 * v, 900, 1.5); },       // her bubble, blown
   flood: v => { [196, 294, 392, 587].forEach((f, i) => tone(f, f * 0.997, 1.6, 'sine', (0.17 - i * 0.03) * v, i * 0.012)); noise(1.2, 0.3 * v, 340, 0.7, 0.15); noise(0.8, 0.12 * v, 1300, 0.9, 0.3); },       // the bell under the sea, and the water coming up
+  strings: v => { for (const [f, d] of [[392, 0], [587, 0.04], [784, 0.08], [1175, 0.13]]) tone(f, f * 1.5, 0.34, 'triangle', 0.075 * v, d); noise(0.3, 0.1 * v, 2600, 2, 0.02); },       // Ravel's threads, plucked and drawn tight
+  fray: v => { noise(0.09, 0.3 * v, 3200, 1.4); tone(1500, 380, 0.16, 'sawtooth', 0.06 * v); tone(2300, 900, 0.12, 'square', 0.03 * v, 0.05); noise(0.16, 0.14 * v, 5200, 3, 0.06); },
+  theft: v => { tone(1250, 310, 0.26, 'sine', 0.16 * v); tone(420, 1680, 0.3, 'triangle', 0.1 * v, 0.22); noise(0.26, 0.12 * v, 1700, 1.4); for (const [f, d] of [[1318, 0.42], [1760, 0.48]]) tone(f, f, 0.2, 'triangle', 0.05 * v, d); },       // something drawn out of them, and caught
   flare: v => { noise(0.06, 0.5 * v, 1300, 0.9); tone(210, 60, 0.14, 'sine', 0.4 * v); tone(900, 2100, 0.3, 'triangle', 0.07 * v, 0.02); noise(0.35, 0.16 * v, 3600, 1.6, 0.04); },       // Sable's flare: a thump, and the fizz of it going away
   hawk: v => { noise(0.05, 0.16 * v, 900, 1.2); noise(0.05, 0.14 * v, 1100, 1.2, 0.06); tone(2500, 1500, 0.09, 'triangle', 0.045 * v, 0.02); tone(3100, 3000, 0.02, 'square', 0.02 * v, 0.1); },       // a hawk of hers goes: two beats of its wings, brass on brass
   hawkcry: v => { tone(2300, 3000, 0.09, 'sawtooth', 0.04 * v); tone(3000, 1550, 0.42, 'sawtooth', 0.045 * v, 0.09); tone(3020, 1580, 0.42, 'triangle', 0.09 * v, 0.09); noise(0.4, 0.07 * v, 4200, 3, 0.08); },       // and its cry
@@ -19485,7 +19766,7 @@ const SND = {
   win: v => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.4, 'triangle', 0.25 * v, i * 0.13)); },
   lose: v => { [392, 349, 311, 262].forEach((f, i) => tone(f, f, 0.5, 'triangle', 0.25 * v, i * 0.2)); },
 };
-const SND_GAP = { flare: 0.08, hawk: 0.07, hawkcry: 0.3, feather: 0.1, tide: 0.08, bubble: 0.06, flood: 0.2, ward: 0.1, zbolt: 0.05, ztether: 0.08, zcata: 0.2, zspire: 0.06, coin: 0.07, plate: 0.1, eclipse: 0.08, hit: 0.05, tick: 0.09, shoot: 0.06, zap: 0.1, skill: 0.05, boom: 0.08, thud: 0.08, whoosh: 0.05, slash: 0.05, slam: 0.06, arrow: 0.05, wind: 0.08, chain: 0.06, dark: 0.05, bolt: 0.05, ice: 0.06, holy: 0.06, buzz: 0.08, gong: 0.12, rifle: 0.05, shot: 0.07, cannon: 0.06, mortar: 0.08, hiss: 0.1, roots: 0.08, spore: 0.08, erupt: 0.1 };
+const SND_GAP = { strings: 0.12, fray: 0.07, theft: 0.2, flare: 0.08, hawk: 0.07, hawkcry: 0.3, feather: 0.1, tide: 0.08, bubble: 0.06, flood: 0.2, ward: 0.1, zbolt: 0.05, ztether: 0.08, zcata: 0.2, zspire: 0.06, coin: 0.07, plate: 0.1, eclipse: 0.08, hit: 0.05, tick: 0.09, shoot: 0.06, zap: 0.1, skill: 0.05, boom: 0.08, thud: 0.08, whoosh: 0.05, slash: 0.05, slam: 0.06, arrow: 0.05, wind: 0.08, chain: 0.06, dark: 0.05, bolt: 0.05, ice: 0.06, holy: 0.06, buzz: 0.08, gong: 0.12, rifle: 0.05, shot: 0.07, cannon: 0.06, mortar: 0.08, hiss: 0.1, roots: 0.08, spore: 0.08, erupt: 0.1 };
 function snd(n, v) {
   if (UI.mute || !AU.ctx || AU.ctx.state !== 'running' || !SND[n]) return;
   const now = AU.ctx.currentTime; if (now - (AU.last[n] || -9) < (SND_GAP[n] || 0.02)) return; AU.last[n] = now;
@@ -19524,6 +19805,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
+  { hero: 'ravel', tag: 'New hero', title: 'Ravel, the Spellthief', line: 'A masked conjurer with two skills of his own. The third is whatever you just did.', text: 'A mage who can go with the carry as a support. Marionette hangs an enemy in the air by threads of light, and a second press swings them down on their friends or into your turret. Fraying Bolt leaps from one of them to the next, weakens every hero it strikes and winds what it frays off round whoever of yours is hurt most. And Spell Theft takes the last skill an enemy hero cast: its sign hangs over their head, and for forty seconds it is his to throw back at them, ultimates too. The more skills he has cast, the stronger he is.' },
   { hero: 'sable', tag: 'New hero', title: 'Sable, the Clockwork Falconer', line: 'A marksman with a flock of brass hawks: one dives with every shot she fires.', text: 'A marksman with four skills and three Clockwork Hawks. Every shot she fires locks its target and sends a hawk down on it, and on anyone badly hurt the hawks always strike critically. Post a hawk behind them with Skyward Patrol, and the feathers of her Razor-Feather Volley come from both sides at once; call it home and it cuts through whoever is in its way. Aegis Wing throws her back and leaves two hawks to stop the hook or the shot meant for her. Sovereign\'s Reckoning marks the weakest hero in reach, and six hawks fall on them.' },
   { hero: 'halvar', tag: 'New look', title: 'Skills, repainted', line: 'Every skill of every hero in new, painted effects, each made of what its hero is made of.', text: 'Every skill has been given new effects, painted by hand: slashes that burn away from their edges, waves of torn light, real flames, whirlwinds and lightning. Each hero has a circle of their own under their great skills, and leaves something of their own in the air: Kaela fire, Nerith water, Odile petals, Zarek lightning, Lyra ice. So you can tell whose skill it was before you see who cast it.' },
   { hero: 'kaela', tag: 'New look', title: 'The arena, repainted', line: 'Every hero, skin, soldier, beast and tower made anew, on a painted map.', text: 'Everything you see has been made over. All twenty-six heroes have new bodies, faces, armor and weapons, in every one of their skins. The map is painted: soft grass and sunken slabs, mossy boulders, blossom, and carved stones that glow. Soldiers, beasts, turrets and crystals are new too, and every skill and item has a picture of its own. And a skill you drag now always goes the way you drag it, never off to an enemy; a tap still aims for you.' },
@@ -20168,12 +20450,13 @@ function buildTeams() {       // the portraits beside the score: whoever is on t
 /* One word under each skill button for the sort of thing it does, read out of what is said of it; no two the same if it can be helped. */
 const TAG_OF = [[/shield/i, 'Shield'], [/stun|root|thr(ow|own)[a-z]* .{0,40}(air|back)|knock|drag|pull|taunt|freez|frozen|petrif|silenc|tether|held fast|pinned/i, 'CC'], [/\bheal(s|ed|ing)?\b|\bmends?\b|\bmending\b|restores/i, 'Heal'], [/\bdash|\bleap|\bblink|reappear|step in|\bcharge forward|\brush|\blunge|\bvault|run forward|step into/i, 'Dash'], [/unseen|vanish|invisib/i, 'Stealth'], [/around|all enemies|every enemy|area|circle|ring|wave|storm|ground|rain/i, 'AOE'], [/slow/i, 'Slow'], [/faster|speed|more damage/i, 'Buff']];
 /* (what is said of a skill can mislead: these are told outright, by the skill's place in the list; a second row for the other form) */
-const TAG_SET = { rook: ['Slow', 'Shield', 'AOE'], vex: ['Slow', 'Blink', 'Burst'], kiri: ['CC', 'CC', 'Morph', 'Dash', 'AOE', 'Morph'], orin: ['Shield', 'Slow', 'CC'], thorn: ['CC', 'Slow', 'AOE'], sorrel: ['Stealth', 'CC', 'Burst'], halvar: ['CC', 'Dash', 'Morph', 'Burst', 'Dash', 'Burst'], odile: ['Blink', 'Heal', 'Buff'], senka: ['Burst', 'Dash', 'Blind'], sari: ['Slow', 'Heal', 'AOE'], golgoth: ['CC', 'Heal', 'AOE'], nerith: ['Heal', 'CC', 'AOE'], sable: ['Burst', 'CC', 'Burst', 'Slow'] };
+const TAG_SET = { rook: ['Slow', 'Shield', 'AOE'], vex: ['Slow', 'Blink', 'Burst'], kiri: ['CC', 'CC', 'Morph', 'Dash', 'AOE', 'Morph'], orin: ['Shield', 'Slow', 'CC'], thorn: ['CC', 'Slow', 'AOE'], sorrel: ['Stealth', 'CC', 'Burst'], halvar: ['CC', 'Dash', 'Morph', 'Burst', 'Dash', 'Burst'], odile: ['Blink', 'Heal', 'Buff'], senka: ['Burst', 'Dash', 'Blind'], sari: ['Slow', 'Heal', 'AOE'], golgoth: ['CC', 'Heal', 'AOE'], nerith: ['Heal', 'CC', 'AOE'], sable: ['Burst', 'CC', 'Burst', 'Slow'], ravel: ['CC', 'Burst', 'Steal'] };
 function skillTags(h) {
-  { const T = TAG_SET[h.key]; if (T) { const o = {}; for (const i of slotsOf(h)) o[i] = T[(h.form && T.length > 3 ? 3 : 0) + i] || ''; return o; } }
+  { const T = TAG_SET[h.key]; if (T) { const o = {}; for (const i of slotsOf(h)) o[i] = T[(h.form && T.length > 3 ? 3 : 0) + i] || ''; if (h.st) o[2] = 'Stolen'; return o; } }
   const out = {}, had = new Set(); for (const i of slotsOf(h)) { const s = skDef(h, i); let d = ''; try { d = s.desc(1); } catch (e) { d = ''; } const all = TAG_OF.filter(([r]) => r.test(s.name + '. ' + d)).map(q => q[1]); if (!all.includes('AOE') && s.ind && s.ind.t === 'circle') all.push('AOE'); out[i] = all.find(q => !had.has(q)) || (had.has('Burst') ? all[0] : 'Burst') || 'Burst'; had.add(out[i]); } return out;
 }
 /* The three skill buttons, for the form the hero is in now. A two-form hero's buttons are redrawn each time she changes. */
+const skForm = h => h.st ? h.st.key + h.st.ix + (h.st.f ? 'f' : '') : h.form;       // what the buttons are drawn for: his form; or, Ravel, what he has stolen
 function skillButtons() {
   const me = G.player, look = me.look, f4 = four(me);
   $('bS4').hidden = !f4; if (!f4) $('u4').hidden = true; $('pad').classList.toggle('sk4', f4);       // (a fourth skill's button, on W, is there only for a hero with one: the others make room for it)
@@ -20181,7 +20464,7 @@ function skillButtons() {
   for (const i of slotsOf(me)) {
     const s = skDef(me, i), c = me.def.forms && look.heron ? (i === 2 ? (me.form ? look.heron : look.tiger) : me.form ? look.tiger : look.heron) || s.c : skinColor(me.key, me.skin, i), b = $('bS' + i);
     b.innerHTML = sign(s) + `<span class="cd"></span><span class="cdn"></span><span class="pips">${'<i></i>'.repeat(s.max)}</span>` + `<span class="key">${SK_KEYS[i]}</span><span class="lb">${tags[i]}</span>`; b.style.setProperty('--c', c); b.setAttribute('aria-label', s.name);
-    b.classList.remove('armed', 'st3', 'nd', 'full', 'nond', 'cg', 'cg0'); delete b.dataset.n; delete UI.last.nd; delete UI.last['cg' + i]; if (s.two) b.insertAdjacentHTML('beforeend', sign(s.two, '', 'alt'));       // what the button shows while its second cast waits
+    b.classList.remove('armed', 'held', 'st3', 'nd', 'full', 'nond', 'cg', 'cg0'); delete b.dataset.n; delete UI.last.nd; delete UI.last['cg' + i]; if (s.two) b.insertAdjacentHTML('beforeend', sign(s.two, '', 'alt'));       // what the button shows while its second cast waits
     if (s.three) b.insertAdjacentHTML('beforeend', sign(s.three, '', 'alt alt3'));       // and its third
     if (s.chain) b.insertAdjacentHTML('beforeend', `<span class="chn">${'<i></i>'.repeat(s.chain)}</span>`);       // a chain: one pip a press
   }
@@ -20200,7 +20483,7 @@ function buildHud() {
   const me = G.player, d = me.def;
   $('stImg').src = portrait(me.key, me.skin);
   const btn = (id, ic, c, key, extra) => { $(id).innerHTML = (typeof ic === 'string' ? icon(ic) : sign(ic)) + (extra || '') + (key ? `<span class="key">${key}</span>` : ''); $(id).style.setProperty('--c', c); };
-  skillButtons(); UI.last.form = me.form; $('stMp').classList.toggle('focus', !!d.energy); $('stMp').title = d.energy ? 'Focus' : 'Mana';       // (a hero with Focus for mana: the bar is amber)
+  skillButtons(); UI.last.form = skForm(me); $('stMp').classList.toggle('focus', !!d.energy); $('stMp').title = d.energy ? 'Focus' : 'Mana';       // (a hero with Focus for mana: the bar is amber)
   const sp = SPELLS[me.spell]; btn('bSp', sp, sp.c, 'F', '<span class="cd"></span><span class="cdn"></span><span class="lb">' + sp.name + '</span>'); $('bSp').setAttribute('aria-label', sp.name);
   btn('bHl', MEND.ic, '#ffffff', 'G', '<span class="cd"></span><span class="cdn"></span><span class="lb">Regen</span>'); $('bHl').setAttribute('aria-label', MEND.name + ': ' + MEND.desc);
   $('bIt').hidden = true; $('bIt').classList.remove('live', 'idle'); UI.last.itk = null;
@@ -20269,15 +20552,16 @@ function updateHud(dt) {
   if (UI.last.ik !== ik) { UI.last.ik = ik; $('stItems').innerHTML = Array.from({ length: 6 }, (_, i) => me.items[i] ? `<div class="slot ii${ITEMS[me.items[i]].part ? ' part' : ''}" title="${esc(ITEMS[me.items[i]].name)}">${sign(ITEMS[me.items[i]], ITEMS[me.items[i]].c)}</div>` : '<div class="slot"></div>').join(''); if (!$('shop').hidden) renderShop(); }
   // skills
   if (UI.tp) tpDraw();
-  if (UI.last.form !== me.form) { skillButtons(); UI.last.form = me.form; $('tip').hidden = true; }
+  { const f = skForm(me); if (UI.last.form !== f) { skillButtons(); UI.last.form = f; $('tip').hidden = true; } }
   for (const i of four(me) ? HUD5 : HUD4) {
-    const b = $(i === 3 ? 'bSp' : 'bS' + i), sp = i === 3, s = sp ? SPELLS[me.spell] : skDef(me, i), lv = sp ? 1 : me.sk[i];
+    const b = $(i === 3 ? 'bSp' : 'bS' + i), sp = i === 3, s = sp ? SPELLS[me.spell] : skDef(me, i), lv = sp ? 1 : skLv(me, i);
     const re = sp || me.dead ? null : recastOf(me, i) || (chainHold(me, i) ? me.re[i] : null);       // its next cast is waiting (or, in a chain, about to be): the button is lit, shows what it will do and how long is left
     const ram = !sp && i === 2 && me.form && me.def.forms.beast && me.pv.sky ? { t: Math.max(0, me.pv.bt - G.t) } : null;       // the Stormhorn with its leap spent: the button shows how long he is the ram yet
     const qs = !sp && i === 2 && me.def.kneel ? hasBuff(me, 'quick') : null;       // Quicksilver running: the button shows how long of it is left, and only then its cooldown
     const lp = !sp && i === 2 && me.def.needle ? hasBuff(me, 'lampless') : null;       // the lamps are out: the button shows how long of it is left, and only then its cooldown
     const hold = ram || qs || lp || (!sp && i === 0 && me.def.lethal && me.camo ? hasBuff(me, 'camo') : null);       // under her cape: the button shows how long of that is left, and only then its cooldown
-    const cd = hold ? hold.t : re ? 0 : sp ? me.spellCd : me.cds[i], full = ram ? BEAST_T : qs ? Math.max(QS_T, qs.t) : lp ? NIGHT_T : hold ? CAMO_T : sp ? s.cd : skillCd(s, Math.max(1, lv)) * (1 - me.cdr);
+    const cd = hold ? hold.t : re ? 0 : sp ? me.spellCd : me.cds[i], full = ram ? BEAST_T : qs ? Math.max(QS_T, qs.t) : lp ? NIGHT_T : hold ? CAMO_T : sp ? s.cd : i === 2 && me.def.steal ? Math.max(me.pv.cdF || 1, me.cds[2]) : skillCd(s, Math.max(1, lv)) * (1 - me.cdr);
+    if (!sp && i === 2 && me.def.steal) { const T = me.st && !me.st.used ? me.st : null, w = T ? Math.round(clamp((T.until - G.t) / ST_T, 0, 1) * 50) / 50 : -1; setCls(b, 'held', !!T, 'hd'); if (UI.last.hdw !== w) { UI.last.hdw = w; if (w >= 0) b.style.setProperty('--w', w); } }       // (Ravel: what he holds, and for how long yet)
     if (!sp && i === 2 && me.def.kneel) setCls(b, 'on', !!qs, 'on' + i);
     if (!sp && i === 2 && me.def.needle) setCls(b, 'on', !!lp, 'on' + i);
     if (!sp && i === 0 && me.def.needle) { const n = me.dead || lv < 1 ? -1 : Math.min(NEEDLE_MAX, me.pv.nd | 0); if (UI.last.nd !== n) { UI.last.nd = n; b.classList.toggle('nd', n >= 0); b.classList.toggle('full', n >= NEEDLE_MAX); b.classList.toggle('nond', n === 0); if (n >= 0) b.dataset.n = n; else delete b.dataset.n; } }       // Senka's needles: how many he holds, on the button that throws them
@@ -20690,7 +20974,7 @@ function clearInput(soft) {
   $('joy').classList.add('idle'); $('joyKnob').style.transform = ''; $('joy').style.left = $('joy').style.top = '';
 }
 function skillOf(i) { const me = G.player; if (i === 3) return SPELLS[me.spell]; const s = skDef(me, i); return stageDef(s, recastOf(me, i) || (chainHold(me, i) ? me.re[i] : null)); }       // what the button would cast right now (or, between two presses of a chain, next)
-function skillReady(i) { const me = G.player; if (!me || me.dead || G.over) return false; if (i === 3) return me.spellCd <= 0; if (me.sk[i] > 0 && recastOf(me, i)) return true; return me.sk[i] > 0 && !chainHold(me, i) && me.cds[i] <= 0 && me.mp >= skillCost(skDef(me, i), me.sk[i]); }
+function skillReady(i) { const me = G.player; if (!me || me.dead || G.over) return false; if (i === 3) return me.spellCd <= 0; if (me.sk[i] > 0 && recastOf(me, i)) return true; return me.sk[i] > 0 && !chainHold(me, i) && me.cds[i] <= 0 && me.mp >= skillCost(skDef(me, i), skLv(me, i)) && !(i === 2 && me.st && me.st.used); }
 function doMend() { if (UI.paused || UI.ended) return; if (!act(A_MEND)) snd('deny'); }
 function doItem() { if (UI.paused || UI.ended || !G.player) return; if (act(A_ITEM)) $('tip').hidden = true; else snd('deny'); }       // the pressed item
 /* where the player's hero is for aiming and for the view: in a networked match, where it is about to be (see netAhead) */
@@ -20698,6 +20982,8 @@ const myX = me => (AH.on && me === G.player ? AH.x : me.x), myY = me => (AH.on &
 function autoTarget(i) {
   const me = G.player, s = skillOf(i), rng = reachOf(s, me) || 300;
   if (s.cast === 'self') return { x: myX(me), y: myY(me) };
+  if (s.ai && s.ai.t === 'fling') {       // Ravel's Swing, tapped: down on another of their heroes, if one is near enough, else back towards himself
+    const r = recastOf(me, i), m = r && r.tgt; if (m) { let b = null, bd = MR_THROW + 60; for (const e of G.heroes) if (e !== m && e.team !== me.team && !e.dead && e.vis[me.team]) { const d = hyp(e.x - m.x, e.y - m.y); if (d < bd) { bd = d; b = e; } } return b ? { x: b.x, y: b.y } : { x: myX(me), y: myY(me) }; } }
   if (s.ai && s.ai.t === 'heal') { let b = me, bf = me.hp / me.maxHp; for (const p of G.heroes) if (p.team === me.team && !p.dead && hyp(p.x - me.x, p.y - me.y) < rng + 120) { const f = p.hp / p.maxHp; if (f < bf) { bf = f; b = p; } } return { x: b.x, y: b.y }; }
   if (s.ai && s.ai.t === 'comb') { let b = null, bf = 0.68; for (const p of G.heroes) if (p.team === me.team && !p.dead && hyp(p.x - me.x, p.y - me.y) < rng + 120) { const f = p.hp / p.maxHp; if (f < bf) { bf = f; b = p; } } if (b) return { x: b.x, y: b.y }; }       // ground that mends friends and hurts foes: under whoever of hers is hurt most, if anyone is; else on the enemy, as below
   let best = null, bd = 1e9; const pad = s.cast === 'point' ? (s.ind.r || 0) * 0.6 : 80;
@@ -20742,7 +21028,7 @@ function seekKind(s) { const t = s.ai && s.ai.t; return s.cast !== 'point' ? nul
 function dragPick(s, D) {
   const me = G.player, kind = seekKind(s), rng = reachOf(s, me) || 300, px = myX(me), py = myY(me); let best = null, bs = 1e9;
   for (const u of kind === 'hero' || kind === 'fold' ? G.heroes : G.units) {
-    if (u.team === me.team || u.kind === 'turret' || u.kind === 'crystal' || u.kind === 'ward' || (kind === 'creep' && u.kind !== 'monster' && u.kind !== 'minion') || !canTarget(me, u) || (kind === 'fold' && !pmOn(me, u))) continue;
+    if (u.team === me.team || u.kind === 'turret' || u.kind === 'crystal' || u.kind === 'ward' || (kind === 'creep' && u.kind !== 'monster' && u.kind !== 'minion') || !canTarget(me, u) || (kind === 'fold' && !pmOn(me, u) && !me.def.steal)) continue;
     const dx = u.x - px, dy = u.y - py, d = hyp(dx, dy), along = dx * D.x + dy * D.y, off = Math.abs(dx * D.y - dy * D.x); if (d > rng + 70 || along <= 0) continue;
     const a = Math.atan2(off, along); if (a > SEEK_A && off > SEEK_W) continue;
     const sc = a * 420 + Math.abs(d - rng * D.k) * 0.3 - (kind === 'any' && u.kind === 'hero' ? 140 : 0); if (sc < bs) { bs = sc; best = u; }
@@ -20761,11 +21047,11 @@ function dragCast(i, D) {
 }
 function aimSoon(i) {       // near enough to ready to be aimed already
   const me = G.player; if (!me || me.dead || G.over) return false; if (i === 3) return me.spellCd <= AIM_EARLY;
-  return soon(i) || (me.sk[i] > 0 && me.cds[i] <= AIM_EARLY && !chainHold(me, i) && me.mp >= skillCost(skDef(me, i), me.sk[i]));
+  return soon(i) || (me.sk[i] > 0 && me.cds[i] <= AIM_EARLY && !chainHold(me, i) && me.mp >= skillCost(skDef(me, i), skLv(me, i)));
 }
 function showTip(i) {
-  const me = G.player, s = skillOf(i), sp = i === 3, lv = sp ? 1 : Math.max(1, me.sk[i]);
-  $('tip').innerHTML = `<b>${esc(s.name)}</b>${esc(sp ? s.desc : s.desc(lv))}<small>${sp ? s.cd + 's cooldown' : s.stage ? (s.tag || (s.stage === 3 ? 'Third cast' : 'Second cast')) + ' · free' : `Level ${me.sk[i]} / ${s.max} · ${skillCost(s, lv)} ${me.def.energy ? 'Focus' : 'mana'} · ${(skillCd(s, lv) * (1 - me.cdr)).toFixed(1)}s cooldown`}</small>`;
+  const me = G.player, s = skillOf(i), sp = i === 3, lv = sp ? 1 : Math.max(1, skLv(me, i));
+  $('tip').innerHTML = `<b>${esc(s.name)}</b>${esc(sp ? s.desc : s.desc(lv))}<small>${sp ? s.cd + 's cooldown' : s.stage ? (s.tag || (s.stage === 3 ? 'Third cast' : 'Second cast')) + ' · free' : `${i === 2 && me.st ? 'Stolen from ' + esc(HEROES[me.st.key].name) + ' · ' : ''}Level ${skLv(me, i)} / ${s.max} · ${skillCost(s, lv)} ${me.def.energy ? 'Focus' : 'mana'} · ${(skillCd(s, lv) * (1 - me.cdr)).toFixed(1)}s cooldown`}</small>`;
   $('tip').hidden = false;
 }
 function showItemTip() { const k = activeItem(G.player); if (!k) return; const it = ITEMS[k], A = it.act, d = A.dur[Math.min(G.player.actN, A.dur.length - 1)]; $('tip').innerHTML = `<b>${esc(A.name)}</b>${esc(A.desc)}<small>${esc(it.name)} · ${A.cd}s cooldown · no mana · next use lasts ${d}s</small>`; $('tip').hidden = false; }

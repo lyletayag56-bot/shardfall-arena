@@ -753,7 +753,7 @@ function aiBlind(h, s) {       // a shot after somebody who has just gone out of
   if (h.mp / h.maxMp < 0.3) return;
   const x = s.x + s.vx * 0.4, y = s.y + s.vy * 0.4, d = hyp(x - h.x, y - h.y);
   for (const i of basicsOf(h)) {
-    const k = skDef(h, i), lv = h.sk[i], A = k.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(k, lv) || A.ok || A.far) continue;
+    const k = skDef(h, i), lv = skLv(h, i), A = k.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(k, lv) || A.ok || A.far) continue;
     if ((A.t === 'line' && d <= k.range * 0.85) || (A.t === 'point' && d <= k.range + A.r * 0.3)) { if (castSkill(h, i, x, y)) return; }
   }
 }
@@ -1204,6 +1204,17 @@ function aiChain(h, i, re, A, t) {
   if (A.step && h.rootT <= 0 && stepsIntoFire(h, t.x, t.y, A.step)) return false;
   return castSkill(h, i, t.x, t.y);
 }
+/* Ravel, with somebody hanging from his threads: down on another of theirs, if there is one near enough (a hero first); else towards his own side: his
+   turret or a friend, if one is about, or himself; and if he is the one in trouble, away from him. */
+function aiFling(h, i, re, t, foes) {
+  const m = re.tgt; if (!m || m.dead) return false; let best = null, bs = 1e9;
+  for (const e of G.units) { if (e === m || e.dead || e.team === h.team || e.locked || (e.kind !== 'hero' && e.kind !== 'minion' && e.kind !== 'monster') || (e.kind === 'hero' && !e.vis[h.team])) continue; const d = hyp(e.x - m.x, e.y - m.y); if (d > MR_THROW + 60) continue; const s = d + (e.kind === 'hero' ? 0 : 3000); if (s < bs) { bs = s; best = e; } }
+  if (best && (best.kind === 'hero' || m.kind !== 'hero')) return castSkill(h, i, best.x, best.y);
+  if (h.ai.mode === 'retreat' || h.hp / h.maxHp < 0.4) return castSkill(h, i, m.x + (m.x - h.x) * 3, m.y + (m.y - h.y) * 3);
+  let c = null, cd = 1100; for (const u of G.units) if (u.kind === 'turret' && u.team === h.team && !u.dead) { const d = hyp(u.x - m.x, u.y - m.y); if (d < cd) { cd = d; c = u; } }
+  if (!c) { cd = 900; for (const p of G.heroes) if (p !== h && p.team === h.team && !p.dead) { const d = hyp(p.x - m.x, p.y - m.y); if (d < cd) { cd = d; c = p; } } }
+  c = c || h; return castSkill(h, i, c.x, c.y);
+}
 /* second casts: flash to a marked enemy, call thrown blades home, leap again. only = just the ones that cost nothing to try */
 function aiRecast(h, t, foes, only) {
   const hpF = h.hp / h.maxHp;
@@ -1218,6 +1229,7 @@ function aiRecast(h, t, foes, only) {
         for (const q of re.pts) if (segDist(u.x, u.y, (q.proj || q).x, (q.proj || q).y, h.x, h.y) <= 35 + u.r * 0.6) { if (u.kind === 'hero') heroes++; else other++; break; }
       }
       if ((heroes || other >= 2 || (other && re.until - G.t < 0.7)) && castSkill(h, i, h.x, h.y)) return true;
+    } else if (A.t === 'fling') { if (aiFling(h, i, re, t, foes)) return true;
     } else if (only) continue;
     else if (A.t === 'mark') {
       const m = re.tgt; if (!m || m.dead || m !== t) continue;
@@ -1236,7 +1248,7 @@ function aiRecast(h, t, foes, only) {
       if (best && (best.kind === 'hero' || re.until - G.t < 1.2) && castSkill(h, i, best.x, best.y)) return true;
     } else if (A.t === 'vent') {       // (Vance: the blast at whoever is at his elbow, which throws him clear of them; or at somebody in front of him whom it will finish. Not if it throws him into the fire of one of their turrets)
       let e = null; for (const q of foes) if (q._d - q.r < (q.melee ? 250 : 160) && h.hp / h.maxHp < 0.9) { e = q; break; }
-      if (!e && t && t.kind === 'hero' && hyp(t.x - h.x, t.y - h.y) - t.r < RV_R * 0.8 && t.hp + shieldOf(t) < rvDmg(h, h.sk[i]) * 0.8) e = t;
+      if (!e && t && t.kind === 'hero' && hyp(t.x - h.x, t.y - h.y) - t.r < RV_R * 0.8 && t.hp + shieldOf(t) < rvDmg(h, skLv(h, i)) * 0.8) e = t;
       if (!e) continue;
       const d = hyp(e.x - h.x, e.y - h.y) || 1, hop = prFull(h) ? RV_HOP2 : RV_HOP;
       if (h.rootT <= 0 && turretThreat(h.team, h.x - (e.x - h.x) / d * hop, h.y - (e.y - h.y) / d * hop, 40, h) && !turretThreat(h.team, h.x, h.y, 40, h)) continue;
@@ -1265,12 +1277,22 @@ function aiRecast(h, t, foes, only) {
   }
   return false;
 }
+/* Ravel: whose last skill is worth having: an ultimate before anything else, then something that holds or strikes from where he stands; not a leap into the middle of them, if there is a choice */
+function theftAim(h) {
+  let best = null, bs = -1e9;
+  for (const e of G.heroes) {
+    const s = e.team !== h.team && !e.dead ? lastOf(e) : null; if (!s || e.away === true || !canTarget(h, e)) continue; const d = hyp(e.x - h.x, e.y - h.y) - e.r; if (d > ST_RANGE) continue;
+    const v = (s.ult ? 3 : 0) + (s.range >= 600 ? 1 : 0) - (s.ai && s.ai.t === 'gap' ? 1.5 : 0) - (s.ai && s.ai.t === 'camo' ? 1 : 0) - d / 4000; if (v > bs) { bs = v; best = e; }
+  }
+  return best ? { x: best.x, y: best.y } : null;
+}
 function aiCombat(h, t, foes) {
   const a = h.ai; if (rnd() > a.P.skill) return;
   if (aiRecast(h, t, foes)) return;
+  if (h.st && !h.st.used && h.st.until - G.t < 6 && t.kind === 'hero' && castSkill(h, 2, t.x, t.y)) return;       // (Ravel: a stolen skill he has found no better use for)
   const d = hyp(t.x - h.x, t.y - h.y), hpF = h.hp / h.maxHp, tF = t.hp / t.maxHp;
   for (const i of combOf(h)) {
-    const s = skDef(h, i), lv = h.sk[i]; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
+    const s = skDef(h, i), lv = skLv(h, i); if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
     const A = s.ai; let c = null;
     if (A.ok && !A.ok(h, t)) continue;       // (ok: a skill with a say of its own in whether it is worth casting: Senka's needles)
     if (A.ult && !(tF < 0.8 || foes.length >= 2 || hpF < 0.5)) continue;
@@ -1281,7 +1303,7 @@ function aiCombat(h, t, foes) {
       case 'self': if (d <= A.r * 0.85) c = { x: h.x, y: h.y }; break;
       case 'rift': c = riftAim(h, t, d, s); break;
       case 'fold':       // (Hana: the leap, at a marked hero whom it will kill or all but)
-        if (t.kind === 'hero' && pmOn(h, t) && d - t.r <= s.range && h.rootT <= 0 && (tF < 0.55 || t.hp <= tfdDmg(h, lv) * 1.15) && (foes.length <= 2 || hpF > 0.6 || tF < 0.25) && !(turretThreat(h.team, t.x, t.y, 40, h) && !(a.P.dive && tF < 0.3 && hpF > 0.5))) c = { x: t.x, y: t.y };
+        if (t.kind === 'hero' && (pmOn(h, t) || h.def.steal) && d - t.r <= s.range && h.rootT <= 0 && (tF < 0.55 || t.hp <= tfdDmg(h, lv) * 1.15) && (foes.length <= 2 || hpF > 0.6 || tF < 0.25) && !(turretThreat(h.team, t.x, t.y, 40, h) && !(a.P.dive && tF < 0.3 && hpF > 0.5))) c = { x: t.x, y: t.y };
         break;
       case 'comb':       // ground that is good for friends and bad for foes: between the target and a friend who is at it, if there is one, so that it holds both; else under the target
         if (d <= s.range + A.r * 0.4) { let fr = null, fd = A.r * 1.5; for (const p of G.heroes) if (p !== h && p.team === h.team && !p.dead) { const q = hyp(p.x - t.x, p.y - t.y); if (q < fd && hyp(p.x - h.x, p.y - h.y) < s.range + A.r) { fd = q; fr = p; } }
@@ -1295,6 +1317,7 @@ function aiCombat(h, t, foes) {
       case 'camo': if (!h.camo && !lethalReady(h) && d <= h.range + 240) c = { x: h.x, y: h.y }; break;       // under the cloak for the next Long Shot, whenever one is not ready
       case 'snipe': if (t.kind === 'hero' && d > (t.melee ? 450 : 330) && d <= s.range * 0.8 && (tF < 0.6 || t.stunT > 0.3 || t.rootT > 0.3) && !foes.some(e => e !== t && e._d < 420)
         && (d - t.r > h.range + 40 || 4 * snipeDmg(h, lv, t) > 2.2 * h.ad * h.asp * (1 + h.crit * (h.critDmg - 1)))) c = { x: t.x, y: t.y }; break;       // four rounds for somebody hurt or held, from where nobody is on top of her; and only at somebody her gun cannot reach anyway, or while they come to more than the shots she would fire in their place
+      case 'theft': c = theftAim(h); break;
       case 'quarry': { const q = srkPick(h, t.x, t.y), f = q ? q.hp / q.maxHp : 1; if (q && t.kind === 'hero' && d <= s.range && f > 0.08 && (f < 0.62 || foes.length >= 3)) c = { x: q.x, y: q.y }; break; }       // (Sable: her ultimate, for somebody hurt enough that it may be the end of him)
       case 'siege':       // (Vance: the braces go in for somebody his shells would reach from where he stands: not with one of theirs at his elbow, not hurt, and not in the fire of one of their turrets)
         if (!h.siege && t.kind === 'hero' && d - t.r > 300 && d - t.r <= h.range + sgRange(lv) - 70 && hpF > 0.45 && !foes.some(e => e._d < (e.melee ? 430 : 300)) && !turretThreat(h.team, h.x, h.y, 40, h)) c = { x: h.x, y: h.y };
@@ -1438,7 +1461,7 @@ function aiPoke(h, t, foes) {
   const a = h.ai, keen = smart47(h, 128); if (rnd() > a.P.skill * (keen ? 0.8 : 0.6) || h.mp / h.maxMp < (keen ? 0.3 : 0.35)) return;       // (a keen bot harries whoever is in reach of its skills more often, and for longer into its mana: KIT_V 47)
   const d = hyp(t.x - h.x, t.y - h.y);
   for (const i of basicsOf(h)) {
-    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, t))) continue;
+    const s = skDef(h, i), lv = skLv(h, i), A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, t))) continue;
     if (A.t === 'line' && s.range >= 700 && d <= s.range * (A.far ? 0.72 : 0.9)) { const c = aiAim(h, t, A.speed, 0); if (A.far && !shotClear(h, c)) continue; if (castSkill(h, i, c.x, c.y)) return; }
     if (A.t === 'point' && !A.keep && s.range >= 600 && d <= s.range + A.r * 0.3) { const c = aiAim(h, t, 0, A.delay * 0.6); if (castSkill(h, i, c.x, c.y)) return; }
   }
@@ -1446,7 +1469,7 @@ function aiPoke(h, t, foes) {
 function aiSupport(h) {
   if (h.stunT > 0) return;
   for (const i of slotsOf(h)) {
-    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
+    const s = skDef(h, i), lv = skLv(h, i), A = s.ai; if (!lv || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
     if (A.t === 'heal' || A.t === 'comb') {
       let best = null, bf = 0.68;
       for (const p of G.heroes) if (p.team === h.team && !p.dead && hyp(p.x - h.x, p.y - h.y) < s.range + A.r * 0.5) { const f = p.hp / p.maxHp; if (f < bf) { bf = f; best = p; } }
@@ -1465,12 +1488,12 @@ function aiWave(h, m, mpF) {
   for (let i = 0; i < 2; i++) { const re = recastOf(h, i); if (re) { const A = stageDef(skDef(h, i), re).ai; if (A.t === 'chain' && aiChain(h, i, re, A, m)) return; } }       // a chain begun on the wave is finished on it
   const a = h.ai; if (mpF < 0.5 || rnd() > 0.45 * a.P.farm) return;
   const d = hyp(m.x - h.x, m.y - h.y);
-  for (const i of [0, 1]) { const s = skDef(h, i), lv = h.sk[i]; if (lv && s.ai.t === 'camo' && h.cds[i] <= 0 && !h.camo && !lethalReady(h) && h.mp >= skillCost(s, lv) + 45 && d <= h.range + 120 && castSkill(h, i, h.x, h.y)) return; }       // (the cloak, for the next Long Shot at the wave; with the Focus for a fight kept back)
+  for (const i of [0, 1]) { const s = skDef(h, i), lv = skLv(h, i); if (lv && s.ai.t === 'camo' && h.cds[i] <= 0 && !h.camo && !lethalReady(h) && h.mp >= skillCost(s, lv) + 45 && d <= h.range + 120 && castSkill(h, i, h.x, h.y)) return; }       // (the cloak, for the next Long Shot at the wave; with the Focus for a fight kept back)
   let n = 0; for (const u of G.units) if (u.kind === 'minion' && u.team !== h.team && !u.dead && hyp(u.x - m.x, u.y - m.y) < 260) n++;
   if (n < 3) return;
   if (h.def.forms && !h.def.forms.beast && !h.def.forms.sov && !h.form && h.cds[2] <= 0 && d < 520 && !G.heroes.some(e => e.team !== h.team && !e.dead && hyp(e.x - h.x, e.y - h.y) < 760) && !turretThreat(h.team, m.x, m.y, 40, h)) { castSkill(h, 2, h.x, h.y); return; }       // nobody about: clear the wave with the claws
   for (const i of basicsOf(h)) {
-    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || !A.wave || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;
+    const s = skDef(h, i), lv = skLv(h, i), A = s.ai; if (!lv || !A.wave || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;
     if ((A.t === 'self' || A.t === 'near') ? d <= A.r : d <= (s.range || 300) * 0.9) { if (castSkill(h, i, m.x, m.y)) return; }
   }
 }
@@ -1480,7 +1503,7 @@ function aiPve(h, m, all) {       // (all: with everything it has, as against a 
   if (aiRecast(h, m, [])) return;
   if (mpF < 0.3 || rnd() > h.ai.P.skill) return;
   for (const i of m.epic || all ? combOf(h) : basicsOf(h)) {
-    const s = skDef(h, i), lv = h.sk[i], A = s.ai; if (!lv || A.hero || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;       // hero: a skill that does nothing to a creep
+    const s = skDef(h, i), lv = skLv(h, i), A = s.ai; if (!lv || A.hero || h.cds[i] > 0 || h.mp < skillCost(s, lv) || (A.ok && !A.ok(h, m))) continue;       // hero: a skill that does nothing to a creep
     let ok = false;
     if (A.t === 'line' || A.t === 'point') ok = d <= (s.range || 300) * 0.85;
     else if (A.t === 'near' || A.t === 'self') ok = d <= A.r * 0.8;
@@ -1504,10 +1527,11 @@ function aiEscape(h, foe) {
     else if (!h.re[1] && fd < 480 && h.cds[1] <= 0 && h.mp >= skillCost(skDef(h, 1), h.sk[1]) && castSkill(h, 1, foe.x, foe.y)) return;
   }
   if (h.def.forms && h.def.forms.sov && h.rootT <= 0 && recastOf(h, 1) && castSkill(h, 1, h.x + ax * VAULT_REACH, h.y + ay * VAULT_REACH)) return;       // (Halvar: off an echo and away, the way he is going)
+  if (h.def.steal && foe && h.sk[0] > 0 && h.cds[0] <= 0 && h.mp >= skillCost(skDef(h, 0), h.sk[0]) && hyp(foe.x - h.x, foe.y - h.y) < MR_RANGE * 0.8 && castSkill(h, 0, foe.x, foe.y)) return;       // (Ravel: up with whoever is after him, and then away with them: aiFling)
   const u = skDef(h, 2);       // an ultimate that is a leap gets a hero out as well as in
-  if (u.ai.esc2 && h.rootT <= 0 && h.sk[2] > 0 && h.hp / h.maxHp < 0.4 && (recastOf(h, 2) || (h.cds[2] <= 0 && h.mp >= skillCost(u, h.sk[2]))) && castSkill(h, 2, h.x + ax * u.range, h.y + ay * u.range)) return;
+  if (u.ai.esc2 && h.rootT <= 0 && h.sk[2] > 0 && h.hp / h.maxHp < 0.4 && (recastOf(h, 2) || (h.cds[2] <= 0 && h.mp >= skillCost(u, skLv(h, 2)))) && castSkill(h, 2, h.x + ax * u.range, h.y + ay * u.range)) return;
   if (h.rootT <= 0) for (const i of h.def.lethal ? [1, 0] : [0, 1]) {       // (Sorrel: the charge first, then the cape; the other way about the charge would only bring her out from under it)
-    const s = skDef(h, i), lv = h.sk[i]; if (!lv || !s.ai.esc || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
+    const s = skDef(h, i), lv = skLv(h, i); if (!lv || !s.ai.esc || h.cds[i] > 0 || h.mp < skillCost(s, lv)) continue;
     if (s.cast === 'self') { if (castSkill(h, i, h.x, h.y)) return; continue; }
     if (s.ai.back) { const fd = foe ? hyp(foe.x - h.x, foe.y - h.y) : 1e9; if (fd < s.range && !(h.camo && fd > 220) && castSkill(h, i, h.x - ax * 200, h.y - ay * 200)) return; continue; }       // (back: thrown at whoever is after her, it carries her the other way; not from under her cape at somebody who cannot see her)
     const r = s.range || 350, p = clampWalk(h.x, h.y, h.x + ax * r, h.y + ay * r);

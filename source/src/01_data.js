@@ -267,7 +267,7 @@ function cadence(h, lv, ang, n) {       // cut n of three
   if (h.rootT > 0) sweep();       // held fast, she cuts where she stands
   else if (stay) { for (const e of touch) cut(e); sweep(); }       // already up against someone: no step
   else startDash(h, ang, CAD_STEP, 1500, { w: 70, hit: cut, stopOn: ahead, end: sweep });       // the step stops at the first enemy in her way, so she cuts from in front of him
-  if (!last) h.re[0] = { until: G.t + CAD_WIN, ready: G.t + CAD_GAP, n: n + 1, of: 3, hold: true };
+  if (!last) h.re[reIx(h, 0)] = { until: G.t + CAD_WIN, ready: G.t + CAD_GAP, n: n + 1, of: 3, hold: true };
 }
 /* gold plating: the outer turret of every lane wears PLATES plates of PLATE_HP until PLATE_TIME. The plating takes every blow first, and a hero
    is paid PLATE_GOLD for each plate's worth of it that he knocks off himself; whatever is still on at PLATE_TIME crumbles, unpaid */
@@ -329,7 +329,7 @@ function inspireHeal(h) { return 60 + 0.15 * h.ad + 0.15 * h.ap; }
    how many Rings the gong holds before her next basic attack lets them out; PEAL_R: how far that peal carries. */
 const CALL_R = 300, POOL_R = 480, POOL_T = 5, RING_MAX = 4, PEAL_R = 300;
 function callT(lv, kit) { return kit < 22 ? L(lv, 0.9, 0.1) : L(lv, 1.5, 0.4); }       // how long Brazen Call holds a hero: 1.5 to 3.5s as of KIT_V 22 (0.9 to 1.4 before; a description gives no kit and says today's)
-function ringAdd(h) { if (h.dead) return; const n = h.pv.n || 0; if (n >= RING_MAX) return; h.pv.n = n + 1; if (n + 1 === RING_MAX) skfx(h, 'hestaR', h.x, h.y, {}); }
+function ringAdd(h) { if (h.dead || h.key !== 'hesta') return; const n = h.pv.n || 0; if (n >= RING_MAX) return; h.pv.n = n + 1; if (n + 1 === RING_MAX) skfx(h, 'hestaR', h.x, h.y, {}); }
 function pealAmt(h) { return 40 + 0.05 * h.maxHp; }
 function peal(h) {       // the gong let out: a blow to everyone near her, and a shield for her of as much
   const amt = pealAmt(h); skfx(h, 'hestaP', h.x, h.y, { r: PEAL_R }); sfx('gong', h.x, h.y);
@@ -790,7 +790,7 @@ function foldPick(h, x, y) {
   let best = null, bd = 1e9;
   for (const e of G.units) {
     if (G.kit >= 41 && e.kind !== 'hero') continue;       // (KIT_V 41: heroes only)
-    if (e.team === h.team || !pmOn(h, e) || e.away === true || e.locked || (e.team !== NEUTRAL && !e.vis[h.team]) || hyp(e.x - h.x, e.y - h.y) - e.r > TFD_RANGE) continue;
+    if (e.team === h.team || !(pmOn(h, e) || h.def.steal) || e.away === true || e.locked || (e.team !== NEUTRAL && !e.vis[h.team]) || hyp(e.x - h.x, e.y - h.y) - e.r > TFD_RANGE) continue;
     const d = hyp(e.x - x, e.y - y) + (e.kind === 'hero' ? 0 : 1e5); if (d < bd) { bd = d; best = e; }
   }
   return best;
@@ -1320,7 +1320,7 @@ function srkDrop(h) {
 }
 function sableTick(h) {
   for (const k of flock(h)) { if (k.a && !(k.a.t > 0)) { const bk = hyp(k.a.x - h.x, k.a.y - h.y) / SKP_FLY; k.at = Math.max(k.at, G.t + bk); skfx(h, 'sable3z', k.a.x, k.a.y, { hk: k.i, back: bk }); k.a = null; } if (k.w && !(k.w.t > 0)) k.w = null; }
-  { let out = 0, free = 0, until = 0; const pts = []; for (const k of flock(h)) if (hawkOut(k)) { out++; until = Math.max(until, G.t + k.a.t); pts.push({ x: k.a.x, y: k.a.y, prop: k.a }); } else if (hawkFree(h, k)) free++;
+  if (h.def.falcon) { let out = 0, free = 0, until = 0; const pts = []; for (const k of flock(h)) if (hawkOut(k)) { out++; until = Math.max(until, G.t + k.a.t); pts.push({ x: k.a.x, y: k.a.y, prop: k.a }); } else if (hawkFree(h, k)) free++;
     const s = h.def.skills[3], send = free > 0 && chargesLeft(h, SK_W) > 0 && h.mp >= skillCost(s, Math.max(1, h.sk[SK_W])), since = G.t - h.castT[SK_W], ready = send && since > SKP_TAP ? 1e9 : h.castT[SK_W] + 0.18;
     if (!out) h.re[SK_W] = null; else { const re = h.re[SK_W] || (h.re[SK_W] = {}); re.until = until; re.ready = ready; re.pts = pts; } }       // (the call home is hers for as long as a hawk is out: as a second press right after sending one, or with no other to send)
   const S = h.pv.sk; if (!S) return;
@@ -1330,6 +1330,118 @@ function sableTick(h) {
   if (!S.fell) { if (G.t >= S.end || S.tgt.away === true) srkDrop(h); } else if (G.t > S.fell + SRK_FALL + SRK_AFTER) h.pv.sk = null;
 }
 function sableFell(h) { for (const k of flock(h)) { if (k.a) { k.a.called = 1; k.a.t = 0; } k.a = k.w = null; k.at = 0; } if (h.pv.sk) { h.pv.sk.z.t = 0; h.pv.sk = null; } h.pv.ry = h.pv.bl = 0; h.pv.lk = null; }       // (she is dead: what was in the air is over)
+/* Ravel (KIT_V 53), the Spellthief: a masked conjurer who works with threads of light, and whose ultimate is whatever his enemies did last.
+   MR_*: Marionette: how far off he can reach for somebody and how near the point they must be; how long they hang, how high; how far he can
+   swing them before they come down (THROW), what is under them (R) and how long that is stunned; what is hung up is slowed as it gets up.
+   FB_*: Fraying Bolt: reach, how near the point; how many more it leaps to, how far a leap goes, what each leap takes off it; for how long
+   whoever it struck deals less damage, and for how long what it frayed off them shields a friend, and how near to him that friend must be.
+   ST_*: Spell Theft: reach, how near the point; how long he holds what he took; for how long an ultimate stays the last thing somebody cast, whatever they do after it (KEEP); the least he waits after casting it, at each level; the wait if he
+   let it go to waste; what a skill that is not a mage's or a support's gains for each point of his Magic (AMP); how long after its cast a stolen
+   skill is still in his hands, so that what it does later finds its way (LINGER).
+   LT_*: Loose Threads: how near an enemy hero must cast for him to learn from it, how much sooner his two skills are back, the mana, and
+   how often at most; what each new skill he has cast is worth in Magic (PAGE), and how many are written down.
+   h.st, what he holds: { key, ix, f: whose skill it is, which, and of which form; s: the skill; lv; until; used: he has cast it; last: when;
+   amp }. While he holds one, the ultimate's slot is that skill for everybody who asks (skDef, skLv). A hero's lastSk = { key, ix, f, u: an ultimate, t: when }: the last
+   skill they cast that can be taken. Every skill is written for the hero it belongs to, and one that leaves something for a second press names
+   the slot it was written for: reIx says where that is for whoever is casting it. */
+const MR_RANGE = 640, MR_PICK = 230, MR_T = 1.2, MR_H = 150, MR_THROW = 400, MR_R = 230, MR_STUN = 1, MR_SLOW = 0.3, MR_SLOW_T = 1.5,
+  FB_RANGE = 700, FB_PICK = 230, FB_N = 5, FB_HOP = 360, FB_K = 0.9, FB_SPEED = 1700, FB_T = 3.5, FB_SH_T = 3, FB_NEAR = 850,
+  ST_RANGE = 950, ST_PICK = 330, ST_T = 40, ST_KEEP = 5, ST_MIN = [14, 11, 8], ST_IDLE = 5, ST_AMP = 0.0006, ST_LINGER = 1.2, ST_BASIC = [0.5, 0.75, 1],
+  LT_R = 1000, LT_CUT = 1, LT_MP = 0.02, LT_GAP = 0.4, LT_PAGE = 8, LT_MAX = 12;
+const mrDmg = (h, lv) => L(lv, 180, 44) + 0.6 * h.ap, fbDmg = (h, lv) => L(lv, 190, 44) + 0.6 * h.ap, fbLess = lv => L(lv, 0.16, 0.024), fbShield = (h, lv) => L(lv, 85, 22) + 0.25 * h.ap;
+const reIx = (h, i) => !h.def.steal ? i : h.st && !h.st.s.one ? 2 : SK_W;       // (SK_W: a slot he does not have: what is put there is lost, which is what is meant for a second press he cannot make)
+const skAt = (h, i) => h.def.steal ? 2 : i;
+/* somebody for a thread to take hold of: the enemy hero nearest the point, else whatever else of theirs is there; and with nobody near the point, the
+   nearest hero to him in reach. Not a turret, not one of the great beasts. */
+function threadPick(h, x, y, range, pick, epic) {
+  let best = null, bs = 1e9, own = null, od = 1e9;
+  for (const u of G.units) {
+    if (u.dead || u.locked || u.away === true || u.team === h.team || u.kind === 'turret' || u.kind === 'crystal' || u.kind === 'ward' || (u.epic && !epic) || !canTarget(h, u)) continue;
+    const dh = hyp(u.x - h.x, u.y - h.y) - u.r; if (dh > range) continue;
+    if (u.kind === 'hero' && dh < od) { od = dh; own = u; }
+    const d = hyp(u.x - x, u.y - y) - u.r * 0.6; if (d > pick) continue;
+    const s = d + (u.kind === 'hero' ? 0 : 1000); if (s < bs) { bs = s; best = u; }
+  }
+  return best || own;
+}
+/* Marionette. Up they go (knockUp: whatever shrugs that off shrugs this off, and is only struck); a.lift keeps them at the top of it. What happens
+   when they come down is an area that goes with them. The second press (mrThrow) only says where that is. */
+function marionette(h, lv, x, y) {
+  const t = threadPick(h, x, y, MR_RANGE, MR_PICK); if (!t) return false; h.face = fatan2(t.y - h.y, t.x - h.x);
+  if (!knockUp(t, MR_T, MR_H)) { dmg(h, t, mrDmg(h, lv), 'magic', { skill: true }); skfx(h, 'ravel0x', t.x, t.y, { r: 120 }); return true; }
+  const T = t.air ? t.air.dur : clamp(t.stunT, 0.3, MR_T); if (t.air) t.air.lift = 1;
+  skfx(h, 'ravel0', t.x, t.y, { tid: t.id, dur: T, x0: h.x, y0: h.y });
+  delayAoE(h, t.x, t.y, { delay: T, r: MR_R, follow: t, c: '#7dffb0', ci: 0, n: 'ravel0x', look: 'strings',
+    hit(e) { dmg(h, e, mrDmg(h, lv), 'magic', { skill: true }); if (e.dead) return; if (e === t) slow(e, MR_SLOW, MR_SLOW_T); else stun(e, MR_STUN); } });
+  if (T > 0.5) h.re[0] = { until: G.t + T - 0.28, ready: G.t + 0.15, tgt: t, end: G.t + T };
+  return true;
+}
+function mrThrow(h, re, x, y) {
+  const t = re.tgt; if (!t || t.dead) return false; const dx = x - t.x, dy = y - t.y, d = hyp(dx, dy), k = d > MR_THROW ? MR_THROW / d : 1, T = Math.max(0.25, re.end - G.t);
+  skfx(h, 'ravel0t', t.x, t.y, { tid: t.id, x1: t.x + dx * k, y1: t.y + dy * k, dur: T, r: MR_R, x0: h.x, y0: h.y });
+  pullTo(t, t.x + dx * k, t.y + dy * k, T); return true;
+}
+/* Fraying Bolt: from one to the next, the nearest it has not been to, heroes first; what it frays off a hero (frayT, frayK: dmg) is wound round the friend near him who needs it most. */
+function frayBolt(h, lv, x, y) {
+  const t = threadPick(h, x, y, FB_RANGE, FB_PICK, true); if (!t) return false; h.face = fatan2(t.y - h.y, t.x - h.x);
+  const got = {}, wild = t.kind === 'monster'; skfx(h, 'ravel1', h.x, h.y, { ang: h.face });
+  const go = (x0, y0, e, am, left) => {
+    got[e.id] = 1;
+    G.projs.push({ homing: true, quiet: true, x: x0, y: y0, tgt: e, speed: FB_SPEED, team: h.team, src: h, look: 'fray', c: '#b6ff8a', ci: 1, cx: G.cx, ang: fatan2(e.y - y0, e.x - x0), h: 34, onHit(u) {
+      skfx(h, 'ravel1h', u.x, u.y, { x0, y0, tid: u.id, hero: u.kind === 'hero' ? 1 : 0, dur: FB_T }); sfx('tick', u.x, u.y);
+      dmg(h, u, am, 'magic', { skill: true });
+      if (u.kind === 'hero' && !u.dead) { const im = immuneOf(u); if (im) blocked(u, im); else { u.frayT = G.t + FB_T; u.frayK = fbLess(lv); } }
+      if (u.kind === 'hero' && !h.dead) { let w = null, wf = 2; for (const p of alliesIn(h.team, h.x, h.y, FB_NEAR)) { const f = p.hp / p.maxHp; if (f < wf) { wf = f; w = p; } } if (w) { shield(w, fbShield(h, lv), FB_SH_T); skfx(h, 'ravel1s', w.x, w.y, { tid: w.id, x0: u.x, y0: u.y }); } }
+      if (left < 1) return; let b = null, bs = 1e9;
+      for (const q of G.units) {
+        if (q.dead || q.locked || q.away === true || q.team === h.team || got[q.id] || q.kind === 'turret' || q.kind === 'crystal' || q.kind === 'ward') continue;
+        if (q.kind === 'hero' && !q.vis[h.team]) continue; if (q.kind === 'monster' && !q.aggro && !wild) continue;
+        const d = hyp(q.x - u.x, q.y - u.y) - q.r * 0.6; if (d > FB_HOP) continue; const s = d - (q.kind === 'hero' ? 500 : 0); if (s < bs) { bs = s; b = q; }
+      }
+      if (b) go(u.x, u.y, b, am * FB_K, left - 1);
+    } });
+  };
+  go(h.x + fcos(h.face) * 40, h.y + fsin(h.face) * 40, t, fbDmg(h, lv), FB_N); return true;
+}
+/* Spell Theft. What a hero's last skill is, as a skill (null: none that can be taken): the hero of this match's kit it belongs to, and the form. */
+function lastOf(e) { const q = e && e.lastSk; if (!q) return null; const d = heroDef(q.key), s = d && d.skills[q.ix]; return s ? (q.f && s.alt ? s.alt : s) : null; }
+function theftPick(h, x, y, slack) {
+  let best = null, bs = 1e9; const reach = ST_RANGE + (slack || 0);
+  for (const e of G.heroes) {
+    if (e.team === h.team || !e.lastSk || e.away === true || !canTarget(h, e) || hyp(e.x - h.x, e.y - h.y) - e.r > reach) continue;
+    const d = hyp(e.x - x, e.y - y), s = d <= ST_PICK ? d : 1e4 + d; if (s < bs) { bs = s; best = e; }       // (nobody at the point who has cast anything: whoever is nearest it)
+  }
+  return best;
+}
+function theftLv(s, lv) { return s.ult ? Math.min(s.max, lv) : Math.ceil(s.max * ST_BASIC[clamp(lv, 1, 3) - 1]); }
+function spellTheft(h, lv, x, y) {
+  const e = theftPick(h, x, y), s = lastOf(e); if (!s) return false; const q = e.lastSk, d = heroDef(q.key);
+  h.st = { key: q.key, ix: q.ix, f: q.f, s, lv: theftLv(s, lv), until: G.t + ST_T, used: 0, last: 0, amp: d.cls === 'Mage' || d.cls === 'Support' ? 0 : 1, from: e.id }; h.re[2] = null;
+  if (s.stolen) s.stolen(h);
+  skfx(h, 'ravel2', e.x, e.y, { tid: e.id, x1: h.x, y1: h.y, ic: s.ic, c2: s.c, ult: s.ult ? 1 : 0 }); return true;
+}
+function theftEnd(h, wasted) { if (!h.st) return; h.st = null; h.re[2] = null; if (wasted) { h.cds[2] = h.pv.cdF = Math.max(h.cds[2], ST_IDLE); fx('theftEnd', h.x, h.y, { id: h.id }); } }
+/* every skill cast is remembered for him, and every one cast near him he learns from (castSkill, as of KIT_V 53) */
+function skillSeen(h, i, s0, f0, T) {
+  const k = T || { key: h.key, ix: skIx(i), f: f0 && s0.form ? 1 : 0 };
+  if (T) { T.used = 1; T.last = G.t; const id = T.key + T.ix + (T.f ? 'f' : ''), P = h.pv.pages || (h.pv.pages = {}); if (!P[id] && (h.pv.pg | 0) < LT_MAX) { P[id] = 1; h.pv.pg = (h.pv.pg | 0) + 1; fx('page', h.x, h.y, { id: h.id, n: h.pv.pg }); } }
+  { const w = h.lastSk; if (!s0.keep && (s0.ult || !(w && w.u && G.t - w.t < ST_KEEP))) h.lastSk = { key: k.key, ix: k.ix, f: k.f, u: s0.ult ? 1 : 0, t: G.t }; }       // (a great skill is there to be taken for a while, whatever they cast after it)
+  for (const r of G.heroes) if (r.def.steal && r.team !== h.team && !r.dead && h.vis[r.team] && !(r.pv.lt > G.t) && hyp(r.x - h.x, r.y - h.y) <= LT_R) {
+    r.pv.lt = G.t + LT_GAP; for (let j = 0; j < 2; j++) if (r.cds[j] > 0) r.cds[j] = Math.max(0, r.cds[j] - LT_CUT);
+    r.mp = Math.min(r.maxMp, r.mp + r.maxMp * LT_MP); fx('thread', h.x, h.y, { id: r.id, tid: h.id });
+  }
+}
+/* His passive's tick. The skills he takes were written for heroes whose own passives see to a part of them, step by step: that part is seen to here. */
+function ravelTick(h, dt) {
+  if (h.camo && !hasBuff(h, 'camo')) camoOff(h);
+  if (h.snipe) snipeTick(h, dt);
+  if (h.pv.hk) sableTick(h);
+  if (h.pv.sky) skyTick(h);
+  if (h.pv.jump) { if (h.leap !== h.pv.jump.l) h.pv.jump = null; else tetherSeek(h); }
+  const T = h.st; if (!T) return;
+  if (!T.used) { if (G.t >= T.until) theftEnd(h, true); return; }
+  const r = h.re[2]; if (!(r && r.until > G.t) && G.t - T.last > ST_LINGER && !h.snipe && !h.gw && !h.med && !h.dash && !h.leap) theftEnd(h);
+}
 const HEROES = {
   bram: {
     name: 'Bram', title: 'Oathbound Warden', cls: 'Tank', spell: 'aegis', melee: true, rate: [9, 4, 7, 5],
@@ -1357,7 +1469,7 @@ const HEROES = {
             const left = h.dash ? h.dash.left : 0; if (!e.dead && !e.epic && left > 8) pullTo(e, e.x + c * left, e.y + s * left, left / 1150);       // swept along: the rest of the way, at his pace
             skfx(h, 'bram0h', e.x, e.y, { ang, push: 1 });
           } });
-          h.re[0] = { until: G.t + RUSH_AGAIN + 0.4 };       // (the charge itself takes 0.4s of it)
+          h.re[reIx(h, 0)] = { until: G.t + RUSH_AGAIN + 0.4 };       // (the charge itself takes 0.4s of it)
         },
         two: { name: 'Heave', ic: 'heave', cast: 'dir', range: HEAVE_R, noRoot: false, ind: { t: 'cone', a: HEAVE_A }, ai: { t: 'heave', r: HEAVE_R },
           desc: lv => `Heave the shield up: enemies in front of you take ${L(lv, 140, 30)} (+40% Attack) damage and are thrown into the air for ${HEAVE_T}s.`,
@@ -1521,13 +1633,13 @@ const HEROES = {
           skfx(h, 'tavi0', h.x, h.y, { ang });
           lineProj(h, ang, { speed: 2100, range: 820, w: 70, look: 'ring', c: '#ffd76a', ci: 0, hit(e) {
             dmg(h, e, L(lv, 185, 44) + 0.6 * h.ad, 'phys', { skill: true });
-            if (!e.dead && !h.dead) { h.re[0] = { until: G.t + 4, tgt: e }; skfx(h, 'tavi0h', e.x, e.y, { tid: e.id, dur: 4 }); }
+            if (!e.dead && !h.dead) { h.re[reIx(h, 0)] = { until: G.t + 4, tgt: e }; skfx(h, 'tavi0h', e.x, e.y, { tid: e.id, dur: 4 }); }
           } });
         },
         two: { name: 'Mirage Step', ic: 'blink', cast: 'self', noRoot: true, ind: { t: 'self', r: 0 }, ai: { t: 'mark' },
           desc: lv => `Flash to the marked enemy and strike for ${L(lv, 145, 38)} (+60% Attack) damage.`,
           fn(h, lv, tx, ty, ang, re) {
-            const t = re.tgt; if (!t || t.dead || hyp(t.x - h.x, t.y - h.y) > 1500) { h.re[0] = null; return false; }
+            const t = re.tgt; if (!t || t.dead || hyp(t.x - h.x, t.y - h.y) > 1500) { h.re[reIx(h, 0)] = null; return false; }
             const a = fatan2(h.y - t.y, h.x - t.x), x0 = h.x, y0 = h.y;
             blink(h, t.x + fcos(a) * (t.r + 50), t.y + fsin(a) * (t.r + 50)); h.face = fatan2(t.y - h.y, t.x - h.x);
             skfx(h, 'tavi0b', t.x, t.y, { x0, y0, x1: h.x, y1: h.y });
@@ -1537,16 +1649,16 @@ const HEROES = {
         ind: { t: 'cone', a: 0.4 }, ai: { t: 'line', speed: 1700, wave: true, r: 520 },
         desc: lv => `Scatter five ring blades in a fan. Each deals ${L(lv, 105, 27)} (+40% Attack) damage; extra hits on the same enemy deal 30%. They hang in the air for 5s: cast again at any moment, even while they still fly, to call them back through everything in their way for ${L(lv, 86, 24)} (+35% Attack) each.`,
         fn(h, lv, tx, ty, ang) {
-          const hm = {}, old = h.re[1] && h.re[1].until > G.t ? h.re[1].pts : [], pts = old.slice(), re = { until: G.t + 5, ready: G.t + 0.12, pts };
+          const ri = reIx(h, 1), hm = {}, old = h.re[ri] && h.re[ri].until > G.t && h.re[ri].pts || [], pts = old.slice(), re = { until: G.t + 5, ready: G.t + 0.12, pts };
           skfx(h, 'tavi1', h.x, h.y, { ang });
           for (const q of old) if (q.prop) q.prop.t = q.prop.dur = 5;       // blades already out wait for the new ones
           for (let i = -2; i <= 2; i++) {
             const a = ang + i * 0.17, q = { x: h.x + fcos(a) * 600, y: h.y + fsin(a) * 600, prop: null, proj: null }; pts.push(q);
             q.proj = lineProj(h, a, { speed: 1700, range: 600, w: 60, pierce: true, look: 'ring', c: '#59e0d0', ci: 1, quiet: i !== 0,
               hit(e) { const m = hm[e.id] ? 0.3 : 1; hm[e.id] = 1; dmg(h, e, (L(lv, 105, 27) + 0.4 * h.ad) * m, 'phys', { skill: true }); },
-              end(p) { q.proj = null; q.x = p.x; q.y = p.y; if (h.re[1] && h.re[1].pts.includes(q) && !h.dead) q.prop = prop(h, q.x, q.y, { dur: h.re[1].until - G.t, look: 'ring', ci: 1, ang: a }); } });
+              end(p) { q.proj = null; q.x = p.x; q.y = p.y; if (h.re[ri] && h.re[ri].pts && h.re[ri].pts.includes(q) && !h.dead) q.prop = prop(h, q.x, q.y, { dur: h.re[ri].until - G.t, look: 'ring', ci: 1, ang: a }); } });
           }
-          h.re[1] = re;
+          h.re[ri] = re;
         },
         two: { name: 'Gather', ic: 'recall', cast: 'self', noRoot: false, ind: { t: 'self', r: 0 }, ai: { t: 'recall' },
           desc: lv => `Call every ring blade back to you, from the air or from where it hangs. Each deals ${L(lv, 86, 24)} (+35% Attack) damage to enemies in its way and slows them 25% for 1s; extra hits on the same enemy deal 30%.`,
@@ -1567,7 +1679,7 @@ const HEROES = {
           leapTo(h, tx, ty, 0.18, () => { skfx(h, 'tavi2l', h.x, h.y, { r: 190 }); for (const e of enemiesIn(h.team, h.x, h.y, 190)) dmg(h, e, L(lv, 135, 88) + 0.5 * h.ad, 'phys', { skill: true }); });
           skfx(h, 'tavi2', x0, y0, { x1: h.leap.x1, y1: h.leap.y1 });
           h.cds[0] = h.cds[1] = 0;
-          const r1 = h.re[1]; if (r1 && r1.until > G.t) { r1.more = true; r1.until = G.t + 5; for (const q of r1.pts) if (q.prop) q.prop.t = q.prop.dur = 5; }       // blades still out: they wait, and the next cast throws five more before they come home
+          const r1 = h.re[1]; if (r1 && r1.pts && r1.until > G.t) { r1.more = true; r1.until = G.t + 5; for (const q of r1.pts) if (q.prop) q.prop.t = q.prop.dur = 5; }       // blades still out: they wait, and the next cast throws five more before they come home
           h.re[2] = { until: G.t + 5, ready: G.t + 0.2 };
         },
         two: { ai: { t: 'gap2' },
@@ -1626,7 +1738,7 @@ const HEROES = {
             skfx(h, 'kiri1t', h.x, h.y, { ang });
             startDash(h, ang, 480, 1500, { w: 95, hit(e) { dmg(h, e, L(lv, 240, 54) + 1.0 * h.ap, 'magic', { skill: true }); skfx(h, 'kiri1c', e.x, e.y, { ang }); if (useMark(h, e)) { h.cds[1] = 0; h.pv.rakeT = G.t; } } });
           } } },
-      { name: 'Tiger Mask', ic: 'mask', c: '#e052ff', max: 4, cd: [5, 3.8], cost: [20, 20], cast: 'self', noRoot: true, ult: true, swap: true,
+      { name: 'Tiger Mask', keep: true, ic: 'mask', c: '#e052ff', max: 4, cd: [5, 3.8], cost: [20, 20], cast: 'self', noRoot: true, ult: true, swap: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'form' },
         desc: lv => `Turn the mask: become the Tiger. You fight hand to hand with 16 more armor and magic resist, your attacks hit for ${L(lv, 22, 14)} (+35% Magic) extra magic damage and spend marks, Pounce and Rake are ready at once, and you run 30% faster for 1s. Known from level 1; each level shortens the wait and sharpens the claws.`,
         fn(h, lv) { setForm(h, 1); addBuff(h, { k: 'maskturn', t: 1, msMul: 1.3 }); skfx(h, 'kiri2', h.x, h.y, { f: 1 }); },
@@ -1941,7 +2053,7 @@ const HEROES = {
     base: Object.assign({}, CLASS_BASE.Fighter, { hp: 2560, mp: 420, ms: 264, range: 160 }),
     look: { body: '#e08a2a', trim: '#c9923c', skin: '#c98f66', hair: '#3a2a22', hat: 'none', weapon: 'fists', cape: null, glow: '#ffb84a', pants: '#34312f', boot: '#2a2422', wrap: '#5a4030', rope: '#b89a6a', jade: '#3fae8a', cloth2: '#3d3936', bead: '#4fb88f', ember: '#ff8a2a', core: '#a070ff' },
     skills: [
-      { name: 'Solar Gyre', ic: 'gyre', c: '#ffb84a', max: 6, cd: [7, 5], cost: [45, 60], range: GYRE_D, cast: 'dir', noRoot: true,
+      { name: 'Solar Gyre', one: true, ic: 'gyre', c: '#ffb84a', max: 6, cd: [7, 5], cost: [45, 60], range: GYRE_D, cast: 'dir', noRoot: true,
         ind: { t: 'line', w: GYRE_W + 10 }, ai: { t: 'line', speed: GYRE_SPEED, r: GYRE_D + 80, ok: gyreOk },
         desc: lv => `Lunge ${GYRE_D} with a turning fist. The first enemy he meets takes ${L(lv, 150, 36)} (+70% Attack) damage, is knocked back a little and has ${Math.round(GYRE_SHRED * 100)}% less Armor for ${GYRE_SHRED_T}s. Twin Gyre: if a Lantern Echo is within ${GYRE_ECHO_R} of him it goes into the blow with him, which then deals ${Math.round((GYRE_TWIN - 1) * 100)}% more, to every enemy within ${GYRE_AOE} of the one struck, and stuns that one for ${GYRE_STUN}s. For ${PALM_T}s after, press again for Aether Palm.`,
         fn(h, lv, tx, ty, ang) { solarGyre(h, lv, ang); },
@@ -1959,7 +2071,7 @@ const HEROES = {
           ind: { t: 'circle', r: VAULT_R }, ai: { t: 'vault' }, needs: h => !!vaultPick(h, h.x, h.y), needsHint: 'No echo near enough to kick off',
           desc: lv => `Kick off one of his echoes and vault to a spot within ${VAULT_D} of where it stood, over walls. Enemies within ${VAULT_R} of where he lands take ${L(lv, 110, 26)} (+45% Attack) damage. The echo goes out at once, which is a Returning Spark.`,
           fn(h, lv, tx, ty) { return sparkVault(h, lv, tx, ty); } } },
-      { name: 'Unchained Sovereign', ic: 'sovereign', c: '#ffcf5a', max: 3, cd: [80, 60], cost: [100, 100], range: 0, cast: 'self', ult: true,
+      { name: 'Unchained Sovereign', keep: true, ic: 'sovereign', c: '#ffcf5a', max: 3, cd: [80, 60], cost: [100, 100], range: 0, cast: 'self', ult: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'sov', ult: true },
         desc: lv => `Open the lantern: for ${SOV_T}s he wears the golden flame of the spirit-beast shut in it. A shield of ${L(lv, 350, 250)} (+10% of his max health), ${Math.round(sovMs(lv) * 100)}% Move Speed and ${sovAs(lv)}% Attack Speed. His blows reach ${SOV_RANGE} as claws of flame and cut everyone else in a narrow arc in front of him for ${Math.round(SOV_CLEAVE * 100)}% of the blow. Solar Gyre is the Searing Star-Disc, and Incense Echoes calls a third echo. After ${SOV_ARM}s, press again for Sovereign Collapse. The cooldown starts when the flame goes out.`,
         fn(h, lv) { sovOn(h, lv); },
@@ -1995,7 +2107,7 @@ const HEROES = {
         fn(h, lv) { anStart(h, lv); },
         two: { name: 'Rise', ic: 'rise', cast: 'self', ind: { t: 'self', r: 0 }, ai: { t: 'none' },
           desc: lv => `Stand up at once, her edge keen for ${KEEN_T}s.`,
-          fn(h) { if (!h.med) { h.re[1] = null; return false; } anEnd(h); } } },
+          fn(h) { if (!h.med) { h.re[reIx(h, 1)] = null; return false; } anEnd(h); } } },
       { name: 'Quicksilver', ic: 'quick', c: '#ffd0e4', max: 3, cd: [60, 48], cost: [100, 140], range: 0, cast: 'self', ult: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'buff', ult: true },
         desc: lv => `For ${QS_T}s she moves ${Math.round(qsMs(lv) * 100)}% faster, attacks ${qsAs(lv)}% faster and cannot be slowed. A kill or an assist while it lasts adds ${QS_MORE}s. Once it is learned, every kill or assist also takes ${Math.round(QS_CUT * 100)}% off what is left of Glasswalk's and Anneal's cooldowns.`,
@@ -2016,7 +2128,7 @@ const HEROES = {
     base: Object.assign({}, CLASS_BASE.Assassin, { hp: 2300, hpG: 158, armor: 17, armorG: 2.8, ms: 272 }),
     look: { body: '#3b3350', trim: '#cfc3a0', skin: '#dcbba2', hair: '#ebe5d6', hat: 'none', weapon: 'bodkin', cape: null, glow: '#c9b6ff', wing: '#6a5a86', wing2: '#d6c79a', spot: '#ffb347', thread: '#f4ecd6', needle: '#e6e9f2', pants: '#2a2438', boot: '#1c1826', acc: '#ffb347', sash: '#8f7fe0' },
     skills: [
-      { name: 'Needlework', ic: 'needles', c: '#d9c8ff', max: 6, cd: [5, 3.5], cost: [35, 55], range: NEEDLE_RANGE, cast: 'dir',
+      { name: 'Needlework', ic: 'needles', c: '#d9c8ff', stolen(h) { h.pv.nd = NEEDLE_MAX; }, max: 6, cd: [5, 3.5], cost: [35, 55], range: NEEDLE_RANGE, cast: 'dir',
         ind: { t: 'cone', a: NEEDLE_FAN * 2 + 0.06 }, ai: { t: 'line', speed: NEEDLE_SPEED, wave: true, ok: (h, t) => needleOk(h, t) },
         desc: lv => `He carries up to ${NEEDLE_MAX} needles: one for every basic attack that lands, and one every ${NEEDLE_REST}s while he is unseen. Throw all he has at once, spread like a fan (the first where he aims, the rest to either side of it), each straight through everything in its way: ${needleBase(lv)} (+${Math.round(needleAd() * 100)}% Attack) damage a needle, ${Math.round(NEEDLE_PVE * 100)}% of that to minions and monsters. Up close every needle goes through the same enemy; from far off only one does. It cannot be cast with none: the number on its button is how many he has.`,
         needs(h) { return (h.pv.nd | 0) > 0; }, needsHint: 'No needles yet',
@@ -2187,11 +2299,11 @@ const HEROES = {
               hit(e) { const n = S[e.id] = (S[e.id] | 0) + 1; dmg(h, e, crnDmg(h, lv) * (n > 1 ? CRN_MORE : 1), 'phys', { skill: true }); if (!e.dead) paperOnce(h, e); } });
             p.gk = k;
           }
-          h.re[0] = { until: G.t + CRN_AGAIN, ready: G.t + CRN_ARM, cr: C };
+          h.re[reIx(h, 0)] = { until: G.t + CRN_AGAIN, ready: G.t + CRN_ARM, cr: C };
         },
         two: { name: 'Fold Step', ic: 'foldstep', cast: 'self', noRoot: true, ind: { t: 'self', r: 0 }, ai: { t: 'crane' },
           desc: lv => `Flash to wherever the furthest crane is, cutting everybody on the way for ${L(lv, 110, 28)} (+50% Attack) damage and marking them.`,
-          fn(h, lv, tx, ty, ang, re) { if (!craneStep(h, lv, re)) { h.re[0] = null; return false; } } } },
+          fn(h, lv, tx, ty, ang, re) { if (!craneStep(h, lv, re)) { h.re[reIx(h, 0)] = null; return false; } } } },
       { name: 'Paper Storm', ic: 'paperstorm', c: '#ffcf5a', max: 6, cd: [13, 10], cost: [60, 85], range: 0, cast: 'self',
         ind: { t: 'self', r: PST_R }, ai: { t: 'near', r: PST_R - 50, wave: true },
         desc: lv => `Spin in a gale of paper for ${PST_T}s. It goes where she goes: enemies within ${PST_R} take ${L(lv, 230, 52)} (+90% Attack) damage over its length and a Paper Mark, any shot of the other side's that comes into it is cut out of the air (a turret's or a crystal's is not), and an enemy hero in it is blinded: until ${PST_BLIND}s after he is out of it he makes out nothing further off than ${NIGHT_R}.`,
@@ -2239,12 +2351,12 @@ const HEROES = {
         fn(h, lv, tx, ty) {
           skfx(h, 'vance1c', tx, ty, { x0: h.x, y0: h.y, t: CZ_FLY, id: h.id });
           delayAoE(h, tx, ty, { delay: CZ_FLY, r: CZ_R, c: '#ffb347', ci: 1, n: 'vance1', look: 'canister', hit() {}, done() { cinderZone(h, tx, ty, lv); } });
-          h.re[1] = { until: G.t + RV_T, ready: G.t + RV_ARM };
+          h.re[reIx(h, 1)] = { until: G.t + RV_T, ready: G.t + RV_ARM };
         },
         two: { name: 'Recoil Vent', ic: 'recoilvent', cast: 'dir', range: RV_R, hush: true, ind: { t: 'cone', a: RV_A }, ai: { t: 'vent' },
           desc: lv => `Vent the boiler through the barrels: a blast in a cone ${RV_R} long for ${L(lv, 140, 36)} (+50% Attack) damage that throws enemies back a little and slows them by ${Math.round(RV_SLOW * 100)}% for ${RV_SLOW_T}s, while the recoil throws him ${RV_HOP} the other way. On full Pressure he is thrown ${RV_HOP2} and the smoke hides him for ${RV_HIDE}s, until he shoots, casts or is struck (the Pressure is kept).`,
           fn(h, lv, tx, ty, ang) { recoilVent(h, lv, ang); } } },
-      { name: 'Siege Barrage', ic: 'siegebarrage', c: '#ff8a2a', max: 3, cd: [100, 70], cost: [100, 100], range: 0, cast: 'self', ult: true,
+      { name: 'Siege Barrage', keep: true, ic: 'siegebarrage', c: '#ff8a2a', max: 3, cd: [100, 70], cost: [100, 100], range: 0, cast: 'self', ult: true,
         ind: { t: 'self', r: 0 }, ai: { t: 'siege', ult: true },
         desc: lv => `Drive the braces in and stand anchored for up to ${SG_T}s: ${sgRange(lv)} more reach, ${SG_AS}% attack speed and ${Math.round(SG_DR * 100)}% less damage taken, but he cannot walk. His basic attacks are shells that come down after ${SG_DELAY}s where the target stood: ${L(lv, 110, 60)} (+100% Attack) damage to every enemy within ${SG_R}, a crater ${SG_PIT_R} wide that burns for ${SG_PIT_T}s, and ${PR_SHELL} Pressure. A turret or a crystal he shells takes the whole of it. The stick points his guns: while it is held he shells the enemy nearest the way it points, or with nobody that way the ground as far as he reaches. Moving himself (Flicker, Recoil Vent) does not end it: the braces go in again where he lands. Being stunned, knocked up, pushed or pulled, or taunted by an enemy ends it, as does a second cast.`,
         fn(h, lv) { siegeOn(h, lv); },
@@ -2406,13 +2518,43 @@ const HEROES = {
         two: { name: 'The Convergence', ic: 'convergence', cast: 'self', range: 0, ind: { t: 'self', r: 0 }, ai: { t: 'converge' },
           desc: lv => `All six hawks fold their wings and fall on the marked hero now: ${L(lv, 340, 190)} (+95% bonus Attack) damage, up to ${Math.round(SRK_MORE * 100)}% more the less health he has.`,
           fn(h) { srkDrop(h); } } },
-      { name: 'Skyward Patrol', ic: 'skypatrol', c: '#5fe2e8', max: 4, cd: [12, 8], cost: [35, 35], range: SKP_RANGE, cast: 'point', charges: 2, chKit: 52, gap: SKP_GAP,
+      { name: 'Skyward Patrol', one: true, ic: 'skypatrol', c: '#5fe2e8', max: 4, cd: [12, 8], cost: [35, 35], range: SKP_RANGE, cast: 'point', charges: 2, chKit: 52, gap: SKP_GAP,
         ind: { t: 'circle', r: SKP_R }, ai: { t: 'point', r: 150, delay: 0.4, keep: true, ok: (h, t) => patrolOk(h, t) },
         desc: lv => `Send a hawk to circle over a place for ${SKP_T}s (2 kept ready). It sees everything within ${SKP_R} of it, into the grass and over walls, and enemies who come in are slowed ${Math.round(SKP_SLOW * 100)}% for 1s. It still dives for her at whatever she shoots within ${SKP_DIVE} of its post. Press twice, or once with no other patrol ready to send, and all of her hawks fly home at once: enemies in their way take ${L(lv, 95, 55)} (+35% bonus Attack) damage from each and are locked for ${SKP_LOCK}s.`,
         fn(h, lv, tx, ty) { return patrolSend(h, lv, tx, ty); },
         two: { name: 'Recall the Flock', ic: 'recallflock', cast: 'self', range: 0, ind: { t: 'self', r: 0 }, ai: { t: 'recall' },
           desc: lv => `Call every hawk on patrol back to her gauntlet. Each cuts through whoever is in its way for ${L(lv, 95, 55)} (+35% bonus Attack) damage and puts Aether Lock on them for ${SKP_LOCK}s.`,
           fn(h, lv) { return hawksHome(h, lv) > 0; } } },
+    ],
+  },
+  ravel: {
+    /* the Spellthief (KIT_V 53): nobody has seen his face. A tall, narrow conjurer in a long coat of bottle green over ivory, a high collar, a
+       smooth porcelain mask with one seam of gold down it, white gloves, and a cane with an empty ring at its head, in which whatever he
+       has stolen hangs as a light. From every finger a thread of light. A Mage who can go with the carry as a Support. Three skills, and the
+       third is whatever his enemies did last (steal: h.st; MR_*, FB_*, ST_*, LT_*). */
+    name: 'Ravel', title: 'Spellthief', cls: 'Mage', cls2: 'Support', spell: 'flicker', melee: false, rate: [3, 7, 9, 5], steal: true, comb: [2, 0, 1],
+    roles: [{ cls: 'Mage', pos: 'mid', does: 'Holds the middle lane, hangs up whoever steps too far and answers them with their own skills.' }, { cls: 'Support', pos: 'roam', does: 'Stays by the carry: throws whoever comes for them back the way they came, and frays the strength of the rest.' }],
+    base: Object.assign({}, CLASS_BASE.Mage, { hp: 2480, hpG: 160, armor: 17, armorG: 2.7, ms: 252, range: 540 }),
+    look: { body: '#1c5a3e', trim: '#e6c063', skin: '#efe6d6', hair: '#1c1a22', hat: null, weapon: 'cane', cape: '#12382a', glow: '#7dffb0', shirt: '#f1ead8', mask: '#f6f1e6', seam: '#e0b04a', glove: '#f7f3ea', pants: '#2a2632', boot: '#1d1a20', cane: '#2b2028', ring: '#e6c063', thread: '#8dffb8' },
+    skills: [
+      { name: 'Marionette', ic: 'marionette', c: '#7dffb0', max: 6, cd: [13, 10], cost: [75, 100], range: MR_RANGE, cast: 'point', keep: true,
+        ind: { t: 'circle', r: MR_PICK }, ai: { t: 'target', any: true, hero: true },
+        needs(h, tx, ty) { return !!threadPick(h, tx, ty, MR_RANGE + 60, MR_PICK); }, needsHint: 'Nobody near enough to take hold of',
+        desc: lv => `Hang up an enemy (the hero nearest where he aims, or nearest him) by threads of light: they are helpless in the air for ${MR_T}s. While they hang, press again to swing them up to ${MR_THROW} any way he likes. Where they come down, enemies within ${MR_R} take ${L(lv, 180, 44)} (+60% Magic) damage; everybody they come down on is stunned for ${MR_STUN}s, and they themselves are slowed ${Math.round(MR_SLOW * 100)}% for ${MR_SLOW_T}s.`,
+        fn(h, lv, tx, ty) { return marionette(h, lv, tx, ty); },
+        two: { name: 'Swing', ic: 'swing', cast: 'point', range: MR_RANGE + MR_THROW, ind: { t: 'circle', r: MR_R }, ai: { t: 'fling' }, needs: null,
+          desc: lv => `Swing whoever hangs from his threads up to ${MR_THROW} towards where he points. They come down there: ${L(lv, 180, 44)} (+60% Magic) damage to enemies within ${MR_R}, and everybody they come down on is stunned for ${MR_STUN}s.`,
+          fn(h, lv, tx, ty, ang, re) { return mrThrow(h, re, tx, ty); } } },
+      { name: 'Fraying Bolt', ic: 'frayingbolt', c: '#b6ff8a', max: 6, cd: [9, 6.5], cost: [65, 90], range: FB_RANGE, cast: 'point', keep: true,
+        ind: { t: 'circle', r: FB_PICK }, ai: { t: 'target', any: true, wave: true },
+        needs(h, tx, ty) { return !!threadPick(h, tx, ty, FB_RANGE + 60, FB_PICK, true); }, needsHint: 'Nobody in reach',
+        desc: lv => `Loose a bolt of raw thread at an enemy, which leaps on to up to ${FB_N} more, heroes first: ${L(lv, 190, 44)} (+60% Magic) damage, ${Math.round((1 - FB_K) * 100)}% less with every leap. Enemy heroes it strikes deal ${Math.round(fbLess(lv) * 100)}% less damage for ${FB_T}s, and for each of them the most hurt allied hero within ${FB_NEAR} of him (he counts too) is shielded for ${L(lv, 85, 22)} (+25% Magic) for ${FB_SH_T}s.`,
+        fn(h, lv, tx, ty) { return frayBolt(h, lv, tx, ty); } },
+      { name: 'Spell Theft', ic: 'spelltheft', c: '#ffe08a', max: 3, cd: [14, 8], cost: [40, 20], range: ST_RANGE, cast: 'point', ult: true, heroTarget: true, keep: true, cdNow: 0.4, theft: true,
+        ind: { t: 'circle', r: 150 }, ai: { t: 'theft' },
+        needs(h, tx, ty) { return !!theftPick(h, tx, ty, 60); }, needsHint: 'Nobody in reach has cast a skill yet',
+        desc: lv => `Steal the last skill an enemy hero cast (its sign is over their head; an ultimate stays there for ${ST_KEEP}s, whatever they cast after it). It takes the place of this one: within ${ST_T}s, press again to cast it yourself, once, with any further press it has. Ultimates are stolen at level ${lv}, other skills at ${Math.round(ST_BASIC[lv - 1] * 100)}% of their levels. After it he waits as long as the skill's own cooldown, and at least ${ST_MIN[lv - 1]}s. Skills taken from tanks, fighters, assassins and marksmen deal ${+(ST_AMP * 1e4).toFixed(1)}% more damage for every 100 Magic he has. Changes of form, and Siege Barrage, cannot be stolen.`,
+        fn(h, lv, tx, ty) { return spellTheft(h, lv, tx, ty); } },
     ],
   },
 };
@@ -2609,6 +2751,10 @@ const PASSIVES = {
     desc: `She commands ${HK_N} Clockwork Hawks. Her basic attacks deal ${Math.round(HK_SHOT * 100)}% of her Attack and put Aether Lock on their target for ${AL_T}s (one target at a time), and with each a hawk that is ready dives at it: ${Math.round(HK_K * 100)}% of her Attack + 25 (+6 per level) damage. If what she shoots is no hero, the hawk goes for an enemy hero who is locked and within ${HK_CMD} of her instead. A hawk needs ${HK_REST}s after a dive, less with more attack speed. A dive strikes critically when the shot it went with does, and always on enemies under ${Math.round(HK_LOW * 100)}% health: for ${Math.round(HK_CRIT * 100)}%, and more with items that add to critical damage. Turrets take the whole of her Attack from her shots, and no dives.`,
     basic(h, t, ctx) { ctx.amt *= HK_SHOT; ctx.after = tgt => { alSet(h, tgt, AL_T, true); }; hawkDive(h, t, ctx.crit); },
     tick(h) { sableTick(h); } },
+  ravel: { name: 'Loose Threads', ic: 'loosethreads', c: '#7dffb0',
+    desc: `He learns from whatever is done in front of him. When an enemy hero casts a skill within ${LT_R} of him, Marionette and Fraying Bolt are ready ${LT_CUT}s sooner and he regains ${Math.round(LT_MP * 100)}% of his mana. And he keeps notes: each different skill he steals and casts gives him ${LT_PAGE} Magic for the rest of the match, up to ${LT_PAGE * LT_MAX}.`,
+    basic(h) { if (h.camo) camoOff(h); },
+    tick(h, dt) { ravelTick(h, dt); } },
 };
 /* a sprung ward (or an arrow that carried one): it clings to its catch for a second, then bursts around them */
 function wardBurst(h, lv, e) {
@@ -2854,13 +3000,20 @@ const SKINS = {
     { name: 'Nightjar Assassin', look: { body: '#241a26', trim: '#c2583a', skin: '#e2b498', hair: '#7a2a22', glow: '#ff7a4a', vest: '#5c1f24', brass: '#6a4a44', leather: '#33221e', cravat: '#2f2630', stock: '#3a2620', lens: '#ff9a5a', metal: '#2c2a30', pants: '#17141a', boot: '#2a1c1a' },
       sk: ['#ff8a4a', '#ffb070', '#ff6a3a', '#ff7a4a'], aura: '#ff7a4a' },
   ],
+  ravel: [
+    { name: 'Spellthief' },
+    { name: 'Harlequin', look: { body: '#6d1f4f', trim: '#f0c860', hair: '#f2ead8', cape: '#221436', glow: '#ff8fd0', shirt: '#efe4f2', mask: '#fbf4ee', seam: '#c43c7a', glove: '#f3e7f0', pants: '#1f1830', boot: '#181220', cane: '#33203a', ring: '#f0c860', thread: '#ff9fd8' },
+      sk: ['#ff9fd8', '#ffc08a', '#ffe08a'], aura: '#ff8fd0' },
+    { name: 'Hollow Archivist', look: { body: '#272b38', trim: '#a9b6cc', hair: '#cfd6e4', cape: '#14161f', glow: '#7fc4ff', shirt: '#c9cfdb', mask: '#2b2f3c', seam: '#8fd4ff', glove: '#d8deea', pants: '#191b25', boot: '#101219', cane: '#1c1e28', ring: '#b9c6dc', thread: '#8fd4ff' },
+      sk: ['#8fd4ff', '#b9a4ff', '#dfeeff'], aura: '#7fc4ff' },
+  ],
 };
 const _looks = {};
 function heroLook(key, skin) { const k = key + (skin | 0); return _looks[k] || (_looks[k] = Object.assign({}, HEROES[key].look, (SKINS[key][skin | 0] || {}).look)); }
-function skinColor(key, skin, i) { if (i === 4) i = 3; const s = SKINS[key][skin | 0]; return (s && s.sk && s.sk[i]) || HEROES[key].skills[i].c; }       // (4: the slot of a fourth skill, the fourth in the list)
+function skinColor(key, skin, i) { if (i === 4) i = 3; const s = SKINS[key][skin | 0]; const q = HEROES[key].skills; return (s && s.sk && s.sk[i]) || (q[i] || q[0]).c; }       // (a colour he has none for, of a skill Ravel has from a hero with four: his first)  (4: the slot of a fourth skill, the fourth in the list)
 /* distinct cast sounds per skill (0 = default) */
 const SKILL_SND = { bram: ['whoosh', 'guard', 0, 'slam'], thorn: ['chain', 'slam', 0], kaela: ['slash', 'whoosh', 'roar', 'slash', 0, 0, 0, 0, 0, 'slash'], rook: ['whoosh', 'roar', 'wind'], vex: ['dark', 'dark', 0], kiri: ['holy', 'arrow', 'wind', 0, 0, 0, 'whoosh', 'slash', 'roar'], tavi: ['arrow', 'slash', 'whoosh', 'whoosh', 'chain', 'whoosh'],
-  zarek: ['zbolt', 'ztether', 'zcata', 'zspire'], nerith: ['tide', 'bubble', 'flood'], sable: ['flare', 'boom', 'hawkcry', 'hawk', 0, 'hawkcry', 'hawk'],   lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'], golgoth: ['roots', 'spore', 'erupt'] };
+  zarek: ['zbolt', 'ztether', 'zcata', 'zspire'], nerith: ['tide', 'bubble', 'flood'], sable: ['flare', 'boom', 'hawkcry', 'hawk', 0, 'hawkcry', 'hawk'], ravel: ['strings', 'fray', 'theft', 'whoosh'],   lyra: ['bolt', 'ice', 0], zephyr: ['wind', 'wind', 'thunder'], orin: ['guard', 'slash', 'whoosh'], mira: ['arrow', 0, 'holy'], sera: ['holy', 'chain', 'holy'], miel: ['buzz', 'holy', 'buzz'], hesta: ['whoosh', 'gong', 'gong'], sorrel: ['wind', 'boom', 'cock'], halvar: ['slam', 'wind', 'roar', 'whoosh', 'whoosh', 'eclipse', 'whoosh'], odile: ['slash', 'holy', 'wind'], senka: ['arrow', 'whoosh', 'dark'], zephyrus: ['whoosh', 'wind', 'thunder'], caelen: ['ice', 'holy', 'boom'], sari: ['chain', 'holy', 'boom'], hana: ['arrow', 'wind', 'slash', 0, 'whoosh'], vance: ['cannon', 'whoosh', 'cock', 0, 'hiss'], golgoth: ['roots', 'spore', 'erupt'] };
 for (const k of HERO_KEYS) HEROES[k].passive = PASSIVES[k];
 for (const k in HEROES_WAS) HEROES_WAS[k].def.passive = HEROES_WAS[k].passive;
 /* a hero as written, made ready: its key, what its class gives it, and each skill's later stages filled out from the skill itself

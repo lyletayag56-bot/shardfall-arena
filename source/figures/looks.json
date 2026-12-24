@@ -388,6 +388,25 @@
 "bolt": "#7fe6ff",
 "bolt2": "#ffd25a"
 },
+"ravel": {
+"body": "#1c5a3e",
+"trim": "#e6c063",
+"skin": "#efe6d6",
+"hair": "#1c1a22",
+"hat": null,
+"weapon": "cane",
+"cape": "#12382a",
+"glow": "#7dffb0",
+"shirt": "#f1ead8",
+"mask": "#f6f1e6",
+"seam": "#e0b04a",
+"glove": "#f7f3ea",
+"pants": "#2a2632",
+"boot": "#1d1a20",
+"cane": "#2b2028",
+"ring": "#e6c063",
+"thread": "#8dffb8"
+},
 "sable": {
 "body": "#24365f",
 "trim": "#d9a94c",

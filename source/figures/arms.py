@@ -181,6 +181,20 @@ def sable(f):
     [W.gem((q * .031, .036, .105), .023, 'lens', (q, 0, 0), br, tall=.8) for q in (1, -1)]; [W.ring((q * .032, .036, .105), .034, .005, br, 'gold', (1, 0, 0), 20) for q in (1, -1)]; [W.cord([[q * .022, -.030, -.30], [q * .026, -.052, -.22], [q * .022, -.022, -.14]], .0065, br, 'gold', 6, 8) for q in (1, -1)]; [W.cord([[q * .020, .006, .24], [q * .021, .012, .36], [q * .020, .004, .48]], .0055, br, 'gold', 6, 7) for q in (1, -1)]
 
 
+def ravel(f):
+    W = Grip(f, 'R', -1.35, .62); W.turned([(-.74, .001), (-.72, .016), (-.66, .020), (-.60, .024), (-.585, .014)], 'trim', 'gold'); W.turned([(-.59, .0135), (-.2, .0150), (.4, .0165), (.80, .0180)], 'cane', 'wood', n=14); W.wrap(-.10, .13, .0190, 'glove', 9)
+    for y in (-.32, .19, .52): W.turned([(y - .030, .016), (y - .020, .025), (y, .021), (y + .020, .025), (y + .030, .016)], 'trim', 'gold')
+    A = np.linspace(0, 1, 26); [W.cord([[np.sin(q * 9 + k) * .021, .20 + q * .58, np.cos(q * 9 + k) * .021] for q in A], .0050, 'thread', 'glow', 5, 60, paint='glow', glow=.95) for k in (0, np.pi)]
+    W.turned([(.77, .018), (.80, .034), (.83, .026), (.86, .040), (.89, .022)], 'trim', 'gold'); C = np.array([0, 1.09, 0]); W.ring(C, .165, .0165, 'ring', 'gold', (0, 0, 1), 48, 10); W.ring(C, .138, .0060, 'ring+0.3', 'gold', (0, 0, 1), 44)
+    for i, l in enumerate((.115, .050, .085, .050, .085, .050)):
+        a = i / 6 * 2 * np.pi; d = np.array([np.sin(a), np.cos(a), 0])
+        if i != 3: W.blade([C + d * .170, C + d * (.180 + l)], lambda t: .020 * (1 - t) + .001, lambda t: .020 * (1 - t) + .001, lambda t: .010 * (1 - t) + .001, 'ring', 'ring+0.35', 'gold', 'gold', n=7, trim=.005)
+    for k in (1, -1):
+        W.blade([[k * .012, .875, 0], [k * .110, .880, 0], [k * .205, .960, 0], [k * .250, 1.080, 0], [k * .225, 1.200, 0]], lambda t: ip(t, 0, .014, .4, .026, 1, .001), lambda t: ip(t, 0, .014, .4, .020, 1, .001), lambda t: .013 * (1 - .8 * t), 'ring', 'ring+0.35', 'gold', 'gold', n=20, trim=.006)
+        W.cord([C + [k * .150, .02, 0], C + [k * .070, .012, .004], C + [k * .02, 0, 0]], .0035, 'thread', 'glow', 5, 10, paint='glow', glow=.95)
+    W.gem((0, .825, .030), .018, 'glow', tall=1.2)
+
+
 def odile(f):
     W = Grip(f, 'R', -1.30, .45); W.turned([(-.36, .001), (-.35, .020), (-.32, .034), (-.285, .020), (-.27, .018), (.06, .017), (.075, .026)], 'trim', 'metal'); W.wrap(-.26, .055, .0190, '#20242c', 14); W.ring((0, -.105, 0), .0215, .009, 'trim', 'metal'); W.gem((0, -.318, .024), .015, 'glow')
     for k in (1, -1): W.blade([[k * .012, .100, 0], [k * .085, .092, 0], [k * .150, .115, 0], [k * .190, .175, 0]], lambda t: .021 * (1 - t) + .001, lambda t: .021 * (1 - t) + .001, lambda t: .016 * (1 - .7 * t), 'trim', 'trim+0.35', 'metal', n=14, trim=.006); W.cord([[k * .02, .11, 0], [k * .06, .16, 0], [k * .035, .215, 0]], .009, 'trim', 'metal', 7, 8, taper=lambda t: 1 - .8 * t)
@@ -245,7 +259,7 @@ def sari(f):
     W.blade([[0, 1.36, -.022], [0, 1.41, -.022], [0, 1.50, -.022]], lambda t: ip(t, 0, .010, .35, .026, 1, .001), lambda t: ip(t, 0, .010, .35, .026, 1, .001), lambda t: ip(t, 0, .008, .35, .012, 1, .001), 'trim', 'trim+0.35', 'gold', 'gold', n=10, trim=.006)
 
 
-ARMS = {k: v for k, v in list(globals().items()) if callable(v) and getattr(v, '__module__', '') == __name__ and k in ('bram', 'thorn', 'kaela', 'rook', 'vex', 'tavi', 'lyra', 'orin', 'mira', 'sera', 'miel', 'hesta', 'sorrel', 'sable', 'odile', 'senka', 'zephyrus', 'vance', 'caelen', 'hana', 'sari')}
+ARMS = {k: v for k, v in list(globals().items()) if callable(v) and getattr(v, '__module__', '') == __name__ and k in ('bram', 'thorn', 'kaela', 'rook', 'vex', 'tavi', 'lyra', 'orin', 'mira', 'sera', 'miel', 'hesta', 'sorrel', 'sable', 'ravel', 'odile', 'senka', 'zephyrus', 'vance', 'caelen', 'hana', 'sari')}
 SAYA = dict(
     caelen='a slender ornate crystal lance: dark polished shaft with golden rings, a dark wrapped grip, an ornate golden winged socket holding a long faceted glowing pale blue crystal spearhead with small side crystals, and a small crystal at the foot',
     hana='a giant folding war fan blade: one broad crimson lacquered leaf shaped blade with golden edges and delicate golden wave ornaments, a small golden leaf folded at its foot, golden guard with a red gem, black wrapped grip with a golden ring pommel',
@@ -262,6 +276,7 @@ SAYA = dict(
     sera='a holy golden sun sceptre: golden rod with a round golden sun ring with rays, small white wings and a big glowing yellow crystal in the middle, pommel with a gem',
     miel='a beekeeper shepherd crook of twisted honey-coloured wood with golden rings, small green leaves and cream blossoms, a glowing amber gem, leather grip',
     hesta='a war gong mallet with a red padded head bound in golden bands, and a big round ancient bronze gong shield with embossed golden rings, golden studs, engraved ornaments and a glowing amber gem in the middle',
+    ravel='an elegant magician sorcerer cane staff: slender black lacquered shaft with golden rings and two thin threads of glowing green light spiralling around it, white wrapped grip, at the top an ornate empty golden ring with golden points and two curved golden horns around it, golden foot',
     sable='an ornate steampunk marksman rifle: carved ivory white stock and grip with gold filigree, polished brass receiver with a glowing teal gem and a small cog, dark blued steel barrel with golden rings, short brass scope with a glowing teal lens',
     sorrel='a long steampunk sniper rifle: dark walnut wood stock with brass inlays, long blued steel barrel with brass rings, brass scope with a glowing lens, a glowing gem set in the receiver, brass trigger guard',
     odile='a very long slender crystal sword: translucent shining glass blade with a glowing line of light along its middle, elegant silver swan wing crossguard with a glowing gem, long dark wrapped grip, silver pommel',
