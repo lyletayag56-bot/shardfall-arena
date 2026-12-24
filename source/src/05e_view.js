@@ -217,7 +217,7 @@ function netFeelCast(v, u, dt) {
     v.preP = p; const i = p.i;
     if (i !== 3 && !u.dead && !(u.castLock > 0) && !u.dash && !u.leap) {
       const s0 = skDef(u, i), re = recastOf(u, i), s = stageDef(s0, re);
-      if (!s.quiet && !(s.noRoot && u.rootT > 0)) { const k = i === SK_W ? 13 : re ? i + (s.stage === 3 ? 10 : 4) : u.form && u.def.skills[i].alt ? i + 7 : i, ci = k > 3 ? k - 1 : k; v.preA = null; startClip(v, ci); v.preC = { ci, t: now }; }       // (which movement: as castSkill will say)
+      if (!s.quiet && !(s.noRoot && u.rootT > 0)) { const k = i === SK_W ? (re ? 14 : 13) : re ? i + (s.stage === 3 ? 10 : 4) : u.form && u.def.skills[i].alt ? i + 7 : i, ci = k > 3 ? k - 1 : k; v.preA = null; startClip(v, ci); v.preC = { ci, t: now }; }       // (which movement: as castSkill will say)
     }
   }
   const c = v.preC; if (!c) return;
@@ -283,10 +283,11 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { nerith: '#7fe9ff', zarek: '#7fe6ff', bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a2a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fe8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
+const RECALL_C = { sable: '#6fe6ec', nerith: '#7fe9ff', zarek: '#7fe6ff', bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a2a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fe8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
+    case 'sable': if (rnd() < dt * (10 + k * 24)) { const r = 1.3 - k * 0.7 + rnd() * 0.3; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, -Math.sin(a) * 1.6, 1.2 + rnd() * 1.2 + k * 2.4, Math.cos(a) * 1.6, 0.9, 0.11, 0.03, rnd() < 0.5 ? '#ffd76a' : c, 0.95, 0, 0.4); } if (rnd() < dt * 4) FX.alpha.emit(x + Math.cos(a) * 0.8, 1.6 + rnd(), z + Math.sin(a) * 0.8, 0.2, -0.3, 0.1, 1.6, 0.1, 0.06, '#d9a94c', 0.95, 0.2, 0.6); break;       // sparks of aether wound up round her, and a feather falling now and then
     case 'nerith': if (rnd() < dt * (14 + k * 26)) { const r = 1.5 - k * 0.9 + rnd() * 0.3; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, -Math.sin(a) * 1.2, 1.0 + rnd() * 1.2 + k * 2, Math.cos(a) * 1.2, 1.0, 0.12, 0.05, rnd() < 0.3 ? (u.look.bell2 || '#ff8fd8') : c, 0.95, -0.1, 0.3); } if (rnd() < dt * 1.6) ring3(x, z, 0.4, 1.7, 1.0, c, 0.45, true); break;       // bubbles going up round her, a ripple now and then
     case 'bram': if (Math.pow(Math.max(0, Math.sin(T * 4.4)), 6) > 0.8 && rnd() < dt * 60) E.emit(x + (rnd() - .5) * 0.3, 1.25, z + (rnd() - .5) * 0.3, Math.cos(a) * 1.6, 1 + rnd(), Math.sin(a) * 1.6, 0.4, 0.11, 0.02, c, 1, 3, 1); if (rnd() < dt * 8) E.emit(x, 2.7, z, Math.cos(a) * 0.5, 1.2, Math.sin(a) * 0.5, 0.6, 0.12, 0.02, '#ffffff', 0.9, 0.5, 0.5); break;       // sparks off the breastplate, a glint on the raised head of the hammer
     case 'thorn': if (rnd() < dt * 22) { const r = 0.4 + rnd() * 0.9; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, 0, 0.7 + rnd() * 0.9, 0, 1.3, 0.13, 0.04, rnd() < 0.3 ? '#e6d36a' : c, 0.9, -0.1, 0.3); } break;       // green rising out of the ground he touches
@@ -498,6 +499,7 @@ function heroExtras(v, u, t, dt) {
   if (u.key === 'kaela' && v.root.visible && !u.dead && v.b.wpnR) kaelaExtras(v, u, t, dt);
   if (u.key === 'lyra' && v.root.visible && !u.dead && v.b.flake) lyraExtras(v, u, t, dt);
   if (u.key === 'nerith' && v.root.visible && !u.dead && v.b.bell) nerithExtras(v, u, t, dt);
+  if (u.def.falcon && u.kind === 'hero') sableExtras(v, u, t, dt);
   if (u.key === 'zarek' && v.root.visible && !u.dead && v.b.spark) zarekExtras(v, u, t, dt);
   if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
   { const sw = hasBuff(u, 'skyway'); if (sw && u.moving && Math.random() < dt * 24) FX.add.emit(ux + (Math.random() - .5) * 0.5, 0.15 + Math.random() * 1.2, uz + (Math.random() - .5) * 0.5, -u.vx * S3 * 0.5, 0, -u.vy * S3 * 0.5, 0.3, 0.13, 0.02, sw.c || '#9ff3e6', 0.8, 0, 0); }       // on the quick air of a Skyward Dash: the wind at his back
@@ -633,6 +635,17 @@ function tieSync(v, u, t) {
    ground under him that closes as his time there runs out (it has a body, to be seen on any ground), and a ring as far as his
    shells reach. */
 const VN_GLASS = 0.05;
+function sableExtras(v, u, t, dt) {       // Sable: which of her hawks are with her (flockStep draws them): not one that is out on patrol, in her screen, in the spiral or on its way back from a dive
+  const F = u.pv && u.pv.hk, S = u.pv && u.pv.sk, ry = u.pv && u.pv.ry > G.t, W = v.hkV || (v.hkV = [1, 1, 1, 0, 0, 0]), up = S && (!S.fell || G.t < S.fell + SRK_FALL + 0.25);
+  for (let i = 0; i < 6; i++) { const k = F && F[i]; W[i] = i >= HK_N && !ry ? 0 : k ? !up && !hawkOut(k) && !hawkHeld(k) && k.at <= G.t : i < HK_N; }
+  if (!nearCam(u.x, u.y, 100) || !v.root.visible || !v.b.foreL) return;
+  if (Math.random() < dt * (u.moving ? 5 : 2.5)) { v.b.foreL.localToWorld(_ov.set((Math.random() - .5) * 0.14, -0.08 - Math.random() * 0.18, 0.05)); FX.add.emit(_ov.x, _ov.y, _ov.z, (Math.random() - .5) * 0.3, 0.35 + Math.random() * 0.3, (Math.random() - .5) * 0.3, 0.6, 0.07, 0.01, Math.random() < 0.3 ? '#ffffff' : u.look.lens || '#6fe6ec', 0.9, 0, 0.5); }       // (aether leaking from the gauntlet's tubes)
+}
+/* Aether Lock on somebody: a sight on the ground under them, closing as it runs out, and a small one over their head for whoever's hawks are after them */
+function lockMark(v, u, on, t) {
+  const g = lazyFx(v, 'alG', () => { const h = unitById(u.al.by), c = (h && h.look && h.look.lens) || '#6fe6ec', q = new THREE.Group(); q.a = new THREE.Mesh(FG.plane, fxMat(c, 0.8, { map: GX.tex.mark })); q.b = new THREE.Mesh(FG.ringThin, fxMat(c, 0.8)); q.a.position.y = 0.062; q.b.position.y = 0.066; q.add(q.a); q.add(q.b); return q; });
+  g.visible = on; if (!on) return; const r = u.r * S3 * 1.35 + 0.18, k = Math.min(1, (u.al.until - G.t) / 0.6); g.position.y = -v.root.position.y; g.a.scale.set(r * 2.5, 1, r * 2.5); g.a.rotation.y = t * 1.3; g.a.material.opacity = (0.62 + 0.18 * Math.sin(t * 7)) * k; g.b.scale.set(r * 1.05, 1, r * 1.05); g.b.material.opacity = 0.85 * k;
+}
 function nerithExtras(v, u, t, dt) {       // Nerith: motes shed from the hem of her bell and from the ends of her ribbons, and a faint pool of her light on the ground under her
   const m = lazyFx(v, 'nrP', () => { const q = new THREE.Mesh(FG.plane, fxMat(u.look.glow || '#7fe9ff', 0.3, { map: GX.tex.glow })); q.scale.set(2.6, 1, 2.6); return q; }); m.position.y = 0.055 - v.root.position.y; m.material.opacity = 0.2 + 0.06 * Math.sin(t * 2.2 + v.seed);
   if (!nearCam(u.x, u.y, 100)) return; const L = u.look;
@@ -750,6 +763,7 @@ function syncViews(t, dt) {
     const tf = HP2 - (V.turn && V.turn.go != null && u === V.me && !u.dash ? V.turn.ang : mine && AH.aim != null ? AH.aim : mine && v.preA ? v.preA.ang : mine && AH.moving ? AH.face : u.face); v.face = v.face == null || cut ? tf : angLerp(v.face, tf, Math.min(1, dt * 15)); v.o.rotation.y = v.face;       // (the player's own hero in a networked match: turned at once to where a cast of its own that is waiting its turn is aimed, or to where it is walking)
     { const kn = u.km && u.km.until > G.t ? u.km.n : 0; if (kn || v.kmG) kmSync(v, u, kn, t); }
     { const mk = !!u.mm && u.mm.until > G.t && !u.dead, sp = !!u.gs && u.gs.until > G.t && !u.dead; if (mk || sp || v.mmG) mmSync(v, u, mk, sp, t); }       // Caelen's mark and his spikes
+    { const lk = !!u.al && u.al.until > G.t && !u.dead; if (lk || v.alG) lockMark(v, u, lk, t); }       // Sable's lock on it
     { const pk = !!u.pm && u.pm.until > G.t && !u.dead; if (pk || v.pmG) hanaMark(v, u, pk, t, dt); }       // Hana's mark on it
     if (u.buffs.length || v.stG) { const live = !u.dead, st = live && !!hasBuff(u, 'stasis'), tf = live && !!hasBuff(u, 'timeflow'), ch = live && !!hasBuff(u, 'chrono'); if (st || tf || ch || v.stG) sariSync(v, u, st, tf, ch, t, dt); }       // Sari's time on it
     { const sn = u.sg && !u.dead ? u.sg.n : 0; if (sn || v.sgG) sgSync(v, u, sn, t); }
@@ -772,7 +786,7 @@ function syncViews(t, dt) {
       v.rcK = st.recall; if (st.recall) { v.rcX = u.x; v.rcY = u.y; } if (v.arrT > 0) { v.arrT += dt / 0.6; if (v.arrT >= 1) v.arrT = 0; } st.arrive = v.arrT || 0;
       st.busy = t - (v.avT == null ? -9 : v.avT) < Math.max(1.2, 1.25 / (u.asp || 1)) || G.t - u.lastDmgT < 1.5;       // still in its fight: its next blow may be on its way, or it has just been struck
       animHero(v, st, t, dt);
-      if (v.style === 'rifle') { if (st.atk >= 0.6 && v.a0 >= 0 && v.a0 < 0.6 && !cut) rifleFlash(v, u); v.a0 = st.atk; }
+      if (v.style === 'rifle' || v.style === 'falcon') { if (st.atk >= 0.6 && v.a0 >= 0 && v.a0 < 0.6 && !cut) rifleFlash(v, u); v.a0 = st.atk; }
       if (v.style === 'cannon') { if (st.atk >= 0.6 && v.a0 >= 0 && v.a0 < 0.6 && !cut) cannonFlash(v, u); v.a0 = st.atk; }
       if (v.style === 'long') { if (st.atk >= 0.42 && v.a0 >= 0 && v.a0 < 0.42 && !cut) { const sw = 0.3 * v.clipDur + 0.03, kn = !!hasBuff(u, 'keen'); bladeTrail(v, skinColor(u.key, u.skin, 0), sw, 0.2, { op: kn ? 0.6 : 0.42 }); bladeTrail(v, '#ffffff', sw, 0.12, { y0: kn ? 1.1 : 1.24, op: kn ? 0.7 : 0.45 }); } v.a0 = st.atk; }       // the path of her blade through each cut (and of its keen edge, when it has one)
       if (v.style === 'glaive') { if (st.atk >= 0.44 && v.a0 >= 0 && v.a0 < 0.44 && !cut) glaiveArc(v, u); v.a0 = st.atk; }       // the path of his blade through each cut
@@ -960,6 +974,11 @@ function drawOverlay(dt) {
       g.fillStyle = '#16222a'; g.fillRect(x, y + h + 1.5, w, 3 * us); g.fillStyle = '#4f8dff'; g.fillRect(x, y + h + 1.5, w * (mo.mp / mo.maxMp), 3 * us);
       { const lx = x - 9.5 * us, ly = y + h / 2 + 1.5 * us, r = 11 * us, q = u.level >= 15 || u.xp == null ? 1 : clamp(u.xp / xpNeed(u.level), 0, 1); g.fillStyle = 'rgba(10,12,20,0.96)'; g.beginPath(); g.arc(lx, ly, r, 0, TAU); g.fill(); g.lineWidth = 2.4 * us; g.strokeStyle = '#3a3f4c'; g.beginPath(); g.arc(lx, ly, r - 1.6 * us, 0, TAU); g.stroke(); g.strokeStyle = '#ffcf4a'; g.beginPath(); g.arc(lx, ly, r - 1.6 * us, -HP2, -HP2 + TAU * Math.max(0.03, q)); g.stroke();       // (the level, and round it how far it is to the next)
         g.fillStyle = '#fff'; g.font = `700 ${12.5 * us}px ${F2}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(u.level, lx, ly + 0.5); }
+      if (u.def.falcon && u.kind === 'hero' && u.pv) {       // Sable's flock, a wing for each hawk under her bars: gold ready, filling as it winds up again; teal on patrol, white in the screen, and the royal ones after them, brighter
+        const F = u.pv.hk, ry = u.pv.ry > G.t, n = ry ? 6 : HK_N, sp = 14.5 * us, x0 = x + w / 2 - (n - 1) * sp / 2, yy = y + h + 10.5 * us, sk = u.pv.sk && !u.pv.sk.fell;
+        for (let j = 0; j < n; j++) { const k = F && F[j], cx = x0 + j * sp, out = k && hawkOut(k), held = k && hawkHeld(k), f = !k || held || (out && G.t < k.a.on) ? 1 : clamp(1 - (k.at - G.t) / hawkRest(u), 0, 1), cc = held ? '#ffffff' : out ? '#6fe6ec' : j >= HK_N ? '#ffe79a' : '#ffc23a', q = 5.6 * us;
+          g.beginPath(); g.moveTo(cx, yy + q * 0.75); g.lineTo(cx - q * 1.15, yy - q * 0.55); g.lineTo(cx - q * 0.35, yy - q * 0.2); g.lineTo(cx, yy - q * 0.75); g.lineTo(cx + q * 0.35, yy - q * 0.2); g.lineTo(cx + q * 1.15, yy - q * 0.55); g.closePath(); g.lineWidth = 2.6 * us; g.strokeStyle = 'rgba(8,12,20,0.92)'; g.stroke(); g.fillStyle = sk || f >= 1 ? cc : '#4a4f5c'; g.fill();
+          if (!sk && f > 0 && f < 1) { g.save(); g.clip(); g.fillStyle = cc; g.fillRect(cx - q * 1.2, yy + q * 0.8 - q * 1.6 * f, q * 2.4, q * 1.6 * f); g.restore(); } } }
       label(mine ? 'You' : v.echo ? 'Echo' : u.name, px + 6 * us, y - 5 * us, (u.fk ? 14 : 12.5) * us, u.fk ? '#edc8ff' : '#ffffff');
       if (u.sg) for (let j = 0; j < u.sg.n; j++) { const sx = x + w + (8 + j * 9.5) * us, sy = y + h / 2; g.fillStyle = '#ffb21e'; g.strokeStyle = 'rgba(24,14,0,0.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, sy - 5.5 * us); g.lineTo(sx + 3.8 * us, sy); g.lineTo(sx, sy + 5.5 * us); g.lineTo(sx - 3.8 * us, sy); g.closePath(); g.stroke(); g.fill(); }       // Miel's stings in this hero: a pip for each, at the end of the bar
       if (wd) { g.save(); g.beginPath(); g.rect(x, y, w * clamp(u.hp / u.maxHp, 0, 1), h); g.clip(); g.strokeStyle = 'rgba(54,30,110,0.6)'; g.lineWidth = 1.6 * us; g.beginPath(); for (let q = x - h; q < x + w; q += 5 * us) { g.moveTo(q, y + h); g.lineTo(q + h, y); } g.stroke(); g.restore(); }

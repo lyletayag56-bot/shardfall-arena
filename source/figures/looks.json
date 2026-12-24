@@ -388,6 +388,25 @@
 "bolt": "#7fe6ff",
 "bolt2": "#ffd25a"
 },
+"sable": {
+"body": "#24365f",
+"trim": "#d9a94c",
+"skin": "#edc6aa",
+"hair": "#2c211e",
+"hat": null,
+"weapon": "falcon",
+"cape": null,
+"glow": "#5fe2e8",
+"vest": "#c2943a",
+"brass": "#b98a3c",
+"leather": "#6b4530",
+"cravat": "#f3efe7",
+"stock": "#ece4d4",
+"lens": "#6fe6ec",
+"metal": "#4a5160",
+"pants": "#262a36",
+"boot": "#5c3b29"
+},
 "nerith": {
 "body": "#3b2f78",
 "trim": "#8ff0ff",

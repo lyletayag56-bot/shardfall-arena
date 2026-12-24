@@ -21,7 +21,7 @@ function mkRig(b) {
   return R;
 }
 function finishRig(R) {
-  for (const k in R.pb) if (!R.pb[k].empty) { const m = R.pb[k].mesh(GX.mat.vc); m.userData.cm = 1; R.B[k].add(m); if (R.H) lineOf(m); }
+  for (const k in R.pb) if (!R.pb[k].empty) { const m = R.pb[k].mesh(GX.mat.vc); m.userData.cm = 1; R.B[k].add(m); if (R.H && !R.pb[k].bare) lineOf(m); }       // (bare: without the drawn line about it: thin plates, which it would turn black)
   return R.root;
 }
 /* What is alight on a hero, gathered by bone and colour (Gs: 'bone|colour' -> its pieces), made into one piece a bone whatever its
@@ -99,6 +99,7 @@ const FIGURE = {
   hana:   { f: 1, w: 0.147, sh: 0.2, hip: 0.19, arm: 0.066, del: 0.086 },                    // (Version 44) slender under her robes
   sari:   { f: 1, w: 0.146, sh: 0.2, hip: 0.186, arm: 0.068, del: 0.088 },                    // (Version 41) wiry, as one who walks the desert
   nerith: { f: 1, w: 0.128, sh: 0.186, hip: 0.17, arm: 0.058, del: 0.078 },                  // (Version 71) slight, and long in the arm: a thing of the water
+  sable:  { f: 1, w: 0.15, sh: 0.202, hip: 0.182, arm: 0.066, del: 0.09 },                    // (KIT_V 52) straight-backed in her frock coat
   rook:     { m: 3, pec: 1 },       // the mountain breaker: bare arms, and a chest that fills his tunic
   halvar:   { m: 1, bi: 1.2, pec: 1 },       // a wanderer who fights with his hands: lean, his bare arms corded, his chest open
   bram:     { m: 2 },               // heavy, in plate
@@ -134,7 +135,7 @@ function skinTone(skin) {       // warmer on the cheeks, the nose and the ears, 
   return (x, y, z) => { const ax = Math.abs(x), ck = z > 0 ? G(ax - 0.135, 0.055) * G(y - 0.225, 0.04) + 0.7 * G(ax, 0.025) * G(y - 0.24, 0.03) : 0, ey = z > 0.1 ? G(ax - 0.098, 0.062) * G(y - 0.318, 0.045) : 0, un = clamp((0.1 - y) / 0.09, 0, 1) * 0.2; return q.setRGB(s.r * (1 + 0.06 * ck - 0.2 * ey - un), s.g * (1 - 0.12 * ck - 0.27 * ey - un * 1.25), s.b * (1 - 0.1 * ck - 0.24 * ey - un * 1.35)); };
 }
 /* An eye, laid to the face in thin pieces: the white, the iris with a lighter foot, the pupil, a light in it, the line of the lashes. */
-const EYE_OF = { bram: '#4f7fa8', thorn: '#7a6a2e', rook: '#4a7fa5', tavi: '#7d5a2a', zephyr: '#1fae96', orin: '#5f8a3a', mira: '#4b8f6d', sera: '#4a8fc4', miel: '#a86a1e', hesta: '#6b3f1e', sorrel: '#5c8f4a', odile: '#9a4a86', caelen: '#3f8fb0', hana: '#5a2a24', sari: '#a8742a', halvar: '#c07a24', vance: '#8a5a2a' };
+const EYE_OF = { bram: '#4f7fa8', thorn: '#7a6a2e', rook: '#4a7fa5', tavi: '#7d5a2a', zephyr: '#1fae96', orin: '#5f8a3a', mira: '#4b8f6d', sera: '#4a8fc4', miel: '#a86a1e', hesta: '#6b3f1e', sorrel: '#5c8f4a', odile: '#9a4a86', caelen: '#3f8fb0', hana: '#5a2a24', sari: '#a8742a', halvar: '#c07a24', vance: '#8a5a2a', sable: '#6a4a34' };
 const BROWS = new Set(['rook', 'tavi', 'halvar', 'vance', 'caelen', 'thorn']);       // (who have their own, in HERO_BUILD)
 function eyeOn(H, k, skin, o) {
   const x0 = k * (o.x || 0.098), y0 = o.y || 0.31, w = o.w || 0.047, h = o.h || (o.f ? 0.036 : 0.028), tl = (o.tilt == null ? (o.f ? 0.007 : 0.002) : o.tilt), E = FACE, X = u => x0 + w * u, sw = (u, p) => Math.pow(Math.max(0, 1 - u * u), p), hi = u => y0 + h * sw(u, 0.62) + tl * u * k, lo = u => y0 - h * 0.72 * sw(u, 0.7) + tl * u * k, iris = o.iris, ri = h * 0.84, ix = x0 - k * 0.004, iy = y0 + h * 0.08;
@@ -360,6 +361,7 @@ const MOUTH = {
   halvar: L => ({ y: 0.18, w: 0.06, c: -0.007, k: 0.011, t: 0.017, under: 1 }),       // jaw set, one corner hitched up: he has been hurt worse, and got up
   vance:  L => ({ E: [0, 0.3, 0, 0.279, 0.27, 0.279], y: 0.188, w: 0.066, c: 0.01, k: 0.015, open: 0.034, teeth: 'up', gold: 0.42 }),       // a crooked grin, one tooth of it gold
   zarek:  L => ({ y: 0.178, w: 0.05, c: -0.009, k: 0.007, t: 0.014, under: 1 }),       // hard and shut, a sneer at one side of it
+  sable:  L => ({ y: 0.186, w: 0.038, c: 0.004, k: 0.004, t: 0.007, lip: lp(L, 0.5), lt: 0.009 }),       // composed, and not to be argued with
   nerith: L => ({ y: 0.168, w: 0.042, c: 0.013, t: 0.008, lip: hexMix(shade(L.skin, -0.3), '#a83f9a', 0.35), lt: 0.009 }),       // a small calm smile
 };
 function faceMouth(R, key, L) {
@@ -1809,6 +1811,17 @@ const HERO_BUILD = {
     R.B.dartL.visible = R.B.dartR.visible = R.B.zring.visible = false;
     return { style: 'zflick' };
   },
+  sable(R, L) {       // the Clockwork Falconer (KIT_V 52), as she stands until her painted figure is here: the frock coat, the epaulettes, the waistcoat and the cravat, her hair up, the glass at her eye; the gauntlet, and the ivory-stocked rifle (along the hand's own z, as Sorrel's gun lies). Her hawks (hk0..5) go with the painted figure too: HERO_KIT
+    const b = R.b, go = L.trim, br = L.brass, le = L.leather, iv = L.stock; baseBody(R, { body: L.body, trim: go, skin: L.skin, sleeve: L.body, fore: L.body, glove: shade(le, -0.25), pants: L.pants, boot: L.boot, eye: EYE_OF.sable });
+    const T = R.P('spine'), H = R.P('head'), Hp = R.P('hips'); bustOn(R, L.vest, { r: 0.104 }); T.sph(0.075, L.cravat, { y: 0.45, z: 0.14 * b, sz: 0.6, sy: 1.3 }).oct(0.026, L.lens, { y: 0.44, z: 0.2 * b }); T.tor(0.14, 0.05, shade(L.body, -0.1), { y: 0.5, rx: HP2, sz: 1.1 }, 6, 16).tor(0.16, 0.012, go, { y: 0.545, rx: HP2 }, 5, 20);
+    for (const k of [-1, 1]) { T.sph(0.1, go, { x: k * 0.27 * b, y: 0.48, sy: 0.45 }); for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.4; T.cyl(0.011, 0.011, 0.11, i & 1 ? go : shade(go, 0.3), { x: k * (0.27 * b + Math.cos(a) * 0.085), y: 0.41, z: Math.sin(a) * 0.09 }, 5); } }
+    Hp.cyl(0.2, 0.215, 0.07, le, { y: 0.06, sz: 0.85 }, 14).box(0.07, 0.06, 0.03, go, { y: 0.06, z: 0.18 * b }); R.nb('tails', 0, 0.05, -0.1, R.B.hips); strip(R, 'tails', 0.42, 0.62, 0.03, L.body, { c2: shade(L.body, 0.15), sh: 0.7 });
+    for (const k of [-1, 1]) { Hp.box(0.12, 0.5, 0.03, L.body, { x: k * 0.17, y: -0.2, z: 0.1, rz: k * 0.12, ry: k * 0.5 }).box(0.016, 0.5, 0.034, go, { x: k * 0.12, y: -0.2, z: 0.13, rz: k * 0.12, ry: k * 0.5 }); R.P('shin' + (k > 0 ? 'L' : 'R')).sph(0.075, le, { y: -0.01, z: 0.05 }).tor(0.085, 0.012, go, { y: -0.08, rx: HP2 }, 5, 14); }
+    hairCap(H, L.hair); H.sph(0.12, L.hair, { y: 0.63, z: -0.14, sy: 0.8 }).cyl(0.008, 0.008, 0.36, go, { x: 0.03, y: 0.66, z: -0.14, rz: 1.1 }, 5).tor(0.066, 0.015, go, { x: 0.1, y: 0.3, z: 0.265 }, 6, 18); glowPart(R, 'head', new THREE.SphereGeometry(0.052, 12, 8), L.lens, 0.1, 0.3, 0.262, 0.2);
+    const F = R.P('foreL'); F.cyl(0.095, 0.075, 0.2, br, { y: -0.1, c2: go }, 14).cyl(0.075, 0.07, 0.1, br, { y: -0.23 }, 12).tor(0.08, 0.012, go, { y: -0.19, rx: HP2 }, 5, 16).cyl(0.02, 0.02, 0.34, shade(br, -0.25), { x: 0.09, y: -0.16 }, 8).sph(0.055, br, { y: -0.31 }); glowPart(R, 'foreL', new THREE.CylinderGeometry(0.082, 0.08, 0.02, 16), L.lens, 0, -0.14, 0, 0.3);
+    const W = R.P('wpnR'); W.box(0.05, 0.08, 0.3, iv, { y: -0.05, z: -0.24, rx: -0.22 }).box(0.055, 0.085, 0.24, br, { y: 0.036, z: 0.1 }).cyl(0.02, 0.022, 0.7, L.metal, { y: 0.045, z: 0.58, rx: HP2 }, 10).tor(0.024, 0.008, go, { y: 0.045, z: 0.4 }, 5, 12).tor(0.022, 0.008, go, { y: 0.045, z: 0.72 }, 5, 12).cyl(0.022, 0.022, 0.24, go, { y: 0.115, z: 0.13, rx: HP2 }, 10);
+    return { style: 'falcon' };
+  },
   nerith(R, L) {       // the Tidebell (Version 71): a pale witch of the deep, blue of skin, who never touches the ground. For a hat a great glowing jellyfish bell, seen through, with the four petals of light that a jellyfish has inside it, a scalloped rim of beads and frilled arms hanging down her back where hair would be; a frilled mantle, a string of pearls, fins on her forearms; a smaller bell for a skirt, and under it no legs, but ribbons and tendrils that trail as she drifts (one mesh of its own, bent afresh every frame: nerStep). In her right hand a little bell of shell, its clapper alight.
     const b = R.b, bell = L.bell, bell2 = L.bell2, rim = L.rim, fr = L.frill, core = L.core, pearl = L.pearl, skin = L.skin, body = L.body, eye = L.eye,
       Gs = {}, gp = (bn, c) => (Gs[bn + '|' + c] || (Gs[bn + '|' + c] = new PB())), TP = {}, tp = bn => (TP[bn] || (TP[bn] = new PB()));
@@ -1861,6 +1874,58 @@ const HERO_BUILD = {
     return { style: 'tide', hover: 0.24, stride: 0.1, ptop: 2.45 };
   },
 };
+/* A Clockwork Hawk of Sable's, made here: brass from beak to tail, a plate of it to each feather, a cog at the root of each wing, and
+   aether alight in its eyes, its breast and the joints of its wings. It faces +z, half a metre from beak to tail and a little more than
+   one across, wings out. hawkParts fills three builders (body, left wing, right wing: each wing about its own root) and one for what is
+   alight; hawkObj: a hawk that flies by itself (a dive, a patrol, the spiral); hawkPose: how its wings are held: open 0 (folded down its
+   back) to 1 (spread), and how far down or up in their beat. Royal hawks are of paler gold. */
+const HAWK_ROOT = [0.052, 0.035, 0.03];
+function hawkCol(L, royal) { const b = royal ? '#f6d680' : L.trim || '#d9a94c'; return { a: shade(b, royal ? -0.12 : -0.3), b: shade(b, royal ? 0.12 : -0.08), c: shade(L.brass || '#b98a3c', royal ? -0.15 : -0.42), d: L.metal || '#4a5160', g: L.lens || L.glow || '#6fe6ec' }; }
+function hawkParts(B, WL, WR, Gl, C) {
+  B.loft([[-0.19, 0.022, 0.016], [-0.12, 0.04, 0.034], [-0.03, 0.058, 0.052], [0.06, 0.066, 0.062], [0.12, 0.054, 0.052], [0.17, 0.036, 0.038], [0.2, 0.032, 0.034]], C.a, { rx: HP2, c2: C.b, m: 'gold' }, 14, 2);
+  for (let q = 0; q < 4; q++) for (let i = 0; i < 5; i++) { const an = (i - 2 + (q & 1) * 0.5) * 0.62 - HP2, z = 0.13 - q * 0.062, ra = [0.05, 0.063, 0.062, 0.054][q]; B.add(bladeGeo([[Math.cos(an) * ra, Math.sin(an) * ra * 0.94, z], [Math.cos(an) * (ra + 0.007), Math.sin(an) * (ra + 0.007) * 0.94, z - 0.045], [Math.cos(an) * (ra - 0.002), Math.sin(an) * (ra - 0.002) * 0.94, z - 0.09]], 0.05, 0.005, [Math.cos(an), Math.sin(an), 0], 1, 4), (i + q) & 1 ? C.c : C.b, { c2: C.a, m: 'gold' }); }       // plates on its breast, laid like slates
+  B.sph(0.04, C.b, { y: 0.03, z: 0.222, sz: 1.35, sy: 0.86, c2: C.a, m: 'gold' }, 12, 9).root([[0, 0.028, 0.256], [0, 0.03, 0.302], [0, 0.012, 0.334], [0, -0.016, 0.335]], 0.0225, 0.003, C.d, { m: 'steel' }, 7, 8);
+  for (const k of [-1, 1]) B.add(bladeGeo([[k * 0.01, 0.058, 0.288], [k * 0.036, 0.061, 0.245], [k * 0.05, 0.06, 0.175]], 0.034, 0.009, [0, 1, 0], k, 6), C.c, { c2: C.a, m: 'gold' });       // its brows, drawn back to a crest
+  for (let i = -2; i <= 2; i++) B.add(bladeGeo([[i * 0.016, 0.004 - Math.abs(i) * 0.003, -0.13], [i * 0.044, 0.004 - Math.abs(i) * 0.004, -0.24], [i * 0.072, -0.004 * Math.abs(i), -0.37 + Math.abs(i) * 0.016]], 0.082, 0.007, [0, 1, 0], 1, 7), i & 1 ? C.c : C.a, { c2: C.b, m: 'gold' });
+  B.add(bladeGeo([[0, 0.071, 0.12], [0, 0.078, 0.02], [0, 0.056, -0.12]], 0.05, 0.01, [0, 1, 0], 1, 7), C.c, { c2: C.a, m: 'gold' });       // a plate down its back
+  for (const k of [-1, 1]) { B.root([[k * 0.034, -0.05, 0.0], [k * 0.04, -0.098, 0.012]], 0.017, 0.009, C.c, { m: 'gold' }, 6, 4); for (const q of [-0.4, 0.15, 0.7]) B.root([[k * 0.04, -0.098, 0.012], [k * (0.04 + q * 0.02), -0.112, 0.045], [k * (0.04 + q * 0.03), -0.128, 0.056]], 0.0065, 0.002, C.d, { m: 'steel' }, 5, 4); Gl.sph(0.011, C.g, { x: k * 0.031, y: 0.037, z: 0.257 }, 7, 6); }
+  Gl.sph(0.026, C.g, { y: -0.05, z: 0.09, sy: 0.6 }, 9, 7);
+  for (const [P, k, s] of [[WL, 1, 'L'], [WR, -1, 'R']]) {
+    P.root([[0, 0, 0], [k * 0.14, 0.022, 0.055], [k * 0.29, 0.012, 0.03], [k * 0.4, 0, -0.03]], 0.026, 0.009, C.c, { m: 'gold' }, 7, 9);
+    for (let i = 0; i < 9; i++) { const u = i / 8, x0 = 0.03 + u * 0.35, z0 = 0.055 * Math.sin(u * 2.6) - u * u * 0.05, a = lerp(0.06, 1.12, Math.pow(u, 1.7)), l = lerp(0.2, 0.36, Math.pow(Math.sin(u * 2.2), 1.2)), dx = Math.sin(a) * l, dz = -Math.cos(a) * l;       // the long feathers, each half over the next
+      P.add(bladeGeo([[k * x0, 0.002 - 0.003 * i, z0], [k * (x0 + dx * 0.5), 0.012 - 0.003 * i, z0 + dz * 0.52], [k * (x0 + dx), -0.003 * i, z0 + dz]], lerp(0.092, 0.066, u), 0.006, [0, 1, 0], k, 7), i & 1 ? C.a : C.b, { c2: C.a, m: 'gold' }); }
+    for (let i = 0; i < 6; i++) { const u = i / 5, x0 = 0.03 + u * 0.3, z0 = 0.05 * Math.sin(u * 2.4) + 0.012; P.add(bladeGeo([[k * x0, 0.022, z0], [k * (x0 + 0.02 + 0.03 * u), 0.026, z0 - 0.055], [k * (x0 + 0.03 + 0.06 * u), 0.014, z0 - 0.12]], 0.078, 0.007, [0, 1, 0], k, 5), i & 1 ? C.c : C.a, { c2: C.c, m: 'gold' }); }       // and the short ones over their roots
+    P.cyl(0.03, 0.03, 0.018, C.c, { x: k * 0.012, y: 0.026, z: 0.012, m: 'gold' }, 12); Gl[s].sph(0.016, C.g, { x: k * 0.012, y: 0.036, z: 0.012, sy: 0.6 }, 8, 6);
+  }
+}
+function hawkObj(L, s, royal) {
+  const C = hawkCol(L, royal), key = 'hawk' + C.a + C.g; let q = GX.hawkG && GX.hawkG[key];
+  if (!q) { const P = [new PB(), new PB(), new PB(), new PB()]; P[3].L = P[4] = new PB(); P[3].R = P[5] = new PB(); hawkParts(P[0], P[1], P[2], P[3], C); q = (GX.hawkG || (GX.hawkG = {}))[key] = P.map(p => p.geo()); }
+  const g = new THREE.Group(), put = (geo, mat, to) => { const m = new THREE.Mesh(geo, mat); m.userData.own = 0; (to || g).add(m); return m; }, W = [];
+  put(q[0], GX.mat.vc).castShadow = true; put(q[3], glowMat(C.g));
+  for (const [i, k] of [[1, 1], [2, -1]]) { const pv = new THREE.Group(); pv.position.set(k * HAWK_ROOT[0], HAWK_ROOT[1], HAWK_ROOT[2]); put(q[i], GX.mat.vc, pv); put(q[i + 3], glowMat(C.g), pv); g.add(pv); W.push(pv); }
+  g.userData.w = W; g.scale.setScalar(s); return g;
+}
+function hawkPose(W, open, beat) {
+  for (let i = 0; i < 2; i++) { const k = i ? -1 : 1, w = W[i]; w.position.y = HAWK_ROOT[1] + lerp(0.022, 0, open); w.rotation.set(lerp(0.26, 0, open), k * lerp(1.42, 0, open), k * (lerp(-0.12, 0.06, open) + beat * lerp(0.05, 1, open)), 'YZX'); w.scale.x = lerp(0.8, 1, open); }
+}
+/* where her hawks are when they are with her: the first on the gauntlet, the other two (and three royal ones outside them) wheeling about her
+   shoulders. v.hkV[i]: is that hawk with her (the view says so, from the match; in the hall all three are); v.hkK[i]: how far it has come in. */
+const _hkA = new THREE.Vector3(), _hkB = new THREE.Vector3();
+function flockStep(v, B, s, t, dt, A, C) {
+  const K = v.hkK || (v.hkK = [1, 1, 1, 0, 0, 0]), I = v.hkI || 0;
+  for (let i = 0; i < 6; i++) {
+    const h = B['hk' + i], on = v.hkV ? v.hkV[i] : i < 3; if (!h) continue;
+    if (!on || s.dead > 0) { K[i] = 0; h.visible = false; continue; }
+    const k = K[i] = Math.min(1, K[i] + dt * 3.4), e = 1 - Math.pow(1 - k, 3); h.visible = true; const W = [B['hk' + i + 'L'], B['hk' + i + 'R']];
+    if (i === 0) {       // on her arm: it shifts its weight, looks about, and opens its wings to keep its balance when she moves
+      B.body.updateWorldMatrix(true, false); B.foreL.updateWorldMatrix(true, false); B.foreL.localToWorld(_hkA.set(0.075, -0.13, 0.06)); B.body.worldToLocal(_hkA); const bal = Math.max(v.runK * 0.55, A >= 0 || C || s.leap || s.dash ? 0.85 : 0, 1 - e, I);
+      v.hkB = (v.hkB || 0) + (bal - (v.hkB || 0)) * Math.min(1, dt * 7); h.position.set(_hkA.x + (1 - e) * 0.5, _hkA.y + 0.105 + (1 - e) * 1.0, _hkA.z - (1 - e) * 0.5); h.rotation.set(-0.42 + 0.15 * v.hkB, 0.35 + 0.35 * Math.sin(t * 0.7 + v.seed) * (1 - v.hkB), 0.05 * Math.sin(t * 2.1)); hawkPose(W, v.hkB, Math.sin(t * 12) * 0.38 * v.hkB); continue;
+    }
+    const ro = i > 2, a = t * (ro ? -1.5 : 1.15) + (ro ? (i - 3) * TAU / 3 : (i - 1) * Math.PI) + v.seed, r = (ro ? 1.12 : 0.86) + (1 - e) * 0.9, y = (ro ? 2.5 : 2.12) + 0.12 * Math.sin(t * 1.7 + i * 2) + (1 - e) * 1.1, dir = ro ? -1 : 1;
+    h.position.set(Math.cos(a) * r, y, Math.sin(a) * r * 0.7 - 0.42); h.rotation.set(-0.1, -a + (dir > 0 ? 0 : Math.PI), 0); h.rotation.z = -dir * 0.38; hawkPose(W, 1, Math.sin(t * 9 + i * 1.9) * 0.42 * (0.55 + 0.45 * Math.sin(t * 0.9 + i)));
+  }
+}
 /* Nerith's ribbons and tendrils: thirteen of them in a ring under her skirt, each a run of NTN rings of four corners (a ribbon broad and
    thin, a tendril round), all in one mesh. nerLay bends them: each goes down from where it hangs a length at a time, every length turned a
    little further than the last by the way she moves, by a wave that runs down it, and by what she is doing. */
@@ -1904,7 +1969,7 @@ function nerStep(v, B, s, t, dt, A, C, cu) {
 }
 /* where the long gun's muzzle is in the world right now (a hero whose weapon lies along its hand's z) */
 const _mz = new THREE.Vector3();
-function muzzleOf(v) { return v.b.wpnR.localToWorld(_mz.set(0, 0.04, v.style === 'cannon' ? 1.0 : 1.16)); }       // (Vance's cannon is the shorter: between its two mouths)
+function muzzleOf(v) { return v.b.wpnR.localToWorld(_mz.set(0, 0.04, v.style === 'cannon' ? 1.0 : v.style === 'falcon' ? 0.95 : 1.16)); }       // (Vance's cannon is the shorter: between its two mouths)
 /* ---------- skins: extra pieces bolted onto the rig ---------- */
 const SKIN_PARTS = {
   pauldrons(R, L) { const T = R.P('spine'), sx = 0.235 * R.b + 0.1, c = L.trim, c2 = shade(c, 0.4);
@@ -1983,7 +2048,7 @@ const SKIN_PARTS = {
 };
 /* a skin's light about a painted weapon (its runes and its edge are lit in the paint already) */
 function figGlow(R, key, c) {
-  const at = { kaela: [['R', 0.5, 0.8], ['R', 1.05, 0.8]], vex: [['L', 0.34, 0.6], ['R', 0.34, 0.6]], tavi: [['L', 0.06, 0.8], ['R', 0.06, 0.8]], rook: [['R', 0.84, 1.1]], bram: [['R', 0.62, 0.7]], thorn: [['R', 0.85, 0.8]], hesta: [['L', -0.18, 0.8, 0.05]], orin: [['R', 0.46, 0.95], ['R', 0.8, 0.5]], sorrel: [['R', 0.04, 0.6, 1.14]], mira: [['L', 0.6, 0.45, -0.15], ['L', -0.6, 0.45, -0.15]], odile: [['R', 0.6, 0.6], ['R', 1.1, 0.5]], senka: [['R', 0.6, 0.5]], zephyrus: [['R', 0.8, 0.7], ['R', -0.8, 0.7]], lyra: [['R', 1.2, 0.8]], sera: [['R', 0.515, 0.8]] }[key];
+  const at = { kaela: [['R', 0.5, 0.8], ['R', 1.05, 0.8]], vex: [['L', 0.34, 0.6], ['R', 0.34, 0.6]], tavi: [['L', 0.06, 0.8], ['R', 0.06, 0.8]], rook: [['R', 0.84, 1.1]], bram: [['R', 0.62, 0.7]], thorn: [['R', 0.85, 0.8]], hesta: [['L', -0.18, 0.8, 0.05]], orin: [['R', 0.46, 0.95], ['R', 0.8, 0.5]], sorrel: [['R', 0.04, 0.6, 1.14]], sable: [['R', 0.04, 0.5, 0.94]], mira: [['L', 0.6, 0.45, -0.15], ['L', -0.6, 0.45, -0.15]], odile: [['R', 0.6, 0.6], ['R', 1.1, 0.5]], senka: [['R', 0.6, 0.5]], zephyrus: [['R', 0.8, 0.7], ['R', -0.8, 0.7]], lyra: [['R', 1.2, 0.8]], sera: [['R', 0.515, 0.8]] }[key];
   for (const [s, y, k, z] of at || []) { const h = halo(c, k, 0.62); h.position.set(0, y, z || 0); R.B['wpn' + s].add(h); }
 }
 function wglow(R, key, c) {      // a glowing edge on the hero's weapon
@@ -2006,7 +2071,7 @@ const WEAR_AS = { skin: 'skin', hair: 'hair', beard: 'hair', fur: 'fur', metal: 
 const HERO_WEAR = { bram: { body: 'steel' }, vex: { skin: 'leather' }, senka: { skin: 'fur' }, zephyrus: { skin: 'fur', body: 'steel', hair: 'fur' }, golgoth: { skin: 'wood', body: 'wood' }, nerith: { skin: 'shell', body: 'silk', hair: 'shell' }, lyra: { body: 'silk' } };
 function heroWear(key, L) { const W = {}, A = Object.assign({}, WEAR_AS, HERO_WEAR[key]); for (const k in A) if (typeof L[k] === 'string' && L[k][0] === '#') W[L[k]] = A[k]; return W; }
 function buildHeroTemplate(key, skin) {
-  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.02, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04, golgoth: 1.3, zarek: 0.96, nerith: 0.9 }[key] || 1;
+  const L = heroLook(key, skin), sk = SKINS[key][skin | 0] || {}, bulk = { bram: 1.28, thorn: 1.26, kaela: 0.95, rook: 1.34, vex: 0.9, kiri: 0.86, tavi: 1.02, lyra: 0.9, zephyr: 0.92, orin: 1.0, mira: 0.92, sera: 0.9, miel: 0.92, hesta: 1.2, sorrel: 0.93, halvar: 1.02, odile: 0.88, senka: 0.98, zephyrus: 1.14, caelen: 0.94, sari: 0.93, hana: 0.94, vance: 1.04, golgoth: 1.3, zarek: 0.96, nerith: 0.9, sable: 0.92 }[key] || 1;
   const R = mkRig(bulk); R.look = L; R.key = key; PB.wear = heroWear(key, L); R.fig = FIGURE[key] || null; const info = HERO_BUILD[key](R, L); faceMouth(R, key, L);
   for (const n of sk.parts || []) SKIN_PARTS[n](R, L);
   if (L.wglow) wglow(R, key, L.wglow);
@@ -2018,7 +2083,7 @@ function buildHeroTemplate(key, skin) {
 function bonesOf(o) { const b = {}; o.traverse(x => { if (x.name) b[x.name] = x; }); return b; }
 /* A hero whose body has come in as a file (05ab_fig.js): the bones where that body has them, its skin on them, and on them what HERO_KIT
    builds: arms, and what floats or burns about the hero. */
-const HERO_KIT = {}, FIG_KEYS = new Set([...THINGS.map(n => 'u_' + n), 'caelen', 'hana', 'sari', 'kaela', 'bram', 'thorn', 'rook', 'vex', 'tavi', 'lyra', 'zephyr', 'orin', 'mira', 'sera', 'miel', 'hesta', 'sorrel', 'halvar', 'odile', 'senka', 'zephyrus', 'vance', 'zarek', 'nerith', 'kiri', 'kiri1', 'golgoth', 'u_pup']);
+const HERO_KIT = {}, FIG_KEYS = new Set([...THINGS.map(n => 'u_' + n), 'caelen', 'hana', 'sari', 'kaela', 'bram', 'thorn', 'rook', 'vex', 'tavi', 'lyra', 'zephyr', 'orin', 'mira', 'sera', 'miel', 'hesta', 'sorrel', 'halvar', 'odile', 'senka', 'zephyrus', 'vance', 'zarek', 'nerith', 'sable', 'kiri', 'kiri1', 'golgoth', 'u_pup']);
 /* What has always been built here and still is: pets, bees, orbs, flames, bells. They are taken off the hero as it used to be made (HERO_BUILD, on
    bones that are thrown away after) and put on the bones of its painted body. keep: a bone, with all that hangs from it, or [bone, how large,
    where from its parent: x, y, z, how many times larger or smaller the places of what hangs from it]; stub: bones the animation looks for, with nothing on them.
@@ -2090,6 +2155,9 @@ Object.assign(HERO_KIT, {
     const i = kitOld(R, L), h = skullOf(R), c = L.ndl || L.glow; for (let j = 0; j < 5; j++) { const a = (j - 2) * 0.46, m = glowPart(R, 'head', new THREE.CylinderGeometry(0.0035, 0.0095, 0.27, 6), c, Math.sin(a) * 0.19, h.mid + 0.055 + Math.cos(a) * 0.19, -0.155, 0); m.rotation.z = -a; m.rotation.x = -0.25; m.name = 'nd' + j; R.B[m.name] = m; } return i; },
   halvar: (R, L) => kitOld(R, L, ['lant', 'sov', 'sovB', ['sovH', 0.5, 0, -0.29, 0], ['sovL', 0.8], ['sovR', 0.8], 'sovT'], ['hvTop', 'hvF', 'hvB']),
   vance: (R, L) => kitOld(R, L, ['fill'], ['boil', 'pipe0', 'pipe1', 'ctL', 'ctR']),
+  sable(R, L) {       // her flock: hk0 (on the gauntlet), hk1, hk2, and the royal three (hk3..5), each with a wing on a bone of its own to either side
+    const i = kitOld(R, L), Gs = {}; for (let n = 0; n < 6; n++) { const k = 'hk' + n, h = R.nb(k, 0, 1.8, 0, R.B.body); h.scale.setScalar(n > 2 ? 0.92 : 0.98); for (const [s, q] of [['L', 1], ['R', -1]]) R.nb(k + s, q * HAWK_ROOT[0], HAWK_ROOT[1], HAWK_ROOT[2], h); const q = Gs[k + '|'] = new PB(); q.L = Gs[k + 'L|'] = new PB(); q.R = Gs[k + 'R|'] = new PB(); hawkParts(R.P(k), R.P(k + 'L'), R.P(k + 'R'), q, hawkCol(L, n > 2)); for (const s of ['', 'L', 'R']) R.P(k + s).bare = true; }
+    glowParts(R, Gs); return i; },
   zarek: (R, L) => kitOld(R, L, ['bkL', 'bkR', 'dartL', 'dartR', 'zring', 'spark', 'sparkL']),
   nerith(R, L) {       // the bell she wears, seen through, with its light in it; the frilled arms down her back; the ribbons she floats on; the little bell in her hand
     const h = skullOf(R), i = kitOld(R, L, [['bell', 0.66, 0, h.top - 0.015, -0.03], ['veil', 0.72, 0, h.top - 0.06, -0.17]]), t = R.old.B.hips.children.find(q => q.name === 'tend'); R.B.hips.add(t);
@@ -2607,6 +2675,7 @@ const STANCE = {   // idle arm pose: [armL.x, foreL.x, armL.z, armR.x, foreR.x, 
   glaive: [-0.84, -1.01, -0.63, -0.42, -0.78, 0.15],       // Zephyrus: the glaive across his body in both hands, its upper blade over his left shoulder: the right hand low before his hip, the left higher on the shaft
   tide: [-0.3, -0.62, 0.52, -0.5, -0.85, -0.4],       // Nerith: her arms adrift, a little out from her sides, the bell held up in the right
   zflick: [0.05, -0.42, 0.2, 0.05, -0.45, -0.2],       // Zarek: his hands empty and a little out from his sides, ready
+  falcon: [-0.32, -1.12, 0.62, -0.05, -0.34, -0.17],       // Sable: her left arm held out before her for a hawk to sit on, the rifle down at her side in her right hand
   maul: [0.1, -0.3, 0.6, 0.1, -0.3, -0.6],       // Golgoth: his long arms hanging well out from his sides, the claws over the ground (drawn back a little at the shoulder against the stoop of him, which would carry them out before him)
 };
 /* the colours of Caelen's stained glass: his shards, the pane in his coat, his mirrors and his storm are made of these */
@@ -2669,6 +2738,12 @@ function tri(u, a, b, c) {       // stance -> wind-up -> strike (lands at 0.6) -
 /* Skill clips. Each channel is [time, value, time, value, ...] over the clip's 0..1 and is blended in and out on its own.
    hipY is an offset; spin and roll are whole turns of the body; hop is the peak lift in metres. */
 const CLIPS = {
+  fflare:  { d: 0.6, aRx: [0, -0.7, 0.14, -1.2, 0.24, -1.5, 0.32, -1.72, 0.5, -1.48, 1, -1.2], fRx: [0, -0.5, 0.24, -0.05, 0.32, -0.16, 0.5, -0.08, 1, -0.3], aRz: [0, -0.1, 0.24, 0.06, 1, 0], aLx: [0, -0.9, 0.26, -1.0, 0.42, -1.6, 1, -1.2], fLx: [0, -1.5, 0.26, -1.6, 0.42, -0.15, 1, -0.7], aLz: [0, 0.5, 0.42, 0.28, 1, 0.4], spRy: [0, -0.35, 0.24, -0.45, 0.42, 0.3, 1, 0], hipRx: [0, 0.02, 0.24, -0.06, 0.32, -0.16, 0.5, 0.08], lLx: [0, 0, 0.24, -0.4, 1, 0], lRx: [0, 0, 0.24, 0.3, 1, 0], headRx: [0, 0] },       // Sable: the flare from a straight arm, the kick of it, and her other hand flung out after it: loose
+  fvent:   { d: 0.5, snap: 1, aRx: [0, -1.25, 0.12, -1.5, 0.5, -1.15, 1, -0.6], fRx: [0, -0.08, 0.12, -0.2, 1, -0.4], aRz: [0, 0.05], aLx: [0, -1.3, 0.3, -0.9], fLx: [0, -0.35, 0.3, -1.0], aLz: [0, 0.75], hipRx: [0, -0.36, 0.6, -0.16, 1, 0], headRx: [0, 0.2], lLx: [0, -0.9, 0.6, -0.55, 1, 0], sLx: [0, 0.6, 1, 0.2], lRx: [0, -0.5, 1, 0], sRx: [0, 0.85, 1, 0.2] },       // the blank, fired as she goes back off the ground
+  fcall:   { d: 0.95, hop: 0.06, aRx: [0, -0.6, 0.2, -2.55, 0.62, -2.6, 1, -1.4], fRx: [0, -0.5, 0.2, -0.12], aRz: [0, -0.12, 0.2, -0.22], aLx: [0, -0.8, 0.3, -1.1, 0.46, -2.85, 1, -2.4], fLx: [0, -1.2, 0.3, -1.3, 0.46, -0.12], aLz: [0, 0.4, 0.46, 0.35], headRx: [0, 0, 0.24, -0.38, 1, -0.2], hipRx: [0, 0.05, 0.24, -0.12], spRy: [0, -0.3, 0.46, 0.25] },       // the signal flare put up into the sky, and then the gauntlet: all of them, up
+  fdrop:   { d: 0.6, aLx: [0, -2.9, 0.18, -3.0, 0.4, -1.15, 1, -0.9], fLx: [0, -0.12, 0.4, -0.05], aLz: [0, 0.3, 0.4, 0.05], spRy: [0, 0.3, 0.4, -0.4, 1, 0], hipRx: [0, -0.1, 0.4, 0.26], lLx: [0, 0, 0.4, -0.45, 1, 0], lRx: [0, 0, 0.4, 0.3, 1, 0], headRx: [0, -0.3, 0.4, 0.1] },       // and brought down
+  fsend:   { d: 0.6, aLx: [0, 0.1, 0.2, 0.25, 0.44, -1.95, 1, -1.5], fLx: [0, -1.5, 0.2, -1.6, 0.44, -0.12, 1, -0.6], aLz: [0, 0.35, 0.2, 0.45, 0.44, 0.42], spRy: [0, 0.35, 0.2, 0.5, 0.44, -0.35, 1, 0], hipRx: [0, 0.1, 0.44, -0.08], hipY: [0, -0.05, 0.44, 0.02, 1, 0], headRx: [0, 0.05, 0.44, -0.25] },       // a hawk thrown off the gauntlet, up and out
+  fhome:   { d: 0.6, aLx: [0, -1.0, 0.25, -1.45, 1, -1.0], fLx: [0, -1.0, 0.25, -0.75], aLz: [0, 0.35, 0.25, 0.75, 1, 0.45], aRx: [0, -0.4, 0.25, 0.1], spRy: [0, 0, 0.25, 0.35, 1, 0], headRx: [0, 0, 0.25, -0.22], headRy: [0, 0.3] },       // the arm held out for them to come to
   zthrust: { d: 0.55, zk: [0.24, 'fwd'], aRx: [0, -0.55, 0.16, -0.6, 0.28, -1.55, 0.6, -1.5, 1, -1.2], fRx: [0, -1.0, 0.16, -1.1, 0.28, -0.03, 1, -0.2], aRz: [0, -0.95, 0.16, -1.0, 0.28, 0.05, 1, 0], aLx: [0, -0.55, 0.16, -0.6, 0.28, 0.3, 1, 0.1], fLx: [0, -1.0, 0.16, -1.1, 0.28, -0.4], aLz: [0, 0.95, 0.16, 1.0, 0.28, 0.45, 1, 0.3],
     spRy: [0, -0.15, 0.16, -0.3, 0.28, 0.45, 1, 0.15], hipRx: [0, -0.08, 0.16, -0.1, 0.28, 0.22, 1, 0.08], lLx: [0, 0, 0.28, -0.45, 1, -0.3], lRx: [0, 0, 0.28, 0.3, 1, 0.2], sLx: [0, 0.1, 0.28, 0.25], sRx: [0, 0.2, 0.28, 0.4], headRx: [0, -0.1, 0.28, 0.05] },       // (Zarek, and each of his skills: arms flung wide as the darts he calls wheel about him, then out with them. Here his right palm is thrust at them and the darts go with the bolt)
   zplant:  { d: 0.6, zk: [0.26, 'down'], aRx: [0, -0.9, 0.16, -1.0, 0.3, -0.5, 1, -0.5], aLx: [0, -0.9, 0.16, -1.0, 0.3, -0.5, 1, -0.5], aRz: [0, -1.3, 0.16, -1.4, 0.3, -0.9, 1, -0.8], aLz: [0, 1.3, 0.16, 1.4, 0.3, 0.9, 1, 0.8], fRx: [0, -0.6, 0.16, -0.7, 0.3, -0.05], fLx: [0, -0.6, 0.16, -0.7, 0.3, -0.05],
@@ -2790,7 +2865,8 @@ const HERO_CLIPS = { bram: ['rush', 'guard', 'leap', null, 'heave'], thorn: ['th
   zephyrus: ['zdash', 'zgale', 'zcrash'], caelen: ['wspike', 'wmirror', 'wstorm'], sari: ['cgears', 'crift', 'cglass'], hana: ['hcrane', 'hstorm', 'hfold', null, 'hstep'],
   vance: ['vblast', 'lobL', 'vanchor', null, 'vvent', null], golgoth: ['groot', 'gburst', 'gsink'],
   zarek: ['zthrust', 'zplant', 'zcall', null, null, null, null, null, null, null, null, null, 'zhurl'],
-  nerith: ['ntide', 'nbubble', 'nflood'] };       // (12: Grounding Spire, his fourth skill: castI 13)       // (vance 1: the canister, lobbed with his left hand; 4: Recoil Vent)       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (sorrel 5: each round of the four)
+  nerith: ['ntide', 'nbubble', 'nflood'],
+  sable: ['fflare', 'fvent', 'fcall', null, null, 'fdrop', null, null, null, null, null, null, 'fsend', 'fhome'] };       // (12: Grounding Spire, his fourth skill: castI 13)       // (vance 1: the canister, lobbed with his left hand; 4: Recoil Vent)       // (1: Anneal is a pose she holds, not a motion: s.kneel; 4: Rise. What her sword does in each is in longStep)       // (sorrel 5: each round of the four)
 /* a hero as it was before it was made over (a recording of an older match): the clips of the kit it had then */
 const CLIPS_WAS = { halvar: ['raise', 'lunge', 'roar', null, null, null, 'lunge', 'roar', 'leap'] };
 function KF(u, a) { if (u <= a[0]) return a[1]; for (let i = 2; i < a.length; i += 2) if (u <= a[i]) return lerp(a[i - 1], a[i + 1], smooth((u - a[i - 2]) / (a[i] - a[i - 2]))); return a[a.length - 1]; }
@@ -2857,6 +2933,9 @@ function clothStep(v, t, dt, flare) {
 const _rq = { y: 0, rx: 0, hz: 0, yaw: null, spin: 0, wp: 0, gz: null };       // wp: a turn of what the right hand holds, about the grip
 function kneel(p, d) { p.hipY -= 0.34 * d; p.lLx = lerp(p.lLx, -1.4, d); p.sLx = lerp(p.sLx, 1.4, d); p.lRx = lerp(p.lRx, 0.15, d); p.sRx = lerp(p.sRx, 1.5, d); p.hipRx = lerp(p.hipRx, 0.1, d); }
 const RECALL = {
+  sable(p, R, T, k) {      // the rifle grounded at her side, she winds the hawk on her wrist with a fingertip and looks it over; at the last the arm goes up, and it is off, and she after it
+    const u = smooth(seg01(k, 0.82, 0.94)), w = Math.sin(T * 5) * (1 - u); p.aLx = lerp(-0.95, -2.75, u); p.fLx = lerp(-1.35, -0.15, u); p.aLz = lerp(0.16, 0.3, u); p.aRx = lerp(-0.95 + w * 0.04, -0.2, u); p.fRx = lerp(-1.75 + w * 0.09, -0.4, u); p.aRz = lerp(0.42, -0.2, u);
+    p.headRx = lerp(0.2, -0.45, u); p.headRy = 0.25 * (1 - u); p.spRy = 0.12 * (1 - u); p.hipRx = lerp(0.02, -0.08, u); R.y = u * 0.05; },
   nerith(p, R, T, k) {      // she lets herself hang in the water: arms adrift, turning slowly, going up and down on the beat of her bell; at the last both arms go down and she is drawn up like a breath
     const u = smooth(seg01(k, 0.82, 0.94)), w = Math.sin(T * 1.6); p.aRx = lerp(-0.6 + w * 0.2, 0.25, u); p.aLx = lerp(-0.6 - w * 0.2, 0.25, u); p.aRz = lerp(-1.05 - w * 0.15, -0.15, u); p.aLz = lerp(1.05 - w * 0.15, 0.15, u); p.fRx = -0.45; p.fLx = -0.45; p.headRx = lerp(0.12, -0.5, u); R.y = 0.1 + Math.sin(T * 2.2) * 0.07 + u * 0.12; R.spin = 0.35 + u * 2; },
   bram(p, R, T, k) {       // the oath: weapon held high, a fist beaten on the breastplate
@@ -3046,6 +3125,10 @@ const win = (u, a, b, e) => u <= a || u >= b ? 0 : smooth(Math.min(1, (u - a) / 
 const _legDepth = (p, tx, sx) => { const a = p.hipRx + tx, b = a + sx; return 0.36 * Math.cos(a) + Math.max(0.42 * Math.cos(b), 0.09); };
 const footed = p => Math.max(_legDepth(p, p.lLx, p.sLx), _legDepth(p, p.lRx, p.sRx));
 const IDLE = {
+  sable(p, Q, T, I, v) {       // she lifts the hawk on her wrist and it stretches its wings for her (v.hkI: flockStep); then she looks along the skyline, the rifle laid back on her shoulder
+    const u = (T % 9) / 9, a = I * win(u, 0.05, 0.48, 0.08), b = I * win(u, 0.55, 0.96, 0.07); v.hkI = I * win(u, 0.16, 0.42, 0.05);
+    p.aLx = lerp(p.aLx, -1.05, a); p.fLx = lerp(p.fLx, -1.3, a); p.aLz = lerp(p.aLz, 0.3, a); p.headRy = 0.42 * a + b * 0.6 * Math.sin(seg01(u, 0.6, 0.94) * TAU); p.headRx = -0.12 * a - 0.05 * b; Q.hz = 0.1 * a;
+    p.aRx = lerp(p.aRx, -0.5, b); p.fRx = lerp(p.fRx, -2.55, b); p.aRz = lerp(p.aRz, -0.12, b); p.spRy += 0.12 * a - 0.08 * b; p.hipRx -= 0.02 * I; },
   nerith(p, Q, T, I) {       // she lifts the little bell to her ear, rings it, and listens; then lets a hand trail through her own ribbons
     const u = (T % 7.5) / 7.5, a = I * win(u, 0.06, 0.5, 0.09), b = I * win(u, 0.58, 0.95, 0.09), r = Math.sin(T * 13) * win(u, 0.18, 0.32, 0.03);
     p.aRx = lerp(p.aRx, -1.5, a); p.fRx = lerp(p.fRx, -2.0 + r * 0.16, a); p.aRz = lerp(p.aRz, -0.3 + r * 0.1, a); Q.hz = -0.22 * a + 0.12 * b; p.headRy = -0.3 * a + 0.3 * b; p.aLx = lerp(p.aLx, 0.25 + Math.sin(T * 1.7) * 0.2, b); p.aLz = lerp(p.aLz, 0.75, b); p.fLx = lerp(p.fLx, -0.2, b); p.headRx = lerp(p.headRx, 0.18, b); Q.y = Math.sin(T * 1.3) * 0.04 * I; },
@@ -3217,14 +3300,14 @@ function animHero(v, s, t, dt) {
   if (v.style === 'cannon') { const q = 1 - rk; hipRy = VN.hy * q; p.spRy -= lerp(VN.twR, VN.tw, q); p.lLx -= 0.14 * q; p.sLx += 0.1 * q; p.lRx += 0.16 * q; p.sRx += 0.12 * q; p.hipY -= 0.012 * q; }       // Vance carries the cannon across him, his left shoulder leading; standing, a foot before the other under its weight
   if (v.style === 'rifle') p.spRy -= SR_TW * (v.srG == null ? 1 : v.srG);       // Sorrel stands to her gun, her left shoulder leading (srGrip)
   let headRz = 0, bodyRx = 0, bodyY = 0, spin = 0, orb = 0, atkSpin = -1, flare = 0, gx = 0, gz = GLAIVE_Z;       // flare: a gust in the clothes from what the body is doing, on top of the wind of moving
-  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' || v.style === 'cannon' ? 0.12 : v.style === 'weave' ? 0.3 : v.style === 'chrono' || v.style === 'tide' ? 0.2 : v.style === 'maul' ? 0.7 : 1;
+  const light = v.style === 'bow' || v.style === 'smash' || v.style === 'hurl' ? 0.35 : v.style === 'rifle' || v.style === 'glaive' || v.style === 'cannon' ? 0.12 : v.style === 'weave' ? 0.3 : v.style === 'chrono' || v.style === 'tide' ? 0.2 : v.style === 'falcon' ? 0.22 : v.style === 'maul' ? 0.7 : 1;
   p.aLx += sw * 0.55 * rk * light; p.aRx += -sw * 0.45 * rk * (v.style === 'bow' ? 1 : v.style === 'glaive' || v.style === 'cannon' ? 0.12 : 0.4);
   if (v.hover) { p.hipY += v.hover + Math.sin(t * 2.4 + v.seed) * 0.05; p.lLx = 0.12 + rk * 0.25; p.lRx = -0.1 + rk * 0.3; p.sLx = 0.4; p.sRx = 0.55; }
   /* at rest: nothing asked of it for a moment, and from then on what this hero does with time on its hands (IDLE) */
   const rest = !s.moving && !(s.atk >= 0) && !v.clip && !(s.cast > 0) && !s.stun && !(s.air > 0) && !(s.dead > 0) && !(s.recall > 0) && !(s.kneel > 0) && !(s.siege > 0) && !s.dash && !s.leap && !(s.arrive > 0) && !s.spin && !s.busy;
   v.idle = rest ? (v.idle || 0) + dt : 0;
   const I = v.idle > IDLE_AT ? smooth(Math.min(1, (v.idle - IDLE_AT) / 0.7)) : 0, Q = _iq; v.idW = I; Q.y = Q.rx = Q.hz = Q.spin = Q.wp = Q.wps = Q.wys = Q.wo = Q.orb = 0; Q.gz = null;
-  v.gsI = 0; if (I > 0) { const fn = IDLE[v.key]; if (fn) fn(p, Q, v.idle - IDLE_AT, I, v); headRz += Q.hz; bodyY += Q.y; bodyRx += Q.rx; }
+  v.gsI = 0; v.hkI = 0; if (I > 0) { const fn = IDLE[v.key]; if (fn) fn(p, Q, v.idle - IDLE_AT, I, v); headRz += Q.hz; bodyY += Q.y; bodyRx += Q.rx; }
   /* an attack: the first, second or third of this hero's string (v.av), each a different motion over the same timing (gathered by
      0.42, landing at 0.6) */
   const A = s.atk, av = v.av || 0;
@@ -3300,6 +3383,13 @@ function animHero(v, s, t, dt) {
         p.aRx = lerp(p.aRx, -1.44 - 0.2 * kick, e); p.fRx = lerp(p.fRx, -0.1, e); p.aRz = lerp(p.aRz, 0.1, e); p.aLx = lerp(p.aLx, -1.32 - 0.12 * kick, e); p.fLx = lerp(p.fLx, -0.28, e); p.aLz = lerp(p.aLz, -0.55, e); p.headRy = 0.25 * e; p.headRx = 0.06 * e - 0.1 * kick * e; p.hipRx -= 0.07 * kick * e;
         if (av === 2) { const kn = e * clamp((v.clipDur - 0.24) / 0.2, 0.35, 1); p.hipRx += 0.1 * kn; p.lLx = lerp(p.lLx, -1.45, kn); p.sLx = lerp(p.sLx, 1.55, kn); p.lRx = lerp(p.lRx, 0.2, kn); p.sRx = lerp(p.sRx, 1.45, kn); p.hipY += footed(p) - 0.78; p.headRx += 0.08 * e; }       // (leaning into the stock)
         break;
+      }
+      case 'falcon': {       // Sable: from a straight arm; from the hip; and across the gauntlet, the barrel laid on it. Each time her left arm goes up as the shot leaves (at 0.6), and a hawk with it
+        const e = smooth(seg01(A, 0, 0.3)) * (1 - smooth(seg01(A, 0.84, 1))), kick = A >= 0.6 ? 1 - smooth(seg01(A, 0.6, 0.82)) : 0, up = A >= 0.5 ? smooth(seg01(A, 0.5, 0.64)) * (1 - smooth(seg01(A, 0.8, 1))) : 0;
+        if (av === 1) { p.aRx = lerp(p.aRx, 0.2 - 0.12 * kick, e); p.fRx = lerp(p.fRx, -1.72 - 0.12 * kick, e); p.aRz = lerp(p.aRz, -0.14, e); p.spRy = lerp(p.spRy, 0.12, e); p.lLx = lerp(p.lLx, -0.3, e); p.lRx = lerp(p.lRx, 0.28, e); }
+        else if (av === 2) { p.aRx = lerp(p.aRx, -1.34 - 0.1 * kick, e); p.fRx = lerp(p.fRx, -0.16 - 0.06 * kick, e); p.aRz = lerp(p.aRz, 0.3, e); p.spRy = lerp(p.spRy, 0.32, e); p.aLx = lerp(p.aLx, -1.15, e); p.fLx = lerp(p.fLx, -1.45, e); p.aLz = lerp(p.aLz, -0.1, e); p.headRx = 0.08 * e; p.lLx = lerp(p.lLx, -0.4, e); p.sLx = lerp(p.sLx, 0.35, e); p.lRx = lerp(p.lRx, 0.3, e); }
+        else { p.aRx = lerp(p.aRx, -1.46 - 0.12 * kick, e); p.fRx = lerp(p.fRx, -0.05 - 0.1 * kick, e); p.aRz = lerp(p.aRz, 0.04, e); p.spRy = lerp(p.spRy, 0.3, e); p.headRy = -0.1 * e; p.lRx = lerp(p.lRx, -0.25, e); p.lLx = lerp(p.lLx, 0.22, e); }
+        p.aLx = lerp(p.aLx, -1.9, up); p.fLx = lerp(p.fLx, -0.35, up); p.aLz = lerp(p.aLz, 0.5, up); p.hipRx -= 0.07 * kick * e; p.headRx -= 0.06 * kick * e; break;
       }
       case 'cannon': {       // Vance, all from the hip: squared up to it; a long step into it; and down low behind it. His chest comes round until the cannon points where he faces, it kicks as the shot leaves (0.6), and he rides it back. (At anchor the pose is s.siege's, below, and the kick with it)
         const e = smooth(seg01(A, 0, 0.3)) * (1 - smooth(seg01(A, 0.86, 1))), kick = A >= 0.6 ? 1 - smooth(seg01(A, 0.6, 0.9)) : 0;
@@ -3478,6 +3568,7 @@ function animHero(v, s, t, dt) {
   }
   clothStep(v, t, dt, flare + (v.hover ? 0.12 : 0));
   if (B.tend) nerStep(v, B, s, t, dt, A, C, cu);
+  if (B.hk0) flockStep(v, B, s, t, dt, A, C);
   if (B.pup) pupStep(v, s, t, dt);
   if (B.skorb) { B.skorb.rotation.y = t * 1.7 + v.seed; B.skorb.position.y = 1.12 + Math.sin(t * 2.1 + v.seed) * 0.06; }
   if (B.orb) { const oi = v.orbI = (v.orbI || 0) + ((I > 0 ? Q.orb : 0) - (v.orbI || 0)) * Math.min(1, dt * 6), oa = t * 1.5; B.orb.position.x = Math.sin(oa) * 0.62 * oi; B.orb.position.z = lerp(0.3 + orb * 0.5, Math.cos(oa) * 0.62, oi); B.orb.position.y = 1.22 + Math.sin(t * 2.6) * 0.06 + (v.hover || 0); const sc = 1 + Math.max(0, orb) * 0.6; B.orb.scale.set(sc, sc, sc); B.motes.rotation.y = t * 3.2; B.motes.rotation.x = t * 1.1; }

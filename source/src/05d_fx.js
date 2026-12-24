@@ -178,7 +178,7 @@ function fxAdd(m, dur, upd) { let n = 0; m.traverse(x => { if (x.isMesh || x.isS
 function later(t, fn) { const who = FX.who, hue = FX.hue; FX.q.push({ t, fn: who || hue ? () => { FX.who = who; FX.hue = hue; try { fn(); } finally { FX.who = FX.hue = null; } } : fn }); }
 /* The painted pictures of the effects (art/fx.webp, fx.json: art/fx.py): each goes into the place of the plain drawing of its kind, so that whatever is drawn with that is painted
    from then on. SEAL: the circle each hero's great skills are drawn in: no two of a kind alike. */
-const SEAL = { kaela: 's_fire', bram: 's_shield', thorn: 's_nature', rook: 's_earth', vex: 's_shadow', tavi: 's_holy', kiri: 's_shadow', lyra: 's_ice', zephyr: 's_wind', orin: 's_nature', mira: 's_hunt', sera: 's_holy', miel: 's_honey', hesta: 's_drum', sorrel: 's_gun', halvar: 's_fire', odile: 's_petal', senka: 's_moth', zephyrus: 's_wind', caelen: 's_glass', sari: 's_clock', hana: 's_paper', vance: 's_gun', golgoth: 's_nature', zarek: 's_storm', nerith: 's_sea' };
+const SEAL = { kaela: 's_fire', bram: 's_shield', thorn: 's_nature', rook: 's_earth', vex: 's_shadow', tavi: 's_holy', kiri: 's_shadow', lyra: 's_ice', zephyr: 's_wind', orin: 's_nature', mira: 's_hunt', sera: 's_holy', miel: 's_honey', hesta: 's_drum', sorrel: 's_gun', halvar: 's_fire', odile: 's_petal', senka: 's_moth', zephyrus: 's_wind', caelen: 's_glass', sari: 's_clock', hana: 's_paper', vance: 's_gun', golgoth: 's_nature', zarek: 's_storm', nerith: 's_sea', sable: 's_hawk' };
 const FX_IS = { swirl: 'vortex', crack: 'cracks', streak: 'dash', frost: 's_ice', comb: 's_honey', rune: 's_holy' };       // (what there was, and what is painted in its place)
 function fxPics() {
   Promise.all([artGet('fx.json', r => r.json()), artGet('fx.webp').then(b => artPic(b, 0))]).then(([at, im]) => {
@@ -189,7 +189,7 @@ function fxPics() {
   }).catch(e => console.warn('fx pictures', e));
 }
 /* A skill whose colour is next to white is drawn in the light its skin gives off, or failing that in one of its hero's own: white light over a bright map says nothing. */
-const FX_ACC = { bram: '#ffc94a', thorn: '#5fe07a', rook: '#ff9a3c', tavi: '#ffcf5a', lyra: '#57c8ff', zephyr: '#3fe0c8', orin: '#8fe04a', mira: '#ffc24a', sera: '#ffd24a', miel: '#ffb52e', hesta: '#ffb24a', sorrel: '#5fd0ff', odile: '#ff7fc4', senka: '#9f7bff', zephyrus: '#4fd8e8', caelen: '#7f9cff', sari: '#ffd23f', hana: '#ff5a4a', vex: '#a45cff', kiri: '#b45cff', zarek: '#4fc3ff', nerith: '#58d8f0' }, _rich = new Map();
+const FX_ACC = { bram: '#ffc94a', thorn: '#5fe07a', rook: '#ff9a3c', tavi: '#ffcf5a', lyra: '#57c8ff', zephyr: '#3fe0c8', orin: '#8fe04a', mira: '#ffc24a', sera: '#ffd24a', miel: '#ffb52e', hesta: '#ffb24a', sorrel: '#5fd0ff', odile: '#ff7fc4', senka: '#9f7bff', zephyrus: '#4fd8e8', caelen: '#7f9cff', sari: '#ffd23f', hana: '#ff5a4a', vex: '#a45cff', kiri: '#b45cff', zarek: '#4fc3ff', nerith: '#58d8f0', sable: '#ffc23a' }, _rich = new Map();
 function richOf(h, c) {
   if (!h || !c) return c; const k = h.key + h.skin + c; let v = _rich.get(k); if (v) return v; const ch = q => { const a = new THREE.Color(q); return Math.max(a.r, a.g, a.b) - Math.min(a.r, a.g, a.b); }; v = c;
   if (ch(c) < 0.42) { const L = h.look || {}, g = (h.key === 'caelen' ? null : [L.glow, L.trim].find(q => typeof q === 'string' && ch(q) > 0.42)) || FX_ACC[h.key] || c, a = new THREE.Color(c), b = new THREE.Color(g); v = '#' + a.lerp(b, 0.72 * (1 - ch(c) / 0.42) + 0.18).getHexString(); }
@@ -921,7 +921,7 @@ function zkCrackle(tid, c, c2, dur, big) {
 }
 /* What each hero's skills are made of, besides their own shapes: thrown up where they are cast and where they land (motif3), so that whose skill it was can be told
    from what it leaves in the air. */
-const MOTIF = { kaela: 'fire', bram: 'light', thorn: 'leaf', rook: 'stone', vex: 'dark', tavi: 'sand', kiri: 'dark', lyra: 'ice', zephyr: 'wind', orin: 'leaf', mira: 'sand', sera: 'light', miel: 'honey', hesta: 'sound', sorrel: 'gun', halvar: 'fire', odile: 'petal', senka: 'dark', zephyrus: 'wind', caelen: 'glass', sari: 'sand', hana: 'paper', vance: 'gun', golgoth: 'leaf', zarek: 'bolt', nerith: 'water' };
+const MOTIF = { kaela: 'fire', bram: 'light', thorn: 'leaf', rook: 'stone', vex: 'dark', tavi: 'sand', kiri: 'dark', lyra: 'ice', zephyr: 'wind', orin: 'leaf', mira: 'sand', sera: 'light', miel: 'honey', hesta: 'sound', sorrel: 'gun', halvar: 'fire', odile: 'petal', senka: 'dark', zephyrus: 'wind', caelen: 'glass', sari: 'sand', hana: 'paper', vance: 'gun', golgoth: 'leaf', zarek: 'bolt', nerith: 'water', sable: 'feather' };
 function motif3(who, x, y, z, n, c, out, up) {       // n: how many pieces; out, up: how fast they fly, to the sides and up
   const K = MOTIF[who]; if (!K || FX.list.length > 120) return; n = Math.max(1, Math.round(n * (V.q === 0 ? 0.6 : 1))); const hot = lite(c, 0.45), deep = shade(c, -0.3), R = () => Math.random() - .5;
   const fly = (S, k, hex, s0, s1, life, a, grav, drag, kd) => { for (let i = 0; i < k; i++) { const q = Math.random() * TAU, v = out * (0.35 + Math.random() * 0.75); S.emit(x + Math.cos(q) * 0.2, y + R() * 0.3, z + Math.sin(q) * 0.2, Math.cos(q) * v, up * (0.4 + Math.random() * 0.9), Math.sin(q) * v, life * (0.7 + Math.random() * 0.6), s0 * (0.7 + Math.random() * 0.6), s1, typeof hex === 'string' ? hex : hex[i % hex.length], a, grav, drag, kd); } };
@@ -937,6 +937,7 @@ function motif3(who, x, y, z, n, c, out, up) {       // n: how many pieces; out,
     case 'honey': fly(FX.add, n, ['#ffc23a', '#ffe08a', c], 0.2, 0.07, 0.8, 1, 6, 1, 0); fly(FX.alpha, n >> 1, '#e8a527', 0.17, 0.1, 0.8, 0.95, 9, 0.6, 0); break;
     case 'water': decal3(GX.tex.splash, x, z, 0.5 + out * 0.2, 0.55, c, 0.9, { r0: 0.3, gk: 0.7, fin: 0.05, fout: 0.6 }); fly(FX.add, n * 2, ['#e6fdff', c, hot], 0.15, 0.05, 0.65, 1, 9, 0.6, 0); break;
     case 'petal': petals3(x, y, z, n, 0.9, '#ffd0e4', '#ff8fc0', out, up > 2); fly(FX.add, n >> 1, c, 0.14, 0.03, 0.6, 1, 0.5, 2, 0); break;
+    case 'feather': petals3(x, y, z, n, 0.9, '#ffd76a', '#b98328', out, up > 2); fly(FX.add, n, ['#fff0b8', c], 0.14, 0.03, 0.55, 1, 3, 1.4, 0); break;
     case 'paper': petals3(x, y, z, n, 0.9, '#fff6e4', '#e2402f', out, up > 2); fly(FX.add, n >> 1, c, 0.15, 0.03, 0.5, 1, 1, 2, 0); break;
     case 'bolt': for (let i = 0; i < Math.min(4, 1 + (n >> 2)); i++) { const q = Math.random() * TAU, d = 0.5 + out * 0.16; bolt3(x, y, z, x + Math.cos(q) * d, Math.max(0.05, y + R() * d), z + Math.sin(q) * d, i % 2 ? hot : c, 0.03, 0.18, 0.35, 4); } fly(FX.add, n, [c, '#ffffff'], 0.14, 0.02, 0.4, 1, 3, 1, 0); break;
     case 'glass': shards3(x, y, z, Math.min(8, n), GLASS_D[(Math.random() * 5) | 0], out * 1.2, 0.55); fly(FX.add, n, GLASS_D, 0.15, 0.03, 0.7, 1, 2, 1.6, 0); break;
@@ -1628,6 +1629,55 @@ const SKFX = {
     const c2 = h ? skinColor(h.key, h.skin, 2) : c; gRot(e.tid, c2, hvL(h, 'spore', '#9dff5a'), Math.max(0.3, e.dur || 4));
     if (V.me && (e.id === V.me.id || e.tid === V.me.id)) text3(x, 3.4, z, 'ROT', c2, false, 0.9);
   },
+  /* Sable. What strikes is gold, what finds and marks is teal (her lens). A hawk that goes out on a dive is the shot itself (its look,
+     'hawk'); hawkBack brings it home from where it struck: to her, or to the post it is keeping. */
+  sableL(e, x, z, c, h) {       // Aether Lock: a sight closes on whoever it is (the mark that stays: the view's lockMark)
+    const g = nrC(h, 'lens', '#6fe6ec'); decal3(GX.tex.mark, x, z, 0.75, 0.4, g, 0.95, { r0: 1.7, gk: 0.6, spin: 5, fout: 0.35 }); ring3(x, z, 1.4, 0.6, 0.3, g, 0.9, true); glint3(x, 1.5, z, 1.1, 0.3, g); },
+  sableD(e, x, z, c, h) {       // a hawk off the gauntlet (or down off its post): a beat of its wings, and a feather or two left behind
+    const y = e.up ? 3.0 : 1.7; if (FX.list.length > 150) return; flash3(x, y, z, 0.9, 0.12, '#ffd76a'); petals3(x, y, z, 3, 0.7, '#ffd76a', '#b98328', 1.6); },
+  sableH(e, x, z, c, h) {       // and home on somebody: talons across them, sparks off the brass; under a third of their health it is a killing stroke
+    const v = V.views.get(e.tid), y = v && v.root.visible ? (v.top || 1.7) * 0.55 : 0.9, g = '#ffcf5c', hot = '#fff2c0', a = Math.random() * 0.8 - 0.4;
+    for (let i = -1; i <= 1; i++) cut3(x + i * 0.13, y, z, e.low ? 1.7 : 1.15, 0.9 + a + i * 0.06, i ? g : hot, 0.22); flash3(x, y, z, e.low ? 2.3 : 1.4, 0.16, g); sparks(x, y, z, e.low ? 10 : 6, hot, 3.4, 0.1, 0.35, 1.2);
+    if (e.low) { ring3(x, z, 0.2, 1.1, 0.28, g, 0.9, true); xcut(x, y, z, 1.9, '#ffb02e', 0.26); }
+    hawkBack(h, e.hk, x, y, z, e.back, e.px == null ? null : [e.px * S3, e.py * S3]); },
+  sable0(e, x, z, c, h) {       // Razor-Feather Volley: the flare out of the rifle's mouth, and a line of gold light all the way it goes
+    const a = e.ang || 0, v = h && V.views.get(h.id), L = (e.len || RF_RANGE) * S3; let mx = x + Math.cos(a) * 0.9, my = 1.15, mz = z + Math.sin(a) * 0.9; if (v && v.root.visible) { const m = muzzleOf(v); mx = m.x; my = m.y; mz = m.z; }
+    flash3(mx, my, mz, 2.6, 0.18, c); flash3(mx, my, mz, 1.2, 0.12, '#ffffff'); vring3(mx, my, mz, a, 0.1, 0.75, 0.28, c, 0.95); sparks(mx, my, mz, 10, '#fff0b8', 4, 0.12, 0.35, 0.8); smoke(mx, my, mz, 3, '#d9cfc0', 0.35, 0.5, 0.2);
+    streak3(x, z, x + Math.cos(a) * L, z + Math.sin(a) * L, RF_W * S3 * 1.4, 0.5, c, 0.075, 0.55); },
+  sable0e(e, x, z, c) { flash3(x, 0.9, z, 1.8, 0.2, c); ring3(x, z, 0.2, 1.0, 0.3, c, 0.8, true); sparks(x, 0.9, z, 8, '#fff0b8', 3, 0.12, 0.4, 1.2); },
+  sable0f(e, x, z, c) {       // each hawk rears and looses its fan
+    const a = e.ang || 0, px = x + Math.cos(a) * 0.4, pz = z + Math.sin(a) * 0.4; vring3(px, 1.3, pz, a, 0.1, 0.65, 0.24, c, 0.85); flash3(px, 1.3, pz, 1.3, 0.14, c); slash3(x, z, a, 0.34, 1.7, 0.22, c, 1.05, { thin: 1, op: 0.5, edge: 0.8 }); },
+  sable0h(e, x, z, c) { cut3(x, 1.0, z, e.m ? 0.7 : 1.1, -(e.ang || 0) + 0.3, e.m ? c : '#fff2c0', 0.18); sparks(x, 1.0, z, e.m ? 3 : 6, c, 2.6, 0.09, 0.3, 1); if (!e.m) flash3(x, 1.0, z, 1.1, 0.12, c); },
+  sable3(e, x, z, c, h) {       // Skyward Patrol: a hawk thrown up off her arm, and a dotted way through the air to where it is going (the hawk: the area's look, 'patrol')
+    const x1 = e.x1 * S3, z1 = e.y1 * S3, T = Math.max(0.15, e.t || 0.4), n = Math.min(16, Math.max(5, Math.round(Math.hypot(x1 - x, z1 - z) / 0.7))); flash3(x, 1.8, z, 1.3, 0.16, c); ring3(x, z, 0.2, 0.9, 0.35, c, 0.7, true);
+    for (let i = 1; i <= n; i++) { const q = i / n; later(q * T * 0.85, () => FX.add.emit(lerp(x, x1, q), 1.7 + 1.5 * Math.sin(q * HP2) + 0.6 * Math.sin(q * Math.PI), lerp(z, z1, q), 0, 0, 0, 0.7, 0.2, 0.06, c, 0.95, 0, 0, 0)); }
+    later(T, () => { ring3(x1, z1, 0.4, SKP_R * S3, 0.5, c, 0.5, true); decal3(GX.tex.rune, x1, z1, SKP_R * S3 * 0.8, 0.9, c, 0.55, { spin: 1.4, r0: 1 }); }); },
+  sable3h(e, x, z, c) {       // the darts it grazes whoever comes in with
+    const x0 = e.x0 * S3, z0 = e.y0 * S3; for (let i = 0; i < 3; i++) later(i * 0.06, () => { const jx = (Math.random() - .5) * 0.7, jz = (Math.random() - .5) * 0.7; beam3(x0 + (x - x0) * 0.6 + jx, 3.0, z0 + (z - z0) * 0.6 + jz, x + jx, 0.15, z + jz, 0.05, 0.22, '#ffe08a', 0.9); sparks(x + jx, 0.15, z + jz, 3, c, 1.8, 0.09, 0.3, 1); }); ring3(x, z, 0.9, 0.4, 0.4, c, 0.8, true); },
+  sable3b(e, x, z, c) { flash3(x, 2.4, z, 1.4, 0.16, c); ring3(x, z, SKP_R * S3 * 0.9, 0.5, 0.35, c, 0.4, true); petals3(x, 2.4, z, 5, 0.9, '#ffd76a', '#b98328', 2); },
+  sable3z(e, x, z, c, h) { hawkBack(h, e.hk, x, 3.1, z, Math.max(0.3, e.back || 0.5), null); },
+  sable1(e, x, z, c, h) {       // Aegis Wing: the blank goes off before her, and throws her off her feet
+    const a = e.ang || 0, ca = Math.cos(a), sa = Math.sin(a); flash3(x + ca * 0.8, 1.1, z + sa * 0.8, 3.0, 0.18, c); vring3(x + ca * 0.9, 1.1, z + sa * 0.9, a, 0.2, 1.4, 0.32, c, 0.9); slash3(x, z, a, 0.6, 2.2, 0.26, c, 0.9, { op: 0.4 });
+    for (let i = 0; i < 9; i++) { const q = a + (Math.random() - .5) * 1.1, v = 3 + Math.random() * 3; FX.alpha.emit(x + ca * 0.6, 0.9, z + sa * 0.6, Math.cos(q) * v, 0.3 + Math.random() * 0.5, Math.sin(q) * v, 0.5, 0.3, 0.9, '#d9d0c4', 0.5, -0.2, 3); } smoke(x, 0.1, z, 5, '#d8cfb4', 0.5, 0.5, 0.3); shake(0.07); },
+  sable1b(e, x, z, c) {       // a shot stopped on it
+    const o = e.c2 && e.c2 !== '#ffffff' ? e.c2 : c; flash3(x, 1.1, z, e.small ? 1.0 : 2.6, 0.2, o); if (e.small) return; ring3(x, z, 0.15, 1.1, 0.3, '#ffffff', 0.9, true, 1.0); sparks(x, 1.1, z, 14, o, 4.5, 0.14, 0.45, 1.2); sparks(x, 1.1, z, 8, '#fff2c0', 3.4, 0.1, 0.4, 1); glint3(x, 1.2, z, 2.4, 0.35, '#ffffff'); if (V.me && e.id === V.me.id) text3(x, 2.4, z, 'BLOCKED', c, false, 0.9); },
+  sable1x(e, x, z, c, h) {       // the wings snap open: two great sweeps of gold plumes to either side, and everything before them blown back
+    const a = e.ang || 0, r = (e.r || AW_R) * S3, half = e.a || AW_A, ca = Math.cos(a), sa = Math.sin(a);
+    sweep3(x, z, a, half, r, 1, 0.42, c, { y: 0.95, r0: 0.35, op: 0.8, swing: 0.35 }); sweep3(x, z, a, half, r * 0.92, -1, 0.42, '#fff2c0', { y: 1.15, r0: 0.5, op: 0.5, swing: 0.35 }); slash3(x, z, a, half, r * 1.02, 0.4, c, 0.08, { op: 0.5, flat: 1 }); flash3(x + ca * 0.5, 1.1, z + sa * 0.5, 3.6, 0.22, c);
+    for (let i = 0; i < 26; i++) { const q = a + (Math.random() * 2 - 1) * half, v = r * (2.2 + Math.random() * 1.8); FX.alpha.emit(x + Math.cos(q) * 0.3, 0.5 + Math.random() * 1.1, z + Math.sin(q) * 0.3, Math.cos(q) * v, 0.4 + Math.random(), Math.sin(q) * v, 0.5, 0.16, 0.05, i % 3 ? '#ffd76a' : '#a87424', 1, 2, 2.6, 0); }
+    hawkBack(h, 0, x - sa * 0.6, 1.2, z + ca * 0.6, 0.5, null); hawkBack(h, 1, x + sa * 0.6, 1.2, z - ca * 0.6, 0.55, null); shake(0.14); },
+  sable2(e, x, z, c, h) {       // Sovereign's Reckoning: the flare goes up from her and comes down over them; her circle opens on the ground, and the flock climbs
+    const x0 = e.x0 * S3, z0 = e.y0 * S3, r = SRK_R * S3; flash3(x0, 2.2, z0, 2.6, 0.2, c); for (let i = 0; i < 10; i++) { const q = (i + 1) / 10; later(q * 0.24, () => FX.add.emit(lerp(x0, x, q), 2 + Math.sin(q * Math.PI) * 3.2 - q * 0.8, lerp(z0, z, q), 0, 0, 0, 0.5, 0.42 - 0.02 * i, 0.08, i % 2 ? '#fff2c0' : c, 1, 0, 0, 1)); }
+    later(0.24, () => { flash3(x, 3.6, z, 3.6, 0.28, c); ring3(x, z, 0.4, r, 0.5, c, 0.95); decal3(GX.tex.rune, x, z, r, 1.1, c, 0.8, { spin: 1.1, r0: r * 0.35 }); pillar3(x, z, 0.9, 4.6, 0.6, c, 0.5); });
+    if (V.me && (e.tid === V.me.id || e.id === V.me.id)) text3(x, 3.6, z, 'MARKED', c, true, 1.1); },
+  sable2d(e, x, z, c) { ring3(x, z, 2.2, 0.3, e.t || 0.3, c, 1); decal3(GX.tex.mark, x, z, 0.8, (e.t || 0.3) + 0.1, c, 0.95, { r0: 2.2, gk: 0.9, spin: 7 }); glint3(x, 4.4, z, 3.2, 0.32, '#ffffff'); },       // the wings are folded (the fall itself: the area's look, 'converge')
+  sable2x(e, x, z, c) {       // and all of them at once
+    flash3(x, 0.9, z, 6.4, 0.32, c); flash3(x, 0.9, z, 3.0, 0.2, '#ffffff'); pillar3(x, z, 0.9, 5.4, 0.5, c, 0.75); pillar3(x, z, 0.45, 6.4, 0.38, '#fff2c0', 0.6); ring3(x, z, 0.3, 2.9, 0.45, c, 1); ring3(x, z, 0.2, 2.0, 0.34, '#ffffff', 0.7, true); sunburst3(x, z, 2.8, 6, c, 0.4, 0.2, 0.12);
+    decal3(GX.tex.rune, x, z, 2.4, 0.9, c, 0.95, { spin: -2, r0: 1.0 }); decal3(GX.tex.crack, x, z, 1.7, 2.2, '#1f160e', 0.8, { nb: 1, fin: 0.03, fout: 0.45, gk: 0.08 }); decal3(GX.tex.crack, x, z, 1.6, 1.1, c, 0.9, { fin: 0.03, fout: 0.8, gk: 0.1 });
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.3; beam3(x + Math.cos(a) * 1.6, 3.4, z + Math.sin(a) * 1.6, x, 0.4, z, 0.16, 0.3, i % 2 ? c : '#fff2c0', 0.9); } petals3(x, 1.0, z, 18, 1.3, '#ffd76a', '#b98328', 5, true); debris(x, 0.1, z, 10, '#8a8272', 4, 0.17, 0.7); shake(0.26); },
+  sableB(e, x, z, c, h) {       // Blooded Flock: the royal hawks stay with her, and there is gold in the air about her for as long as they do
+    const g = '#ffd76a'; flash3(x, 1.8, z, 3.0, 0.28, g); ring3(x, z, 0.4, 2.0, 0.5, g, 0.95); decal3(GX.tex.rune, x, z, 1.7, 0.9, g, 0.85, { spin: 2.5, r0: 0.6 }); rise3(x, z, 0.8, 16, '#fff0b8', 2.2, 0.8, 0.14); petals3(x, 1.8, z, 12, 1.2, g, '#b98328', 3, true); if (V.me && e.id === V.me.id) text3(x, 3.5, z, 'BLOODED FLOCK', g, true, 1.3);
+    nerFollow(e.id, e.dur || SRK_BLOOD, () => { const q = new THREE.Group(); q.r = new THREE.Mesh(FG.plane, fxMat(g, 0.6, { map: sealTex('sable') })); q.r.position.y = 0.06; q.add(q.r); return q; }, (q, k) => { const s = 2.3 + 0.1 * Math.sin(k * 40); q.r.scale.set(s, 1, s); q.r.rotation.y += FX.dt * 1.6; q.r.material.opacity = 0.55 * Math.min(1, k * 10) * Math.min(1, (1 - k) * 5); }); },
   /* Nerith */
   nerithN(e, x, z, c, h) { const g = nrC(h, 'glow', '#7fe9ff'); flash3(x, 1.0, z, 0.8 + 0.25 * e.n, 0.16, g); for (let i = 0; i < 3 + e.n; i++) FX.add.emit(x, 1.0, z, (Math.random() - .5) * 2.2, (Math.random() - .2) * 1.6, (Math.random() - .5) * 2.2, 0.3, 0.08, 0.02, i % 2 ? '#ffffff' : g, 0.95, 0, 1.5); },       // a nettle left on somebody (how many: the pips at the end of his bar)
   nerithX(e, x, z, c, h) {       // the fourth: numbed. A shock, and threads of light wound round them that twitch for as long as it lasts
@@ -2063,6 +2113,17 @@ function beamFx(x, z, x2, z2, w, c) {      // a released beam: core, sheath, gus
 }
 
 /* ---------- projectiles ---------- */
+/* ---- Sable (KIT_V 52) ---- */
+/* A hawk on its way home, from where it struck (x, y, z) in about `dur` seconds: up and over, wings beating, to its place about her (or to `post`, the
+   middle of the ground it is patrolling), wherever that has got to by then. */
+function hawkBack(h, i, x, y, z, dur, post) {
+  if (!h || !h.look || FX.list.length > 150) return; dur = clamp(dur, 0.2, 1.4); const g = hawkObj(h.look, 1.1, i >= HK_N), a0 = Math.random() * TAU, sx = Math.cos(a0) * 0.9, sz = Math.sin(a0) * 0.9; let px = x, py = y, pz = z; g.rotation.order = 'YXZ';
+  fxAdd(g, dur, k => {
+    const v = V.views.get(h.id), b = v && v.b && v.b['hk' + i]; let tx = h.x * S3, ty = 1.8, tz = h.y * S3; if (post) { tx = post[0]; tz = post[1]; ty = 3.1; } else if (b && v.root.visible) { b.getWorldPosition(_hkB); tx = _hkB.x; ty = Math.max(1.2, _hkB.y); tz = _hkB.z; }
+    const e = k * k * (3 - 2 * k), w = Math.sin(k * Math.PI), nx = lerp(x, tx, e) + sx * w, ny = lerp(y, ty, e) + w * 1.3, nz = lerp(z, tz, e) + sz * w, dx = nx - px, dy = ny - py, dz = nz - pz, d = Math.hypot(dx, dz);
+    if (d > 1e-4) { g.rotation.y = Math.atan2(dx, dz); g.rotation.x = -clamp(Math.atan2(dy, d), -0.9, 0.9); } g.position.set(nx, ny, nz); px = nx; py = ny; pz = nz; hawkPose(g.userData.w, 1, Math.sin(k * dur * 26) * 0.6);
+  });
+}
 /* ---- Nerith (Version 71) ---- */
 const nrC = (h, k, d) => (h && h.look && h.look[k]) || d;
 /* a bubble as a picture that faces whoever looks: a bright rim, thin in the middle, a gleam at its shoulder and another low on the other side */
@@ -2164,6 +2225,10 @@ function projView(p) {
     case 'cinder': add(FG.oct, '#fff4d6', 0.2, 0.075, 0.075); add(FG.oct, c, 0.32, 0.11, 0.11).material = fxMat(c, 0.7); g.add(halo(c, 0.9, 0.85)); tail(1.5, 0.2, c, 0.75); tail(0.8, 0.08, '#ffffff', 0.9); v.ts = 0.11; v.ember = 1; break;       // what Vance's cannon throws: a gout of the burning brew, shedding embers
     case 'molten': add(FG.oct, lite(c, 0.7), 0.9, 0.13, 0.13); add(FG.oct, c, 1.3, 0.2, 0.2).material = fxMat(c, 0.75); g.add(halo(c, 2.2, 0.95)); g.add(halo(lite(c, 0.7), 0.9, 0.9)); v.tails = [[tail(2.4, 0.5, c, 0.8), 2.4], [tail(1.3, 0.2, lite(c, 0.6), 0.9), 1.3]]; v.rings = 0.045; v.ts = 0.26; v.ember = 2; break;       // his Siege Blast: the head of the bar of fire (the bar itself: SKFX vance0)
     case 'moltenx': add(FG.oct, lite(c, 0.7), 1.2, 0.2, 0.2); add(FG.oct, c, 1.7, 0.3, 0.3).material = fxMat(c, 0.8); g.add(halo(c, 3.2, 1)); g.add(halo(lite(c, 0.7), 1.4, 0.95)); v.tails = [[tail(3.2, 0.75, c, 0.85), 3.2], [tail(1.8, 0.3, lite(c, 0.6), 0.95), 1.8]]; v.rings = 0.03; v.ts = 0.34; v.ember = 3; break;       // and on a full gauge: the whole boiler behind it
+    case 'hawk': case 'hawkhome': { const q = hawkObj((S && S.look) || {}, look === 'hawk' ? 1.18 : 1.3, p.ry), home = look === 'hawkhome'; q.rotation.y = HP2; g.add(q); v.hawk = q; v.home = home; g.add(halo('#ffd76a', home ? 1.5 : 0.9, home ? 0.6 : 0.45)); const t0 = tail(home ? 2.6 : 1.7, home ? 0.34 : 0.16, '#ffcf5c', 0.75), t1 = tail(home ? 1.4 : 0.9, 0.07, '#fff2c0', 0.9);       // a hawk of Sable's: on a dive, its wings drawn in; or flying home low, wings out, through whoever is in its way
+      v.tails = home ? [[t0, 2.6], [t1, 1.4]] : [[t0, 1.7], [t1, 0.9]]; v.ts = home ? 0.14 : 0.08; if (!home) v.arc = 0.75; break; }
+    case 'feather': { const m = add(FG.oct, '#fff0b8', 0.42, 0.018, 0.06), n = add(FG.oct, c, 0.5, 0.012, 0.1); n.position.x = -0.12; m.position.x = 0.04; g.add(halo(c, 0.6, 0.55)); const t0 = tail(1.3, 0.09, c, 0.75); v.tails = [[t0, 1.3]]; v.ts = 0.05; v.mot = null; break; }       // a razor-feather: a splinter of gold, edge on
+    case 'flare': add(FG.oct, '#ffffff', 0.5, 0.11, 0.11); add(FG.oct, c, 0.85, 0.17, 0.17).material = fxMat(c, 0.75); g.add(halo(c, 2.0, 0.95)); g.add(halo('#ffffff', 0.8, 0.9)); v.tails = [[tail(3.4, 0.34, c, 0.85), 3.4], [tail(1.9, 0.12, '#ffffff', 0.95), 1.9]]; v.rings = 0.05; v.ts = 0.2; v.ember = 1.4; break;       // the flare before them
     case 'tide': case 'ebb': g.add(waveObj(c, (p.w || 180) * S3 * 0.5, look === 'ebb')); v.low = 0.02; v.ts = 0; v.wet = (p.w || 180) * S3 * 0.5; break;       // Nerith's Ebb and Flow: a wave as wide as what it strikes, and lower on its way home
     case 'bubble': { const q = bubbleSpr(c, (p.w || 140) * S3 * 1.08, 1); g.add(q); v.bub = q; g.add(halo(c, 2.0, 0.4)); v.ts = 0; v.wob = (p.w || 140) * S3 * 1.08; const f = new THREE.Mesh(FG.ringThin, fxMat(c, 0.5)); f.position.y = -0.88; f.scale.set(v.wob * 0.42, 1, v.wob * 0.42); g.add(f); break; }       // her Drift Bubble
     case 'nettle': { add(FG.oct, '#ffffff', 0.17, 0.055, 0.055); add(FG.sphere, c, 0.09, 0.09, 0.09).material = fxMat(c, 0.7); g.add(halo(c, 0.8, 0.8)); tail(1.1, 0.14, c, 0.7); tail(0.7, 0.05, '#ffffff', 0.9); v.ts = 0.09; break; }       // and what she flings when she attacks: a stinging cell on its thread
@@ -2181,7 +2246,7 @@ function projView(p) {
   if (p.back && p.src && p.src.kind === 'hero') { const wc = skinColor(p.src.key, p.src.skin, 1); g.add(halo(wc, 1.5, 0.75)); const q = new THREE.Mesh(FG.ringThin, fxMat(wc, 0.9)); q.rotation.z = HP2; q.scale.set(0.34, 1, 0.34); g.add(q); v.gust = q; }       // thrown back by Zephyrus' wind: a ring of it goes with the shot
   if (p.src && (p.src.kind === 'turret' || p.src.kind === 'crystal') && nearCam(p.src.x, p.src.y, 200)) { const y = p.src.kind === 'turret' ? 4.05 : 2.8; flash3(p.src.x * S3, y, p.src.y * S3, 2.2, 0.22, c); glint3(p.src.x * S3, y, p.src.y * S3, 1.6, 0.25, '#ffffff'); }
   if (big && ORB_LOOK.has(look)) { const s = new THREE.Sprite(painted(new THREE.SpriteMaterial({ map: GX.tex.swirl, color: lin(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }))); s.scale.set(1.15, 1.15, 1); s.renderOrder = 5; s.userData.own = 1; g.add(s); v.orb = s; }       // (a skill that throws a ball of something throws a whirl of it)
-  if (big && MOTIF[p.src.key]) { v.mot = MOTIF[p.src.key]; v.ma = 0; }
+  if (big && MOTIF[p.src.key] && look !== 'feather' && look !== 'hawk') { v.mot = MOTIF[p.src.key]; v.ma = 0; }
   FX.group.add(g); return v;
 }
 const ORB_LOOK = new Set(['orb', 'frostbolt', 'nettle', 'cinder', 'comet']);
@@ -2193,6 +2258,7 @@ function motifTrail(v, x, y, z, c) {
     case 'dark': B.emit(x, y, z, R() * 0.6, 0.3, R() * 0.6, 0.45, 0.35, 0.75, '#1e1230', 0.6, -0.3, 1, 1); A.emit(x, y, z, R(), 0.4, R(), 0.35, 0.36, 0.08, c, 0.85, -1, 1, 1); break;
     case 'leaf': B.emit(x, y, z, R() * 1.8, 0.5 + Math.random(), R() * 1.8, 0.6, 0.14, 0.07, Math.random() < 0.5 ? '#6fae44' : '#a8d65c', 0.95, 3, 1, 0); A.emit(x, y, z, 0, 0.2, 0, 0.4, 0.16, 0.03, c, 0.9, 0, 0, 0); break;
     case 'petal': case 'paper': B.emit(x, y, z, R() * 1.8, 0.5 + Math.random(), R() * 1.8, 0.6, 0.14, 0.07, v.mot === 'paper' ? (Math.random() < 0.5 ? '#fff3dc' : '#e2402f') : (Math.random() < 0.5 ? '#ffc6df' : '#ff8fc0'), 0.95, 2.4, 1, 0); break;
+    case 'feather': if (Math.random() < 0.35) B.emit(x, y, z, R() * 1.4, 0.3 + Math.random() * 0.6, R() * 1.4, 0.6, 0.12, 0.05, Math.random() < 0.5 ? '#ffd76a' : '#a87424', 0.95, 2.2, 1, 0); A.emit(x + R() * 0.2, y + R() * 0.2, z + R() * 0.2, R() * 0.5, 0.2, R() * 0.5, 0.4, 0.15, 0.03, Math.random() < 0.4 ? '#fff0b8' : c, 1, 0.5, 1, 0); break;
     case 'ice': B.emit(x, y, z, R() * 0.5, 0.2, R() * 0.5, 0.6, 0.26, 0.7, '#d6f2fb', 0.32, -0.1, 1, 1); A.emit(x + R() * 0.3, y + R() * 0.3, z + R() * 0.3, R(), 0.2, R(), 0.6, 0.17, 0.03, '#e2faff', 1, 1.5, 1, 0); break;
     case 'water': A.emit(x + R() * 0.4, y + R() * 0.3, z + R() * 0.4, R() * 1.4, 1.2 + Math.random(), R() * 1.4, 0.5, 0.17, 0.06, Math.random() < 0.5 ? '#dffaff' : c, 1, 8, 0.5, 0); break;
     case 'wind': case 'sand': case 'sound': if (Math.random() < 0.4) B.emit(x + R() * 0.3, y + R() * 0.25, z + R() * 0.3, R() * 1.4, 0.3 + R(), R() * 1.4, 0.25 + Math.random() * 0.3, 0.26, 0.5 + Math.random() * 0.5, v.mot === 'wind' ? '#e6f6f0' : '#dfc592', 0.34, -0.1, 1, 1); A.emit(x + R() * 0.3, y + R() * 0.3, z + R() * 0.3, 0, 0.2, 0, 0.45, 0.15, 0.03, c, 1, 0, 0, 0); break;
@@ -2206,7 +2272,7 @@ function syncProjs(dt) {
     v.tick = tick;
     let y = 0.95;
     if (p.homing && p.tgt) {
-      const d = Math.hypot(p.tgt.x - p.x, p.tgt.y - p.y); if (v.d0 == null) { v.d0 = Math.max(d, 1); v.y0 = p.src && p.src.kind === 'turret' ? 4.0 : p.src && p.src.kind === 'crystal' ? 2.8 : p.src && p.src.kind === 'minion' ? 0.75 : 1.05; }
+      const d = Math.hypot(p.tgt.x - p.x, p.tgt.y - p.y); if (v.d0 == null) { v.d0 = Math.max(d, 1); v.y0 = p.src && p.src.kind === 'turret' ? 4.0 : p.src && p.src.kind === 'crystal' ? 2.8 : p.src && p.src.kind === 'minion' ? 0.75 : v.hawk ? (p.up ? 3.1 : 1.8) : 1.05; }
       y = lerp(p.tgt.kind === 'minion' ? 0.6 : 0.95, v.y0, clamp(d / v.d0, 0, 1));
       if (v.arc) y += Math.sin(clamp(1 - d / v.d0, 0, 1) * Math.PI) * v.arc;       // a hop, not a straight line
     }
@@ -2217,6 +2283,7 @@ function syncProjs(dt) {
     if (v.grow) v.m.scale.setScalar(1 + (p.k || 0) * 1.1);
     if (v.tails) { v.trav = (v.trav || 0) + p.speed * dt * S3; for (const [m, len] of v.tails) { const l = Math.max(0.05, Math.min(len, v.trav)); m.scale.x = l; m.position.x = -l / 2; m._tw.scale.x = l; m._tw.position.x = -l / 2; } }       // a long line of light is paid out from the muzzle: it never reaches back behind whoever fired it
     if (v.sw) { v.age = (v.age || 0) + dt; for (const b of v.sw) { const q = b.a + v.age * 7; b.m.position.set(b.ox + Math.sin(v.age * 9 + b.ph) * 0.05, Math.cos(q) * b.r, Math.sin(q) * b.r); b.m.rotation.set(Math.sin(v.age * 6 + b.ph) * 0.25, 0, 0); b.wing.scale.y = Math.cos(v.age * 55 + b.ph); } }
+    if (v.hawk) { v.age = (v.age || 0) + dt; hawkPose(v.hawk.userData.w, v.home ? 1 : clamp(1 - v.age * 5, 0.32, 1), v.home ? Math.sin(v.age * 22) * 0.3 : 0.1); const py = v.ly == null ? y : v.ly; v.pt = (v.pt || 0) + (clamp((py - y) / Math.max(0.01, p.speed * dt * S3), -0.5, 0.9) - (v.pt || 0)) * Math.min(1, dt * 18); v.ly = y; v.hawk.rotation.set(v.pt, HP2, v.home ? Math.sin(v.age * 6) * 0.3 : v.age * 9, 'YXZ'); }       // (it rolls over as it folds its wings, and comes down beak first)
     if (v.spin) v.spin.rotation.x += dt * 26; if (v.spinY) v.spinY.rotation.y += dt * 34; if (v.flap) { v.fp = (v.fp || 0) + dt * 26; craneFlap(v.flap, Math.sin(v.fp)); } if (v.cor) v.cor.material.rotation -= dt * 7;
     if (v.chain) { const s = p.src; v.chain.visible = vis; chainSet(v.chain, s.x * S3 + Math.cos(p.ang) * 0.4, s.y * S3 + Math.sin(p.ang) * 0.4, px, pz, 0.95, v.look === 'hook' ? 0.15 : 0.19); }
     if (!vis || !nearCam(p.x, p.y, 200)) continue; if (v.orb) v.orb.material.rotation -= dt * 9;
@@ -2379,6 +2446,23 @@ function areaView(a) {
       if (!cr) m.scale.setScalar(0.09 + (i % 4) * 0.028); g.add(m); v.bits.push({ m, cr, a: i * 2.4, d: 0.35 + ((i * 7) % 10) / 10 * 0.62, y: 0.35 + ((i * 3) % 8) / 8 * 1.9, w: 5.5 + (i % 5) * 0.9, tx: i * 1.3, tz: i * 0.7 }); }
     FX.group.add(g); return v;
   }
+  if (a.look === 'patrol') {       // Skyward Patrol: a hawk wheeling high over the place, a faint line of sight from it to the ground, and round the ground it watches a ring with four sights on it
+    const L = (a.src && a.src.look) || {}, lc = hostile ? '#ff6a5a' : c; v.dim = hostile ? 0.75 : 1; v.hw = hawkObj(L, 1.35, a.hk >= HK_N); v.hw.rotation.order = 'YXZ'; g.add(v.hw); v.gl = shared(halo('#ffd76a', 1.3, 0.35)); g.add(v.gl);
+    v.fill = put(FG.disc, lc, 0, 0.055); v.fill.scale.set(r, 1, r); v.rim = put(FG.ringThin, lc, 0, 0.066, { blending: THREE.AdditiveBlending }); v.rim.scale.set(r, 1, r); v.rim2 = put(FG.ringThin, shade(lc, -0.35), 0, 0.064, { blending: THREE.NormalBlending }); v.rim2.scale.set(r * 0.985, 1, r * 0.985); v.dec = put(FG.plane, lc, 0, 0.06, { map: sealTex('sable') }); v.dec.scale.set(r * 1.1, 1, r * 1.1);       // (thin: a hawk's ground is wide, and stays for ten seconds)
+    v.pips = []; for (let i = 0; i < 4; i++) { const m = put(FG.plane, lc, 0, 0.07, { map: GX.tex.star }); m.scale.set(1.0, 1, 1.0); v.pips.push(m); } v.beam = new THREE.Mesh(FG.cyl, fxMat(lc, 0, { map: GX.tex.rise })); v.beam.renderOrder = 4; g.add(v.beam); v.rp = 0; FX.group.add(g); return v;
+  }
+  if (a.look === 'wings') {       // the Brass Screen: two hawks (or the one) wing across wing, and between and about them a bowed wall of golden light, plated like feathers
+    const L = (a.src && a.src.look) || {}, w = a.w * S3, R = w * 1.35, half = Math.asin(Math.min(1, w / R)), H = 1.75; g.rotation.y = -a.ang; v.hks = [];
+    v.walls = [[1, 0.42, GX.tex.hex, c], [0.985, 0.5, GX.tex.band, lite(c, 0.35)]].map(([k, op, map, hex], i) => { const geo = new THREE.CylinderGeometry(R * k, R * k * 0.94, i ? H * 1.02 : H, 20, 1, true, HP2 - half, half * 2), m = new THREE.Mesh(geo, fxMat(hex, op, { map, side: THREE.DoubleSide })); m.userData.ownGeo = 1; m.userData.op = op; m.position.set(-R * Math.cos(half) - 0.05, H / 2, 0); m.renderOrder = 4 + i; g.add(m); return m; });
+    for (let i = 0; i < a.n; i++) { const q = hawkObj(L, 1.75, false), k = a.n > 1 ? (i ? -1 : 1) : 0; q.rotation.order = 'YXZ'; q.position.set(0.12 + i * 0.06, 1.05 + i * 0.12, k * w * 0.42); q.rotation.set(-1.05, HP2, k * 0.28); g.add(q); v.hks.push(q); }
+    v.line = put(FG.plane, hostile ? '#ff6a5a' : c, 0.8, 0.066, { map: GX.tex.band }); v.line.scale.set(0.5, 1, w * 2.1); v.gl = shared(halo(c, 3.0, 0.45)); v.gl.position.y = 1.0; g.add(v.gl); FX.group.add(g); return v;
+  }
+  if (a.look === 'spiral') {       // the Apex Spiral: six hawks climbing in a tightening ring over their quarry, the wind of them golden, their feathers coming down; her circle on the ground
+    const L = (a.src && a.src.look) || {}; v.hks = []; for (let i = 0; i < 6; i++) { const q = hawkObj(L, 1.45, i >= HK_N); q.rotation.order = 'YXZ'; g.add(q); v.hks.push(q); }
+    v.fill = put(FG.disc, c, 0.14, 0.055); v.fill.scale.set(r, 1, r); v.rim = put(FG.ringThin, rimC, 0.95, 0.066); v.rim.scale.set(r, 1, r); v.dec = put(FG.plane, c, 0, 0.06, { map: sealTex('sable') }); v.dec.scale.set(SRK_R * S3 * 2, 1, SRK_R * S3 * 2); v.dec2 = put(FG.plane, c, 0, 0.074, { map: GX.tex.swirl });
+    v.rings = []; for (let i = 0; i < 6; i++) { const q = new THREE.Mesh(arcGeo((i % 2 ? 0.95 : 0.86) * 0.7, 1.05, i * 1.05, 1.9, 26, 1), fxMat(i % 3 === 0 ? '#fff2c0' : c, 0.5, { map: GX.tex.swipe })); q.userData.ownGeo = 1; g.add(q); v.rings.push(q); }
+    v.col = new THREE.Mesh(FG.cyl, fxMat(c, 0.2, { map: GX.tex.rise })); v.col.renderOrder = 4; g.add(v.col); v.rp = 0; FX.group.add(g); return v;
+  }
   if (a.type === 'prop' && a.look === 'sand') {       // a sand remnant of Sari's: a toothed ring of sand on the ground, turning slowly, light pooled in it, and a small cog hanging over it (dimmer for the other side: it is no use to them)
     const tex = GX.tex.cog || (GX.tex.cog = cogTex()); v.dim = hostile ? 0.45 : 1;
     v.dec2 = put(FG.plane, shade(c, -0.3), 0.5, 0.055, { map: tex, blending: THREE.NormalBlending }); v.dec2.scale.set(1.75, 1, 1.75);       // (the same ring under it, darker and not a light: a light alone is lost on bright ground)
@@ -2478,6 +2562,7 @@ function areaView(a) {
     const deco = (tex, hex, k) => { v.dec = put(FG.plane, hex, 0, 0.07, { map: tex }); v.dec.scale.set(r * 2 * (k || 1), 1, r * 2 * (k || 1)); };
     if (a.look === 'flood') { const L = (a.src && a.src.look) || {}, g2 = L.glow || '#7fe9ff'; v.water = put(FG.disc, shade(g2, -0.62), 0, 0.053, { blending: THREE.NormalBlending }); v.water.scale.set(r, 1, r); v.water.renderOrder = 2; deco(GX.tex.swirl, g2); v.dec2 = put(FG.plane, c, 0, 0.074, { map: GX.tex.swirl }); v.dec2.scale.set(r * 1.5, 1, r * 1.5); v.j = jellyObj(c, g2, r * 0.26); g.add(v.j.g); v.g2 = g2; v.rp = 0; }       // Nerith's Drowned Hour: dark water with light turning in it, and the great jellyfish over it
     else if (a.look === 'floodend') { v.fill.material.opacity = 0; v.grow.material.opacity = 0.1; }       // (how long until its tide goes out: a pale disc that fills it)
+    else if (a.look === 'converge') { v.fill.material.opacity = 0; v.grow.material.opacity = 0; v.hks = []; for (let i = 0; i < 6; i++) { const q = hawkObj((a.src && a.src.look) || {}, 1.45, i >= HK_N); q.rotation.order = 'YXZ'; g.add(q); v.hks.push(q); } }       // (Sable: the six of them on their way down)
     else if (a.look === 'bubblepop') v.grow.material.opacity = 0.14;
     else if (a.look === 'frost') deco(GX.tex.frost, lite(c, 0.4));
     else if (a.look === 'slam') deco(GX.tex.crack, c);
@@ -2528,6 +2613,28 @@ function syncAreas(t, dt) {
       v.acc += dt; while (v.acc > 0.04) { v.acc -= 0.04; const q = Math.random() * TAU, d = r * (0.3 + Math.random() * 0.7); FX.add.emit(x + Math.cos(q) * d, 0.2 + Math.random() * 2, z + Math.sin(q) * d, Math.sin(q) * 7, 0.4, -Math.cos(q) * 7, 0.3, 0.14, 0.03, Math.random() < 0.5 ? PAPER_G : c, 0.8 * fade, 0, 0); }
       continue;
     }
+    if (a.look === 'patrol') {       // (it flies out to its post, wheels there, and is not there while it dives and for as long as it takes to come back up)
+      const age = a.dur - a.t, fl = a.fly || 0.01, q = clamp(age / fl, 0, 1), here = q >= 1, on = here ? Math.min(1, (age - fl) / 0.3) * Math.min(1, Math.max(0, a.t) / 0.3) : 0, H = a.src && a.src.pv && a.src.pv.hk, k = H && H[a.hk], w = t * 1.25 + a.x, rr = r * 0.34;
+      v.hw.visible = v.gl.visible = !(here && k && k.at > G.t && k.a === a); let hx = Math.cos(w) * rr, hy = 3.15 + 0.16 * Math.sin(t * 1.9), hz = Math.sin(w) * rr, ry = -w, bank = -0.42;
+      if (!here) { const e = q * q * (3 - 2 * q), x0 = (a.x0 - a.x) * S3, z0 = (a.y0 - a.y) * S3; ry = Math.atan2(hx - x0, hz - z0); hx = lerp(x0, hx, e); hz = lerp(z0, hz, e); hy = lerp(1.7, hy, Math.sin(q * HP2)) + 0.5 * Math.sin(q * Math.PI); bank = 0; }
+      v.hw.position.set(hx, hy, hz); v.gl.position.set(hx, hy, hz); v.hw.rotation.set(here ? -0.05 : -0.3 * (1 - q), ry, bank); hawkPose(v.hw.userData.w, 1, here ? Math.sin(t * 7) * 0.3 * (0.35 + 0.65 * Math.max(0, Math.sin(t * 0.8 + a.x))) : Math.sin(t * 24) * 0.55);
+      v.fill.material.opacity = 0.075 * on * v.dim; v.rim.material.opacity = (0.72 + 0.14 * Math.sin(t * 3)) * on * v.dim; v.rim2.material.opacity = 0.55 * on * v.dim; v.dec.material.opacity = 0.16 * on * v.dim; v.dec.rotation.y = -t * 0.22; v.pips.forEach((m, i) => { const an = i * HP2 + t * 0.35; m.position.x = Math.cos(an) * r; m.position.z = Math.sin(an) * r; m.rotation.y = -an; m.material.opacity = 0.9 * on * v.dim; });
+      v.beam.position.set(hx * 0.5, 0, hz * 0.5); v.beam.scale.set(0.5, hy, 0.5); v.beam.material.opacity = v.hw.visible ? 0.1 * on * v.dim : 0; v.rp -= dt; if (on > 0.9 && v.rp <= 0) { v.rp = 1.7; ring3(x, z, 0.4, r, 1.3, v.c, 0.16 * v.dim, true, 0.08); }
+      if (on > 0 && Math.random() < dt * 7) { const an = Math.random() * TAU; FX.add.emit(x + Math.cos(an) * r, 0.08, z + Math.sin(an) * r, 0, 0.7, 0, 0.8, 0.12, 0.02, v.c, 0.8 * v.dim, 0, 0); } continue;
+    }
+    if (a.look === 'wings') {
+      const age = a.dur - a.t, up = easeOut(Math.min(1, age / 0.14)), f = up * Math.min(1, Math.max(0, a.t) / 0.12); for (const m of v.walls) { m.material.opacity = m.userData.op * f * (0.85 + 0.15 * Math.sin(t * 17)); m.scale.set(1, up, 1); } v.line.material.opacity = 0.8 * f; v.gl.scale.setScalar(3.0 * f + 0.01);
+      v.hks.forEach((q, i) => { hawkPose(q.userData.w, up, 0.12 + 0.07 * Math.sin(t * 14 + i * 2)); q.scale.setScalar(1.75 * (0.5 + 0.5 * up)); }); if (Math.random() < dt * 26) { const o = (Math.random() * 2 - 1) * a.w * S3; FX.add.emit(x - Math.sin(a.ang) * o, 0.1 + Math.random() * 1.6, z + Math.cos(a.ang) * o, 0, 0.6, 0, 0.4, 0.12, 0.02, Math.random() < 0.4 ? '#fff2c0' : c, 0.95, 0, 0); } continue;
+    }
+    if (a.look === 'spiral') {
+      const k = clamp(1 - a.t / a.dur, 0, 1), age = a.dur - a.t, f = Math.min(1, age / 0.3) * Math.min(1, Math.max(0, a.t) / 0.1 + 0.4), R = lerp(2.3, 0.95, k), y0 = lerp(2.3, 3.9, k), sp = lerp(3.4, 8.5, k); v.an = (v.an == null ? a.x : v.an) + dt * sp;
+      v.hks.forEach((q, i) => { const w = v.an + i / 6 * TAU, e = Math.min(1, age / 0.45), yy = y0 + (i % 2) * 0.35; q.position.set(Math.cos(w) * R * (2 - e), lerp(5.4, yy, e), Math.sin(w) * R * (2 - e)); q.rotation.set(-0.16, -w, -0.55 - 0.3 * k); hawkPose(q.userData.w, 1, Math.sin(t * 15 + i * 1.7) * 0.35); });
+      v.fill.material.opacity = 0.15 * f; v.rim.material.opacity = 0.9 * f; v.dec.material.opacity = 0.42 * f; v.dec.rotation.y = -t * 0.9; v.dec2.material.opacity = 0.5 * f; v.dec2.rotation.y = t * 6; v.dec2.scale.set(r * 2.2, 1, r * 2.2); v.col.scale.set(R * 0.55, y0 + 0.4, R * 0.55); v.col.rotation.y = -t * 5; v.col.material.opacity = (0.16 + 0.16 * k) * f;
+      v.rings.forEach((q, i) => { const s = R * (1.12 - i * 0.05); q.scale.set(s, 1, s); q.position.y = y0 * (0.42 + i * 0.13); q.rotation.y = -v.an * (1.5 + (i % 3) * 0.3) + i; q.material.opacity = (i % 2 ? 0.6 : 0.4) * f; });
+      v.acc += dt; while (v.acc > 0.02) { v.acc -= 0.02; const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r, T = 0.34; if (Math.random() < 0.55) FX.add.emit(x + Math.cos(q) * d, y0, z + Math.sin(q) * d, 0, -y0 / T, 0, T, 0.13, 0.09, Math.random() < 0.4 ? '#fff2c0' : c, 1, 0, 0); else FX.alpha.emit(x + Math.cos(q) * R, y0 + Math.random() * 0.4, z + Math.sin(q) * R, -Math.sin(q) * 3, -1.4 - Math.random(), Math.cos(q) * 3, 0.8, 0.13, 0.06, Math.random() < 0.5 ? '#ffd76a' : '#a87424', 0.95 * f, 0, 0.8, 0); }
+      v.rp += dt; if (v.rp > SRK_TICK) { v.rp -= SRK_TICK; ring3(x, z, 0.2, r, 0.3, c, 0.8, true); for (let i = 0; i < 4; i++) { const q = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * 0.9; beam3(x + Math.cos(q) * d * 1.4, y0, z + Math.sin(q) * d * 1.4, x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0.06, 0.2, '#ffe9a0', 0.9); sparks(x + Math.cos(q) * d, 0.1, z + Math.sin(q) * d, 3, c, 2.2, 0.1, 0.3, 1.2); } } continue;
+    }
+    if (a.look === 'converge') { const k = clamp(1 - a.t / a.dur, 0, 1), e = k * k; v.rim.material.opacity = 0; v.hks.forEach((q, i) => { const w = a.x + i / 6 * TAU + k * 0.8, R = lerp(1.0, 0.05, e); q.position.set(Math.cos(w) * R, lerp(4.3, 0.85, e), Math.sin(w) * R); q.rotation.set(1.25, -w - HP2, 0); hawkPose(q.userData.w, 0.12, 0); if (Math.random() < dt * 60) FX.add.emit(x + q.position.x, q.position.y, z + q.position.z, 0, 1.5, 0, 0.25, 0.2, 0.03, i % 2 ? '#fff2c0' : c, 1, 0, 0); }); continue; }
     if (a.look === 'sand') { const k = Math.min(1, (a.dur - a.t) / 0.4), out = Math.min(1, Math.max(0, a.t) / 0.5), f = k * out * v.dim; g.scale.setScalar(0.5 + 0.5 * k); v.dec.rotation.y = v.dec2.rotation.y = t * 0.7 + a.x; v.dec.material.opacity = (0.6 + 0.15 * Math.sin(t * 3 + a.x)) * f; v.dec2.material.opacity = 0.5 * f; v.pool.material.opacity = (0.3 + 0.1 * Math.sin(t * 2.3 + a.y)) * f; v.cog.rotation.y = -t * 2.2; v.tilt.position.y = v.gl.position.y = 0.7 + Math.sin(t * 2 + a.x) * 0.06; v.tilt.visible = v.gl.visible = out > 0.3;
       if (Math.random() < dt * 9) { const q = Math.random() * TAU, d = Math.random() * 0.75; FX.add.emit(x + Math.cos(q) * d, 0.05, z + Math.sin(q) * d, 0, 0.5 + Math.random() * 0.6, 0, 0.9, 0.1, 0.02, Math.random() < 0.3 ? SAND_W : c, 0.8 * f, 0, 0); }
       continue; }
