@@ -15,13 +15,13 @@ def make():
     def paint(z):
         u, v = z.at['dx'], z.at['dy']; z.L *= 1 + .03 * PT.sm(.2, .6, v) - .10 * PT.sm(.22, .33, np.abs(u)); d = np.minimum(np.min(np.hypot(u[:, None] - seam[None, :, 0], v[:, None] - seam[None, :, 1]), 1), np.min(np.hypot(u[:, None] - twig[None, :, 0], v[:, None] - twig[None, :, 1]), 1) + .001)
         z.G = np.maximum(z.G, PT.sm(.011, .006, d)); lp = np.abs(v - (.165 + .30 * u * u)) ; z.L *= 1 - .30 * PT.sm(.006, .002, lp) * PT.sm(.075, .060, np.abs(u)); z.ao = z.edge = 0
-    anime.patch(f, h, face_, -.36, .36, -.01, .72, 60, 70, .010, 'mask', 'seam', paint='plain', extra=paint, res=2.6, keep=.6)
+    anime.patch(f, h, face_, -.36, .36, -.01, .72, 60, 70, .0045, 'mask', 'seam', paint='plain', extra=paint, res=2.6, keep=.6, glow=1e-4)       # (glow: a thing of its own, not only a drawing for the painter to go by: it is there when he is done, in the colours of the skin)
     for k in (1, -1):
         ex, ey = h.eye[0] * 1.02, h.eye[1] + .012
         def slot(X, Y_, m=1.0): u = (X - ex) / (.098 * m); c = ey + .022 * u; return np.minimum(.030 * m * np.maximum(1 - np.abs(u) ** 2.2, 0) ** .7 * (1 - .22 * u) - np.abs(Y_ - c), .02 * (1.02 - np.abs(u)))
-        anime.patch(f, h, lambda X, Y_: slot(X, Y_, 1.28), ex - .14, ex + .14, ey - .08, ey + .09, 40, 26, .0118, '#15201b', paint='plain', side=k, res=2.0)
+        anime.patch(f, h, lambda X, Y_: slot(X, Y_, 1.28), ex - .14, ex + .14, ey - .08, ey + .09, 40, 26, .0056, '#15201b', paint='plain', side=k, res=2.0, glow=1e-4)
         def lit(z): z.L[:] = 1.2; z.B[:] = .95; z.ao = z.edge = z.shade = 0
-        anime.patch(f, h, lambda X, Y_: slot(X, Y_, 1.0), ex - .12, ex + .12, ey - .06, ey + .07, 36, 22, .0132, 'glow', paint='plain', side=k, res=2.0, extra=lit)
+        anime.patch(f, h, lambda X, Y_: slot(X, Y_, 1.0), ex - .12, ex + .12, ey - .06, ey + .07, 36, 22, .0068, 'glow', paint='glow', side=k, res=2.0, extra=lit, glow=.95)
     # ---- shirt, waistcoat in points, a cravat of lace with a gem in it, trousers
     cut(f, torso(f, -.05, .97, .1), .007, 7, 'shirt', None, 'cloth'); cut(f, legs(f, -1, 1.2, 0, .06), .008, 7, 'pants', None, 'cloth', fold=.005)
     cut(f, AND(torso(f, -.10, .88, .0), np.where(V[:, 2] > 0, .90 - s.up - np.maximum(.05 - x, 0) * 2.8, 1)), .013, 9, 'shirt-0.06', GO, 'silk', 'gold', trim=.009, motif=('leaf', .016, .030, 2.4))

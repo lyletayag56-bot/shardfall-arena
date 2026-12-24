@@ -642,7 +642,7 @@ const VN_GLASS = 0.05;
 function theftSign(g, u, px, y, us) {
   const T = u.st && !u.st.used ? u.st : null, me = V.me; let s = T ? T.s : null, al = 1; if (!s && me && me.def.steal && !me.dead && u.team !== me.team && u.lastSk) { s = lastOf(u); al = hyp(u.x - me.x, u.y - me.y) - u.r <= ST_RANGE ? 1 : 0.5; } if (!s || !PICS.at || !PICS.im) return;
   const id = PICS.of.get(s), n = id == null ? null : PICS.at[id] != null ? PICS.at[id] : PICS.at[id.replace(/\.2$/, '')]; if (n == null) return;
-  const w = PICS.im.width / PICS.c, r = (T ? 12.5 : 11) * us, cx = px, cy = y - 31 * us; g.save(); g.globalAlpha *= al; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.save(); g.clip(); g.drawImage(PICS.im, n % PICS.c * w, (n / PICS.c | 0) * w, w, w, cx - r, cy - r, r * 2, r * 2); g.restore();
+  const w = PICS.im.width / PICS.c, r = (T ? 14.5 : 13) * us, cx = px, cy = y - 34 * us; g.save(); g.globalAlpha *= al; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.save(); g.clip(); g.drawImage(PICS.im, n % PICS.c * w, (n / PICS.c | 0) * w, w, w, cx - r, cy - r, r * 2, r * 2); g.restore();
   g.lineWidth = 3.4 * us; g.strokeStyle = 'rgba(6,12,14,0.9)'; g.stroke(); g.lineWidth = 1.9 * us; g.strokeStyle = s.ult ? '#ffd76a' : '#8dffb8'; if (T) { g.beginPath(); g.arc(cx, cy, r, -HP2, -HP2 + TAU * clamp((T.until - G.t) / ST_T, 0, 1)); } g.stroke(); g.restore();
 }
 /* Ravel: what he has stolen hangs in the ring at the head of his cane, in its own colour, and goes out as he casts it; and threads of light run off the fingers of his left hand */
