@@ -27,7 +27,7 @@ class PSys {
     this.pts = new THREE.Points(g, this.mat); this.pts.frustumCulled = false; this.pts.renderOrder = 5; g.setDrawRange(0, 0);
   }
   emit(x, y, z, vx, vy, vz, life, s0, s1, hex, a, grav, drag, kd) {       // kd: 1: painted (a lick of flame, a puff), 0: a spark, a chip; else by its size
-    if (this.live >= this.n) return;
+    if (this.live >= this.n || (PACE.ec && Math.random() > FX_BITS[PACE.ec])) return;
     const i = this.live++, c = rgbOf(hex); this.kind[i * 2] = kd == null ? (Math.max(s0, s1) >= (this.add ? 0.3 : 0.24) ? 1 : 0) : kd; this.kind[i * 2 + 1] = this.kind[i * 2] ? (Math.random() - 0.5) * (this.add ? 1.1 : 6) : Math.random() * 1.5;
     this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z; this.vel[i * 3] = vx; this.vel[i * 3 + 1] = vy; this.vel[i * 3 + 2] = vz;
     this.col[i * 4] = c[0]; this.col[i * 4 + 1] = c[1]; this.col[i * 4 + 2] = c[2]; this.col[i * 4 + 3] = a;
@@ -53,6 +53,7 @@ class PSys {
     g.attributes.position.needsUpdate = true; g.attributes.aCol.needsUpdate = true; g.attributes.aSize.needsUpdate = true; g.attributes.aKind.needsUpdate = true;
   }
 }
+const FX_BITS = [1, 0.75, 0.5, 0.33];       // the share of the sparks and chips that is drawn (PACE.ec)
 function crossStrip() {      // unit strip along X made of two crossed quads; u runs along the length so a texture can tile
   const g = new THREE.BufferGeometry(), p = [], uv = [];
   for (const [ay, az] of [[0, 1], [1, 0]]) for (const [u, k] of [[0, -1], [1, -1], [1, 1], [0, 1]]) { p.push(u - 0.5, k * 0.5 * ay, k * 0.5 * az); uv.push(u, (k + 1) / 2); }
@@ -170,7 +171,10 @@ function fxClear() {
 /* materials and geometries are disposed with their effect unless marked shared (own = 0) */
 function fxDrop(m) { FX.group.remove(m); m.traverse(x => { if (x.material && x.userData.own !== 0) x.material.dispose(); if (x.userData.ownGeo) x.geometry.dispose(); if (x.isSkinnedMesh && x.skeleton) x.skeleton.dispose(); if (x.isInstancedMesh) x.dispose(); }); }
 function shared(m) { m.userData.own = 0; return m; }
-function fxAdd(m, dur, upd) { FX.group.add(m); const e = { m, t: 0, dur, upd }; FX.list.push(e); upd(0, e); return e; }
+const FX_MAX = [130, 80, 52, 32];       // how many separate bodies the effects may be made of at a time (PACE.ec)
+function fxAdd(m, dur, upd) { let n = 0; m.traverse(x => { if (x.isMesh || x.isSprite) n++; }); const my = V.me && FX.who === V.me.key, most = FX_MAX[PACE.ec] + (my ? 14 : 0); FX.n = 0; for (const q of FX.list) if (q.t < q.dur) FX.n += q.n;
+  while (FX.n > 0 && FX.n + n > most) { let w = null, wk = -9; for (const q of FX.list) if (q.t < q.dur) { const k = q.t / q.dur - (q.my ? 1 : 0); if (k > wk) { wk = k; w = q; } } if (!w) break; w.t = w.dur; FX.n -= w.n; }       // (too many at once: those nearest their end go before their time, the player's own last)
+  FX.group.add(m); const e = { m, t: 0, dur, upd, n, my }; FX.list.push(e); upd(0, e); return e; }
 function later(t, fn) { const who = FX.who, hue = FX.hue; FX.q.push({ t, fn: who || hue ? () => { FX.who = who; FX.hue = hue; try { fn(); } finally { FX.who = FX.hue = null; } } : fn }); }
 /* The painted pictures of the effects (art/fx.webp, fx.json: art/fx.py): each goes into the place of the plain drawing of its kind, so that whatever is drawn with that is painted
    from then on. SEAL: the circle each hero's great skills are drawn in: no two of a kind alike. */

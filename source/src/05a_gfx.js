@@ -284,9 +284,10 @@ function fxMat(hex, opacity, o) {      // additive, one per effect so opacity ca
   if (o && o.map && !o.blending && o.map !== GX.tex.hex) { o = Object.assign({}, o); return painted(new THREE.MeshBasicMaterial(Object.assign({ color: lin(hex), transparent: true, opacity: opacity == null ? 1 : opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }, o))); }
   return new THREE.MeshBasicMaterial(Object.assign({ color: lin(hex), transparent: true, opacity: opacity == null ? 1 : opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }, o));
 }
+const HALOS = [];
 function halo(hex, size, opacity) {
   const k = 's' + hex + (opacity || 1); let m = GX.mat[k];
-  if (!m) m = GX.mat[k] = new THREE.SpriteMaterial({ map: GX.tex.glow, color: lin(hex), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: (opacity || 1) * HALO_K, toneMapped: false });
+  if (!m) m = GX.mat[k] = new THREE.SpriteMaterial({ map: GX.tex.glow, color: lin(hex), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: (opacity || 1) * HALO_K, toneMapped: false }), HALOS.push(m);
   const s = new THREE.Sprite(m); s.scale.set(size, size, 1); return s;
 }
 
@@ -549,7 +550,7 @@ function postRender(scene, cam, lv) {       // lv: how small the glow begins (2:
   r.setRenderTarget(P.rt); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
   r.render(scene, cam);
   const n = P.dn.length, pass = (m, a, b, px, py, to) => { m.uniforms.tA.value = a; m.uniforms.tB.value = b; m.uniforms.uPx.value.set(px, py); P.quad.material = m; r.setRenderTarget(to); r.render(P.scene, P.cam); };
-  const gk = GLOW_K[P.glow] || 0;       // (Glow off: the glow is not made at all, which is also less to draw; the colours, the shade and the corners stay)
+  const gk = PACE.ec > 1 ? 0 : GLOW_K[P.glow] || 0;       // (Glow off: the glow is not made at all, which is also less to draw; the colours, the shade and the corners stay)
   if (gk > 0 || P.fresh) { pass(P.mBright, P.rt.texture, null, 1 / W, 1 / H, P.dn[0]); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
     for (let i = 1; i < n; i++) pass(P.mDown, P.dn[i - 1].texture, null, 1 / P.dn[i - 1].width, 1 / P.dn[i - 1].height, P.dn[i]);
     for (let i = n - 2; i >= 0; i--) { const b = i === n - 2 ? P.dn[n - 1] : P.up[i + 1]; pass(P.mUp, P.dn[i].texture, b.texture, 0.5 / b.width, 0.5 / b.height, P.up[i]); } }

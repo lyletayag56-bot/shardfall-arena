@@ -176,7 +176,7 @@ function groundAt(x, y, ch) { const n = WORLD.msize, i = clamp(x / W * n | 0, 0,
 function groundQuality(q) {       // the ground's material is made for each level of quality; the small growth on it is drawn on Medium, all of it on High
   const lv = q; if (!WORLD.group) return;
   if (WORLD.glv !== lv || !WORLD.gmat) { if (WORLD.gmat) WORLD.gmat.dispose(); if (lv > 1) { if (WORLD.macro) WORLD.macro.dispose(); WORLD.macro = null; } else WORLD.macro = groundBake(WORLD.mtex, WORLD.gloom, WORLD.macro); WORLD.gmat = groundMat(lv, WORLD.gtex, lv > 1 ? WORLD.mtex : WORLD.macro.texture, WORLD.gloom); WORLD.glv = lv; for (const m of WORLD.ground) m.material = WORLD.gmat; }
-  for (const m of WORLD.deco) m.visible = q >= m.userData.lv;
+  for (const m of WORLD.deco) m.visible = q >= m.userData.lv && PACE.ec < 2;
 }
 function buildTerrain(texSize) {
   const N = WORLD.N, cell = W / N, R = N + 1, H = WORLD.hgt = new Float32Array(R * R);
@@ -184,7 +184,7 @@ function buildTerrain(texSize) {
   WORLD.msize = 1024; WORLD.mask = paintMask(WORLD.msize); const art = paintTint(texSize); if (WORLD.gloom) gloomPaint(art);
   const tex = WORLD.gtex = new THREE.CanvasTexture(art); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 1;
   WORLD.mtex = groundTex(); WORLD.ground = [];
-  const CH = 8, per = N / CH, cm = cell * S3, I = [];
+  const CH = PB.k < 1 ? 4 : 8, per = N / CH, cm = cell * S3, I = [];
   for (let j = 0; j < per; j++) for (let i = 0; i < per; i++) { const o = j * (per + 1) + i, n1 = per + 1; if ((i + j) & 1) I.push(o, o + n1, o + 1, o + 1, o + n1, o + n1 + 1); else I.push(o, o + n1, o + n1 + 1, o, o + n1 + 1, o + 1); }
   const index = new THREE.BufferAttribute(new Uint16Array(I), 1);
   for (let cj = 0; cj < CH; cj++) for (let ci = 0; ci < CH; ci++) {
@@ -243,8 +243,26 @@ function buildWater() {
   const m = new THREE.Mesh(g, mat); m.renderOrder = 1; m.matrixAutoUpdate = false; WORLD.group.add(m); WORLD.water = m;
 }
 
+function stillGroup(g) {       // most of what stands in it never moves: only what does is gone through before a picture
+  g.updateMatrixWorld = function (force) { if (this.matrixAutoUpdate) this.updateMatrix(); if (force || this.matrixWorldNeedsUpdate) { THREE.Object3D.prototype.updateMatrixWorld.call(this, true); return; } for (const c of this.children) if (c.visible && (c.matrixAutoUpdate || c.children.length || c.matrixWorldNeedsUpdate)) c.updateMatrixWorld(false); }; return g;
+}
 /* ---------- instanced forest ---------- */
 function geoShare(g) { const o = new THREE.BufferGeometry(); o.setIndex(g.index); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); for (const q of g.groups) o.addGroup(q.start, q.count, q.materialIndex); return o; }       // the same corners under bounds of its own: sent to the card once, not once for every part of the map as it comes into view
+function setInto(geos, mat, items) {       // things that stand still and are of many kinds: each part of the map is made into one body, drawn at one go (scatter draws every kind in every part by itself)
+  const CH = 9, E0 = -12, span = WM + 24, B = {}, m4 = new THREE.Matrix4(), n3 = new THREE.Matrix3(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), v = new THREE.Vector3(), col = new THREE.Color();
+  for (const it of items) { const k = clamp(Math.floor((it.x - E0) / span * CH), 0, CH - 1) + ':' + clamp(Math.floor((it.z - E0) / span * CH), 0, CH - 1); (B[k] || (B[k] = [])).push(it); }
+  for (const k in B) {
+    let nv = 0, ni = 0; for (const it of B[k]) { const g = geos[it.t]; nv += g.attributes.position.count; ni += g.index.count; }
+    const P = new Float32Array(nv * 3), N = new Int8Array(nv * 3), C = new Uint8Array(nv * 3), U = new Float32Array(nv * 2), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let o = 0, w = 0;
+    for (const it of B[k]) {
+      const g = geos[it.t], a = g.attributes, c = a.position.count, uA = a.uv.array || a.uv.data.array, uk = a.uv.normalized ? 1 / (uA instanceof Uint16Array ? 65535 : uA instanceof Uint8Array ? 255 : 32767) : 1; e.set(it.rx || 0, it.ry || 0, it.rz || 0); m4.compose(p.set(it.x, it.y, it.z), q.setFromEuler(e), s.set(it.s * (it.sx || 1), it.s * (it.sy || 1), it.s * (it.sx || 1))); n3.getNormalMatrix(m4); col.copy(lin(it.c)).multiplyScalar(it.b || 1);
+      for (let i = 0; i < c; i++) { const j = (o + i) * 3; v.fromBufferAttribute(a.position, i).applyMatrix4(m4).toArray(P, j); v.fromBufferAttribute(a.normal, i).applyMatrix3(n3).normalize(); N[j] = v.x * 127; N[j + 1] = v.y * 127; N[j + 2] = v.z * 127; C[j] = Math.min(255, col.r * 127.5); C[j + 1] = Math.min(255, col.g * 127.5); C[j + 2] = Math.min(255, col.b * 127.5); U[(o + i) * 2] = a.uv.getX(i) * uk; U[(o + i) * 2 + 1] = a.uv.getY(i) * uk; }
+      for (let i = 0; i < g.index.count; i++) I[w++] = g.index.getX(i) + o; o += c;
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();       // (its colour at half, so that one lighter than white can be told: propMat, set)
+    const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; WORLD.group.add(m);
+  }
+}
 function scatter(geos, mat, items, shadow, depth, lv) {       // depth: the material its shade is drawn with, where that is not plain; lv: from which level of quality on it is drawn (groundQuality)
   const CH = 9, E0 = -12, span = WM + 24, B = {};
   for (const it of items) { const k = it.t + ':' + clamp(Math.floor((it.x - E0) / span * CH), 0, CH - 1) + ':' + clamp(Math.floor((it.z - E0) / span * CH), 0, CH - 1); (B[k] || (B[k] = [])).push(it); }
@@ -348,7 +366,7 @@ function buildForest() {
     if (WORLD.braz.some(b => hyp(b.x - sx, b.y - sy) < 120)) continue; const t = v < 0.05 ? 'u0' : v < 0.10 ? 'u1' : v2 < 0.32 ? 'r0' : v2 < 0.58 ? 'r1' : v2 < 0.82 ? 'r2' : 'r3', wd = { r0: 1.25, r1: 1.0, r2: 1.2, r3: 0.62, u0: 0.95, u1: 1.15 }[t], room = (sd + 8) * S3; let k = Math.min((room - 0.06) / (wd * 0.72), 0.72 + v3 * 0.42); if (k < 0.34) continue; const r = wd * k * 0.80 / S3; if (taken.some(o => hyp(o[0] - sx, o[1] - sy) < (o[2] + r) * 0.60)) continue; taken.push([sx, sy, r]);
     const x = sx * S3, z = sy * S3, y = Math.min(hAt(x, z), hAt(x, z + 0.4 * k), hAt(x - 0.5 * k, z), hAt(x + 0.5 * k, z)); rocks.push({ t, x, y: y - 0.05, z, ry: (v3 - 0.5) * 0.9, s: k, sx: (i + j) & 1 ? 1 : 0.94, sy: 0.9 + v2 * 0.35, c: gl ? '#c4c8d4' : '#d3ebf6', b: gl ? 0.55 : 0.74 + v * 0.16 });
   }
-  { const G0 = WORLD.group; artProps('rocks').then(P => { if (!P || WORLD.group !== G0) return; const G = {}; for (const t of ['r0', 'r1', 'r2', 'r3', 'u0', 'u1']) G[t] = P.geo[t]; scatter(G, propMat('rocks', P.tex), rocks, true); }); }
+  { const G0 = WORLD.group; artProps('rocks').then(P => { if (!P || WORLD.group !== G0) return; const G = {}; for (const t of ['r0', 'r1', 'r2', 'r3', 'u0', 'u1']) G[t] = P.geo[t]; setInto(G, propMat('rocks', P.tex, { set: 1 }), rocks); }); }
 }
 
 /* ---------- hideable tall grass ---------- */
@@ -499,7 +517,7 @@ for (const [dx, dz, r, sy, rz, rx] of [[0, 0, 0.16, 2.5, 0.12, 0.05], [0.2, 0.08
 function buildWorld(texSize) {
   keepWant(); hazeSet(WORLD.gloom);
   WORLD.tsize = texSize; WORLD.key = MAPS.key; WORLD.half = worldHalf(); WORLD.far = MAPS.remade || MAPS.yards ? worldFar() : null; WORLD.loops = {};       // (which layout it is built for: worldSide)
-  WORLD.group = new THREE.Group(); GX.scene.add(WORLD.group);
+  WORLD.group = stillGroup(new THREE.Group()); GX.scene.add(WORLD.group);
   buildTerrain(texSize); buildWater(); buildForest(); buildBushes(); buildTufts(); buildRunes(); buildDecor(); buildProps(); if (WORLD.gloom) gloomBuild(); groundQuality(V.q);
 }
 
