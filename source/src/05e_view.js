@@ -30,7 +30,7 @@ function viewInit(cv) {
    if that was too much the next try waits longer. Last of all, where the level of quality was not chosen by hand, the level itself.
    A screen that gives no more than thirty (a phone saving its battery) cannot be helped by any of it: when nothing taken off has made the
    least difference, everything is given back. What was found is kept for next time (UI.aq). */
-const RES = [1, 0.88, 0.77, 0.67, 0.58, 0.5], PACE = { ec: 0, ri: 0, lob: 0, ft: [], wk: [], last: 0, late: 0, good: 0, st: [], wait: 12, up: -1e9, cap: 0, base: null, end: 0, lnT: 0, ln: 0, was: '' };
+const RES = [1, 0.88, 0.77, 0.67, 0.58, 0.5], PACE = { ec: 0, ri: 0, lob: 0, ft: [], wk: [], last: 0, late: 0, good: 0, st: [], wait: 30, up: -1e9, cap: 0, base: null, end: 0, lnT: 0, ln: 0, was: '' };
 function weakDevice() {       // one that is known to be slow: begun low, so that its first match is not the one in which that is found out
   if (PACE.weak != null) return PACE.weak; let n = ''; try { const gl = GX.r.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); n = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) { /* it does not say */ }
   const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
@@ -46,7 +46,9 @@ function econLines() {       // (hidden by layer: whether a thing is to be seen 
   const e = SCV.on || UI.state === 'menu' ? 0 : PACE.ec; if (!e && !PACE.ln) return; PACE.ln = e;
   for (const v of V.views.values()) { const own = v.u === V.me, k = own ? e - 1 : e; if (!v.o || v.ecK === k) continue; v.ecK = k; const small = v.root.scale.x * 0.17; v.o.traverse(x => { if (x.isMesh || x.isSprite) x.layers.mask = (x.userData.line && k > 0) || (k > 1 && (x.isSprite || (!x.isSkinnedMesh && x.geometry.boundingSphere && x.geometry.boundingSphere.radius * x.scale.x < small))) ? 2 : 1; }); }
 }
-function ovSize() {       // the bars and names over the figures: as sharp as the screen, less so where that is too much
+function ovSize() { V.ovDue = 1; }
+function ovDo() {       // the bars and names over the figures: as sharp as the screen, less so where that is too much (done as they are drawn: see sizeDo)
+  V.ovDue = 0;
   const d = Math.min(window.devicePixelRatio || 1, PACE.ec > 2 ? 1 : PACE.ec > 1 ? 1.25 : PACE.ec > 0 || V.q === 0 ? 1.5 : 2, Math.sqrt(3.7e6 / (V.vw * V.vh))), w = Math.round(V.vw * d), h = Math.round(V.vh * d);
   if (V.odpr !== d || V.ov.width !== w || V.ov.height !== h) { V.odpr = d; V.ov.width = w; V.ov.height = h; }
 }
@@ -63,7 +65,7 @@ function keepUp(t0) {       // at the end of every picture; t0: when it was begu
   if (lob) { if (late) { if (++K.late >= 2 && K.lob < 4) { K.late = 0; K.lob++; } } else K.late = 0; return; }       // (the lobby has nothing but its sharpness)
   if (UI.state === 'menu') return;
   if (!late) { K.late = 0; K.base = null; if (++K.good * 0.6 > K.wait && K.st.length) { K.good = 0; K.up = now; K.try = K.st.pop(); keepSet(K.try, -1); } else if (K.good === 20) keepSave(); return; }
-  K.good = 0; if (++K.late < 2 && av < T * 1.5) return; K.late = 0; if (now - K.up < 9000) { K.wait = Math.min(240, K.wait * 2.5); K.up = -1e9; }       // (a step given back too soon)
+  K.good = 0; if (++K.late < 2 && av < T * 1.5) return; K.late = 0; if (now - K.up < 25000) { K.wait = Math.min(1200, K.wait * 4); K.up = -1e9; }       // (a step given back too soon: the next try is a long way off, for each try is a stumble and a picture that changes)
   if (!K.base) K.base = { md, ec: K.ec, ri: K.ri, st: K.st.slice() };
   const canR = K.ri < RES.length - 1 && RES[K.ri] * prMost() > resMin() * 1.01, canE = K.ec < 3, script = wk > 10, what = script ? (canE ? 'ec' : canR ? 'ri' : '') : canR && (K.ri < 2 || !canE || K.ri <= K.ec + 1) ? 'ri' : canE ? 'ec' : canR ? 'ri' : '';
   if (what) { for (let i = av > T * 2.2 ? 2 : 1; i > 0; i--) { if (what === 'ec' ? K.ec > 2 : K.ri > RES.length - 2) break; K.st.push(what); keepSet(what, 1); } return; }
@@ -71,11 +73,18 @@ function keepUp(t0) {       // at the end of every picture; t0: when it was begu
   if (V.auto && V.q > 0 && ((V.me && V.me.dead) || av > T * 1.6 || ++K.end > 8)) { K.end = 0; K.ec = 1; K.ri = 1; K.st = ['ec', 'ri']; K.base = null; setQuality(V.q - 1); econ(); keepSave(); }
 }
 function prMost() { const q = V.q; return Math.max(0.7, Math.min(window.devicePixelRatio || 1, q === 2 ? 2 : q === 1 ? 1.5 : 1, Math.sqrt((q === 2 ? 3.7e6 : q === 1 ? 2.2e6 : 1.3e6) / (V.vw * V.vh)))); }
+/* A canvas that is given a size is wiped, and a size changed after the picture was drawn leaves the screen black until the next one (it did, up to
+   Version 73, at every step of the keeper's: the picture flickered). So it is only said here what the size is to be (V.pr: applyQuality; V.ovDue: ovSize),
+   and it is given at the last moment before something is drawn on it, and not at all when it has it already. */
+const _sz = { v: null };
+function sizeDo() {
+  const pr = V.pr, r = GX.r; if (pr == null) return; V.pr = null; const s = r.getSize(_sz.v || (_sz.v = new THREE.Vector2()));
+  if (Math.abs(r.getPixelRatio() - pr) > 1e-4) r.setPixelRatio(pr); if (s.x !== V.vw || s.y !== V.vh) r.setSize(V.vw, V.vh, false);
+}
 function applyQuality() {
   const q = V.q;
   const pr = resOf(prMost());
-  GX.r.setPixelRatio(pr); GX.r.setSize(V.vw, V.vh, false);
-  groundQuality(q); const sun = GX.sun, sh = q > 0, ms = q === 2 ? 2048 : 1024;
+  V.pr = pr; groundQuality(q); const sun = GX.sun, sh = q > 0, ms = q === 2 ? 2048 : 1024;
   if (sun.castShadow !== sh) sun.castShadow = sh;
   if (sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   GX.cam.aspect = V.vw / V.vh; GX.cam.updateProjectionMatrix();
@@ -193,7 +202,7 @@ function heroBush(v, on) {
   v.gh = on;
   if (!v.pre) {
     if (!on) return; v.pre = []; v.o.traverse(x => { if (x.isMesh && (x.material === v.mat || x.material === v.mat2)) v.pre.push(x); });
-    if (!GX.mat.depthOnly) { const m = GX.mat.depthOnly = new THREE.MeshBasicMaterial({ skinning: true }); m.colorWrite = false; m.transparent = true; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 2; }
+    depthMat();
     for (const x of v.pre) { const p = x.isSkinnedMesh ? new THREE.SkinnedMesh(x.geometry, GX.mat.depthOnly) : new THREE.Mesh(x.geometry, GX.mat.depthOnly); if (x.isSkinnedMesh) { p.bind(x.skeleton, x.bindMatrix); p.frustumCulled = false; } p.renderOrder = 8; p.castShadow = false; p.userData.dz = 1; x.add(p); x._pre = p; }       // (kept off userData: cloning a view copies userData as JSON)
   }
   for (const x of v.pre) { x._pre.visible = on; x.renderOrder = on ? 9 : 0; }
@@ -637,13 +646,25 @@ function tieSync(v, u, t) {
    ground under him that closes as his time there runs out (it has a body, to be seen on any ground), and a ring as far as his
    shells reach. */
 const VN_GLASS = 0.05;
+/* a sign cut out round, with its rim, kept as a small picture of its own. The sheet they are cut from is large: to go to it in the middle of a fight costs a stumble (it is unpacked
+   anew whenever the browser has let go of it), so the ones a match may want are cut under the sheet it begins under (signsWarm). */
+const DISC = new Map(), DISC_S = 72;
+function signDisc(n, ult) {
+  const id = n * 2 + (ult ? 1 : 0); let c = DISC.get(id); if (c) return c; c = document.createElement('canvas'); c.width = c.height = DISC_S; const g = c.getContext('2d'), m = DISC_S / 2, r = m / 1.16, w = PICS.im.width / PICS.c;
+  g.beginPath(); g.arc(m, m, r, 0, TAU); g.save(); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(PICS.im, n % PICS.c * w, (n / PICS.c | 0) * w, w, w, m - r, m - r, r * 2, r * 2); g.restore();
+  g.lineWidth = r * 0.26; g.strokeStyle = 'rgba(6,12,14,0.9)'; g.stroke(); g.lineWidth = r * 0.15; g.strokeStyle = ult ? '#ffd76a' : '#8dffb8'; g.stroke(); DISC.set(id, c); return c;
+}
+function signsWarm() {
+  if (!PICS.at || !PICS.im || !G.heroes.some(h => h.def.steal)) return;
+  for (const h of G.heroes) for (const s0 of h.def.skills) for (const s of [s0, s0.alt]) { const id = s && !s.keep ? PICS.of.get(s) : null; if (id != null && PICS.at[id] != null) signDisc(PICS.at[id], s.ult); }
+}
 /* the painted sign of a skill over a hero's head: over a Ravel, for everybody, what he has stolen and not yet cast; over the other side's heroes, for whoever plays a Ravel, what he
    would take from them (faint while they are out of his reach) */
 function theftSign(g, u, px, y, us) {
   const T = u.st && !u.st.used ? u.st : null, me = V.me; let s = T ? T.s : null, al = 1; if (!s && me && me.def.steal && !me.dead && u.team !== me.team && u.lastSk) { s = lastOf(u); al = hyp(u.x - me.x, u.y - me.y) - u.r <= ST_RANGE ? 1 : 0.5; } if (!s || !PICS.at || !PICS.im) return;
   const id = PICS.of.get(s), n = id == null ? null : PICS.at[id] != null ? PICS.at[id] : PICS.at[id.replace(/\.2$/, '')]; if (n == null) return;
-  const w = PICS.im.width / PICS.c, r = (T ? 14.5 : 13) * us, cx = px, cy = y - 34 * us; g.save(); g.globalAlpha *= al; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.save(); g.clip(); g.drawImage(PICS.im, n % PICS.c * w, (n / PICS.c | 0) * w, w, w, cx - r, cy - r, r * 2, r * 2); g.restore();
-  g.lineWidth = 3.4 * us; g.strokeStyle = 'rgba(6,12,14,0.9)'; g.stroke(); g.lineWidth = 1.9 * us; g.strokeStyle = s.ult ? '#ffd76a' : '#8dffb8'; if (T) { g.beginPath(); g.arc(cx, cy, r, -HP2, -HP2 + TAU * clamp((T.until - G.t) / ST_T, 0, 1)); } g.stroke(); g.restore();
+  const c = signDisc(n, s.ult), r = (T ? 14.5 : 13) * us, cx = px, cy = y - 34 * us, q = r * 1.16, al0 = g.globalAlpha; g.globalAlpha = al0 * al; g.drawImage(c, cx - q, cy - q, q * 2, q * 2); g.globalAlpha = al0;
+  if (T) { const k = clamp((T.until - G.t) / ST_T, 0, 1); g.beginPath(); g.arc(cx, cy, r, -HP2 + TAU * k, -HP2 + TAU); g.lineWidth = 2.2 * us; g.strokeStyle = 'rgba(6,12,14,0.85)'; g.stroke(); }       // (what is gone of the time he may hold it)
 }
 /* Ravel: what he has stolen hangs in the ring at the head of his cane, in its own colour, and goes out as he casts it; and threads of light run off the fingers of his left hand */
 function ravelExtras(v, u, t, dt) {
@@ -969,6 +990,7 @@ function nameCard(txt, size, fill, d, font) {       // a name, written once and 
   g.setTransform(d, 0, 0, d, 0, 0); g.font = f; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.7)'; const x = c.width / d / 2, y = size * 1.25; g.strokeText(txt, x, y); g.fillStyle = fill; g.fillText(txt, x, y); if (!document.fonts || document.fonts.check(f)) NAMES.set(k, c); return c;
 }
 function drawOverlay(dt) {
+  if (V.ovDue) ovDo();
   const g = V.og, d = V.odpr, me = V.me, t = V.t, us = clamp(Math.min(V.vh / 760, V.vw / 1000), 0.72, 1.25), p = _sp;
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, V.vw, V.vh);
   if (V.nightK > 0.01 && me && V.team >= 0) nightVeil(g, me, V.nightK * (G.wd ? 0.5 : 1), t);       // (first: the bars and names of what he still sees are drawn over it)
@@ -1169,17 +1191,32 @@ function warmPlan() {
   if (G.wd) for (const k in WD_FOES) { const d = WD_FOES[k]; if (d.mdl) one('w' + d.mdl, warmUnit({ kind: 'minion', mtype: d.as, mdl: d.mdl, team: RED })); }
   else for (const c of G.camps || []) one('m' + c.type, warmUnit({ kind: 'monster', mtype: c.type === 'small' ? 'sprite' : c.type, team: NEUTRAL }));
   if (!G.wd && !G.brawl) for (const team of [BLUE, RED]) one('ward' + team, warmUnit({ kind: 'ward', team, hp: 3, life: 60 }));
-  Q.push(() => { const m = V.me || G.heroes[0], v = m && V.views.get(m.id), own = !FX.list.length; if (own) { warmFx(v, -300, -300, '#ffd76a'); for (const h of G.heroes) decal3(sealTex(h.key), -300, -300, 1, 0.4, '#ffd76a', 1); WARM.drop.push(fxClear); } });
-  WARM.n = Q.length;
+  Q.push(warmTry(() => { const m = V.me || G.heroes[0]; warmFx(m && V.views.get(m.id), -300, -300, '#ffd76a'); for (const h of G.heroes) decal3(sealTex(h.key), -300, -300, 1, 0.4, '#ffd76a', 1); }, 0));
+  Q.push(signsWarm); WARM.n = Q.length;
+}
+function depthMat() { if (!GX.mat.depthOnly) { const m = GX.mat.depthOnly = new THREE.MeshBasicMaterial({ skinning: true }); m.colorWrite = false; m.transparent = true; m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 2; } return GX.mat.depthOnly; }
+/* the rarer stuffs, each of which some hero's skill was the first to need in the middle of a fight (a shader made then is a stumble, a long one on a phone): plates of light, glass and iron, bubbles, the lines
+   round a shard, and what hides one's own hero under a cape */
+function warmTint() {       // a shape that has colours of its own (a stuff with vertexColors on one that has none is, to the card, another stuff)
+  if (!FG.warmC) { const g = FG.warmC = FG.oct.clone(), n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(0.5), 3)); } return FG.warmC;
+}
+function warmRare(v, x, z, c) {
+  const g = new THREE.Group(), put = (geo, m) => { const q = new THREE.Mesh(geo, m); q.userData.own = 0; g.add(q); return q; }, A = THREE.AdditiveBlending, N = THREE.NormalBlending;
+  for (const side of [THREE.FrontSide, THREE.DoubleSide]) { put(FG.plane, fxMat(c, 0.5, { side, map: GX.tex.hex })); put(FG.plane, fxMat(c, 0.5, { side, map: GX.tex.swirl, blending: A })); for (const blending of [A, N]) for (const map of [null, GX.tex.swirl]) put(warmTint(), fxMat(c, 0.5, Object.assign({ side, blending, vertexColors: true }, map ? { map } : null))); }
+  put(FG.oct, crystalMat(c)); put(FG.oct, zkLam('#98a0aa')); g.add(bubbleSpr(c, 0.4, 0.5)); { const m = GX.mat.warmL || (GX.mat.warmL = new THREE.LineBasicMaterial({ color: 0xffffff, toneMapped: false })), e = FG.warmE || (FG.warmE = new THREE.EdgesGeometry(FG.oct)); g.add(shared(new THREE.LineSegments(e, m))); }
+  let sk = null; if (v && v.o) v.o.traverse(q => { if (!sk && q.isSkinnedMesh && !q.userData.line) sk = q; }); if (sk) { const q = new THREE.SkinnedMesh(sk.geometry, depthMat()); q.bind(sk.skeleton, sk.bindMatrix); q.userData.own = 0; g.add(q); }
+  g.position.set(x, 0, z); fxAdd(g, 0.4, () => {});
 }
 function warmFx(v, x, z, c) {       // one of each stuff effects are made of
   const T = [() => flash3(x, 1, z, 1, 0.3, c), () => ring3(x, z, 0.2, 1, 0.3, c, 0.8, true), () => vring3(x, 1, z, 0, 0.2, 1, 0.3, c), () => decal3(GX.tex.swirl, x, z, 1, 0.3, c, 0.8), () => decal3(GX.tex.crack, x, z, 1, 0.3, '#1f160e', 0.7, { nb: 1 }), () => streak3(x, z, x + 2, z, 0.5, 0.3, c, 0.5, 0.7), () => trail3(x, z, x + 2, z, 0.5, 0.3, c, 0.3, 0.5), () => cut3(x, 1, z, 2, 0, c, 0.3, 0.3), () => slash3(x, z, 0, 0.6, 1, 0.3, c, 1), () => pillar3(x, z, 0.3, 2, 0.3, c, 0.5), () => bolt3(x, 1, z, x + 1, 1, z, c, 0.05, 0.3, 0.3), () => beam3(x, 1, z, x + 1, 1, z, 0.1, 0.3, c, 0.7), () => dome3(x, z, 1, 0.3, c, 0.4),
     () => shards3(x, 1, z, 3, c, 1, 0.4), () => spikes3(x, z, 0.6, 3, '#6b5a44', 0.6, 0.6), () => spikes3(x, z, 0.6, 3, '#6b5a44', 0.6, 0.6, { wood: 1 }), () => spikes3(x, z, 0.6, 3, '#7dffb0', 0.6, 0.6, { glow: true }), () => frostBurst(x, z, 1, '#8fe6ff'), () => iceFall(x, z, '#8fe6ff'), () => sparks(x, 1, z, 3, c, 1, 0.1, 0.4), () => smoke(x, 0.4, z, 3, '#a0a0a0', 0.4, 0.5, 0.3), () => debris(x, 0.4, z, 3, '#8d9099', 1, 0.1, 0.4), () => petals3(x, 1, z, 4, 0.5, '#ffd0e4', '#ff8fc0', 1), () => sweep3(x, z, 0, 1, 1, 1, 0.4, c), () => fireBeam(x, 1, z, x + 1, 1, z, 0.2, 0.4, c), () => glint3(x, 1, z, 1, 0.4, c), () => vnFire(x, 0.3, z, 6, c, 0.3, 1, 0.5, 0.4), () => { for (const k of ['swirl', 'splash', 'frost', 'comb', 'shatter', 'mark']) decal3(GX.tex[k], x, z, 1, 0.4, c, 1); },
-    () => ghost3(v, c, 0.4, 0.5, x, z, true)];
-  { const g = new THREE.Group(), geo = FG.plane; for (const side of [THREE.FrontSide, THREE.DoubleSide, THREE.BackSide]) for (const map of [null, GX.tex.swirl]) for (const o of [{}, { blending: THREE.NormalBlending }, { vertexColors: true }]) { const m = fxMat(c, 0.5, Object.assign({ side }, map ? { map } : null, o)); g.add(new THREE.Mesh(o.vertexColors ? FG.oct : geo, m)); } g.position.set(x, 0, z); fxAdd(g, 0.4, () => {}); }
+    () => ghost3(v, c, 0.4, 0.5, x, z, true), () => warmRare(v, x, z, c)];
+  { const g = new THREE.Group(), geo = FG.plane; for (const side of [THREE.FrontSide, THREE.DoubleSide, THREE.BackSide]) for (const map of [null, GX.tex.swirl]) for (const o of [{}, { blending: THREE.NormalBlending }, { vertexColors: true }]) { const m = fxMat(c, 0.5, Object.assign({ side }, map ? { map } : null, o)); g.add(new THREE.Mesh(o.vertexColors ? warmTint() : geo, m)); } g.position.set(x, 0, z); fxAdd(g, 0.4, () => {}); }
   for (const f of T) try { f(); } catch (e) { console.warn('warm', e); } FX.group.traverse(o => { if (!o.isPoints) o.frustumCulled = false; });
 }
-function warmNow() { const me = G; WARM.q = [() => { if (!FX.list.length) { const v = V.me && V.views.get(V.me.id); warmFx(v && v.fig ? v : null, -300, -300, '#ffd76a'); WARM.drop.push(fxClear); } }]; WARM.t = 0; Promise.all(figNeed().map(figWant)).then(() => { if (G !== me || LD.on) return; warmPlan(); WARM.gap = 60; WARM.t = 0; }); }       // where there is no sheet to do it behind (practice): the effects in the first moment, the figures when they are here, one after another
+/* f, once nothing of a real skill is in the air (what is made to get the card ready is swept away after, and that would go with it): put off till then, not left undone */
+function warmTry(f, n) { return () => { if (FX.list.length) { if (n < 80) WARM.q.push(warmTry(f, n + 1)); return; } f(); WARM.drop.push(fxClear); }; }
+function warmNow() { const me = G; WARM.q = [warmTry(() => { const v = V.me && V.views.get(V.me.id); warmFx(v && v.fig ? v : null, -300, -300, '#ffd76a'); }, 0)]; WARM.t = 0; Promise.all(figNeed().map(figWant)).then(() => { if (G !== me || LD.on) return; warmPlan(); WARM.gap = 60; WARM.t = 0; }); }       // where there is no sheet to do it behind (practice): the effects in the first moment, the figures when they are here, one after another
 function warmStep(now) {       // before a frame is drawn: under the sheet as many as fit in a few milliseconds, in the match itself one now and then
   if (!WARM.q.length || (!LD.on && now - WARM.t < WARM.gap)) return; const t0 = performance.now(); WARM.t = now;
   do { try { WARM.q.shift()(); } catch (e) { console.warn('warm', e); } } while (LD.on && WARM.q.length && performance.now() - t0 < 14); if (!WARM.q.length) WARM.gap = 450;
@@ -1190,7 +1227,7 @@ function warmLate(key) {       // one of the great beasts has come in, and is no
 }
 /* ---------- frame ---------- */
 function renderFrame(dt) {
-  if (!GX.ok) return;
+  if (!GX.ok) return; sizeDo();
   const t = (V.t += dt); TIME.value = t;
   if (V.G !== G && !V.replay) { viewsClear(); V.G = G; }
   V.dark = V.team >= 0 && !!V.me && (G.night[V.team] > G.t || V.me.blindT > G.t);       // (or he himself is blinded: Hana's storm)
@@ -1306,7 +1343,7 @@ function portrait(key, skin) { return PORT[key + (skin | 0)] || PORT[key + 0] ||
    asked for (the last few dozen of them). bg (on the canvas, as data): the colour of its ground as it came out, for the page to lay behind it. */
 const POSTER = {};
 function heroPoster(key, skin, w, h, slim, fallen) {       // slim: for a tall narrow place: the picture this many of the model's own measures across, from the top of the hero down (the ui's loadArt says how many: head to waist over the foot of a card)
-  skin |= 0; if (!GX.ok || !HEROES[key] || !(w >= 8) || !(h >= 8)) return null;
+  skin |= 0; if (!GX.ok || !HEROES[key] || !(w >= 8) || !(h >= 8)) return null; sizeDo();
   const r = GX.r, pr = r.getPixelRatio(), cw = Math.min(Math.round(w), V.vw), ch = Math.min(Math.round(h), V.vh), id = key + skin + ':' + cw + 'x' + ch + '@' + pr + (slim ? 's' + slim : '') + (fallen ? 'f' : '');
   if (POSTER[id]) return POSTER[id];
   const sc = new THREE.Scene(), a = cw / ch, cam = new THREE.PerspectiveCamera(24, a, 0.1, 40), L = heroLook(key, skin), v = heroInstance(key, skin), gc = fallen ? FALLEN_C : L.glow || L.trim; if (fallen) fallenDress(v);
@@ -1657,7 +1694,7 @@ function tiltBind() {
    own picture (which the next frame draws over), copied out small, and smoothed by being made smaller still and large again.
    null where there is no hall to draw. */
 function scvStill() {
-  const B = SCV; if (!GX.ok || !B.scene || !(V.vw > 8) || !(V.vh > 8)) return null;
+  const B = SCV; if (!GX.ok || !B.scene || !(V.vw > 8) || !(V.vh > 8)) return null; sizeDo();
   const c = B.sc || (B.sc = new THREE.PerspectiveCamera(30, 1, 0.1, 150)), v = B.v, r = GX.r;
   c.aspect = V.vw / V.vh; c.position.set(Math.sin(SCV_LOB[0]) * 8, 2.4, Math.cos(SCV_LOB[0]) * 8); c.lookAt(SCV_BIG[0], 8, SCV_BIG[1]); c.updateProjectionMatrix();
   if (v) v.o.visible = false; r.setScissorTest(false); r.setViewport(0, 0, V.vw, V.vh); r.render(B.scene, c); if (v) v.o.visible = true;
