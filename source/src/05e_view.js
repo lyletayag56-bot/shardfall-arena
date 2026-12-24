@@ -217,7 +217,7 @@ function netFeelCast(v, u, dt) {
     v.preP = p; const i = p.i;
     if (i !== 3 && !u.dead && !(u.castLock > 0) && !u.dash && !u.leap) {
       const s0 = skDef(u, i), re = recastOf(u, i), s = stageDef(s0, re);
-      if (!s.quiet && !(s.noRoot && u.rootT > 0)) { const k = i === SK_W ? (re ? 14 : 13) : re ? i + (s.stage === 3 ? 10 : 4) : u.form && u.def.skills[i].alt ? i + 7 : i, ci = k > 3 ? k - 1 : k; v.preA = null; startClip(v, ci); v.preC = { ci, t: now }; }       // (which movement: as castSkill will say)
+      if (!s.quiet && !(s.noRoot && u.rootT > 0)) { const k = i === 2 && u.st ? 6 : i === SK_W ? (re ? 14 : 13) : re ? i + (s.stage === 3 ? 10 : 4) : u.form && u.def.skills[i].alt ? i + 7 : i, ci = k > 3 ? k - 1 : k; v.preA = null; startClip(v, ci); v.preC = { ci, t: now }; }       // (which movement: as castSkill will say)
     }
   }
   const c = v.preC; if (!c) return;
@@ -283,10 +283,11 @@ function eclipseExtras(v, u, t, dt, ux, uz, c) {
   }
 }
 /* Each hero's recall has its own colour and its own small weather, to go with the way they wait. */
-const RECALL_C = { sable: '#6fe6ec', nerith: '#7fe9ff', zarek: '#7fe6ff', bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a2a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fe8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
+const RECALL_C = { ravel: '#7dffb0', sable: '#6fe6ec', nerith: '#7fe9ff', zarek: '#7fe6ff', bram: '#ffd27a', thorn: '#8fe07a', kaela: '#ff7a2a', rook: '#e0b890', vex: '#b48cff', tavi: '#ffd76a', kiri: '#b48cff', lyra: '#9fe8ff', zephyr: '#9ff0e0', orin: '#ffb35c', mira: '#c8f08a', sera: '#fff0b0', miel: '#ffc94a', hesta: '#ffcf7a', sorrel: '#9fe0c8', senka: '#c9b6ff', zephyrus: '#9ff3e6', caelen: '#ffd9f4', sari: '#ffd76a', hana: '#ff6a5a', vance: '#ffb35c', golgoth: '#8dff8a' };
 function recallAccent(u, k, t, dt, c) {
   const x = u.x * S3, z = u.y * S3, E = FX.add, rnd = Math.random, a = rnd() * TAU, T = k * 6;
   switch (u.key) {
+    case 'ravel': if (rnd() < dt * (14 + k * 30)) { const r = 1.05 - k * 0.35, q = t * 3.4 + (rnd() < 0.5 ? 0 : Math.PI); E.emit(x + Math.cos(q) * r, 0.1 + k * 2.4 * rnd(), z + Math.sin(q) * r, 0, 0.9 + k * 2, 0, 0.8, 0.1, 0.02, rnd() < 0.35 ? '#f0ffdc' : c, 0.95, 0, 0.3); } break;       // threads of it wound up round him
     case 'sable': if (rnd() < dt * (10 + k * 24)) { const r = 1.3 - k * 0.7 + rnd() * 0.3; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, -Math.sin(a) * 1.6, 1.2 + rnd() * 1.2 + k * 2.4, Math.cos(a) * 1.6, 0.9, 0.11, 0.03, rnd() < 0.5 ? '#ffd76a' : c, 0.95, 0, 0.4); } if (rnd() < dt * 4) FX.alpha.emit(x + Math.cos(a) * 0.8, 1.6 + rnd(), z + Math.sin(a) * 0.8, 0.2, -0.3, 0.1, 1.6, 0.1, 0.06, '#d9a94c', 0.95, 0.2, 0.6); break;       // sparks of aether wound up round her, and a feather falling now and then
     case 'nerith': if (rnd() < dt * (14 + k * 26)) { const r = 1.5 - k * 0.9 + rnd() * 0.3; E.emit(x + Math.cos(a) * r, 0.05, z + Math.sin(a) * r, -Math.sin(a) * 1.2, 1.0 + rnd() * 1.2 + k * 2, Math.cos(a) * 1.2, 1.0, 0.12, 0.05, rnd() < 0.3 ? (u.look.bell2 || '#ff8fd8') : c, 0.95, -0.1, 0.3); } if (rnd() < dt * 1.6) ring3(x, z, 0.4, 1.7, 1.0, c, 0.45, true); break;       // bubbles going up round her, a ripple now and then
     case 'bram': if (Math.pow(Math.max(0, Math.sin(T * 4.4)), 6) > 0.8 && rnd() < dt * 60) E.emit(x + (rnd() - .5) * 0.3, 1.25, z + (rnd() - .5) * 0.3, Math.cos(a) * 1.6, 1 + rnd(), Math.sin(a) * 1.6, 0.4, 0.11, 0.02, c, 1, 3, 1); if (rnd() < dt * 8) E.emit(x, 2.7, z, Math.cos(a) * 0.5, 1.2, Math.sin(a) * 0.5, 0.6, 0.12, 0.02, '#ffffff', 0.9, 0.5, 0.5); break;       // sparks off the breastplate, a glint on the raised head of the hammer
@@ -499,6 +500,7 @@ function heroExtras(v, u, t, dt) {
   if (u.key === 'kaela' && v.root.visible && !u.dead && v.b.wpnR) kaelaExtras(v, u, t, dt);
   if (u.key === 'lyra' && v.root.visible && !u.dead && v.b.flake) lyraExtras(v, u, t, dt);
   if (u.key === 'nerith' && v.root.visible && !u.dead && v.b.bell) nerithExtras(v, u, t, dt);
+  if (u.def.steal && u.kind === 'hero') ravelExtras(v, u, t, dt);
   if (u.def.falcon && u.kind === 'hero') sableExtras(v, u, t, dt);
   if (u.key === 'zarek' && v.root.visible && !u.dead && v.b.spark) zarekExtras(v, u, t, dt);
   if (u.def.sand && u.kind === 'hero') v.hgOut = G.areas.some(a => a.src === u && a.t > 0 && (a.look === 'hourglass' || a.look === 'stasis'));       // (Sari: her hourglass is not on her back while it is out there)
@@ -635,6 +637,25 @@ function tieSync(v, u, t) {
    ground under him that closes as his time there runs out (it has a body, to be seen on any ground), and a ring as far as his
    shells reach. */
 const VN_GLASS = 0.05;
+/* the painted sign of a skill over a hero's head: over a Ravel, for everybody, what he has stolen and not yet cast; over the other side's heroes, for whoever plays a Ravel, what he
+   would take from them (faint while they are out of his reach) */
+function theftSign(g, u, px, y, us) {
+  const T = u.st && !u.st.used ? u.st : null, me = V.me; let s = T ? T.s : null, al = 1; if (!s && me && me.def.steal && !me.dead && u.team !== me.team && u.lastSk) { s = lastOf(u); al = hyp(u.x - me.x, u.y - me.y) - u.r <= ST_RANGE ? 1 : 0.5; } if (!s || !PICS.at || !PICS.im) return;
+  const id = PICS.of.get(s), n = id == null ? null : PICS.at[id] != null ? PICS.at[id] : PICS.at[id.replace(/\.2$/, '')]; if (n == null) return;
+  const w = PICS.im.width / PICS.c, r = (T ? 12.5 : 11) * us, cx = px, cy = y - 31 * us; g.save(); g.globalAlpha *= al; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.save(); g.clip(); g.drawImage(PICS.im, n % PICS.c * w, (n / PICS.c | 0) * w, w, w, cx - r, cy - r, r * 2, r * 2); g.restore();
+  g.lineWidth = 3.4 * us; g.strokeStyle = 'rgba(6,12,14,0.9)'; g.stroke(); g.lineWidth = 1.9 * us; g.strokeStyle = s.ult ? '#ffd76a' : '#8dffb8'; if (T) { g.beginPath(); g.arc(cx, cy, r, -HP2, -HP2 + TAU * clamp((T.until - G.t) / ST_T, 0, 1)); } g.stroke(); g.restore();
+}
+/* Ravel: what he has stolen hangs in the ring at the head of his cane, in its own colour, and goes out as he casts it; and threads of light run off the fingers of his left hand */
+function ravelExtras(v, u, t, dt) {
+  const T = u.st && !u.st.used ? u.st : null, W = v.b.wpnR; if (W && (T || v.stG)) {
+    let g = v.stG; if (!g) { g = v.stG = new THREE.Group(); g.position.set(0, 1.09, 0); g.a = halo('#ffffff', 0.7, 0.95); g.b = halo('#ffffff', 0.26, 1); g.c = new THREE.Mesh(FG.oct, fxMat('#ffffff', 0.9)); g.add(g.a, g.b, g.c); W.add(g); g.k = 0; }
+    if (T && g.of !== T) { g.of = T; g.k = 0; g.a.material.color.copy(lin(T.s.c)); g.c.material.color.copy(lin(lite(T.s.c, 0.35))); }
+    g.k = clamp(g.k + (T ? dt * 3 : -dt * 6), 0, 1); g.visible = g.k > 0.01; const s = g.k * (1 + 0.08 * Math.sin(t * 6)), low = T && T.until - G.t < 6 ? 0.55 + 0.45 * Math.sin(t * 12) : 1; g.a.scale.setScalar(0.85 * s); g.b.scale.setScalar(0.3 * s); g.a.material.opacity = 0.95 * low; g.c.scale.setScalar(0.075 * s + 0.001); g.c.rotation.set(t * 1.3, t * 2, 0);
+    if (T && v.root.visible && nearCam(u.x, u.y, 60) && Math.random() < dt * 14) { W.localToWorld(_ov.set((Math.random() - .5) * 0.2, 1.09 + (Math.random() - .5) * 0.2, 0)); FX.add.emit(_ov.x, _ov.y, _ov.z, (Math.random() - .5) * 0.4, 0.3, (Math.random() - .5) * 0.4, 0.6, 0.1, 0.02, T.s.c, 0.9, 0, 0.4); }
+  }
+  if (!v.root.visible || !nearCam(u.x, u.y, 60) || !v.b.handL) return;
+  if (Math.random() < dt * (u.moving ? 12 : 7)) { v.b.handL.localToWorld(_ov.set((Math.random() - .5) * 0.08, -0.1, (Math.random() - .5) * 0.08)); FX.add.emit(_ov.x, _ov.y, _ov.z, (Math.random() - .5) * 0.15, -0.55 - Math.random() * 0.3, (Math.random() - .5) * 0.15, 0.55, 0.05, 0.015, Math.random() < 0.3 ? '#f0ffdc' : u.look.thread || '#8dffb8', 0.95, 0, 0.2); }
+}
 function sableExtras(v, u, t, dt) {       // Sable: which of her hawks are with her (flockStep draws them): not one that is out on patrol, in her screen, in the spiral or on its way back from a dive
   const F = u.pv && u.pv.hk, S = u.pv && u.pv.sk, ry = u.pv && u.pv.ry > G.t, W = v.hkV || (v.hkV = [1, 1, 1, 0, 0, 0]), up = S && (!S.fell || G.t < S.fell + SRK_FALL + 0.25);
   for (let i = 0; i < 6; i++) { const k = F && F[i]; W[i] = i >= HK_N && !ry ? 0 : k ? !up && !hawkOut(k) && !hawkHeld(k) && k.at <= G.t : i < HK_N; }
@@ -802,7 +823,7 @@ function syncViews(t, dt) {
       if (!u.dead) heroExtras(v, u, t, dt); else { if (v.bnG) v.bnG.visible = false; if (v.flG) v.flG.visible = false; if (v.wg) { v.wg.g.visible = false; v.wgAge = -1; } if (v.auraM) v.auraM.visible = false; if (v.tw) v.tw.visible = false; if (v.bub) v.bub.visible = false; if (v.rc) v.rc.visible = false; if (v.rt) v.rt.visible = false; if (v.ecl) v.ecl.visible = false; if (v.cmt) v.cmt.visible = false; if (v.shd) v.shd.visible = false; if (v.hollowM) v.hollowM.visible = false; if (v.tieG) v.tieG.visible = false; if (v.nightM) v.nightM.visible = false; if (v.aeG) v.aeG.visible = false; if (v.vnR) v.vnR.visible = false; if (v.vnH) v.vnH.visible = false; if (v.sovG) v.sovG.visible = false; if (v.vnP) { v.vnP = 0; if (v.b.fill) v.b.fill.scale.z = VN_GLASS; } }
     } else {
       animUnit(v, u, st, t, dt); if (u.tk != null && u.kind === 'monster') turtleExtras(v, u, t, dt);
-      const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
+      const ak = u.air ? Math.sin(Math.min(1, u.air.t / u.air.dur) * Math.PI) * (u.air.lift ? 0.3 : 1) : 0; if (ak || v.airK) { v.airK = ak; v.o.rotation.x = -0.7 * ak; v.o.rotation.z = (v.seed > 3 ? 0.4 : -0.4) * ak; }       // thrown into the air, it tumbles
     }
   }
   for (const [id, v] of V.views) if (v.tick !== tick) {       // gone from the sim: brief collapse, then remove
@@ -979,6 +1000,7 @@ function drawOverlay(dt) {
         for (let j = 0; j < n; j++) { const k = F && F[j], cx = x0 + j * sp, out = k && hawkOut(k), held = k && hawkHeld(k), f = !k || held || (out && G.t < k.a.on) ? 1 : clamp(1 - (k.at - G.t) / hawkRest(u), 0, 1), cc = held ? '#ffffff' : out ? '#6fe6ec' : j >= HK_N ? '#ffe79a' : '#ffc23a', q = 5.6 * us;
           g.beginPath(); g.moveTo(cx, yy + q * 0.75); g.lineTo(cx - q * 1.15, yy - q * 0.55); g.lineTo(cx - q * 0.35, yy - q * 0.2); g.lineTo(cx, yy - q * 0.75); g.lineTo(cx + q * 0.35, yy - q * 0.2); g.lineTo(cx + q * 1.15, yy - q * 0.55); g.closePath(); g.lineWidth = 2.6 * us; g.strokeStyle = 'rgba(8,12,20,0.92)'; g.stroke(); g.fillStyle = sk || f >= 1 ? cc : '#4a4f5c'; g.fill();
           if (!sk && f > 0 && f < 1) { g.save(); g.clip(); g.fillStyle = cc; g.fillRect(cx - q * 1.2, yy + q * 0.8 - q * 1.6 * f, q * 2.4, q * 1.6 * f); g.restore(); } } }
+      if (u.kind === 'hero') theftSign(g, u, px, y, us);
       label(mine ? 'You' : v.echo ? 'Echo' : u.name, px + 6 * us, y - 5 * us, (u.fk ? 14 : 12.5) * us, u.fk ? '#edc8ff' : '#ffffff');
       if (u.sg) for (let j = 0; j < u.sg.n; j++) { const sx = x + w + (8 + j * 9.5) * us, sy = y + h / 2; g.fillStyle = '#ffb21e'; g.strokeStyle = 'rgba(24,14,0,0.9)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(sx, sy - 5.5 * us); g.lineTo(sx + 3.8 * us, sy); g.lineTo(sx, sy + 5.5 * us); g.lineTo(sx - 3.8 * us, sy); g.closePath(); g.stroke(); g.fill(); }       // Miel's stings in this hero: a pip for each, at the end of the bar
       if (wd) { g.save(); g.beginPath(); g.rect(x, y, w * clamp(u.hp / u.maxHp, 0, 1), h); g.clip(); g.strokeStyle = 'rgba(54,30,110,0.6)'; g.lineWidth = 1.6 * us; g.beginPath(); for (let q = x - h; q < x + w; q += 5 * us) { g.moveTo(q, y + h); g.lineTo(q + h, y); } g.stroke(); g.restore(); }

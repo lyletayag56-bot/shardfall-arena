@@ -31,6 +31,7 @@ S = dict(
  zarek=("three glowing cyan orbs linked by lightning", "an open palm shooting a cyan lightning bolt", "two brass rods linked by golden electric beams", "a huge golden lightning strike hitting four crystal spires"),
  nerith=("a glowing blue jellyfish with trailing tendrils", "a curling blue ocean wave", "a big shining violet bubble", "a sunken glowing bell in swirling pink water"),
  sable=("a brass clockwork hawk diving at a glowing teal targeting reticle", "three razor sharp golden metal feathers flying with golden light trails", "two golden mechanical hawk wings crossed as a shining shield blocking a violet bolt", "a swirling golden vortex of brass hawks with a golden crown of light"),
+ ravel=("an open white gloved hand with glowing green threads of light running from every fingertip", "a helpless dark puppet silhouette hanging in the air from glowing green strings", "a jagged bolt of frayed bright yellow green thread lightning splitting into many ends", "a smooth white porcelain mask with a golden crack holding a stolen glowing golden spell orb"),
 )
 # what a second press does, the other form's, the spells: four to a sheet
 M = [
@@ -42,6 +43,7 @@ M = [
  [("spell.flicker", "a golden flash of light with a blurred figure vanishing"), ("spell.sprint", "a winged boot with a green wind trail"), ("spell.aegis", "a shining steel blue guardian shield"), ("spell.execute", "a red skull over two crossed blades")],
  [("spell.inspire", "a flaming orange sword raised high with sparks"), ("spell.petrify", "a clenched stone hand of grey cracked rock"), ("spell.retribution", "a golden lightning bolt hitting a beast's claw mark"), ("spell.teleport", "a violet glowing magic portal gate")],
  [("_", "a brass clockwork hawk circling in the sky above a glowing teal ring on the ground"), ("sable.3.2", "a brass clockwork hawk landing on an armoured brass gauntlet"), ("sable.2.2", "six golden hawks diving together into one point with a bright golden explosion"), ("sable.3", "a brass clockwork hawk circling in the sky above a glowing teal ring on the ground")],       # (_: painted, but not of use)
+ [("ravel.0.2", "a dark puppet silhouette on glowing green strings being swung and hurled down with a curved green trail"), ("_", "a white gloved hand snatching a glowing golden orb of magic out of the air"), ("_", "a crackling chain of green lightning thread leaping between three glowing points"), ("_", "a dark marionette lifted up by a glowing green hand of light")],
 ]
 I = [
  [("edge", "a simple iron shortsword"), ("greatblade", "a broad steel greatsword"), ("lightdagger", "a slim dagger with green glow"), ("hawkcharm", "a golden hawk feather charm"), ("bloodvial", "a glass vial of red blood"), ("barbtip", "a barbed iron spear head"), ("tome", "an old blue spell book"), ("wand", "a small wand with a blue crystal"), ("manashard", "a blue crystal shard")],
