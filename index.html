@@ -9307,9 +9307,10 @@ function fxMat(hex, opacity, o) {      // additive, one per effect so opacity ca
   if (o && o.map && !o.blending && o.map !== GX.tex.hex) { o = Object.assign({}, o); return painted(new THREE.MeshBasicMaterial(Object.assign({ color: lin(hex), transparent: true, opacity: opacity == null ? 1 : opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }, o))); }
   return new THREE.MeshBasicMaterial(Object.assign({ color: lin(hex), transparent: true, opacity: opacity == null ? 1 : opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }, o));
 }
+const HALOS = [];
 function halo(hex, size, opacity) {
   const k = 's' + hex + (opacity || 1); let m = GX.mat[k];
-  if (!m) m = GX.mat[k] = new THREE.SpriteMaterial({ map: GX.tex.glow, color: lin(hex), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: (opacity || 1) * HALO_K, toneMapped: false });
+  if (!m) m = GX.mat[k] = new THREE.SpriteMaterial({ map: GX.tex.glow, color: lin(hex), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: (opacity || 1) * HALO_K, toneMapped: false }), HALOS.push(m);
   const s = new THREE.Sprite(m); s.scale.set(size, size, 1); return s;
 }
 
@@ -9572,7 +9573,7 @@ function postRender(scene, cam, lv) {       // lv: how small the glow begins (2:
   r.setRenderTarget(P.rt); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
   r.render(scene, cam);
   const n = P.dn.length, pass = (m, a, b, px, py, to) => { m.uniforms.tA.value = a; m.uniforms.tB.value = b; m.uniforms.uPx.value.set(px, py); P.quad.material = m; r.setRenderTarget(to); r.render(P.scene, P.cam); };
-  const gk = GLOW_K[P.glow] || 0;       // (Glow off: the glow is not made at all, which is also less to draw; the colours, the shade and the corners stay)
+  const gk = PACE.ec > 1 ? 0 : GLOW_K[P.glow] || 0;       // (Glow off: the glow is not made at all, which is also less to draw; the colours, the shade and the corners stay)
   if (gk > 0 || P.fresh) { pass(P.mBright, P.rt.texture, null, 1 / W, 1 / H, P.dn[0]); if (P.fresh && !postCheck()) { r.setRenderTarget(null); P.ok = false; return false; }
     for (let i = 1; i < n; i++) pass(P.mDown, P.dn[i - 1].texture, null, 1 / P.dn[i - 1].width, 1 / P.dn[i - 1].height, P.dn[i]);
     for (let i = n - 2; i >= 0; i--) { const b = i === n - 2 ? P.dn[n - 1] : P.up[i + 1]; pass(P.mUp, P.dn[i].texture, b.texture, 0.5 / b.width, 0.5 / b.height, P.up[i]); } }
@@ -9755,13 +9756,13 @@ function shardMat(tex, col, fog) {
   M.customProgramCacheKey = () => 'shard'; return M;
 }
 function propMat(name, tex, o) {       // o: ghost: seen through; lit: its fourth number says where it is alight (figures/props/keep.py)
-  o = o || {}; const k = 'pr' + name + (o.ghost ? 'g' : ''); if (GX.mat[k]) return GX.mat[k]; const M = GX.mat[k] = new THREE.MeshToonMaterial(o.ghost ? { color: 0xffffff, transparent: true, opacity: 0.38, depthWrite: false } : { color: 0xffffff }), lit = !!o.lit, land = name === 'rocks';
+  o = o || {}; const k = 'pr' + name + (o.ghost ? 'g' : '') + (o.set ? 's' : ''); if (GX.mat[k]) return GX.mat[k]; const M = GX.mat[k] = new THREE.MeshToonMaterial(o.ghost ? { color: 0xffffff, transparent: true, opacity: 0.38, depthWrite: false } : { color: 0xffffff, vertexColors: !!o.set }), lit = !!o.lit, land = name === 'rocks';
   M.onBeforeCompile = sh => {
     sh.uniforms.tS = { value: tex }; sh.vertexShader = 'varying vec2 vSv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSv = uv;').replace('#include <uv_vertex>', '');
-    sh.fragmentShader = 'varying vec2 vSv; uniform sampler2D tS;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <color_fragment>', '#include <color_fragment>\n vec4 pS = texture2D(tS, vSv); vec3 pC = pdec(pS.rgb); diffuseColor.rgb *= pC;').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.60, 0.66, 0.70); celLo = -0.8; celHi = 0.5; ' + CEL_K)
+    sh.fragmentShader = 'varying vec2 vSv; uniform sampler2D tS;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <color_fragment>', '#include <color_fragment>\n vec4 pS = texture2D(tS, vSv); vec3 pC = pdec(pS.rgb); diffuseColor.rgb *= pC' + (o.set ? ' * 2.0' : '') + ';').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.60, 0.66, 0.70); celLo = -0.8; celHi = 0.5; ' + CEL_K)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (lit ? ' totalEmissiveRadiance += pC * pC * (1.0 - pS.a) * 0.75;' : '')).replace('#include <tonemapping_fragment>', (lit ? ' gl_FragColor.a = opacity;\n' : '') + '#include <tonemapping_fragment>'); if (land) hazeOn(sh);
   };
-  M.customProgramCacheKey = () => 'prop' + (lit ? 'l' : '') + (land ? 'h' : ''); return M;
+  M.customProgramCacheKey = () => 'prop' + (lit ? 'l' : '') + (land ? 'h' : '') + (o.set ? 's' : ''); return M;
 }
 /* Leaves. A crown is a couple of dozen cards with a painted clump on each (its picture k); they are lit as the round crown they make up. The
    trunk is of the same mesh: its corners have a texture place left of -1. The colour of a copy leans the picture's that way (white leaves it),
@@ -10225,7 +10226,7 @@ function groundAt(x, y, ch) { const n = WORLD.msize, i = clamp(x / W * n | 0, 0,
 function groundQuality(q) {       // the ground's material is made for each level of quality; the small growth on it is drawn on Medium, all of it on High
   const lv = q; if (!WORLD.group) return;
   if (WORLD.glv !== lv || !WORLD.gmat) { if (WORLD.gmat) WORLD.gmat.dispose(); if (lv > 1) { if (WORLD.macro) WORLD.macro.dispose(); WORLD.macro = null; } else WORLD.macro = groundBake(WORLD.mtex, WORLD.gloom, WORLD.macro); WORLD.gmat = groundMat(lv, WORLD.gtex, lv > 1 ? WORLD.mtex : WORLD.macro.texture, WORLD.gloom); WORLD.glv = lv; for (const m of WORLD.ground) m.material = WORLD.gmat; }
-  for (const m of WORLD.deco) m.visible = q >= m.userData.lv;
+  for (const m of WORLD.deco) m.visible = q >= m.userData.lv && PACE.ec < 2;
 }
 function buildTerrain(texSize) {
   const N = WORLD.N, cell = W / N, R = N + 1, H = WORLD.hgt = new Float32Array(R * R);
@@ -10233,7 +10234,7 @@ function buildTerrain(texSize) {
   WORLD.msize = 1024; WORLD.mask = paintMask(WORLD.msize); const art = paintTint(texSize); if (WORLD.gloom) gloomPaint(art);
   const tex = WORLD.gtex = new THREE.CanvasTexture(art); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 1;
   WORLD.mtex = groundTex(); WORLD.ground = [];
-  const CH = 8, per = N / CH, cm = cell * S3, I = [];
+  const CH = PB.k < 1 ? 4 : 8, per = N / CH, cm = cell * S3, I = [];
   for (let j = 0; j < per; j++) for (let i = 0; i < per; i++) { const o = j * (per + 1) + i, n1 = per + 1; if ((i + j) & 1) I.push(o, o + n1, o + 1, o + 1, o + n1, o + n1 + 1); else I.push(o, o + n1, o + n1 + 1, o, o + n1 + 1, o + 1); }
   const index = new THREE.BufferAttribute(new Uint16Array(I), 1);
   for (let cj = 0; cj < CH; cj++) for (let ci = 0; ci < CH; ci++) {
@@ -10292,8 +10293,26 @@ function buildWater() {
   const m = new THREE.Mesh(g, mat); m.renderOrder = 1; m.matrixAutoUpdate = false; WORLD.group.add(m); WORLD.water = m;
 }
 
+function stillGroup(g) {       // most of what stands in it never moves: only what does is gone through before a picture
+  g.updateMatrixWorld = function (force) { if (this.matrixAutoUpdate) this.updateMatrix(); if (force || this.matrixWorldNeedsUpdate) { THREE.Object3D.prototype.updateMatrixWorld.call(this, true); return; } for (const c of this.children) if (c.visible && (c.matrixAutoUpdate || c.children.length || c.matrixWorldNeedsUpdate)) c.updateMatrixWorld(false); }; return g;
+}
 /* ---------- instanced forest ---------- */
 function geoShare(g) { const o = new THREE.BufferGeometry(); o.setIndex(g.index); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); for (const q of g.groups) o.addGroup(q.start, q.count, q.materialIndex); return o; }       // the same corners under bounds of its own: sent to the card once, not once for every part of the map as it comes into view
+function setInto(geos, mat, items) {       // things that stand still and are of many kinds: each part of the map is made into one body, drawn at one go (scatter draws every kind in every part by itself)
+  const CH = 9, E0 = -12, span = WM + 24, B = {}, m4 = new THREE.Matrix4(), n3 = new THREE.Matrix3(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), v = new THREE.Vector3(), col = new THREE.Color();
+  for (const it of items) { const k = clamp(Math.floor((it.x - E0) / span * CH), 0, CH - 1) + ':' + clamp(Math.floor((it.z - E0) / span * CH), 0, CH - 1); (B[k] || (B[k] = [])).push(it); }
+  for (const k in B) {
+    let nv = 0, ni = 0; for (const it of B[k]) { const g = geos[it.t]; nv += g.attributes.position.count; ni += g.index.count; }
+    const P = new Float32Array(nv * 3), N = new Int8Array(nv * 3), C = new Uint8Array(nv * 3), U = new Float32Array(nv * 2), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let o = 0, w = 0;
+    for (const it of B[k]) {
+      const g = geos[it.t], a = g.attributes, c = a.position.count, uA = a.uv.array || a.uv.data.array, uk = a.uv.normalized ? 1 / (uA instanceof Uint16Array ? 65535 : uA instanceof Uint8Array ? 255 : 32767) : 1; e.set(it.rx || 0, it.ry || 0, it.rz || 0); m4.compose(p.set(it.x, it.y, it.z), q.setFromEuler(e), s.set(it.s * (it.sx || 1), it.s * (it.sy || 1), it.s * (it.sx || 1))); n3.getNormalMatrix(m4); col.copy(lin(it.c)).multiplyScalar(it.b || 1);
+      for (let i = 0; i < c; i++) { const j = (o + i) * 3; v.fromBufferAttribute(a.position, i).applyMatrix4(m4).toArray(P, j); v.fromBufferAttribute(a.normal, i).applyMatrix3(n3).normalize(); N[j] = v.x * 127; N[j + 1] = v.y * 127; N[j + 2] = v.z * 127; C[j] = Math.min(255, col.r * 127.5); C[j + 1] = Math.min(255, col.g * 127.5); C[j + 2] = Math.min(255, col.b * 127.5); U[(o + i) * 2] = a.uv.getX(i) * uk; U[(o + i) * 2 + 1] = a.uv.getY(i) * uk; }
+      for (let i = 0; i < g.index.count; i++) I[w++] = g.index.getX(i) + o; o += c;
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();       // (its colour at half, so that one lighter than white can be told: propMat, set)
+    const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; WORLD.group.add(m);
+  }
+}
 function scatter(geos, mat, items, shadow, depth, lv) {       // depth: the material its shade is drawn with, where that is not plain; lv: from which level of quality on it is drawn (groundQuality)
   const CH = 9, E0 = -12, span = WM + 24, B = {};
   for (const it of items) { const k = it.t + ':' + clamp(Math.floor((it.x - E0) / span * CH), 0, CH - 1) + ':' + clamp(Math.floor((it.z - E0) / span * CH), 0, CH - 1); (B[k] || (B[k] = [])).push(it); }
@@ -10397,7 +10416,7 @@ function buildForest() {
     if (WORLD.braz.some(b => hyp(b.x - sx, b.y - sy) < 120)) continue; const t = v < 0.05 ? 'u0' : v < 0.10 ? 'u1' : v2 < 0.32 ? 'r0' : v2 < 0.58 ? 'r1' : v2 < 0.82 ? 'r2' : 'r3', wd = { r0: 1.25, r1: 1.0, r2: 1.2, r3: 0.62, u0: 0.95, u1: 1.15 }[t], room = (sd + 8) * S3; let k = Math.min((room - 0.06) / (wd * 0.72), 0.72 + v3 * 0.42); if (k < 0.34) continue; const r = wd * k * 0.80 / S3; if (taken.some(o => hyp(o[0] - sx, o[1] - sy) < (o[2] + r) * 0.60)) continue; taken.push([sx, sy, r]);
     const x = sx * S3, z = sy * S3, y = Math.min(hAt(x, z), hAt(x, z + 0.4 * k), hAt(x - 0.5 * k, z), hAt(x + 0.5 * k, z)); rocks.push({ t, x, y: y - 0.05, z, ry: (v3 - 0.5) * 0.9, s: k, sx: (i + j) & 1 ? 1 : 0.94, sy: 0.9 + v2 * 0.35, c: gl ? '#c4c8d4' : '#d3ebf6', b: gl ? 0.55 : 0.74 + v * 0.16 });
   }
-  { const G0 = WORLD.group; artProps('rocks').then(P => { if (!P || WORLD.group !== G0) return; const G = {}; for (const t of ['r0', 'r1', 'r2', 'r3', 'u0', 'u1']) G[t] = P.geo[t]; scatter(G, propMat('rocks', P.tex), rocks, true); }); }
+  { const G0 = WORLD.group; artProps('rocks').then(P => { if (!P || WORLD.group !== G0) return; const G = {}; for (const t of ['r0', 'r1', 'r2', 'r3', 'u0', 'u1']) G[t] = P.geo[t]; setInto(G, propMat('rocks', P.tex, { set: 1 }), rocks); }); }
 }
 
 /* ---------- hideable tall grass ---------- */
@@ -10548,7 +10567,7 @@ for (const [dx, dz, r, sy, rz, rx] of [[0, 0, 0.16, 2.5, 0.12, 0.05], [0.2, 0.08
 function buildWorld(texSize) {
   keepWant(); hazeSet(WORLD.gloom);
   WORLD.tsize = texSize; WORLD.key = MAPS.key; WORLD.half = worldHalf(); WORLD.far = MAPS.remade || MAPS.yards ? worldFar() : null; WORLD.loops = {};       // (which layout it is built for: worldSide)
-  WORLD.group = new THREE.Group(); GX.scene.add(WORLD.group);
+  WORLD.group = stillGroup(new THREE.Group()); GX.scene.add(WORLD.group);
   buildTerrain(texSize); buildWater(); buildForest(); buildBushes(); buildTufts(); buildRunes(); buildDecor(); buildProps(); if (WORLD.gloom) gloomBuild(); groundQuality(V.q);
 }
 
@@ -14405,7 +14424,7 @@ class PSys {
     this.pts = new THREE.Points(g, this.mat); this.pts.frustumCulled = false; this.pts.renderOrder = 5; g.setDrawRange(0, 0);
   }
   emit(x, y, z, vx, vy, vz, life, s0, s1, hex, a, grav, drag, kd) {       // kd: 1: painted (a lick of flame, a puff), 0: a spark, a chip; else by its size
-    if (this.live >= this.n) return;
+    if (this.live >= this.n || (PACE.ec && Math.random() > FX_BITS[PACE.ec])) return;
     const i = this.live++, c = rgbOf(hex); this.kind[i * 2] = kd == null ? (Math.max(s0, s1) >= (this.add ? 0.3 : 0.24) ? 1 : 0) : kd; this.kind[i * 2 + 1] = this.kind[i * 2] ? (Math.random() - 0.5) * (this.add ? 1.1 : 6) : Math.random() * 1.5;
     this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z; this.vel[i * 3] = vx; this.vel[i * 3 + 1] = vy; this.vel[i * 3 + 2] = vz;
     this.col[i * 4] = c[0]; this.col[i * 4 + 1] = c[1]; this.col[i * 4 + 2] = c[2]; this.col[i * 4 + 3] = a;
@@ -14431,6 +14450,7 @@ class PSys {
     g.attributes.position.needsUpdate = true; g.attributes.aCol.needsUpdate = true; g.attributes.aSize.needsUpdate = true; g.attributes.aKind.needsUpdate = true;
   }
 }
+const FX_BITS = [1, 0.75, 0.5, 0.33];       // the share of the sparks and chips that is drawn (PACE.ec)
 function crossStrip() {      // unit strip along X made of two crossed quads; u runs along the length so a texture can tile
   const g = new THREE.BufferGeometry(), p = [], uv = [];
   for (const [ay, az] of [[0, 1], [1, 0]]) for (const [u, k] of [[0, -1], [1, -1], [1, 1], [0, 1]]) { p.push(u - 0.5, k * 0.5 * ay, k * 0.5 * az); uv.push(u, (k + 1) / 2); }
@@ -14548,7 +14568,10 @@ function fxClear() {
 /* materials and geometries are disposed with their effect unless marked shared (own = 0) */
 function fxDrop(m) { FX.group.remove(m); m.traverse(x => { if (x.material && x.userData.own !== 0) x.material.dispose(); if (x.userData.ownGeo) x.geometry.dispose(); if (x.isSkinnedMesh && x.skeleton) x.skeleton.dispose(); if (x.isInstancedMesh) x.dispose(); }); }
 function shared(m) { m.userData.own = 0; return m; }
-function fxAdd(m, dur, upd) { FX.group.add(m); const e = { m, t: 0, dur, upd }; FX.list.push(e); upd(0, e); return e; }
+const FX_MAX = [130, 80, 52, 32];       // how many separate bodies the effects may be made of at a time (PACE.ec)
+function fxAdd(m, dur, upd) { let n = 0; m.traverse(x => { if (x.isMesh || x.isSprite) n++; }); const my = V.me && FX.who === V.me.key, most = FX_MAX[PACE.ec] + (my ? 14 : 0); FX.n = 0; for (const q of FX.list) if (q.t < q.dur) FX.n += q.n;
+  while (FX.n > 0 && FX.n + n > most) { let w = null, wk = -9; for (const q of FX.list) if (q.t < q.dur) { const k = q.t / q.dur - (q.my ? 1 : 0); if (k > wk) { wk = k; w = q; } } if (!w) break; w.t = w.dur; FX.n -= w.n; }       // (too many at once: those nearest their end go before their time, the player's own last)
+  FX.group.add(m); const e = { m, t: 0, dur, upd, n, my }; FX.list.push(e); upd(0, e); return e; }
 function later(t, fn) { const who = FX.who, hue = FX.hue; FX.q.push({ t, fn: who || hue ? () => { FX.who = who; FX.hue = hue; try { fn(); } finally { FX.who = FX.hue = null; } } : fn }); }
 /* The painted pictures of the effects (art/fx.webp, fx.json: art/fx.py): each goes into the place of the plain drawing of its kind, so that whatever is drawn with that is painted
    from then on. SEAL: the circle each hero's great skills are drawn in: no two of a kind alike. */
@@ -17051,7 +17074,7 @@ function syncAreas(t, dt) {
    ============================================================ */
 const V = { cv: null, ov: null, og: null, odpr: 1, vw: 800, vh: 600, z: 0.7, cam: { x: W / 2, y: W / 2 }, dist: 17, t: 0, tick: 0, G: null,
   aim: null, team: -1, me: null, peek: null, showRange: false, mm: null, mmBg: null, views: new Map(), structs: new Map(), ug: null,
-  q: 2, auto: true, prk: 1, ftAcc: 0, ftN: 0, lastNow: 0, slow: 0, zoomK: 1, replay: false, cut: false, slayer: 0 };       // replay: the view is being shown a recording; cut: the picture has just jumped, nothing should animate across it
+  q: 2, auto: true, zoomK: 1, replay: false, cut: false, slayer: 0 };       // replay: the view is being shown a recording; cut: the picture has just jumped, nothing should animate across it
 const PORT = {}, PORT_CV = {}, AIM = {}, MK = {}, SHOW = { key: null, v: null, t: 0, el: null };
 const COL = { ally: '#46b4ff', enemy: '#ff5d5d', self: '#5fe08a', gold: '#f2c14e' };
 const tcol = (team, viewer) => viewer < 0 ? (team === BLUE ? COL.ally : team === NEUTRAL ? '#e8b55a' : COL.enemy) : team === viewer ? COL.ally : team === NEUTRAL ? '#e8b55a' : COL.enemy;
@@ -17063,14 +17086,64 @@ function viewInit(cv) {
   if (!gfxInit(cv)) return false;
   _v3 = new THREE.Vector3(); V.cv = cv; V.ov = document.getElementById('ov'); V.og = V.ov.getContext('2d');
   const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches; if (coarse) WORLD.N = 320;
-  fxInit(); V.ug = new THREE.Group(); GX.scene.add(V.ug);
-  V.q = coarse ? 1 : 2;
+  fxInit(); V.ug = new THREE.Group(); GX.scene.add(V.ug); V.ug.updateMatrixWorld = function () { for (const c of this.children) if (c.visible) c.updateMatrixWorld(false); };       // (whoever is not in the picture is not worked out)
+  V.q = weakDevice() ? 0 : coarse ? 1 : 2;
   if (coarse && (navigator.deviceMemory || 4) < 4) FIG.max = 512; buildWorld(coarse ? 1024 : 2048); markersInit(); if (!facesLay()) makePortraits(); showcaseInit(); FIG.cb.push(figHere);
   return true;
 }
+/* ---------- sixty pictures a second ----------
+   The game is to run at the pace of the screen, sixty a second, whatever it runs on. How long the pictures take is looked at every half
+   second or so (keepUp), and where they come late something is taken off, a step at a time, till they do not: the sharpness (ri: RES) where
+   it is the card that is late, the extras (ec) where it is the script. ec 1: outlines on the player's own hero only, shadows drawn every
+   other picture, fewer sparks; 2: no outlines, no glow, no small growth, none of the small bits of gear on the others, half the sparks; 3: no halos, a third of them. Nothing the game is
+   played by goes: figures, danger zones, bars and shots stay as they are. After a good while without a late one a step is given back, and
+   if that was too much the next try waits longer. Last of all, where the level of quality was not chosen by hand, the level itself.
+   A screen that gives no more than thirty (a phone saving its battery) cannot be helped by any of it: when nothing taken off has made the
+   least difference, everything is given back. What was found is kept for next time (UI.aq). */
+const RES = [1, 0.88, 0.77, 0.67, 0.58, 0.5], PACE = { ec: 0, ri: 0, lob: 0, ft: [], wk: [], last: 0, late: 0, good: 0, st: [], wait: 12, up: -1e9, cap: 0, base: null, end: 0, lnT: 0, ln: 0, was: '' };
+function weakDevice() {       // one that is known to be slow: begun low, so that its first match is not the one in which that is found out
+  if (PACE.weak != null) return PACE.weak; let n = ''; try { const gl = GX.r.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); n = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) { /* it does not say */ }
+  const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  return PACE.weak = /Mali-(4|T\d|G31|G5[127])|Adreno[^\d]*([345]\d\d|6[01]\d)\b|PowerVR|VideoCore|SwiftShader|llvmpipe|Basic Render/i.test(n) || (navigator.deviceMemory || 8) <= 3 || (coarse && (navigator.hardwareConcurrency || 8) <= 4 && !/Apple/.test(n));
+}
+const resMin = () => 250 / Math.min(V.vw, V.vh);       // no coarser than this many points across the short side
+function resOf(pr) { return Math.max(pr * RES[PACE.ri], Math.min(pr, resMin())); }
+function keepSet(what, d) { PACE[what] += d; if (what === 'ri') applyQuality(); else econ(); PACE.ft.length = PACE.wk.length = 0; }
+function econ() {       // what goes with ec, beside what looks at it for itself (fxAdd, emit, drawMinimap)
+  const e = PACE.ec, r = GX.r; r.shadowMap.autoUpdate = e < 1; r.shadowMap.needsUpdate = true; for (const m of WORLD.deco) m.visible = V.q >= m.userData.lv && e < 2; for (const m of HALOS) m.visible = e < 3; if (!e) PACE.ln = 1; econLines(); ovSize();
+}
+function econLines() {       // (hidden by layer: whether a thing is to be seen at all is its figure's own affair)
+  const e = SCV.on || UI.state === 'menu' ? 0 : PACE.ec; if (!e && !PACE.ln) return; PACE.ln = e;
+  for (const v of V.views.values()) { const own = v.u === V.me, k = own ? e - 1 : e; if (!v.o || v.ecK === k) continue; v.ecK = k; const small = v.root.scale.x * 0.17; v.o.traverse(x => { if (x.isMesh || x.isSprite) x.layers.mask = (x.userData.line && k > 0) || (k > 1 && (x.isSprite || (!x.isSkinnedMesh && x.geometry.boundingSphere && x.geometry.boundingSphere.radius * x.scale.x < small))) ? 2 : 1; }); }
+}
+function ovSize() {       // the bars and names over the figures: as sharp as the screen, less so where that is too much
+  const d = Math.min(window.devicePixelRatio || 1, PACE.ec > 2 ? 1 : PACE.ec > 1 ? 1.25 : PACE.ec > 0 || V.q === 0 ? 1.5 : 2, Math.sqrt(3.7e6 / (V.vw * V.vh))), w = Math.round(V.vw * d), h = Math.round(V.vh * d);
+  if (V.odpr !== d || V.ov.width !== w || V.ov.height !== h) { V.odpr = d; V.ov.width = w; V.ov.height = h; }
+}
+function keepSave() { UI.aq = [V.q, PACE.ec, PACE.ri, Date.now()]; prefs(true); }
+function keepUp(t0) {       // at the end of every picture; t0: when it was begun
+  const K = PACE, now = performance.now(), ft = t0 - K.last, lob = SCV.on, busy = LD.on || (UI.paused && !NET.M) || document.hidden || (WARM.q.length && WARM.gap < 100), was = (lob ? 'l' : UI.state) + V.q; K.last = t0; if (!GX.ok) return;
+  if (was !== K.was) { K.was = was; K.ft.length = K.wk.length = 0; K.late = K.good = 0; K.hold = now + 700; econLines(); }
+  if (busy || ft > 400) { K.ft.length = K.wk.length = 0; K.hold = now + 300; return; } if (now < K.hold) return;
+  if (!lob && K.ec && now - K.lnT > 1000) { K.lnT = now; econLines(); }
+  K.ft.push(ft); K.wk.push(now - t0); let sum = 0; for (const f of K.ft) sum += f; if (K.ft.length < 24 || sum < 550) return;
+  const s = K.ft.slice().sort((a, b) => a - b), n = s.length, cut = Math.max(1, Math.round(n * 0.05)), md = s[n >> 1], wk = K.wk.sort((a, b) => a - b)[n >> 1], T = 1000 / 60; let av = 0; for (let i = 0; i < n - cut; i++) av += s[i]; av /= n - cut; K.ft = []; K.wk = [];       // (the longest of them, one in twenty, are left out: a hitch is no reason to draw less)
+  K.av = av; K.work = wk; if (K.cap) { if (md < K.cap * 0.8) K.cap = 0; else if (av < K.cap * 1.12) return; }
+  const over = s.filter(f => f > T * 1.55).length / n, late = av > T * 1.1 || over > 0.12, steady = s.filter(f => Math.abs(f - md) < 2.5).length > n * 0.85;
+  if (lob) { if (late) { if (++K.late >= 2 && K.lob < 4) { K.late = 0; K.lob++; } } else K.late = 0; return; }       // (the lobby has nothing but its sharpness)
+  if (UI.state === 'menu') return;
+  if (!late) { K.late = 0; K.base = null; if (++K.good * 0.6 > K.wait && K.st.length) { K.good = 0; K.up = now; K.try = K.st.pop(); keepSet(K.try, -1); } else if (K.good === 20) keepSave(); return; }
+  K.good = 0; if (++K.late < 2 && av < T * 1.5) return; K.late = 0; if (now - K.up < 9000) { K.wait = Math.min(240, K.wait * 2.5); K.up = -1e9; }       // (a step given back too soon)
+  if (!K.base) K.base = { md, ec: K.ec, ri: K.ri, st: K.st.slice() };
+  const canR = K.ri < RES.length - 1 && RES[K.ri] * prMost() > resMin() * 1.01, canE = K.ec < 3, script = wk > 10, what = script ? (canE ? 'ec' : canR ? 'ri' : '') : canR && (K.ri < 2 || !canE || K.ri <= K.ec + 1) ? 'ri' : canE ? 'ec' : canR ? 'ri' : '';
+  if (what) { for (let i = av > T * 2.2 ? 2 : 1; i > 0; i--) { if (what === 'ec' ? K.ec > 2 : K.ri > RES.length - 2) break; K.st.push(what); keepSet(what, 1); } return; }
+  if (steady && wk < md * 0.4 && Math.abs(md - K.base.md) < 1.2) { K.cap = md; const b = K.base; K.ec = b.ec; K.ri = b.ri; K.st = b.st; K.base = null; applyQuality(); econ(); return; }       // the screen gives no more
+  if (V.auto && V.q > 0 && ((V.me && V.me.dead) || av > T * 1.6 || ++K.end > 8)) { K.end = 0; K.ec = 1; K.ri = 1; K.st = ['ec', 'ri']; K.base = null; setQuality(V.q - 1); econ(); keepSave(); }
+}
+function prMost() { const q = V.q; return Math.max(0.7, Math.min(window.devicePixelRatio || 1, q === 2 ? 2 : q === 1 ? 1.5 : 1, Math.sqrt((q === 2 ? 3.7e6 : q === 1 ? 2.2e6 : 1.3e6) / (V.vw * V.vh)))); }
 function applyQuality() {
-  const q = V.q, dp = window.devicePixelRatio || 1;
-  const pr = Math.max(0.7, Math.min(dp, q === 2 ? 2 : q === 1 ? 1.5 : 1, Math.sqrt((q === 2 ? 3.7e6 : q === 1 ? 2.2e6 : 1.3e6) / (V.vw * V.vh)))) * (q === 0 && V.auto ? V.prk : 1);
+  const q = V.q;
+  const pr = resOf(prMost());
   GX.r.setPixelRatio(pr); GX.r.setSize(V.vw, V.vh, false);
   groundQuality(q); const sun = GX.sun, sh = q > 0, ms = q === 2 ? 2048 : 1024;
   if (sun.castShadow !== sh) sun.castShadow = sh;
@@ -17085,10 +17158,10 @@ function viewResize(cv) {
   const asp = V.vw / V.vh, tv = Math.tan(GX.cam.fov * Math.PI / 360), span = 19.6 * V.zoomK;
   V.dist = clamp(span / (2 * tv * Math.max(asp, 1)), 14, 34);
   V.z = V.vw / (2 * V.dist * tv * asp / S3);
-  V.odpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.7e6 / (V.vw * V.vh))); V.ov.width = Math.round(V.vw * V.odpr); V.ov.height = Math.round(V.vh * V.odpr);
+  ovSize();
   camPlace(0);
 }
-function setQuality(q, manual) { V.q = clamp(q, 0, 2); if (manual) V.auto = false; applyQuality(); }
+function setQuality(q, manual) { V.q = clamp(q, 0, 2); if (manual) V.auto = false; applyQuality(); ovSize(); }
 /* ---------- the showcase camera in a match ----------
    The match's own camera, taken down beside whoever it follows (V.cam: the player's hero, or the hero being watched): close, low,
    and about the hero at an angle the player gives it (yaw: 0 looks the way the usual camera does, so that up on the stick is still
@@ -17262,9 +17335,9 @@ function makeView(u) {
     v.ring = new THREE.Mesh(FG.ring, new THREE.MeshBasicMaterial({ color: lin(relHex(u)), transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
     v.ring.scale.set(0.58, 1, 0.58); v.ring.position.y = 0.05; v.ring.renderOrder = 2;
   } else { v = unitInstance(u); v.sc = (u.kind === 'minion' && u.mtype !== 'lord' && !v.mob ? 1.12 : 1) * (u.vs || 1); v.top *= v.sc; }       // (vs: a foe of Wave Defense that stands larger or smaller than its shape does)
-  v.o.scale.setScalar(v.sc); v.root = new THREE.Group(); v.root.add(v.o); if (v.ring) v.root.add(v.ring);
+  v.o.scale.setScalar(v.sc); v.root = new THREE.Group(); v.root.add(v.o);
   v.blob = new THREE.Mesh(FG.disc, GX.mat.blob || (GX.mat.blob = new THREE.MeshBasicMaterial({ map: GX.tex.blob, transparent: true, depthWrite: false, toneMapped: false })));
-  v.blob.scale.set(u.r * S3 * 1.5, 1, u.r * S3 * 1.5); v.blob.position.y = 0.04; v.blob.renderOrder = 1; v.root.add(v.blob);
+  v.blob.scale.set(u.r * S3 * 1.5, 1, u.r * S3 * 1.5); v.blob.position.y = 0.04; v.blob.renderOrder = 1;
   V.ug.add(v.root); return v;
 }
 function lazyFx(v, key, make) { let m = v[key]; if (!m) { m = v[key] = make(); m.renderOrder = 3; v.root.add(m); } return m; }
@@ -17794,8 +17867,18 @@ function syncViews(t, dt) {
     if (k >= 1 || v.kind === 'hero' || !v.root.visible) { V.ug.remove(v.root); if (v.mat) v.mat.dispose(); if (v.nr) v.nr.g.dispose(); boneFree(v.o); V.views.delete(id); }
     else { v.o.scale.setScalar(v.sc * (1 - k * 0.55)); v.root.position.y = -k * 0.35; v.o.rotation.x = -k * 0.8; v.blob.visible = false; }
   }
+  feetDraw();
   GX.mat.gold.emissiveIntensity = GX.mat.goldGhost.emissiveIntensity = 0.55 + 0.25 * Math.sin(t * 2.6);       // the plating breathes
   for (const s of G.turrets) structSync(s, t, dt); for (const s of G.crystals) structSync(s, t, dt);
+}
+/* The ring and the shadow under each figure: all the rings are drawn at one go, and all the shadows (what each view keeps of its own only says where). */
+const FEET = { ring: null, blob: null };
+function feetDraw() {
+  if (!FEET.ring) for (const [k, geo, o, ro] of [['ring', FG.ring, { opacity: 0.9 }, 2], ['blob', FG.disc, { map: GX.tex.blob }, 1]]) {
+    const m = FEET[k] = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial(Object.assign({ transparent: true, depthWrite: false, toneMapped: false }, o)), 160); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (k === 'ring') { m.setColorAt(0, m.material.color); m.instanceColor.setUsage(THREE.DynamicDrawUsage); } m.renderOrder = ro; m.frustumCulled = false; m.matrixAutoUpdate = false; GX.scene.add(m); }
+  let nr = 0, nb = 0; const put = (m, i, r, q) => { const a = m.instanceMatrix.array, o = i * 16; a[o] = q.scale.x; a[o + 5] = 1; a[o + 10] = q.scale.z; a[o + 15] = 1; a[o + 12] = r.x + q.position.x; a[o + 13] = r.y + q.position.y; a[o + 14] = r.z + q.position.z; };
+  for (const v of V.views.values()) { if (!v.root.visible) continue; if (v.ring && v.ring.visible && nr < 160) { put(FEET.ring, nr, v.root.position, v.ring); FEET.ring.setColorAt(nr++, v.ring.material.color); } if (v.blob.visible && nb < 160) put(FEET.blob, nb++, v.root.position, v.blob); }
+  for (const [m, n] of [[FEET.ring, nr], [FEET.blob, nb]]) { m.count = n; m.visible = n > 0; m.instanceMatrix.updateRange.count = n * 16; m.instanceMatrix.needsUpdate = true; } FEET.ring.instanceColor.needsUpdate = true;
 }
 function structSync(s, t, dt) {
   let v = V.structs.get(s.id);
@@ -17915,12 +17998,17 @@ function nightVeil(g, me, k, t) {
   for (const [m, a] of [[1.0, 0.44], [1.1, 0.42], [1.22, 0.42]]) { g.beginPath(); g.rect(0, 0, V.vw, V.vh); path(R0 * m); g.fillStyle = 'rgba(5,3,14,' + (a * k).toFixed(3) + ')'; g.fill('evenodd'); }
   g.beginPath(); path(R0); g.strokeStyle = 'rgba(160,145,235,' + ((0.4 + 0.12 * Math.sin(t * 3)) * k).toFixed(3) + ')'; g.lineWidth = 1.6; g.stroke();
 }
+const NAMES = new Map();
+function nameCard(txt, size, fill, d, font) {       // a name, written once and then only laid down: letters with an edge are the slowest thing there is over the figures
+  const k = txt + '|' + size.toFixed(1) + fill + d; let c = NAMES.get(k); if (c) return c; if (NAMES.size > 160) NAMES.clear(); c = document.createElement('canvas'); const g = c.getContext('2d'), f = `600 ${size}px ${font}`; g.font = f; c.width = Math.ceil((g.measureText(txt).width + 8) * d); c.height = Math.ceil(size * 1.7 * d);
+  g.setTransform(d, 0, 0, d, 0, 0); g.font = f; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.7)'; const x = c.width / d / 2, y = size * 1.25; g.strokeText(txt, x, y); g.fillStyle = fill; g.fillText(txt, x, y); if (!document.fonts || document.fonts.check(f)) NAMES.set(k, c); return c;
+}
 function drawOverlay(dt) {
   const g = V.og, d = V.odpr, me = V.me, t = V.t, us = clamp(Math.min(V.vh / 760, V.vw / 1000), 0.72, 1.25), p = _sp;
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, V.vw, V.vh);
   if (V.nightK > 0.01 && me && V.team >= 0) nightVeil(g, me, V.nightK * (G.wd ? 0.5 : 1), t);       // (first: the bars and names of what he still sees are drawn over it)
   const F1 = "Teko, 'Arial Narrow', sans-serif", F2 = "'Barlow Semi Condensed', 'Arial Narrow', sans-serif";
-  const label = (txt, x, y, size, fill) => { g.font = `600 ${size}px ${F2}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(txt, x, y); g.fillStyle = fill; g.fillText(txt, x, y); };
+  const label = (txt, x, y, size, fill) => { const c = nameCard(txt, size, fill, d, F2); g.drawImage(c, x - c.width / d / 2, y - size * 1.25, c.width / d, c.height / d); };
   for (const v of V.views.values()) {
     const u = v.u; if (v.tick !== V.tick || !v.root.visible || u.dead) continue;
     if (!w2s(v.root.position.x, v.top + (u.z || 0) * S3, v.root.position.z, p)) continue;       // (over the figure as it is drawn: in a networked match that glides a little behind the unit itself)
@@ -18140,11 +18228,9 @@ function renderFrame(dt) {
   fowTick();
   camPlace(dt); ingestFx(); syncViews(t, dt); brawlSync(t); wdSync(t); gloomSync(t, dt); syncProjs(dt); syncAreas(t, dt); markersUpdate(t); fxUpdate(dt); warmStep(performance.now());
   if (UI.state === 'menu') showcaseRender(dt);
+  if (PACE.ec && V.q > 0 && V.tick % (PACE.ec > 1 ? 3 : 2) === 0) GX.r.shadowMap.needsUpdate = true;
   if (!(POST.ok && V.q > 0 && postRender(GX.scene, GX.cam, V.q > 1 ? 2 : 4))) GX.r.render(GX.scene, GX.cam);       // (Medium and High: by way of the picture that is given its glow and its colours; Low, or where that cannot be done: straight to the screen)
   warmDone(); drawOverlay(dt);
-  // adaptive quality: step down if frames stay slow
-  const now = performance.now(), ft = now - V.lastNow; V.lastNow = now;
-  if (V.auto && ft < 400 && dt > 0 && !LD.on) { V.ftAcc += Math.min(ft, 90); if (++V.ftN >= 90) { const avg = V.ftAcc / V.ftN; V.ftAcc = V.ftN = 0; if (avg > 31 && (V.q > 0 || V.prk > 0.75)) { if (++V.slow >= 2 || avg > 50) { V.slow = 0; if (V.q > 0) setQuality(V.q - 1); else { V.prk -= 0.14; applyQuality(); } UI.aq = [V.q, +V.prk.toFixed(2), Date.now()]; prefs(true); } } else V.slow = 0; } }       // (slower than some thirty pictures a second: a step down; and on Low, twice, a slightly coarser picture. A single long frame counts for little, and the level found is where the next match begins: UI.aq)
 }
 
 /* ---------- minimap ---------- */
@@ -18164,7 +18250,7 @@ function mmInit(cv) {
   V.mmBg = b;
 }
 function drawMinimap() {
-  const cv = V.mm; if (!cv || !V.mmBg) return; const g = cv.getContext('2d'), n = cv.width, k = n / W, me = V.me, T = V.team, t = V.t, q = n / 160;
+  const cv = V.mm; if (!cv || !V.mmBg) return; if (V.mmN = ((V.mmN || 0) + 1) % (2 + PACE.ec)) return; const g = cv.getContext('2d'), n = cv.width, k = n / W, me = V.me, T = V.team, t = V.t, q = n / 160;
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(V.mmBg, 0, 0);
   if (V.nightK > 0.01 && T >= 0) { g.fillStyle = 'rgba(5,3,14,' + ((G.wd ? 0.35 : 0.62) * V.nightK).toFixed(3) + ')'; g.fillRect(0, 0, n, n); }       // the lamps are out: the map is dark, and shows only what is near
   const dot = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x * k, y * k, r * q, 0, TAU); g.fill(); };
@@ -18612,7 +18698,7 @@ function scvStill() {
 function scvRender(dt) {
   const B = SCV, v = B.v; if (!v) return;
   { const T = LEAN, k = 1 - Math.exp(-dt * 6); if (performance.now() - T.t > 1500) T.tx = T.ty = 0; T.x += (T.tx - T.x) * k; T.y += (T.ty - T.y) * k; }
-  const pr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (V.vw * V.vh))));       // one hero and a hall: drawn as sharp as the screen allows, whatever the battlefield is drawn at
+  const pr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, 2, PACE.weak ? 1.25 : 2, Math.sqrt(4.2e6 / (V.vw * V.vh)))) * RES[PACE.lob];       // one hero and a hall: drawn as sharp as the screen allows, whatever the battlefield is drawn at
   if (Math.abs(GX.r.getPixelRatio() - pr) > 0.01) GX.r.setPixelRatio(pr);
   if (B.lob) scvShow(dt);
   scvPose(v, dt);
@@ -18862,8 +18948,8 @@ const UI = { state: 'menu', mview: 'play', hfil: 'All', hfind: '', paused: false
 const PAN_MIN = 0.5, PAN_MAX = 6, PAN_STEP = 0.25;
 function prefs(save) {
   try {
-    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, music: UI.music === false ? false : undefined, mvol: UI.mvol == null ? undefined : +UI.mvol.toFixed(2), zoom: V.zoomK, cz: CINE.zk !== 1 ? +CINE.zk.toFixed(3) : undefined, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined, turned: UI.turned || undefined, gfx: UI.gfx == null ? undefined : UI.gfx, aq2: UI.aq || undefined, glow: POST.glow === 1 ? undefined : POST.glow }));
-    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; if (p.music === false) UI.music = false; if (p.mvol >= 0 && p.mvol <= 1) UI.mvol = +p.mvol; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.cz >= CINE_Z[0] && p.cz <= CINE_Z[1]) CINE.zk = CINE.z = +p.cz; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.turned) UI.turned = true; if (p.gfx === 0 || p.gfx === 1 || p.gfx === 2) UI.gfx = p.gfx; if (Array.isArray(p.aq2) && Date.now() - p.aq2[2] < 7 * 864e5 && [0, 1, 2].includes(p.aq2[0]) && p.aq2[1] >= 0.6 && p.aq2[1] <= 1) UI.aq = p.aq2; if (p.glow === 0 || p.glow === 2) POST.glow = p.glow; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
+    if (save) localStorage.setItem('shardfall', JSON.stringify({ hero: UI.hero, spell: UI.spell, diff: UI.diff, mute: UI.mute, music: UI.music === false ? false : undefined, mvol: UI.mvol == null ? undefined : +UI.mvol.toFixed(2), zoom: V.zoomK, cz: CINE.zk !== 1 ? +CINE.zk.toFixed(3) : undefined, skins: UI.skins, roles: UI.roles, lanes: UI.lanes, nick: UI.nick || undefined, direct: UI.direct === false ? false : undefined, flip: LAND.flip, pan: UI.panK, aimCam: UI.aimCam, wd: UI.wd || undefined, turned: UI.turned || undefined, gfx: UI.gfx == null ? undefined : UI.gfx, aq3: UI.aq || undefined, glow: POST.glow === 1 ? undefined : POST.glow }));
+    else { const p = JSON.parse(localStorage.getItem('shardfall') || '{}'); if (HEROES[p.hero]) UI.hero = p.hero; if (SPELLS[p.spell]) UI.spell = p.spell; if (DIFFS[p.diff]) UI.diff = p.diff; UI.mute = !!p.mute; if (p.music === false) UI.music = false; if (p.mvol >= 0 && p.mvol <= 1) UI.mvol = +p.mvol; LAND.flip = !!p.flip; if (p.zoom > 0.7 && p.zoom < 1.35) V.zoomK = p.zoom; if (p.cz >= CINE_Z[0] && p.cz <= CINE_Z[1]) CINE.zk = CINE.z = +p.cz; if (p.pan >= PAN_MIN && p.pan <= PAN_MAX) UI.panK = +p.pan; if (p.aimCam === false) UI.aimCam = false; if (p.turned) UI.turned = true; if (p.gfx === 0 || p.gfx === 1 || p.gfx === 2) UI.gfx = p.gfx; if (Array.isArray(p.aq3) && Date.now() - p.aq3[3] < 7 * 864e5 && [0, 1, 2].includes(p.aq3[0]) && RES[p.aq3[2]] && [0, 1, 2, 3].includes(p.aq3[1])) UI.aq = p.aq3; else if (Array.isArray(p.aq2) && Date.now() - p.aq2[2] < 7 * 864e5 && [0, 1, 2].includes(p.aq2[0])) UI.aq = [p.aq2[0], 1, 1, p.aq2[2]]; if (p.glow === 0 || p.glow === 2) POST.glow = p.glow; if (p.direct === false) UI.direct = false; if (typeof p.nick === 'string') UI.nick = p.nick.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 14); if (Array.isArray(p.wd) && DIFFS[p.wd[0]] && DIFFS[p.wd[1]]) UI.wd = [p.wd[0] | 0, p.wd[1] | 0]; if (p.skins && typeof p.skins === 'object') for (const k of HERO_KEYS) { const n = p.skins[k] | 0; if (n > 0 && n < SKINS[k].length) UI.skins[k] = n; }
       if (p.roles && typeof p.roles === 'object') for (const k of HERO_KEYS) { const n = p.roles[k] | 0, rs = HEROES[k].roles; if (rs && n > 0 && n < rs.length) UI.roles[k] = n; }
       if (p.lanes && typeof p.lanes === 'object') for (const k of HERO_KEYS) if (POS_KEYS.includes(p.lanes[k])) UI.lanes[k] = p.lanes[k]; }
   } catch (e) { /* storage unavailable: defaults are fine */ }
@@ -20412,7 +20498,7 @@ function bindInput() {
   musicBind();
   { const wake = () => { if (!UI.mute) auInit(); }; document.addEventListener('pointerdown', wake, true); document.addEventListener('keydown', wake, true); }       // the page may sound once it has been touched: from the first touch on there is music
   $('btnGlow').addEventListener('click', () => { POST.glow = (POST.glow + 1) % 3; prefs(true); $('btnGlow').textContent = 'Glow: ' + GLOW_NAMES[POST.glow]; snd('ui'); });       // (Version 70: the light round what is alight: Soft, Full, or Off. Kept for next time. It is drawn on Medium and High only)
-  $('btnGfx').addEventListener('click', () => { setQuality((V.q + 2) % 3, true); UI.gfx = V.q; prefs(true); $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; snd('ui'); });       // (a level chosen by hand is kept for next time, and is not lowered by the game itself: UI.gfx)
+  $('btnGfx').addEventListener('click', () => { PACE.ec = PACE.ri = 0; PACE.st = []; PACE.base = null; PACE.cap = 0; PACE.wait = 12; setQuality((V.q + 2) % 3, true); econ(); UI.gfx = V.q; UI.aq = null; prefs(true); $('btnGfx').textContent = 'Graphics: ' + GFX_NAMES[V.q]; snd('ui'); });       // (a level chosen by hand is kept for next time, and is not lowered by the game itself: UI.gfx)
   $('btnCam').addEventListener('click', () => { const i = CAM_STEPS.findIndex(c => Math.abs(c[0] - V.zoomK) < 0.05); V.zoomK = CAM_STEPS[(i + 1) % CAM_STEPS.length][0]; viewResize(cv); $('btnCam').textContent = 'Camera: ' + camName(); prefs(true); snd('ui'); });
   /* Drag sensitivity. Not a browser's own slider: on a touch screen every touch is taken at the document (bindTaps), so a built-in
      slider never hears the finger. This one is followed like the stick and the skill buttons are, in either frame, and has a step
@@ -20863,7 +20949,7 @@ function simulate(dt) {
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = clamp((now - UI.lastT) / 1000 || 0.016, 0.001, 0.1); UI.lastT = now;
-  frameStep(dt);
+  const t0 = performance.now(); frameStep(dt); try { keepUp(t0); } catch (e) { /* drawn as it is, then */ }
 }
 function frameStep(dt) {       // one turn of the game, dt seconds long: the sim, then whatever is on screen (the live game or a recording), then the HUD
   UI.fdt = dt;       // (the length of this frame, for what moves on the screen while what it shows is held: the showcase camera)
@@ -20903,7 +20989,7 @@ function boot() {
   let ok = false; try { ok = viewInit($('cv')); } catch (e) { ok = false; if (window.console) console.error(e); }
   $('loading').hidden = true;
   if (!ok) { $('nogl').hidden = false; return; }
-  if (UI.gfx != null) setQuality(UI.gfx, true); else if (UI.aq) { V.prk = UI.aq[1]; setQuality(Math.min(V.q, UI.aq[0])); }       // (found by itself within the last week)
+  { const A = UI.aq, q = UI.gfx != null ? UI.gfx : A ? Math.min(V.q, A[0]) : V.q; if (A && A[0] === q) { PACE.ec = A[1]; PACE.ri = A[2]; } else if (weakDevice()) PACE.ec = 1; for (let i = 0; i < Math.max(PACE.ec, PACE.ri); i++) { if (i < PACE.ec) PACE.st.push('ec'); if (i < PACE.ri) PACE.st.push('ri'); } setQuality(q, UI.gfx != null); econ(); }       // (found by itself within the last week)
   viewResize($('cv')); buildMenu(); bindInput(); bindPractice(); bindPlayback(); bindWd(); bindNet(); repsOpen(); startDemo(); $('menu').hidden = false; if (!netHash()) newsOpen(true);       // what is new, over the lobby
   UI.lastT = performance.now(); requestAnimationFrame(frame);
   setTimeout(netFromLink, 200);       // (opened by a table's invite link: straight to that table)

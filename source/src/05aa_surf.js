@@ -160,13 +160,13 @@ function shardMat(tex, col, fog) {
   M.customProgramCacheKey = () => 'shard'; return M;
 }
 function propMat(name, tex, o) {       // o: ghost: seen through; lit: its fourth number says where it is alight (figures/props/keep.py)
-  o = o || {}; const k = 'pr' + name + (o.ghost ? 'g' : ''); if (GX.mat[k]) return GX.mat[k]; const M = GX.mat[k] = new THREE.MeshToonMaterial(o.ghost ? { color: 0xffffff, transparent: true, opacity: 0.38, depthWrite: false } : { color: 0xffffff }), lit = !!o.lit, land = name === 'rocks';
+  o = o || {}; const k = 'pr' + name + (o.ghost ? 'g' : '') + (o.set ? 's' : ''); if (GX.mat[k]) return GX.mat[k]; const M = GX.mat[k] = new THREE.MeshToonMaterial(o.ghost ? { color: 0xffffff, transparent: true, opacity: 0.38, depthWrite: false } : { color: 0xffffff, vertexColors: !!o.set }), lit = !!o.lit, land = name === 'rocks';
   M.onBeforeCompile = sh => {
     sh.uniforms.tS = { value: tex }; sh.vertexShader = 'varying vec2 vSv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSv = uv;').replace('#include <uv_vertex>', '');
-    sh.fragmentShader = 'varying vec2 vSv; uniform sampler2D tS;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <color_fragment>', '#include <color_fragment>\n vec4 pS = texture2D(tS, vSv); vec3 pC = pdec(pS.rgb); diffuseColor.rgb *= pC;').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.60, 0.66, 0.70); celLo = -0.8; celHi = 0.5; ' + CEL_K)
+    sh.fragmentShader = 'varying vec2 vSv; uniform sampler2D tS;\n' + PAINT_DEC + celInto(sh.fragmentShader).replace('#include <color_fragment>', '#include <color_fragment>\n vec4 pS = texture2D(tS, vSv); vec3 pC = pdec(pS.rgb); diffuseColor.rgb *= pC' + (o.set ? ' * 2.0' : '') + ';').replace('#include <lights_toon_fragment>', '#include <lights_toon_fragment>\n celTone = vec3(0.60, 0.66, 0.70); celLo = -0.8; celHi = 0.5; ' + CEL_K)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (lit ? ' totalEmissiveRadiance += pC * pC * (1.0 - pS.a) * 0.75;' : '')).replace('#include <tonemapping_fragment>', (lit ? ' gl_FragColor.a = opacity;\n' : '') + '#include <tonemapping_fragment>'); if (land) hazeOn(sh);
   };
-  M.customProgramCacheKey = () => 'prop' + (lit ? 'l' : '') + (land ? 'h' : ''); return M;
+  M.customProgramCacheKey = () => 'prop' + (lit ? 'l' : '') + (land ? 'h' : '') + (o.set ? 's' : ''); return M;
 }
 /* Leaves. A crown is a couple of dozen cards with a painted clump on each (its picture k); they are lit as the round crown they make up. The
    trunk is of the same mesh: its corners have a texture place left of -1. The colour of a copy leans the picture's that way (white leaves it),
