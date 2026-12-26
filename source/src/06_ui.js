@@ -334,6 +334,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
+  { hero: 'kaela', ms: 1, tag: 'New feature', title: 'Hero Mastery, what you do is remembered', btn: 'See your mastery', line: 'Ten levels for every hero, with badges, borders and your personal bests.', text: 'Every match you finish now counts for the hero you played. Win, play well or face harder bots and you learn faster. Badges go from bronze to silver, gold and the Master’s crown, and they show on the hero’s card, in the match and at a table of friends. From level 3 the hero’s own circle lights up under you with every kill. The Heroes page keeps your record with each hero: matches, wins, and your best kills, assists, damage and fastest win.' },
   { hero: 'ravel', tag: 'New hero', title: 'Ravel, the Spellthief', line: 'A masked conjurer with two skills of his own. The third is whatever you just did.', text: 'A mage who can go with the carry as a support. Marionette hangs an enemy in the air by threads of light, and a second press swings them down on their friends or into your turret. Fraying Bolt leaps from one of them to the next, weakens every hero it strikes and winds what it frays off round whoever of yours is hurt most. And Spell Theft takes the last skill an enemy hero cast: its sign hangs over their head, and for forty seconds it is his to throw back at them, ultimates too. The more skills he has cast, the stronger he is.' },
   { hero: 'sable', tag: 'New hero', title: 'Sable, the Clockwork Falconer', line: 'A marksman with a flock of brass hawks: one dives with every shot she fires.', text: 'A marksman with four skills and three Clockwork Hawks. Every shot she fires locks its target and sends a hawk down on it, and on anyone badly hurt the hawks always strike critically. Post a hawk behind them with Skyward Patrol, and the feathers of her Razor-Feather Volley come from both sides at once; call it home and it cuts through whoever is in its way. Aegis Wing throws her back and leaves two hawks to stop the hook or the shot meant for her. Sovereign\'s Reckoning marks the weakest hero in reach, and six hawks fall on them.' },
   { hero: 'halvar', tag: 'New look', title: 'Skills, repainted', line: 'Every skill of every hero in new, painted effects, each made of what its hero is made of.', text: 'Every skill has been given new effects, painted by hand: slashes that burn away from their edges, waves of torn light, real flames, whirlwinds and lightning. Each hero has a circle of their own under their great skills, and leaves something of their own in the air: Kaela fire, Nerith water, Odile petals, Zarek lightning, Lyra ice. So you can tell whose skill it was before you see who cast it.' },
@@ -355,11 +356,11 @@ const NEWS = [
 /* Only the big things are told on the sheet: a new hero, a new way of playing, a new skin (NEWS_TAGS). Anything else in NEWS (a voice,
    music, a change to a hero or a spell) stays written here but is not shown. A new mode is { go, tag: 'New mode' }; a new skin is
    { hero, skin, tag: 'New skin' }. */
-const NEWS_TAGS = ['New look', 'New hero', 'New mode', 'New skin'];
+const NEWS_TAGS = ['New look', 'New hero', 'New mode', 'New skin', 'New feature'];
 const newsMajor = () => NEWS.filter(n => NEWS_TAGS.includes(n.tag));
 function newsShow() {
   const shown = newsMajor(), f = shown[0], rest = shown.slice(1), tt = f.title.split(', '), to = n => n.hero ? `data-h="${n.hero}"` : `data-go="${n.go}"`;
-  $('nwTop').innerHTML = `<p class="eyebrow">${esc(f.tag)}</p><h2 id="nwH">${esc(tt[0])}${tt[1] ? `<span>${esc(tt[1])}</span>` : ''}</h2><p class="nwtext">${esc(f.text)}</p><div class="nwacts"><button class="btn go" ${to(f)}>${esc(f.hero ? 'See ' + HEROES[f.hero].name : f.btn || 'Play ' + f.title)}</button><button class="btn quiet" data-nx>Close</button></div>`;
+  $('nwTop').innerHTML = `<p class="eyebrow">${esc(f.tag)}</p><h2 id="nwH">${esc(tt[0])}${tt[1] ? `<span>${esc(tt[1])}</span>` : ''}</h2><p class="nwtext">${esc(f.text)}</p><div class="nwacts"><button class="btn go" ${to(f)}>${esc(f.hero && !f.btn ? 'See ' + HEROES[f.hero].name : f.btn || 'Play ' + f.title)}</button><button class="btn quiet" data-nx>Close</button></div>`;
   $('nwAlso').hidden = !rest.length;
   $('nwList').innerHTML = rest.map(n => `<button class="nwi" ${to(n)}>${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : `<span class="ii">${icon(n.ic || 'star')}</span>`}<b>${esc(n.title.split(', ')[0])}<em>${esc(n.tag)}</em></b><small>${esc(n.line || n.text)}</small></button>`).join('');
 }
@@ -450,7 +451,7 @@ function scaseSync() {       // the hero in the glade; its looks and its moves a
   document.querySelectorAll('#scSkins .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === sk)));
   document.querySelectorAll('#skRow .skb').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.sk === sel)));
   const ck = key + ':' + sel; if (UI.skCard !== ck) { UI.skCard = ck; $('skCard').innerHTML = skillCard(k, sk, sel); $('skCard').scrollTop = 0; }
-  const tab = UI.hTab === 'ln' || UI.hTab === 'sp' ? UI.hTab : 'sk'; $('minfo').dataset.tab = tab; document.querySelectorAll('#hTabs .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === tab)));
+  msSync(); const tab = UI.hTab === 'ln' || UI.hTab === 'sp' || UI.hTab === 'ms' ? UI.hTab : 'sk'; $('minfo').dataset.tab = tab; document.querySelectorAll('#hTabs .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === tab)));
   scaseMoves();
 }
 const fmt1 = v => Math.round(v * 10) / 10;
@@ -652,7 +653,7 @@ function buildMenu() {
   $('diffs').innerHTML = DIFFS.map((d, i) => `<button class="chip plain" data-d="${i}" aria-pressed="false">${d.name}</button>`).join('');
   $('diffs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.diff = +b.dataset.d; snd('ui'); syncMenu(); });
   $('skins').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.skins[UI.hero] = +b.dataset.k; snd('ui'); const im = document.querySelector(`.hc[data-h="${UI.hero}"] img`); if (im) im.src = portrait(UI.hero, UI.skins[UI.hero]); syncMenu(); });
-  $('dhead').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; roleSet(+b.dataset.r); snd('ui'); syncMenu(); });
+  $('dhead').addEventListener('click', e => { if (e.target.closest('[data-ms]')) { UI.hTab = UI.hTab === 'ms' ? 'sk' : 'ms'; snd('ui'); scaseSync(); return; } const b = e.target.closest('[data-r]'); if (!b) return; roleSet(+b.dataset.r); snd('ui'); syncMenu(); });
   $('btnStart').addEventListener('click', () => { auInit(); startMatch(); }); brawlBind(); dfnBind();
   $('btnWatch').addEventListener('click', () => { auInit(); snd('ui'); openReps(); });
   $('btnWatchBots').addEventListener('click', () => { auInit(); $('reps').hidden = true; startWatch('std'); }); $('btnWatchBrawl').addEventListener('click', () => { auInit(); $('reps').hidden = true; startWatch('brawl'); });
@@ -672,7 +673,7 @@ function buildMenu() {
   $('news').addEventListener('click', e => {       // a press beside the sheet, on its cross or on Close shuts it; anything else in it leads to what it is about
     const b = e.target.closest('[data-h], [data-go], [data-nx]'); if (!b) return; const D = b.dataset; newsClose(!!(D.h || D.go));
     if (D.go === 'brawl') brawlOpen(); else if (D.go === 'defense') dfnOpen(); else if (D.go === 'online') netOpen(); else if (D.go === 'watch') openReps();
-    else { snd('ui'); if (D.h) { heroSet(D.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; syncMenu(); menuView('heroes'); } }
+    else { snd('ui'); if (D.h) { if (b.matches('.btn.go') && newsMajor()[0].ms) UI.hTab = 'ms'; else heroSet(D.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; syncMenu(); menuView('heroes'); } }
   });
   $('hcFil').innerHTML = HERO_CLASSES.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="false">${c}</button>`).join('');
   $('hcFil').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.hfil = b.dataset.c; snd('ui'); syncMenu(); });
@@ -725,9 +726,9 @@ function syncMenu() {
   $('skins').innerHTML = SKINS[UI.hero].map((s, i) => { const L = heroLook(UI.hero, i); return `<button class="chip${s.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="${i === sk}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span>${esc(s.name)}${s.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
   const ri = roleIx(UI.hero), ro = d.roles && d.roles[ri];       // a hero with two roles: which to play is chosen here, and decides the lane and the build
   $('dhead').innerHTML = `<h3>${d.name}</h3><p class="ttl">${esc(d.title)}</p>` + (ro ? `<div class="roles" role="group" aria-label="Role to play ${d.name} in"><span>Play as</span>${d.roles.map((r, i) => `<button class="chip plain" data-r="${i}" aria-pressed="${i === ri}">${r.as || r.cls}</button>`).join('')}</div><p><b>${ro.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p><p class="does">${esc(ro.does)}</p>`
-    : `<p><b>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p>`);
+    : `<p><b>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p>`) + msLine(UI.hero);
   if ($('mName')._k !== UI.hero) sayPick(UI.hero);       // (another hero has come: what it says for itself, 06v_voice)
-  { const nm = $('mName'), q = sayQuote(UI.hero), h = `<p class="ey">${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls} · ${LANES[laneOf(UI.hero)].name}</p><h2 style="--n:${Math.max(4, d.name.length)}">${d.name}</h2><p class="ttl">${esc(sk ? SKINS[UI.hero][sk].name : d.title)}${SKINS[UI.hero][sk].epic ? '<em>Epic</em>' : ''}</p>${q ? `<p class="say">&ldquo;${esc(q)}&rdquo;</p>` : ''}`; if (nm._h !== h) { nm._h = h; nm.classList.toggle('in', nm._k !== UI.hero); nm._k = UI.hero; nm.innerHTML = h; } }       // the lobby's head: class and lane, the name as large as its column lets it be (--n: how many letters), and its title, or the name of the look it wears if that is not its own. in: another hero has come (the name comes in from the side)
+  { const nm = $('mName'), q = sayQuote(UI.hero), h = `<p class="ey">${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls} · ${LANES[laneOf(UI.hero)].name}</p><h2 style="--n:${Math.max(4, d.name.length)}">${d.name}</h2><p class="ttl">${esc(sk ? SKINS[UI.hero][sk].name : d.title)}${SKINS[UI.hero][sk].epic ? '<em>Epic</em>' : ''}</p>${msLv(UI.hero) ? `<p class="msm">${msBadge(msLv(UI.hero))}${MS_NAMES[msLv(UI.hero)]}</p>` : ''}${q ? `<p class="say">&ldquo;${esc(q)}&rdquo;</p>` : ''}`; if (nm._h !== h) { nm._h = h; nm.classList.toggle('in', nm._k !== UI.hero); nm._k = UI.hero; nm.innerHTML = h; } }       // the lobby's head: class and lane, the name as large as its column lets it be (--n: how many letters), and its title, or the name of the look it wears if that is not its own. in: another hero has come (the name comes in from the side)
   { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('mLoad').innerHTML = `<div class="mld"><button class="mlc" data-pick="ln"><span class="ii">${sign(L, L.c)}</span><span><small>Lane</small><b>${L.name}</b></span></button><button class="mlc" data-pick="sp"><span class="ii">${sign(S, S.c)}</span><span><small>Battle spell</small><b>${S.name}</b></span></button></div><button class="mchg" data-pick>Change hero</button>`; }
   { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('hTabLn').innerHTML = sign(L, L.c); $('hTabSp').innerHTML = sign(S, S.c); $('hTabLn').parentNode.setAttribute('aria-label', 'Lane: ' + L.name); $('hTabSp').parentNode.setAttribute('aria-label', 'Battle spell: ' + S.name); }       // (the tabs say what is chosen)
   $('hRates').innerHTML = R4.map((n, i) => `<div class="rate"><span>${n}</span><i style="--v:${d.rate[i]}"></i></div>`).join('');
@@ -778,7 +779,7 @@ function loadShow(head, sub, then) {
   el.querySelectorAll('.ldband').forEach((b, i) => { b.textContent = G.wd && i ? 'The fallen' : me ? (i ? 'Enemy team' : 'Your team') : i ? 'Red team' : 'Blue team'; });
   const card = (h, i) => {
     const ln = lanes && (G.wd ? DFN_LANES : LANES)[h.pos], hu = h.isPlayer && h !== me, s = SPELLS[h.spell] || SPELLS.flicker, nm = esc(HEROES[h.key].name), who = h === me ? 'You' : hu ? esc(h.name) : 'Bot';
-    const art = `<img src="${portrait(h.key, h.skin)}" alt="">`, chip = `<span class="ldsp"><span class="ii">${sign(s, s.c)}</span><em>${esc(s.name)}</em></span>`;
+    const art = `<img src="${portrait(h.key, h.skin)}" alt="">` + (h === me && msLv(h.key) ? msBadge(msLv(h.key)) : ''), chip = `<span class="ldsp"><span class="ii">${sign(s, s.c)}</span><em>${esc(s.name)}</em></span>`;
     return `<button class="ldc${h === me ? ' me' : hu ? ' hu' : ''}" data-i="${i}" style="--i:${i}" aria-expanded="false" aria-label="${nm}, ${h === me ? 'you' : hu ? esc(h.name) : 'a bot'}. Battle spell: ${esc(s.name)}. Press to read about it.">`
       + (duo ? `<span class="ldp">${art}<b>${nm}</b></span><span class="ldw">${who}</span>${chip}` : `<span class="ldp">${art}<span class="ldn">${ln ? `<i class="ldl" title="${esc(ln.name)}">${sign(ln, ln.c)}</i>` : ''}<b>${nm}</b><span class="ldw">${who}</span><span class="ldpb"><i></i></span></span></span>${chip}`) + '</button>';
   };
@@ -917,6 +918,7 @@ function bindPractice() {
 function endMatch() {
   endReplay(); $('recap').hidden = true;
   if (UI.state === 'play') UI.lastRep = keepMatch(false);
+  if (UI.state === 'play') try { msAward(); } catch (e) { MS.gain = null; }       // (what it was worth to the hero it was played with)
   UI.ended = true; UI.endT = 2.6; V.aim = null; UI.sk = null;
   const c = G.crystals[1 - G.winner]; V.peek = G.wd && G.winner === BLUE ? null : { x: c.x, y: c.y };       // (the crystal that fell. Wave Defense held: none did)
   snd(G.winner === myT() || !G.player ? 'win' : 'lose'); annSay(G.winner === annSide() ? 'win' : 'lose');
@@ -927,7 +929,7 @@ function showEnd() {
   $('endM').textContent = `${B ? 'Replay · ' : ''}${fmtTime(G.t)} · ${G.wd ? (G.wd.cleared >= G.wd.of ? `all ${G.wd.of} waves held` : `${G.wd.cleared} of ${G.wd.of} waves cleared`) : `${G.kills[T0]} ${G.kills[T0] === 1 ? 'kill' : 'kills'} to ${G.kills[1 - T0]}`} · ${typeof netEndSay === 'function' && netEndSay() || (G.wd ? DIFFS[G.diff].name + ' waves' : me ? DIFFS[G.diff].name + ' enemies' : wdSay(UI.w && UI.w.diffs || [G.diff, G.diff]))}${done ? '' : ' · you left the match here'}`;
   $('btnAgain').textContent = B ? 'Watch again' : NET.M ? 'Back to the table' : me ? 'Play again' : 'Watch another'; $('btnMenu').textContent = NET.M ? 'Leave' : me && !B ? 'Change hero' : 'Menu';
   $('btnRep').hidden = !(UI.state === 'play' && UI.lastRep);
-  $('endTbl').innerHTML = boardHtml(true); $('end').hidden = false;
+  $('endTbl').innerHTML = boardHtml(true); $('end').hidden = false; msEnd();
   for (const id of ['shop', 'board', 'pause']) $(id).hidden = true;
 }
 /* the showcase camera (CINE, in the view): the button beside the portrait on the plate at the bottom, or O, takes the match's camera
@@ -1010,7 +1012,7 @@ function moodTag(h) {
 function doMood() { const me = G.player, ps = me && me.def.passive; if (UI.paused || UI.ended || !ps || !ps.toggle || G.kit < 22) return; if (!act(A_MOOD)) snd('deny'); }       // the temper of a passive that has two, changed
 function buildHud() {
   const me = G.player, d = me.def;
-  $('stImg').src = portrait(me.key, me.skin);
+  $('stImg').src = portrait(me.key, me.skin); $('stPort').dataset.ms = G.practice ? 0 : msTier(msLv(me.key));
   const btn = (id, ic, c, key, extra) => { $(id).innerHTML = (typeof ic === 'string' ? icon(ic) : sign(ic)) + (extra || '') + (key ? `<span class="key">${key}</span>` : ''); $(id).style.setProperty('--c', c); };
   skillButtons(); UI.last.form = skForm(me); $('stMp').classList.toggle('focus', !!d.energy); $('stMp').title = d.energy ? 'Focus' : 'Mana';       // (a hero with Focus for mana: the bar is amber)
   const sp = SPELLS[me.spell]; btn('bSp', sp, sp.c, 'F', '<span class="cd"></span><span class="cdn"></span><span class="lb">' + sp.name + '</span>'); $('bSp').setAttribute('aria-label', sp.name);
@@ -1253,7 +1255,7 @@ function drainEvents() {
       else if (e.streak === 3 || e.streak === 5 || e.streak >= 7) banner(e.streak >= 7 ? 'Unstoppable' : e.streak === 5 ? 'Rampage' : 'Killing spree', k === me ? 'You' : k.name, col, k, v);
       else if (k) banner(allyKill ? 'Enemy slain' : 'Ally slain', `${k.name} took down ${v === me ? 'you' : v.name}`, col, k, v);
       else if (G.wd && !allyKill) { banner('Ally slain', `${v.name} fell in the ${DFN_LANES[v.pos] ? DFN_LANES[v.pos].name.toLowerCase() : 'fight'}`, col); annSay('slain_ally'); }
-      if (k === me || e.assists.includes(me.id)) snd('kill');
+      if (k === me || e.assists.includes(me.id)) snd('kill'); if (k === me) msKill(me);
     } else if (dfnEv(e) || gildEv(e)) { /* told */ }
     else if (e.t === 'turret') banner(e.team === T0 ? 'Turret lost' : 'Turret destroyed', (e.lane === 'mid' ? 'Mid' : e.lane === 'top' ? 'Top' : 'Bottom') + ' lane' + (e.tier === 3 ? ' · base exposed' : ''), e.team === T0 ? '#ff5d5d' : '#46b4ff');
     else if (e.t === 'rush') banner('The walls weaken', 'Turrets and crystals take more damage from here on', '#f2c14e');
