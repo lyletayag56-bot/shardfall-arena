@@ -484,6 +484,30 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 #end .win { color: var(--gold); text-shadow: 0 0 40px rgba(242,193,78,.5); } #end .lose { color: var(--enemy); }
 #end .meta { color: var(--mute); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+/* hero mastery (06b_mastery.js): the badge wherever it is shown, the border it gives a card, its tab in the Heroes view, and the strip on the sheet a match ends with */
+.msb { display: block; flex: none; width: 26px; height: 26px; overflow: visible; }
+.hc .msb { position: absolute; top: 3px; left: 5px; width: 25px; height: 25px; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
+.hc[data-ms="1"] { border-color: #b9794a; } .hc[data-ms="2"] { border-color: #c9d6ea; } .hc[data-ms="3"] { border-color: #f6cb58; } .hc[data-ms="4"] { border-color: #b48cff; box-shadow: inset 0 0 0 1px #b48cff; }
+#menu[data-view="heroes"] .hc .msb { width: 21px; height: 21px; } #app.h460 #menu[data-view="heroes"] .hc .msb { top: 2px; left: 3px; width: 17px; height: 17px; }
+.msl { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 3px 12px 3px 4px; background: rgba(7,14,29,.62); border: 1px solid var(--line); clip-path: var(--cut); text-align: left; text-shadow: none; } .msl:hover { border-color: rgba(201,164,90,.6); }
+.msl .msb { width: 32px; height: 32px; } .msl b { display: block; font: 600 17px/1 var(--f-display); letter-spacing: .04em; color: #fff; }
+.msl i, .mst i { display: block; position: relative; height: 5px; margin-top: 4px; background: rgba(255,255,255,.14); overflow: hidden; } .msl i { width: 118px; } .msl i::after, .mst i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #e09a2a, #ffe08a); transform: scaleX(var(--k, 0)); transform-origin: 0 50%; }
+#app.h460 .msl { margin-top: 5px; gap: 6px; padding: 2px 9px 2px 3px; } #app.h460 .msl .msb { width: 24px; height: 24px; } #app.h460 .msl b { font-size: 14px; } #app.h460 .msl i { width: 84px; height: 4px; margin-top: 2px; }
+.mname .msm { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-weight: 600; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--text); } #app.h460 .mname .msm { margin-top: 6px; font-size: 11.5px; } #app.h460 .mname .msm .msb { width: 21px; height: 21px; } #app.port .mname .msm { justify-content: center; }
+.htabs .chip[data-t="ms"] { flex: 0 0 44px; padding: 2px; } .htabs .chip .ii .msb { width: 26px; height: 26px; margin: -3px; }
+.minfo .hms { display: none; flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; } .minfo[data-tab="ms"] .hms { display: block; } .minfo[data-tab="ms"] :is(.hsk, .hln, .hsp) { display: none; }
+.mst { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; } .mst .msb.big { width: 76px; height: 76px; } .mst small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--brass); } .mst b { display: block; font: 600 30px/1 var(--f-display); letter-spacing: .03em; color: #fff; } .mst i { height: 7px; margin-top: 6px; } .mst span { display: block; margin-top: 5px; font-size: 12.5px; color: var(--mute); }
+.msn { margin: 12px 0 14px; padding: 8px 10px; font-size: 13px; line-height: 1.35; color: #c9d6d6; background: rgba(4,10,21,.6); border-left: 3px solid var(--gold); } .msn b { margin-right: 4px; color: var(--gold); }
+.msr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 6px 0 14px; padding: 0; list-style: none; } .msr li { min-width: 0; padding: 6px 8px 5px; background: rgba(4,10,21,.6); border: 1px solid var(--line); } .msr small { display: block; font-size: 10.5px; font-weight: 600; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .msr b { font: 600 22px/1.1 var(--f-display); letter-spacing: .02em; color: #fff; }
+.msall { margin: 0; font-size: 12.5px; color: var(--mute); } .msall b { color: var(--text); }
+#app.h460 .mst { grid-template-columns: 50px minmax(0, 1fr); gap: 8px; } #app.h460 .mst .msb.big { width: 50px; height: 50px; } #app.h460 .mst b { font-size: 21px; } #app.h460 .mst i { margin-top: 3px; height: 5px; } #app.h460 .mst span { margin-top: 3px; font-size: 11px; } #app.h460 .msn { margin: 7px 0 9px; padding: 5px 8px; font-size: 11.5px; } #app.h460 .msr { gap: 4px; margin: 3px 0 9px; } #app.h460 .msr li { padding: 4px 5px 2px; } #app.h460 .msr small { font-size: 9px; } #app.h460 .msr b { font-size: 17px; } #app.h460 .htabs .chip[data-t="ms"] { flex-basis: 34px; }
+#stPort[data-ms="1"] { --ms: #c98a52; } #stPort[data-ms="2"] { --ms: #dbe5f5; } #stPort[data-ms="3"] { --ms: #f6cb58; } #stPort[data-ms="4"] { --ms: #b48cff; } #stPort:is([data-ms="1"], [data-ms="2"], [data-ms="3"], [data-ms="4"])::before { content: ''; position: absolute; inset: -3px; border: 2px solid var(--ms); border-radius: 50%; pointer-events: none; } #app.watch #stPort::before { display: none; }
+.ldp .msb { position: absolute; z-index: 1; top: 5px; left: 8px; width: clamp(20px, calc(var(--cw) * .27), 40px); height: clamp(20px, calc(var(--cw) * .27), 40px); filter: drop-shadow(0 1px 3px rgba(0,0,0,.8)); }
+.mps .msb { margin: 0 -2px 0 -14px; align-self: flex-end; width: 22px; height: 22px; }
+.mstrip { padding: 10px 14px 11px; background: rgba(4,10,21,.6); border: 1px solid var(--line); } .mse { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; align-items: center; } .mse .msb { width: 58px; height: 58px; } .mse p { display: flex; justify-content: space-between; gap: 10px; margin: 0; } .msh { font: 600 22px/1 var(--f-display); letter-spacing: .03em; } .mse em { font: 600 22px/1 var(--f-display); font-style: normal; color: var(--gold); white-space: nowrap; }
+.msk { display: block; height: 9px; margin: 5px 0 4px; background: rgba(255,255,255,.13); overflow: hidden; } .msk u { display: block; height: 100%; background: linear-gradient(90deg, #e09a2a, #ffe08a); transform: scaleX(0); transform-origin: 0 50%; transition: transform .7s cubic-bezier(.3,.7,.3,1); } .msy { font-size: 13px; color: var(--mute); }
+.msc { display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--mute); } .msc b { color: var(--text); } .msnew { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 8px 0 0; font-size: 13px; } .msnew b { margin-right: 3px; font: 600 17px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--self); } .msnew span { padding: 2px 9px; border: 1px solid var(--self); color: #d8ffe6; }
+.mstrip.mup { border-color: var(--gold); animation: msUp .9s ease; } .mstrip.mup .msi .msb { animation: msPop .6s cubic-bezier(.2,1.7,.4,1); } .mstrip.mup .msy { color: var(--gold); font-weight: 600; } @keyframes msUp { 0% { background: rgba(246,203,88,.34); } } @keyframes msPop { 0% { transform: scale(.3) rotate(-18deg); } } @media (prefers-reduced-motion: reduce) { .mstrip.mup, .mstrip.mup .msi .msb { animation: none; } .msk u { transition: none; } }
 /* playing together: the lobby, a table and its seats */
 .mpbig { margin: 0; font: 600 22px/1.2 var(--f-display); letter-spacing: .05em; text-transform: uppercase; }
 #mp .meta, #duel .meta, #dfn .meta { margin: 0; color: var(--mute); font-size: 13.5px; line-height: 1.45; max-width: 68ch; }
@@ -851,7 +875,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
 #menu[data-view="heroes"] .mtop { background: linear-gradient(180deg, rgba(3,7,15,.94), rgba(3,7,15,.62)); margin-bottom: 10px; }
 #menu[data-view="heroes"] .mwrap { position: relative; z-index: 1; flex: 1 1 0; min-height: 0; max-width: none; align-items: stretch; pointer-events: none; gap: 12px 18px;
   grid-template-columns: clamp(176px, calc(var(--vw) * 21), 272px) minmax(0, 1fr) clamp(248px, calc(var(--vw) * 27), 344px); grid-template-rows: minmax(0, 1fr); grid-template-areas: "pick scene info"; }
-#menu[data-view="heroes"] .mwrap > :not(.mscene), .mscene > .scbar > *, .mscene .roles { pointer-events: auto; }
+#menu[data-view="heroes"] .mwrap > :not(.mscene), .mscene > .scbar > *, .mscene .roles, .mscene .msl { pointer-events: auto; }
 #menu[data-view="play"] .mscene, #menu[data-view="help"] .mscene, #menu[data-view="heroes"] .mstage { display: none; }
 .mscene { grid-area: scene; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: 0; pointer-events: none; }
 #menu .mpan.mpick, #menu .mpan.minfo { background: rgba(8,15,30,.84); }
@@ -1129,7 +1153,8 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
         <footer class="scbar" id="scBar"><p class="schint" id="scHint" aria-hidden="true"><span class="nt">Drag to look around. Scroll to zoom.</span><span class="tt">Drag to look around. Pinch to zoom.</span></p><div class="chips scrow" id="scSkins" role="group" aria-label="Skin"></div><div class="scrow2"><div class="chips scrow" id="scMoves" role="group" aria-label="Show a move"></div><button class="chip plain" id="scSpin" aria-pressed="true" aria-label="Turntable: the camera goes slowly round by itself"><span class="nm">Turntable</span></button></div></footer>
       </section>
       <section class="minfo mpan" id="minfo" data-tab="sk" aria-label="What the hero does, and what it takes into a match">
-        <div class="htabs chips" id="hTabs" role="group" aria-label="Show"><button class="chip plain" data-t="sk" aria-pressed="true">Skills</button><button class="chip plain" data-t="ln" aria-pressed="false"><span class="ii" id="hTabLn"></span>Lane</button><button class="chip plain" data-t="sp" aria-pressed="false"><span class="ii" id="hTabSp"></span>Spell</button></div>
+        <div class="htabs chips" id="hTabs" role="group" aria-label="Show"><button class="chip plain" data-t="sk" aria-pressed="true">Skills</button><button class="chip plain" data-t="ln" aria-pressed="false"><span class="ii" id="hTabLn"></span>Lane</button><button class="chip plain" data-t="sp" aria-pressed="false"><span class="ii" id="hTabSp"></span>Spell</button><button class="chip plain" data-t="ms" aria-pressed="false" title="Mastery"><span class="ii" id="hTabMs"></span></button></div>
+        <div class="hms" id="hMs"></div>
         <div class="hsk"><div class="rates" id="hRates"></div><div class="skrow" id="skRow" role="group" aria-label="Skills: choose one to read what it does"></div><div class="skcard" id="skCard" aria-live="polite"></div></div>
         <div class="hln"><p class="eyebrow">The lane you take</p><div class="chips lanes" id="lanes" role="group" aria-label="The lane you take"></div><p id="laneDesc" class="lanedesc"></p></div>
         <div class="hsp"><p class="eyebrow">Battle spell</p><div class="chips" id="spells" role="group" aria-label="Battle spell"></div><p id="spellDesc" class="spelldesc"></p><p class="spellnote">Built in for every hero: Recall and Heal.</p></div>
@@ -1161,6 +1186,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
             <dt>Teleport</dt><dd>A battle spell for getting across the map. Press it and a map opens with every place you can arrive at marked: your side's turrets, your crystal and your minions. Choose one, stand still for 3 seconds, and you are beside it, running 60% faster for a moment. What you are coming to cannot be hurt until you are there, and both sides can see the light where you will arrive. Moving, or being stunned, taunted or thrown, breaks it off and gives back 30 seconds of its 75-second cooldown.</dd>
             <dt>Four more items</dt><dd><b>Squallsong</b> (Attack): attack speed, speed and crit; every few seconds a basic attack lets a squall loose that strikes its target and two more enemies near it with magic damage. <b>Dawnshard Blade</b> (Attack): Attack, attack speed and lifesteal; when a blow leaves you under 30% of your health you get a shield, armour, magic resist and speed for 3 seconds, once a minute. <b>Blade of Ruin</b> (Attack): the most Attack of any item, and a quarter more of it for 2 seconds whenever you hurt somebody who is under half their health. <b>Wellspring Charm</b> (Magic): Magic Power, health and 20% cooldown reduction; it gives back 15% of your mana every 10 seconds and lets cooldown reduction reach 45%.</dd>
             <dt>A boiler, a gauge and a siege gun</dt><dd><b>Vance</b> is a marksman who lays siege: slow on his feet, and hard to stand in front of. His passive, <b>Overpressure Rounds</b>, is the gauge under his mana. A basic attack adds 8 Pressure (12 if it strikes critically), a skill 15 and a shell of his barrage 20, up to 100. On a full gauge his next basic attack spends it all on a blast through everything in its way: each enemy takes the attack and more on top, and burns for 2% of its max health over three seconds. Left alone for five seconds the boiler vents: the Pressure falls away, and he is 15% quicker while it does. <b>Overpressure Siege Blast</b> fires a molten blast down a line, through everything, a tenth weaker for each enemy it has already gone through (never under half). Cast on a full gauge it spends it: the blast reaches further, goes through a quarter of their armour, and leaves a scorched path that burns whoever stands on it and shows them. <b>Cinder Canister</b> sets the ground alight for four seconds: enemies on it burn and are slowed. An Overpressure Round or a full-gauge Siege Blast fired through that ground sets it off: everybody on it is struck and rooted where he stands. For five seconds after the throw the same button is <b>Recoil Vent</b>: a blast in a cone in front of him that throws enemies back a little and slows them, and throws him the other way. It is the one way he has of getting out; on a full gauge he is thrown further and his own smoke hides him for a second (the Pressure is kept). <b>Siege Barrage</b> drives his braces in for up to six seconds: he reaches further, fires faster and takes 35% less damage, but cannot walk, and his basic attacks are shells that come down a moment later where the target stood, on everybody near it, and leave a crater that burns. A turret or a crystal he shells takes the whole of it. The stick does not move him then: it points his guns, and while it is held he shells the enemy nearest the way it points. Vent or cast it again and he stands down. A whole of it: the canister under them, shots until the gauge is full, and the round through the fire.</dd>
+            <dt>Mastery</dt><dd>Every match you finish earns <b>experience</b> for the hero you played, and each hero has ten levels. You get more for a longer match, for winning, for playing well, for being the best of your side, and against Hard bots or online (Easy bots give less). A match you leave, and Practice, give nothing. The badge is bronze from level 1, silver from 4, gold from 7 and crowned at 10; it shows on the hero's card, on your loading card, round your portrait in a match and beside your name at a table of friends. From level 3 the hero's circle lights up under you with every kill, on your screen. Your record and personal bests with each hero are under the shield in the Heroes page. Mastery changes nothing in a fight. It is kept in this browser: clearing the browser's data clears it.</dd>
             <dt>Stolen skills</dt><dd><b>Ravel</b>, the Spellthief, is a mage or a support with two skills of his own. <b>Marionette</b> (Q) hangs up an enemy near where you aim for 1.2 seconds; while they hang, press again to swing them up to 400 any way you like: whoever they come down on is stunned. Tapped, they go down on another enemy hero, or back to you. <b>Fraying Bolt</b> (E) leaps through up to six enemies; heroes it strikes deal less damage for a while, and each gives a shield to the most hurt hero on your side. <b>Spell Theft</b> (R) takes the last skill an enemy hero cast (an ultimate can be taken for 5 seconds, whatever they cast after it). Playing him, you see its sign over their head, with a gold rim if it is an ultimate and faint while they are out of reach. The button then <i>is</i> that skill for 40 seconds, to be cast once, with any second press it has; what you hold also glows in the ring of his cane, and everybody can see its sign over his head. After it he waits as long as the skill's own cooldown. Whenever an enemy hero casts near him, Q and E are ready a second sooner. Each different skill he steals and casts gives him 8 Magic for good, up to 96.</dd>
             <dt>Hawks and brass</dt><dd><b>Sable</b>, the Clockwork Falconer, is a marksman who fights with three <b>Clockwork Hawks</b>; the wings under her health bar show which are ready (gold), on patrol (teal) or in her screen (white). Each basic attack puts <b>Aether Lock</b> on its target and sends one ready hawk diving at it. Shoot a minion while an enemy hero is locked and near, and the hawk goes for the hero. On enemies under 35% health the dives always strike critically. <b>Razor-Feather Volley</b> (Q) is a flare through everything in its way; every hawk then looses three feathers at the first hero it struck, from wherever that hawk is. <b>Skyward Patrol</b> (W) posts a hawk over a place for 10 seconds: it sees into the grass and over walls, slows whoever comes in and still dives. Press W twice, or once with no other patrol ready, to call them all home through whoever is in between. <b>Aegis Wing</b> (E) throws her back and leaves two hawks as a screen that stops the first shot of an enemy hero, then knocks back whoever is in front. <b>Sovereign's Reckoning</b> (R) marks the hero you point at, or the weakest near there; six hawks rain feathers on them and then fall all at once, harder the more hurt they are. Press again to bring them down early. If the marked hero dies, two hawks dive with each of her attacks for 4 seconds.</dd>
             <dt>Tide and bell</dt><dd><b>Nerith</b>, the Tidebell, is a Support who can also hold the middle lane. Her passive, <b>Nettle</b>, leaves a nettle on whoever her attacks and skills strike; the fourth numbs them for 2.5 seconds (magic damage, 30% slower, and they deal 20% less damage) and mends the worst hurt allied hero near her. <b>Ebb and Flow</b> (Q) is a wave through everything in its way that heals allied heroes it passes, then flows back to wherever she is and drags the enemies it meets towards her: move after you cast it to choose where it brings them. <b>Drift Bubble</b> (E) shields allied heroes it floats over and catches the first enemy hero it reaches, carries them further along and bursts. <b>Drowned Hour</b> (R) floods a wide circle for 3.5 seconds: enemies in it are hurt and slowed, allies are healed and quicker, and at the end everyone still in the water is pulled into the middle and stunned.</dd>
@@ -1261,7 +1287,7 @@ kbd { font: 700 11px var(--f-ui); padding: 1px 5px; border: 1px solid var(--line
     <button class="x" data-nx aria-label="Close"></button>
     <div class="nwmain"><div class="nwtop" id="nwTop"></div><p class="eyebrow nwalso" id="nwAlso">Also new</p><div class="nwlist" id="nwList"></div></div>
   </div></div>
-  <div id="end" class="modal" hidden><div class="sheet"><div class="body stack"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 id="endT"></h2><p class="meta" id="endM" style="margin:2px 0 0"></p></div><div class="row"><button class="btn go" id="btnAgain">Play again</button><button class="btn" id="btnRep" hidden>Watch replay</button><button class="btn" id="btnMenu">Change hero</button></div></div><div class="tblwrap" id="endTbl"></div></div></div></div>
+  <div id="end" class="modal" hidden><div class="sheet"><div class="body stack"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 id="endT"></h2><p class="meta" id="endM" style="margin:2px 0 0"></p></div><div class="row"><button class="btn go" id="btnAgain">Play again</button><button class="btn" id="btnRep" hidden>Watch replay</button><button class="btn" id="btnMenu">Change hero</button></div></div><div class="mstrip" id="endMs" aria-live="polite" hidden></div><div class="tblwrap" id="endTbl"></div></div></div></div>
   <div id="load" hidden><canvas id="ldBg" aria-hidden="true"></canvas><div class="ldfx" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button id="ldX" tabindex="-1" aria-hidden="true"></button>
     <div class="ldh"><p class="eyebrow">Entering the arena</p><h2 id="ldH"></h2><p class="lds" id="ldSub"></p></div>
     <div class="ldm"><div class="ldside a"><div class="ldt" id="ldA"></div><p class="ldband">Your team</p></div><div class="ldmid"><div class="ldvs" aria-hidden="true">VS</div><div class="ldtm" id="ldTm" role="timer" aria-label="Seconds until the match begins">0:07</div></div><div class="ldside b"><div class="ldt" id="ldB"></div><p class="ldband">Enemy team</p></div></div>
@@ -19842,6 +19868,7 @@ const HERO_CLASSES = ['All', 'Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 
    full, beside a picture of the hero it is about (heroPoster, in the view) where it is about one; the others are a list under it.
    Each leads to what it is about: hero, the hero in the Heroes view; go, a way of playing. line: what its row in the list says. */
 const NEWS = [
+  { hero: 'kaela', ms: 1, tag: 'New feature', title: 'Hero Mastery, what you do is remembered', btn: 'See your mastery', line: 'Ten levels for every hero, with badges, borders and your personal bests.', text: 'Every match you finish now counts for the hero you played. Win, play well or face harder bots and you learn faster. Badges go from bronze to silver, gold and the Master’s crown, and they show on the hero’s card, in the match and at a table of friends. From level 3 the hero’s own circle lights up under you with every kill. The Heroes page keeps your record with each hero: matches, wins, and your best kills, assists, damage and fastest win.' },
   { hero: 'ravel', tag: 'New hero', title: 'Ravel, the Spellthief', line: 'A masked conjurer with two skills of his own. The third is whatever you just did.', text: 'A mage who can go with the carry as a support. Marionette hangs an enemy in the air by threads of light, and a second press swings them down on their friends or into your turret. Fraying Bolt leaps from one of them to the next, weakens every hero it strikes and winds what it frays off round whoever of yours is hurt most. And Spell Theft takes the last skill an enemy hero cast: its sign hangs over their head, and for forty seconds it is his to throw back at them, ultimates too. The more skills he has cast, the stronger he is.' },
   { hero: 'sable', tag: 'New hero', title: 'Sable, the Clockwork Falconer', line: 'A marksman with a flock of brass hawks: one dives with every shot she fires.', text: 'A marksman with four skills and three Clockwork Hawks. Every shot she fires locks its target and sends a hawk down on it, and on anyone badly hurt the hawks always strike critically. Post a hawk behind them with Skyward Patrol, and the feathers of her Razor-Feather Volley come from both sides at once; call it home and it cuts through whoever is in its way. Aegis Wing throws her back and leaves two hawks to stop the hook or the shot meant for her. Sovereign\'s Reckoning marks the weakest hero in reach, and six hawks fall on them.' },
   { hero: 'halvar', tag: 'New look', title: 'Skills, repainted', line: 'Every skill of every hero in new, painted effects, each made of what its hero is made of.', text: 'Every skill has been given new effects, painted by hand: slashes that burn away from their edges, waves of torn light, real flames, whirlwinds and lightning. Each hero has a circle of their own under their great skills, and leaves something of their own in the air: Kaela fire, Nerith water, Odile petals, Zarek lightning, Lyra ice. So you can tell whose skill it was before you see who cast it.' },
@@ -19863,11 +19890,11 @@ const NEWS = [
 /* Only the big things are told on the sheet: a new hero, a new way of playing, a new skin (NEWS_TAGS). Anything else in NEWS (a voice,
    music, a change to a hero or a spell) stays written here but is not shown. A new mode is { go, tag: 'New mode' }; a new skin is
    { hero, skin, tag: 'New skin' }. */
-const NEWS_TAGS = ['New look', 'New hero', 'New mode', 'New skin'];
+const NEWS_TAGS = ['New look', 'New hero', 'New mode', 'New skin', 'New feature'];
 const newsMajor = () => NEWS.filter(n => NEWS_TAGS.includes(n.tag));
 function newsShow() {
   const shown = newsMajor(), f = shown[0], rest = shown.slice(1), tt = f.title.split(', '), to = n => n.hero ? `data-h="${n.hero}"` : `data-go="${n.go}"`;
-  $('nwTop').innerHTML = `<p class="eyebrow">${esc(f.tag)}</p><h2 id="nwH">${esc(tt[0])}${tt[1] ? `<span>${esc(tt[1])}</span>` : ''}</h2><p class="nwtext">${esc(f.text)}</p><div class="nwacts"><button class="btn go" ${to(f)}>${esc(f.hero ? 'See ' + HEROES[f.hero].name : f.btn || 'Play ' + f.title)}</button><button class="btn quiet" data-nx>Close</button></div>`;
+  $('nwTop').innerHTML = `<p class="eyebrow">${esc(f.tag)}</p><h2 id="nwH">${esc(tt[0])}${tt[1] ? `<span>${esc(tt[1])}</span>` : ''}</h2><p class="nwtext">${esc(f.text)}</p><div class="nwacts"><button class="btn go" ${to(f)}>${esc(f.hero && !f.btn ? 'See ' + HEROES[f.hero].name : f.btn || 'Play ' + f.title)}</button><button class="btn quiet" data-nx>Close</button></div>`;
   $('nwAlso').hidden = !rest.length;
   $('nwList').innerHTML = rest.map(n => `<button class="nwi" ${to(n)}>${n.hero ? `<img src="${portrait(n.hero, n.skin || 0)}" alt="">` : `<span class="ii">${icon(n.ic || 'star')}</span>`}<b>${esc(n.title.split(', ')[0])}<em>${esc(n.tag)}</em></b><small>${esc(n.line || n.text)}</small></button>`).join('');
 }
@@ -19958,7 +19985,7 @@ function scaseSync() {       // the hero in the glade; its looks and its moves a
   document.querySelectorAll('#scSkins .chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === sk)));
   document.querySelectorAll('#skRow .skb').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.sk === sel)));
   const ck = key + ':' + sel; if (UI.skCard !== ck) { UI.skCard = ck; $('skCard').innerHTML = skillCard(k, sk, sel); $('skCard').scrollTop = 0; }
-  const tab = UI.hTab === 'ln' || UI.hTab === 'sp' ? UI.hTab : 'sk'; $('minfo').dataset.tab = tab; document.querySelectorAll('#hTabs .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === tab)));
+  msSync(); const tab = UI.hTab === 'ln' || UI.hTab === 'sp' || UI.hTab === 'ms' ? UI.hTab : 'sk'; $('minfo').dataset.tab = tab; document.querySelectorAll('#hTabs .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === tab)));
   scaseMoves();
 }
 const fmt1 = v => Math.round(v * 10) / 10;
@@ -20160,7 +20187,7 @@ function buildMenu() {
   $('diffs').innerHTML = DIFFS.map((d, i) => `<button class="chip plain" data-d="${i}" aria-pressed="false">${d.name}</button>`).join('');
   $('diffs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.diff = +b.dataset.d; snd('ui'); syncMenu(); });
   $('skins').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.skins[UI.hero] = +b.dataset.k; snd('ui'); const im = document.querySelector(`.hc[data-h="${UI.hero}"] img`); if (im) im.src = portrait(UI.hero, UI.skins[UI.hero]); syncMenu(); });
-  $('dhead').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; roleSet(+b.dataset.r); snd('ui'); syncMenu(); });
+  $('dhead').addEventListener('click', e => { if (e.target.closest('[data-ms]')) { UI.hTab = UI.hTab === 'ms' ? 'sk' : 'ms'; snd('ui'); scaseSync(); return; } const b = e.target.closest('[data-r]'); if (!b) return; roleSet(+b.dataset.r); snd('ui'); syncMenu(); });
   $('btnStart').addEventListener('click', () => { auInit(); startMatch(); }); brawlBind(); dfnBind();
   $('btnWatch').addEventListener('click', () => { auInit(); snd('ui'); openReps(); });
   $('btnWatchBots').addEventListener('click', () => { auInit(); $('reps').hidden = true; startWatch('std'); }); $('btnWatchBrawl').addEventListener('click', () => { auInit(); $('reps').hidden = true; startWatch('brawl'); });
@@ -20180,7 +20207,7 @@ function buildMenu() {
   $('news').addEventListener('click', e => {       // a press beside the sheet, on its cross or on Close shuts it; anything else in it leads to what it is about
     const b = e.target.closest('[data-h], [data-go], [data-nx]'); if (!b) return; const D = b.dataset; newsClose(!!(D.h || D.go));
     if (D.go === 'brawl') brawlOpen(); else if (D.go === 'defense') dfnOpen(); else if (D.go === 'online') netOpen(); else if (D.go === 'watch') openReps();
-    else { snd('ui'); if (D.h) { heroSet(D.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; syncMenu(); menuView('heroes'); } }
+    else { snd('ui'); if (D.h) { if (b.matches('.btn.go') && newsMajor()[0].ms) UI.hTab = 'ms'; else heroSet(D.h); UI.hfil = 'All'; UI.hfind = ''; $('hcFind').value = ''; syncMenu(); menuView('heroes'); } }
   });
   $('hcFil').innerHTML = HERO_CLASSES.map(c => `<button class="chip plain" data-c="${c}" aria-pressed="false">${c}</button>`).join('');
   $('hcFil').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; UI.hfil = b.dataset.c; snd('ui'); syncMenu(); });
@@ -20233,9 +20260,9 @@ function syncMenu() {
   $('skins').innerHTML = SKINS[UI.hero].map((s, i) => { const L = heroLook(UI.hero, i); return `<button class="chip${s.epic ? ' epic' : ''}" data-k="${i}" aria-pressed="${i === sk}"><span class="sw" style="background:linear-gradient(135deg,${L.body} 0 50%,${L.trim} 50% 100%)"></span>${esc(s.name)}${s.epic ? '<em>Epic</em>' : ''}</button>`; }).join('');
   const ri = roleIx(UI.hero), ro = d.roles && d.roles[ri];       // a hero with two roles: which to play is chosen here, and decides the lane and the build
   $('dhead').innerHTML = `<h3>${d.name}</h3><p class="ttl">${esc(d.title)}</p>` + (ro ? `<div class="roles" role="group" aria-label="Role to play ${d.name} in"><span>Play as</span>${d.roles.map((r, i) => `<button class="chip plain" data-r="${i}" aria-pressed="${i === ri}">${r.as || r.cls}</button>`).join('')}</div><p><b>${ro.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p><p class="does">${esc(ro.does)}</p>`
-    : `<p><b>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p>`);
+    : `<p><b>${d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls}</b> · ${LANES[laneOf(UI.hero)].name}</p>`) + msLine(UI.hero);
   if ($('mName')._k !== UI.hero) sayPick(UI.hero);       // (another hero has come: what it says for itself, 06v_voice)
-  { const nm = $('mName'), q = sayQuote(UI.hero), h = `<p class="ey">${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls} · ${LANES[laneOf(UI.hero)].name}</p><h2 style="--n:${Math.max(4, d.name.length)}">${d.name}</h2><p class="ttl">${esc(sk ? SKINS[UI.hero][sk].name : d.title)}${SKINS[UI.hero][sk].epic ? '<em>Epic</em>' : ''}</p>${q ? `<p class="say">&ldquo;${esc(q)}&rdquo;</p>` : ''}`; if (nm._h !== h) { nm._h = h; nm.classList.toggle('in', nm._k !== UI.hero); nm._k = UI.hero; nm.innerHTML = h; } }       // the lobby's head: class and lane, the name as large as its column lets it be (--n: how many letters), and its title, or the name of the look it wears if that is not its own. in: another hero has come (the name comes in from the side)
+  { const nm = $('mName'), q = sayQuote(UI.hero), h = `<p class="ey">${ro ? ro.cls : d.cls2 ? d.cls + ' / ' + d.cls2 : d.cls} · ${LANES[laneOf(UI.hero)].name}</p><h2 style="--n:${Math.max(4, d.name.length)}">${d.name}</h2><p class="ttl">${esc(sk ? SKINS[UI.hero][sk].name : d.title)}${SKINS[UI.hero][sk].epic ? '<em>Epic</em>' : ''}</p>${msLv(UI.hero) ? `<p class="msm">${msBadge(msLv(UI.hero))}${MS_NAMES[msLv(UI.hero)]}</p>` : ''}${q ? `<p class="say">&ldquo;${esc(q)}&rdquo;</p>` : ''}`; if (nm._h !== h) { nm._h = h; nm.classList.toggle('in', nm._k !== UI.hero); nm._k = UI.hero; nm.innerHTML = h; } }       // the lobby's head: class and lane, the name as large as its column lets it be (--n: how many letters), and its title, or the name of the look it wears if that is not its own. in: another hero has come (the name comes in from the side)
   { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('mLoad').innerHTML = `<div class="mld"><button class="mlc" data-pick="ln"><span class="ii">${sign(L, L.c)}</span><span><small>Lane</small><b>${L.name}</b></span></button><button class="mlc" data-pick="sp"><span class="ii">${sign(S, S.c)}</span><span><small>Battle spell</small><b>${S.name}</b></span></button></div><button class="mchg" data-pick>Change hero</button>`; }
   { const L = LANES[laneOf(UI.hero)], S = SPELLS[UI.spell]; $('hTabLn').innerHTML = sign(L, L.c); $('hTabSp').innerHTML = sign(S, S.c); $('hTabLn').parentNode.setAttribute('aria-label', 'Lane: ' + L.name); $('hTabSp').parentNode.setAttribute('aria-label', 'Battle spell: ' + S.name); }       // (the tabs say what is chosen)
   $('hRates').innerHTML = R4.map((n, i) => `<div class="rate"><span>${n}</span><i style="--v:${d.rate[i]}"></i></div>`).join('');
@@ -20286,7 +20313,7 @@ function loadShow(head, sub, then) {
   el.querySelectorAll('.ldband').forEach((b, i) => { b.textContent = G.wd && i ? 'The fallen' : me ? (i ? 'Enemy team' : 'Your team') : i ? 'Red team' : 'Blue team'; });
   const card = (h, i) => {
     const ln = lanes && (G.wd ? DFN_LANES : LANES)[h.pos], hu = h.isPlayer && h !== me, s = SPELLS[h.spell] || SPELLS.flicker, nm = esc(HEROES[h.key].name), who = h === me ? 'You' : hu ? esc(h.name) : 'Bot';
-    const art = `<img src="${portrait(h.key, h.skin)}" alt="">`, chip = `<span class="ldsp"><span class="ii">${sign(s, s.c)}</span><em>${esc(s.name)}</em></span>`;
+    const art = `<img src="${portrait(h.key, h.skin)}" alt="">` + (h === me && msLv(h.key) ? msBadge(msLv(h.key)) : ''), chip = `<span class="ldsp"><span class="ii">${sign(s, s.c)}</span><em>${esc(s.name)}</em></span>`;
     return `<button class="ldc${h === me ? ' me' : hu ? ' hu' : ''}" data-i="${i}" style="--i:${i}" aria-expanded="false" aria-label="${nm}, ${h === me ? 'you' : hu ? esc(h.name) : 'a bot'}. Battle spell: ${esc(s.name)}. Press to read about it.">`
       + (duo ? `<span class="ldp">${art}<b>${nm}</b></span><span class="ldw">${who}</span>${chip}` : `<span class="ldp">${art}<span class="ldn">${ln ? `<i class="ldl" title="${esc(ln.name)}">${sign(ln, ln.c)}</i>` : ''}<b>${nm}</b><span class="ldw">${who}</span><span class="ldpb"><i></i></span></span></span>${chip}`) + '</button>';
   };
@@ -20425,6 +20452,7 @@ function bindPractice() {
 function endMatch() {
   endReplay(); $('recap').hidden = true;
   if (UI.state === 'play') UI.lastRep = keepMatch(false);
+  if (UI.state === 'play') try { msAward(); } catch (e) { MS.gain = null; }       // (what it was worth to the hero it was played with)
   UI.ended = true; UI.endT = 2.6; V.aim = null; UI.sk = null;
   const c = G.crystals[1 - G.winner]; V.peek = G.wd && G.winner === BLUE ? null : { x: c.x, y: c.y };       // (the crystal that fell. Wave Defense held: none did)
   snd(G.winner === myT() || !G.player ? 'win' : 'lose'); annSay(G.winner === annSide() ? 'win' : 'lose');
@@ -20435,7 +20463,7 @@ function showEnd() {
   $('endM').textContent = `${B ? 'Replay · ' : ''}${fmtTime(G.t)} · ${G.wd ? (G.wd.cleared >= G.wd.of ? `all ${G.wd.of} waves held` : `${G.wd.cleared} of ${G.wd.of} waves cleared`) : `${G.kills[T0]} ${G.kills[T0] === 1 ? 'kill' : 'kills'} to ${G.kills[1 - T0]}`} · ${typeof netEndSay === 'function' && netEndSay() || (G.wd ? DIFFS[G.diff].name + ' waves' : me ? DIFFS[G.diff].name + ' enemies' : wdSay(UI.w && UI.w.diffs || [G.diff, G.diff]))}${done ? '' : ' · you left the match here'}`;
   $('btnAgain').textContent = B ? 'Watch again' : NET.M ? 'Back to the table' : me ? 'Play again' : 'Watch another'; $('btnMenu').textContent = NET.M ? 'Leave' : me && !B ? 'Change hero' : 'Menu';
   $('btnRep').hidden = !(UI.state === 'play' && UI.lastRep);
-  $('endTbl').innerHTML = boardHtml(true); $('end').hidden = false;
+  $('endTbl').innerHTML = boardHtml(true); $('end').hidden = false; msEnd();
   for (const id of ['shop', 'board', 'pause']) $(id).hidden = true;
 }
 /* the showcase camera (CINE, in the view): the button beside the portrait on the plate at the bottom, or O, takes the match's camera
@@ -20518,7 +20546,7 @@ function moodTag(h) {
 function doMood() { const me = G.player, ps = me && me.def.passive; if (UI.paused || UI.ended || !ps || !ps.toggle || G.kit < 22) return; if (!act(A_MOOD)) snd('deny'); }       // the temper of a passive that has two, changed
 function buildHud() {
   const me = G.player, d = me.def;
-  $('stImg').src = portrait(me.key, me.skin);
+  $('stImg').src = portrait(me.key, me.skin); $('stPort').dataset.ms = G.practice ? 0 : msTier(msLv(me.key));
   const btn = (id, ic, c, key, extra) => { $(id).innerHTML = (typeof ic === 'string' ? icon(ic) : sign(ic)) + (extra || '') + (key ? `<span class="key">${key}</span>` : ''); $(id).style.setProperty('--c', c); };
   skillButtons(); UI.last.form = skForm(me); $('stMp').classList.toggle('focus', !!d.energy); $('stMp').title = d.energy ? 'Focus' : 'Mana';       // (a hero with Focus for mana: the bar is amber)
   const sp = SPELLS[me.spell]; btn('bSp', sp, sp.c, 'F', '<span class="cd"></span><span class="cdn"></span><span class="lb">' + sp.name + '</span>'); $('bSp').setAttribute('aria-label', sp.name);
@@ -20761,7 +20789,7 @@ function drainEvents() {
       else if (e.streak === 3 || e.streak === 5 || e.streak >= 7) banner(e.streak >= 7 ? 'Unstoppable' : e.streak === 5 ? 'Rampage' : 'Killing spree', k === me ? 'You' : k.name, col, k, v);
       else if (k) banner(allyKill ? 'Enemy slain' : 'Ally slain', `${k.name} took down ${v === me ? 'you' : v.name}`, col, k, v);
       else if (G.wd && !allyKill) { banner('Ally slain', `${v.name} fell in the ${DFN_LANES[v.pos] ? DFN_LANES[v.pos].name.toLowerCase() : 'fight'}`, col); annSay('slain_ally'); }
-      if (k === me || e.assists.includes(me.id)) snd('kill');
+      if (k === me || e.assists.includes(me.id)) snd('kill'); if (k === me) msKill(me);
     } else if (dfnEv(e) || gildEv(e)) { /* told */ }
     else if (e.t === 'turret') banner(e.team === T0 ? 'Turret lost' : 'Turret destroyed', (e.lane === 'mid' ? 'Mid' : e.lane === 'top' ? 'Top' : 'Bottom') + ' lane' + (e.tier === 3 ? ' · base exposed' : ''), e.team === T0 ? '#ff5d5d' : '#46b4ff');
     else if (e.t === 'rush') banner('The walls weaken', 'Turrets and crystals take more damage from here on', '#f2c14e');
@@ -21782,6 +21810,99 @@ function boot() {
 prefs(false); layoutApp();      // turn the frame before anything is drawn, so the loading screen is already the right way round
 const bootSoon = () => requestAnimationFrame(() => setTimeout(() => Promise.all([facesGet(), picsGet()]).then(boot), 30));       // (the heroes' faces first: they are on the page from its first moment)
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(bootSoon); else bootSoon();
+
+/* ============================================================
+   hero mastery: what a player has done with each hero, kept from match to match
+   ============================================================ */
+/* Every match played to its end teaches its player something about the hero they played: experience (msGain), and by that a level from 1
+   to MS_AT.length (msLevel), with a badge that goes from bronze to silver, gold and at last a crown (msTier). Nothing of it is of any use in a
+   fight: it is seen, on the hero's card, in the Heroes view (its own tab), on the plate and the card of a match, at a table of friends,
+   and from MS_MARK on under the hero's feet with every kill.
+   It is kept in this browser (MS_KEY), beside the settings and apart from them: MS.d[hero] = { x: experience, g, w: matches and wins, s, bs: wins
+   running and the most there have been, g5: matches five a side, k, a, dmg, kda, fast: the bests of those }. What is read back is
+   not trusted (msClean): it may be of another version, or somebody's own work. */
+const MS_KEY = 'shardfall-mastery', MS_AT = [0, 400, 1000, 1800, 2900, 4300, 6100, 8300, 11000, 14500], MS_MARK = 3, MS_TOP = MS_AT.length;
+const MS_NAMES = ['Not yet played', 'Novice', 'Novice', 'Apprentice', 'Adept', 'Adept', 'Veteran', 'Expert', 'Expert', 'Champion', 'Master'], MS_TIERS = ['', 'Bronze', 'Silver', 'Gold', 'Master'];
+const MS_COL = [['#33476b', '#4a628f', '#93a8cb'], ['#8a5630', '#c98a52', '#ffe3c4'], ['#7f90ab', '#c9d6ea', '#13233f'], ['#b07a1c', '#f6cb58', '#3a2605'], ['#5b33b8', '#a883ff', '#ffffff']];       // (each badge's dark side, its light side, its number)
+const MS_GIVES = [[1, 'A bronze badge and a border on the hero’s card'], [3, 'The hero’s own circle lights up under you with every kill'], [4, 'Silver badge and border'], [7, 'Gold badge with wings'], [10, 'The Master’s crown, and the circle under you burns gold']];
+const MS = { d: null, gain: null };
+const msTier = lv => lv >= MS_TOP ? 4 : lv >= 7 ? 3 : lv >= 4 ? 2 : lv >= 1 ? 1 : 0;
+function msLevel(x) { let n = 0; if (x > 0) while (n < MS_TOP && x >= MS_AT[n]) n++; return n; }
+function msClean(d) {
+  const out = {}, num = (v, hi) => typeof v === 'number' && v > 0 && v < hi ? v : 0;
+  if (d && typeof d === 'object') for (const k of HERO_KEYS) { const q = d[k]; if (!q || typeof q !== 'object') continue; const g = num(q.g, 1e6) | 0; if (!g) continue;
+    out[k] = { x: Math.round(num(q.x, 1e8)), g, w: Math.min(g, num(q.w, 1e6) | 0), s: num(q.s, 1e6) | 0, bs: num(q.bs, 1e6) | 0, g5: Math.min(g, num(q.g5, 1e6) | 0), k: num(q.k, 1e4) | 0, a: num(q.a, 1e4) | 0, dmg: Math.round(num(q.dmg, 1e9)), kda: +num(q.kda, 1e4).toFixed(1), fast: Math.round(num(q.fast, 1e5)) }; }
+  return out;
+}
+function msLoad() { try { const p = JSON.parse(localStorage.getItem(MS_KEY) || 'null'); if (p || !MS.d) MS.d = msClean(p && p.h); } catch (e) { if (!MS.d) MS.d = {}; } return MS.d; }       // (where nothing can be kept, what is known is known till the page is closed)
+function msSave() { try { localStorage.setItem(MS_KEY, JSON.stringify({ v: 1, h: MS.d })); } catch (e) { /* not kept, then */ } }
+const msOf = k => (MS.d || msLoad())[k] || { x: 0, g: 0, w: 0, s: 0, bs: 0, g5: 0, k: 0, a: 0, dmg: 0, kda: 0, fast: 0 }, msLv = k => msLevel(msOf(k).x);
+const msSum = () => { let n = 0; for (const k of HERO_KEYS) n += msLv(k); return n; };
+/* What a match was worth. m: { t: seconds, win, score: what the scoreboard makes of the player (mvpScore, dfnScore), mvp, diff: how good the bots were, net:
+   played with others }. Ten for each minute (a match that was over at once teaches little, and one that would not end no more than one of twenty minutes), sixty for winning, up to sixty for what they did. */
+const MS_K = [0.8, 1, 1.25];
+function msGain(m) {
+  const min = Math.min(20, m.t / 60), part = min < 2 ? min / 2 : 1, a = Math.round(10 * min), b = Math.round((m.win ? 60 : 15) * part), c = Math.round(clamp(m.score, 0, 60) * part), d = m.mvp ? Math.round(25 * part) : 0, k = m.net ? 1.25 : MS_K[m.diff] || 1;
+  return { t: a, w: b, p: c, m: d, k, x: Math.max(1, Math.round((a + b + c + d) * k)) };
+}
+/* The match just over, written down for the hero it was played with (endMatch: once, and only one that was fought to its end). MS.gain: what of it there is to show. */
+function msAward() {
+  MS.gain = null; const me = G && G.player; if (!me || !G.over || G.practice || !HEROES[me.key]) return;
+  const win = G.winner === me.team, five = !G.wd && !G.brawl && !G.duel, sc = G.wd ? dfnScore : mvpScore; let best = null; for (const h of G.heroes) if (h.team === me.team && !h.fk && (!best || sc(h) > sc(best))) best = h;
+  const m = { t: G.t, win, score: sc(me), mvp: !G.duel && best === me, diff: G.diff, net: !!NET.M }, q = msGain(m);
+  msLoad(); const k = me.key, o = Object.assign({}, msOf(k)), n = Object.assign({}, o), kda = +((me.kills + me.assists) / Math.max(1, me.deaths)).toFixed(1), news = [];
+  n.x += q.x; n.g++; if (win) { n.w++; n.s++; } else n.s = 0; if (n.s > n.bs) { n.bs = n.s; if (n.s > 2) news.push(n.s + ' wins in a row'); }
+  if (five) {
+    const top = (f, v, say) => { if (v > o[f]) { n[f] = v; if (o.g5 && v > 0) news.push(say); } }; n.g5++;       // (the first match sets the marks; it does not break any)
+    top('k', me.kills, me.kills + ' kills'); top('a', me.assists, me.assists + ' assists'); top('dmg', Math.round(me.stats.dmgHero), msBig(me.stats.dmgHero) + ' damage'); top('kda', kda, kda + ' KDA');
+    if (win && (!o.fast || G.t < o.fast)) { n.fast = Math.round(G.t); if (o.fast) news.push('won in ' + fmtTime(G.t)); }
+  }
+  MS.d[k] = n; msSave(); MS.gain = { key: k, x0: o.x, x1: n.x, l0: msLevel(o.x), l1: msLevel(n.x), q, m, news };
+}
+const msBig = v => v >= 1000 ? (v / 1000).toFixed(v >= 1e5 ? 0 : 1) + 'k' : String(Math.round(v));
+
+/* ---------------- what is seen of it ---------------- */
+function msBadge(lv, cls) {       // the badge: a shield, half in shade, with the level on it; notched in silver, winged in gold, crowned at the last
+  const t = msTier(lv), [a, b, c] = MS_COL[t], S = 'M20 5L33 9.500V20c0 7-5.500 12-13 15.500C12.500 32 7 27 7 20V9.500z', w = 'M8 13C3.500 12.500 1 10.500 0 8c-.5 6 1.500 9.500 4 11.500-1 0-2 0-3-.5 1 4 4 7 8.500 8z';
+  return `<svg class="msb${cls ? ' ' + cls : ''}" data-t="${t}" viewBox="0 -3 40 40" aria-hidden="true">${t > 2 ? `<path fill="${b}" stroke="#0b1220" stroke-width="1" d="${w}"/><path fill="${a}" stroke="#0b1220" stroke-width="1" transform="matrix(-1 0 0 1 40 0)" d="${w}"/>` : t === 2 ? `<path fill="${b}" stroke="#0b1220" d="M7 12l-4 3 4 3zM33 12l4 3-4 3z"/>` : ''}<path fill="${a}" stroke="#0b1220" stroke-width="2.500" stroke-linejoin="round" d="${S}"/><path fill="${b}" d="M20 5L7 9.500V20c0 7 5.500 12 13 15.500z"/><path fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.200" d="M20 8L10 11.500V20c0 5.500 4 9.500 10 12.500 6-3 10-7 10-12.500v-8.500z"/>${t > 3 ? '<path fill="#ffd76a" stroke="#0b1220" stroke-width="1.200" stroke-linejoin="round" d="M12.500 6.500L11-1.500l5 3.500 4-5 4 5 5-3.500-1.500 8z"/>' : ''}<text x="20" y="${t > 3 ? 27 : 26}" text-anchor="middle" fill="${c}" style="font:700 ${lv > 9 ? 17 : 19}px var(--f-display)">${lv || '–'}</text></svg>`;
+}
+function msBar(x) {       // how far along the level: { lv, k: 0 to 1, say }
+  const lv = msLevel(x); if (!lv) return { lv, k: 0, say: 'Finish a match to earn the first badge' }; if (lv >= MS_TOP) return { lv, k: 1, say: msNum(x) + ' XP · mastered' };
+  const a = MS_AT[lv - 1], b = MS_AT[lv]; return { lv, k: (x - a) / (b - a), say: `${msNum(x - a)} / ${msNum(b - a)} XP to level ${lv + 1}` };
+}
+const msNum = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ',');
+function msCards() {       // the badge and the border on every card of the roster
+  document.querySelectorAll('.hc').forEach(b => { const lv = msLv(b.dataset.h); if (b._ms === lv) return; b._ms = lv; b.dataset.ms = msTier(lv); const o = b.querySelector('.msb'); if (o) o.remove(); if (lv) b.insertAdjacentHTML('beforeend', msBadge(lv)); b.setAttribute('aria-label', HEROES[b.dataset.h].name + ', ' + HEROES[b.dataset.h].cls + (lv ? ', mastery level ' + lv : '')); });
+}
+function msLine(k) { const q = msBar(msOf(k).x); return `<button class="msl" data-ms aria-label="Mastery: ${q.lv ? 'level ' + q.lv + ', ' : ''}${MS_NAMES[q.lv]}. ${q.say}">${msBadge(q.lv)}<span><b>${MS_NAMES[q.lv]}</b><i style="--k:${q.k.toFixed(3)}"></i></span></button>`; }
+function msPanel(k) {       // the tab in the Heroes view: the badge, how far to the next, what comes with the levels, and the record
+  const o = msOf(k), q = msBar(o.x), cell = (n, v) => `<li><small>${n}</small><b>${v}</b></li>`, none = '–', next = MS_GIVES.find(g => g[0] > q.lv);
+  return `<div class="mst" data-ms="${msTier(q.lv)}">${msBadge(q.lv, 'big')}<div><small>${q.lv ? 'Mastery level ' + q.lv : 'Mastery'}</small><b>${MS_NAMES[q.lv]}</b><i style="--k:${q.k.toFixed(3)}"></i><span>${q.say}</span></div></div>`
+    + (next ? `<p class="msn"><b>Level ${next[0]}</b> ${esc(next[1])}</p>` : '<p class="msn"><b>Mastered</b> There is nothing more to learn about this hero.</p>')
+    + `<p class="eyebrow">Your record</p><ul class="msr">${cell('Matches', o.g || none)}${cell('Won', o.g ? Math.round(o.w / o.g * 100) + '%' : none)}${cell('Best win streak', o.bs || none)}</ul>`
+    + `<p class="eyebrow">Personal bests in 5v5</p><ul class="msr">${cell('Kills', o.g5 ? o.k : none)}${cell('Assists', o.g5 ? o.a : none)}${cell('KDA', o.g5 ? o.kda : none)}${cell('Hero damage', o.g5 ? msBig(o.dmg) : none)}${cell('Fastest win', o.fast ? fmtTime(o.fast) : none)}</ul>`
+    + `<p class="msall">All heroes together: <b>${msSum()}</b> of ${HERO_KEYS.length * MS_TOP} levels</p>`;
+}
+function msSync() {       // (from syncMenu and scaseSync)
+  msCards(); const k = UI.hero, lv = msLv(k), t = $('hTabMs'); if (t._k !== lv) { t._k = lv; t.innerHTML = msBadge(lv); } t.parentNode.setAttribute('aria-label', 'Mastery: ' + (lv ? 'level ' + lv : MS_NAMES[0]));
+  const s = k + msOf(k).x + ':' + msSum(), p = $('hMs'); if (p._k !== s) { p._k = s; p.innerHTML = msPanel(k); p.scrollTop = 0; }
+}
+/* The strip on the sheet a match ends with: the bar goes from where it was to where it is, stopping at each new level on the way. */
+function msEnd() {
+  const el = $('endMs'), q = UI.state === 'play' ? MS.gain : null; clearTimeout(MS.tm); el.hidden = !q; el.className = 'mstrip'; if (!q) return; const p = q.q, chip = (n, v) => v ? `<li>${n} <b>+${v}</b></li>` : '';
+  el.innerHTML = `<div class="mse"><span class="msi">${msBadge(q.l0)}</span><div><p><b class="msh">${esc(HEROES[q.key].name)} · ${MS_NAMES[q.l0]}</b><em>+${p.x} XP</em></p><i class="msk"><u></u></i><span class="msy"></span></div></div><ul class="msc">${chip('Played', p.t)}${chip(q.m.win ? 'Victory' : 'Fought to the end', p.w)}${chip('Your play', p.p)}${chip('MVP', p.m)}${p.k !== 1 ? `<li>${q.m.net ? 'Online' : DIFFS[q.m.diff].name + ' bots'} <b>×${p.k}</b></li>` : ''}</ul>${q.news.length ? `<p class="msnew"><b>New best</b>${q.news.map(s => `<span>${esc(s)}</span>`).join('')}</p>` : ''}`;
+  const bar = el.querySelector('.msk u'), say = el.querySelector('.msy'), at = (x, slow) => { bar.style.transition = slow ? '' : 'none'; bar.style.transform = `scaleX(${x})`; void bar.offsetWidth; }, b0 = msBar(q.x0); at(b0.k, false); say.textContent = b0.lv ? b0.say : 'Your first match with ' + HEROES[q.key].name;
+  let lv = q.l0; const go = () => {
+    if (el.hidden || MS.gain !== q) return;
+    if (lv < q.l1) { at(1, true); MS.tm = setTimeout(() => { if (el.hidden || MS.gain !== q) return; lv++; el.querySelector('.msi').innerHTML = msBadge(lv); el.querySelector('.msh').textContent = `${HEROES[q.key].name} · ${MS_NAMES[lv]}`; el.classList.remove('mup'); void el.offsetWidth; el.classList.add('mup'); el.dataset.ms = msTier(lv); const g = MS_GIVES.find(r => r[0] === lv); say.textContent = `Level ${lv}!` + (g ? ' ' + g[1] : ''); snd('level'); at(0, false); MS.tm = setTimeout(go, g ? 1900 : 1100); }, 750); return; }
+    const b = msBar(q.x1); at(b.k, true); if (q.l1 === q.l0) say.textContent = b.say; else MS.tm = setTimeout(() => { if (MS.gain === q) say.textContent = b.say; }, 2600);
+  };
+  MS.tm = setTimeout(go, 500);
+}
+function msKill(h) {       // from MS_MARK on, a kill lights the hero's circle under whoever made it (on their own screen)
+  if (!GX.ok || !h || h.dead || G.practice) return; const lv = msLv(h.key); if (lv < MS_MARK) return; const top = lv >= MS_TOP, c = top ? '#ffd76a' : skinColor(h.key, h.skin, 2), x = h.x * S3, z = h.y * S3, r = top ? 2.5 : 1.9;
+  decal3(sealTex(h.key), x, z, r, 1.5, c, 0.9, { spin: 1.6, r0: r * 0.4 }); ring3(x, z, 0.3, r * 1.05, 0.5, c, 0.9, true); if (top) { pillar3(x, z, 0.8, 3.4, 0.6, c, 0.45); rise3(x, z, r * 0.7, 16, '#fff0b8', 2.2, 0.9, 0.13); }
+}
 
 /* ============================================================
    Music.
@@ -22900,7 +23021,7 @@ function netMine() {       // this page's own row at the table, as it stands now
 }
 function netSay() {       // this page's place at the table, and during a match its part in the turn exchange
   if (!NET.chan) return; const h = UI.hero, M = NET.M, now = performance.now(); if (!M) netMine();
-  const T = { v: NETV, sim: SIM_NAME, c: NET.code, nm: NET.nick, tm: NET.team, h, k: UI.skins[h] | 0, sp: netSp(), r: roleIx(h), ps: netPs(h), rd: NET.ready ? 1 : 0, pt: NET.pt, st: M ? 1 : 0, ln: NET.lastN };
+  const T = { v: NETV, sim: SIM_NAME, c: NET.code, nm: NET.nick, tm: NET.team, h, k: UI.skins[h] | 0, sp: netSp(), r: roleIx(h), ps: netPs(h), rd: NET.ready ? 1 : 0, ms: msLv(h), pt: NET.pt, st: M ? 1 : 0, ln: NET.lastN };
   if (NET.web) T.dl = NET.dlSaid = netLines();
   if (NET.qm) { T.qm = 1; if (NET.hs && !M) T.ql = NET.ql; }
   if (NET.hs) { T.hs = 1; T.ht = NET.ht; T.cfg = NET.cfg; if (NET.go && now - NET.goT < NET_GO_MS) T.go = NET.go; }
@@ -22949,7 +23070,7 @@ function netTablePeers(peers) {
   for (const p of peers) {
     if (!p || p.kind === 'agent') continue; if (p.sameTab) NET.me = p.peer;
     const T = p.presence && p.presence.T; if (!T || typeof T !== 'object' || T.c !== NET.code || typeof p.peer !== 'string') continue;
-    P.push({ peer: p.peer, me: !!p.sameTab, raw: p.presence, T, nm: netNick(T.nm) || 'Player', tm: T.tm === 1 ? 1 : 0, h: HEROES[T.h] ? T.h : HERO_KEYS[0], k: T.k | 0, sp: SPELLS[T.sp] ? T.sp : null, r: T.r | 0, ps: POS_KEYS[T.ps] ? T.ps | 0 : -1, rd: T.rd === 1, pt: +T.pt || 0,
+    P.push({ peer: p.peer, me: !!p.sameTab, raw: p.presence, T, nm: netNick(T.nm) || 'Player', tm: T.tm === 1 ? 1 : 0, h: HEROES[T.h] ? T.h : HERO_KEYS[0], k: T.k | 0, sp: SPELLS[T.sp] ? T.sp : null, r: T.r | 0, ps: POS_KEYS[T.ps] ? T.ps | 0 : -1, rd: T.rd === 1, ms: Math.min(Math.max(T.ms | 0, 0), MS_TOP), pt: +T.pt || 0,
       ok: T.v === NETV && T.sim === SIM_NAME, hs: T.hs === 1, ht: +T.ht || 0, st: T.st === 1, ln: Math.min(Math.max(T.ln | 0, 0), 1e9) });
   }
   P.sort((a, b) => a.pt - b.pt || (a.peer < b.peer ? -1 : 1)); NET.P = P;
@@ -23229,7 +23350,7 @@ function netRender(force) {
     const { S, out } = netSeats(), host = NET.P.find(p => p.peer === NET.host), duel = NET.cfg.md === 'duel', brawl = NET.cfg.md === 'brawl', def = netDef(), why = netCanStart(), hs = !!NET.hs, qm = NET.qm, ql = Math.max(0, NET.ql | 0), holds = def ? netDfnLanes(S[0]) : null;
     const lv = t => hs && !qm ? `<div class="mplv" role="group" aria-label="${def ? (t ? 'How strong the waves are' : 'Bots on your side') : (t ? 'Red' : 'Blue') + ' bots'}">${DIFFS.map((d, i) => `<button class="chip plain" data-df="${t}" data-d="${i}" aria-pressed="${NET.cfg.df[t] === i}">${d.name}</button>`).join('')}</div>` : `<small>${DIFFS[NET.cfg.df[t]].name}</small>`;
     const via = p => { if (!NET.web || p.me) return ''; const v = linkInfo(p.peer), ms = v.ms > 0 ? ' ' + Math.max(10, Math.round(v.ms / 10) * 10) + ' ms' : ''; return v.direct ? ' · direct' + ms : ' · relay' + (ms ? ' ~' + ms.trim() : ''); };
-    const seat = p => `<div class="mps${p.me ? ' me' : ''}${p.rd ? ' rd' : ''}${p.clash ? ' bad' : ''}"><img src="${portrait(p.h, Math.min(Math.max(p.k, 0), SKINS[p.h].length - 1))}" alt=""><div><b>${esc(netName(p))}${p.peer === NET.host ? '<em>Host</em>' : ''}</b><span>${esc(HEROES[p.h].name)}${HEROES[p.h].roles ? ' · ' + (q => q.as || q.cls)(HEROES[p.h].roles[Math.min(Math.max(p.r, 0), HEROES[p.h].roles.length - 1)]) : ''}${def ? (holds.has(p) ? ' · ' + DFN_LANES[holds.get(p)].name : '') : !duel && POS_KEYS[p.ps] ? ' · ' + LANES[POS_KEYS[p.ps]].name : ''}${p.clash ? ' · taken on this side' : ''}${via(p)}</span></div><i>${p.st ? 'Playing' : p.rd && (qm || p.peer !== NET.host) ? 'Ready' : ''}</i></div>`;
+    const seat = p => `<div class="mps${p.me ? ' me' : ''}${p.rd ? ' rd' : ''}${p.clash ? ' bad' : ''}"><img src="${portrait(p.h, Math.min(Math.max(p.k, 0), SKINS[p.h].length - 1))}" alt="">${p.ms ? msBadge(p.ms) : ''}<div><b>${esc(netName(p))}${p.peer === NET.host ? '<em>Host</em>' : ''}</b><span>${esc(HEROES[p.h].name)}${HEROES[p.h].roles ? ' · ' + (q => q.as || q.cls)(HEROES[p.h].roles[Math.min(Math.max(p.r, 0), HEROES[p.h].roles.length - 1)]) : ''}${def ? (holds.has(p) ? ' · ' + DFN_LANES[holds.get(p)].name : '') : !duel && POS_KEYS[p.ps] ? ' · ' + LANES[POS_KEYS[p.ps]].name : ''}${p.clash ? ' · taken on this side' : ''}${via(p)}</span></div><i>${p.st ? 'Playing' : p.rd && (qm || p.peer !== NET.host) ? 'Ready' : ''}</i></div>`;
     const bots = t => def ? (t ? '' : `<div class="mps bot"><div><b>${3 - S[0].length} ${3 - S[0].length === 1 ? 'bot' : 'bots'}</b><span>${S[0].length < 2 ? 'for the lanes nobody takes' : S[0].length < 3 ? 'for the lane nobody takes' : 'a player in every lane'}</span></div>${S[0].length < 3 ? lv(0) : ''}</div>`) : duel ? (S[t].length ? '' : S[1 - t].length ? `<div class="mps bot"><div><b>A bot</b><span>plays this side</span></div>${lv(t)}</div>` : `<div class="mps bot"><div><b>Empty</b></div></div>`) : `<div class="mps bot"><div><b>${5 - S[t].length} ${5 - S[t].length === 1 ? 'bot' : 'bots'}</b></div>${S[t].length < 5 ? lv(t) : ''}</div>`;
     const twice = t => {       // two of a side in one lane: which lanes nobody takes then (as the match will have it)
       if (def) { const not = S[0].filter(p => holds.get(p) !== POS_KEYS[p.ps] && WD.places.includes(POS_KEYS[p.ps])); return not.length ? `<p class="meta mpdup">${[...new Set(not.map(p => DFN_LANES[POS_KEYS[p.ps]].name))].join(' and ')} asked for more than once: whoever sat down first holds it, and ${not.map(p => esc(netName(p))).join(' and ')} ${not.length === 1 ? 'has' : 'have'} another.</p>` : ''; }
